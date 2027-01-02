@@ -1,5 +1,8 @@
-import Mettapedia.PLN.Bridges.GSLT.EvidenceCostReadout
-import Mathlib.Data.Complex.Basic
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceCostReadout
+public import Mettapedia.PLN.Evidence.EvidentialLedger
+public import Mathlib.Data.Complex.Basic
 
 /-!
 # PLN evidence as a resolution algebra: the layered lock-in
@@ -54,10 +57,13 @@ The `CommSemiring` instance lives here (a leaf module) pending adoption into
 the core evidence module, so no existing typeclass resolution changes.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 open Mettapedia.PLN.Bridges.GSLT.EvidenceWeightedScheduler
 open Mettapedia.PLN.Bridges.GSLT.EvidenceCostReadout
@@ -152,6 +158,15 @@ instance : CommSemiring BinaryEvidence where
     ext
     · simp [BinaryEvidence.tensor_def]
     · simp [BinaryEvidence.tensor_def]
+
+/-- Exact natural counts preserve both alternative addition and tensor
+composition in the existing evidence algebra. Revision authority is separate. -/
+def countSemiringHom : Mettapedia.PLN.Evidence.BinEvNat →+* BinaryEvidence where
+  toFun := Mettapedia.PLN.Evidence.EvidentialLedger.BinEvNat.toBinaryEvidence
+  map_zero' := Mettapedia.PLN.Evidence.EvidentialLedger.BinEvNat.toBinaryEvidence_zero
+  map_one' := Mettapedia.PLN.Evidence.EvidentialLedger.BinEvNat.toBinaryEvidence_one
+  map_add' := Mettapedia.PLN.Evidence.EvidentialLedger.BinEvNat.toBinaryEvidence_add
+  map_mul' := Mettapedia.PLN.Evidence.EvidentialLedger.BinEvNat.toBinaryEvidence_mul
 
 /-- Revision is NOT idempotent: revising with the same packet again raises
 the counts (confidence grows; only the strength projection can appear fixed).

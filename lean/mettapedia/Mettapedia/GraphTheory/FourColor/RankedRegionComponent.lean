@@ -41,8 +41,8 @@ theorem flood_eq_of_rank {S C : Set V} {b : V}
   apply Set.Subset.antisymm (flood_subset_of_closed G hb hclosed)
   have hr : ∀ n v, rank v = n → v ∈ C → v ∈ flood G Sᶜ {b} := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       intro v hv hvc
       by_cases heq : v = b
       · subst v

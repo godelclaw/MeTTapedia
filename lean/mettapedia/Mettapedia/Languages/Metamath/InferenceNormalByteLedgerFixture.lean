@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Metamath.InferenceNormalByteLedger
-import Mettapedia.Languages.Metamath.InferenceProjectionDVFixture
+module
+
+public import Mettapedia.Languages.Metamath.InferenceNormalByteLedger
+public meta import Mettapedia.Languages.Metamath.InferenceNormalByteLedger
+public import Mettapedia.Languages.Metamath.InferenceProjectionDVFixture
+public meta import Mettapedia.Languages.Metamath.InferenceProjectionDVFixture
 
 /-!
 # Exact-byte fixture for the normal Metamath ledger
@@ -13,6 +17,9 @@ The negative checks demonstrate two boundaries that ordinary proof execution
 alone cannot enforce: an ambient frame can be laundered through a successful
 `finishProof`, and a post-insertion database can validate a literal self-use.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,7 +127,7 @@ def fixtureLedgerMatches : Bool :=
 #guard fixtureLedgerMatches
 
 /-- The fixture uses the parser profile required by prefix provenance. -/
-example : ModeConfig.soundDefault.prefixCertified := ⟨rfl, rfl⟩
+example : ModeConfig.sound.IsSound := ⟨rfl, rfl⟩
 
 /-! ## Source-level mutations and profile boundary -/
 
@@ -147,16 +154,16 @@ def sourceRejectedWithCode
   db.parseErrorCode?.map ParseErrorCode.toNat == some code.toNat &&
     (db.find? "th").isNone
 
-#guard sourceRejectedWithCode dvMutationSource .soundDefault
+#guard sourceRejectedWithCode dvMutationSource .sound
   .disjointVariableViolation
-#guard sourceRejectedWithCode orderMutationSource .soundDefault
+#guard sourceRejectedWithCode orderMutationSource .sound
   .typeErrorInSubstitution
-#guard sourceRejectedWithCode unknownSource .soundDefault
+#guard sourceRejectedWithCode unknownSource .sound
   .unknownStepQuestionRejected
 #guard (checkBytes unknownSource.toUTF8 .zar).error?.isNone
 #guard (checkBytes unknownSource.toUTF8 .zar).find? "th" |>.isSome
-#guard (checkBytes compressedSource.toUTF8 .soundDefault).error?.isNone
-#guard (checkBytes compressedSource.toUTF8 .soundDefault).find? "th" |>.isSome
+#guard (checkBytes compressedSource.toUTF8 .sound).error?.isNone
+#guard (checkBytes compressedSource.toUTF8 .sound).find? "th" |>.isSome
 
 /-! ## Executable false-green calibrations -/
 

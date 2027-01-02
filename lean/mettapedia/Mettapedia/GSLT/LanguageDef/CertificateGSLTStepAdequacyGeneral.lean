@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepPresentation
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepTraceLanguage
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
 
 /-!
 # General trace adequacy: the adequate fragment of direct trace languages
@@ -12,6 +15,8 @@ without it (`CertificateGSLTStepAdequacyGeneralCanary`).
 
 The adequate fragment, per rewrite rule:
 
+* the presentation is equation-free: no authored equations and no
+  presentation-derived bag, set, or algebra laws;
 * every premise is an authored congruence premise (`DirectTraceLanguage`);
 * rule patterns are **hole skeletons**: constructor/binder shapes whose
   metavariables occur only at ambient depth, with no explicit-substitution
@@ -23,14 +28,17 @@ The adequate fragment, per rewrite rule:
   bound by the rule's left side and earlier congruence targets, and the
   right side is bound by the end of the chain.  Without modedness the
   generated schema proves ground instances the language cannot reach;
-* the language declares no reflective presentations, so declarative
+* the language declares no reflective definitions, so declarative
   matching is the syntactic matcher.
 
-Within the fragment, for the generated presentation of the language:
+Within the fragment, for the generated definition of the language:
 checked `Step`/`Steps` derivations from checker-well-formed sources
 correspond exactly to declarative `langReduces` steps and their
 reflexive-transitive closure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
@@ -90,94 +98,299 @@ termination_by patterns => sizeOf patterns
 
 end
 
-mutual
+private def admitsSkeleton (allowHole : Bool) (pattern : Pattern) : Prop :=
+  (if allowHole then patternHoleSkeleton pattern else patternClosedSkeleton pattern) = true
+
+private theorem skeletons_iff (allowHole : Bool) (patterns : List Pattern) :
+    (if allowHole then patternsHoleSkeleton patterns else patternsClosedSkeleton patterns)
+        = true ↔
+      ∀ pattern ∈ patterns, admitsSkeleton allowHole pattern := by
+  cases allowHole <;> induction patterns <;>
+    simp_all [admitsSkeleton, patternsHoleSkeleton, patternsClosedSkeleton]
+
+/-- Both skeleton guards follow this induction. Entering either binder
+requires a closed body, including when the enclosing pattern admits holes. -/
+private theorem skeletonInduction {motive : Bool → Pattern → Prop}
+    (bvar : ∀ allowHole index, motive allowHole (.bvar index))
+    (fvar : ∀ name, motive true (.fvar name))
+    (app : ∀ allowHole constructor args,
+      (∀ p ∈ args, motive allowHole p) → motive allowHole (.apply constructor args))
+    (lam : ∀ allowHole binder body,
+      motive false body → motive allowHole (.lambda binder body))
+    (multi : ∀ allowHole arity binders body,
+      motive false body → motive allowHole (.multiLambda arity binders body))
+    (pattern : Pattern) (allowHole : Bool) (admitted : admitsSkeleton allowHole pattern) :
+    motive allowHole pattern := by
+  induction pattern using Pattern.inductionOn generalizing allowHole with
+  | hbvar index => exact bvar allowHole index
+  | hfvar name => cases allowHole <;> simp_all [admitsSkeleton, patternClosedSkeleton]
+  | happly constructor args ih =>
+      apply app
+      have allArgs := (skeletons_iff allowHole args).mp
+        (show (if allowHole then patternsHoleSkeleton args else patternsClosedSkeleton args)
+            = true by
+          cases allowHole <;>
+            simpa [admitsSkeleton, patternClosedSkeleton, patternHoleSkeleton] using admitted)
+      exact fun p hp => ih p hp allowHole (allArgs p hp)
+  | hlambda binder body ih =>
+      exact lam allowHole binder body (ih false (by
+        cases allowHole <;>
+          simpa [admitsSkeleton, patternClosedSkeleton, patternHoleSkeleton] using admitted))
+  | hmultiLambda arity binders body ih =>
+      exact multi allowHole arity binders body (ih false (by
+        cases allowHole <;>
+          simpa [admitsSkeleton, patternClosedSkeleton, patternHoleSkeleton] using admitted))
+  | hsubst body replacement => cases allowHole <;>
+      simp [admitsSkeleton, patternClosedSkeleton, patternHoleSkeleton] at admitted
+  | hcollection collectionType elems rest => cases allowHole <;>
+      simp [admitsSkeleton, patternClosedSkeleton, patternHoleSkeleton] at admitted
+
+private theorem closedSkeletonInduction {motive : Pattern → Prop}
+    (bvar : ∀ index, motive (.bvar index))
+    (app : ∀ constructor args, (∀ p ∈ args, motive p) → motive (.apply constructor args))
+    (lam : ∀ binder body, motive body → motive (.lambda binder body))
+    (multi : ∀ arity binders body, motive body → motive (.multiLambda arity binders body))
+    {pattern : Pattern} (closed : patternClosedSkeleton pattern = true) :
+    motive pattern :=
+  skeletonInduction (motive := fun allowHole p => allowHole = false → motive p)
+    (fun _ index _ => bvar index)
+    (by simp)
+    (fun _ constructor args ih mode => app constructor args fun p hp => ih p hp mode)
+    (fun _ binder body ih _ => lam binder body (ih rfl))
+    (fun _ arity binders body ih _ => multi arity binders body (ih rfl))
+    pattern false closed rfl
 
 /-- A closed skeleton is in particular a hole skeleton. -/
 theorem patternHoleSkeleton_of_closed {pattern : Pattern}
-    (closed : patternClosedSkeleton pattern = true) :
-    patternHoleSkeleton pattern = true := by
-  cases pattern with
-  | bvar index => simp [patternHoleSkeleton]
-  | fvar name => simp [patternClosedSkeleton] at closed
-  | apply constructor arguments =>
-      have argumentsClosed : patternsClosedSkeleton arguments = true := by
-        simpa [patternClosedSkeleton] using closed
-      simpa [patternHoleSkeleton] using
-        patternsHoleSkeleton_of_closed argumentsClosed
-  | lambda binder body =>
-      simpa [patternHoleSkeleton] using
-        (by simpa [patternClosedSkeleton] using closed :
-          patternClosedSkeleton body = true)
-  | multiLambda arity binders body =>
-      simpa [patternHoleSkeleton] using
-        (by simpa [patternClosedSkeleton] using closed :
-          patternClosedSkeleton body = true)
-  | subst body replacement => simp [patternClosedSkeleton] at closed
-  | collection collectionType elements rest =>
-      simp [patternClosedSkeleton] at closed
-termination_by sizeOf pattern
+    (closed : patternClosedSkeleton pattern = true) : patternHoleSkeleton pattern = true := by
+  apply skeletonInduction
+    (motive := fun allowHole p => admitsSkeleton allowHole p → patternHoleSkeleton p = true)
+    _ _ _ _ _ pattern false closed closed
+  · simp [patternHoleSkeleton]
+  · simp [patternHoleSkeleton]
+  · intro allowHole constructor args ih admitted
+    have allArgs := (skeletons_iff allowHole args).mp (by
+      cases allowHole <;>
+        simpa [admitsSkeleton, patternClosedSkeleton, patternHoleSkeleton] using admitted)
+    simpa [patternHoleSkeleton] using
+      (skeletons_iff true args).mpr (fun p hp => ih p hp (allArgs p hp))
+  · intro allowHole binder body _ admitted
+    cases allowHole <;>
+      simpa [admitsSkeleton, patternClosedSkeleton, patternHoleSkeleton] using admitted
+  · intro allowHole arity binders body _ admitted
+    cases allowHole <;>
+      simpa [admitsSkeleton, patternClosedSkeleton, patternHoleSkeleton] using admitted
 
 theorem patternsHoleSkeleton_of_closed {patterns : List Pattern}
     (closed : patternsClosedSkeleton patterns = true) :
-    patternsHoleSkeleton patterns = true := by
-  cases patterns with
-  | nil => simp [patternsHoleSkeleton]
-  | cons head tail =>
-      simp only [patternsClosedSkeleton, Bool.and_eq_true] at closed
-      simp only [patternsHoleSkeleton, Bool.and_eq_true]
-      exact ⟨patternHoleSkeleton_of_closed closed.1,
-        patternsHoleSkeleton_of_closed closed.2⟩
-termination_by sizeOf patterns
+    patternsHoleSkeleton patterns = true :=
+  (skeletons_iff true patterns).mpr fun p hp =>
+    patternHoleSkeleton_of_closed ((skeletons_iff false patterns).mp closed p hp)
 
-end
+private theorem captureDepthList_atAmbient (name : String) (depth : Nat)
+    (allowHole : Bool) (patterns : List Pattern)
+    (sound : ∀ p ∈ patterns, ∀ captured,
+      captureDepth name depth p = some captured → allowHole = true ∧ captured = depth) :
+    ∀ captured, captureDepthList name depth patterns = some captured →
+      allowHole = true ∧ captured = depth := by
+  induction patterns with
+  | nil => simp [captureDepthList]
+  | cons head tail ih =>
+      intro captured found
+      rw [captureDepthList] at found
+      cases atHead : captureDepth name depth head with
+      | none =>
+          exact ih (fun p hp => sound p (List.mem_cons_of_mem _ hp)) captured (by
+            simpa only [atHead] using found)
+      | some d =>
+          exact sound head (List.mem_cons_self ..) captured (by
+            simpa only [atHead] using found)
+
+private theorem captureDepth_atAmbient {pattern : Pattern} {allowHole : Bool}
+    (admitted : admitsSkeleton allowHole pattern) :
+    ∀ name depth captured, captureDepth name depth pattern = some captured →
+      allowHole = true ∧ captured = depth := by
+  apply skeletonInduction
+    (motive := fun allowHole p => ∀ name depth captured,
+      captureDepth name depth p = some captured → allowHole = true ∧ captured = depth)
+    _ _ _ _ _ pattern allowHole admitted
+  · simp [captureDepth]
+  · intro var name depth captured found
+    simp only [captureDepth] at found
+    split at found <;> simp_all
+  · intro allowHole constructor args ih name depth captured found
+    exact captureDepthList_atAmbient name depth allowHole args
+      (fun p hp => ih p hp name depth) captured (by simpa only [captureDepth] using found)
+  · intro allowHole binder body ih name depth captured found
+    have impossible := (ih name (depth + 1) captured (by
+      simpa only [captureDepth] using found)).1
+    cases impossible
+  · intro allowHole arity binders body ih name depth captured found
+    have impossible := (ih name (depth + arity) captured (by
+      simpa only [captureDepth] using found)).1
+    cases impossible
+
+private theorem depthAlignedList_of_members (lhs : Pattern) (depth : Nat)
+    (patterns : List Pattern)
+    (aligned : ∀ p ∈ patterns, depthAligned lhs depth p = true) :
+    depthAlignedList lhs depth patterns = true := by
+  induction patterns with
+  | nil => simp [depthAlignedList]
+  | cons head tail ih =>
+      simp only [depthAlignedList, Bool.and_eq_true]
+      exact ⟨aligned head (List.mem_cons_self ..),
+        ih (fun p hp => aligned p (List.mem_cons_of_mem _ hp))⟩
+
+private theorem depthAligned_of_skeleton {pattern : Pattern} {allowHole : Bool}
+    (admitted : admitsSkeleton allowHole pattern) :
+    ∀ lhs depth, (allowHole = true → ∀ name captured,
+      captureDepth name 0 lhs = some captured → captured = depth) →
+      depthAligned lhs depth pattern = true := by
+  apply skeletonInduction
+    (motive := fun allowHole p => ∀ lhs depth, (allowHole = true → ∀ name captured,
+      captureDepth name 0 lhs = some captured → captured = depth) →
+        depthAligned lhs depth p = true)
+    _ _ _ _ _ pattern allowHole admitted
+  · simp [depthAligned]
+  · intro name lhs depth captures
+    simp only [depthAligned]
+    split
+    · rename_i captured found
+      simpa using captures rfl name captured found
+    · rfl
+  · intro allowHole constructor args ih lhs depth captures
+    simpa only [depthAligned] using depthAlignedList_of_members lhs depth args
+      (fun p hp => ih p hp lhs depth captures)
+  · intro allowHole binder body ih lhs depth _
+    simpa only [depthAligned] using ih lhs (depth + 1) (by simp)
+  · intro allowHole arity binders body ih lhs depth _
+    simpa only [depthAligned] using ih lhs (depth + arity) (by simp)
+
+/-- A closed skeleton has no metavariable, so no name is captured inside one. -/
+theorem captureDepth_of_closedSkeleton {pattern : Pattern}
+    (closed : patternClosedSkeleton pattern = true) (name : String) (depth : Nat) :
+    captureDepth name depth pattern = none := by
+  cases captured : captureDepth name depth pattern with
+  | none => rfl
+  | some d => cases (captureDepth_atAmbient (allowHole := false) closed name depth d captured).1
+
+/-- Ordered-list companion to `captureDepth_of_closedSkeleton`. -/
+theorem captureDepthList_of_closedSkeletons {patterns : List Pattern}
+    (closed : patternsClosedSkeleton patterns = true) (name : String) (depth : Nat) :
+    captureDepthList name depth patterns = none := by
+  cases captured : captureDepthList name depth patterns with
+  | none => rfl
+  | some d =>
+      cases (captureDepthList_atAmbient name depth false patterns
+        (fun p hp => captureDepth_atAmbient ((skeletons_iff false patterns).mp closed p hp)
+          name depth) d captured).1
+
+/-- In a hole skeleton every metavariable stands outside every binder, so a
+capture happens at exactly the ambient depth. -/
+theorem captureDepth_of_holeSkeleton {pattern : Pattern}
+    (hole : patternHoleSkeleton pattern = true) (name : String) (depth : Nat) :
+    ∀ captured, captureDepth name depth pattern = some captured →
+      captured = depth :=
+  fun captured found => (captureDepth_atAmbient (allowHole := true) hole name depth captured found).2
+
+/-- Ordered-list companion to `captureDepth_of_holeSkeleton`. -/
+theorem captureDepthList_of_holeSkeletons {patterns : List Pattern}
+    (hole : patternsHoleSkeleton patterns = true) (name : String) (depth : Nat) :
+    ∀ captured, captureDepthList name depth patterns = some captured →
+      captured = depth :=
+  fun captured found => (captureDepthList_atAmbient name depth true patterns
+    (fun p hp => captureDepth_atAmbient ((skeletons_iff true patterns).mp hole p hp) name depth)
+    captured found).2
+
+/-- A closed skeleton is depth-aligned against any left-hand side at any
+ambient depth: it has no metavariable to misalign. -/
+theorem depthAligned_of_closedSkeleton (lhs : Pattern) {pattern : Pattern}
+    (closed : patternClosedSkeleton pattern = true) (depth : Nat) :
+    depthAligned lhs depth pattern = true :=
+  depthAligned_of_skeleton (allowHole := false) closed lhs depth (by simp)
+
+/-- Ordered-list companion to `depthAligned_of_closedSkeleton`. -/
+theorem depthAlignedList_of_closedSkeletons (lhs : Pattern)
+    {patterns : List Pattern}
+    (closed : patternsClosedSkeleton patterns = true) (depth : Nat) :
+    depthAlignedList lhs depth patterns = true :=
+  depthAlignedList_of_members lhs depth patterns fun p hp =>
+    depthAligned_of_closedSkeleton lhs ((skeletons_iff false patterns).mp closed p hp) depth
+
+/-- A hole-skeleton right-hand side is depth-aligned against a left-hand side
+that captures only at the ambient depth. -/
+theorem depthAligned_of_holeSkeleton (lhs : Pattern)
+    (lhsAmbient : ∀ name captured,
+      captureDepth name 0 lhs = some captured → captured = 0)
+    {pattern : Pattern} (hole : patternHoleSkeleton pattern = true) :
+    depthAligned lhs 0 pattern = true :=
+  depthAligned_of_skeleton (allowHole := true) hole lhs 0 fun _ => lhsAmbient
+
+/-- Ordered-list companion to `depthAligned_of_holeSkeleton`. -/
+theorem depthAlignedList_of_holeSkeletons (lhs : Pattern)
+    (lhsAmbient : ∀ name captured,
+      captureDepth name 0 lhs = some captured → captured = 0)
+    {patterns : List Pattern}
+    (hole : patternsHoleSkeleton patterns = true) :
+    depthAlignedList lhs 0 patterns = true :=
+  depthAlignedList_of_members lhs 0 patterns fun p hp =>
+    depthAligned_of_holeSkeleton lhs lhsAmbient ((skeletons_iff true patterns).mp hole p hp)
+
+/-- **A rule whose binders stand only over closed bodies is depth-aligned.**
+No metavariable of such a rule crosses a binder, so the scope correction
+leaves it firing exactly as plain binding application did.  This covers rules
+that do carry binders, which binder-freeness does not. -/
+theorem ruleDepthAligned_of_holeSkeletons {rule : RewriteRule}
+    (left : patternHoleSkeleton rule.left = true)
+    (right : patternHoleSkeleton rule.right = true) :
+    ruleDepthAligned rule = true :=
+  depthAligned_of_holeSkeleton rule.left
+    (fun name captured found =>
+      captureDepth_of_holeSkeleton left name 0 captured found) right
+
+/-- Firing such a rule is plain binding application. -/
+theorem applyRuleBindings_of_holeSkeletons {rule : RewriteRule}
+    (bindings : Bindings)
+    (left : patternHoleSkeleton rule.left = true)
+    (right : patternHoleSkeleton rule.right = true) :
+    applyRuleBindings rule bindings = applyBindings bindings rule.right :=
+  applyRuleBindings_eq_applyBindings rule bindings
+    (ruleDepthAligned_of_holeSkeletons left right)
 
 /-- The ambient metavariable names of a pattern. -/
 def patternOccurrenceNames (pattern : Pattern) : List String :=
   (patternMetavariableOccurrencesAt 0 pattern).map Prod.fst
 
-mutual
+private theorem occurrenceList_of_members (depth : Nat) (patterns : List Pattern)
+    (empty : ∀ p ∈ patterns, patternMetavariableOccurrencesAt depth p = []) :
+    patternsMetavariableOccurrencesAt depth patterns = [] := by
+  induction patterns with
+  | nil => simp [patternsMetavariableOccurrencesAt]
+  | cons head tail ih =>
+      simp [patternsMetavariableOccurrencesAt, empty head (List.mem_cons_self ..),
+        ih (fun p hp => empty p (List.mem_cons_of_mem _ hp))]
 
 /-- Closed skeletons have no metavariable occurrences at any depth. -/
 theorem patternMetavariableOccurrencesAt_closed {pattern : Pattern}
     (closed : patternClosedSkeleton pattern = true) (depth : Nat) :
     patternMetavariableOccurrencesAt depth pattern = [] := by
-  cases pattern with
-  | bvar index => simp [patternMetavariableOccurrencesAt]
-  | fvar name => simp [patternClosedSkeleton] at closed
-  | apply constructor arguments =>
-      have argumentsClosed : patternsClosedSkeleton arguments = true := by
-        simpa [patternClosedSkeleton] using closed
-      simpa [patternMetavariableOccurrencesAt] using
-        patternsMetavariableOccurrencesAt_closed argumentsClosed depth
-  | lambda binder body =>
-      have bodyClosed : patternClosedSkeleton body = true := by
-        simpa [patternClosedSkeleton] using closed
-      simpa [patternMetavariableOccurrencesAt] using
-        patternMetavariableOccurrencesAt_closed bodyClosed (depth + 1)
-  | multiLambda arity binders body =>
-      have bodyClosed : patternClosedSkeleton body = true := by
-        simpa [patternClosedSkeleton] using closed
-      simpa [patternMetavariableOccurrencesAt] using
-        patternMetavariableOccurrencesAt_closed bodyClosed (depth + arity)
-  | subst body replacement => simp [patternClosedSkeleton] at closed
-  | collection collectionType elements rest =>
-      simp [patternClosedSkeleton] at closed
-termination_by sizeOf pattern
+  refine closedSkeletonInduction
+    (motive := fun p => ∀ depth, patternMetavariableOccurrencesAt depth p = [])
+    ?_ ?_ ?_ ?_ closed depth
+  · simp [patternMetavariableOccurrencesAt]
+  · intro constructor args ih depth
+    simpa only [patternMetavariableOccurrencesAt] using
+      occurrenceList_of_members depth args (fun p hp => ih p hp depth)
+  · intro binder body ih depth
+    simpa only [patternMetavariableOccurrencesAt] using ih (depth + 1)
+  · intro arity binders body ih depth
+    simpa only [patternMetavariableOccurrencesAt] using ih (depth + arity)
 
 theorem patternsMetavariableOccurrencesAt_closed {patterns : List Pattern}
     (closed : patternsClosedSkeleton patterns = true) (depth : Nat) :
-    patternsMetavariableOccurrencesAt depth patterns = [] := by
-  cases patterns with
-  | nil => simp [patternsMetavariableOccurrencesAt]
-  | cons head tail =>
-      simp only [patternsClosedSkeleton, Bool.and_eq_true] at closed
-      simp only [patternsMetavariableOccurrencesAt,
-        patternMetavariableOccurrencesAt_closed closed.1 depth,
-        patternsMetavariableOccurrencesAt_closed closed.2 depth,
-        List.nil_append]
-termination_by sizeOf patterns
-
-end
+    patternsMetavariableOccurrencesAt depth patterns = [] :=
+  occurrenceList_of_members depth patterns fun p hp =>
+    patternMetavariableOccurrencesAt_closed ((skeletons_iff false patterns).mp closed p hp) depth
 
 /-! ## The adequate-fragment admission gate -/
 
@@ -206,28 +419,35 @@ def rewriteDirectTraceAdequate (rule : RewriteRule) : Bool :=
     | some bound => (patternOccurrenceNames rule.right).all bound.contains
     | none => false
 
-/-- The adequate direct-trace fragment of a language: every rewrite rule is
-adequate and rewrite names are unique.  Matching and substitution in the
-five-field core are syntactic by construction; reflective interpretations are
+/-- The adequate equation-free direct-trace fragment of a language: the
+generated equation theory is syntactic equality, every rewrite rule is
+adequate, and rewrite names are unique.  Reflective interpretations are
 separate extensions and therefore require no exclusion clause here.  A
-duplicated rewrite name would already be rejected by generated-presentation
+duplicated rewrite name would already be rejected by generated-definition
 admission (duplicate rule identifiers); the gate makes it locally checkable. -/
 def languageDirectTraceAdequate (language : LanguageDef) : Bool :=
-  language.rewrites.all rewriteDirectTraceAdequate &&
-    decide (language.rewrites.map RewriteRule.name).Nodup
+  language.isEquationFree &&
+    (language.rewrites.all rewriteDirectTraceAdequate &&
+      decide (language.rewrites.map RewriteRule.name).Nodup)
+
+theorem languageDirectTraceAdequate_equationFree {language : LanguageDef}
+    (adequate : languageDirectTraceAdequate language = true) :
+    language.isEquationFree = true := by
+  simp only [languageDirectTraceAdequate, Bool.and_eq_true] at adequate
+  exact adequate.1
 
 theorem languageDirectTraceAdequate_rules {language : LanguageDef}
     (adequate : languageDirectTraceAdequate language = true) :
     ∀ rule ∈ language.rewrites, rewriteDirectTraceAdequate rule = true := by
   simp only [languageDirectTraceAdequate, Bool.and_eq_true] at adequate
-  exact List.all_eq_true.mp adequate.1
+  exact List.all_eq_true.mp adequate.2.1
 
 theorem languageDirectTraceAdequate_nodupNames {language : LanguageDef}
     (adequate : languageDirectTraceAdequate language = true) :
     (language.rewrites.map RewriteRule.name).Nodup := by
   simp only [languageDirectTraceAdequate, Bool.and_eq_true,
     decide_eq_true_eq] at adequate
-  exact adequate.2
+  exact adequate.2.2
 
 /-- A moded premise chain consists of congruence premises only. -/
 theorem tracePremisesModed_congruence_shape :
@@ -250,15 +470,18 @@ theorem tracePremisesModed_congruence_shape :
             · exact ⟨source, target, rfl⟩
             · exact inductionHypothesis chain premise tailMember
           · cases chain
+      | scopedStep step => simp [tracePremisesModed] at chain
       | freshness condition => simp [tracePremisesModed] at chain
       | relationQuery relation arguments => simp [tracePremisesModed] at chain
       | forAll collection parameter body => simp [tracePremisesModed] at chain
 
 /-- Adequate premise chains are congruence-only, so the adequate fragment
 refines the direct-trace premise gate. -/
-theorem directTracePresentable_of_adequate {language : LanguageDef}
+theorem directTraceSupported_of_adequate {language : LanguageDef}
     (adequate : languageDirectTraceAdequate language = true) :
-    LanguageDef.directTracePresentable language = true := by
+    languageDirectTraceSupported language = true := by
+  simp only [languageDirectTraceSupported, Bool.and_eq_true]
+  refine ⟨languageDirectTraceAdequate_equationFree adequate, ?_⟩
   apply List.all_eq_true.mpr
   intro rule member
   have ruleAdequate := languageDirectTraceAdequate_rules adequate rule member
@@ -271,7 +494,7 @@ theorem directTracePresentable_of_adequate {language : LanguageDef}
     · simp only [modedResult] at ruleAdequate
       cases ruleAdequate.2
     · exact ⟨final, rfl⟩
-  simp only [RewriteRule.directTracePresentable]
+  simp only [RewriteRule.directTraceSupported]
   apply List.all_eq_true.mpr
   intro premise premiseMember
   obtain ⟨source, target, rfl⟩ :=
@@ -356,13 +579,13 @@ private theorem mergeStep_some_inversion {accumulated merged : Bindings}
           (if (existing == entry.2) = true then some accumulated else none) =
             some merged := step
       by_cases sameValue : (existing == entry.2) = true
-      · rw [if_pos sameValue] at step'
+      · rw [ite_eq_left sameValue] at step'
         have valueEq : existing = entry.2 := by simpa using sameValue
         refine Or.inr ⟨?_, (Option.some.inj step').symm⟩
         unfold Bindings.lookup
         rw [found, ← valueEq]
         rfl
-      · rw [if_neg sameValue] at step'
+      · rw [ite_eq_right sameValue] at step'
         cases step'
 
 /-- Folding merge steps preserves every successful lookup of the
@@ -503,7 +726,7 @@ private theorem foldl_mergeStep_some_of_agree {ambient : Bindings} :
             refine ⟨accumulated, ?_, accAgrees⟩
             show (if (existing == entry.2) = true then some accumulated
               else none) = some accumulated
-            rw [if_pos (by simpa using valueEq)]
+            rw [ite_eq_left (by simpa using valueEq)]
       obtain ⟨middle, step, middleAgrees⟩ := stepResult
       obtain ⟨merged, fold, mergedAgrees⟩ :=
         inductionHypothesis middle middleAgrees restAgrees
@@ -612,48 +835,37 @@ theorem applyBindings_fvar (bindings : Bindings) (name : String) :
   | none => rfl
   | some pair => rfl
 
-mutual
-
-/-- Closed skeletons are fixed by every binding application. -/
+/-- Closed syntax remains fixed even when the environment binds other names. -/
 theorem applyBindings_closedSkeleton {pattern : Pattern}
     (closed : patternClosedSkeleton pattern = true) (bindings : Bindings) :
     applyBindings bindings pattern = pattern := by
-  cases pattern with
-  | bvar index => simp [applyBindings]
-  | fvar name => simp [patternClosedSkeleton] at closed
-  | apply constructor arguments =>
-      have argumentsClosed : patternsClosedSkeleton arguments = true := by
-        simpa [patternClosedSkeleton] using closed
-      simp only [applyBindings]
-      rw [applyBindingsList_closedSkeleton argumentsClosed bindings]
-  | lambda binder body =>
-      have bodyClosed : patternClosedSkeleton body = true := by
-        simpa [patternClosedSkeleton] using closed
-      simp only [applyBindings]
-      rw [applyBindings_closedSkeleton bodyClosed bindings]
-  | multiLambda arity binders body =>
-      have bodyClosed : patternClosedSkeleton body = true := by
-        simpa [patternClosedSkeleton] using closed
-      simp only [applyBindings]
-      rw [applyBindings_closedSkeleton bodyClosed bindings]
-  | subst body replacement => simp [patternClosedSkeleton] at closed
-  | collection collectionType elements rest =>
-      simp [patternClosedSkeleton] at closed
-termination_by sizeOf pattern
+  refine closedSkeletonInduction
+    (motive := fun p => applyBindings bindings p = p) ?_ ?_ ?_ ?_ closed
+  · simp [applyBindings]
+  · intro constructor args ih
+    simp only [applyBindings]
+    rw [List.map_congr_left (g := id) ih, List.map_id]
+  · intro binder body ih
+    simp only [applyBindings, ih]
+  · intro arity binders body ih
+    simp only [applyBindings, ih]
 
 theorem applyBindingsList_closedSkeleton {patterns : List Pattern}
     (closed : patternsClosedSkeleton patterns = true) (bindings : Bindings) :
     patterns.map (applyBindings bindings) = patterns := by
-  cases patterns with
-  | nil => rfl
-  | cons head tail =>
-      simp only [patternsClosedSkeleton, Bool.and_eq_true] at closed
-      simp only [List.map_cons,
-        applyBindings_closedSkeleton closed.1 bindings,
-        applyBindingsList_closedSkeleton closed.2 bindings]
-termination_by sizeOf patterns
+  rw [List.map_congr_left (g := id) (fun p hp =>
+    applyBindings_closedSkeleton ((skeletons_iff false patterns).mp closed p hp) bindings),
+    List.map_id]
 
-end
+/-- The scope-corrected applier also leaves a closed skeleton alone, at any
+ambient depth: there is no metavariable in it to shift. -/
+theorem applyBindingsScoped_closedSkeleton {pattern : Pattern}
+    (closed : patternClosedSkeleton pattern = true)
+    (lhs : Pattern) (bindings : Bindings) (depth : Nat) :
+    applyBindingsScoped lhs bindings depth pattern = pattern :=
+  (applyBindingsScoped_eq_applyBindings lhs bindings depth pattern
+    (depthAligned_of_closedSkeleton lhs closed depth)).trans
+    (applyBindings_closedSkeleton closed bindings)
 
 mutual
 
@@ -909,64 +1121,51 @@ theorem lookupArgumentAt?_eq_zip_lookup :
           simp only [lookupArgumentAt?, zipBindings]
           by_cases nameMatch : formalName = name
           · subst nameMatch
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             unfold Bindings.lookup
             rw [List.find?_cons_of_pos (by simp)]
             rfl
-          · rw [if_neg (by simp [nameMatch])]
+          · rw [ite_eq_right (by simp [nameMatch])]
             unfold Bindings.lookup
             rw [List.find?_cons_of_neg (by simpa using nameMatch)]
             exact inductionHypothesis
               (fun formal member => allZero formal
                 (List.mem_cons_of_mem _ member)) name
 
-mutual
+private theorem instantiateSchemas_of_members (formals : List (String × Nat))
+    (arguments : List Pattern) (depth : Nat) (patterns : List Pattern)
+    (fixed : ∀ p ∈ patterns, instantiateSchemaAt? formals arguments depth p = some p) :
+    instantiateSchemasAt? formals arguments depth patterns = some patterns := by
+  induction patterns with
+  | nil => simp [instantiateSchemasAt?]
+  | cons head tail ih =>
+      simp [instantiateSchemasAt?, fixed head (List.mem_cons_self ..),
+        ih (fun p hp => fixed p (List.mem_cons_of_mem _ hp))]
 
 /-- Closed skeletons instantiate to themselves at every depth. -/
 theorem instantiateSchemaAt?_closedSkeleton {pattern : Pattern}
     (closed : patternClosedSkeleton pattern = true)
     (formals : List (String × Nat)) (arguments : List Pattern) (depth : Nat) :
     instantiateSchemaAt? formals arguments depth pattern = some pattern := by
-  cases pattern with
-  | bvar index => simp [instantiateSchemaAt?]
-  | fvar name => simp [patternClosedSkeleton] at closed
-  | apply constructor schemas =>
-      have schemasClosed : patternsClosedSkeleton schemas = true := by
-        simpa [patternClosedSkeleton] using closed
-      simp [instantiateSchemaAt?,
-        instantiateSchemasAt?_closedSkeleton schemasClosed formals arguments
-          depth]
-  | lambda binder body =>
-      have bodyClosed : patternClosedSkeleton body = true := by
-        simpa [patternClosedSkeleton] using closed
-      simp [instantiateSchemaAt?,
-        instantiateSchemaAt?_closedSkeleton bodyClosed formals arguments
-          (depth + 1)]
-  | multiLambda arity binders body =>
-      have bodyClosed : patternClosedSkeleton body = true := by
-        simpa [patternClosedSkeleton] using closed
-      simp [instantiateSchemaAt?,
-        instantiateSchemaAt?_closedSkeleton bodyClosed formals arguments
-          (depth + arity)]
-  | subst body replacement => simp [patternClosedSkeleton] at closed
-  | collection collectionType elements rest =>
-      simp [patternClosedSkeleton] at closed
-termination_by sizeOf pattern
+  refine closedSkeletonInduction
+    (motive := fun p => ∀ depth, instantiateSchemaAt? formals arguments depth p = some p)
+    ?_ ?_ ?_ ?_ closed depth
+  · simp [instantiateSchemaAt?]
+  · intro constructor args ih depth
+    simp [instantiateSchemaAt?,
+      instantiateSchemas_of_members formals arguments depth args (fun p hp => ih p hp depth)]
+  · intro binder body ih depth
+    simp [instantiateSchemaAt?, ih (depth + 1)]
+  · intro arity binders body ih depth
+    simp [instantiateSchemaAt?, ih (depth + arity)]
 
 theorem instantiateSchemasAt?_closedSkeleton {patterns : List Pattern}
     (closed : patternsClosedSkeleton patterns = true)
     (formals : List (String × Nat)) (arguments : List Pattern) (depth : Nat) :
-    instantiateSchemasAt? formals arguments depth patterns = some patterns := by
-  cases patterns with
-  | nil => simp [instantiateSchemasAt?]
-  | cons head tail =>
-      simp only [patternsClosedSkeleton, Bool.and_eq_true] at closed
-      simp [instantiateSchemasAt?,
-        instantiateSchemaAt?_closedSkeleton closed.1 formals arguments depth,
-        instantiateSchemasAt?_closedSkeleton closed.2 formals arguments depth]
-termination_by sizeOf patterns
-
-end
+    instantiateSchemasAt? formals arguments depth patterns = some patterns :=
+  instantiateSchemas_of_members formals arguments depth patterns fun p hp =>
+    instantiateSchemaAt?_closedSkeleton ((skeletons_iff false patterns).mp closed p hp)
+      formals arguments depth
 
 mutual
 
@@ -1037,47 +1236,35 @@ end
 
 /-! ## Matching on skeleton patterns -/
 
-mutual
+private theorem matchArgs_self_of_members (patterns : List Pattern)
+    (matchesSelf : ∀ p ∈ patterns, [] ∈ matchPattern p p) :
+    [] ∈ matchArgs patterns patterns := by
+  induction patterns with
+  | nil => simp [matchArgs]
+  | cons head tail ih =>
+      simp only [matchArgs, List.mem_flatMap, List.mem_filterMap]
+      exact ⟨[], matchesSelf head (List.mem_cons_self ..), [],
+        ih (fun p hp => matchesSelf p (List.mem_cons_of_mem _ hp)), rfl⟩
 
 /-- Closed skeletons match themselves with no bindings. -/
 theorem matchPattern_closedSkeleton_self {pattern : Pattern}
     (closed : patternClosedSkeleton pattern = true) :
     [] ∈ matchPattern pattern pattern := by
-  cases pattern with
-  | bvar index => simp [matchPattern]
-  | fvar name => simp [patternClosedSkeleton] at closed
-  | apply constructor arguments =>
-      have argumentsClosed : patternsClosedSkeleton arguments = true := by
-        simpa [patternClosedSkeleton] using closed
-      simpa [matchPattern] using
-        matchArgs_closedSkeleton_self argumentsClosed
-  | lambda binder body =>
-      have bodyClosed : patternClosedSkeleton body = true := by
-        simpa [patternClosedSkeleton] using closed
-      simpa [matchPattern] using matchPattern_closedSkeleton_self bodyClosed
-  | multiLambda arity binders body =>
-      have bodyClosed : patternClosedSkeleton body = true := by
-        simpa [patternClosedSkeleton] using closed
-      simpa [matchPattern] using matchPattern_closedSkeleton_self bodyClosed
-  | subst body replacement => simp [patternClosedSkeleton] at closed
-  | collection collectionType elements rest =>
-      simp [patternClosedSkeleton] at closed
-termination_by sizeOf pattern
+  refine closedSkeletonInduction
+    (motive := fun p => [] ∈ matchPattern p p) ?_ ?_ ?_ ?_ closed
+  · simp [matchPattern]
+  · intro constructor args ih
+    simpa [matchPattern] using matchArgs_self_of_members args ih
+  · intro binder body ih
+    simpa [matchPattern] using ih
+  · intro arity binders body ih
+    simpa [matchPattern] using ih
 
 theorem matchArgs_closedSkeleton_self {patterns : List Pattern}
     (closed : patternsClosedSkeleton patterns = true) :
-    [] ∈ matchArgs patterns patterns := by
-  cases patterns with
-  | nil => simp [matchArgs]
-  | cons head tail =>
-      simp only [patternsClosedSkeleton, Bool.and_eq_true] at closed
-      have headSelf := matchPattern_closedSkeleton_self closed.1
-      have tailSelf := matchArgs_closedSkeleton_self closed.2
-      simp only [matchArgs, List.mem_flatMap, List.mem_filterMap]
-      exact ⟨[], headSelf, [], tailSelf, rfl⟩
-termination_by sizeOf patterns
-
-end
+    [] ∈ matchArgs patterns patterns :=
+  matchArgs_self_of_members patterns fun p hp =>
+    matchPattern_closedSkeleton_self ((skeletons_iff false patterns).mp closed p hp)
 
 mutual
 
@@ -1607,63 +1794,13 @@ section FuelMonotonicity
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
-private theorem stepAt_mono_bundle (base : BasePremiseEvaluator)
-    (lang : LanguageDef) :
-    ∀ fuel : Nat,
-      (∀ {source target : Pattern},
-        StepAt base lang fuel source target →
-          StepAt base lang (fuel + 1) source target) ∧
-      (∀ {bindings result : Bindings} {premise : Premise},
-        PremiseAt base lang fuel bindings premise result →
-          PremiseAt base lang (fuel + 1) bindings premise result) ∧
-      (∀ {initial final : Bindings} {premises : List Premise},
-        PremisesAt base lang fuel initial premises final →
-          PremisesAt base lang (fuel + 1) initial premises final) := by
-  intro fuel
-  induction fuel using Nat.strong_induction_on with
-  | _ fuel inductionHypothesis =>
-      have stepPart : ∀ {source target : Pattern},
-          StepAt base lang fuel source target →
-            StepAt base lang (fuel + 1) source target := by
-        intro source target evidence
-        cases evidence with
-        | rule ruleMember matchMember premisesEvidence applyEq =>
-            rename_i innerFuel rule initialBindings finalBindings
-            exact .rule ruleMember matchMember
-              ((inductionHypothesis innerFuel (by omega)).2.2
-                premisesEvidence) applyEq
-      have premisePart : ∀ {bindings result : Bindings} {premise : Premise},
-          PremiseAt base lang fuel bindings premise result →
-            PremiseAt base lang (fuel + 1) bindings premise result := by
-        intro bindings result premise evidence
-        cases evidence with
-        | freshness baseEvidence => exact .freshness baseEvidence
-        | relationQuery baseEvidence => exact .relationQuery baseEvidence
-        | forAll baseEvidence => exact .forAll baseEvidence
-        | congruence stepEvidence matchEvidence mergeEvidence =>
-            exact .congruence (stepPart stepEvidence) matchEvidence
-              mergeEvidence
-      refine ⟨stepPart, premisePart, ?_⟩
-      intro initial final premises evidence
-      induction premises generalizing initial with
-      | nil =>
-          cases evidence with
-          | nil => exact .nil _
-      | cons premise rest listHypothesis =>
-          cases evidence with
-          | cons premiseEvidence restEvidence =>
-              exact .cons (premisePart premiseEvidence)
-                (listHypothesis restEvidence)
-
 /-- One authored step at a bounded contextual depth remains valid at every
 larger depth. -/
 theorem stepAt_mono {base : BasePremiseEvaluator} {lang : LanguageDef}
     {fuel fuel' : Nat} (le : fuel ≤ fuel') {source target : Pattern}
     (evidence : StepAt base lang fuel source target) :
-    StepAt base lang fuel' source target := by
-  induction le with
-  | refl => exact evidence
-  | step _ ih => exact (stepAt_mono_bundle base lang _).1 ih
+    StepAt base lang fuel' source target :=
+  evidence.mono_fuel le
 
 /-- Premise-chain evidence at a bounded contextual depth remains valid at
 every larger depth. -/
@@ -1671,14 +1808,12 @@ theorem premisesAt_mono {base : BasePremiseEvaluator} {lang : LanguageDef}
     {fuel fuel' : Nat} (le : fuel ≤ fuel') {initial final : Bindings}
     {premises : List Premise}
     (evidence : PremisesAt base lang fuel initial premises final) :
-    PremisesAt base lang fuel' initial premises final := by
-  induction le with
-  | refl => exact evidence
-  | step _ ih => exact (stepAt_mono_bundle base lang _).2.2 ih
+    PremisesAt base lang fuel' initial premises final :=
+  evidence.mono_fuel le
 
 end FuelMonotonicity
 
-/-! ## The generated presentation: shapes, lookups, and coverage -/
+/-! ## The generated definition: shapes, lookups, and coverage -/
 
 section GeneralAdequacy
 
@@ -1737,6 +1872,7 @@ theorem tracePremisesModed_extends :
       | congruence sourcePattern targetPattern =>
           obtain ⟨-, -, -, rest⟩ := tracePremisesModed_cons_inversion chain
           exact inductionHypothesis rest name (List.mem_append_left _ member)
+      | scopedStep step => simp [tracePremisesModed] at chain
       | freshness condition => simp [tracePremisesModed] at chain
       | relationQuery relation arguments => simp [tracePremisesModed] at chain
       | forAll collection parameter body => simp [tracePremisesModed] at chain
@@ -1825,14 +1961,14 @@ private theorem mem_patternsOccurrences_of_mem {patterns : List Pattern}
 /-- Every occurrence name of a schema pattern of a V1-valid rule is a
 declared formal name. -/
 theorem isValidV1_occurrence_names_subset {rule : RuleSchema}
-    (ruleValid : RuleSchema.isValidV1 rule = true) {pattern : Pattern}
+    (ruleValid : RuleSchema.isLocallyValid rule = true) {pattern : Pattern}
     (patternMember : pattern ∈ RuleSchema.patterns rule)
     {name : String} (nameMember : name ∈ patternOccurrenceNames pattern) :
     name ∈ rule.metavariables.map Prod.fst := by
   obtain ⟨occurrence, occMember, nameEq⟩ := List.mem_map.mp nameMember
   have inRule : occurrence ∈ RuleSchema.occurrences rule :=
     mem_patternsOccurrences_of_mem patternMember occMember
-  unfold RuleSchema.isValidV1 at ruleValid
+  unfold RuleSchema.isLocallyValid at ruleValid
   simp only [Bool.and_eq_true] at ruleValid
   have contained := List.all_eq_true.mp ruleValid.1.1.1.1.2 occurrence inRule
   have memberMeta : occurrence ∈ rule.metavariables := by
@@ -1842,12 +1978,12 @@ theorem isValidV1_occurrence_names_subset {rule : RuleSchema}
 /-- Every declared formal name of a V1-valid rule occurs in some schema
 pattern. -/
 theorem isValidV1_formal_names_occur {rule : RuleSchema}
-    (ruleValid : RuleSchema.isValidV1 rule = true) {name : String}
+    (ruleValid : RuleSchema.isLocallyValid rule = true) {name : String}
     (nameMember : name ∈ rule.metavariables.map Prod.fst) :
     ∃ pattern ∈ RuleSchema.patterns rule,
       name ∈ patternOccurrenceNames pattern := by
   obtain ⟨formal, formalMember, nameEq⟩ := List.mem_map.mp nameMember
-  unfold RuleSchema.isValidV1 at ruleValid
+  unfold RuleSchema.isLocallyValid at ruleValid
   simp only [Bool.and_eq_true] at ruleValid
   have contained := List.all_eq_true.mp ruleValid.1.1.1.2 formal formalMember
   have occMember : formal ∈ RuleSchema.occurrences rule := by
@@ -1986,11 +2122,11 @@ private theorem find?_mapped_rewrite {rewrites : List RewriteRule}
 /-- Looking up an adequate rewrite's generated identifier yields exactly its
 generated schema. -/
 theorem generated_lookup_rewrite (source : DirectTraceLanguage)
-    (nodupNames : (source.language.rewrites.map RewriteRule.name).Nodup)
-    {rewrite : RewriteRule} (member : rewrite ∈ source.language.rewrites) :
-    (stepPresentation source).lookupRule? (rewriteStepRule rewrite).id =
+    (nodupNames : (source.toLanguageDef.rewrites.map RewriteRule.name).Nodup)
+    {rewrite : RewriteRule} (member : rewrite ∈ source.toLanguageDef.rewrites) :
+    (stepTraceDefinition source).lookupRule? (rewriteStepRule rewrite).id =
       some (rewriteStepRule rewrite) := by
-  show (source.language.rewrites.map rewriteStepRule ++
+  show (source.toLanguageDef.rewrites.map rewriteStepRule ++
       [stepReflRule, stepTransRule]).find? _ = _
   rw [List.find?_append, find?_mapped_rewrite nodupNames member]
   rfl
@@ -2000,28 +2136,27 @@ private theorem length_step_rewrite_id (name : String) :
   have prefixLength : ("step-rewrite-" : String).length = 13 := rfl
   simp [String.length_append, prefixLength]
 
-set_option backward.isDefEq.respectTransparency.types false in
 private theorem mapped_find?_fixed_none (source : DirectTraceLanguage)
     {fixedId : RuleId} (shortLength : fixedId.value.length < 13) :
-    (source.language.rewrites.map rewriteStepRule).find?
+    (source.toLanguageDef.rewrites.map rewriteStepRule).find?
         (fun candidate => decide (candidate.id = fixedId)) = none := by
   apply List.find?_eq_none.mpr
   intro candidate candidateMember
   obtain ⟨rewrite, -, candidateEq⟩ := List.mem_map.mp candidateMember
   subst candidateEq
-  simp only [decide_eq_true_eq, rewriteStepRule_id]
+  simp only [rewriteStepRule_id]
   intro idEq
   have valueEq : ("step-rewrite-" ++ rewrite.name : String) =
-      fixedId.value := congrArg RuleId.value idEq
+      fixedId.value := congrArg RuleId.value (of_decide_eq_true idEq)
   have lengthEq := congrArg String.length valueEq
   rw [length_step_rewrite_id] at lengthEq
   omega
 
 /-- Looking up the reflexivity identifier yields the reflexivity schema. -/
 theorem generated_lookup_refl (source : DirectTraceLanguage) :
-    (stepPresentation source).lookupRule? ⟨"steps-refl"⟩ =
+    (stepTraceDefinition source).lookupRule? ⟨"steps-refl"⟩ =
       some stepReflRule := by
-  show (source.language.rewrites.map rewriteStepRule ++
+  show (source.toLanguageDef.rewrites.map rewriteStepRule ++
       [stepReflRule, stepTransRule]).find? _ = _
   rw [List.find?_append,
     mapped_find?_fixed_none source (fixedId := ⟨"steps-refl"⟩)
@@ -2030,9 +2165,9 @@ theorem generated_lookup_refl (source : DirectTraceLanguage) :
 
 /-- Looking up the transitivity identifier yields the transitivity schema. -/
 theorem generated_lookup_trans (source : DirectTraceLanguage) :
-    (stepPresentation source).lookupRule? ⟨"steps-trans"⟩ =
+    (stepTraceDefinition source).lookupRule? ⟨"steps-trans"⟩ =
       some stepTransRule := by
-  show (source.language.rewrites.map rewriteStepRule ++
+  show (source.toLanguageDef.rewrites.map rewriteStepRule ++
       [stepReflRule, stepTransRule]).find? _ = _
   rw [List.find?_append,
     mapped_find?_fixed_none source (fixedId := ⟨"steps-trans"⟩)
@@ -2044,12 +2179,12 @@ theorem generated_lookup_trans (source : DirectTraceLanguage) :
 or one of the two trace schemas. -/
 theorem generated_lookup_inversion (source : DirectTraceLanguage)
     {ruleId : RuleId} {rule : RuleSchema}
-    (lookup : (stepPresentation source).lookupRule? ruleId = some rule) :
-    (∃ rewrite ∈ source.language.rewrites, rule = rewriteStepRule rewrite) ∨
+    (lookup : (stepTraceDefinition source).lookupRule? ruleId = some rule) :
+    (∃ rewrite ∈ source.toLanguageDef.rewrites, rule = rewriteStepRule rewrite) ∨
       rule = stepReflRule ∨ rule = stepTransRule := by
-  have member : rule ∈ (stepPresentation source).rules :=
+  have member : rule ∈ (stepTraceDefinition source).rules :=
     List.mem_of_find?_eq_some lookup
-  have memberSplit : rule ∈ source.language.rewrites.map rewriteStepRule ∨
+  have memberSplit : rule ∈ source.toLanguageDef.rewrites.map rewriteStepRule ∨
       rule ∈ [stepReflRule, stepTransRule] := List.mem_append.mp member
   rcases memberSplit with mapped | fixed
   · obtain ⟨rewrite, rewriteMember, ruleEq⟩ := List.mem_map.mp mapped
@@ -2125,6 +2260,7 @@ theorem rewritePremiseJudgments_hole :
             tracePremisesModed_cons_inversion chain
           simp [rewritePremiseJudgments_congruence_cons, patternsHoleSkeleton,
             sourceHole, targetHole, inductionHypothesis rest]
+      | scopedStep step => simp [tracePremisesModed] at chain
       | freshness condition => simp [tracePremisesModed] at chain
       | relationQuery relation arguments => simp [tracePremisesModed] at chain
       | forAll collection parameter body => simp [tracePremisesModed] at chain
@@ -2148,6 +2284,11 @@ theorem mem_rewritePremiseJudgments {premises : List Premise}
           · obtain ⟨s, t, premiseMember, patternEq⟩ :=
               inductionHypothesis tailMember
             exact ⟨s, t, List.mem_cons_of_mem _ premiseMember, patternEq⟩
+      | scopedStep step =>
+          obtain ⟨s, t, premiseMember, patternEq⟩ :=
+            inductionHypothesis (by simpa [rewritePremiseJudgments]
+              using member)
+          exact ⟨s, t, List.mem_cons_of_mem _ premiseMember, patternEq⟩
       | freshness condition =>
           obtain ⟨s, t, premiseMember, patternEq⟩ :=
             inductionHypothesis (by simpa [rewritePremiseJudgments]
@@ -2179,18 +2320,18 @@ theorem mem_patternsOccurrenceNames {patterns : List Pattern}
 /-! ### Per-pattern facts from schema validity -/
 
 theorem isValidV1_pattern_wellScoped {rule : RuleSchema}
-    (ruleValid : RuleSchema.isValidV1 rule = true) {pattern : Pattern}
+    (ruleValid : RuleSchema.isLocallyValid rule = true) {pattern : Pattern}
     (patternMember : pattern ∈ RuleSchema.patterns rule) :
     Pattern.isWellScoped pattern = true := by
-  unfold RuleSchema.isValidV1 at ruleValid
+  unfold RuleSchema.isLocallyValid at ruleValid
   simp only [Bool.and_eq_true] at ruleValid
   exact List.all_eq_true.mp ruleValid.1.1.2 pattern patternMember
 
 theorem isValidV1_pattern_canonical {rule : RuleSchema}
-    (ruleValid : RuleSchema.isValidV1 rule = true) {pattern : Pattern}
+    (ruleValid : RuleSchema.isLocallyValid rule = true) {pattern : Pattern}
     (patternMember : pattern ∈ RuleSchema.patterns rule) :
     Pattern.hasCanonicalBinderMetadata pattern = true := by
-  unfold RuleSchema.isValidV1 at ruleValid
+  unfold RuleSchema.isLocallyValid at ruleValid
   simp only [Bool.and_eq_true] at ruleValid
   exact List.all_eq_true.mp ruleValid.2 pattern patternMember
 
@@ -2246,26 +2387,26 @@ theorem argumentsValidAt_three_inversion
                     valid.2.2.1.1, valid.2.2.1.2⟩
               | cons fourth rest => simp [argumentsValidAt] at valid
 
-/-! ### The validated generated presentation -/
+/-! ### The validated generated definition -/
 
-/-- The generated presentation together with its admission evidence. -/
+/-- The generated definition together with its admission evidence. -/
 def generatedValidated (source : DirectTraceLanguage)
-    (valid : (stepPresentation source).isValidV2 = true) :
-    ValidatedPresentation :=
-  ⟨stepPresentation source, valid⟩
+    (valid : (stepTraceDefinition source).isValid = true) :
+    ValidatedCalculusLanguageDef :=
+  ⟨stepTraceDefinition source, valid⟩
 
 @[simp] theorem generatedValidated_fst (source : DirectTraceLanguage)
-    (valid : (stepPresentation source).isValidV2 = true) :
-    (generatedValidated source valid).1 = stepPresentation source := rfl
+    (valid : (stepTraceDefinition source).isValid = true) :
+    (generatedValidated source valid).1 = stepTraceDefinition source := rfl
 
 /-- V1 validity of a generated rewrite schema, extracted from generated
-presentation admission. -/
+definition admission. -/
 theorem generated_rule_isValidV1 (source : DirectTraceLanguage)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {rewrite : RewriteRule}
-    (rewriteMember : rewrite ∈ source.language.rewrites) :
-    RuleSchema.isValidV1 (rewriteStepRule rewrite) = true :=
-  rule_isValidV1_of_isValidV2 valid
+    (rewriteMember : rewrite ∈ source.toLanguageDef.rewrites) :
+    RuleSchema.isLocallyValid (rewriteStepRule rewrite) = true :=
+  rule_isValidV1_of_isValid valid
     (List.mem_append_left _ (List.mem_map_of_mem rewriteMember))
 
 theorem rewritePremiseJudgments_mem_of_congruence :
@@ -2285,6 +2426,9 @@ theorem rewritePremiseJudgments_mem_of_congruence :
         | congruence s t =>
             rw [rewritePremiseJudgments_congruence_cons]
             exact List.mem_cons_of_mem _ (inductionHypothesis tailMember)
+        | scopedStep step =>
+            simpa [rewritePremiseJudgments] using
+              inductionHypothesis tailMember
         | freshness condition =>
             simpa [rewritePremiseJudgments] using
               inductionHypothesis tailMember
@@ -2298,9 +2442,9 @@ theorem rewritePremiseJudgments_mem_of_congruence :
 /-- The zipped positional assignment covers every occurrence name of every
 schema pattern of the generated rule. -/
 theorem generated_zip_cover (source : DirectTraceLanguage)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {rewrite : RewriteRule}
-    (rewriteMember : rewrite ∈ source.language.rewrites)
+    (rewriteMember : rewrite ∈ source.toLanguageDef.rewrites)
     {arguments : List Pattern}
     (argumentsValid : argumentsValidAt
       (rewriteStepRule rewrite).metavariables arguments = true)
@@ -2320,10 +2464,10 @@ theorem generated_zip_cover (source : DirectTraceLanguage)
 binding application with the positional assignment, on premises and
 conclusion alike. -/
 theorem generated_rewrite_instantiation (source : DirectTraceLanguage)
-    (valid : (stepPresentation source).isValidV2 = true)
-    (nodupNames : (source.language.rewrites.map RewriteRule.name).Nodup)
+    (valid : (stepTraceDefinition source).isValid = true)
+    (nodupNames : (source.toLanguageDef.rewrites.map RewriteRule.name).Nodup)
     {rewrite : RewriteRule}
-    (rewriteMember : rewrite ∈ source.language.rewrites)
+    (rewriteMember : rewrite ∈ source.toLanguageDef.rewrites)
     (ruleAdequate : rewriteDirectTraceAdequate rewrite = true)
     {arguments : List Pattern}
     (argumentsValid : argumentsValidAt
@@ -2361,7 +2505,7 @@ theorem generated_rewrite_instantiation (source : DirectTraceLanguage)
     (rewriteStepRule rewrite) arguments (rewriteStepRule_sideConditions rewrite)
   simp only [instantiateRule?, generatedValidated_fst]
   rw [generated_lookup_rewrite source nodupNames rewriteMember]
-  simp only [argumentsValid, if_true, sideConditionsTrue,
+  simp only [argumentsValid, ite_true, sideConditionsTrue,
     instantiateSchemas?, instantiateSchema?, rewriteStepRule_premises,
     rewriteStepRule_conclusion, premisesAligned, conclusionAligned,
     option_some_bind, applyBindings_stepJudgment]
@@ -2371,13 +2515,13 @@ theorem generated_rewrite_instantiation (source : DirectTraceLanguage)
 mutual
 
 /-- Height of a checked derivation. -/
-def derivationHeight {presentation : ValidatedPresentation} :
-    {goal : Pattern} → Derivation presentation goal → Nat
+def derivationHeight {definition : ValidatedCalculusLanguageDef} :
+    {goal : Pattern} → Derivation definition goal → Nat
   | _, .byRule _ _ children => derivationListHeight children + 1
 
 /-- Combined height of ordered child derivations. -/
-def derivationListHeight {presentation : ValidatedPresentation} :
-    {goals : List Pattern} → DerivationList presentation goals → Nat
+def derivationListHeight {definition : ValidatedCalculusLanguageDef} :
+    {goals : List Pattern} → DerivationList definition goals → Nat
   | _, .nil => 0
   | _, .cons head tail => derivationHeight head + derivationListHeight tail
 
@@ -2386,24 +2530,24 @@ end
 /-! ### Soundness: checked trace derivations are declarative reductions -/
 
 /-- The two claims proved of every checked goal of the generated
-presentation. -/
+definition. -/
 private def generalSoundClaim (source : DirectTraceLanguage)
     (goal : Pattern) : Prop :=
   (∀ stepSource stepTarget, goal = stepJudgment stepSource stepTarget →
-    langReduces source.language stepSource stepTarget) ∧
+    langReduces source.toLanguageDef stepSource stepTarget) ∧
   (∀ stepSource stepTarget, goal = stepsJudgment stepSource stepTarget →
-    Relation.ReflTransGen (langReduces source.language) stepSource stepTarget)
+    Relation.ReflTransGen (langReduces source.toLanguageDef) stepSource stepTarget)
 
 /-- Declarative premise evidence built from checked child certificates,
 walking the moded congruence chain. -/
 private theorem sound_premise_chain (source : DirectTraceLanguage)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {σ : Bindings} {heightBound : Nat}
     (childSound : ∀ {goal : Pattern}
       (child : Derivation (generatedValidated source valid) goal),
       derivationHeight child < heightBound →
       ∀ stepSource stepTarget, goal = stepJudgment stepSource stepTarget →
-        langReduces source.language stepSource stepTarget) :
+        langReduces source.toLanguageDef stepSource stepTarget) :
     ∀ (premises : List Premise)
       (children : DerivationList (generatedValidated source valid)
         ((rewritePremiseJudgments premises).map (applyBindings σ)))
@@ -2418,7 +2562,7 @@ private theorem sound_premise_chain (source : DirectTraceLanguage)
           (Bindings.lookup σ name).isSome)
       (_ : derivationListHeight children < heightBound),
       ∃ finalBindings fuel,
-        PremisesAt (engineBasePremises RelationEnv.empty) source.language
+        PremisesAt (engineBasePremises RelationEnv.empty) source.toLanguageDef
           fuel current premises finalBindings ∧
         bindingsAgreeWith σ finalBindings ∧
         (∀ name ∈ finalNames, (Bindings.lookup finalBindings name).isSome)
@@ -2497,8 +2641,8 @@ private theorem sound_premise_chain (source : DirectTraceLanguage)
 is a declarative step, and of a `Steps` judgment a declarative reduction
 sequence. -/
 private theorem general_sound_bounded (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.language = true)
-    (valid : (stepPresentation source).isValidV2 = true) :
+    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (valid : (stepTraceDefinition source).isValid = true) :
     ∀ (bound : Nat) {goal : Pattern}
       (derivation : Derivation (generatedValidated source valid) goal),
       derivationHeight derivation ≤ bound → generalSoundClaim source goal := by
@@ -2512,7 +2656,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
         instantiateRule?_eq_some_iff_application.mpr application
       simp only [instantiateRule?, generatedValidated_fst] at executable
       cases lookup :
-          (stepPresentation source).lookupRule? ruleInstance.ruleId with
+          (stepTraceDefinition source).lookupRule? ruleInstance.ruleId with
       | none => simp [lookup] at executable
       | some rule =>
           simp only [lookup] at executable
@@ -2557,7 +2701,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
               have sideConditionsTrue := RuleSchema.sideConditionsHold_of_empty
                 (rewriteStepRule rewrite) ruleInstance.arguments
                 (rewriteStepRule_sideConditions rewrite)
-              rw [if_pos argumentsValid, if_pos sideConditionsTrue]
+              rw [ite_eq_left argumentsValid, ite_eq_left sideConditionsTrue]
                 at executable
               simp only [instantiateSchemas?, instantiateSchema?,
                 rewriteStepRule_premises, rewriteStepRule_conclusion,
@@ -2612,11 +2756,14 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
                       (childSound child heightLt).1 s t gEq)
                     rewrite.premises children chain initialAgrees
                     initialCover σTargetCover heightsOK
-                have applyFinal : applyBindingsForRule source.language
+                have applyFinal : applyBindingsForRule source.toLanguageDef
                     rewrite finalBindings =
                       applyBindings (zipBindings (rewriteStepRule rewrite).metavariables
                       ruleInstance.arguments) rewrite.right := by
-                  rw [applyBindingsForRule_eq_syntactic]
+                  rw [applyBindingsForRule_eq_syntactic,
+                    applyRuleBindings_of_holeSkeletons finalBindings
+                      (rewriteDirectTraceAdequate_left ruleAdequate)
+                      (rewriteDirectTraceAdequate_right ruleAdequate)]
                   apply applyBindings_agree
                     (rewriteDirectTraceAdequate_right ruleAdequate)
                   intro name nameMember
@@ -2626,7 +2773,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
                     (finalCover name nameFinal)
                   rw [valueEq, bindingsAgreeWith_lookup finalAgrees valueEq]
                 have initialMember' : initialBindings ∈
-                    matchPatternForRule source.language rewrite
+                    matchPatternForRule source.toLanguageDef rewrite
                       (applyBindings (zipBindings (rewriteStepRule rewrite).metavariables
                       ruleInstance.arguments) rewrite.left) := by
                   rw [matchPatternForRule_eq_syntactic]
@@ -2636,7 +2783,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
               · intro stepSource stepTarget goalEq'
                 exact absurd goalEq'
                   (stepJudgment_ne_stepsJudgment _ _ _ _)
-            · rw [if_neg argumentsValid] at executable
+            · rw [ite_eq_right argumentsValid] at executable
               simp at executable
           · -- The reflexivity schema.
             by_cases argumentsValid : argumentsValidAt
@@ -2644,7 +2791,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
             · obtain ⟨point, argumentsEq, wfPoint⟩ :=
                 argumentsValidAt_one_inversion
                   (by simpa [stepReflRule] using argumentsValid)
-              rw [if_pos argumentsValid] at executable
+              rw [ite_eq_left argumentsValid] at executable
               rw [argumentsEq] at executable
               simp [stepReflRule, RuleSchema.sideConditionsHold,
                 instantiateSchemas?, instantiateSchema?,
@@ -2664,7 +2811,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
                     stepsJudgment point point =
                       stepsJudgment stepSource stepTarget)
                 rw [← sourceEq, ← targetEq]
-            · rw [if_neg argumentsValid] at executable
+            · rw [ite_eq_right argumentsValid] at executable
               simp at executable
           · -- The transitivity schema.
             by_cases argumentsValid : argumentsValidAt
@@ -2673,7 +2820,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
                   wfM, wfT⟩ :=
                 argumentsValidAt_three_inversion
                   (by simpa [stepTransRule] using argumentsValid)
-              rw [if_pos argumentsValid] at executable
+              rw [ite_eq_left argumentsValid] at executable
               rw [argumentsEq] at executable
               simp [stepTransRule, RuleSchema.sideConditionsHold,
                 instantiateSchemas?, instantiateSchema?,
@@ -2706,13 +2853,13 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
                       stepsJudgment stepSource stepTarget)
                 rw [← sourceEq, ← targetEq]
                 exact Relation.ReflTransGen.head stepFact starFact
-            · rw [if_neg argumentsValid] at executable
+            · rw [ite_eq_right argumentsValid] at executable
               simp at executable
 
 /-- Soundness of a single checked derivation. -/
 private theorem general_sound_derivation (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.language = true)
-    (valid : (stepPresentation source).isValidV2 = true) {goal : Pattern}
+    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (valid : (stepTraceDefinition source).isValid = true) {goal : Pattern}
     (derivation : Derivation (generatedValidated source valid) goal) :
     generalSoundClaim source goal :=
   general_sound_bounded source adequate valid
@@ -2768,6 +2915,7 @@ theorem tracePremisesModed_premise_occ :
               exact tracePremisesModed_extends restChain name
                 (List.mem_append_right _ nameMember)
           · exact inductionHypothesis restChain tailMember
+      | scopedStep step => simp [tracePremisesModed] at chain
       | freshness condition => simp [tracePremisesModed] at chain
       | relationQuery relation arguments => simp [tracePremisesModed] at chain
       | forAll collection parameter body => simp [tracePremisesModed] at chain
@@ -2887,7 +3035,7 @@ theorem zipBindings_bindingsArguments_lookup :
 /-! ### General instantiation of the fixed trace schemas -/
 
 theorem generated_refl_instantiates (source : DirectTraceLanguage)
-    (valid : (stepPresentation source).isValidV2 = true) {point : Pattern}
+    (valid : (stepTraceDefinition source).isValid = true) {point : Pattern}
     (wfPoint : wellFormedTerm point) :
     instantiateRule? (generatedValidated source valid)
         ⟨⟨"steps-refl"⟩, [point]⟩ =
@@ -2903,10 +3051,10 @@ theorem generated_refl_instantiates (source : DirectTraceLanguage)
 /-- Checked child certificates and final-binding facts, built by walking a
 moded congruence chain alongside its declarative premise evidence. -/
 private theorem complete_premise_chain (source : DirectTraceLanguage)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {innerFuel : Nat}
     (stepComplete : ∀ {stepSource stepTarget : Pattern},
-      StepAt (engineBasePremises RelationEnv.empty) source.language
+      StepAt (engineBasePremises RelationEnv.empty) source.toLanguageDef
         innerFuel stepSource stepTarget →
       wellFormedTerm stepSource →
       Nonempty (Derivation (generatedValidated source valid)
@@ -2915,7 +3063,7 @@ private theorem complete_premise_chain (source : DirectTraceLanguage)
       (_ : tracePremisesModed boundNames premises = some finalNames)
       {current finalBindings : Bindings}
       (_ : PremisesAt (engineBasePremises RelationEnv.empty)
-        source.language innerFuel current premises finalBindings)
+        source.toLanguageDef innerFuel current premises finalBindings)
       (_ : ∀ sourcePattern targetPattern,
         Premise.congruence sourcePattern targetPattern ∈ premises →
         Pattern.isWellScoped sourcePattern = true ∧
@@ -3039,10 +3187,10 @@ private theorem complete_premise_chain (source : DirectTraceLanguage)
 checker-well-formed source has a checked `Step` certificate, and steps
 preserve checker well-formedness. -/
 private theorem general_complete_stepAt (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.language = true)
-    (valid : (stepPresentation source).isValidV2 = true) :
+    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (valid : (stepTraceDefinition source).isValid = true) :
     ∀ (fuel : Nat) {stepSource stepTarget : Pattern},
-      StepAt (engineBasePremises RelationEnv.empty) source.language fuel
+      StepAt (engineBasePremises RelationEnv.empty) source.toLanguageDef fuel
         stepSource stepTarget →
       wellFormedTerm stepSource →
       Nonempty (Derivation (generatedValidated source valid)
@@ -3148,7 +3296,10 @@ private theorem general_complete_stepAt (source : DirectTraceLanguage)
               name patternName
           have targetEq : applyBindings finalBindings rewrite.right =
               stepTarget := by
-            rw [applyBindingsForRule_eq_syntactic] at applyEq
+            rw [applyBindingsForRule_eq_syntactic,
+              applyRuleBindings_of_holeSkeletons finalBindings
+                (rewriteDirectTraceAdequate_left ruleAdequate)
+                (rewriteDirectTraceAdequate_right ruleAdequate)] at applyEq
             exact applyEq
           have leftComponent : applyBindings
               (zipBindings (rewriteStepRule rewrite).metavariables
@@ -3196,7 +3347,7 @@ private theorem general_complete_stepAt (source : DirectTraceLanguage)
             childList⟩, wfTarget⟩
 
 theorem generated_trans_instantiates (source : DirectTraceLanguage)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {stepSource middle stepTarget : Pattern}
     (wfSource : wellFormedTerm stepSource) (wfMiddle : wellFormedTerm middle)
     (wfTarget : wellFormedTerm stepTarget) :
@@ -3221,13 +3372,13 @@ theorem generated_trans_instantiates (source : DirectTraceLanguage)
 direct-trace language, a checked `Step` certificate from a checker-well-formed
 source exists exactly when the language takes the declarative step. -/
 theorem directTrace_step_adequacy (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.language = true)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
     (wfSource : wellFormedTerm stepSource) :
     Nonempty (Derivation (generatedValidated source valid)
         (stepJudgment stepSource stepTarget)) ↔
-      langReduces source.language stepSource stepTarget := by
+      langReduces source.toLanguageDef stepSource stepTarget := by
   constructor
   · rintro ⟨derivation⟩
     exact (general_sound_derivation source adequate valid derivation).1
@@ -3238,20 +3389,20 @@ theorem directTrace_step_adequacy (source : DirectTraceLanguage)
 
 /-- Declarative steps preserve the checker's argument discipline. -/
 theorem directTrace_step_preserves_wellFormed (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.language = true)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
-    (step : langReduces source.language stepSource stepTarget)
+    (step : langReduces source.toLanguageDef stepSource stepTarget)
     (wfSource : wellFormedTerm stepSource) : wellFormedTerm stepTarget := by
   obtain ⟨fuel, evidence⟩ := step
   exact (general_complete_stepAt source adequate valid fuel evidence
     wfSource).2
 
 private theorem general_star_complete (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.language = true)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
-    (star : Relation.ReflTransGen (langReduces source.language)
+    (star : Relation.ReflTransGen (langReduces source.toLanguageDef)
       stepSource stepTarget)
     (wfSource : wellFormedTerm stepSource) :
     Nonempty (Derivation (generatedValidated source valid)
@@ -3285,13 +3436,13 @@ private theorem general_star_complete (source : DirectTraceLanguage)
 checker-well-formed source exists exactly when the language takes a
 reflexive-transitive reduction sequence. -/
 theorem directTrace_steps_adequacy (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.language = true)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
     (wfSource : wellFormedTerm stepSource) :
     Nonempty (Derivation (generatedValidated source valid)
         (stepsJudgment stepSource stepTarget)) ↔
-      Relation.ReflTransGen (langReduces source.language)
+      Relation.ReflTransGen (langReduces source.toLanguageDef)
         stepSource stepTarget := by
   constructor
   · rintro ⟨derivation⟩
@@ -3301,13 +3452,13 @@ theorem directTrace_steps_adequacy (source : DirectTraceLanguage)
     exact (general_star_complete source adequate valid star wfSource).1
 
 /-- One-step reduction is exactly existence of an accepted finite
-certificate over the generated presentation. -/
+certificate over the generated definition. -/
 theorem directTrace_step_iff_certificate (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.language = true)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
     (wfSource : wellFormedTerm stepSource) :
-    langReduces source.language stepSource stepTarget ↔
+    langReduces source.toLanguageDef stepSource stepTarget ↔
       ∃ proof : RawProof,
         checkRaw (generatedValidated source valid)
           (stepJudgment stepSource stepTarget) proof = true := by
@@ -3319,13 +3470,13 @@ theorem directTrace_step_iff_certificate (source : DirectTraceLanguage)
     exact checkRaw_soundness accepted
 
 /-- Reachability is exactly existence of an accepted finite trace
-certificate over the generated presentation. -/
+certificate over the generated definition. -/
 theorem directTrace_reachability_iff_certificate (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.language = true)
-    (valid : (stepPresentation source).isValidV2 = true)
+    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
     (wfSource : wellFormedTerm stepSource) :
-    Relation.ReflTransGen (langReduces source.language)
+    Relation.ReflTransGen (langReduces source.toLanguageDef)
         stepSource stepTarget ↔
       ∃ proof : RawProof,
         checkRaw (generatedValidated source valid)

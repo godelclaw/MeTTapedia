@@ -337,12 +337,8 @@ lemma cartanFiberWeight_conjugate (n j : ℕ) (β α : ℝ) (u : ℕ → Fin 4 �
     cartanFiberWeight n j β α u hu S (fun i=>(axisTurn 2)⁻¹*v i*axisTurn 2)=
       cartanFiberWeight n j β α u hu S v := by
   apply freeFiberWeight_conjugate
-  · funext e
-    change axisTurn 2*SU2WilsonAveragedFlat.cartan (u 0 e.2) (hu 0 e.2)*(axisTurn 2)⁻¹=_
-    rw [axisTurn_two_eq_flipElement]
-    erw [(SU2WilsonAveragedCartanJets.cartan_commute Complex.I (u 0 e.2)
-      (by simp) (hu 0 e.2)).eq,mul_assoc,mul_inv_cancel,mul_one]
-    rfl
+  · rw [axisTurn_two_eq_flipElement]
+    exact SU2WilsonAveragedCartanJets.gauge_cartanFamily_flip n u hu 0
   · intro k
     simpa only [axisTurn_two_eq_flipElement] using
       SU2WilsonAveragedCartanJets.gauge_cartanFamily_flip n u hu k

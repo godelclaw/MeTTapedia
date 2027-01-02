@@ -34,7 +34,7 @@ private theorem linear_frames {Y G : Type*} [MeasureSpace Y] [MeasureSpace G]
   intro i _
   let f (p : History T Y G × (ι → ℍ)) := shift (flow (framesAt D' p.1) i.val) p.2
   have hm : Measurable f :=
-    measurable_pi_lambda _ fun j => (measurable_flow hD i.val j).comp
+    Measurable.of_eval fun j => (measurable_flow hD i.val j).comp
       (measurable_fst.prodMk ((measurable_pi_apply j).comp measurable_snd))
   exact (hL i).comp (measurable_fst.prodMk hm)
 

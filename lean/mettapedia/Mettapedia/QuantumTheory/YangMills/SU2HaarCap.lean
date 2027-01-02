@@ -141,7 +141,7 @@ theorem cap_product (hz : 0 < z) (hu : z ≤ 1) (x : ι → SU2) :
     (z^3/96)^Fintype.card ι ≤ ∫ v : ι → SU2, ∏ i, cap z (x i) (v i) := by
   rw [volume_pi,integral_fintype_prod_eq_prod (fun i => cap z (x i)),
     ← card_univ,← prod_const]
-  exact prod_le_prod (fun _ _ => by positivity) (fun _ _ => cap_lower hz hu _)
+  exact prod_le_prod₀ (fun _ _ => by positivity) (fun _ _ => cap_lower hz hu _)
 
 /-- Lower bound a product Haar integral by comparison throughout
 one neighborhood. The center may depend on the value being bounded. -/

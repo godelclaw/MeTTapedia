@@ -24,8 +24,8 @@ theorem criterion (C : ℝ) : Repair f g C ↔
     rwa [hb.zero hc,sub_zero] at he
   intro h p q hp hq
   generalize hn : size p q = n
-  induction n using Nat.strong_induction_on generalizing p q with
-  | h n ih =>
+  induction n using Nat.strongRecOn generalizing p q with
+  | ind n ih =>
     by_cases he : Exact f g p q
     · exact ⟨_,_,_,Core.whole hp hq he,by rw [(loss_zero hp hq).mpr he,mul_zero,sub_self]⟩
     by_cases hb : Blocked f g p q

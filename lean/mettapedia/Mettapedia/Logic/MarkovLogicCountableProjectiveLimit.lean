@@ -1,6 +1,8 @@
-import Mathlib.Probability.Kernel.CondDistrib
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mettapedia.Logic.MarkovLogicCountableProjectiveExtension
+module
+
+public import Mathlib.Probability.Kernel.CondDistrib
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mettapedia.Logic.MarkovLogicCountableProjectiveExtension
 
 /-!
 # Countable Boolean Projective Limits
@@ -17,6 +19,9 @@ This is the agreed high-confidence route to the first honest global
 measure theorem: prove the generic countable Boolean extension layer first, then
 instantiate it for the MLN limit-family.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicCountableProjectiveLimit
 
@@ -100,8 +105,7 @@ noncomputable def initialBoolMeasure : Measure Bool :=
 instance initialBoolMeasure_isProbabilityMeasure :
     IsProbabilityMeasure (initialBoolMeasure μ) := by
   unfold initialBoolMeasure
-  exact Measure.isProbabilityMeasure_map
-    (MeasurableEquiv.piUnique (fun _ : Finset.Iic 0 => Bool)).measurable.aemeasurable
+  infer_instance
 
 /-- Recover the one-step kernel from the `n + 1` prefix law by conditioning the
 last coordinate on the first `n + 1` coordinates. -/
@@ -152,6 +156,7 @@ theorem nextKernel_compProd_eq_map
       (μ := μ (n + 1))
       (X := frestrictLe₂ (π := fun _ : ℕ => Bool) (Nat.le_succ n))
       (Y := lastCoord n)
+      (measurable_frestrictLe₂ _).aemeasurable
       ((measurable_lastCoord n).aemeasurable))
   rw [hμ n (n + 1) (Nat.le_succ n)] at hcond
   simpa [nextKernel] using hcond

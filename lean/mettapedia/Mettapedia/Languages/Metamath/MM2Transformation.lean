@@ -1,20 +1,34 @@
-import Mettapedia.GSLT.LanguageDef.PresentationSensitiveTransformation
-import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
-import Mettapedia.Languages.Metamath.MM2DataEncoding
-import Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
-import Mettapedia.Languages.Metamath.MM2Target
-import Mettapedia.Languages.Metamath.SourceStateNativeTypes
-import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.InvertibleHead
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+module
+
+public import Mettapedia.GSLT.LanguageDef.LanguageDefTransformation
+public import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+public import Mettapedia.Languages.Metamath.MM2DataEncoding
+public import Mettapedia.Languages.Metamath.MM2NormalDataRows
+public import Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
+public import Mettapedia.Languages.Metamath.MM2Target
+public import Mettapedia.Languages.Metamath.SourceStateNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternFactorOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.InvertibleHead
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchReadback
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkObservation
+public import Mettapedia.Languages.ProcessCalculi.MORK.PatternMatchTrace
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+
+@[expose] public section
 
 /-!
-# Presentation-sensitive Metamath to MM2 transformation
+# Authored Metamath to MM2 transformation
 
 This module starts the executable compiler at its proper boundary.  Its source
-input is an admitted authored Metamath scope, including the generated inference
-presentation.  Its target input is the existing reflective MM2 GSLT together
+input is an admitted authored Metamath scope, including its generated inference
+language.  Its target input is the existing reflective MM2 GSLT together
 with the ordinary MM2 surface renderer.  Neither input is replaced by a file
 name, digest, or implementation callback.
 
@@ -28,7 +42,7 @@ the current slice with a complete Metamath verifier.
 
 namespace Mettapedia.Languages.Metamath.MM2Transformation
 
-open Mettapedia.GSLT.ProofRelevantPresentation
+open Mettapedia.GSLT.ProofRelevant
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.Metamath.InferenceProjection
 open Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
@@ -44,17 +58,17 @@ open Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveComputable
 open Mettapedia.Languages.ProcessCalculi.MORK.WQComputable
 open Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
 
-/-! ## Supplied Metamath verifier presentation -/
+/-! ## Supplied Metamath verifier GSLT -/
 
-/-- A compiler input that presents the authored Metamath state calculus
+/-- A compiler input that exposes the authored Metamath state calculus
 through an operational GSLT and an exact proof-relevant translation.  The
-translation prevents an endpoint-correct presentation from erasing distinct
+translation prevents an endpoint-correct encoding from erasing distinct
 source transition occurrences.  The finite operation spine is inspectable
 compiler input; it must cover every authored state action and cannot contain
 duplicate operation occurrences. -/
 structure MetamathVerifierGSLT where
-  operational : PresentedGSLT
-  exact : ExactTranslation SourceStateGSLT.presented operational
+  operational : ProofRelevantGSLT
+  exact : ExactTranslation SourceStateGSLT.system operational
   operations : List SourceOperation
   operations_nodup : operations.Nodup
   action_operation_mem : ∀ action : StateAction,
@@ -76,11 +90,11 @@ theorem step_iff (sourceGSLT : MetamathVerifierGSLT)
   constructor
   · intro targetStep
     obtain ⟨targetEvidence⟩ :=
-      sourceGSLT.operational.steps.present targetStep
-    exact SourceStateGSLT.presented.steps.erase
+      sourceGSLT.operational.steps.witness targetStep
+    exact SourceStateGSLT.system.steps.erase
       ((sourceGSLT.exact.evidenceEquiv source target).symm targetEvidence)
   · intro sourceStep
-    obtain ⟨sourceEvidence⟩ := SourceStateGSLT.presented.steps.present sourceStep
+    obtain ⟨sourceEvidence⟩ := SourceStateGSLT.system.steps.witness sourceStep
     exact sourceGSLT.operational.steps.erase
       (sourceGSLT.exact.toTranslation.mapEvidence sourceEvidence)
 
@@ -88,12 +102,12 @@ theorem step_iff (sourceGSLT : MetamathVerifierGSLT)
 source endpoints; endpoint agreement alone is not an admissible substitute. -/
 def evidenceFibreEquiv (sourceGSLT : MetamathVerifierGSLT)
     (source target : SourceState) :
-    SourceStateGSLT.StepEvidence source target ≃
+    SourceStateGSLT.TransitionEvidence source target ≃
       sourceGSLT.operational.steps.Evidence
         (sourceGSLT.embedState source) (sourceGSLT.embedState target) :=
   sourceGSLT.exact.evidenceEquiv source target
 
-/-- Every admissible verifier presentation covers the normal-proof operation.
+/-- Every admissible verifier GSLT covers the normal-proof operation.
 This is forced by the authored action family, rather than assumed by the
 normal-slice transformer. -/
 theorem normal_operation_mem (sourceGSLT : MetamathVerifierGSLT)
@@ -106,7 +120,7 @@ theorem normal_operation_mem (sourceGSLT : MetamathVerifierGSLT)
       (.theoremNormal label formula proofLabels)
 
 /-- A purported verifier input whose operation spine omits normal proofs is
-rejected by the source-presentation contract. -/
+rejected by the source-language contract. -/
 theorem no_input_without_normal_operation
     (sourceGSLT : MetamathVerifierGSLT)
     (missing : SourceOperation.checkTheoremNormal ∉ sourceGSLT.operations) :
@@ -116,11 +130,11 @@ theorem no_input_without_normal_operation
 
 end MetamathVerifierGSLT
 
-/-- The repository's authored source-state presentation as a verifier
+/-- The repository's authored source-state GSLT as a verifier
 compiler input. -/
 def authoredMetamathVerifierGSLT : MetamathVerifierGSLT where
-  operational := SourceStateGSLT.presented
-  exact := ExactTranslation.id SourceStateGSLT.presented
+  operational := SourceStateGSLT.system
+  exact := ExactTranslation.id SourceStateGSLT.system
   operations := SourceStateGSLT.stateOperations
   operations_nodup := by decide
   action_operation_mem := SourceStateGSLT.action_operation_mem_stateOperations
@@ -152,25 +166,6 @@ theorem MetamathVerifierGSLT.native_type_iff_source_step
   simp [hypothesisLookupRows]
 
 /-! ## Source-derived assertion execution indexes -/
-
-/-- Runtime lookup for the caller's symmetric DV relation.  The authored
-source stores each pair canonically once; MM2 needs no string-order primitive
-because the compiler emits both licensed query orientations as data. -/
-def callerDVRow (scopeOwner : Atom) (left right : String) : Atom :=
-  .expression
-    [.symbol "mm-caller-dv", scopeOwner, stringAtom left, stringAtom right]
-
-def callerDVRowsForPair (scopeOwner : Atom)
-    (pair : String × String) : List Atom :=
-  [callerDVRow scopeOwner pair.1 pair.2,
-   callerDVRow scopeOwner pair.2 pair.1]
-
-def callerDVRowsOfPairs (scopeOwner : Atom)
-    (pairs : List (String × String)) : List Atom :=
-  (pairs.map (callerDVRowsForPair scopeOwner)).flatten
-
-def callerDVRows (scopeOwner : Atom) (state : SourceState) : List Atom :=
-  callerDVRowsOfPairs scopeOwner state.proofDistinctVariables
 
 /-- Directly supplied MM2 caller-DV rows denote exactly the symmetric
 relation generated by the supplied ordered source pair list.  Later verifier
@@ -227,7 +222,7 @@ theorem callerDVRow_mem_callerDVRows_iff (scopeOwner : Atom)
 This predicate is stated directly over the authored assertion fields rather
 than by referring back to `assertionExecutionRowsFor`; it is the reflection
 boundary used by later operational proofs. -/
-def AssertionExecutionRowFor (scopeOwner : Atom) (assertionPosition : Nat)
+@[expose] def AssertionExecutionRowFor (scopeOwner : Atom) (assertionPosition : Nat)
     (assertion : SourceAssertion) (row : Atom) : Prop :=
   assertionHeaderRow scopeOwner assertionPosition assertion = row ∨
   (∃ (position : Nat) (inBounds : position < assertion.hypotheses.length),
@@ -250,23 +245,16 @@ def AssertionExecutionRowFor (scopeOwner : Atom) (assertionPosition : Nat)
 
 /-- One derived assertion row is licensed by an exact occurrence of an
 assertion in the admitted ordered source database. -/
-def AssertionExecutionRowFrom (scopeOwner : Atom) (state : SourceState)
+@[expose] def AssertionExecutionRowFrom (scopeOwner : Atom) (state : SourceState)
     (row : Atom) : Prop :=
   ∃ (assertionPosition : Nat)
       (inBounds : assertionPosition < state.assertions.length),
     AssertionExecutionRowFor scopeOwner assertionPosition
       state.assertions[assertionPosition] row
 
-/-- Execution indexes are derived from every actual assertion in the admitted
-source state.  They do not inspect a filename, digest, or external database. -/
-def assertionExecutionRows (scopeOwner : Atom)
-    (state : SourceState) : List Atom :=
-  (state.assertions.mapIdx fun position assertion =>
-    assertionExecutionRowsFor scopeOwner position assertion).flatten
-
 /-- A source-licensed caller-DV lookup row, stated independently of the
 concrete list construction. -/
-def CallerDVRowFrom (scopeOwner : Atom) (state : SourceState)
+@[expose] def CallerDVRowFrom (scopeOwner : Atom) (state : SourceState)
     (row : Atom) : Prop :=
   ∃ left right,
     DVRelation state.proofDistinctVariables left right ∧
@@ -274,15 +262,10 @@ def CallerDVRowFrom (scopeOwner : Atom) (state : SourceState)
 
 /-- Exact source classification of every datum read by the normal assertion
 machine. -/
-def NormalExecutionRowFrom (scopeOwner : Atom) (state : SourceState)
+@[expose] def NormalExecutionRowFrom (scopeOwner : Atom) (state : SourceState)
     (row : Atom) : Prop :=
   CallerDVRowFrom scopeOwner state row ∨
     AssertionExecutionRowFrom scopeOwner state row
-
-/-- All indexed data read by the generic normal-proof machine. -/
-def normalExecutionRows (scopeOwner : Atom)
-    (state : SourceState) : List Atom :=
-  callerDVRows scopeOwner state ++ assertionExecutionRows scopeOwner state
 
 theorem mem_assertionExecutionRowsFor_iff (scopeOwner : Atom)
     (assertionPosition : Nat) (assertion : SourceAssertion) (row : Atom) :
@@ -417,13 +400,13 @@ theorem assertionHypothesisRow_mem_normalExecutionRows
 
 /-! ## Generic normal-proof rules -/
 
-private def normalStepLocation : Atom :=
+@[expose] def normalStepLocation : Atom :=
   .expression [.symbol "00", .symbol "mm-normal-hypothesis-step"]
 
-private def normalAcceptLocation : Atom :=
+@[expose] def normalAcceptLocation : Atom :=
   .expression [.symbol "33", .symbol "mm-normal-accept"]
 
-private def normalStepPatternAtoms : List Atom :=
+@[expose] def normalStepPatternAtoms : List Atom :=
   [.expression
         [.symbol "exec", normalStepLocation,
           .var "self-input", .var "self-output"],
@@ -440,34 +423,34 @@ private def normalStepPatternAtoms : List Atom :=
         [.symbol "mm-index-successor", .var "proof",
           .var "top", .var "next-top"]]
 
-private def normalStepInput : Atom :=
+@[expose] def normalStepInput : Atom :=
   .expression (.symbol "," :: normalStepPatternAtoms)
 
-private def normalStepSelfTemplate : Atom :=
+@[expose] def normalStepSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalStepLocation,
       .var "self-input", .var "self-output"]
 
-private def normalStepControlTemplate : Atom :=
+@[expose] def normalStepControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "scope", .var "proof",
       .var "pc", .var "top"]
 
-private def normalStepNextControlTemplate : Atom :=
+@[expose] def normalStepNextControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "scope", .var "proof",
       .var "next-pc", .var "next-top"]
 
-private def normalStepStackTemplate : Atom :=
+@[expose] def normalStepStackTemplate : Atom :=
   .expression
     [.symbol "mm-stack-cell", .var "proof", .var "top",
       .var "formula", .var "pc"]
 
-private def normalStepSinks : List Sink :=
+@[expose] def normalStepSinks : List Sink :=
   [.add normalStepSelfTemplate, .remove normalStepControlTemplate,
    .add normalStepNextControlTemplate, .add normalStepStackTemplate]
 
-private def normalStepOutput : Atom :=
+@[expose] def normalStepOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -482,7 +465,7 @@ private def normalStepOutput : Atom :=
 /-- One generic persistent MM2 rule implements every active-hypothesis proof
 step.  It reads the source-derived hypothesis table; no database label is
 compiled into the rule. -/
-def normalHypothesisStepRule : Atom :=
+@[expose] def normalHypothesisStepRule : Atom :=
   .expression
     [.symbol "exec", normalStepLocation,
       normalStepInput, normalStepOutput]
@@ -490,7 +473,7 @@ def normalHypothesisStepRule : Atom :=
 /-- The supported ordinary-MM2 directive represented by the emitted
 active-hypothesis step rule.  This public boundary lets the correctness proof
 reason about the parsed target rule rather than duplicating its semantics. -/
-def normalHypothesisDirective : SourceExecFact where
+@[expose] def normalHypothesisDirective : SourceExecFact where
   atom := normalHypothesisStepRule
   loc := normalStepLocation
   rule :=
@@ -509,103 +492,103 @@ theorem extract_normalHypothesisStepRule_exact :
 
 /-! ## Floating-hypothesis assertion slice -/
 
-private def normalAssertionStartLocation : Atom :=
+@[expose] def normalAssertionStartLocation : Atom :=
   .expression [.symbol "01", .symbol "mm-normal-assertion-start"]
 
-private def normalAssertionPopLocation : Atom :=
+@[expose] def normalAssertionPopLocation : Atom :=
   .expression [.symbol "02", .symbol "mm-normal-assertion-pop"]
 
-private def normalAssertionBeginLocation : Atom :=
+@[expose] def normalAssertionBeginLocation : Atom :=
   .expression [.symbol "03", .symbol "mm-normal-assertion-begin"]
 
-private def normalAssertionFloatingLocation : Atom :=
+@[expose] def normalAssertionFloatingLocation : Atom :=
   .expression [.symbol "04", .symbol "mm-normal-assertion-floating"]
 
-private def normalAssertionFinishLocation : Atom :=
+@[expose] def normalAssertionFinishLocation : Atom :=
   .expression [.symbol "13", .symbol "mm-normal-assertion-finish"]
 
-private def normalAssertionEssentialLocation : Atom :=
+@[expose] def normalAssertionEssentialLocation : Atom :=
   .expression [.symbol "05", .symbol "mm-normal-assertion-essential"]
 
-private def normalDispatchReloadLocation : Atom :=
+@[expose] def normalDispatchReloadLocation : Atom :=
   .expression [.symbol "32", .symbol "mm-normal-dispatch-reload"]
 
-private def normalBodyMatchConstLocation : Atom :=
+@[expose] def normalBodyMatchConstLocation : Atom :=
   .expression [.symbol "06", .symbol "mm-normal-body-match-const"]
 
-private def normalBodyMatchVariableLocation : Atom :=
+@[expose] def normalBodyMatchVariableLocation : Atom :=
   .expression [.symbol "07", .symbol "mm-normal-body-match-variable"]
 
-private def normalBodyPrefixNilLocation : Atom :=
+@[expose] def normalBodyPrefixNilLocation : Atom :=
   .expression [.symbol "08", .symbol "mm-normal-body-prefix-nil"]
 
-private def normalBodyPrefixConsLocation : Atom :=
+@[expose] def normalBodyPrefixConsLocation : Atom :=
   .expression [.symbol "09", .symbol "mm-normal-body-prefix-cons"]
 
-private def normalBodyMatchNilLocation : Atom :=
+@[expose] def normalBodyMatchNilLocation : Atom :=
   .expression [.symbol "10", .symbol "mm-normal-body-match-nil"]
 
-private def normalBodyReloadLocation : Atom :=
+@[expose] def normalBodyReloadLocation : Atom :=
   .expression [.symbol "11", .symbol "mm-normal-body-reload"]
 
-private def normalAssertionEssentialCompleteLocation : Atom :=
+@[expose] def normalAssertionEssentialCompleteLocation : Atom :=
   .expression [.symbol "12", .symbol "mm-normal-essential-complete"]
 
-private def normalBodyBuildConstLocation : Atom :=
+@[expose] def normalBodyBuildConstLocation : Atom :=
   .expression [.symbol "23", .symbol "mm-normal-body-build-const"]
 
-private def normalBodyBuildVariableLocation : Atom :=
+@[expose] def normalBodyBuildVariableLocation : Atom :=
   .expression [.symbol "24", .symbol "mm-normal-body-build-variable"]
 
-private def normalBodyBuildPrefixNilLocation : Atom :=
+@[expose] def normalBodyBuildPrefixNilLocation : Atom :=
   .expression [.symbol "25", .symbol "mm-normal-body-build-prefix-nil"]
 
-private def normalBodyBuildPrefixConsLocation : Atom :=
+@[expose] def normalBodyBuildPrefixConsLocation : Atom :=
   .expression [.symbol "26", .symbol "mm-normal-body-build-prefix-cons"]
 
-private def normalBodyBuildNilLocation : Atom :=
+@[expose] def normalBodyBuildNilLocation : Atom :=
   .expression [.symbol "27", .symbol "mm-normal-body-build-nil"]
 
-private def normalBodyReverseConsLocation : Atom :=
+@[expose] def normalBodyReverseConsLocation : Atom :=
   .expression [.symbol "28", .symbol "mm-normal-body-reverse-cons"]
 
-private def normalBodyReverseNilLocation : Atom :=
+@[expose] def normalBodyReverseNilLocation : Atom :=
   .expression [.symbol "29", .symbol "mm-normal-body-reverse-nil"]
 
-private def normalBodyBuildReloadLocation : Atom :=
+@[expose] def normalBodyBuildReloadLocation : Atom :=
   .expression [.symbol "30", .symbol "mm-normal-body-build-reload"]
 
-private def normalAssertionResultCompleteLocation : Atom :=
+@[expose] def normalAssertionResultCompleteLocation : Atom :=
   .expression [.symbol "31", .symbol "mm-normal-result-complete"]
 
-private def normalDVPairBeginLocation : Atom :=
+@[expose] def normalDVPairBeginLocation : Atom :=
   .expression [.symbol "14", .symbol "mm-normal-dv-pair-begin"]
 
-private def normalDVLeftConstLocation : Atom :=
+@[expose] def normalDVLeftConstLocation : Atom :=
   .expression [.symbol "15", .symbol "mm-normal-dv-left-const"]
 
-private def normalDVLeftVariableLocation : Atom :=
+@[expose] def normalDVLeftVariableLocation : Atom :=
   .expression [.symbol "16", .symbol "mm-normal-dv-left-variable"]
 
-private def normalDVRightConstLocation : Atom :=
+@[expose] def normalDVRightConstLocation : Atom :=
   .expression [.symbol "17", .symbol "mm-normal-dv-right-const"]
 
-private def normalDVRightVariableLocation : Atom :=
+@[expose] def normalDVRightVariableLocation : Atom :=
   .expression [.symbol "18", .symbol "mm-normal-dv-right-variable"]
 
-private def normalDVRightNilLocation : Atom :=
+@[expose] def normalDVRightNilLocation : Atom :=
   .expression [.symbol "19", .symbol "mm-normal-dv-right-nil"]
 
-private def normalDVLeftNilLocation : Atom :=
+@[expose] def normalDVLeftNilLocation : Atom :=
   .expression [.symbol "20", .symbol "mm-normal-dv-left-nil"]
 
-private def normalDVCompleteLocation : Atom :=
+@[expose] def normalDVCompleteLocation : Atom :=
   .expression [.symbol "21", .symbol "mm-normal-dv-complete"]
 
-private def normalDVReloadLocation : Atom :=
+@[expose] def normalDVReloadLocation : Atom :=
   .expression [.symbol "22", .symbol "mm-normal-dv-reload"]
 
-private def normalAssertionStartPatternAtoms : List Atom :=
+@[expose] def normalAssertionStartPatternAtoms : List Atom :=
   [.expression
         [.symbol "mm-normal-control", .var "scope", .var "proof",
           .var "pc", .var "top"],
@@ -616,25 +599,25 @@ private def normalAssertionStartPatternAtoms : List Atom :=
         [.symbol "mm-assertion-header", .var "scope",
           .var "assertion-position", .var "label", .var "hyp-end"]]
 
-private def normalAssertionStartInput : Atom :=
+@[expose] def normalAssertionStartInput : Atom :=
   .expression (.symbol "," :: normalAssertionStartPatternAtoms)
 
-private def normalAssertionStartControlTemplate : Atom :=
+@[expose] def normalAssertionStartControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "scope", .var "proof",
       .var "pc", .var "top"]
 
-private def normalAssertionStartPopTemplate : Atom :=
+@[expose] def normalAssertionStartPopTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-pop", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label",
       .var "hyp-end", .var "top"]
 
-private def normalAssertionStartSinks : List Sink :=
+protected def normalAssertionStartSinks : List Sink :=
   [.remove normalAssertionStartControlTemplate,
    .add normalAssertionStartPopTemplate]
 
-private def normalAssertionStartOutput : Atom :=
+@[expose] def normalAssertionStartOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -644,7 +627,7 @@ private def normalAssertionStartOutput : Atom :=
 
 /-- Enter assertion execution from an assertion label found in the source
 index.  No assertion-specific rule is emitted. -/
-def normalAssertionStartRule : Atom :=
+@[expose] def normalAssertionStartRule : Atom :=
   .expression
     [.symbol "exec", normalAssertionStartLocation,
       normalAssertionStartInput, normalAssertionStartOutput]
@@ -657,14 +640,14 @@ def normalAssertionStartDirective : SourceExecFact where
       name := "mm-normal-assertion-start"
       input := .compat (mkPattern normalAssertionStartPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalAssertionStartSinks }
+      tmpl := mkTemplate MM2Transformation.normalAssertionStartSinks }
 
 theorem extract_normalAssertionStartRule_exact :
     extractSupportedSourceExecFact normalAssertionStartRule =
       some normalAssertionStartDirective := by
   rfl
 
-private def normalAssertionPopPatternAtoms : List Atom :=
+@[expose] def normalAssertionPopPatternAtoms : List Atom :=
   [.expression
         [.symbol "exec", normalAssertionPopLocation,
           .var "self-input", .var "self-output"],
@@ -679,32 +662,32 @@ private def normalAssertionPopPatternAtoms : List Atom :=
         [.symbol "mm-index-successor", .var "proof",
           .var "previous-stack", .var "stack-cursor"]]
 
-private def normalAssertionPopInput : Atom :=
+@[expose] def normalAssertionPopInput : Atom :=
   .expression (.symbol "," :: normalAssertionPopPatternAtoms)
 
-private def normalAssertionPopSelfTemplate : Atom :=
+@[expose] def normalAssertionPopSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalAssertionPopLocation,
       .var "self-input", .var "self-output"]
 
-private def normalAssertionPopCurrentTemplate : Atom :=
+@[expose] def normalAssertionPopCurrentTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-pop", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label",
       .var "hyp-cursor", .var "stack-cursor"]
 
-private def normalAssertionPopPreviousTemplate : Atom :=
+@[expose] def normalAssertionPopPreviousTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-pop", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label",
       .var "previous-hyp", .var "previous-stack"]
 
-private def normalAssertionPopSinks : List Sink :=
+protected def normalAssertionPopSinks : List Sink :=
   [.add normalAssertionPopSelfTemplate,
    .remove normalAssertionPopCurrentTemplate,
    .add normalAssertionPopPreviousTemplate]
 
-private def normalAssertionPopOutput : Atom :=
+@[expose] def normalAssertionPopOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -716,7 +699,7 @@ private def normalAssertionPopOutput : Atom :=
 
 /-- Walk the explicit assertion and stack successor relations backward to
 find the base of the ordered mandatory-hypothesis segment. -/
-def normalAssertionPopRule : Atom :=
+@[expose] def normalAssertionPopRule : Atom :=
   .expression
     [.symbol "exec", normalAssertionPopLocation,
       normalAssertionPopInput, normalAssertionPopOutput]
@@ -729,14 +712,14 @@ def normalAssertionPopDirective : SourceExecFact where
       name := "mm-normal-assertion-pop"
       input := .compat (mkPattern normalAssertionPopPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalAssertionPopSinks }
+      tmpl := mkTemplate MM2Transformation.normalAssertionPopSinks }
 
 theorem extract_normalAssertionPopRule_exact :
     extractSupportedSourceExecFact normalAssertionPopRule =
       some normalAssertionPopDirective := by
   rfl
 
-private def normalAssertionBeginPatternAtoms : List Atom :=
+@[expose] def normalAssertionBeginPatternAtoms : List Atom :=
   [.expression
         [.symbol "mm-assertion-pop", .var "scope", .var "proof",
           .var "pc", .var "next-pc", .var "label", natAtom 0,
@@ -745,26 +728,26 @@ private def normalAssertionBeginPatternAtoms : List Atom :=
         [.symbol "mm-assertion-header", .var "scope",
           .var "assertion-position", .var "label", .var "hyp-end"]]
 
-private def normalAssertionBeginInput : Atom :=
+@[expose] def normalAssertionBeginInput : Atom :=
   .expression (.symbol "," :: normalAssertionBeginPatternAtoms)
 
-private def normalAssertionBeginPopTemplate : Atom :=
+@[expose] def normalAssertionBeginPopTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-pop", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label", natAtom 0,
       .var "stack-base"]
 
-private def normalAssertionBeginBindTemplate : Atom :=
+@[expose] def normalAssertionBeginBindTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-bind", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label", natAtom 0,
       .var "hyp-end", .var "stack-base", .var "stack-base"]
 
-private def normalAssertionBeginSinks : List Sink :=
+protected def normalAssertionBeginSinks : List Sink :=
   [.remove normalAssertionBeginPopTemplate,
    .add normalAssertionBeginBindTemplate]
 
-private def normalAssertionBeginOutput : Atom :=
+@[expose] def normalAssertionBeginOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -772,7 +755,7 @@ private def normalAssertionBeginOutput : Atom :=
       .expression
         [.symbol "+", normalAssertionBeginBindTemplate]]
 
-def normalAssertionBeginRule : Atom :=
+@[expose] def normalAssertionBeginRule : Atom :=
   .expression
     [.symbol "exec", normalAssertionBeginLocation,
       normalAssertionBeginInput, normalAssertionBeginOutput]
@@ -785,14 +768,14 @@ def normalAssertionBeginDirective : SourceExecFact where
       name := "mm-normal-assertion-begin"
       input := .compat (mkPattern normalAssertionBeginPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalAssertionBeginSinks }
+      tmpl := mkTemplate MM2Transformation.normalAssertionBeginSinks }
 
 theorem extract_normalAssertionBeginRule_exact :
     extractSupportedSourceExecFact normalAssertionBeginRule =
       some normalAssertionBeginDirective := by
   rfl
 
-private def normalAssertionFloatingPatternAtoms : List Atom :=
+@[expose] def normalAssertionFloatingPatternAtoms : List Atom :=
   [.expression
         [.symbol "exec", normalAssertionFloatingLocation,
           .var "self-input", .var "self-output"],
@@ -818,46 +801,46 @@ private def normalAssertionFloatingPatternAtoms : List Atom :=
             [.symbol "mm-formula", .var "typecode", .var "body"],
           .var "child-occurrence"]]
 
-private def normalAssertionFloatingInput : Atom :=
+@[expose] def normalAssertionFloatingInput : Atom :=
   .expression (.symbol "," :: normalAssertionFloatingPatternAtoms)
 
-private def normalAssertionFloatingSelfTemplate : Atom :=
+@[expose] def normalAssertionFloatingSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalAssertionFloatingLocation,
       .var "self-input", .var "self-output"]
 
-private def normalAssertionFloatingBindTemplate : Atom :=
+@[expose] def normalAssertionFloatingBindTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-bind", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label",
       .var "hyp-position", .var "hyp-end",
       .var "stack-position", .var "stack-base"]
 
-private def normalAssertionFloatingStackTemplate : Atom :=
+@[expose] def normalAssertionFloatingStackTemplate : Atom :=
   .expression
     [.symbol "mm-stack-cell", .var "proof", .var "stack-position",
       .expression
         [.symbol "mm-formula", .var "typecode", .var "body"],
       .var "child-occurrence"]
 
-private def normalAssertionFloatingNextBindTemplate : Atom :=
+@[expose] def normalAssertionFloatingNextBindTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-bind", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label",
       .var "next-hyp-position", .var "hyp-end",
       .var "next-stack-position", .var "stack-base"]
 
-private def normalAssertionFloatingSubstitutionTemplate : Atom :=
+@[expose] def normalAssertionFloatingSubstitutionTemplate : Atom :=
   .expression
     [.symbol "mm-substitution", .var "proof", .var "pc",
       .var "variable-name", .var "body"]
 
-private def normalAssertionFloatingChildTemplate : Atom :=
+@[expose] def normalAssertionFloatingChildTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-child", .var "proof", .var "pc",
       .var "hyp-position", .var "child-occurrence"]
 
-private def normalAssertionFloatingSinks : List Sink :=
+protected def normalAssertionFloatingSinks : List Sink :=
   [.add normalAssertionFloatingSelfTemplate,
    .remove normalAssertionFloatingBindTemplate,
    .remove normalAssertionFloatingStackTemplate,
@@ -865,7 +848,7 @@ private def normalAssertionFloatingSinks : List Sink :=
    .add normalAssertionFloatingSubstitutionTemplate,
    .add normalAssertionFloatingChildTemplate]
 
-private def normalAssertionFloatingOutput : Atom :=
+@[expose] def normalAssertionFloatingOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -884,7 +867,7 @@ private def normalAssertionFloatingOutput : Atom :=
 /-- Bind one source floating hypothesis to the body of its ordered actual
 stack formula.  The consumed child occurrence remains as indexed assertion
 evidence. -/
-def normalAssertionFloatingRule : Atom :=
+@[expose] def normalAssertionFloatingRule : Atom :=
   .expression
     [.symbol "exec", normalAssertionFloatingLocation,
       normalAssertionFloatingInput, normalAssertionFloatingOutput]
@@ -898,14 +881,14 @@ def normalAssertionFloatingDirective : SourceExecFact where
       name := "mm-normal-assertion-floating"
       input := .compat (mkPattern normalAssertionFloatingPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalAssertionFloatingSinks }
+      tmpl := mkTemplate MM2Transformation.normalAssertionFloatingSinks }
 
 theorem extract_normalAssertionFloatingRule_exact :
     extractSupportedSourceExecFact normalAssertionFloatingRule =
       some normalAssertionFloatingDirective := by
   rfl
 
-private def normalAssertionEssentialPatternAtoms : List Atom :=
+@[expose] def normalAssertionEssentialPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-assertion-bind", .var "scope", .var "proof",
         .var "pc", .var "next-pc", .var "label", .var "hyp-position",
@@ -930,10 +913,10 @@ private def normalAssertionEssentialPatternAtoms : List Atom :=
           [.symbol "mm-formula", .var "typecode", .var "actual-body"],
         .var "child-occurrence"]]
 
-private def normalAssertionEssentialInput : Atom :=
+@[expose] def normalAssertionEssentialInput : Atom :=
   .expression (.symbol "," :: normalAssertionEssentialPatternAtoms)
 
-private def normalAssertionEssentialCompleteTemplate : Atom :=
+@[expose] def normalAssertionEssentialCompleteTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-essential-complete",
       .var "scope", .var "proof", .var "pc", .var "next-pc",
@@ -941,24 +924,24 @@ private def normalAssertionEssentialCompleteTemplate : Atom :=
       .var "next-stack-position", .var "stack-base",
       .var "hyp-position", .var "child-occurrence"]
 
-private def normalAssertionEssentialBindTemplate : Atom :=
+@[expose] def normalAssertionEssentialBindTemplate : Atom :=
   normalAssertionEssentialPatternAtoms[0]'(by decide)
 
-private def normalAssertionEssentialStackTemplate : Atom :=
+@[expose] def normalAssertionEssentialStackTemplate : Atom :=
   normalAssertionEssentialPatternAtoms[4]'(by decide)
 
-private def normalAssertionEssentialMatchTemplate : Atom :=
+@[expose] def normalAssertionEssentialMatchTemplate : Atom :=
   .expression
     [.symbol "mm-body-match", .var "proof", .var "pc",
       .var "source-body", .var "actual-body",
       normalAssertionEssentialCompleteTemplate]
 
-private def normalAssertionEssentialSinks : List Sink :=
+protected def normalAssertionEssentialSinks : List Sink :=
   [.remove normalAssertionEssentialBindTemplate,
    .remove normalAssertionEssentialStackTemplate,
    .add normalAssertionEssentialMatchTemplate]
 
-private def normalAssertionEssentialOutput : Atom :=
+@[expose] def normalAssertionEssentialOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalAssertionEssentialBindTemplate],
@@ -968,7 +951,7 @@ private def normalAssertionEssentialOutput : Atom :=
 /-- Start an exact substitution match for one essential hypothesis.  Source
 and actual bodies remain ordinary bounded-arity MM2 list data; the fixed body
 machine below consumes them without compiling a formula-specific rule. -/
-def normalAssertionEssentialRule : Atom :=
+@[expose] def normalAssertionEssentialRule : Atom :=
   .expression
     [.symbol "exec", normalAssertionEssentialLocation,
       normalAssertionEssentialInput, normalAssertionEssentialOutput]
@@ -984,14 +967,14 @@ def normalAssertionEssentialDirective : SourceExecFact where
       name := "mm-normal-assertion-essential"
       input := .compat (mkPattern normalAssertionEssentialPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalAssertionEssentialSinks }
+      tmpl := mkTemplate MM2Transformation.normalAssertionEssentialSinks }
 
 theorem extract_normalAssertionEssentialRule_exact :
     extractSupportedSourceExecFact normalAssertionEssentialRule =
       some normalAssertionEssentialDirective := by
   rfl
 
-private def normalBodyMatchConstPatternAtoms : List Atom :=
+@[expose] def normalBodyMatchConstPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-match", .var "proof", .var "pc",
         .expression
@@ -1004,34 +987,34 @@ private def normalBodyMatchConstPatternAtoms : List Atom :=
             .var "actual-tail"],
         .var "continuation"]]
 
-private def normalBodyMatchConstInput : Atom :=
+@[expose] def normalBodyMatchConstInput : Atom :=
   .expression (.symbol "," :: normalBodyMatchConstPatternAtoms)
 
-private def normalBodyMatchConstCurrentTemplate : Atom :=
+@[expose] def normalBodyMatchConstCurrentTemplate : Atom :=
   normalBodyMatchConstPatternAtoms[0]'(by decide)
 
-private def normalBodyMatchConstTailTemplate : Atom :=
+@[expose] def normalBodyMatchConstTailTemplate : Atom :=
   .expression
     [.symbol "mm-body-match", .var "proof", .var "pc",
       .var "source-tail", .var "actual-tail", .var "continuation"]
 
-private def normalBodyMatchReloadTemplate : Atom :=
+@[expose] def normalBodyMatchReloadTemplate : Atom :=
   .expression
     [.symbol "mm-reload-body-match", .var "proof", .var "pc"]
 
-private def normalBodyMatchConstSinks : List Sink :=
+protected def normalBodyMatchConstSinks : List Sink :=
   [.remove normalBodyMatchConstCurrentTemplate,
    .add normalBodyMatchConstTailTemplate,
    .add normalBodyMatchReloadTemplate]
 
-private def normalBodyMatchConstOutput : Atom :=
+@[expose] def normalBodyMatchConstOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalBodyMatchConstCurrentTemplate],
       .expression [.symbol "+", normalBodyMatchConstTailTemplate],
       .expression [.symbol "+", normalBodyMatchReloadTemplate]]
 
-def normalBodyMatchConstRule : Atom :=
+@[expose] def normalBodyMatchConstRule : Atom :=
   .expression
     [.symbol "exec", normalBodyMatchConstLocation,
       normalBodyMatchConstInput, normalBodyMatchConstOutput]
@@ -1044,14 +1027,14 @@ def normalBodyMatchConstDirective : SourceExecFact where
       name := "mm-normal-body-match-const"
       input := .compat (mkPattern normalBodyMatchConstPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyMatchConstSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyMatchConstSinks }
 
 theorem extract_normalBodyMatchConstRule_exact :
     extractSupportedSourceExecFact normalBodyMatchConstRule =
       some normalBodyMatchConstDirective := by
   rfl
 
-private def normalBodyMatchVariablePatternAtoms : List Atom :=
+@[expose] def normalBodyMatchVariablePatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-match", .var "proof", .var "pc",
         .expression
@@ -1063,37 +1046,37 @@ private def normalBodyMatchVariablePatternAtoms : List Atom :=
       [.symbol "mm-substitution", .var "proof", .var "pc",
         .var "variable-name", .var "replacement-body"]]
 
-private def normalBodyMatchVariableInput : Atom :=
+@[expose] def normalBodyMatchVariableInput : Atom :=
   .expression (.symbol "," :: normalBodyMatchVariablePatternAtoms)
 
-private def normalBodyMatchVariableCurrentTemplate : Atom :=
+@[expose] def normalBodyMatchVariableCurrentTemplate : Atom :=
   normalBodyMatchVariablePatternAtoms[0]'(by decide)
 
 private def normalBodyMatchVariableSubstitutionTemplate : Atom :=
   normalBodyMatchVariablePatternAtoms[1]'(by decide)
 
-private def normalBodyMatchVariablePrefixTemplate : Atom :=
+@[expose] def normalBodyMatchVariablePrefixTemplate : Atom :=
   .expression
     [.symbol "mm-body-prefix", .var "proof", .var "pc",
       .var "replacement-body", .var "actual-body",
       .var "source-tail", .var "continuation"]
 
-private def normalBodyMatchVariableReloadTemplate : Atom :=
+@[expose] def normalBodyMatchVariableReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-body-match", .var "proof", .var "pc"]
 
-private def normalBodyMatchVariableSinks : List Sink :=
+protected def normalBodyMatchVariableSinks : List Sink :=
   [.remove normalBodyMatchVariableCurrentTemplate,
    .add normalBodyMatchVariablePrefixTemplate,
    .add normalBodyMatchVariableReloadTemplate]
 
-private def normalBodyMatchVariableOutput : Atom :=
+@[expose] def normalBodyMatchVariableOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalBodyMatchVariableCurrentTemplate],
       .expression [.symbol "+", normalBodyMatchVariablePrefixTemplate],
       .expression [.symbol "+", normalBodyMatchVariableReloadTemplate]]
 
-def normalBodyMatchVariableRule : Atom :=
+@[expose] def normalBodyMatchVariableRule : Atom :=
   .expression
     [.symbol "exec", normalBodyMatchVariableLocation,
       normalBodyMatchVariableInput, normalBodyMatchVariableOutput]
@@ -1106,46 +1089,46 @@ def normalBodyMatchVariableDirective : SourceExecFact where
       name := "mm-normal-body-match-variable"
       input := .compat (mkPattern normalBodyMatchVariablePatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyMatchVariableSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyMatchVariableSinks }
 
 theorem extract_normalBodyMatchVariableRule_exact :
     extractSupportedSourceExecFact normalBodyMatchVariableRule =
       some normalBodyMatchVariableDirective := by
   rfl
 
-private def normalBodyPrefixNilPatternAtoms : List Atom :=
+@[expose] def normalBodyPrefixNilPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-prefix", .var "proof", .var "pc",
         .expression [.symbol "mm-nil"], .var "actual-body",
         .var "source-tail", .var "continuation"]]
 
-private def normalBodyPrefixNilInput : Atom :=
+@[expose] def normalBodyPrefixNilInput : Atom :=
   .expression (.symbol "," :: normalBodyPrefixNilPatternAtoms)
 
-private def normalBodyPrefixNilCurrentTemplate : Atom :=
+@[expose] def normalBodyPrefixNilCurrentTemplate : Atom :=
   normalBodyPrefixNilPatternAtoms[0]'(by decide)
 
-private def normalBodyPrefixNilTailTemplate : Atom :=
+@[expose] def normalBodyPrefixNilTailTemplate : Atom :=
   .expression
     [.symbol "mm-body-match", .var "proof", .var "pc",
       .var "source-tail", .var "actual-body", .var "continuation"]
 
-private def normalBodyPrefixNilReloadTemplate : Atom :=
+@[expose] def normalBodyPrefixNilReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-body-match", .var "proof", .var "pc"]
 
-private def normalBodyPrefixNilSinks : List Sink :=
+protected def normalBodyPrefixNilSinks : List Sink :=
   [.remove normalBodyPrefixNilCurrentTemplate,
    .add normalBodyPrefixNilTailTemplate,
    .add normalBodyPrefixNilReloadTemplate]
 
-private def normalBodyPrefixNilOutput : Atom :=
+@[expose] def normalBodyPrefixNilOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalBodyPrefixNilCurrentTemplate],
       .expression [.symbol "+", normalBodyPrefixNilTailTemplate],
       .expression [.symbol "+", normalBodyPrefixNilReloadTemplate]]
 
-def normalBodyPrefixNilRule : Atom :=
+@[expose] def normalBodyPrefixNilRule : Atom :=
   .expression
     [.symbol "exec", normalBodyPrefixNilLocation,
       normalBodyPrefixNilInput, normalBodyPrefixNilOutput]
@@ -1158,14 +1141,14 @@ def normalBodyPrefixNilDirective : SourceExecFact where
       name := "mm-normal-body-prefix-nil"
       input := .compat (mkPattern normalBodyPrefixNilPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyPrefixNilSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyPrefixNilSinks }
 
 theorem extract_normalBodyPrefixNilRule_exact :
     extractSupportedSourceExecFact normalBodyPrefixNilRule =
       some normalBodyPrefixNilDirective := by
   rfl
 
-private def normalBodyPrefixConsPatternAtoms : List Atom :=
+@[expose] def normalBodyPrefixConsPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-prefix", .var "proof", .var "pc",
         .expression
@@ -1176,34 +1159,34 @@ private def normalBodyPrefixConsPatternAtoms : List Atom :=
             .var "actual-tail"],
         .var "source-tail", .var "continuation"]]
 
-private def normalBodyPrefixConsInput : Atom :=
+@[expose] def normalBodyPrefixConsInput : Atom :=
   .expression (.symbol "," :: normalBodyPrefixConsPatternAtoms)
 
-private def normalBodyPrefixConsCurrentTemplate : Atom :=
+@[expose] def normalBodyPrefixConsCurrentTemplate : Atom :=
   normalBodyPrefixConsPatternAtoms[0]'(by decide)
 
-private def normalBodyPrefixConsTailTemplate : Atom :=
+@[expose] def normalBodyPrefixConsTailTemplate : Atom :=
   .expression
     [.symbol "mm-body-prefix", .var "proof", .var "pc",
       .var "replacement-tail", .var "actual-tail",
       .var "source-tail", .var "continuation"]
 
-private def normalBodyPrefixConsReloadTemplate : Atom :=
+@[expose] def normalBodyPrefixConsReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-body-match", .var "proof", .var "pc"]
 
-private def normalBodyPrefixConsSinks : List Sink :=
+protected def normalBodyPrefixConsSinks : List Sink :=
   [.remove normalBodyPrefixConsCurrentTemplate,
    .add normalBodyPrefixConsTailTemplate,
    .add normalBodyPrefixConsReloadTemplate]
 
-private def normalBodyPrefixConsOutput : Atom :=
+@[expose] def normalBodyPrefixConsOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalBodyPrefixConsCurrentTemplate],
       .expression [.symbol "+", normalBodyPrefixConsTailTemplate],
       .expression [.symbol "+", normalBodyPrefixConsReloadTemplate]]
 
-def normalBodyPrefixConsRule : Atom :=
+@[expose] def normalBodyPrefixConsRule : Atom :=
   .expression
     [.symbol "exec", normalBodyPrefixConsLocation,
       normalBodyPrefixConsInput, normalBodyPrefixConsOutput]
@@ -1216,44 +1199,44 @@ def normalBodyPrefixConsDirective : SourceExecFact where
       name := "mm-normal-body-prefix-cons"
       input := .compat (mkPattern normalBodyPrefixConsPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyPrefixConsSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyPrefixConsSinks }
 
 theorem extract_normalBodyPrefixConsRule_exact :
     extractSupportedSourceExecFact normalBodyPrefixConsRule =
       some normalBodyPrefixConsDirective := by
   rfl
 
-private def normalBodyMatchNilPatternAtoms : List Atom :=
+@[expose] def normalBodyMatchNilPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-match", .var "proof", .var "pc",
         .expression [.symbol "mm-nil"], .expression [.symbol "mm-nil"],
         .var "continuation"]]
 
-private def normalBodyMatchNilInput : Atom :=
+@[expose] def normalBodyMatchNilInput : Atom :=
   .expression (.symbol "," :: normalBodyMatchNilPatternAtoms)
 
-private def normalBodyMatchNilCurrentTemplate : Atom :=
+@[expose] def normalBodyMatchNilCurrentTemplate : Atom :=
   normalBodyMatchNilPatternAtoms[0]'(by decide)
 
-private def normalBodyMatchNilContinuationTemplate : Atom :=
+@[expose] def normalBodyMatchNilContinuationTemplate : Atom :=
   .var "continuation"
 
-private def normalBodyMatchNilReloadTemplate : Atom :=
+@[expose] def normalBodyMatchNilReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-body-match", .var "proof", .var "pc"]
 
-private def normalBodyMatchNilSinks : List Sink :=
+protected def normalBodyMatchNilSinks : List Sink :=
   [.remove normalBodyMatchNilCurrentTemplate,
    .add normalBodyMatchNilContinuationTemplate,
    .add normalBodyMatchNilReloadTemplate]
 
-private def normalBodyMatchNilOutput : Atom :=
+@[expose] def normalBodyMatchNilOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalBodyMatchNilCurrentTemplate],
       .expression [.symbol "+", normalBodyMatchNilContinuationTemplate],
       .expression [.symbol "+", normalBodyMatchNilReloadTemplate]]
 
-def normalBodyMatchNilRule : Atom :=
+@[expose] def normalBodyMatchNilRule : Atom :=
   .expression
     [.symbol "exec", normalBodyMatchNilLocation,
       normalBodyMatchNilInput, normalBodyMatchNilOutput]
@@ -1266,14 +1249,14 @@ def normalBodyMatchNilDirective : SourceExecFact where
       name := "mm-normal-body-match-nil"
       input := .compat (mkPattern normalBodyMatchNilPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyMatchNilSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyMatchNilSinks }
 
 theorem extract_normalBodyMatchNilRule_exact :
     extractSupportedSourceExecFact normalBodyMatchNilRule =
       some normalBodyMatchNilDirective := by
   rfl
 
-private def normalBodyReloadInput : Atom :=
+@[expose] def normalBodyReloadInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1288,7 +1271,7 @@ private def normalBodyReloadInput : Atom :=
           .var "body-rule-prefix-nil", .var "body-rule-prefix-cons",
           .var "body-rule-nil"]]
 
-private def normalBodyReloadOutput : Atom :=
+@[expose] def normalBodyReloadOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1308,43 +1291,43 @@ private def normalBodyReloadOutput : Atom :=
       .expression [.symbol "+", .var "body-rule-prefix-cons"],
       .expression [.symbol "+", .var "body-rule-nil"]]
 
-def normalBodyReloadRule : Atom :=
+@[expose] def normalBodyReloadRule : Atom :=
   .expression
     [.symbol "exec", normalBodyReloadLocation,
       normalBodyReloadInput, normalBodyReloadOutput]
 
 /-- Verifier-owned body-matcher code captured opaquely by the reload rule. -/
-def normalBodyMatchRuleBundle : Atom :=
+@[expose] def normalBodyMatchRuleBundle : Atom :=
   .expression
     [.symbol "mm-internal-body-match-rules",
       normalBodyMatchConstRule, normalBodyMatchVariableRule,
       normalBodyPrefixNilRule, normalBodyPrefixConsRule,
       normalBodyMatchNilRule]
 
-private def normalBodyReloadSelfTemplate : Atom :=
+protected def normalBodyReloadSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalBodyReloadLocation,
       .var "body-reload-self-input", .var "body-reload-self-output"]
 
-private def normalBodyReloadTriggerTemplate : Atom :=
+protected def normalBodyReloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-body-match", .var "body-reload-proof",
       .var "body-reload-pc"]
 
-private def normalBodyReloadBundleTemplate : Atom :=
+protected def normalBodyReloadBundleTemplate : Atom :=
   .expression
     [.symbol "mm-internal-body-match-rules",
       .var "body-rule-const", .var "body-rule-variable",
       .var "body-rule-prefix-nil", .var "body-rule-prefix-cons",
       .var "body-rule-nil"]
 
-private def normalBodyReloadPatternAtoms : List Atom :=
-  [normalBodyReloadSelfTemplate, normalBodyReloadTriggerTemplate,
-   normalBodyReloadBundleTemplate]
+protected def normalBodyReloadPatternAtoms : List Atom :=
+  [MM2Transformation.normalBodyReloadSelfTemplate, MM2Transformation.normalBodyReloadTriggerTemplate,
+   MM2Transformation.normalBodyReloadBundleTemplate]
 
-private def normalBodyReloadSinks : List Sink :=
-  [.add normalBodyReloadSelfTemplate,
-   .remove normalBodyReloadTriggerTemplate,
+protected def normalBodyReloadSinks : List Sink :=
+  [.add MM2Transformation.normalBodyReloadSelfTemplate,
+   .remove MM2Transformation.normalBodyReloadTriggerTemplate,
    .add (.var "body-rule-const"),
    .add (.var "body-rule-variable"),
    .add (.var "body-rule-prefix-nil"),
@@ -1357,16 +1340,16 @@ def normalBodyReloadDirective : SourceExecFact where
   rule :=
     { priority := 11
       name := "mm-normal-body-reload"
-      input := .compat (mkPattern normalBodyReloadPatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalBodyReloadPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyReloadSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyReloadSinks }
 
 theorem extract_normalBodyReloadRule_exact :
     extractSupportedSourceExecFact normalBodyReloadRule =
       some normalBodyReloadDirective := by
   rfl
 
-def normalBodyReloadPhaseSpace (proofOwner : Atom)
+@[expose] def normalBodyReloadPhaseSpace (proofOwner : Atom)
     (proofPosition : Nat) : Space :=
   [normalBodyReloadRule,
    .expression
@@ -1437,39 +1420,27 @@ private theorem normalBodyReloadMatchRow_mem
       normalBodyReloadPhaseSpace, normalBodyReloadRule,
       normalBodyMatchRuleBundle]
   have matchSelf :
-      matchAtom [] normalBodyReloadSelfTemplate normalBodyReloadRule =
+      matchAtom [] MM2Transformation.normalBodyReloadSelfTemplate normalBodyReloadRule =
         some afterSelf := by
-    simp [normalBodyReloadSelfTemplate, normalBodyReloadRule,
+    simp [MM2Transformation.normalBodyReloadSelfTemplate, normalBodyReloadRule,
       normalBodyReloadLocation, normalBodyReloadInput,
       normalBodyReloadOutput, afterSelf, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
   have matchRequest :
-      matchAtom afterSelf normalBodyReloadTriggerTemplate request =
+      matchAtom afterSelf MM2Transformation.normalBodyReloadTriggerTemplate request =
         some afterRequest := by
-    simp [normalBodyReloadTriggerTemplate, request, afterSelf,
+    simp [MM2Transformation.normalBodyReloadTriggerTemplate, request, afterSelf,
       afterRequest, matchAtom, matchAtom.matchAtomList, Subst.lookup]
   have matchBundle :
-      matchAtom afterRequest normalBodyReloadBundleTemplate
+      matchAtom afterRequest MM2Transformation.normalBodyReloadBundleTemplate
           normalBodyMatchRuleBundle = some substitution := by
-    simp [normalBodyReloadBundleTemplate, normalBodyMatchRuleBundle,
+    simp [MM2Transformation.normalBodyReloadBundleTemplate, normalBodyMatchRuleBundle,
       afterRequest, substitution, normalBodyReloadSubstitution, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution,
-    {normalBodyReloadRule, request, normalBodyMatchRuleBundle}), ?_, rfl⟩
-  simp only [normalBodyReloadDirective, matchInputSpec,
-    normalBodyReloadPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterSelf, normalBodyReloadRule),
-    matchOneInSpace_mem [] _ read normalBodyReloadRule selfMem afterSelf
-      matchSelf, ?_⟩
-  refine ⟨(afterRequest, request),
-    matchOneInSpace_mem afterSelf _ read request requestMem afterRequest
-      matchRequest, ?_⟩
-  refine ⟨(substitution, normalBodyMatchRuleBundle),
-    matchOneInSpace_mem afterRequest _ read normalBodyMatchRuleBundle
-      bundleMem substitution matchBundle, ?_⟩
-  simp [substitution, request]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons selfMem matchSelf
+    (.cons requestMem matchRequest
+    (.cons bundleMem matchBundle (.nil _))))
 
 theorem normalBodyReloadPhase_inhabits_target_native_type
     (proofOwner : Atom) (proofPosition : Nat) :
@@ -1489,34 +1460,34 @@ def normalBodyMatchMachineRules : List Atom :=
    normalBodyPrefixNilRule, normalBodyPrefixConsRule,
    normalBodyMatchNilRule, normalBodyReloadRule]
 
-private def normalAssertionEssentialCompletePatternAtoms : List Atom :=
+@[expose] def normalAssertionEssentialCompletePatternAtoms : List Atom :=
   [normalAssertionEssentialCompleteTemplate]
 
-private def normalAssertionEssentialCompleteInput : Atom :=
+@[expose] def normalAssertionEssentialCompleteInput : Atom :=
   .expression (.symbol "," :: normalAssertionEssentialCompletePatternAtoms)
 
-private def normalAssertionEssentialCompleteNextBindTemplate : Atom :=
+@[expose] def normalAssertionEssentialCompleteNextBindTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-bind", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label",
       .var "next-hyp-position", .var "hyp-end",
       .var "next-stack-position", .var "stack-base"]
 
-private def normalAssertionEssentialCompleteChildTemplate : Atom :=
+@[expose] def normalAssertionEssentialCompleteChildTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-child", .var "proof", .var "pc",
       .var "hyp-position", .var "child-occurrence"]
 
-private def normalAssertionEssentialCompleteReloadTemplate : Atom :=
+@[expose] def normalAssertionEssentialCompleteReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-normal-dispatch", .var "proof"]
 
-private def normalAssertionEssentialCompleteSinks : List Sink :=
+protected def normalAssertionEssentialCompleteSinks : List Sink :=
   [.remove normalAssertionEssentialCompleteTemplate,
    .add normalAssertionEssentialCompleteNextBindTemplate,
    .add normalAssertionEssentialCompleteChildTemplate,
    .add normalAssertionEssentialCompleteReloadTemplate]
 
-private def normalAssertionEssentialCompleteOutput : Atom :=
+@[expose] def normalAssertionEssentialCompleteOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalAssertionEssentialCompleteTemplate],
@@ -1527,7 +1498,7 @@ private def normalAssertionEssentialCompleteOutput : Atom :=
       .expression
         [.symbol "+", normalAssertionEssentialCompleteReloadTemplate]]
 
-def normalAssertionEssentialCompleteRule : Atom :=
+@[expose] def normalAssertionEssentialCompleteRule : Atom :=
   .expression
     [.symbol "exec", normalAssertionEssentialCompleteLocation,
       normalAssertionEssentialCompleteInput,
@@ -1544,14 +1515,14 @@ def normalAssertionEssentialCompleteDirective : SourceExecFact where
       input := .compat
         (mkPattern normalAssertionEssentialCompletePatternAtoms)
       guards := []
-      tmpl := mkTemplate normalAssertionEssentialCompleteSinks }
+      tmpl := mkTemplate MM2Transformation.normalAssertionEssentialCompleteSinks }
 
 theorem extract_normalAssertionEssentialCompleteRule_exact :
     extractSupportedSourceExecFact normalAssertionEssentialCompleteRule =
       some normalAssertionEssentialCompleteDirective := by
   rfl
 
-private def normalAssertionFinishInput : Atom :=
+@[expose] def normalAssertionFinishInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1568,7 +1539,7 @@ private def normalAssertionFinishInput : Atom :=
         [.symbol "mm-index-successor", .var "proof",
           .var "stack-base", .var "next-top"]]
 
-private def normalAssertionFinishOutput : Atom :=
+@[expose] def normalAssertionFinishOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1592,14 +1563,14 @@ private def normalAssertionFinishOutput : Atom :=
           .expression
             [.symbol "mm-reload-dv", .var "proof", .var "pc"]]]
 
-def normalAssertionFinishRule : Atom :=
+@[expose] def normalAssertionFinishRule : Atom :=
   .expression
     [.symbol "exec", normalAssertionFinishLocation,
       normalAssertionFinishInput, normalAssertionFinishOutput]
 
 /-! ## Disjoint-variable cross-product machine -/
 
-private def normalDVPairBeginInput : Atom :=
+@[expose] def normalDVPairBeginInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1619,7 +1590,7 @@ private def normalDVPairBeginInput : Atom :=
         [.symbol "mm-substitution", .var "proof", .var "pc",
           .var "hyp-label", .var "body"]]
 
-private def normalDVPairBeginOutput : Atom :=
+@[expose] def normalDVPairBeginOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1640,12 +1611,12 @@ private def normalDVPairBeginOutput : Atom :=
           .expression
             [.symbol "mm-reload-dv", .var "proof", .var "pc"]]]
 
-def normalDVPairBeginRule : Atom :=
+@[expose] def normalDVPairBeginRule : Atom :=
   .expression
     [.symbol "exec", normalDVPairBeginLocation,
       normalDVPairBeginInput, normalDVPairBeginOutput]
 
-private def normalDVLeftConstInput : Atom :=
+@[expose] def normalDVLeftConstInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1658,7 +1629,7 @@ private def normalDVLeftConstInput : Atom :=
               .var "source-tail"],
           .var "body", .var "source-body", .var "context"]]
 
-private def normalDVLeftConstOutput : Atom :=
+@[expose] def normalDVLeftConstOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1684,12 +1655,12 @@ private def normalDVLeftConstOutput : Atom :=
           .expression
             [.symbol "mm-reload-dv", .var "proof", .var "pc"]]]
 
-def normalDVLeftConstRule : Atom :=
+@[expose] def normalDVLeftConstRule : Atom :=
   .expression
     [.symbol "exec", normalDVLeftConstLocation,
       normalDVLeftConstInput, normalDVLeftConstOutput]
 
-private def normalDVLeftVariableInput : Atom :=
+@[expose] def normalDVLeftVariableInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1702,7 +1673,7 @@ private def normalDVLeftVariableInput : Atom :=
               .var "source-tail"],
           .var "body", .var "source-body", .var "context"]]
 
-private def normalDVLeftVariableOutput : Atom :=
+@[expose] def normalDVLeftVariableOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1730,12 +1701,12 @@ private def normalDVLeftVariableOutput : Atom :=
           .expression
             [.symbol "mm-reload-dv", .var "proof", .var "pc"]]]
 
-def normalDVLeftVariableRule : Atom :=
+@[expose] def normalDVLeftVariableRule : Atom :=
   .expression
     [.symbol "exec", normalDVLeftVariableLocation,
       normalDVLeftVariableInput, normalDVLeftVariableOutput]
 
-private def normalDVRightConstInput : Atom :=
+@[expose] def normalDVRightConstInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1748,7 +1719,7 @@ private def normalDVRightConstInput : Atom :=
               .var "actual-tail"],
           .var "body", .var "source-body", .var "context"]]
 
-private def normalDVRightConstOutput : Atom :=
+@[expose] def normalDVRightConstOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1775,12 +1746,12 @@ private def normalDVRightConstOutput : Atom :=
           .expression
             [.symbol "mm-reload-dv", .var "proof", .var "pc"]]]
 
-def normalDVRightConstRule : Atom :=
+@[expose] def normalDVRightConstRule : Atom :=
   .expression
     [.symbol "exec", normalDVRightConstLocation,
       normalDVRightConstInput, normalDVRightConstOutput]
 
-private def normalDVRightVariableInput : Atom :=
+@[expose] def normalDVRightVariableInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1796,7 +1767,7 @@ private def normalDVRightVariableInput : Atom :=
         [.symbol "mm-caller-dv", .var "scope",
           .var "variable-name", .var "hyp-label"]]
 
-private def normalDVRightVariableOutput : Atom :=
+@[expose] def normalDVRightVariableOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1824,12 +1795,12 @@ private def normalDVRightVariableOutput : Atom :=
           .expression
             [.symbol "mm-reload-dv", .var "proof", .var "pc"]]]
 
-def normalDVRightVariableRule : Atom :=
+@[expose] def normalDVRightVariableRule : Atom :=
   .expression
     [.symbol "exec", normalDVRightVariableLocation,
       normalDVRightVariableInput, normalDVRightVariableOutput]
 
-private def normalDVRightNilInput : Atom :=
+@[expose] def normalDVRightNilInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1839,7 +1810,7 @@ private def normalDVRightNilInput : Atom :=
           .expression [.symbol "mm-nil"], .var "body",
           .var "source-body", .var "context"]]
 
-private def normalDVRightNilOutput : Atom :=
+@[expose] def normalDVRightNilOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1862,12 +1833,12 @@ private def normalDVRightNilOutput : Atom :=
           .expression
             [.symbol "mm-reload-dv", .var "proof", .var "pc"]]]
 
-def normalDVRightNilRule : Atom :=
+@[expose] def normalDVRightNilRule : Atom :=
   .expression
     [.symbol "exec", normalDVRightNilLocation,
       normalDVRightNilInput, normalDVRightNilOutput]
 
-private def normalDVLeftNilInput : Atom :=
+@[expose] def normalDVLeftNilInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1876,7 +1847,7 @@ private def normalDVLeftNilInput : Atom :=
           .var "hyp-end", .expression [.symbol "mm-nil"],
           .var "body", .var "source-body", .var "context"]]
 
-private def normalDVLeftNilOutput : Atom :=
+@[expose] def normalDVLeftNilOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1897,12 +1868,12 @@ private def normalDVLeftNilOutput : Atom :=
           .expression
             [.symbol "mm-reload-dv", .var "proof", .var "pc"]]]
 
-def normalDVLeftNilRule : Atom :=
+@[expose] def normalDVLeftNilRule : Atom :=
   .expression
     [.symbol "exec", normalDVLeftNilLocation,
       normalDVLeftNilInput, normalDVLeftNilOutput]
 
-private def normalDVCompleteInput : Atom :=
+@[expose] def normalDVCompleteInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1910,7 +1881,7 @@ private def normalDVCompleteInput : Atom :=
           .var "pc", .var "label", .var "hyp-end", .var "hyp-end",
           .var "source-body", .var "context"]]
 
-private def normalDVCompleteOutput : Atom :=
+@[expose] def normalDVCompleteOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1926,12 +1897,12 @@ private def normalDVCompleteOutput : Atom :=
               .var "source-body", .expression [.symbol "mm-nil"],
               .var "context"]]]
 
-def normalDVCompleteRule : Atom :=
+@[expose] def normalDVCompleteRule : Atom :=
   .expression
     [.symbol "exec", normalDVCompleteLocation,
       normalDVCompleteInput, normalDVCompleteOutput]
 
-private def normalDVReloadInput : Atom :=
+@[expose] def normalDVReloadInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1939,9 +1910,15 @@ private def normalDVReloadInput : Atom :=
           .var "dv-reload-self-input", .var "dv-reload-self-output"],
       .expression
         [.symbol "mm-reload-dv", .var "dv-reload-proof",
-          .var "dv-reload-pc"]]
+          .var "dv-reload-pc"],
+      .expression
+        [.symbol "mm-internal-dv-rules",
+          .var "dv-rule-pair-begin", .var "dv-rule-left-const",
+          .var "dv-rule-left-variable", .var "dv-rule-right-const",
+          .var "dv-rule-right-variable", .var "dv-rule-right-nil",
+          .var "dv-rule-left-nil", .var "dv-rule-complete"]]
 
-private def normalDVReloadOutput : Atom :=
+@[expose] def normalDVReloadOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -1954,16 +1931,16 @@ private def normalDVReloadOutput : Atom :=
           .expression
             [.symbol "mm-reload-dv", .var "dv-reload-proof",
               .var "dv-reload-pc"]],
-      .expression [.symbol "+", normalDVPairBeginRule],
-      .expression [.symbol "+", normalDVLeftConstRule],
-      .expression [.symbol "+", normalDVLeftVariableRule],
-      .expression [.symbol "+", normalDVRightConstRule],
-      .expression [.symbol "+", normalDVRightVariableRule],
-      .expression [.symbol "+", normalDVRightNilRule],
-      .expression [.symbol "+", normalDVLeftNilRule],
-      .expression [.symbol "+", normalDVCompleteRule]]
+      .expression [.symbol "+", .var "dv-rule-pair-begin"],
+      .expression [.symbol "+", .var "dv-rule-left-const"],
+      .expression [.symbol "+", .var "dv-rule-left-variable"],
+      .expression [.symbol "+", .var "dv-rule-right-const"],
+      .expression [.symbol "+", .var "dv-rule-right-variable"],
+      .expression [.symbol "+", .var "dv-rule-right-nil"],
+      .expression [.symbol "+", .var "dv-rule-left-nil"],
+      .expression [.symbol "+", .var "dv-rule-complete"]]
 
-def normalDVReloadRule : Atom :=
+@[expose] def normalDVReloadRule : Atom :=
   .expression
     [.symbol "exec", normalDVReloadLocation,
       normalDVReloadInput, normalDVReloadOutput]
@@ -1974,7 +1951,18 @@ def normalDVMachineRules : List Atom :=
    normalDVRightVariableRule, normalDVRightNilRule,
    normalDVLeftNilRule, normalDVCompleteRule, normalDVReloadRule]
 
-private def normalBodyBuildConstInput : Atom :=
+/-- Verifier-owned DV-machine code captured opaquely by the reload rule.
+The carrier is inert data; only the exact generic verifier artifact supplies
+it to the executable matcher. -/
+@[expose] def normalDVRuleBundle : Atom :=
+  .expression
+    [.symbol "mm-internal-dv-rules",
+      normalDVPairBeginRule, normalDVLeftConstRule,
+      normalDVLeftVariableRule, normalDVRightConstRule,
+      normalDVRightVariableRule, normalDVRightNilRule,
+      normalDVLeftNilRule, normalDVCompleteRule]
+
+@[expose] def normalBodyBuildConstInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -1985,7 +1973,7 @@ private def normalBodyBuildConstInput : Atom :=
               .var "source-tail"],
           .var "reversed-body", .var "context"]]
 
-private def normalBodyBuildConstOutput : Atom :=
+@[expose] def normalBodyBuildConstOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -2012,12 +2000,12 @@ private def normalBodyBuildConstOutput : Atom :=
           .expression
             [.symbol "mm-reload-body-build", .var "proof", .var "pc"]]]
 
-def normalBodyBuildConstRule : Atom :=
+@[expose] def normalBodyBuildConstRule : Atom :=
   .expression
     [.symbol "exec", normalBodyBuildConstLocation,
       normalBodyBuildConstInput, normalBodyBuildConstOutput]
 
-private def normalBodyBuildVariableInput : Atom :=
+@[expose] def normalBodyBuildVariableInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -2031,7 +2019,7 @@ private def normalBodyBuildVariableInput : Atom :=
         [.symbol "mm-substitution", .var "proof", .var "pc",
           .var "variable-name", .var "replacement-body"]]
 
-private def normalBodyBuildVariableOutput : Atom :=
+@[expose] def normalBodyBuildVariableOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -2054,12 +2042,12 @@ private def normalBodyBuildVariableOutput : Atom :=
           .expression
             [.symbol "mm-reload-body-build", .var "proof", .var "pc"]]]
 
-def normalBodyBuildVariableRule : Atom :=
+@[expose] def normalBodyBuildVariableRule : Atom :=
   .expression
     [.symbol "exec", normalBodyBuildVariableLocation,
       normalBodyBuildVariableInput, normalBodyBuildVariableOutput]
 
-private def normalBodyBuildPrefixNilInput : Atom :=
+@[expose] def normalBodyBuildPrefixNilInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -2067,7 +2055,7 @@ private def normalBodyBuildPrefixNilInput : Atom :=
           .expression [.symbol "mm-nil"], .var "source-tail",
           .var "reversed-body", .var "context"]]
 
-private def normalBodyBuildPrefixNilOutput : Atom :=
+@[expose] def normalBodyBuildPrefixNilOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -2086,12 +2074,12 @@ private def normalBodyBuildPrefixNilOutput : Atom :=
           .expression
             [.symbol "mm-reload-body-build", .var "proof", .var "pc"]]]
 
-def normalBodyBuildPrefixNilRule : Atom :=
+@[expose] def normalBodyBuildPrefixNilRule : Atom :=
   .expression
     [.symbol "exec", normalBodyBuildPrefixNilLocation,
       normalBodyBuildPrefixNilInput, normalBodyBuildPrefixNilOutput]
 
-private def normalBodyBuildPrefixConsInput : Atom :=
+@[expose] def normalBodyBuildPrefixConsInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -2101,7 +2089,7 @@ private def normalBodyBuildPrefixConsInput : Atom :=
               .var "replacement-tail"],
           .var "source-tail", .var "reversed-body", .var "context"]]
 
-private def normalBodyBuildPrefixConsOutput : Atom :=
+@[expose] def normalBodyBuildPrefixConsOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -2126,12 +2114,12 @@ private def normalBodyBuildPrefixConsOutput : Atom :=
           .expression
             [.symbol "mm-reload-body-build", .var "proof", .var "pc"]]]
 
-def normalBodyBuildPrefixConsRule : Atom :=
+@[expose] def normalBodyBuildPrefixConsRule : Atom :=
   .expression
     [.symbol "exec", normalBodyBuildPrefixConsLocation,
       normalBodyBuildPrefixConsInput, normalBodyBuildPrefixConsOutput]
 
-private def normalBodyBuildNilInput : Atom :=
+@[expose] def normalBodyBuildNilInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -2139,7 +2127,7 @@ private def normalBodyBuildNilInput : Atom :=
           .expression [.symbol "mm-nil"], .var "reversed-body",
           .var "context"]]
 
-private def normalBodyBuildNilOutput : Atom :=
+@[expose] def normalBodyBuildNilOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -2159,12 +2147,12 @@ private def normalBodyBuildNilOutput : Atom :=
           .expression
             [.symbol "mm-reload-body-build", .var "proof", .var "pc"]]]
 
-def normalBodyBuildNilRule : Atom :=
+@[expose] def normalBodyBuildNilRule : Atom :=
   .expression
     [.symbol "exec", normalBodyBuildNilLocation,
       normalBodyBuildNilInput, normalBodyBuildNilOutput]
 
-private def normalBodyReverseConsInput : Atom :=
+@[expose] def normalBodyReverseConsInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -2173,7 +2161,7 @@ private def normalBodyReverseConsInput : Atom :=
             [.symbol "mm-cons", .var "head", .var "reversed-tail"],
           .var "result-body", .var "context"]]
 
-private def normalBodyReverseConsOutput : Atom :=
+@[expose] def normalBodyReverseConsOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -2196,12 +2184,12 @@ private def normalBodyReverseConsOutput : Atom :=
           .expression
             [.symbol "mm-reload-body-build", .var "proof", .var "pc"]]]
 
-def normalBodyReverseConsRule : Atom :=
+@[expose] def normalBodyReverseConsRule : Atom :=
   .expression
     [.symbol "exec", normalBodyReverseConsLocation,
       normalBodyReverseConsInput, normalBodyReverseConsOutput]
 
-private def normalBodyReverseNilInput : Atom :=
+@[expose] def normalBodyReverseNilInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -2209,7 +2197,7 @@ private def normalBodyReverseNilInput : Atom :=
           .expression [.symbol "mm-nil"], .var "result-body",
           .var "context"]]
 
-private def normalBodyReverseNilOutput : Atom :=
+@[expose] def normalBodyReverseNilOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -2224,12 +2212,12 @@ private def normalBodyReverseNilOutput : Atom :=
             [.symbol "mm-body-built", .var "proof", .var "pc",
               .var "context", .var "result-body"]]]
 
-def normalBodyReverseNilRule : Atom :=
+@[expose] def normalBodyReverseNilRule : Atom :=
   .expression
     [.symbol "exec", normalBodyReverseNilLocation,
       normalBodyReverseNilInput, normalBodyReverseNilOutput]
 
-private def normalBodyBuildReloadInput : Atom :=
+@[expose] def normalBodyBuildReloadInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -2245,7 +2233,7 @@ private def normalBodyBuildReloadInput : Atom :=
           .var "build-rule-nil", .var "build-rule-reverse-cons",
           .var "build-rule-reverse-nil"]]
 
-private def normalBodyBuildReloadOutput : Atom :=
+@[expose] def normalBodyBuildReloadOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -2267,7 +2255,7 @@ private def normalBodyBuildReloadOutput : Atom :=
       .expression [.symbol "+", .var "build-rule-reverse-cons"],
       .expression [.symbol "+", .var "build-rule-reverse-nil"]]
 
-def normalBodyBuildReloadRule : Atom :=
+@[expose] def normalBodyBuildReloadRule : Atom :=
   .expression
     [.symbol "exec", normalBodyBuildReloadLocation,
       normalBodyBuildReloadInput, normalBodyBuildReloadOutput]
@@ -2275,7 +2263,7 @@ def normalBodyBuildReloadRule : Atom :=
 /-- Verifier-owned code bytes captured by the body-builder reload rule.  The
 inner variables belong to the reloaded `exec` expressions; binding each whole
 rule atom keeps them opaque at the outer reload level. -/
-def normalBodyBuildRuleBundle : Atom :=
+@[expose] def normalBodyBuildRuleBundle : Atom :=
   .expression
     [.symbol "mm-internal-body-build-rules",
       normalBodyBuildConstRule, normalBodyBuildVariableRule,
@@ -2289,7 +2277,7 @@ def normalBodyBuildMachineRules : List Atom :=
    normalBodyBuildNilRule, normalBodyReverseConsRule,
    normalBodyReverseNilRule, normalBodyBuildReloadRule]
 
-private def normalAssertionResultCompleteInput : Atom :=
+@[expose] def normalAssertionResultCompleteInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -2300,7 +2288,7 @@ private def normalAssertionResultCompleteInput : Atom :=
               .var "stack-base", .var "next-top"],
           .var "result-body"]]
 
-private def normalAssertionResultCompleteOutput : Atom :=
+@[expose] def normalAssertionResultCompleteOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -2331,13 +2319,13 @@ private def normalAssertionResultCompleteOutput : Atom :=
         [.symbol "+",
           .expression [.symbol "mm-reload-normal-dispatch", .var "proof"]]]
 
-def normalAssertionResultCompleteRule : Atom :=
+@[expose] def normalAssertionResultCompleteRule : Atom :=
   .expression
     [.symbol "exec", normalAssertionResultCompleteLocation,
       normalAssertionResultCompleteInput,
       normalAssertionResultCompleteOutput]
 
-private def normalAcceptPatternAtoms : List Atom :=
+@[expose] def normalAcceptPatternAtoms : List Atom :=
   [.expression
         [.symbol "mm-normal-control", .var "scope", .var "proof",
           .var "end", .var "top"],
@@ -2353,7 +2341,7 @@ private def normalAcceptPatternAtoms : List Atom :=
         [.symbol "mm-stack-cell", .var "proof", natAtom 0,
           .var "expected", .var "occurrence"]]
 
-private def normalAcceptInput : Atom :=
+@[expose] def normalAcceptInput : Atom :=
   .expression (.symbol "," :: normalAcceptPatternAtoms)
 
 /-- Public terminal observation produced by the ordinary MM2 normal-proof
@@ -2376,19 +2364,19 @@ terminal wire observation when the proof owner is source-position indexed. -/
         theoremLabel expected proofOccurrence := by
   rfl
 
-private def normalAcceptedTemplate : Atom :=
+@[expose] def normalAcceptedTemplate : Atom :=
   normalAcceptedAtom (.var "scope") (.var "proof")
     (.var "theorem-label") (.var "expected") (.var "occurrence")
 
-private def normalAcceptControlTemplate : Atom :=
+@[expose] def normalAcceptControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "scope", .var "proof",
       .var "end", .var "top"]
 
-private def normalAcceptSinks : List Sink :=
+@[expose] def normalAcceptSinks : List Sink :=
   [.remove normalAcceptControlTemplate, .add normalAcceptedTemplate]
 
-private def normalAcceptOutput : Atom :=
+@[expose] def normalAcceptOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -2399,7 +2387,7 @@ private def normalAcceptOutput : Atom :=
 
 /-- Terminal acceptance for an exhausted normal proof with exactly one
 represented stack cell carrying the claimed formula. -/
-def normalAcceptRule : Atom :=
+@[expose] def normalAcceptRule : Atom :=
   .expression
     [.symbol "exec", normalAcceptLocation,
       normalAcceptInput, normalAcceptOutput]
@@ -2413,7 +2401,7 @@ theorem normalAcceptRule_sinks_exact :
         normalAcceptSinks := by
   rfl
 
-private def normalAcceptSubstitution (scopeOwner proofOwner endPosition
+@[expose] def normalAcceptSubstitution (scopeOwner proofOwner endPosition
     topPosition theoremLabel expected occurrence : Atom) : Subst :=
   [("occurrence", occurrence), ("expected", expected),
    ("theorem-label", theoremLabel), ("top", topPosition),
@@ -2458,7 +2446,7 @@ theorem extract_normalAcceptRule_exact :
 contains only the emitted rule and the five data facts demanded by its input;
 the arbitrary-proof theorem reaches this boundary after processing the label
 stream. -/
-def normalAcceptPhaseSpace (scopeOwner proofOwner theoremLabel expected
+@[expose] def normalAcceptPhaseSpace (scopeOwner proofOwner theoremLabel expected
     occurrence : Atom) (endPosition : Nat) : Space :=
   [normalAcceptRule,
    .expression
@@ -2509,57 +2497,6 @@ theorem normalAcceptPhase_selects_directive
       normalAcceptInput, normalAcceptOutput, normalAcceptPatternAtoms])
     (by rfl)
 
-private theorem reflectiveStage_add_contains_of_row
-    (rows : List Subst) (substitution : Subst) (template candidate : Atom)
-    (rowMember : substitution ∈ rows)
-    (instantiates : instantiateTemplateAtom? substitution template =
-      some candidate) :
-    candidate ∈ rows.foldl
-      (stageReflectiveSupportSink (.add template)) [] := by
-  have stagePreserves : ∀ (remaining : List Subst) (staged : List Atom),
-      candidate ∈ staged →
-      candidate ∈ remaining.foldl
-        (stageReflectiveSupportSink (.add template)) staged := by
-    intro remaining
-    induction remaining with
-    | nil =>
-        intro staged member
-        exact member
-    | cons head tail induction =>
-        intro staged member
-        apply induction
-        simp only [stageReflectiveSupportSink, Sink.atom]
-        split
-        · exact member
-        · simp only [insertSupport]
-          split
-          · exact member
-          · exact List.mem_append_left _ member
-  suffices containsOfRow : ∀ (remaining : List Subst) (staged : List Atom),
-      substitution ∈ remaining →
-      candidate ∈ remaining.foldl
-        (stageReflectiveSupportSink (.add template)) staged by
-    exact containsOfRow rows [] rowMember
-  intro remaining
-  induction remaining with
-  | nil =>
-      intro staged rowMember
-      simp at rowMember
-  | cons head tail induction =>
-      intro staged rowMember
-      simp only [List.mem_cons] at rowMember
-      simp only [List.foldl_cons]
-      rcases rowMember with rfl | rowMember
-      · apply stagePreserves tail
-          (stageReflectiveSupportSink (.add template) staged substitution)
-        simp only [stageReflectiveSupportSink, Sink.atom]
-        rw [instantiates]
-        by_cases present : candidate ∈ staged
-        · simp [insertSupport, present]
-        · simp [insertSupport, present]
-      · exact induction
-          (stageReflectiveSupportSink (.add template) staged head) rowMember
-
 /-- The body reloader reinstalls the exact captured case-rule atoms.  This is
 the semantic property that syntactic surface acceptance alone cannot show. -/
 theorem normalBodyReloadDirective_fires_boundary_rules
@@ -2569,42 +2506,12 @@ theorem normalBodyReloadDirective_fires_boundary_rules
       normalBodyReloadDirective
     normalBodyMatchConstRule ∈ result ∧
       normalBodyMatchNilRule ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyReloadPhaseSpace proofOwner proofPosition)
-      normalBodyReloadDirective.atom)
-    normalBodyReloadDirective.rule.input).map Prod.fst
-  let substitution := normalBodyReloadSubstitution proofOwner proofPosition
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyReloadDirective] using
-      normalBodyReloadMatchRow_mem proofOwner proofPosition
-  have constInstantiates :
-      instantiateTemplateAtom? substitution (.var "body-rule-const") =
-        some normalBodyMatchConstRule := by
-    rfl
-  have nilInstantiates :
-      instantiateTemplateAtom? substitution (.var "body-rule-nil") =
-        some normalBodyMatchNilRule := by
-    rfl
-  have constStaged := reflectiveStage_add_contains_of_row rows substitution
-    (.var "body-rule-const") normalBodyMatchConstRule rowMember
-    constInstantiates
-  have nilStaged := reflectiveStage_add_contains_of_row rows substitution
-    (.var "body-rule-nil") normalBodyMatchNilRule rowMember nilInstantiates
+  have rowMember :=
+    normalBodyReloadMatchRow_mem proofOwner proofPosition
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyReloadDirective, normalBodyReloadSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_left _
-        (Finset.mem_union_left _
-          (Finset.mem_union_left _
-            (Finset.mem_union_right _
-              (List.mem_toFinset.mpr constStaged)))))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyReloadDirective, normalBodyReloadSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr nilStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 6 rfl rfl rowMember rfl
 
 /-! ### Active-hypothesis transition boundary -/
 
@@ -2615,10 +2522,10 @@ def normalHypothesisStackAtom (proofOwner : Atom) (stackPosition : Nat)
     [.symbol "mm-stack-cell", proofOwner, natAtom stackPosition,
       formulaAtom hypothesis.formula, natAtom proofPosition]
 
-/-- The finite atom presentation of the canonical active-hypothesis phase.
+/-- The finite atom state of the canonical active-hypothesis phase.
 Keeping this list explicit lets the computable scheduler and finite-support
 semantics be related without choosing an enumeration of a `Finset`. -/
-def normalHypothesisPhaseAtoms (scopeOwner proofOwner : Atom)
+@[expose] def normalHypothesisPhaseAtoms (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition stackPosition nextStackPosition : Nat)
     (hypothesis : HypothesisView) : List Atom :=
   [normalHypothesisStepRule,
@@ -2633,7 +2540,7 @@ def normalHypothesisPhaseAtoms (scopeOwner proofOwner : Atom)
       natAtom nextStackPosition]]
 
 /-- Canonical MM2 boundary for one source-indexed active-hypothesis step. -/
-def normalHypothesisPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalHypothesisPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition stackPosition nextStackPosition : Nat)
     (hypothesis : HypothesisView) : Space :=
   (normalHypothesisPhaseAtoms scopeOwner proofOwner proofPosition
@@ -2948,28 +2855,12 @@ private theorem normalHypothesisMatchRow_mem
           successor = some finalRow := by
     simp [afterLookup, finalRow, normalHypothesisSubstitution, successor,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(finalRow,
-    {normalHypothesisStepRule, control, proofRow, lookupRow, successor}), ?_, rfl⟩
-  simp only [normalHypothesisDirective, matchInputSpec,
-    normalStepPatternAtoms, mkPattern, matchPattern, matchPattern.go,
-    List.mem_flatMap]
-  refine ⟨(afterSelf, normalHypothesisStepRule),
-    matchOneInSpace_mem [] _ read normalHypothesisStepRule selfMem afterSelf
-      matchSelf, ?_⟩
-  refine ⟨(afterControl, control),
-    matchOneInSpace_mem afterSelf _ read control controlMem afterControl
-      matchControl, ?_⟩
-  refine ⟨(afterProofRow, proofRow),
-    matchOneInSpace_mem afterControl _ read proofRow proofRowMem afterProofRow
-      matchProofRow, ?_⟩
-  refine ⟨(afterLookup, lookupRow),
-    matchOneInSpace_mem afterProofRow _ read lookupRow lookupRowMem afterLookup
-      matchLookup, ?_⟩
-  refine ⟨(finalRow, successor),
-    matchOneInSpace_mem afterLookup _ read successor successorMem finalRow
-      matchSuccessor, ?_⟩
-  simp [finalRow, control, proofRow, lookupRow, successor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons selfMem matchSelf
+    (.cons controlMem matchControl
+    (.cons proofRowMem matchProofRow
+    (.cons lookupRowMem matchLookup
+    (.cons successorMem matchSuccessor (.nil _))))))
 
 /-- Firing the actual emitted active-hypothesis directive produces the exact
 source formula and proof occurrence as an MM2 stack cell. -/
@@ -2983,18 +2874,9 @@ theorem normalHypothesisDirective_fires_stack
         (normalHypothesisPhaseSpace scopeOwner proofOwner proofPosition
           nextProofPosition stackPosition nextStackPosition hypothesis)
         normalHypothesisDirective := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalHypothesisPhaseSpace scopeOwner proofOwner proofPosition
-        nextProofPosition stackPosition nextStackPosition hypothesis)
-      normalHypothesisDirective.atom)
-    normalHypothesisDirective.rule.input).map Prod.fst
-  have rowMember :
-      normalHypothesisSubstitution scopeOwner proofOwner proofPosition
-          nextProofPosition stackPosition nextStackPosition hypothesis ∈ rows := by
-    simpa [rows, normalHypothesisDirective] using
-      normalHypothesisMatchRow_mem scopeOwner proofOwner proofPosition
-        nextProofPosition stackPosition nextStackPosition hypothesis
+  have rowMember :=
+    normalHypothesisMatchRow_mem scopeOwner proofOwner proofPosition
+      nextProofPosition stackPosition nextStackPosition hypothesis
   have stackInstantiates :
       instantiateTemplateAtom?
           (normalHypothesisSubstitution scopeOwner proofOwner proofPosition
@@ -3004,22 +2886,7 @@ theorem normalHypothesisDirective_fires_stack
           proofPosition) := by
     cases hypothesis <;>
       rfl
-  have stagedMember :
-      normalHypothesisStackAtom proofOwner stackPosition hypothesis
-          proofPosition ∈
-        rows.foldl
-          (stageReflectiveSupportSink (.add normalStepStackTemplate)) [] :=
-    reflectiveStage_add_contains_of_row rows
-      (normalHypothesisSubstitution scopeOwner proofOwner proofPosition
-        nextProofPosition stackPosition nextStackPosition hypothesis)
-      normalStepStackTemplate
-      (normalHypothesisStackAtom proofOwner stackPosition hypothesis
-        proofPosition)
-      rowMember stackInstantiates
-  simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-    normalHypothesisDirective, normalStepSinks,
-    reflectiveSupportSinkProvider]
-  exact Finset.mem_union_right _ (List.mem_toFinset.mpr stagedMember)
+  exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 3 rfl rfl rowMember stackInstantiates
 
 /-- The canonical active-hypothesis boundary is an actual scheduled step of
 the supplied reflective MM2 GSLT, hence an inhabitant of its OSLF-generated
@@ -3054,7 +2921,7 @@ theorem normalHypothesisPhase_inhabits_target_native_type
 
 /-- One cursor state of the administrative backward walk that locates an
 assertion's ordered stack suffix. -/
-def normalAssertionPopCursorAtom (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionPopCursorAtom (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (hypothesisCursor stackCursor : Nat) : Atom :=
   .expression
@@ -3071,8 +2938,8 @@ def normalAssertionPopAtom (scopeOwner proofOwner : Atom)
   normalAssertionPopCursorAtom scopeOwner proofOwner proofPosition
     nextProofPosition assertion.label assertion.hypotheses.length stackTop
 
-/-- The finite atom presentation of the canonical assertion-entry phase. -/
-def normalAssertionStartPhaseAtoms (scopeOwner proofOwner : Atom)
+/-- The finite atom state of the canonical assertion-entry phase. -/
+@[expose] def normalAssertionStartPhaseAtoms (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition stackTop assertionPosition : Nat)
     (assertion : SourceAssertion) : List Atom :=
   [normalAssertionStartRule,
@@ -3085,7 +2952,7 @@ def normalAssertionStartPhaseAtoms (scopeOwner proofOwner : Atom)
 
 /-- Canonical entry boundary for one actual assertion occurrence in the
 source-owned database. -/
-def normalAssertionStartPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionStartPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition stackTop assertionPosition : Nat)
     (assertion : SourceAssertion) : Space :=
   (normalAssertionStartPhaseAtoms scopeOwner proofOwner proofPosition
@@ -3225,21 +3092,10 @@ private theorem normalAssertionStartMatchRow_mem
     simp [normalAssertionStartPatternAtoms, afterProof, finalRow,
       normalAssertionStartSubstitution, header, assertionHeaderRow, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(finalRow, {control, proofRow, header}), ?_, rfl⟩
-  simp only [normalAssertionStartDirective, matchInputSpec,
-    normalAssertionStartPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterControl, control),
-    matchOneInSpace_mem [] _ read control controlMem afterControl
-      matchControl, ?_⟩
-  refine ⟨(afterProof, proofRow),
-    matchOneInSpace_mem afterControl _ read proofRow proofRowMem afterProof
-      matchProof, ?_⟩
-  refine ⟨(finalRow, header),
-    matchOneInSpace_mem afterProof _ read header headerMem finalRow
-      matchHeader, ?_⟩
-  simp [finalRow, control, proofRow, header]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons controlMem matchControl
+    (.cons proofRowMem matchProof
+    (.cons headerMem matchHeader (.nil _))))
 
 /-- Firing the actual emitted assertion-entry directive enters the exact
 source assertion and preserves its ordered mandatory-hypothesis count. -/
@@ -3253,38 +3109,18 @@ theorem normalAssertionStartDirective_fires_pop
         (normalAssertionStartPhaseSpace scopeOwner proofOwner proofPosition
           nextProofPosition stackTop assertionPosition assertion)
         normalAssertionStartDirective := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalAssertionStartPhaseSpace scopeOwner proofOwner proofPosition
-        nextProofPosition stackTop assertionPosition assertion)
-      normalAssertionStartDirective.atom)
-    normalAssertionStartDirective.rule.input).map Prod.fst
   let substitution := normalAssertionStartSubstitution scopeOwner proofOwner
     proofPosition nextProofPosition stackTop assertionPosition assertion
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalAssertionStartDirective] using
-      normalAssertionStartMatchRow_mem scopeOwner proofOwner proofPosition
-        nextProofPosition stackTop assertionPosition assertion
+  have rowMember :=
+    normalAssertionStartMatchRow_mem scopeOwner proofOwner proofPosition
+      nextProofPosition stackTop assertionPosition assertion
   have instantiates :
       instantiateTemplateAtom? substitution normalAssertionStartPopTemplate =
         some (normalAssertionPopAtom scopeOwner proofOwner proofPosition
           nextProofPosition assertion stackTop) := by
     cases assertion
     rfl
-  have stagedMember :
-      normalAssertionPopAtom scopeOwner proofOwner proofPosition
-          nextProofPosition assertion stackTop ∈
-        rows.foldl
-          (stageReflectiveSupportSink (.add normalAssertionStartPopTemplate))
-          [] :=
-    reflectiveStage_add_contains_of_row rows substitution
-      normalAssertionStartPopTemplate
-      (normalAssertionPopAtom scopeOwner proofOwner proofPosition
-        nextProofPosition assertion stackTop) rowMember instantiates
-  simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-    normalAssertionStartDirective, normalAssertionStartSinks,
-    reflectiveSupportSinkProvider]
-  exact Finset.mem_union_right _ (List.mem_toFinset.mpr stagedMember)
+  exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember instantiates
 
 /-- Assertion entry is an actual scheduled step of the reflective MM2 GSLT,
 hence inhabits the exact target type generated by OSLF; the target retains the
@@ -3312,8 +3148,8 @@ theorem normalAssertionStartPhase_inhabits_target_native_type
   · exact normalAssertionStartDirective_fires_pop scopeOwner proofOwner
       proofPosition nextProofPosition stackTop assertionPosition assertion
 
-/-- Finite atom presentation for one administrative backward cursor step. -/
-def normalAssertionPopPhaseAtoms (scopeOwner proofOwner : Atom)
+/-- Finite atom state for one administrative backward cursor step. -/
+@[expose] def normalAssertionPopPhaseAtoms (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (previousHypothesis hypothesisCursor previousStack stackCursor : Nat) :
     List Atom :=
@@ -3329,7 +3165,7 @@ def normalAssertionPopPhaseAtoms (scopeOwner proofOwner : Atom)
       natAtom stackCursor]]
 
 /-- Canonical boundary for one administrative backward cursor step. -/
-def normalAssertionPopPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionPopPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (previousHypothesis hypothesisCursor previousStack stackCursor : Nat) :
     Space :=
@@ -3447,12 +3283,8 @@ private theorem normalAssertionPopMatchRow_mem
   have readMember (atom : Atom)
       (member : atom ∈ normalAssertionPopPhaseSpace scopeOwner proofOwner
         proofPosition nextProofPosition assertionLabel previousHypothesis
-        hypothesisCursor previousStack stackCursor) : atom ∈ read := by
-    by_cases equal : atom = normalAssertionPopRule
-    · subst atom
-      simp [read, readCopyAtom]
-    · exact Finset.mem_union_left _
-        (Finset.mem_erase.mpr ⟨equal, member⟩)
+        hypothesisCursor previousStack stackCursor) : atom ∈ read :=
+    mem_readCopyAtom_of_mem member
   have selfMem : normalAssertionPopRule ∈ read := by
     apply readMember
     simp [normalAssertionPopPhaseSpace, normalAssertionPopPhaseAtoms]
@@ -3497,26 +3329,11 @@ private theorem normalAssertionPopMatchRow_mem
     simp [normalAssertionPopPatternAtoms, afterHypothesis, afterCurrent,
       finalRow, normalAssertionPopSubstitution, stackSuccessor, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(finalRow,
-    {normalAssertionPopRule, current, hypothesisSuccessor, stackSuccessor}),
-    ?_, rfl⟩
-  simp only [normalAssertionPopDirective, matchInputSpec,
-    normalAssertionPopPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterSelf, normalAssertionPopRule),
-    matchOneInSpace_mem [] _ read normalAssertionPopRule selfMem afterSelf
-      matchSelf, ?_⟩
-  refine ⟨(afterCurrent, current),
-    matchOneInSpace_mem afterSelf _ read current currentMem afterCurrent
-      matchCurrent, ?_⟩
-  refine ⟨(afterHypothesis, hypothesisSuccessor),
-    matchOneInSpace_mem afterCurrent _ read hypothesisSuccessor
-      hypothesisSuccessorMem afterHypothesis matchHypothesisSuccessor, ?_⟩
-  refine ⟨(finalRow, stackSuccessor),
-    matchOneInSpace_mem afterHypothesis _ read stackSuccessor
-      stackSuccessorMem finalRow matchStackSuccessor, ?_⟩
-  simp [finalRow, current, hypothesisSuccessor, stackSuccessor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons selfMem matchSelf
+    (.cons currentMem matchCurrent
+    (.cons hypothesisSuccessorMem matchHypothesisSuccessor
+    (.cons stackSuccessorMem matchStackSuccessor (.nil _)))))
 
 /-- One actual pop firing decrements both cursors along the two explicit
 successor relations. -/
@@ -3531,41 +3348,11 @@ theorem normalAssertionPopDirective_fires_previous
           nextProofPosition assertionLabel previousHypothesis hypothesisCursor
           previousStack stackCursor)
         normalAssertionPopDirective := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalAssertionPopPhaseSpace scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel previousHypothesis hypothesisCursor
-        previousStack stackCursor)
-      normalAssertionPopDirective.atom)
-    normalAssertionPopDirective.rule.input).map Prod.fst
-  let substitution := normalAssertionPopSubstitution scopeOwner proofOwner
-    proofPosition nextProofPosition assertionLabel previousHypothesis
-    hypothesisCursor previousStack stackCursor
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalAssertionPopDirective] using
-      normalAssertionPopMatchRow_mem scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel previousHypothesis hypothesisCursor
-        previousStack stackCursor
-  have instantiates :
-      instantiateTemplateAtom? substitution normalAssertionPopPreviousTemplate =
-        some (normalAssertionPopCursorAtom scopeOwner proofOwner proofPosition
-          nextProofPosition assertionLabel previousHypothesis previousStack) := by
-    rfl
-  have stagedMember :
-      normalAssertionPopCursorAtom scopeOwner proofOwner proofPosition
-          nextProofPosition assertionLabel previousHypothesis previousStack ∈
-        rows.foldl
-          (stageReflectiveSupportSink (.add normalAssertionPopPreviousTemplate))
-          [] :=
-    reflectiveStage_add_contains_of_row rows substitution
-      normalAssertionPopPreviousTemplate
-      (normalAssertionPopCursorAtom scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel previousHypothesis previousStack)
-      rowMember instantiates
-  simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-    normalAssertionPopDirective, normalAssertionPopSinks,
-    reflectiveSupportSinkProvider]
-  exact Finset.mem_union_right _ (List.mem_toFinset.mpr stagedMember)
+  have rowMember :=
+    normalAssertionPopMatchRow_mem scopeOwner proofOwner proofPosition
+      nextProofPosition assertionLabel previousHypothesis hypothesisCursor
+      previousStack stackCursor
+  exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 /-- One cursor decrement is an actual scheduled reflective-MM2 step and
 therefore inhabits the exact OSLF-generated target type. -/
@@ -3598,11 +3385,13 @@ theorem normalAssertionPopPhase_inhabits_target_native_type
 /-! ### Floating assertion-hypothesis transition boundary -/
 
 /-- Stable substitution evidence retained by the MM2 assertion machine. -/
-def normalAssertionSubstitutionAtom (proofOwner : Atom) (proofPosition : Nat)
+@[expose] def normalAssertionSubstitutionAtom (proofOwner : Atom) (proofPosition : Nat)
     (variableName : String) (body : List Metamath.Verify.Sym) : Atom :=
   .expression
     [.symbol "mm-substitution", proofOwner, natAtom proofPosition,
       stringAtom variableName, listAtom runtimeSymAtom body]
+
+@[expose] public section
 
 /-- Decoded payload of one target substitution row.  Keeping the proof owner
 and proof position in the codec makes row provenance explicit rather than
@@ -3614,7 +3403,9 @@ structure NormalAssertionSubstitutionPayload where
   body : List Metamath.Verify.Sym
 deriving DecidableEq
 
-def decodeNormalAssertionSubstitutionAtom : Atom →
+end
+
+@[expose] def decodeNormalAssertionSubstitutionAtom : Atom →
     Option NormalAssertionSubstitutionPayload
   | .expression
       [.symbol tag, proofOwner, encodedPosition, encodedVariable,
@@ -3649,7 +3440,7 @@ theorem normalAssertionSubstitutionAtom_injective_payload
   exact Prod.ext components.1 components.2
 
 /-- Stable edge from an assertion occurrence to one ordered proof child. -/
-def normalAssertionChildAtom (proofOwner : Atom) (proofPosition
+@[expose] def normalAssertionChildAtom (proofOwner : Atom) (proofPosition
     hypothesisPosition childOccurrence : Nat) : Atom :=
   .expression
     [.symbol "mm-assertion-child", proofOwner, natAtom proofPosition,
@@ -3664,7 +3455,7 @@ theorem normalAssertionChildAtom_occurrence_injective
   simpa [normalAssertionChildAtom] using equal
 
 /-- Stable continuation after consuming one floating hypothesis. -/
-def normalAssertionNextBindAtom (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionNextBindAtom (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (nextHypothesisPosition hypothesisEnd nextStackPosition stackBase : Nat) :
     Atom :=
@@ -3674,8 +3465,8 @@ def normalAssertionNextBindAtom (scopeOwner proofOwner : Atom)
       stringAtom assertionLabel, natAtom nextHypothesisPosition,
       natAtom hypothesisEnd, natAtom nextStackPosition, natAtom stackBase]
 
-/-- Finite atom presentation at the end of the administrative pop loop. -/
-def normalAssertionBeginPhaseAtoms (scopeOwner proofOwner : Atom)
+/-- Finite atom state at the end of the administrative pop loop. -/
+@[expose] def normalAssertionBeginPhaseAtoms (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition stackBase assertionPosition : Nat)
     (assertion : SourceAssertion) : List Atom :=
   [normalAssertionBeginRule,
@@ -3684,7 +3475,7 @@ def normalAssertionBeginPhaseAtoms (scopeOwner proofOwner : Atom)
    assertionHeaderRow scopeOwner assertionPosition assertion]
 
 /-- Canonical boundary at the end of the administrative pop loop. -/
-def normalAssertionBeginPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionBeginPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition stackBase assertionPosition : Nat)
     (assertion : SourceAssertion) : Space :=
   (normalAssertionBeginPhaseAtoms scopeOwner proofOwner proofPosition
@@ -3817,17 +3608,9 @@ private theorem normalAssertionBeginMatchRow_mem
     simp [normalAssertionBeginPatternAtoms, afterPop, finalRow,
       normalAssertionBeginSubstitution, header, assertionHeaderRow, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(finalRow, {pop, header}), ?_, rfl⟩
-  simp only [normalAssertionBeginDirective, matchInputSpec,
-    normalAssertionBeginPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterPop, pop),
-    matchOneInSpace_mem [] _ read pop popMem afterPop matchPop, ?_⟩
-  refine ⟨(finalRow, header),
-    matchOneInSpace_mem afterPop _ read header headerMem finalRow
-      matchHeader, ?_⟩
-  simp [finalRow, pop, header]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons popMem matchPop
+    (.cons headerMem matchHeader (.nil _)))
 
 /-- The actual begin directive turns the zero cursor into the exact first
 hypothesis bind state. -/
@@ -3842,18 +3625,11 @@ theorem normalAssertionBeginDirective_fires_bind
         (normalAssertionBeginPhaseSpace scopeOwner proofOwner proofPosition
           nextProofPosition stackBase assertionPosition assertion)
         normalAssertionBeginDirective := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalAssertionBeginPhaseSpace scopeOwner proofOwner proofPosition
-        nextProofPosition stackBase assertionPosition assertion)
-      normalAssertionBeginDirective.atom)
-    normalAssertionBeginDirective.rule.input).map Prod.fst
   let substitution := normalAssertionBeginSubstitution scopeOwner proofOwner
     proofPosition nextProofPosition stackBase assertionPosition assertion
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalAssertionBeginDirective] using
-      normalAssertionBeginMatchRow_mem scopeOwner proofOwner proofPosition
-        nextProofPosition stackBase assertionPosition assertion
+  have rowMember :=
+    normalAssertionBeginMatchRow_mem scopeOwner proofOwner proofPosition
+      nextProofPosition stackBase assertionPosition assertion
   have instantiates :
       instantiateTemplateAtom? substitution normalAssertionBeginBindTemplate =
         some (normalAssertionNextBindAtom scopeOwner proofOwner proofPosition
@@ -3861,22 +3637,7 @@ theorem normalAssertionBeginDirective_fires_bind
           stackBase stackBase) := by
     cases assertion
     rfl
-  have stagedMember :
-      normalAssertionNextBindAtom scopeOwner proofOwner proofPosition
-          nextProofPosition assertion.label 0 assertion.hypotheses.length
-          stackBase stackBase ∈
-        rows.foldl
-          (stageReflectiveSupportSink (.add normalAssertionBeginBindTemplate))
-          [] :=
-    reflectiveStage_add_contains_of_row rows substitution
-      normalAssertionBeginBindTemplate
-      (normalAssertionNextBindAtom scopeOwner proofOwner proofPosition
-        nextProofPosition assertion.label 0 assertion.hypotheses.length
-        stackBase stackBase) rowMember instantiates
-  simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-    normalAssertionBeginDirective, normalAssertionBeginSinks,
-    reflectiveSupportSinkProvider]
-  exact Finset.mem_union_right _ (List.mem_toFinset.mpr stagedMember)
+  exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember instantiates
 
 /-- The transition from the zero pop cursor to the first ordered bind state is
 an actual scheduled reflective-MM2 step inhabiting its OSLF-generated target
@@ -3905,10 +3666,10 @@ theorem normalAssertionBeginPhase_inhabits_target_native_type
   · exact normalAssertionBeginDirective_fires_bind scopeOwner proofOwner
       proofPosition nextProofPosition stackBase assertionPosition assertion
 
-/-- Finite atom presentation for one floating hypothesis in an assertion
+/-- Finite atom state for one floating hypothesis in an assertion
 application.  It contains the exact source-indexed hypothesis row and the
 exact child stack occurrence consumed by the emitted generic rule. -/
-def normalAssertionFloatingPhaseAtoms (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionFloatingPhaseAtoms (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (hypothesisPosition nextHypothesisPosition hypothesisEnd : Nat)
     (stackPosition nextStackPosition stackBase : Nat)
@@ -3939,7 +3700,7 @@ def normalAssertionFloatingPhaseAtoms (scopeOwner proofOwner : Atom)
       formulaAtom ⟨typecode, actualBody⟩, natAtom childOccurrence]]
 
 /-- Canonical MM2 boundary for one floating assertion hypothesis. -/
-def normalAssertionFloatingPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionFloatingPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (hypothesisPosition nextHypothesisPosition hypothesisEnd : Nat)
     (stackPosition nextStackPosition stackBase : Nat)
@@ -4142,12 +3903,8 @@ private theorem normalAssertionFloatingMatchRow_mem
           nextProofPosition assertionLabel hypothesisPosition
           nextHypothesisPosition hypothesisEnd stackPosition nextStackPosition
           stackBase hypothesisLabel typecode variableName actualBody
-          childOccurrence) : atom ∈ read := by
-    by_cases equal : atom = normalAssertionFloatingRule
-    · subst atom
-      simp [read, readCopyAtom]
-    · exact Finset.mem_union_left _
-        (Finset.mem_erase.mpr ⟨equal, member⟩)
+          childOccurrence) : atom ∈ read :=
+    mem_readCopyAtom_of_mem member
   have selfMem : normalAssertionFloatingRule ∈ read := by
     apply readMember
     simp [normalAssertionFloatingPhaseSpace,
@@ -4217,33 +3974,13 @@ private theorem normalAssertionFloatingMatchRow_mem
       afterHypothesisSuccessor, afterHypothesis, finalRow,
       normalAssertionFloatingSubstitution, stack, formulaAtom, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(finalRow,
-    {normalAssertionFloatingRule, bind, hypothesisRow,
-      hypothesisSuccessor, stackSuccessor, stack}), ?_, rfl⟩
-  simp only [normalAssertionFloatingDirective, matchInputSpec,
-    normalAssertionFloatingPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterSelf, normalAssertionFloatingRule),
-    matchOneInSpace_mem [] _ read normalAssertionFloatingRule selfMem
-      afterSelf matchSelf, ?_⟩
-  refine ⟨(afterBind, bind),
-    matchOneInSpace_mem afterSelf _ read bind bindMem afterBind matchBind, ?_⟩
-  refine ⟨(afterHypothesis, hypothesisRow),
-    matchOneInSpace_mem afterBind _ read hypothesisRow hypothesisRowMem
-      afterHypothesis matchHypothesis, ?_⟩
-  refine ⟨(afterHypothesisSuccessor, hypothesisSuccessor),
-    matchOneInSpace_mem afterHypothesis _ read hypothesisSuccessor
-      hypothesisSuccessorMem afterHypothesisSuccessor
-      matchHypothesisSuccessor, ?_⟩
-  refine ⟨(afterStackSuccessor, stackSuccessor),
-    matchOneInSpace_mem afterHypothesisSuccessor _ read stackSuccessor
-      stackSuccessorMem afterStackSuccessor matchStackSuccessor, ?_⟩
-  refine ⟨(finalRow, stack),
-    matchOneInSpace_mem afterStackSuccessor _ read stack stackMem finalRow
-      matchStack, ?_⟩
-  simp [finalRow, bind, hypothesisRow, hypothesisSuccessor, stackSuccessor,
-    stack]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons selfMem matchSelf
+    (.cons bindMem matchBind
+    (.cons hypothesisRowMem matchHypothesis
+    (.cons hypothesisSuccessorMem matchHypothesisSuccessor
+    (.cons stackSuccessorMem matchStackSuccessor
+    (.cons stackMem matchStack (.nil _)))))))
 
 /-- Firing the actual emitted floating-hypothesis directive retains both the
 finite-substitution binding and the ordered child occurrence. -/
@@ -4268,94 +4005,19 @@ theorem normalAssertionFloatingDirective_fires_evidence
             actualBody ∈ target ∧
         normalAssertionChildAtom proofOwner proofPosition hypothesisPosition
             childOccurrence ∈ target := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalAssertionFloatingPhaseSpace scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel hypothesisPosition
-        nextHypothesisPosition hypothesisEnd stackPosition nextStackPosition
-        stackBase hypothesisLabel typecode variableName actualBody
-        childOccurrence)
-      normalAssertionFloatingDirective.atom)
-    normalAssertionFloatingDirective.rule.input).map Prod.fst
-  let substitution := normalAssertionFloatingSubstitution scopeOwner proofOwner
-    proofPosition nextProofPosition assertionLabel hypothesisPosition
-    nextHypothesisPosition hypothesisEnd stackPosition nextStackPosition
-    stackBase hypothesisLabel typecode variableName actualBody childOccurrence
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalAssertionFloatingDirective] using
-      normalAssertionFloatingMatchRow_mem scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel hypothesisPosition
-        nextHypothesisPosition hypothesisEnd stackPosition nextStackPosition
-        stackBase hypothesisLabel typecode variableName actualBody
-        childOccurrence
-  have substitutionInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionFloatingSubstitutionTemplate =
-        some (normalAssertionSubstitutionAtom proofOwner proofPosition
-          variableName actualBody) := by
-    rfl
-  have nextBindInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionFloatingNextBindTemplate =
-        some (normalAssertionNextBindAtom scopeOwner proofOwner proofPosition
-          nextProofPosition assertionLabel nextHypothesisPosition
-          hypothesisEnd nextStackPosition stackBase) := by
-    rfl
-  have childInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionFloatingChildTemplate =
-        some (normalAssertionChildAtom proofOwner proofPosition
-          hypothesisPosition childOccurrence) := by
-    rfl
-  have substitutionStaged :
-      normalAssertionSubstitutionAtom proofOwner proofPosition variableName
-          actualBody ∈
-        rows.foldl
-          (stageReflectiveSupportSink
-            (.add normalAssertionFloatingSubstitutionTemplate)) [] :=
-    reflectiveStage_add_contains_of_row rows substitution
-      normalAssertionFloatingSubstitutionTemplate
-      (normalAssertionSubstitutionAtom proofOwner proofPosition variableName
-      actualBody) rowMember substitutionInstantiates
-  have nextBindStaged :
-      normalAssertionNextBindAtom scopeOwner proofOwner proofPosition
-          nextProofPosition assertionLabel nextHypothesisPosition
-          hypothesisEnd nextStackPosition stackBase ∈
-        rows.foldl
-          (stageReflectiveSupportSink
-            (.add normalAssertionFloatingNextBindTemplate)) [] :=
-    reflectiveStage_add_contains_of_row rows substitution
-      normalAssertionFloatingNextBindTemplate
-      (normalAssertionNextBindAtom scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel nextHypothesisPosition hypothesisEnd
-        nextStackPosition stackBase) rowMember nextBindInstantiates
-  have childStaged :
-      normalAssertionChildAtom proofOwner proofPosition hypothesisPosition
-          childOccurrence ∈
-        rows.foldl
-          (stageReflectiveSupportSink
-            (.add normalAssertionFloatingChildTemplate)) [] :=
-    reflectiveStage_add_contains_of_row rows substitution
-      normalAssertionFloatingChildTemplate
-      (normalAssertionChildAtom proofOwner proofPosition hypothesisPosition
-        childOccurrence) rowMember childInstantiates
+  have rowMember :=
+    normalAssertionFloatingMatchRow_mem scopeOwner proofOwner proofPosition
+      nextProofPosition assertionLabel hypothesisPosition
+      nextHypothesisPosition hypothesisEnd stackPosition nextStackPosition
+      stackBase hypothesisLabel typecode variableName actualBody
+      childOccurrence
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalAssertionFloatingDirective, normalAssertionFloatingSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_left _
-        (Finset.mem_union_right _ (List.mem_toFinset.mpr nextBindStaged)))
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 3 rfl rfl rowMember rfl
+
   · constructor
-    · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-        normalAssertionFloatingDirective, normalAssertionFloatingSinks,
-        reflectiveSupportSinkProvider]
-      exact Finset.mem_union_left _
-        (Finset.mem_union_right _ (List.mem_toFinset.mpr substitutionStaged))
-    · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-        normalAssertionFloatingDirective, normalAssertionFloatingSinks,
-        reflectiveSupportSinkProvider]
-      exact Finset.mem_union_right _ (List.mem_toFinset.mpr childStaged)
+    · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 4 rfl rfl rowMember rfl
+
+    · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 5 rfl rfl rowMember rfl
 
 /-- The floating-hypothesis transition is an actual scheduled reflective-MM2
 step inhabiting its exact OSLF-generated target type; the native observation
@@ -4403,7 +4065,7 @@ theorem normalAssertionFloatingPhase_inhabits_target_native_type
 
 /-- Continuation retained while the generic body machine checks one source
 essential formula against its ordered actual child. -/
-def normalAssertionEssentialContinuationAtom (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionEssentialContinuationAtom (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (nextHypothesisPosition hypothesisEnd nextStackPosition stackBase
       hypothesisPosition childOccurrence : Nat) : Atom :=
@@ -4428,8 +4090,8 @@ def normalAssertionEssentialMatchAtom (scopeOwner proofOwner : Atom)
         nextHypothesisPosition hypothesisEnd nextStackPosition stackBase
         hypothesisPosition childOccurrence]
 
-/-- Finite atom presentation at one source essential hypothesis. -/
-def normalAssertionEssentialPhaseAtoms (scopeOwner proofOwner : Atom)
+/-- Finite atom state at one source essential hypothesis. -/
+@[expose] def normalAssertionEssentialPhaseAtoms (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (hypothesisPosition nextHypothesisPosition hypothesisEnd : Nat)
     (stackPosition nextStackPosition stackBase : Nat)
@@ -4458,7 +4120,7 @@ def normalAssertionEssentialPhaseAtoms (scopeOwner proofOwner : Atom)
         formulaAtom ⟨typecode, actualBody⟩, natAtom childOccurrence]]
 
 /-- Canonical MM2 boundary at one source essential hypothesis. -/
-def normalAssertionEssentialPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionEssentialPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (hypothesisPosition nextHypothesisPosition hypothesisEnd : Nat)
     (stackPosition nextStackPosition stackBase : Nat)
@@ -4651,12 +4313,8 @@ private theorem normalAssertionEssentialMatchRow_mem
           nextProofPosition assertionLabel hypothesisPosition
           nextHypothesisPosition hypothesisEnd stackPosition
           nextStackPosition stackBase hypothesisLabel typecode sourceBody
-          actualBody childOccurrence) : atom ∈ read := by
-    by_cases equal : atom = normalAssertionEssentialRule
-    · subst atom
-      simp [read, readCopyAtom]
-    · exact Finset.mem_union_left _
-        (Finset.mem_erase.mpr ⟨equal, member⟩)
+          actualBody childOccurrence) : atom ∈ read :=
+    mem_readCopyAtom_of_mem member
   have bindMem : bind ∈ read := by
     apply readMember
     simp [bind, normalAssertionEssentialPhaseSpace,
@@ -4712,30 +4370,12 @@ private theorem normalAssertionEssentialMatchRow_mem
       afterHypothesisSuccessor, afterHypothesis, finalRow,
       normalAssertionEssentialSubstitution, stack, formulaAtom, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(finalRow,
-    {bind, hypothesisRow, hypothesisSuccessor, stackSuccessor, stack}),
-    ?_, rfl⟩
-  simp only [normalAssertionEssentialDirective, matchInputSpec,
-    normalAssertionEssentialPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterBind, bind),
-    matchOneInSpace_mem [] _ read bind bindMem afterBind matchBind, ?_⟩
-  refine ⟨(afterHypothesis, hypothesisRow),
-    matchOneInSpace_mem afterBind _ read hypothesisRow hypothesisRowMem
-      afterHypothesis matchHypothesis, ?_⟩
-  refine ⟨(afterHypothesisSuccessor, hypothesisSuccessor),
-    matchOneInSpace_mem afterHypothesis _ read hypothesisSuccessor
-      hypothesisSuccessorMem afterHypothesisSuccessor
-      matchHypothesisSuccessor, ?_⟩
-  refine ⟨(afterStackSuccessor, stackSuccessor),
-    matchOneInSpace_mem afterHypothesisSuccessor _ read stackSuccessor
-      stackSuccessorMem afterStackSuccessor matchStackSuccessor, ?_⟩
-  refine ⟨(finalRow, stack),
-    matchOneInSpace_mem afterStackSuccessor _ read stack stackMem finalRow
-      matchStack, ?_⟩
-  simp [finalRow, bind, hypothesisRow, hypothesisSuccessor, stackSuccessor,
-    stack]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons bindMem matchBind
+    (.cons hypothesisRowMem matchHypothesis
+    (.cons hypothesisSuccessorMem matchHypothesisSuccessor
+    (.cons stackSuccessorMem matchStackSuccessor
+    (.cons stackMem matchStack (.nil _))))))
 
 /-- Firing the actual emitted essential directive starts exactly the body
 match whose continuation retains the ordered child occurrence. -/
@@ -4758,53 +4398,13 @@ theorem normalAssertionEssentialDirective_fires_match
           nextStackPosition stackBase hypothesisLabel typecode sourceBody
           actualBody childOccurrence)
         normalAssertionEssentialDirective := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalAssertionEssentialPhaseSpace scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel hypothesisPosition
-        nextHypothesisPosition hypothesisEnd stackPosition nextStackPosition
-        stackBase hypothesisLabel typecode sourceBody actualBody
-        childOccurrence)
-      normalAssertionEssentialDirective.atom)
-    normalAssertionEssentialDirective.rule.input).map Prod.fst
-  let substitution := normalAssertionEssentialSubstitution scopeOwner
-    proofOwner proofPosition nextProofPosition assertionLabel
-    hypothesisPosition nextHypothesisPosition hypothesisEnd stackPosition
-    nextStackPosition stackBase hypothesisLabel typecode sourceBody actualBody
-    childOccurrence
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalAssertionEssentialDirective] using
-      normalAssertionEssentialMatchRow_mem scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel hypothesisPosition
-        nextHypothesisPosition hypothesisEnd stackPosition nextStackPosition
-        stackBase hypothesisLabel typecode sourceBody actualBody
-        childOccurrence
-  have instantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionEssentialMatchTemplate =
-        some (normalAssertionEssentialMatchAtom scopeOwner proofOwner
-          proofPosition nextProofPosition assertionLabel
-          nextHypothesisPosition hypothesisEnd nextStackPosition stackBase
-          hypothesisPosition childOccurrence sourceBody actualBody) := by
-    rfl
-  have stagedMember :
-      normalAssertionEssentialMatchAtom scopeOwner proofOwner proofPosition
-          nextProofPosition assertionLabel nextHypothesisPosition
-          hypothesisEnd nextStackPosition stackBase hypothesisPosition
-          childOccurrence sourceBody actualBody ∈
-        rows.foldl
-          (stageReflectiveSupportSink
-            (.add normalAssertionEssentialMatchTemplate)) [] :=
-    reflectiveStage_add_contains_of_row rows substitution
-      normalAssertionEssentialMatchTemplate
-      (normalAssertionEssentialMatchAtom scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel nextHypothesisPosition hypothesisEnd
-        nextStackPosition stackBase hypothesisPosition childOccurrence
-        sourceBody actualBody) rowMember instantiates
-  simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-    normalAssertionEssentialDirective, normalAssertionEssentialSinks,
-    reflectiveSupportSinkProvider]
-  exact Finset.mem_union_right _ (List.mem_toFinset.mpr stagedMember)
+  have rowMember :=
+    normalAssertionEssentialMatchRow_mem scopeOwner proofOwner proofPosition
+      nextProofPosition assertionLabel hypothesisPosition
+      nextHypothesisPosition hypothesisEnd stackPosition nextStackPosition
+      stackBase hypothesisLabel typecode sourceBody actualBody
+      childOccurrence
+  exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 /-- The essential-hypothesis transition is an actual scheduled reflective-MM2
 step inhabiting its exact OSLF-generated target type.  Its target observation
@@ -4848,9 +4448,9 @@ theorem normalAssertionEssentialPhase_inhabits_target_native_type
 def normalAssertionReloadAtom (proofOwner : Atom) : Atom :=
   .expression [.symbol "mm-reload-normal-dispatch", proofOwner]
 
-/-- Finite atom presentation reached after the body matcher has validated the
+/-- Finite atom state reached after the body matcher has validated the
 source and actual essential-hypothesis bodies. -/
-def normalAssertionEssentialCompletePhaseAtoms
+@[expose] def normalAssertionEssentialCompletePhaseAtoms
     (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (nextHypothesisPosition hypothesisEnd nextStackPosition stackBase
@@ -4863,7 +4463,7 @@ def normalAssertionEssentialCompletePhaseAtoms
 
 /-- Boundary reached after the body matcher has validated one essential
 hypothesis. -/
-def normalAssertionEssentialCompletePhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionEssentialCompletePhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (nextHypothesisPosition hypothesisEnd nextStackPosition stackBase
       hypothesisPosition childOccurrence : Nat) : Space :=
@@ -4990,15 +4590,8 @@ private theorem normalAssertionEssentialCompleteMatchRow_mem
       normalAssertionEssentialContinuationAtom, substitution,
       normalAssertionEssentialCompleteSubstitution, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {continuation}), ?_, rfl⟩
-  simp only [normalAssertionEssentialCompleteDirective, matchInputSpec,
-    normalAssertionEssentialCompletePatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, continuation),
-    matchOneInSpace_mem [] _ read continuation continuationMem substitution
-      matchContinuation, ?_⟩
-  simp [substitution, continuation]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons continuationMem matchContinuation (.nil _))
 
 /-- Completing the actual essential directive advances the ordered fold,
 retains the exact child occurrence, and reloads normal dispatch. -/
@@ -5019,71 +4612,18 @@ theorem normalAssertionEssentialCompleteDirective_fires_evidence
       normalAssertionChildAtom proofOwner proofPosition hypothesisPosition
             childOccurrence ∈ result ∧
         normalAssertionReloadAtom proofOwner ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalAssertionEssentialCompletePhaseSpace scopeOwner proofOwner
-        proofPosition nextProofPosition assertionLabel nextHypothesisPosition
-        hypothesisEnd nextStackPosition stackBase hypothesisPosition
-        childOccurrence)
-      normalAssertionEssentialCompleteDirective.atom)
-    normalAssertionEssentialCompleteDirective.rule.input).map Prod.fst
-  let substitution := normalAssertionEssentialCompleteSubstitution scopeOwner
-    proofOwner proofPosition nextProofPosition assertionLabel
-    nextHypothesisPosition hypothesisEnd nextStackPosition stackBase
-    hypothesisPosition childOccurrence
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalAssertionEssentialCompleteDirective] using
-      normalAssertionEssentialCompleteMatchRow_mem scopeOwner proofOwner
-        proofPosition nextProofPosition assertionLabel
-        nextHypothesisPosition hypothesisEnd nextStackPosition stackBase
-        hypothesisPosition childOccurrence
-  have nextInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionEssentialCompleteNextBindTemplate =
-        some (normalAssertionNextBindAtom scopeOwner proofOwner proofPosition
-          nextProofPosition assertionLabel nextHypothesisPosition
-          hypothesisEnd nextStackPosition stackBase) := by
-    rfl
-  have childInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionEssentialCompleteChildTemplate =
-        some (normalAssertionChildAtom proofOwner proofPosition
-          hypothesisPosition childOccurrence) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionEssentialCompleteReloadTemplate =
-        some (normalAssertionReloadAtom proofOwner) := by
-    rfl
-  have nextStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalAssertionEssentialCompleteNextBindTemplate
-    (normalAssertionNextBindAtom scopeOwner proofOwner proofPosition
-      nextProofPosition assertionLabel nextHypothesisPosition hypothesisEnd
-      nextStackPosition stackBase) rowMember nextInstantiates
-  have childStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalAssertionEssentialCompleteChildTemplate
-    (normalAssertionChildAtom proofOwner proofPosition hypothesisPosition
-      childOccurrence) rowMember childInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalAssertionEssentialCompleteReloadTemplate
-    (normalAssertionReloadAtom proofOwner) rowMember reloadInstantiates
+  have rowMember :=
+    normalAssertionEssentialCompleteMatchRow_mem scopeOwner proofOwner
+      proofPosition nextProofPosition assertionLabel
+      nextHypothesisPosition hypothesisEnd nextStackPosition stackBase
+      hypothesisPosition childOccurrence
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalAssertionEssentialCompleteDirective,
-      normalAssertionEssentialCompleteSinks, reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_left _
-        (Finset.mem_union_right _ (List.mem_toFinset.mpr nextStaged)))
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
   · constructor
-    · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-        normalAssertionEssentialCompleteDirective,
-        normalAssertionEssentialCompleteSinks, reflectiveSupportSinkProvider]
-      exact Finset.mem_union_left _
-        (Finset.mem_union_right _ (List.mem_toFinset.mpr childStaged))
-    · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-        normalAssertionEssentialCompleteDirective,
-        normalAssertionEssentialCompleteSinks, reflectiveSupportSinkProvider]
-      exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+    · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
+
+    · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 3 rfl rfl rowMember rfl
 
 /-- Essential completion is an actual scheduled reflective-MM2 step
 inhabiting its exact OSLF-generated target type. -/
@@ -5123,7 +4663,7 @@ theorem normalAssertionEssentialCompletePhase_inhabits_target_native_type
 /-! ### Generic body-matcher transition boundary -/
 
 /-- Stable target state for matching one substituted Metamath formula body. -/
-def normalBodyMatchAtom (proofOwner : Atom) (proofPosition : Nat)
+@[expose] def normalBodyMatchAtom (proofOwner : Atom) (proofPosition : Nat)
     (sourceBody actualBody : List Metamath.Verify.Sym)
     (continuation : Atom) : Atom :=
   .expression
@@ -5138,7 +4678,7 @@ def normalBodyMatchReloadAtom (proofOwner : Atom)
 
 /-- Stable administrative state that checks one substituted variable body
 against the corresponding prefix of the actual formula body. -/
-def normalBodyPrefixAtom (proofOwner : Atom) (proofPosition : Nat)
+@[expose] def normalBodyPrefixAtom (proofOwner : Atom) (proofPosition : Nat)
     (replacementBody actualBody sourceTail : List Metamath.Verify.Sym)
     (continuation : Atom) : Atom :=
   .expression
@@ -5147,7 +4687,7 @@ def normalBodyPrefixAtom (proofOwner : Atom) (proofPosition : Nat)
       listAtom runtimeSymAtom actualBody,
       listAtom runtimeSymAtom sourceTail, continuation]
 
-def normalBodyMatchConstPhaseSpace (proofOwner continuation : Atom)
+@[expose] def normalBodyMatchConstPhaseSpace (proofOwner continuation : Atom)
     (proofPosition : Nat) (constantName : String)
     (sourceTail actualTail : List Metamath.Verify.Sym) : Space :=
   [normalBodyMatchConstRule,
@@ -5221,15 +4761,8 @@ private theorem normalBodyMatchConstMatchRow_mem
       substitution, normalBodyMatchConstSubstitution, runtimeSymAtom,
       listAtom, consTag, constTag, matchAtom, matchAtom.matchAtomList,
       Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {current}), ?_, rfl⟩
-  simp only [normalBodyMatchConstDirective, matchInputSpec,
-    normalBodyMatchConstPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, current),
-    matchOneInSpace_mem [] _ read current currentMem substitution
-      matchCurrent, ?_⟩
-  simp [substitution, current]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons currentMem matchCurrent (.nil _))
 
 /-- The actual emitted constant rule preserves one equal leading constant
 and continues on the exact source and actual tails. -/
@@ -5244,45 +4777,13 @@ theorem normalBodyMatchConstDirective_fires_tail
     normalBodyMatchAtom proofOwner proofPosition sourceTail actualTail
           continuation ∈ result ∧
       normalBodyMatchReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyMatchConstPhaseSpace proofOwner continuation proofPosition
-        constantName sourceTail actualTail)
-      normalBodyMatchConstDirective.atom)
-    normalBodyMatchConstDirective.rule.input).map Prod.fst
-  let substitution := normalBodyMatchConstSubstitution proofOwner
-    continuation proofPosition constantName sourceTail actualTail
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyMatchConstDirective] using
-      normalBodyMatchConstMatchRow_mem proofOwner continuation proofPosition
-        constantName sourceTail actualTail
-  have tailInstantiates :
-      instantiateTemplateAtom? substitution normalBodyMatchConstTailTemplate =
-        some (normalBodyMatchAtom proofOwner proofPosition sourceTail
-          actualTail continuation) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalBodyMatchReloadTemplate =
-        some (normalBodyMatchReloadAtom proofOwner proofPosition) := by
-    rfl
-  have tailStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyMatchConstTailTemplate
-    (normalBodyMatchAtom proofOwner proofPosition sourceTail actualTail
-      continuation) rowMember tailInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyMatchReloadTemplate
-    (normalBodyMatchReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyMatchConstMatchRow_mem proofOwner continuation proofPosition
+      constantName sourceTail actualTail
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyMatchConstDirective, normalBodyMatchConstSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr tailStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyMatchConstDirective, normalBodyMatchConstSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 /-- Matching one equal leading constant is an actual scheduled
 reflective-MM2 step inhabiting its exact OSLF-generated target type. -/
@@ -5330,7 +4831,7 @@ theorem normalBodyMatchConstPattern_rejects_mismatched_constant
     listAtom, consTag, constTag, matchAtom, matchAtom.matchAtomList,
     Subst.lookup, encodedDifferent]
 
-def normalBodyMatchVariablePhaseSpace (proofOwner continuation : Atom)
+@[expose] def normalBodyMatchVariablePhaseSpace (proofOwner continuation : Atom)
     (proofPosition : Nat) (variableName : String)
     (replacementBody sourceTail actualBody : List Metamath.Verify.Sym) : Space :=
   [normalBodyMatchVariableRule,
@@ -5433,18 +4934,9 @@ private theorem normalBodyMatchVariableMatchRow_mem
       normalBodyMatchVariableAfterCurrent, finalRow,
       normalBodyMatchVariableSubstitution, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(finalRow, {current, substitutionRow}), ?_, rfl⟩
-  simp only [normalBodyMatchVariableDirective, matchInputSpec,
-    normalBodyMatchVariablePatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterCurrent, current),
-    matchOneInSpace_mem [] _ read current currentMem afterCurrent
-      matchCurrent, ?_⟩
-  refine ⟨(finalRow, substitutionRow),
-    matchOneInSpace_mem afterCurrent _ read substitutionRow substitutionMem
-      finalRow matchSubstitution, ?_⟩
-  simp [finalRow, current, substitutionRow]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons currentMem matchCurrent
+    (.cons substitutionMem matchSubstitution (.nil _)))
 
 /-- The emitted variable rule consumes an exact source-derived substitution
 row and starts comparison with that entire replacement body. -/
@@ -5459,46 +4951,13 @@ theorem normalBodyMatchVariableDirective_fires_prefix
     normalBodyPrefixAtom proofOwner proofPosition replacementBody actualBody
           sourceTail continuation ∈ result ∧
       normalBodyMatchReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyMatchVariablePhaseSpace proofOwner continuation proofPosition
-        variableName replacementBody sourceTail actualBody)
-      normalBodyMatchVariableDirective.atom)
-    normalBodyMatchVariableDirective.rule.input).map Prod.fst
-  let substitution := normalBodyMatchVariableSubstitution proofOwner
-    continuation proofPosition variableName replacementBody sourceTail
-    actualBody
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyMatchVariableDirective] using
-      normalBodyMatchVariableMatchRow_mem proofOwner continuation proofPosition
-        variableName replacementBody sourceTail actualBody
-  have prefixInstantiates :
-      instantiateTemplateAtom? substitution normalBodyMatchVariablePrefixTemplate =
-        some (normalBodyPrefixAtom proofOwner proofPosition replacementBody
-          actualBody sourceTail continuation) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalBodyMatchVariableReloadTemplate =
-        some (normalBodyMatchReloadAtom proofOwner proofPosition) := by
-    rfl
-  have prefixStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyMatchVariablePrefixTemplate
-    (normalBodyPrefixAtom proofOwner proofPosition replacementBody actualBody
-      sourceTail continuation) rowMember prefixInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyMatchVariableReloadTemplate
-    (normalBodyMatchReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyMatchVariableMatchRow_mem proofOwner continuation proofPosition
+      variableName replacementBody sourceTail actualBody
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyMatchVariableDirective, normalBodyMatchVariableSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr prefixStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyMatchVariableDirective, normalBodyMatchVariableSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 /-- Expanding one substituted variable is an actual scheduled reflective-MM2
 step inhabiting its exact OSLF-generated target type. -/
@@ -5527,7 +4986,7 @@ theorem normalBodyMatchVariablePhase_inhabits_target_native_type
       continuation proofPosition variableName replacementBody sourceTail
       actualBody
 
-def normalBodyPrefixNilPhaseSpace (proofOwner continuation : Atom)
+@[expose] def normalBodyPrefixNilPhaseSpace (proofOwner continuation : Atom)
     (proofPosition : Nat)
     (sourceTail actualBody : List Metamath.Verify.Sym) : Space :=
   [normalBodyPrefixNilRule,
@@ -5593,15 +5052,8 @@ private theorem normalBodyPrefixNilMatchRow_mem
       normalBodyPrefixNilPatternAtoms, current, normalBodyPrefixAtom,
       substitution, normalBodyPrefixNilSubstitution, listAtom, nilTag,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {current}), ?_, rfl⟩
-  simp only [normalBodyPrefixNilDirective, matchInputSpec,
-    normalBodyPrefixNilPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, current),
-    matchOneInSpace_mem [] _ read current currentMem substitution
-      matchCurrent, ?_⟩
-  simp [substitution, current]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons currentMem matchCurrent (.nil _))
 
 /-- Empty replacement prefixes resume the outer source-body match without
 changing either remaining tail. -/
@@ -5615,45 +5067,13 @@ theorem normalBodyPrefixNilDirective_fires_match
     normalBodyMatchAtom proofOwner proofPosition sourceTail actualBody
           continuation ∈ result ∧
       normalBodyMatchReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyPrefixNilPhaseSpace proofOwner continuation proofPosition
-        sourceTail actualBody)
-      normalBodyPrefixNilDirective.atom)
-    normalBodyPrefixNilDirective.rule.input).map Prod.fst
-  let substitution := normalBodyPrefixNilSubstitution proofOwner continuation
-    proofPosition sourceTail actualBody
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyPrefixNilDirective] using
-      normalBodyPrefixNilMatchRow_mem proofOwner continuation proofPosition
-        sourceTail actualBody
-  have tailInstantiates :
-      instantiateTemplateAtom? substitution normalBodyPrefixNilTailTemplate =
-        some (normalBodyMatchAtom proofOwner proofPosition sourceTail actualBody
-          continuation) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalBodyPrefixNilReloadTemplate =
-        some (normalBodyMatchReloadAtom proofOwner proofPosition) := by
-    rfl
-  have tailStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyPrefixNilTailTemplate
-    (normalBodyMatchAtom proofOwner proofPosition sourceTail actualBody
-      continuation) rowMember tailInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyPrefixNilReloadTemplate
-    (normalBodyMatchReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyPrefixNilMatchRow_mem proofOwner continuation proofPosition
+      sourceTail actualBody
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyPrefixNilDirective, normalBodyPrefixNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr tailStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyPrefixNilDirective, normalBodyPrefixNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 /-- Exhausting a replacement prefix is an actual scheduled reflective-MM2
 step inhabiting its exact OSLF-generated target type. -/
@@ -5679,7 +5099,7 @@ theorem normalBodyPrefixNilPhase_inhabits_target_native_type
   · exact normalBodyPrefixNilDirective_fires_match proofOwner continuation
       proofPosition sourceTail actualBody
 
-def normalBodyPrefixConsPhaseSpace (proofOwner continuation : Atom)
+@[expose] def normalBodyPrefixConsPhaseSpace (proofOwner continuation : Atom)
     (proofPosition : Nat) (replacementSymbol : Metamath.Verify.Sym)
     (replacementTail actualTail sourceTail : List Metamath.Verify.Sym) : Space :=
   [normalBodyPrefixConsRule,
@@ -5753,15 +5173,8 @@ private theorem normalBodyPrefixConsMatchRow_mem
       normalBodyPrefixConsPatternAtoms, current, normalBodyPrefixAtom,
       substitution, normalBodyPrefixConsSubstitution, listAtom, consTag,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {current}), ?_, rfl⟩
-  simp only [normalBodyPrefixConsDirective, matchInputSpec,
-    normalBodyPrefixConsPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, current),
-    matchOneInSpace_mem [] _ read current currentMem substitution
-      matchCurrent, ?_⟩
-  simp [substitution, current]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons currentMem matchCurrent (.nil _))
 
 /-- Equal leading symbols in a replacement and actual body are consumed by
 the emitted prefix rule, retaining all three exact tails. -/
@@ -5776,45 +5189,13 @@ theorem normalBodyPrefixConsDirective_fires_tail
     normalBodyPrefixAtom proofOwner proofPosition replacementTail actualTail
           sourceTail continuation ∈ result ∧
       normalBodyMatchReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyPrefixConsPhaseSpace proofOwner continuation proofPosition
-        replacementSymbol replacementTail actualTail sourceTail)
-      normalBodyPrefixConsDirective.atom)
-    normalBodyPrefixConsDirective.rule.input).map Prod.fst
-  let substitution := normalBodyPrefixConsSubstitution proofOwner continuation
-    proofPosition replacementSymbol replacementTail actualTail sourceTail
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyPrefixConsDirective] using
-      normalBodyPrefixConsMatchRow_mem proofOwner continuation proofPosition
-        replacementSymbol replacementTail actualTail sourceTail
-  have tailInstantiates :
-      instantiateTemplateAtom? substitution normalBodyPrefixConsTailTemplate =
-        some (normalBodyPrefixAtom proofOwner proofPosition replacementTail
-          actualTail sourceTail continuation) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalBodyPrefixConsReloadTemplate =
-        some (normalBodyMatchReloadAtom proofOwner proofPosition) := by
-    rfl
-  have tailStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyPrefixConsTailTemplate
-    (normalBodyPrefixAtom proofOwner proofPosition replacementTail actualTail
-      sourceTail continuation) rowMember tailInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyPrefixConsReloadTemplate
-    (normalBodyMatchReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyPrefixConsMatchRow_mem proofOwner continuation proofPosition
+      replacementSymbol replacementTail actualTail sourceTail
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyPrefixConsDirective, normalBodyPrefixConsSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr tailStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyPrefixConsDirective, normalBodyPrefixConsSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 /-- Consuming one equal replacement symbol is an actual scheduled
 reflective-MM2 step inhabiting its exact OSLF-generated target type. -/
@@ -5860,7 +5241,7 @@ theorem normalBodyPrefixConsPattern_rejects_mismatched_symbol
     normalBodyPrefixConsPatternAtoms, normalBodyPrefixAtom, listAtom, consTag,
     matchAtom, matchAtom.matchAtomList, Subst.lookup, encodedDifferent]
 
-def normalBodyMatchNilPhaseSpace (proofOwner continuation : Atom)
+@[expose] def normalBodyMatchNilPhaseSpace (proofOwner continuation : Atom)
     (proofPosition : Nat) : Space :=
   [normalBodyMatchNilRule,
    normalBodyMatchAtom proofOwner proofPosition [] [] continuation].toFinset
@@ -5914,15 +5295,8 @@ private theorem normalBodyMatchNilMatchRow_mem
       normalBodyMatchNilPatternAtoms, current, normalBodyMatchAtom,
       substitution, normalBodyMatchNilSubstitution, listAtom, nilTag,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {current}), ?_, rfl⟩
-  simp only [normalBodyMatchNilDirective, matchInputSpec,
-    normalBodyMatchNilPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, current),
-    matchOneInSpace_mem [] _ read current currentMem substitution
-      matchCurrent, ?_⟩
-  simp [substitution, current]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons currentMem matchCurrent (.nil _))
 
 /-- Exhausting both bodies emits the exact authored continuation and keeps
 the generic matcher available for the next essential hypothesis. -/
@@ -5933,41 +5307,12 @@ theorem normalBodyMatchNilDirective_fires_continuation
       normalBodyMatchNilDirective
     continuation ∈ result ∧
       normalBodyMatchReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyMatchNilPhaseSpace proofOwner continuation proofPosition)
-      normalBodyMatchNilDirective.atom)
-    normalBodyMatchNilDirective.rule.input).map Prod.fst
-  let substitution := normalBodyMatchNilSubstitution proofOwner continuation
-    proofPosition
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyMatchNilDirective] using
-      normalBodyMatchNilMatchRow_mem proofOwner continuation proofPosition
-  have continuationInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyMatchNilContinuationTemplate = some continuation := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalBodyMatchNilReloadTemplate =
-        some (normalBodyMatchReloadAtom proofOwner proofPosition) := by
-    rfl
-  have continuationStaged := reflectiveStage_add_contains_of_row rows
-    substitution normalBodyMatchNilContinuationTemplate continuation rowMember
-    continuationInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyMatchNilReloadTemplate
-    (normalBodyMatchReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyMatchNilMatchRow_mem proofOwner continuation proofPosition
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyMatchNilDirective, normalBodyMatchNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr continuationStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyMatchNilDirective, normalBodyMatchNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 /-- Finishing a complete substituted body is an actual scheduled
 reflective-MM2 step inhabiting its exact OSLF-generated target type. -/
@@ -6102,23 +5447,12 @@ private theorem normalAcceptMatchRow_mem
           stack = some finalRow := by
     simp [afterProof, finalRow, normalAcceptSubstitution, stack, matchAtom,
       matchAtom.matchAtomList, Subst.lookup, matchNatZero]
-  rw [List.mem_map]
-  refine ⟨(finalRow, {control, proofEnd, proof, successor, stack}), ?_, rfl⟩
-  simp only [normalAcceptDirective, matchInputSpec, normalAcceptPatternAtoms,
-    mkPattern, matchPattern, matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterControl, control),
-    matchOneInSpace_mem [] _ read control controlMem afterControl matchControl, ?_⟩
-  refine ⟨(afterControl, proofEnd),
-    matchOneInSpace_mem afterControl _ read proofEnd proofEndMem afterControl
-      matchProofEnd, ?_⟩
-  refine ⟨(afterProof, proof),
-    matchOneInSpace_mem afterControl _ read proof proofMem afterProof matchProof, ?_⟩
-  refine ⟨(afterProof, successor),
-    matchOneInSpace_mem afterProof _ read successor successorMem afterProof
-      matchSuccessor, ?_⟩
-  refine ⟨(finalRow, stack),
-    matchOneInSpace_mem afterProof _ read stack stackMem finalRow matchStack, ?_⟩
-  simp [finalRow, control, proofEnd, proof, successor, stack]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons controlMem matchControl
+    (.cons proofEndMem matchProofEnd
+    (.cons proofMem matchProof
+    (.cons successorMem matchSuccessor
+    (.cons stackMem matchStack (.nil _))))))
 
 /-- The actual reflective-MM2 firing of the emitted acceptance directive adds
 the exact terminal observation.  This is an operational statement about the
@@ -6131,34 +5465,10 @@ theorem normalAcceptDirective_fires_terminal
         (normalAcceptPhaseSpace scopeOwner proofOwner theoremLabel expected
           occurrence endPosition)
         normalAcceptDirective := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalAcceptPhaseSpace scopeOwner proofOwner theoremLabel expected
-        occurrence endPosition)
-      normalAcceptDirective.atom)
-    normalAcceptDirective.rule.input).map Prod.fst
-  have rowMember :
-      normalAcceptSubstitution scopeOwner proofOwner (natAtom endPosition)
-          (natAtom 1) theoremLabel expected occurrence ∈ rows := by
-    simpa [rows, normalAcceptDirective] using
-      normalAcceptMatchRow_mem scopeOwner proofOwner theoremLabel expected
-        occurrence endPosition
-  have stagedMember :
-      normalAcceptedAtom scopeOwner proofOwner theoremLabel expected occurrence ∈
-        rows.foldl
-          (stageReflectiveSupportSink (.add normalAcceptedTemplate)) [] :=
-    reflectiveStage_add_contains_of_row rows
-      (normalAcceptSubstitution scopeOwner proofOwner (natAtom endPosition)
-        (natAtom 1) theoremLabel expected occurrence)
-      normalAcceptedTemplate
-      (normalAcceptedAtom scopeOwner proofOwner theoremLabel expected occurrence)
-      rowMember
-      (normalAcceptedTemplate_instantiates scopeOwner proofOwner
-        (natAtom endPosition) (natAtom 1) theoremLabel expected occurrence)
-  simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-    normalAcceptDirective, normalAcceptSinks,
-    reflectiveSupportSinkProvider]
-  exact Finset.mem_union_right _ (List.mem_toFinset.mpr stagedMember)
+  have rowMember :=
+    normalAcceptMatchRow_mem scopeOwner proofOwner theoremLabel expected
+      occurrence endPosition
+  exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember (normalAcceptedTemplate_instantiates scopeOwner proofOwner (natAtom endPosition) (natAtom 1) theoremLabel expected occurrence)
 
 /-- Terminal acceptance is an actual scheduled reflective-MM2 step inhabiting
 its exact OSLF-generated target type and producing the declared observation. -/
@@ -6185,14 +5495,14 @@ theorem normalAcceptPhase_inhabits_target_native_type
 /-! ### Assertion finish and DV-entry boundary -/
 
 /-- Result data read by the generic assertion-finishing phase. -/
-def normalAssertionResultAtom (scopeOwner : Atom) (assertionLabel
+@[expose] def normalAssertionResultAtom (scopeOwner : Atom) (assertionLabel
     resultTypecode : String) (sourceBody : List Metamath.Verify.Sym) : Atom :=
   .expression
     [.symbol "mm-assertion-result", scopeOwner, stringAtom assertionLabel,
       stringAtom resultTypecode, listAtom runtimeSymAtom sourceBody]
 
 /-- The exact result-construction context carried through DV checking. -/
-def normalAssertionResultContextAtom (scopeOwner : Atom)
+@[expose] def normalAssertionResultContextAtom (scopeOwner : Atom)
     (nextProofPosition : Nat) (assertionLabel resultTypecode : String)
     (stackBase nextTop : Nat) : Atom :=
   .expression
@@ -6201,7 +5511,7 @@ def normalAssertionResultContextAtom (scopeOwner : Atom)
       stringAtom resultTypecode, natAtom stackBase, natAtom nextTop]
 
 /-- Ordered cursor for one source assertion's DV-pair table. -/
-def normalDVNextPairAtom (scopeOwner proofOwner : Atom)
+@[expose] def normalDVNextPairAtom (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (pairPosition pairEnd : Nat) (sourceBody : List Metamath.Verify.Sym)
     (context : Atom) : Atom :=
@@ -6212,12 +5522,12 @@ def normalDVNextPairAtom (scopeOwner proofOwner : Atom)
       listAtom runtimeSymAtom sourceBody, context]
 
 /-- Explicit request to reinstall the finite DV micro-machine. -/
-def normalDVReloadAtom (proofOwner : Atom) (proofPosition : Nat) : Atom :=
+@[expose] def normalDVReloadAtom (proofOwner : Atom) (proofPosition : Nat) : Atom :=
   .expression
     [.symbol "mm-reload-dv", proofOwner, natAtom proofPosition]
 
 /-- Cursor for the left-hand substitution body of one callee DV pair. -/
-def normalDVScanLeftAtom (scopeOwner proofOwner : Atom)
+@[expose] def normalDVScanLeftAtom (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (nextPairPosition pairEnd : Nat)
     (leftBody rightBody sourceBody : List Metamath.Verify.Sym)
@@ -6232,7 +5542,7 @@ def normalDVScanLeftAtom (scopeOwner proofOwner : Atom)
 
 /-- Cursor for the right-hand substitution body at one selected variable from
 the left-hand substitution body. -/
-def normalDVScanRightAtom (scopeOwner proofOwner : Atom)
+@[expose] def normalDVScanRightAtom (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (nextPairPosition pairEnd : Nat) (leftVariable : String)
     (leftTail rightRemainder rightBody sourceBody :
@@ -6246,7 +5556,7 @@ def normalDVScanRightAtom (scopeOwner proofOwner : Atom)
       listAtom runtimeSymAtom rightBody,
       listAtom runtimeSymAtom sourceBody, context]
 
-private def normalAssertionFinishPatternAtoms : List Atom :=
+protected def normalAssertionFinishPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-assertion-bind", .var "scope", .var "proof",
         .var "pc", .var "next-pc", .var "label", .var "hyp-end",
@@ -6261,13 +5571,13 @@ private def normalAssertionFinishPatternAtoms : List Atom :=
       [.symbol "mm-index-successor", .var "proof", .var "stack-base",
         .var "next-top"]]
 
-private def normalAssertionFinishBindTemplate : Atom :=
+protected def normalAssertionFinishBindTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-bind", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label", .var "hyp-end",
       .var "hyp-end", .var "stack-end", .var "stack-base"]
 
-private def normalAssertionFinishNextPairTemplate : Atom :=
+protected def normalAssertionFinishNextPairTemplate : Atom :=
   .expression
     [.symbol "mm-dv-next-pair", .var "scope", .var "proof",
       .var "pc", .var "label", natAtom 0, .var "assertion-position",
@@ -6277,13 +5587,13 @@ private def normalAssertionFinishNextPairTemplate : Atom :=
           .var "next-pc", .var "label", .var "result-typecode",
           .var "stack-base", .var "next-top"]]
 
-private def normalAssertionFinishReloadTemplate : Atom :=
+protected def normalAssertionFinishReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-dv", .var "proof", .var "pc"]
 
-private def normalAssertionFinishSinks : List Sink :=
-  [.remove normalAssertionFinishBindTemplate,
-   .add normalAssertionFinishNextPairTemplate,
-   .add normalAssertionFinishReloadTemplate]
+protected def normalAssertionFinishSinks : List Sink :=
+  [.remove MM2Transformation.normalAssertionFinishBindTemplate,
+   .add MM2Transformation.normalAssertionFinishNextPairTemplate,
+   .add MM2Transformation.normalAssertionFinishReloadTemplate]
 
 /-- Supported ordinary-MM2 directive represented by the emitted assertion
 finish rule. -/
@@ -6293,16 +5603,16 @@ def normalAssertionFinishDirective : SourceExecFact where
   rule :=
     { priority := 13
       name := "mm-normal-assertion-finish"
-      input := .compat (mkPattern normalAssertionFinishPatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalAssertionFinishPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalAssertionFinishSinks }
+      tmpl := mkTemplate MM2Transformation.normalAssertionFinishSinks }
 
 theorem extract_normalAssertionFinishRule_exact :
     extractSupportedSourceExecFact normalAssertionFinishRule =
       some normalAssertionFinishDirective := by
   rfl
 
-def normalAssertionFinishPhaseAtoms (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionFinishPhaseAtoms (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (hypothesisEnd stackEnd stackBase : Nat) (resultTypecode : String)
     (sourceBody : List Metamath.Verify.Sym) (dvEnd nextTop : Nat) :
@@ -6320,7 +5630,7 @@ def normalAssertionFinishPhaseAtoms (scopeOwner proofOwner : Atom)
       [.symbol "mm-index-successor", proofOwner, natAtom stackBase,
         natAtom nextTop]]
 
-def normalAssertionFinishPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalAssertionFinishPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat) (assertionLabel : String)
     (hypothesisEnd stackEnd stackBase : Nat) (resultTypecode : String)
     (sourceBody : List Metamath.Verify.Sym) (dvEnd nextTop : Nat) : Space :=
@@ -6450,44 +5760,33 @@ private theorem normalAssertionFinishMatchRow_mem
       normalAssertionFinishRule, normalAssertionFinishLocation,
       normalAssertionFinishInput, normalAssertionFinishOutput]
   have matchBind :
-      matchAtom [] normalAssertionFinishBindTemplate bind =
+      matchAtom [] MM2Transformation.normalAssertionFinishBindTemplate bind =
         some afterBind := by
-    simp [normalAssertionFinishBindTemplate, bind,
+    simp [MM2Transformation.normalAssertionFinishBindTemplate, bind,
       normalAssertionNextBindAtom, afterBind, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
   have matchResult :
-      matchAtom afterBind normalAssertionFinishPatternAtoms[1] resultRow =
+      matchAtom afterBind MM2Transformation.normalAssertionFinishPatternAtoms[1] resultRow =
         some afterResult := by
-    simp [normalAssertionFinishPatternAtoms, resultRow,
+    simp [MM2Transformation.normalAssertionFinishPatternAtoms, resultRow,
       normalAssertionResultAtom, afterBind, afterResult, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
   have matchDV :
-      matchAtom afterResult normalAssertionFinishPatternAtoms[2] dvHeader =
+      matchAtom afterResult MM2Transformation.normalAssertionFinishPatternAtoms[2] dvHeader =
         some afterDV := by
-    simp [normalAssertionFinishPatternAtoms, dvHeader, afterResult, afterDV,
+    simp [MM2Transformation.normalAssertionFinishPatternAtoms, dvHeader, afterResult, afterDV,
       afterBind, matchAtom, matchAtom.matchAtomList, Subst.lookup]
   have matchSuccessor :
-      matchAtom afterDV normalAssertionFinishPatternAtoms[3] successor =
+      matchAtom afterDV MM2Transformation.normalAssertionFinishPatternAtoms[3] successor =
         some finalRow := by
-    simp [normalAssertionFinishPatternAtoms, successor, afterDV, afterResult,
+    simp [MM2Transformation.normalAssertionFinishPatternAtoms, successor, afterDV, afterResult,
       afterBind, finalRow, normalAssertionFinishSubstitution, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(finalRow, {bind, resultRow, dvHeader, successor}), ?_, rfl⟩
-  simp only [normalAssertionFinishDirective, matchInputSpec,
-    normalAssertionFinishPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterBind, bind),
-    matchOneInSpace_mem [] _ read bind bindMem afterBind matchBind, ?_⟩
-  refine ⟨(afterResult, resultRow),
-    matchOneInSpace_mem afterBind _ read resultRow resultMem afterResult
-      matchResult, ?_⟩
-  refine ⟨(afterDV, dvHeader),
-    matchOneInSpace_mem afterResult _ read dvHeader dvMem afterDV matchDV, ?_⟩
-  refine ⟨(finalRow, successor),
-    matchOneInSpace_mem afterDV _ read successor successorMem finalRow
-      matchSuccessor, ?_⟩
-  simp [finalRow, bind, resultRow, dvHeader, successor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons bindMem matchBind
+    (.cons resultMem matchResult
+    (.cons dvMem matchDV
+    (.cons successorMem matchSuccessor (.nil _)))))
 
 theorem normalAssertionFinishDirective_fires_dv_entry
     (scopeOwner proofOwner : Atom)
@@ -6505,54 +5804,14 @@ theorem normalAssertionFinishDirective_fires_dv_entry
           dvEnd sourceBody context ∈ result ∧
       normalDVReloadAtom proofOwner proofPosition ∈ result := by
   dsimp only
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalAssertionFinishPhaseSpace scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel hypothesisEnd stackEnd stackBase
-        resultTypecode sourceBody dvEnd nextTop)
-      normalAssertionFinishDirective.atom)
-    normalAssertionFinishDirective.rule.input).map Prod.fst
-  let substitution := normalAssertionFinishSubstitution scopeOwner proofOwner
-    proofPosition nextProofPosition assertionLabel hypothesisEnd stackEnd
-    stackBase resultTypecode sourceBody dvEnd nextTop
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalAssertionFinishDirective] using
-      normalAssertionFinishMatchRow_mem scopeOwner proofOwner proofPosition
-        nextProofPosition assertionLabel hypothesisEnd stackEnd stackBase
-        resultTypecode sourceBody dvEnd nextTop
-  have nextInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionFinishNextPairTemplate =
-        some (normalDVNextPairAtom scopeOwner proofOwner proofPosition
-          assertionLabel 0 dvEnd sourceBody
-          (normalAssertionResultContextAtom scopeOwner nextProofPosition
-            assertionLabel resultTypecode stackBase nextTop)) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionFinishReloadTemplate =
-        some (normalDVReloadAtom proofOwner proofPosition) := by
-    rfl
-  have nextStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalAssertionFinishNextPairTemplate
-    (normalDVNextPairAtom scopeOwner proofOwner proofPosition assertionLabel 0
-      dvEnd sourceBody
-      (normalAssertionResultContextAtom scopeOwner nextProofPosition
-        assertionLabel resultTypecode stackBase nextTop))
-    rowMember nextInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalAssertionFinishReloadTemplate
-    (normalDVReloadAtom proofOwner proofPosition) rowMember reloadInstantiates
+  have rowMember :=
+    normalAssertionFinishMatchRow_mem scopeOwner proofOwner proofPosition
+      nextProofPosition assertionLabel hypothesisEnd stackEnd stackBase
+      resultTypecode sourceBody dvEnd nextTop
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalAssertionFinishDirective, normalAssertionFinishSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr nextStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalAssertionFinishDirective, normalAssertionFinishSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 /-- Entering the DV machine is an actual scheduled reflective-MM2 step
 inhabiting the exact target native type synthesized by OSLF. -/
@@ -6587,7 +5846,7 @@ theorem normalAssertionFinishPhase_inhabits_target_native_type
 
 /-! ### DV-pair entry boundary -/
 
-private def normalDVPairBeginPatternAtoms : List Atom :=
+@[expose] def normalDVPairBeginPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-dv-next-pair", .var "scope", .var "proof",
         .var "pc", .var "label", .var "hyp-position",
@@ -6605,27 +5864,27 @@ private def normalDVPairBeginPatternAtoms : List Atom :=
       [.symbol "mm-substitution", .var "proof", .var "pc",
         .var "hyp-label", .var "body"]]
 
-private def normalDVPairBeginCursorTemplate : Atom :=
+protected def normalDVPairBeginCursorTemplate : Atom :=
   .expression
     [.symbol "mm-dv-next-pair", .var "scope", .var "proof",
       .var "pc", .var "label", .var "hyp-position",
       .var "hyp-end", .var "source-body", .var "context"]
 
-private def normalDVPairBeginScanTemplate : Atom :=
+protected def normalDVPairBeginScanTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-left", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
       .var "hyp-end", .var "actual-body", .var "body",
       .var "source-body", .var "context"]
 
-private def normalDVPairBeginReloadTemplate : Atom :=
+protected def normalDVPairBeginReloadTemplate : Atom :=
   .expression
     [.symbol "mm-reload-dv", .var "proof", .var "pc"]
 
-private def normalDVPairBeginSinks : List Sink :=
-  [.remove normalDVPairBeginCursorTemplate,
-   .add normalDVPairBeginScanTemplate,
-   .add normalDVPairBeginReloadTemplate]
+protected def normalDVPairBeginSinks : List Sink :=
+  [.remove MM2Transformation.normalDVPairBeginCursorTemplate,
+   .add MM2Transformation.normalDVPairBeginScanTemplate,
+   .add MM2Transformation.normalDVPairBeginReloadTemplate]
 
 def normalDVPairBeginDirective : SourceExecFact where
   atom := normalDVPairBeginRule
@@ -6635,14 +5894,14 @@ def normalDVPairBeginDirective : SourceExecFact where
       name := "mm-normal-dv-pair-begin"
       input := .compat (mkPattern normalDVPairBeginPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalDVPairBeginSinks }
+      tmpl := mkTemplate MM2Transformation.normalDVPairBeginSinks }
 
 theorem extract_normalDVPairBeginRule_exact :
     extractSupportedSourceExecFact normalDVPairBeginRule =
       some normalDVPairBeginDirective := by
   rfl
 
-def normalDVPairBeginPhaseAtoms (scopeOwner proofOwner : Atom)
+@[expose] def normalDVPairBeginPhaseAtoms (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (pairPosition nextPairPosition pairEnd : Nat)
     (leftVariable rightVariable : String)
@@ -6664,7 +5923,7 @@ def normalDVPairBeginPhaseAtoms (scopeOwner proofOwner : Atom)
    normalAssertionSubstitutionAtom proofOwner proofPosition rightVariable
      rightBody]
 
-def normalDVPairBeginPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalDVPairBeginPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (pairPosition nextPairPosition pairEnd : Nat)
     (leftVariable rightVariable : String)
@@ -6798,12 +6057,8 @@ private theorem normalDVPairBeginMatchRow_mem
       (member : atom ∈
         normalDVPairBeginPhaseSpace scopeOwner proofOwner proofPosition
           assertionLabel pairPosition nextPairPosition pairEnd leftVariable
-          rightVariable leftBody rightBody sourceBody context) : atom ∈ read := by
-    by_cases equal : atom = normalDVPairBeginRule
-    · subst atom
-      simp [read, readCopyAtom]
-    · exact Finset.mem_union_left _
-        (Finset.mem_erase.mpr ⟨equal, member⟩)
+          rightVariable leftBody rightBody sourceBody context) : atom ∈ read :=
+    mem_readCopyAtom_of_mem member
   have cursorMem : cursor ∈ read := by
     apply readMember
     simp [cursor, normalDVPairBeginPhaseSpace,
@@ -6858,26 +6113,12 @@ private theorem normalDVPairBeginMatchRow_mem
       normalAssertionSubstitutionAtom, afterLeft, afterSuccessor,
       afterPair, afterCursor, finalRow, normalDVPairBeginSubstitution,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(finalRow, {cursor, pairRow, successor, leftRow, rightRow}), ?_, rfl⟩
-  simp only [normalDVPairBeginDirective, matchInputSpec,
-    normalDVPairBeginPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterCursor, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem afterCursor matchCursor, ?_⟩
-  refine ⟨(afterPair, pairRow),
-    matchOneInSpace_mem afterCursor _ read pairRow pairMem afterPair
-      matchPair, ?_⟩
-  refine ⟨(afterSuccessor, successor),
-    matchOneInSpace_mem afterPair _ read successor successorMem
-      afterSuccessor matchSuccessor, ?_⟩
-  refine ⟨(afterLeft, leftRow),
-    matchOneInSpace_mem afterSuccessor _ read leftRow leftMem afterLeft
-      matchLeft, ?_⟩
-  refine ⟨(finalRow, rightRow),
-    matchOneInSpace_mem afterLeft _ read rightRow rightMem finalRow
-      matchRight, ?_⟩
-  simp [finalRow, cursor, pairRow, successor, leftRow, rightRow]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor
+    (.cons pairMem matchPair
+    (.cons successorMem matchSuccessor
+    (.cons leftMem matchLeft
+    (.cons rightMem matchRight (.nil _))))))
 
 theorem normalDVPairBeginDirective_fires_scan
     (scopeOwner proofOwner : Atom)
@@ -6896,49 +6137,14 @@ theorem normalDVPairBeginDirective_fires_scan
         result ∧
       normalDVReloadAtom proofOwner proofPosition ∈ result := by
   dsimp only
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalDVPairBeginPhaseSpace scopeOwner proofOwner proofPosition
-        assertionLabel pairPosition nextPairPosition pairEnd leftVariable
-        rightVariable leftBody rightBody sourceBody context)
-      normalDVPairBeginDirective.atom)
-    normalDVPairBeginDirective.rule.input).map Prod.fst
-  let substitution := normalDVPairBeginSubstitution scopeOwner proofOwner
-    proofPosition assertionLabel pairPosition nextPairPosition pairEnd
-    leftVariable rightVariable leftBody rightBody sourceBody context
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalDVPairBeginDirective] using
-      normalDVPairBeginMatchRow_mem scopeOwner proofOwner proofPosition
-        assertionLabel pairPosition nextPairPosition pairEnd leftVariable
-        rightVariable leftBody rightBody sourceBody context
-  have scanInstantiates :
-      instantiateTemplateAtom? substitution normalDVPairBeginScanTemplate =
-        some (normalDVScanLeftAtom scopeOwner proofOwner proofPosition
-          assertionLabel nextPairPosition pairEnd leftBody rightBody
-          sourceBody context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalDVPairBeginReloadTemplate =
-        some (normalDVReloadAtom proofOwner proofPosition) := by
-    rfl
-  have scanStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVPairBeginScanTemplate
-    (normalDVScanLeftAtom scopeOwner proofOwner proofPosition assertionLabel
-      nextPairPosition pairEnd leftBody rightBody sourceBody context)
-    rowMember scanInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVPairBeginReloadTemplate
-    (normalDVReloadAtom proofOwner proofPosition) rowMember reloadInstantiates
+  have rowMember :=
+    normalDVPairBeginMatchRow_mem scopeOwner proofOwner proofPosition
+      assertionLabel pairPosition nextPairPosition pairEnd leftVariable
+      rightVariable leftBody rightBody sourceBody context
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVPairBeginDirective, normalDVPairBeginSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr scanStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVPairBeginDirective, normalDVPairBeginSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 /-- Selecting a source-owned callee DV pair enters the exact Cartesian-product
 scan state and inhabits the target native type synthesized by OSLF. -/
@@ -6975,7 +6181,7 @@ theorem normalDVPairBeginPhase_inhabits_target_native_type
 
 /-! ### DV left-body constant transition -/
 
-private def normalDVLeftConstPatternAtoms : List Atom :=
+def normalDVLeftConstPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-dv-scan-left", .var "scope", .var "proof",
         .var "pc", .var "label", .var "next-hyp-position",
@@ -6986,7 +6192,7 @@ private def normalDVLeftConstPatternAtoms : List Atom :=
             .var "source-tail"],
         .var "body", .var "source-body", .var "context"]]
 
-private def normalDVLeftConstCursorTemplate : Atom :=
+protected def normalDVLeftConstCursorTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-left", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
@@ -6997,17 +6203,17 @@ private def normalDVLeftConstCursorTemplate : Atom :=
           .var "source-tail"],
       .var "body", .var "source-body", .var "context"]
 
-private def normalDVLeftConstTailTemplate : Atom :=
+protected def normalDVLeftConstTailTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-left", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
       .var "hyp-end", .var "source-tail", .var "body",
       .var "source-body", .var "context"]
 
-private def normalDVLeftConstSinks : List Sink :=
-  [.remove normalDVLeftConstCursorTemplate,
-   .add normalDVLeftConstTailTemplate,
-   .add normalDVPairBeginReloadTemplate]
+protected def normalDVLeftConstSinks : List Sink :=
+  [.remove MM2Transformation.normalDVLeftConstCursorTemplate,
+   .add MM2Transformation.normalDVLeftConstTailTemplate,
+   .add MM2Transformation.normalDVPairBeginReloadTemplate]
 
 def normalDVLeftConstDirective : SourceExecFact where
   atom := normalDVLeftConstRule
@@ -7017,14 +6223,14 @@ def normalDVLeftConstDirective : SourceExecFact where
       name := "mm-normal-dv-left-const"
       input := .compat (mkPattern normalDVLeftConstPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalDVLeftConstSinks }
+      tmpl := mkTemplate MM2Transformation.normalDVLeftConstSinks }
 
 theorem extract_normalDVLeftConstRule_exact :
     extractSupportedSourceExecFact normalDVLeftConstRule =
       some normalDVLeftConstDirective := by
   rfl
 
-def normalDVLeftConstPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalDVLeftConstPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (nextPairPosition pairEnd : Nat) (constantName : String)
     (leftTail rightBody sourceBody : List Metamath.Verify.Sym)
@@ -7107,21 +6313,14 @@ private theorem normalDVLeftConstMatchRow_mem
       normalDVLeftConstPhaseSpace, normalDVLeftConstRule, runtimeSymAtom,
       listAtom]
   have matchCursor :
-      matchAtom [] normalDVLeftConstCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalDVLeftConstCursorTemplate cursor =
         some substitution := by
-    simp [normalDVLeftConstCursorTemplate, cursor, normalDVScanLeftAtom,
+    simp [MM2Transformation.normalDVLeftConstCursorTemplate, cursor, normalDVScanLeftAtom,
       substitution,
       normalDVLeftConstSubstitution, runtimeSymAtom, listAtom, consTag,
       constTag, matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalDVLeftConstDirective, matchInputSpec,
-    normalDVLeftConstPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalDVLeftConstDirective_fires_tail
     (scopeOwner proofOwner : Atom)
@@ -7138,49 +6337,14 @@ theorem normalDVLeftConstDirective_fires_tail
           nextPairPosition pairEnd leftTail rightBody sourceBody context ∈
         result ∧
       normalDVReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalDVLeftConstPhaseSpace scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd constantName leftTail
-        rightBody sourceBody context)
-      normalDVLeftConstDirective.atom)
-    normalDVLeftConstDirective.rule.input).map Prod.fst
-  let substitution := normalDVLeftConstSubstitution scopeOwner proofOwner
-    proofPosition assertionLabel nextPairPosition pairEnd constantName
-    leftTail rightBody sourceBody context
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalDVLeftConstDirective] using
-      normalDVLeftConstMatchRow_mem scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd constantName leftTail
-        rightBody sourceBody context
-  have tailInstantiates :
-      instantiateTemplateAtom? substitution normalDVLeftConstTailTemplate =
-        some (normalDVScanLeftAtom scopeOwner proofOwner proofPosition
-          assertionLabel nextPairPosition pairEnd leftTail rightBody
-          sourceBody context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalDVPairBeginReloadTemplate =
-        some (normalDVReloadAtom proofOwner proofPosition) := by
-    rfl
-  have tailStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVLeftConstTailTemplate
-    (normalDVScanLeftAtom scopeOwner proofOwner proofPosition assertionLabel
-      nextPairPosition pairEnd leftTail rightBody sourceBody context)
-    rowMember tailInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVPairBeginReloadTemplate
-    (normalDVReloadAtom proofOwner proofPosition) rowMember reloadInstantiates
+  have rowMember :=
+    normalDVLeftConstMatchRow_mem scopeOwner proofOwner proofPosition
+      assertionLabel nextPairPosition pairEnd constantName leftTail
+      rightBody sourceBody context
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVLeftConstDirective, normalDVLeftConstSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr tailStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVLeftConstDirective, normalDVLeftConstSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalDVLeftConstPhase_inhabits_target_native_type
     (scopeOwner proofOwner : Atom)
@@ -7213,7 +6377,7 @@ theorem normalDVLeftConstPhase_inhabits_target_native_type
 
 /-! ### DV left-body variable transition -/
 
-private def normalDVLeftVariablePatternAtoms : List Atom :=
+def normalDVLeftVariablePatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-dv-scan-left", .var "scope", .var "proof",
         .var "pc", .var "label", .var "next-hyp-position",
@@ -7224,7 +6388,7 @@ private def normalDVLeftVariablePatternAtoms : List Atom :=
             .var "source-tail"],
         .var "body", .var "source-body", .var "context"]]
 
-private def normalDVLeftVariableCursorTemplate : Atom :=
+protected def normalDVLeftVariableCursorTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-left", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
@@ -7235,17 +6399,17 @@ private def normalDVLeftVariableCursorTemplate : Atom :=
           .var "source-tail"],
       .var "body", .var "source-body", .var "context"]
 
-private def normalDVLeftVariableRightTemplate : Atom :=
+protected def normalDVLeftVariableRightTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
       .var "hyp-end", .var "variable-name", .var "source-tail",
       .var "body", .var "body", .var "source-body", .var "context"]
 
-private def normalDVLeftVariableSinks : List Sink :=
-  [.remove normalDVLeftVariableCursorTemplate,
-   .add normalDVLeftVariableRightTemplate,
-   .add normalDVPairBeginReloadTemplate]
+protected def normalDVLeftVariableSinks : List Sink :=
+  [.remove MM2Transformation.normalDVLeftVariableCursorTemplate,
+   .add MM2Transformation.normalDVLeftVariableRightTemplate,
+   .add MM2Transformation.normalDVPairBeginReloadTemplate]
 
 def normalDVLeftVariableDirective : SourceExecFact where
   atom := normalDVLeftVariableRule
@@ -7255,14 +6419,14 @@ def normalDVLeftVariableDirective : SourceExecFact where
       name := "mm-normal-dv-left-variable"
       input := .compat (mkPattern normalDVLeftVariablePatternAtoms)
       guards := []
-      tmpl := mkTemplate normalDVLeftVariableSinks }
+      tmpl := mkTemplate MM2Transformation.normalDVLeftVariableSinks }
 
 theorem extract_normalDVLeftVariableRule_exact :
     extractSupportedSourceExecFact normalDVLeftVariableRule =
       some normalDVLeftVariableDirective := by
   rfl
 
-def normalDVLeftVariablePhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalDVLeftVariablePhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (nextPairPosition pairEnd : Nat) (leftVariable : String)
     (leftTail rightBody sourceBody : List Metamath.Verify.Sym)
@@ -7345,21 +6509,14 @@ private theorem normalDVLeftVariableMatchRow_mem
       normalDVLeftVariablePhaseSpace, normalDVLeftVariableRule,
       runtimeSymAtom, listAtom]
   have matchCursor :
-      matchAtom [] normalDVLeftVariableCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalDVLeftVariableCursorTemplate cursor =
         some substitution := by
-    simp [normalDVLeftVariableCursorTemplate, cursor,
+    simp [MM2Transformation.normalDVLeftVariableCursorTemplate, cursor,
       normalDVScanLeftAtom, substitution, normalDVLeftVariableSubstitution,
       runtimeSymAtom, listAtom, consTag, variableTag, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalDVLeftVariableDirective, matchInputSpec,
-    normalDVLeftVariablePatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalDVLeftVariableDirective_fires_right_scan
     (scopeOwner proofOwner : Atom)
@@ -7376,50 +6533,14 @@ theorem normalDVLeftVariableDirective_fires_right_scan
           nextPairPosition pairEnd leftVariable leftTail rightBody rightBody
           sourceBody context ∈ result ∧
       normalDVReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalDVLeftVariablePhaseSpace scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd leftVariable leftTail
-        rightBody sourceBody context)
-      normalDVLeftVariableDirective.atom)
-    normalDVLeftVariableDirective.rule.input).map Prod.fst
-  let substitution := normalDVLeftVariableSubstitution scopeOwner proofOwner
-    proofPosition assertionLabel nextPairPosition pairEnd leftVariable
-    leftTail rightBody sourceBody context
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalDVLeftVariableDirective] using
-      normalDVLeftVariableMatchRow_mem scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd leftVariable leftTail
-        rightBody sourceBody context
-  have rightInstantiates :
-      instantiateTemplateAtom? substitution
-          normalDVLeftVariableRightTemplate =
-        some (normalDVScanRightAtom scopeOwner proofOwner proofPosition
-          assertionLabel nextPairPosition pairEnd leftVariable leftTail
-          rightBody rightBody sourceBody context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalDVPairBeginReloadTemplate =
-        some (normalDVReloadAtom proofOwner proofPosition) := by
-    rfl
-  have rightStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVLeftVariableRightTemplate
-    (normalDVScanRightAtom scopeOwner proofOwner proofPosition assertionLabel
-      nextPairPosition pairEnd leftVariable leftTail rightBody rightBody
-      sourceBody context) rowMember rightInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVPairBeginReloadTemplate
-    (normalDVReloadAtom proofOwner proofPosition) rowMember reloadInstantiates
+  have rowMember :=
+    normalDVLeftVariableMatchRow_mem scopeOwner proofOwner proofPosition
+      assertionLabel nextPairPosition pairEnd leftVariable leftTail
+      rightBody sourceBody context
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVLeftVariableDirective, normalDVLeftVariableSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr rightStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVLeftVariableDirective, normalDVLeftVariableSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalDVLeftVariablePhase_inhabits_target_native_type
     (scopeOwner proofOwner : Atom)
@@ -7452,7 +6573,7 @@ theorem normalDVLeftVariablePhase_inhabits_target_native_type
 
 /-! ### DV right-body variable and caller-obligation boundary -/
 
-private def normalDVRightVariablePatternAtoms : List Atom :=
+@[expose] def normalDVRightVariablePatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
         .var "pc", .var "label", .var "next-hyp-position",
@@ -7466,7 +6587,7 @@ private def normalDVRightVariablePatternAtoms : List Atom :=
       [.symbol "mm-caller-dv", .var "scope",
         .var "variable-name", .var "hyp-label"]]
 
-private def normalDVRightVariableCursorTemplate : Atom :=
+protected def normalDVRightVariableCursorTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
@@ -7477,7 +6598,7 @@ private def normalDVRightVariableCursorTemplate : Atom :=
           .var "actual-tail"],
       .var "body", .var "source-body", .var "context"]
 
-private def normalDVRightVariableTailTemplate : Atom :=
+protected def normalDVRightVariableTailTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
@@ -7485,10 +6606,10 @@ private def normalDVRightVariableTailTemplate : Atom :=
       .var "actual-tail", .var "body", .var "source-body",
       .var "context"]
 
-private def normalDVRightVariableSinks : List Sink :=
-  [.remove normalDVRightVariableCursorTemplate,
-   .add normalDVRightVariableTailTemplate,
-   .add normalDVPairBeginReloadTemplate]
+protected def normalDVRightVariableSinks : List Sink :=
+  [.remove MM2Transformation.normalDVRightVariableCursorTemplate,
+   .add MM2Transformation.normalDVRightVariableTailTemplate,
+   .add MM2Transformation.normalDVPairBeginReloadTemplate]
 
 def normalDVRightVariableDirective : SourceExecFact where
   atom := normalDVRightVariableRule
@@ -7498,14 +6619,14 @@ def normalDVRightVariableDirective : SourceExecFact where
       name := "mm-normal-dv-right-variable"
       input := .compat (mkPattern normalDVRightVariablePatternAtoms)
       guards := []
-      tmpl := mkTemplate normalDVRightVariableSinks }
+      tmpl := mkTemplate MM2Transformation.normalDVRightVariableSinks }
 
 theorem extract_normalDVRightVariableRule_exact :
     extractSupportedSourceExecFact normalDVRightVariableRule =
       some normalDVRightVariableDirective := by
   rfl
 
-def normalDVRightVariablePhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalDVRightVariablePhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (nextPairPosition pairEnd : Nat) (leftVariable rightVariable : String)
     (leftTail rightTail rightBody sourceBody : List Metamath.Verify.Sym)
@@ -7543,7 +6664,7 @@ theorem normalDVRightVariablePhase_selects_directive
       callerDVRow])
     (by rfl)
 
-private def normalDVRightVariableSubstitution (scopeOwner proofOwner : Atom)
+@[expose] def normalDVRightVariableSubstitution (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (nextPairPosition pairEnd : Nat) (leftVariable rightVariable : String)
     (leftTail rightTail rightBody sourceBody : List Metamath.Verify.Sym)
@@ -7599,9 +6720,9 @@ private theorem normalDVRightVariableMatchRow_mem
       normalDVRightVariablePhaseSpace, normalDVRightVariableRule,
       callerDVRow]
   have matchCursor :
-      matchAtom [] normalDVRightVariableCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalDVRightVariableCursorTemplate cursor =
         some substitution := by
-    simp [normalDVRightVariableCursorTemplate, cursor,
+    simp [MM2Transformation.normalDVRightVariableCursorTemplate, cursor,
       normalDVScanRightAtom, substitution,
       normalDVRightVariableSubstitution, runtimeSymAtom, listAtom, consTag,
       variableTag, matchAtom, matchAtom.matchAtomList, Subst.lookup]
@@ -7612,18 +6733,9 @@ private theorem normalDVRightVariableMatchRow_mem
     simp [normalDVRightVariablePatternAtoms, obligation, callerDVRow,
       substitution, normalDVRightVariableSubstitution, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor, obligation}), ?_, rfl⟩
-  simp only [normalDVRightVariableDirective, matchInputSpec,
-    normalDVRightVariablePatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  refine ⟨(substitution, obligation),
-    matchOneInSpace_mem substitution _ read obligation obligationMem
-      substitution matchObligation, ?_⟩
-  simp [substitution, cursor, obligation]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor
+    (.cons obligationMem matchObligation (.nil _)))
 
 theorem normalDVRightVariableDirective_fires_tail
     (scopeOwner proofOwner : Atom)
@@ -7640,50 +6752,14 @@ theorem normalDVRightVariableDirective_fires_tail
           nextPairPosition pairEnd leftVariable leftTail rightTail rightBody
           sourceBody context ∈ result ∧
       normalDVReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalDVRightVariablePhaseSpace scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd leftVariable rightVariable
-        leftTail rightTail rightBody sourceBody context)
-      normalDVRightVariableDirective.atom)
-    normalDVRightVariableDirective.rule.input).map Prod.fst
-  let substitution := normalDVRightVariableSubstitution scopeOwner proofOwner
-    proofPosition assertionLabel nextPairPosition pairEnd leftVariable
-    rightVariable leftTail rightTail rightBody sourceBody context
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalDVRightVariableDirective] using
-      normalDVRightVariableMatchRow_mem scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd leftVariable rightVariable
-        leftTail rightTail rightBody sourceBody context
-  have tailInstantiates :
-      instantiateTemplateAtom? substitution
-          normalDVRightVariableTailTemplate =
-        some (normalDVScanRightAtom scopeOwner proofOwner proofPosition
-          assertionLabel nextPairPosition pairEnd leftVariable leftTail
-          rightTail rightBody sourceBody context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalDVPairBeginReloadTemplate =
-        some (normalDVReloadAtom proofOwner proofPosition) := by
-    rfl
-  have tailStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVRightVariableTailTemplate
-    (normalDVScanRightAtom scopeOwner proofOwner proofPosition assertionLabel
-      nextPairPosition pairEnd leftVariable leftTail rightTail rightBody
-      sourceBody context) rowMember tailInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVPairBeginReloadTemplate
-    (normalDVReloadAtom proofOwner proofPosition) rowMember reloadInstantiates
+  have rowMember :=
+    normalDVRightVariableMatchRow_mem scopeOwner proofOwner proofPosition
+      assertionLabel nextPairPosition pairEnd leftVariable rightVariable
+      leftTail rightTail rightBody sourceBody context
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVRightVariableDirective, normalDVRightVariableSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr tailStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVRightVariableDirective, normalDVRightVariableSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalDVRightVariablePhase_inhabits_target_native_type
     (scopeOwner proofOwner : Atom)
@@ -7770,7 +6846,7 @@ theorem normalDVRightVariable_missing_caller_rejects_obligation
 
 /-! ### DV right-body constant transition -/
 
-private def normalDVRightConstPatternAtoms : List Atom :=
+def normalDVRightConstPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
         .var "pc", .var "label", .var "next-hyp-position",
@@ -7781,7 +6857,7 @@ private def normalDVRightConstPatternAtoms : List Atom :=
             .var "actual-tail"],
         .var "body", .var "source-body", .var "context"]]
 
-private def normalDVRightConstCursorTemplate : Atom :=
+protected def normalDVRightConstCursorTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
@@ -7792,7 +6868,7 @@ private def normalDVRightConstCursorTemplate : Atom :=
           .var "actual-tail"],
       .var "body", .var "source-body", .var "context"]
 
-private def normalDVRightConstTailTemplate : Atom :=
+protected def normalDVRightConstTailTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
@@ -7800,10 +6876,10 @@ private def normalDVRightConstTailTemplate : Atom :=
       .var "actual-tail", .var "body", .var "source-body",
       .var "context"]
 
-private def normalDVRightConstSinks : List Sink :=
-  [.remove normalDVRightConstCursorTemplate,
-   .add normalDVRightConstTailTemplate,
-   .add normalDVPairBeginReloadTemplate]
+protected def normalDVRightConstSinks : List Sink :=
+  [.remove MM2Transformation.normalDVRightConstCursorTemplate,
+   .add MM2Transformation.normalDVRightConstTailTemplate,
+   .add MM2Transformation.normalDVPairBeginReloadTemplate]
 
 def normalDVRightConstDirective : SourceExecFact where
   atom := normalDVRightConstRule
@@ -7813,14 +6889,14 @@ def normalDVRightConstDirective : SourceExecFact where
       name := "mm-normal-dv-right-const"
       input := .compat (mkPattern normalDVRightConstPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalDVRightConstSinks }
+      tmpl := mkTemplate MM2Transformation.normalDVRightConstSinks }
 
 theorem extract_normalDVRightConstRule_exact :
     extractSupportedSourceExecFact normalDVRightConstRule =
       some normalDVRightConstDirective := by
   rfl
 
-def normalDVRightConstPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalDVRightConstPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (nextPairPosition pairEnd : Nat) (leftVariable constantName : String)
     (leftTail rightTail rightBody sourceBody : List Metamath.Verify.Sym)
@@ -7905,21 +6981,14 @@ private theorem normalDVRightConstMatchRow_mem
       normalDVRightConstPhaseSpace, normalDVRightConstRule,
       runtimeSymAtom, listAtom]
   have matchCursor :
-      matchAtom [] normalDVRightConstCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalDVRightConstCursorTemplate cursor =
         some substitution := by
-    simp [normalDVRightConstCursorTemplate, cursor,
+    simp [MM2Transformation.normalDVRightConstCursorTemplate, cursor,
       normalDVScanRightAtom, substitution, normalDVRightConstSubstitution,
       runtimeSymAtom, listAtom, consTag, constTag, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalDVRightConstDirective, matchInputSpec,
-    normalDVRightConstPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalDVRightConstDirective_fires_tail
     (scopeOwner proofOwner : Atom)
@@ -7936,49 +7005,14 @@ theorem normalDVRightConstDirective_fires_tail
           nextPairPosition pairEnd leftVariable leftTail rightTail rightBody
           sourceBody context ∈ result ∧
       normalDVReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalDVRightConstPhaseSpace scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd leftVariable constantName
-        leftTail rightTail rightBody sourceBody context)
-      normalDVRightConstDirective.atom)
-    normalDVRightConstDirective.rule.input).map Prod.fst
-  let substitution := normalDVRightConstSubstitution scopeOwner proofOwner
-    proofPosition assertionLabel nextPairPosition pairEnd leftVariable
-    constantName leftTail rightTail rightBody sourceBody context
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalDVRightConstDirective] using
-      normalDVRightConstMatchRow_mem scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd leftVariable constantName
-        leftTail rightTail rightBody sourceBody context
-  have tailInstantiates :
-      instantiateTemplateAtom? substitution normalDVRightConstTailTemplate =
-        some (normalDVScanRightAtom scopeOwner proofOwner proofPosition
-          assertionLabel nextPairPosition pairEnd leftVariable leftTail
-          rightTail rightBody sourceBody context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalDVPairBeginReloadTemplate =
-        some (normalDVReloadAtom proofOwner proofPosition) := by
-    rfl
-  have tailStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVRightConstTailTemplate
-    (normalDVScanRightAtom scopeOwner proofOwner proofPosition assertionLabel
-      nextPairPosition pairEnd leftVariable leftTail rightTail rightBody
-      sourceBody context) rowMember tailInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVPairBeginReloadTemplate
-    (normalDVReloadAtom proofOwner proofPosition) rowMember reloadInstantiates
+  have rowMember :=
+    normalDVRightConstMatchRow_mem scopeOwner proofOwner proofPosition
+      assertionLabel nextPairPosition pairEnd leftVariable constantName
+      leftTail rightTail rightBody sourceBody context
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVRightConstDirective, normalDVRightConstSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr tailStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVRightConstDirective, normalDVRightConstSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalDVRightConstPhase_inhabits_target_native_type
     (scopeOwner proofOwner : Atom)
@@ -8011,7 +7045,7 @@ theorem normalDVRightConstPhase_inhabits_target_native_type
 
 /-! ### DV right-body completion transition -/
 
-private def normalDVRightNilPatternAtoms : List Atom :=
+def normalDVRightNilPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
         .var "pc", .var "label", .var "next-hyp-position",
@@ -8019,7 +7053,7 @@ private def normalDVRightNilPatternAtoms : List Atom :=
         .expression [.symbol "mm-nil"], .var "body",
         .var "source-body", .var "context"]]
 
-private def normalDVRightNilCursorTemplate : Atom :=
+protected def normalDVRightNilCursorTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
@@ -8027,17 +7061,17 @@ private def normalDVRightNilCursorTemplate : Atom :=
       .expression [.symbol "mm-nil"], .var "body",
       .var "source-body", .var "context"]
 
-private def normalDVRightNilLeftTemplate : Atom :=
+protected def normalDVRightNilLeftTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-left", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
       .var "hyp-end", .var "source-tail", .var "body",
       .var "source-body", .var "context"]
 
-private def normalDVRightNilSinks : List Sink :=
-  [.remove normalDVRightNilCursorTemplate,
-   .add normalDVRightNilLeftTemplate,
-   .add normalDVPairBeginReloadTemplate]
+protected def normalDVRightNilSinks : List Sink :=
+  [.remove MM2Transformation.normalDVRightNilCursorTemplate,
+   .add MM2Transformation.normalDVRightNilLeftTemplate,
+   .add MM2Transformation.normalDVPairBeginReloadTemplate]
 
 def normalDVRightNilDirective : SourceExecFact where
   atom := normalDVRightNilRule
@@ -8047,14 +7081,14 @@ def normalDVRightNilDirective : SourceExecFact where
       name := "mm-normal-dv-right-nil"
       input := .compat (mkPattern normalDVRightNilPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalDVRightNilSinks }
+      tmpl := mkTemplate MM2Transformation.normalDVRightNilSinks }
 
 theorem extract_normalDVRightNilRule_exact :
     extractSupportedSourceExecFact normalDVRightNilRule =
       some normalDVRightNilDirective := by
   rfl
 
-def normalDVRightNilPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalDVRightNilPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (nextPairPosition pairEnd : Nat) (leftVariable : String)
     (leftTail rightBody sourceBody : List Metamath.Verify.Sym)
@@ -8136,20 +7170,13 @@ private theorem normalDVRightNilMatchRow_mem
     simp [read, readCopyAtom, consumeAtom, cursor, normalDVScanRightAtom,
       normalDVRightNilPhaseSpace, normalDVRightNilRule, listAtom]
   have matchCursor :
-      matchAtom [] normalDVRightNilCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalDVRightNilCursorTemplate cursor =
         some substitution := by
-    simp [normalDVRightNilCursorTemplate, cursor, normalDVScanRightAtom,
+    simp [MM2Transformation.normalDVRightNilCursorTemplate, cursor, normalDVScanRightAtom,
       substitution, normalDVRightNilSubstitution, listAtom, nilTag,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalDVRightNilDirective, matchInputSpec,
-    normalDVRightNilPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalDVRightNilDirective_fires_left_scan
     (scopeOwner proofOwner : Atom)
@@ -8166,49 +7193,14 @@ theorem normalDVRightNilDirective_fires_left_scan
           nextPairPosition pairEnd leftTail rightBody sourceBody context ∈
         result ∧
       normalDVReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalDVRightNilPhaseSpace scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd leftVariable leftTail
-        rightBody sourceBody context)
-      normalDVRightNilDirective.atom)
-    normalDVRightNilDirective.rule.input).map Prod.fst
-  let substitution := normalDVRightNilSubstitution scopeOwner proofOwner
-    proofPosition assertionLabel nextPairPosition pairEnd leftVariable
-    leftTail rightBody sourceBody context
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalDVRightNilDirective] using
-      normalDVRightNilMatchRow_mem scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd leftVariable leftTail
-        rightBody sourceBody context
-  have leftInstantiates :
-      instantiateTemplateAtom? substitution normalDVRightNilLeftTemplate =
-        some (normalDVScanLeftAtom scopeOwner proofOwner proofPosition
-          assertionLabel nextPairPosition pairEnd leftTail rightBody
-          sourceBody context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalDVPairBeginReloadTemplate =
-        some (normalDVReloadAtom proofOwner proofPosition) := by
-    rfl
-  have leftStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVRightNilLeftTemplate
-    (normalDVScanLeftAtom scopeOwner proofOwner proofPosition assertionLabel
-      nextPairPosition pairEnd leftTail rightBody sourceBody context)
-    rowMember leftInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVPairBeginReloadTemplate
-    (normalDVReloadAtom proofOwner proofPosition) rowMember reloadInstantiates
+  have rowMember :=
+    normalDVRightNilMatchRow_mem scopeOwner proofOwner proofPosition
+      assertionLabel nextPairPosition pairEnd leftVariable leftTail
+      rightBody sourceBody context
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVRightNilDirective, normalDVRightNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr leftStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVRightNilDirective, normalDVRightNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalDVRightNilPhase_inhabits_target_native_type
     (scopeOwner proofOwner : Atom)
@@ -8241,30 +7233,30 @@ theorem normalDVRightNilPhase_inhabits_target_native_type
 
 /-! ### DV pair-completion transition -/
 
-private def normalDVLeftNilPatternAtoms : List Atom :=
+def normalDVLeftNilPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-dv-scan-left", .var "scope", .var "proof",
         .var "pc", .var "label", .var "next-hyp-position",
         .var "hyp-end", .expression [.symbol "mm-nil"],
         .var "body", .var "source-body", .var "context"]]
 
-private def normalDVLeftNilCursorTemplate : Atom :=
+protected def normalDVLeftNilCursorTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-left", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
       .var "hyp-end", .expression [.symbol "mm-nil"],
       .var "body", .var "source-body", .var "context"]
 
-private def normalDVLeftNilNextPairTemplate : Atom :=
+protected def normalDVLeftNilNextPairTemplate : Atom :=
   .expression
     [.symbol "mm-dv-next-pair", .var "scope", .var "proof",
       .var "pc", .var "label", .var "next-hyp-position",
       .var "hyp-end", .var "source-body", .var "context"]
 
-private def normalDVLeftNilSinks : List Sink :=
-  [.remove normalDVLeftNilCursorTemplate,
-   .add normalDVLeftNilNextPairTemplate,
-   .add normalDVPairBeginReloadTemplate]
+protected def normalDVLeftNilSinks : List Sink :=
+  [.remove MM2Transformation.normalDVLeftNilCursorTemplate,
+   .add MM2Transformation.normalDVLeftNilNextPairTemplate,
+   .add MM2Transformation.normalDVPairBeginReloadTemplate]
 
 def normalDVLeftNilDirective : SourceExecFact where
   atom := normalDVLeftNilRule
@@ -8274,14 +7266,14 @@ def normalDVLeftNilDirective : SourceExecFact where
       name := "mm-normal-dv-left-nil"
       input := .compat (mkPattern normalDVLeftNilPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalDVLeftNilSinks }
+      tmpl := mkTemplate MM2Transformation.normalDVLeftNilSinks }
 
 theorem extract_normalDVLeftNilRule_exact :
     extractSupportedSourceExecFact normalDVLeftNilRule =
       some normalDVLeftNilDirective := by
   rfl
 
-def normalDVLeftNilPhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalDVLeftNilPhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String)
     (nextPairPosition pairEnd : Nat)
     (rightBody sourceBody : List Metamath.Verify.Sym)
@@ -8356,20 +7348,13 @@ private theorem normalDVLeftNilMatchRow_mem
     simp [read, readCopyAtom, consumeAtom, cursor, normalDVScanLeftAtom,
       normalDVLeftNilPhaseSpace, normalDVLeftNilRule, listAtom]
   have matchCursor :
-      matchAtom [] normalDVLeftNilCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalDVLeftNilCursorTemplate cursor =
         some substitution := by
-    simp [normalDVLeftNilCursorTemplate, cursor, normalDVScanLeftAtom,
+    simp [MM2Transformation.normalDVLeftNilCursorTemplate, cursor, normalDVScanLeftAtom,
       substitution, normalDVLeftNilSubstitution, listAtom, nilTag,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalDVLeftNilDirective, matchInputSpec,
-    normalDVLeftNilPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalDVLeftNilDirective_fires_next_pair
     (scopeOwner proofOwner : Atom)
@@ -8384,45 +7369,13 @@ theorem normalDVLeftNilDirective_fires_next_pair
     normalDVNextPairAtom scopeOwner proofOwner proofPosition assertionLabel
           nextPairPosition pairEnd sourceBody context ∈ result ∧
       normalDVReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalDVLeftNilPhaseSpace scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd rightBody sourceBody context)
-      normalDVLeftNilDirective.atom)
-    normalDVLeftNilDirective.rule.input).map Prod.fst
-  let substitution := normalDVLeftNilSubstitution scopeOwner proofOwner
-    proofPosition assertionLabel nextPairPosition pairEnd rightBody
-    sourceBody context
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalDVLeftNilDirective] using
-      normalDVLeftNilMatchRow_mem scopeOwner proofOwner proofPosition
-        assertionLabel nextPairPosition pairEnd rightBody sourceBody context
-  have nextInstantiates :
-      instantiateTemplateAtom? substitution normalDVLeftNilNextPairTemplate =
-        some (normalDVNextPairAtom scopeOwner proofOwner proofPosition
-          assertionLabel nextPairPosition pairEnd sourceBody context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution normalDVPairBeginReloadTemplate =
-        some (normalDVReloadAtom proofOwner proofPosition) := by
-    rfl
-  have nextStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVLeftNilNextPairTemplate
-    (normalDVNextPairAtom scopeOwner proofOwner proofPosition assertionLabel
-      nextPairPosition pairEnd sourceBody context) rowMember nextInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVPairBeginReloadTemplate
-    (normalDVReloadAtom proofOwner proofPosition) rowMember reloadInstantiates
+  have rowMember :=
+    normalDVLeftNilMatchRow_mem scopeOwner proofOwner proofPosition
+      assertionLabel nextPairPosition pairEnd rightBody sourceBody context
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVLeftNilDirective, normalDVLeftNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr nextStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalDVLeftNilDirective, normalDVLeftNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalDVLeftNilPhase_inhabits_target_native_type
     (scopeOwner proofOwner : Atom)
@@ -8454,30 +7407,39 @@ theorem normalDVLeftNilPhase_inhabits_target_native_type
 
 /-! ### Persistent DV-machine reload boundary -/
 
-private def normalDVReloadSelfTemplate : Atom :=
+protected def normalDVReloadSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalDVReloadLocation,
       .var "dv-reload-self-input", .var "dv-reload-self-output"]
 
-private def normalDVReloadRequestTemplate : Atom :=
+protected def normalDVReloadRequestTemplate : Atom :=
   .expression
     [.symbol "mm-reload-dv", .var "dv-reload-proof",
       .var "dv-reload-pc"]
 
-private def normalDVReloadPatternAtoms : List Atom :=
-  [normalDVReloadSelfTemplate, normalDVReloadRequestTemplate]
+protected def normalDVReloadBundleTemplate : Atom :=
+  .expression
+    [.symbol "mm-internal-dv-rules",
+      .var "dv-rule-pair-begin", .var "dv-rule-left-const",
+      .var "dv-rule-left-variable", .var "dv-rule-right-const",
+      .var "dv-rule-right-variable", .var "dv-rule-right-nil",
+      .var "dv-rule-left-nil", .var "dv-rule-complete"]
 
-private def normalDVReloadSinks : List Sink :=
-  [.add normalDVReloadSelfTemplate,
-   .remove normalDVReloadRequestTemplate,
-   .add normalDVPairBeginRule,
-   .add normalDVLeftConstRule,
-   .add normalDVLeftVariableRule,
-   .add normalDVRightConstRule,
-   .add normalDVRightVariableRule,
-   .add normalDVRightNilRule,
-   .add normalDVLeftNilRule,
-   .add normalDVCompleteRule]
+protected def normalDVReloadPatternAtoms : List Atom :=
+  [MM2Transformation.normalDVReloadSelfTemplate, MM2Transformation.normalDVReloadRequestTemplate,
+   MM2Transformation.normalDVReloadBundleTemplate]
+
+protected def normalDVReloadSinks : List Sink :=
+  [.add MM2Transformation.normalDVReloadSelfTemplate,
+   .remove MM2Transformation.normalDVReloadRequestTemplate,
+   .add (.var "dv-rule-pair-begin"),
+   .add (.var "dv-rule-left-const"),
+   .add (.var "dv-rule-left-variable"),
+   .add (.var "dv-rule-right-const"),
+   .add (.var "dv-rule-right-variable"),
+   .add (.var "dv-rule-right-nil"),
+   .add (.var "dv-rule-left-nil"),
+   .add (.var "dv-rule-complete")]
 
 def normalDVReloadDirective : SourceExecFact where
   atom := normalDVReloadRule
@@ -8485,19 +7447,20 @@ def normalDVReloadDirective : SourceExecFact where
   rule :=
     { priority := 22
       name := "mm-normal-dv-reload"
-      input := .compat (mkPattern normalDVReloadPatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalDVReloadPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalDVReloadSinks }
+      tmpl := mkTemplate MM2Transformation.normalDVReloadSinks }
 
 theorem extract_normalDVReloadRule_exact :
     extractSupportedSourceExecFact normalDVReloadRule =
       some normalDVReloadDirective := by
   rfl
 
-def normalDVReloadPhaseSpace (proofOwner : Atom)
+@[expose] def normalDVReloadPhaseSpace (proofOwner : Atom)
     (proofPosition : Nat) : Space :=
   [normalDVReloadRule,
-   normalDVReloadAtom proofOwner proofPosition].toFinset
+   normalDVReloadAtom proofOwner proofPosition,
+   normalDVRuleBundle].toFinset
 
 theorem normalDVReloadPhase_selects_directive
     (proofOwner : Atom) (proofPosition : Nat) :
@@ -8506,18 +7469,28 @@ theorem normalDVReloadPhase_selects_directive
           (normalDVReloadPhaseSpace proofOwner proofPosition)) =
       some normalDVReloadDirective := by
   let atoms :=
-    [normalDVReloadRule, normalDVReloadAtom proofOwner proofPosition]
+    [normalDVReloadRule, normalDVReloadAtom proofOwner proofPosition,
+     normalDVRuleBundle]
   change selectNextScheduled
       (supportedSourceExecFactsOfSpace atoms.toFinset) =
     some normalDVReloadDirective
   exact reflective_selects_of_computable_supported_singleton atoms
     normalDVReloadDirective
-    (by simp [atoms, normalDVReloadRule, normalDVReloadAtom])
+    (by simp [atoms, normalDVReloadRule, normalDVReloadAtom,
+      normalDVRuleBundle])
     (by rfl)
 
 private def normalDVReloadSubstitution (proofOwner : Atom)
     (proofPosition : Nat) : Subst :=
-  [("dv-reload-pc", natAtom proofPosition),
+  [("dv-rule-complete", normalDVCompleteRule),
+   ("dv-rule-left-nil", normalDVLeftNilRule),
+   ("dv-rule-right-nil", normalDVRightNilRule),
+   ("dv-rule-right-variable", normalDVRightVariableRule),
+   ("dv-rule-right-const", normalDVRightConstRule),
+   ("dv-rule-left-variable", normalDVLeftVariableRule),
+   ("dv-rule-left-const", normalDVLeftConstRule),
+   ("dv-rule-pair-begin", normalDVPairBeginRule),
+   ("dv-reload-pc", natAtom proofPosition),
    ("dv-reload-proof", proofOwner),
    ("dv-reload-self-output", normalDVReloadOutput),
    ("dv-reload-self-input", normalDVReloadInput)]
@@ -8537,37 +7510,43 @@ private theorem normalDVReloadMatchRow_mem
   let afterSelf : Subst :=
     [("dv-reload-self-output", normalDVReloadOutput),
      ("dv-reload-self-input", normalDVReloadInput)]
+  let afterRequest : Subst :=
+    [("dv-reload-pc", natAtom proofPosition),
+     ("dv-reload-proof", proofOwner),
+     ("dv-reload-self-output", normalDVReloadOutput),
+     ("dv-reload-self-input", normalDVReloadInput)]
   let substitution := normalDVReloadSubstitution proofOwner proofPosition
   have selfMem : normalDVReloadRule ∈ read := by
     simp [read, readCopyAtom, normalDVReloadPhaseSpace]
   have requestMem : request ∈ read := by
     simp [read, readCopyAtom, consumeAtom, request,
       normalDVReloadPhaseSpace, normalDVReloadRule, normalDVReloadAtom]
+  have bundleMem : normalDVRuleBundle ∈ read := by
+    simp [read, readCopyAtom, consumeAtom,
+      normalDVReloadPhaseSpace, normalDVReloadRule, normalDVRuleBundle]
   have matchSelf :
-      matchAtom [] normalDVReloadSelfTemplate normalDVReloadRule =
+      matchAtom [] MM2Transformation.normalDVReloadSelfTemplate normalDVReloadRule =
         some afterSelf := by
-    simp [normalDVReloadSelfTemplate, normalDVReloadRule,
+    simp [MM2Transformation.normalDVReloadSelfTemplate, normalDVReloadRule,
       normalDVReloadLocation, normalDVReloadInput, normalDVReloadOutput,
       afterSelf,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
   have matchRequest :
-      matchAtom afterSelf normalDVReloadRequestTemplate request =
-        some substitution := by
-    simp [normalDVReloadRequestTemplate, request, normalDVReloadAtom,
-      afterSelf, substitution, normalDVReloadSubstitution, matchAtom,
+      matchAtom afterSelf MM2Transformation.normalDVReloadRequestTemplate request =
+        some afterRequest := by
+    simp [MM2Transformation.normalDVReloadRequestTemplate, request, normalDVReloadAtom,
+      afterSelf, afterRequest, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {normalDVReloadRule, request}), ?_, rfl⟩
-  simp only [normalDVReloadDirective, matchInputSpec,
-    normalDVReloadPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterSelf, normalDVReloadRule),
-    matchOneInSpace_mem [] _ read normalDVReloadRule selfMem afterSelf
-      matchSelf, ?_⟩
-  refine ⟨(substitution, request),
-    matchOneInSpace_mem afterSelf _ read request requestMem substitution
-      matchRequest, ?_⟩
-  simp [substitution, request]
+  have matchBundle :
+      matchAtom afterRequest MM2Transformation.normalDVReloadBundleTemplate
+          normalDVRuleBundle = some substitution := by
+    simp [MM2Transformation.normalDVReloadBundleTemplate, normalDVRuleBundle,
+      afterRequest, substitution, normalDVReloadSubstitution, matchAtom,
+      matchAtom.matchAtomList, Subst.lookup]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons selfMem matchSelf
+    (.cons requestMem matchRequest
+    (.cons bundleMem matchBundle (.nil _))))
 
 /-- Reload is itself an ordinary selected MM2 step.  Its exact target is
 therefore classified by the native type generated from the reflective-MM2
@@ -8589,7 +7568,7 @@ theorem normalDVReloadPhase_inhabits_target_native_type
 
 /-- Result-body construction cursor, with the accumulated body stored in
 reverse order until the final reversal phase. -/
-def normalBodyBuildAtom (proofOwner : Atom) (proofPosition : Nat)
+@[expose] def normalBodyBuildAtom (proofOwner : Atom) (proofPosition : Nat)
     (sourceBody reversedBody : List Metamath.Verify.Sym)
     (context : Atom) : Atom :=
   .expression
@@ -8599,7 +7578,7 @@ def normalBodyBuildAtom (proofOwner : Atom) (proofPosition : Nat)
 
 /-- Cursor that copies one variable's substitution body into the reversed
 result accumulator. -/
-def normalBodyBuildPrefixAtom (proofOwner : Atom) (proofPosition : Nat)
+@[expose] def normalBodyBuildPrefixAtom (proofOwner : Atom) (proofPosition : Nat)
     (replacementBody sourceTail reversedBody : List Metamath.Verify.Sym)
     (context : Atom) : Atom :=
   .expression
@@ -8609,7 +7588,7 @@ def normalBodyBuildPrefixAtom (proofOwner : Atom) (proofPosition : Nat)
       listAtom runtimeSymAtom reversedBody, context]
 
 /-- Cursor that reverses the completed accumulator into source order. -/
-def normalBodyReverseAtom (proofOwner : Atom) (proofPosition : Nat)
+@[expose] def normalBodyReverseAtom (proofOwner : Atom) (proofPosition : Nat)
     (reversedTail resultBody : List Metamath.Verify.Sym)
     (context : Atom) : Atom :=
   .expression
@@ -8618,21 +7597,21 @@ def normalBodyReverseAtom (proofOwner : Atom) (proofPosition : Nat)
       listAtom runtimeSymAtom resultBody, context]
 
 /-- Completed substituted assertion body. -/
-def normalBodyBuiltAtom (proofOwner : Atom) (proofPosition : Nat)
+@[expose] def normalBodyBuiltAtom (proofOwner : Atom) (proofPosition : Nat)
     (context : Atom) (resultBody : List Metamath.Verify.Sym) : Atom :=
   .expression
     [.symbol "mm-body-built", proofOwner, natAtom proofPosition,
       context, listAtom runtimeSymAtom resultBody]
 
 /-- Explicit request to reinstall the finite body-construction machine. -/
-def normalBodyBuildReloadAtom (proofOwner : Atom)
+@[expose] def normalBodyBuildReloadAtom (proofOwner : Atom)
     (proofPosition : Nat) : Atom :=
   .expression
     [.symbol "mm-reload-body-build", proofOwner, natAtom proofPosition]
 
 /-! ### Result-body constant transition -/
 
-private def normalBodyBuildConstPatternAtoms : List Atom :=
+protected def normalBodyBuildConstPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-build", .var "proof", .var "pc",
         .expression
@@ -8641,7 +7620,7 @@ private def normalBodyBuildConstPatternAtoms : List Atom :=
             .var "source-tail"],
         .var "reversed-body", .var "context"]]
 
-private def normalBodyBuildConstCursorTemplate : Atom :=
+protected def normalBodyBuildConstCursorTemplate : Atom :=
   .expression
     [.symbol "mm-body-build", .var "proof", .var "pc",
       .expression
@@ -8650,7 +7629,7 @@ private def normalBodyBuildConstCursorTemplate : Atom :=
           .var "source-tail"],
       .var "reversed-body", .var "context"]
 
-private def normalBodyBuildConstTailTemplate : Atom :=
+protected def normalBodyBuildConstTailTemplate : Atom :=
   .expression
     [.symbol "mm-body-build", .var "proof", .var "pc",
       .var "source-tail",
@@ -8660,14 +7639,14 @@ private def normalBodyBuildConstTailTemplate : Atom :=
           .var "reversed-body"],
       .var "context"]
 
-private def normalBodyBuildReloadRequestTemplate : Atom :=
+protected def normalBodyBuildReloadRequestTemplate : Atom :=
   .expression
     [.symbol "mm-reload-body-build", .var "proof", .var "pc"]
 
-private def normalBodyBuildConstSinks : List Sink :=
-  [.remove normalBodyBuildConstCursorTemplate,
-   .add normalBodyBuildConstTailTemplate,
-   .add normalBodyBuildReloadRequestTemplate]
+protected def normalBodyBuildConstSinks : List Sink :=
+  [.remove MM2Transformation.normalBodyBuildConstCursorTemplate,
+   .add MM2Transformation.normalBodyBuildConstTailTemplate,
+   .add MM2Transformation.normalBodyBuildReloadRequestTemplate]
 
 def normalBodyBuildConstDirective : SourceExecFact where
   atom := normalBodyBuildConstRule
@@ -8675,16 +7654,16 @@ def normalBodyBuildConstDirective : SourceExecFact where
   rule :=
     { priority := 23
       name := "mm-normal-body-build-const"
-      input := .compat (mkPattern normalBodyBuildConstPatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalBodyBuildConstPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyBuildConstSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyBuildConstSinks }
 
 theorem extract_normalBodyBuildConstRule_exact :
     extractSupportedSourceExecFact normalBodyBuildConstRule =
       some normalBodyBuildConstDirective := by
   rfl
 
-def normalBodyBuildConstPhaseSpace (proofOwner context : Atom)
+@[expose] def normalBodyBuildConstPhaseSpace (proofOwner context : Atom)
     (proofPosition : Nat) (constantName : String)
     (sourceTail reversedBody : List Metamath.Verify.Sym) : Space :=
   [normalBodyBuildConstRule,
@@ -8746,21 +7725,14 @@ private theorem normalBodyBuildConstMatchRow_mem
       normalBodyBuildConstPhaseSpace, normalBodyBuildConstRule,
       runtimeSymAtom, listAtom]
   have matchCursor :
-      matchAtom [] normalBodyBuildConstCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalBodyBuildConstCursorTemplate cursor =
         some substitution := by
-    simp [normalBodyBuildConstCursorTemplate, cursor, normalBodyBuildAtom,
+    simp [MM2Transformation.normalBodyBuildConstCursorTemplate, cursor, normalBodyBuildAtom,
       substitution, normalBodyBuildConstSubstitution, runtimeSymAtom,
       listAtom, consTag, constTag, matchAtom, matchAtom.matchAtomList,
       Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalBodyBuildConstDirective, matchInputSpec,
-    normalBodyBuildConstPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalBodyBuildConstDirective_fires_tail
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -8773,47 +7745,13 @@ theorem normalBodyBuildConstDirective_fires_tail
     normalBodyBuildAtom proofOwner proofPosition sourceTail
           (.const constantName :: reversedBody) context ∈ result ∧
       normalBodyBuildReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyBuildConstPhaseSpace proofOwner context proofPosition
-        constantName sourceTail reversedBody)
-      normalBodyBuildConstDirective.atom)
-    normalBodyBuildConstDirective.rule.input).map Prod.fst
-  let substitution := normalBodyBuildConstSubstitution proofOwner context
-    proofPosition constantName sourceTail reversedBody
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyBuildConstDirective] using
-      normalBodyBuildConstMatchRow_mem proofOwner context proofPosition
-        constantName sourceTail reversedBody
-  have tailInstantiates :
-      instantiateTemplateAtom? substitution normalBodyBuildConstTailTemplate =
-        some (normalBodyBuildAtom proofOwner proofPosition sourceTail
-          (.const constantName :: reversedBody) context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyBuildReloadRequestTemplate =
-        some (normalBodyBuildReloadAtom proofOwner proofPosition) := by
-    rfl
-  have tailStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildConstTailTemplate
-    (normalBodyBuildAtom proofOwner proofPosition sourceTail
-      (.const constantName :: reversedBody) context)
-    rowMember tailInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildReloadRequestTemplate
-    (normalBodyBuildReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyBuildConstMatchRow_mem proofOwner context proofPosition
+      constantName sourceTail reversedBody
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyBuildConstDirective, normalBodyBuildConstSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr tailStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyBuildConstDirective, normalBodyBuildConstSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalBodyBuildConstPhase_inhabits_target_native_type
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -8840,7 +7778,7 @@ theorem normalBodyBuildConstPhase_inhabits_target_native_type
 
 /-! ### Result-body variable transition -/
 
-private def normalBodyBuildVariablePatternAtoms : List Atom :=
+protected def normalBodyBuildVariablePatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-build", .var "proof", .var "pc",
         .expression
@@ -8852,7 +7790,7 @@ private def normalBodyBuildVariablePatternAtoms : List Atom :=
       [.symbol "mm-substitution", .var "proof", .var "pc",
         .var "variable-name", .var "replacement-body"]]
 
-private def normalBodyBuildVariableCursorTemplate : Atom :=
+protected def normalBodyBuildVariableCursorTemplate : Atom :=
   .expression
     [.symbol "mm-body-build", .var "proof", .var "pc",
       .expression
@@ -8861,16 +7799,16 @@ private def normalBodyBuildVariableCursorTemplate : Atom :=
           .var "source-tail"],
       .var "reversed-body", .var "context"]
 
-private def normalBodyBuildVariablePrefixTemplate : Atom :=
+protected def normalBodyBuildVariablePrefixTemplate : Atom :=
   .expression
     [.symbol "mm-body-build-prefix", .var "proof", .var "pc",
       .var "replacement-body", .var "source-tail",
       .var "reversed-body", .var "context"]
 
-private def normalBodyBuildVariableSinks : List Sink :=
-  [.remove normalBodyBuildVariableCursorTemplate,
-   .add normalBodyBuildVariablePrefixTemplate,
-   .add normalBodyBuildReloadRequestTemplate]
+protected def normalBodyBuildVariableSinks : List Sink :=
+  [.remove MM2Transformation.normalBodyBuildVariableCursorTemplate,
+   .add MM2Transformation.normalBodyBuildVariablePrefixTemplate,
+   .add MM2Transformation.normalBodyBuildReloadRequestTemplate]
 
 def normalBodyBuildVariableDirective : SourceExecFact where
   atom := normalBodyBuildVariableRule
@@ -8878,16 +7816,16 @@ def normalBodyBuildVariableDirective : SourceExecFact where
   rule :=
     { priority := 24
       name := "mm-normal-body-build-variable"
-      input := .compat (mkPattern normalBodyBuildVariablePatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalBodyBuildVariablePatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyBuildVariableSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyBuildVariableSinks }
 
 theorem extract_normalBodyBuildVariableRule_exact :
     extractSupportedSourceExecFact normalBodyBuildVariableRule =
       some normalBodyBuildVariableDirective := by
   rfl
 
-def normalBodyBuildVariablePhaseSpace (proofOwner context : Atom)
+@[expose] def normalBodyBuildVariablePhaseSpace (proofOwner context : Atom)
     (proofPosition : Nat) (variableName : String)
     (replacementBody sourceTail reversedBody : List Metamath.Verify.Sym) :
     Space :=
@@ -8969,31 +7907,22 @@ private theorem normalBodyBuildVariableMatchRow_mem
       normalBodyBuildVariablePhaseSpace, normalBodyBuildVariableRule,
       normalAssertionSubstitutionAtom]
   have matchCursor :
-      matchAtom [] normalBodyBuildVariableCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalBodyBuildVariableCursorTemplate cursor =
         some afterCursor := by
-    simp [normalBodyBuildVariableCursorTemplate, cursor,
+    simp [MM2Transformation.normalBodyBuildVariableCursorTemplate, cursor,
       normalBodyBuildAtom, afterCursor, runtimeSymAtom, listAtom, consTag,
       variableTag, matchAtom, matchAtom.matchAtomList, Subst.lookup]
   have matchSubstitution :
       matchAtom afterCursor
-          (normalBodyBuildVariablePatternAtoms[1]'(by decide))
+          (MM2Transformation.normalBodyBuildVariablePatternAtoms[1]'(by decide))
           substitutionRow = some substitution := by
-    simp [normalBodyBuildVariablePatternAtoms, substitutionRow,
+    simp [MM2Transformation.normalBodyBuildVariablePatternAtoms, substitutionRow,
       normalAssertionSubstitutionAtom, afterCursor, substitution,
       normalBodyBuildVariableSubstitution, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor, substitutionRow}), ?_, rfl⟩
-  simp only [normalBodyBuildVariableDirective, matchInputSpec,
-    normalBodyBuildVariablePatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterCursor, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem afterCursor
-      matchCursor, ?_⟩
-  refine ⟨(substitution, substitutionRow),
-    matchOneInSpace_mem afterCursor _ read substitutionRow substitutionMem
-      substitution matchSubstitution, ?_⟩
-  simp [substitution, cursor, substitutionRow]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor
+    (.cons substitutionMem matchSubstitution (.nil _)))
 
 theorem normalBodyBuildVariableDirective_fires_prefix
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9006,47 +7935,13 @@ theorem normalBodyBuildVariableDirective_fires_prefix
     normalBodyBuildPrefixAtom proofOwner proofPosition replacementBody
           sourceTail reversedBody context ∈ result ∧
       normalBodyBuildReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyBuildVariablePhaseSpace proofOwner context proofPosition
-        variableName replacementBody sourceTail reversedBody)
-      normalBodyBuildVariableDirective.atom)
-    normalBodyBuildVariableDirective.rule.input).map Prod.fst
-  let substitution := normalBodyBuildVariableSubstitution proofOwner context
-    proofPosition variableName replacementBody sourceTail reversedBody
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyBuildVariableDirective] using
-      normalBodyBuildVariableMatchRow_mem proofOwner context proofPosition
-        variableName replacementBody sourceTail reversedBody
-  have prefixInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyBuildVariablePrefixTemplate =
-        some (normalBodyBuildPrefixAtom proofOwner proofPosition
-          replacementBody sourceTail reversedBody context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyBuildReloadRequestTemplate =
-        some (normalBodyBuildReloadAtom proofOwner proofPosition) := by
-    rfl
-  have prefixStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildVariablePrefixTemplate
-    (normalBodyBuildPrefixAtom proofOwner proofPosition replacementBody
-      sourceTail reversedBody context) rowMember prefixInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildReloadRequestTemplate
-    (normalBodyBuildReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyBuildVariableMatchRow_mem proofOwner context proofPosition
+      variableName replacementBody sourceTail reversedBody
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyBuildVariableDirective, normalBodyBuildVariableSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr prefixStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyBuildVariableDirective, normalBodyBuildVariableSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalBodyBuildVariablePhase_inhabits_target_native_type
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9074,27 +7969,27 @@ theorem normalBodyBuildVariablePhase_inhabits_target_native_type
 
 /-! ### Result-body substitution-prefix transitions -/
 
-private def normalBodyBuildPrefixNilPatternAtoms : List Atom :=
+protected def normalBodyBuildPrefixNilPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-build-prefix", .var "proof", .var "pc",
         .expression [.symbol "mm-nil"], .var "source-tail",
         .var "reversed-body", .var "context"]]
 
-private def normalBodyBuildPrefixNilCursorTemplate : Atom :=
+protected def normalBodyBuildPrefixNilCursorTemplate : Atom :=
   .expression
     [.symbol "mm-body-build-prefix", .var "proof", .var "pc",
       .expression [.symbol "mm-nil"], .var "source-tail",
       .var "reversed-body", .var "context"]
 
-private def normalBodyBuildPrefixNilTailTemplate : Atom :=
+protected def normalBodyBuildPrefixNilTailTemplate : Atom :=
   .expression
     [.symbol "mm-body-build", .var "proof", .var "pc",
       .var "source-tail", .var "reversed-body", .var "context"]
 
-private def normalBodyBuildPrefixNilSinks : List Sink :=
-  [.remove normalBodyBuildPrefixNilCursorTemplate,
-   .add normalBodyBuildPrefixNilTailTemplate,
-   .add normalBodyBuildReloadRequestTemplate]
+protected def normalBodyBuildPrefixNilSinks : List Sink :=
+  [.remove MM2Transformation.normalBodyBuildPrefixNilCursorTemplate,
+   .add MM2Transformation.normalBodyBuildPrefixNilTailTemplate,
+   .add MM2Transformation.normalBodyBuildReloadRequestTemplate]
 
 def normalBodyBuildPrefixNilDirective : SourceExecFact where
   atom := normalBodyBuildPrefixNilRule
@@ -9102,16 +7997,16 @@ def normalBodyBuildPrefixNilDirective : SourceExecFact where
   rule :=
     { priority := 25
       name := "mm-normal-body-build-prefix-nil"
-      input := .compat (mkPattern normalBodyBuildPrefixNilPatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalBodyBuildPrefixNilPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyBuildPrefixNilSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyBuildPrefixNilSinks }
 
 theorem extract_normalBodyBuildPrefixNilRule_exact :
     extractSupportedSourceExecFact normalBodyBuildPrefixNilRule =
       some normalBodyBuildPrefixNilDirective := by
   rfl
 
-def normalBodyBuildPrefixNilPhaseSpace (proofOwner context : Atom)
+@[expose] def normalBodyBuildPrefixNilPhaseSpace (proofOwner context : Atom)
     (proofPosition : Nat)
     (sourceTail reversedBody : List Metamath.Verify.Sym) : Space :=
   [normalBodyBuildPrefixNilRule,
@@ -9171,21 +8066,14 @@ private theorem normalBodyBuildPrefixNilMatchRow_mem
       normalBodyBuildPrefixAtom, normalBodyBuildPrefixNilPhaseSpace,
       normalBodyBuildPrefixNilRule, listAtom]
   have matchCursor :
-      matchAtom [] normalBodyBuildPrefixNilCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalBodyBuildPrefixNilCursorTemplate cursor =
         some substitution := by
-    simp [normalBodyBuildPrefixNilCursorTemplate, cursor,
+    simp [MM2Transformation.normalBodyBuildPrefixNilCursorTemplate, cursor,
       normalBodyBuildPrefixAtom, substitution,
       normalBodyBuildPrefixNilSubstitution, listAtom, nilTag,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalBodyBuildPrefixNilDirective, matchInputSpec,
-    normalBodyBuildPrefixNilPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalBodyBuildPrefixNilDirective_fires_tail
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9197,47 +8085,13 @@ theorem normalBodyBuildPrefixNilDirective_fires_tail
     normalBodyBuildAtom proofOwner proofPosition sourceTail reversedBody
           context ∈ result ∧
       normalBodyBuildReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyBuildPrefixNilPhaseSpace proofOwner context proofPosition
-        sourceTail reversedBody)
-      normalBodyBuildPrefixNilDirective.atom)
-    normalBodyBuildPrefixNilDirective.rule.input).map Prod.fst
-  let substitution := normalBodyBuildPrefixNilSubstitution proofOwner context
-    proofPosition sourceTail reversedBody
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyBuildPrefixNilDirective] using
-      normalBodyBuildPrefixNilMatchRow_mem proofOwner context proofPosition
-        sourceTail reversedBody
-  have tailInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyBuildPrefixNilTailTemplate =
-        some (normalBodyBuildAtom proofOwner proofPosition sourceTail
-          reversedBody context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyBuildReloadRequestTemplate =
-        some (normalBodyBuildReloadAtom proofOwner proofPosition) := by
-    rfl
-  have tailStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildPrefixNilTailTemplate
-    (normalBodyBuildAtom proofOwner proofPosition sourceTail reversedBody
-      context) rowMember tailInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildReloadRequestTemplate
-    (normalBodyBuildReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyBuildPrefixNilMatchRow_mem proofOwner context proofPosition
+      sourceTail reversedBody
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyBuildPrefixNilDirective, normalBodyBuildPrefixNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr tailStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyBuildPrefixNilDirective, normalBodyBuildPrefixNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalBodyBuildPrefixNilPhase_inhabits_target_native_type
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9261,7 +8115,7 @@ theorem normalBodyBuildPrefixNilPhase_inhabits_target_native_type
   · exact normalBodyBuildPrefixNilDirective_fires_tail proofOwner context
       proofPosition sourceTail reversedBody
 
-private def normalBodyBuildPrefixConsPatternAtoms : List Atom :=
+protected def normalBodyBuildPrefixConsPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-build-prefix", .var "proof", .var "pc",
         .expression
@@ -9269,7 +8123,7 @@ private def normalBodyBuildPrefixConsPatternAtoms : List Atom :=
             .var "replacement-tail"],
         .var "source-tail", .var "reversed-body", .var "context"]]
 
-private def normalBodyBuildPrefixConsCursorTemplate : Atom :=
+protected def normalBodyBuildPrefixConsCursorTemplate : Atom :=
   .expression
     [.symbol "mm-body-build-prefix", .var "proof", .var "pc",
       .expression
@@ -9277,7 +8131,7 @@ private def normalBodyBuildPrefixConsCursorTemplate : Atom :=
           .var "replacement-tail"],
       .var "source-tail", .var "reversed-body", .var "context"]
 
-private def normalBodyBuildPrefixConsTailTemplate : Atom :=
+protected def normalBodyBuildPrefixConsTailTemplate : Atom :=
   .expression
     [.symbol "mm-body-build-prefix", .var "proof", .var "pc",
       .var "replacement-tail", .var "source-tail",
@@ -9286,10 +8140,10 @@ private def normalBodyBuildPrefixConsTailTemplate : Atom :=
           .var "reversed-body"],
       .var "context"]
 
-private def normalBodyBuildPrefixConsSinks : List Sink :=
-  [.remove normalBodyBuildPrefixConsCursorTemplate,
-   .add normalBodyBuildPrefixConsTailTemplate,
-   .add normalBodyBuildReloadRequestTemplate]
+protected def normalBodyBuildPrefixConsSinks : List Sink :=
+  [.remove MM2Transformation.normalBodyBuildPrefixConsCursorTemplate,
+   .add MM2Transformation.normalBodyBuildPrefixConsTailTemplate,
+   .add MM2Transformation.normalBodyBuildReloadRequestTemplate]
 
 def normalBodyBuildPrefixConsDirective : SourceExecFact where
   atom := normalBodyBuildPrefixConsRule
@@ -9297,16 +8151,16 @@ def normalBodyBuildPrefixConsDirective : SourceExecFact where
   rule :=
     { priority := 26
       name := "mm-normal-body-build-prefix-cons"
-      input := .compat (mkPattern normalBodyBuildPrefixConsPatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalBodyBuildPrefixConsPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyBuildPrefixConsSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyBuildPrefixConsSinks }
 
 theorem extract_normalBodyBuildPrefixConsRule_exact :
     extractSupportedSourceExecFact normalBodyBuildPrefixConsRule =
       some normalBodyBuildPrefixConsDirective := by
   rfl
 
-def normalBodyBuildPrefixConsPhaseSpace (proofOwner context : Atom)
+@[expose] def normalBodyBuildPrefixConsPhaseSpace (proofOwner context : Atom)
     (proofPosition : Nat) (replacementSymbol : Metamath.Verify.Sym)
     (replacementTail sourceTail reversedBody : List Metamath.Verify.Sym) :
     Space :=
@@ -9377,21 +8231,14 @@ private theorem normalBodyBuildPrefixConsMatchRow_mem
       normalBodyBuildPrefixAtom, normalBodyBuildPrefixConsPhaseSpace,
       normalBodyBuildPrefixConsRule, listAtom]
   have matchCursor :
-      matchAtom [] normalBodyBuildPrefixConsCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalBodyBuildPrefixConsCursorTemplate cursor =
         some substitution := by
-    simp [normalBodyBuildPrefixConsCursorTemplate, cursor,
+    simp [MM2Transformation.normalBodyBuildPrefixConsCursorTemplate, cursor,
       normalBodyBuildPrefixAtom, substitution,
       normalBodyBuildPrefixConsSubstitution, listAtom, consTag,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalBodyBuildPrefixConsDirective, matchInputSpec,
-    normalBodyBuildPrefixConsPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalBodyBuildPrefixConsDirective_fires_tail
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9404,50 +8251,13 @@ theorem normalBodyBuildPrefixConsDirective_fires_tail
     normalBodyBuildPrefixAtom proofOwner proofPosition replacementTail
           sourceTail (replacementSymbol :: reversedBody) context ∈ result ∧
       normalBodyBuildReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyBuildPrefixConsPhaseSpace proofOwner context proofPosition
-        replacementSymbol replacementTail sourceTail reversedBody)
-      normalBodyBuildPrefixConsDirective.atom)
-    normalBodyBuildPrefixConsDirective.rule.input).map Prod.fst
-  let substitution := normalBodyBuildPrefixConsSubstitution proofOwner
-    context proofPosition replacementSymbol replacementTail sourceTail
-    reversedBody
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyBuildPrefixConsDirective] using
-      normalBodyBuildPrefixConsMatchRow_mem proofOwner context proofPosition
-        replacementSymbol replacementTail sourceTail reversedBody
-  have tailInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyBuildPrefixConsTailTemplate =
-        some (normalBodyBuildPrefixAtom proofOwner proofPosition
-          replacementTail sourceTail (replacementSymbol :: reversedBody)
-          context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyBuildReloadRequestTemplate =
-        some (normalBodyBuildReloadAtom proofOwner proofPosition) := by
-    rfl
-  have tailStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildPrefixConsTailTemplate
-    (normalBodyBuildPrefixAtom proofOwner proofPosition replacementTail
-      sourceTail (replacementSymbol :: reversedBody) context)
-    rowMember tailInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildReloadRequestTemplate
-    (normalBodyBuildReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyBuildPrefixConsMatchRow_mem proofOwner context proofPosition
+      replacementSymbol replacementTail sourceTail reversedBody
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyBuildPrefixConsDirective, normalBodyBuildPrefixConsSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr tailStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyBuildPrefixConsDirective, normalBodyBuildPrefixConsSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalBodyBuildPrefixConsPhase_inhabits_target_native_type
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9475,28 +8285,28 @@ theorem normalBodyBuildPrefixConsPhase_inhabits_target_native_type
 
 /-! ### Result-body source exhaustion transition -/
 
-private def normalBodyBuildNilPatternAtoms : List Atom :=
+protected def normalBodyBuildNilPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-build", .var "proof", .var "pc",
         .expression [.symbol "mm-nil"], .var "reversed-body",
         .var "context"]]
 
-private def normalBodyBuildNilCursorTemplate : Atom :=
+protected def normalBodyBuildNilCursorTemplate : Atom :=
   .expression
     [.symbol "mm-body-build", .var "proof", .var "pc",
       .expression [.symbol "mm-nil"], .var "reversed-body",
       .var "context"]
 
-private def normalBodyBuildNilReverseTemplate : Atom :=
+protected def normalBodyBuildNilReverseTemplate : Atom :=
   .expression
     [.symbol "mm-body-reverse", .var "proof", .var "pc",
       .var "reversed-body", .expression [.symbol "mm-nil"],
       .var "context"]
 
-private def normalBodyBuildNilSinks : List Sink :=
-  [.remove normalBodyBuildNilCursorTemplate,
-   .add normalBodyBuildNilReverseTemplate,
-   .add normalBodyBuildReloadRequestTemplate]
+protected def normalBodyBuildNilSinks : List Sink :=
+  [.remove MM2Transformation.normalBodyBuildNilCursorTemplate,
+   .add MM2Transformation.normalBodyBuildNilReverseTemplate,
+   .add MM2Transformation.normalBodyBuildReloadRequestTemplate]
 
 def normalBodyBuildNilDirective : SourceExecFact where
   atom := normalBodyBuildNilRule
@@ -9504,16 +8314,16 @@ def normalBodyBuildNilDirective : SourceExecFact where
   rule :=
     { priority := 27
       name := "mm-normal-body-build-nil"
-      input := .compat (mkPattern normalBodyBuildNilPatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalBodyBuildNilPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyBuildNilSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyBuildNilSinks }
 
 theorem extract_normalBodyBuildNilRule_exact :
     extractSupportedSourceExecFact normalBodyBuildNilRule =
       some normalBodyBuildNilDirective := by
   rfl
 
-def normalBodyBuildNilPhaseSpace (proofOwner context : Atom)
+@[expose] def normalBodyBuildNilPhaseSpace (proofOwner context : Atom)
     (proofPosition : Nat)
     (reversedBody : List Metamath.Verify.Sym) : Space :=
   [normalBodyBuildNilRule,
@@ -9569,20 +8379,13 @@ private theorem normalBodyBuildNilMatchRow_mem
     simp [read, readCopyAtom, consumeAtom, cursor, normalBodyBuildAtom,
       normalBodyBuildNilPhaseSpace, normalBodyBuildNilRule, listAtom]
   have matchCursor :
-      matchAtom [] normalBodyBuildNilCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalBodyBuildNilCursorTemplate cursor =
         some substitution := by
-    simp [normalBodyBuildNilCursorTemplate, cursor, normalBodyBuildAtom,
+    simp [MM2Transformation.normalBodyBuildNilCursorTemplate, cursor, normalBodyBuildAtom,
       substitution, normalBodyBuildNilSubstitution, listAtom, nilTag,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalBodyBuildNilDirective, matchInputSpec,
-    normalBodyBuildNilPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalBodyBuildNilDirective_fires_reverse
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9594,47 +8397,13 @@ theorem normalBodyBuildNilDirective_fires_reverse
     normalBodyReverseAtom proofOwner proofPosition reversedBody [] context ∈
           result ∧
       normalBodyBuildReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyBuildNilPhaseSpace proofOwner context proofPosition
-        reversedBody)
-      normalBodyBuildNilDirective.atom)
-    normalBodyBuildNilDirective.rule.input).map Prod.fst
-  let substitution := normalBodyBuildNilSubstitution proofOwner context
-    proofPosition reversedBody
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyBuildNilDirective] using
-      normalBodyBuildNilMatchRow_mem proofOwner context proofPosition
-        reversedBody
-  have reverseInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyBuildNilReverseTemplate =
-        some (normalBodyReverseAtom proofOwner proofPosition reversedBody []
-          context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyBuildReloadRequestTemplate =
-        some (normalBodyBuildReloadAtom proofOwner proofPosition) := by
-    rfl
-  have reverseStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildNilReverseTemplate
-    (normalBodyReverseAtom proofOwner proofPosition reversedBody [] context)
-    rowMember reverseInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildReloadRequestTemplate
-    (normalBodyBuildReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyBuildNilMatchRow_mem proofOwner context proofPosition
+      reversedBody
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyBuildNilDirective, normalBodyBuildNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr reverseStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyBuildNilDirective, normalBodyBuildNilSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalBodyBuildNilPhase_inhabits_target_native_type
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9660,31 +8429,31 @@ theorem normalBodyBuildNilPhase_inhabits_target_native_type
 
 /-! ### Result-body reversal transitions -/
 
-private def normalBodyReverseConsPatternAtoms : List Atom :=
+protected def normalBodyReverseConsPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-reverse", .var "proof", .var "pc",
         .expression
           [.symbol "mm-cons", .var "head", .var "reversed-tail"],
         .var "result-body", .var "context"]]
 
-private def normalBodyReverseConsCursorTemplate : Atom :=
+protected def normalBodyReverseConsCursorTemplate : Atom :=
   .expression
     [.symbol "mm-body-reverse", .var "proof", .var "pc",
       .expression
         [.symbol "mm-cons", .var "head", .var "reversed-tail"],
       .var "result-body", .var "context"]
 
-private def normalBodyReverseConsTailTemplate : Atom :=
+protected def normalBodyReverseConsTailTemplate : Atom :=
   .expression
     [.symbol "mm-body-reverse", .var "proof", .var "pc",
       .var "reversed-tail",
       .expression [.symbol "mm-cons", .var "head", .var "result-body"],
       .var "context"]
 
-private def normalBodyReverseConsSinks : List Sink :=
-  [.remove normalBodyReverseConsCursorTemplate,
-   .add normalBodyReverseConsTailTemplate,
-   .add normalBodyBuildReloadRequestTemplate]
+protected def normalBodyReverseConsSinks : List Sink :=
+  [.remove MM2Transformation.normalBodyReverseConsCursorTemplate,
+   .add MM2Transformation.normalBodyReverseConsTailTemplate,
+   .add MM2Transformation.normalBodyBuildReloadRequestTemplate]
 
 def normalBodyReverseConsDirective : SourceExecFact where
   atom := normalBodyReverseConsRule
@@ -9692,16 +8461,16 @@ def normalBodyReverseConsDirective : SourceExecFact where
   rule :=
     { priority := 28
       name := "mm-normal-body-reverse-cons"
-      input := .compat (mkPattern normalBodyReverseConsPatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalBodyReverseConsPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyReverseConsSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyReverseConsSinks }
 
 theorem extract_normalBodyReverseConsRule_exact :
     extractSupportedSourceExecFact normalBodyReverseConsRule =
       some normalBodyReverseConsDirective := by
   rfl
 
-def normalBodyReverseConsPhaseSpace (proofOwner context : Atom)
+@[expose] def normalBodyReverseConsPhaseSpace (proofOwner context : Atom)
     (proofPosition : Nat) (head : Metamath.Verify.Sym)
     (reversedTail resultBody : List Metamath.Verify.Sym) : Space :=
   [normalBodyReverseConsRule,
@@ -9763,21 +8532,14 @@ private theorem normalBodyReverseConsMatchRow_mem
     simp [read, readCopyAtom, consumeAtom, cursor, normalBodyReverseAtom,
       normalBodyReverseConsPhaseSpace, normalBodyReverseConsRule, listAtom]
   have matchCursor :
-      matchAtom [] normalBodyReverseConsCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalBodyReverseConsCursorTemplate cursor =
         some substitution := by
-    simp [normalBodyReverseConsCursorTemplate, cursor,
+    simp [MM2Transformation.normalBodyReverseConsCursorTemplate, cursor,
       normalBodyReverseAtom, substitution,
       normalBodyReverseConsSubstitution, listAtom, consTag,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalBodyReverseConsDirective, matchInputSpec,
-    normalBodyReverseConsPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalBodyReverseConsDirective_fires_tail
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9790,47 +8552,13 @@ theorem normalBodyReverseConsDirective_fires_tail
     normalBodyReverseAtom proofOwner proofPosition reversedTail
           (head :: resultBody) context ∈ result ∧
       normalBodyBuildReloadAtom proofOwner proofPosition ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyReverseConsPhaseSpace proofOwner context proofPosition head
-        reversedTail resultBody)
-      normalBodyReverseConsDirective.atom)
-    normalBodyReverseConsDirective.rule.input).map Prod.fst
-  let substitution := normalBodyReverseConsSubstitution proofOwner context
-    proofPosition head reversedTail resultBody
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyReverseConsDirective] using
-      normalBodyReverseConsMatchRow_mem proofOwner context proofPosition head
-        reversedTail resultBody
-  have tailInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyReverseConsTailTemplate =
-        some (normalBodyReverseAtom proofOwner proofPosition reversedTail
-          (head :: resultBody) context) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyBuildReloadRequestTemplate =
-        some (normalBodyBuildReloadAtom proofOwner proofPosition) := by
-    rfl
-  have tailStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyReverseConsTailTemplate
-    (normalBodyReverseAtom proofOwner proofPosition reversedTail
-      (head :: resultBody) context) rowMember tailInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyBuildReloadRequestTemplate
-    (normalBodyBuildReloadAtom proofOwner proofPosition) rowMember
-    reloadInstantiates
+  have rowMember :=
+    normalBodyReverseConsMatchRow_mem proofOwner context proofPosition head
+      reversedTail resultBody
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyReverseConsDirective, normalBodyReverseConsSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_right _ (List.mem_toFinset.mpr tailStaged))
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalBodyReverseConsDirective, normalBodyReverseConsSinks,
-      reflectiveSupportSinkProvider]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalBodyReverseConsPhase_inhabits_target_native_type
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9855,26 +8583,26 @@ theorem normalBodyReverseConsPhase_inhabits_target_native_type
   · exact normalBodyReverseConsDirective_fires_tail proofOwner context
       proofPosition head reversedTail resultBody
 
-private def normalBodyReverseNilPatternAtoms : List Atom :=
+protected def normalBodyReverseNilPatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-reverse", .var "proof", .var "pc",
         .expression [.symbol "mm-nil"], .var "result-body",
         .var "context"]]
 
-private def normalBodyReverseNilCursorTemplate : Atom :=
+protected def normalBodyReverseNilCursorTemplate : Atom :=
   .expression
     [.symbol "mm-body-reverse", .var "proof", .var "pc",
       .expression [.symbol "mm-nil"], .var "result-body",
       .var "context"]
 
-private def normalBodyReverseNilBuiltTemplate : Atom :=
+protected def normalBodyReverseNilBuiltTemplate : Atom :=
   .expression
     [.symbol "mm-body-built", .var "proof", .var "pc",
       .var "context", .var "result-body"]
 
-private def normalBodyReverseNilSinks : List Sink :=
-  [.remove normalBodyReverseNilCursorTemplate,
-   .add normalBodyReverseNilBuiltTemplate]
+protected def normalBodyReverseNilSinks : List Sink :=
+  [.remove MM2Transformation.normalBodyReverseNilCursorTemplate,
+   .add MM2Transformation.normalBodyReverseNilBuiltTemplate]
 
 def normalBodyReverseNilDirective : SourceExecFact where
   atom := normalBodyReverseNilRule
@@ -9882,16 +8610,16 @@ def normalBodyReverseNilDirective : SourceExecFact where
   rule :=
     { priority := 29
       name := "mm-normal-body-reverse-nil"
-      input := .compat (mkPattern normalBodyReverseNilPatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalBodyReverseNilPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyReverseNilSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyReverseNilSinks }
 
 theorem extract_normalBodyReverseNilRule_exact :
     extractSupportedSourceExecFact normalBodyReverseNilRule =
       some normalBodyReverseNilDirective := by
   rfl
 
-def normalBodyReverseNilPhaseSpace (proofOwner context : Atom)
+@[expose] def normalBodyReverseNilPhaseSpace (proofOwner context : Atom)
     (proofPosition : Nat)
     (resultBody : List Metamath.Verify.Sym) : Space :=
   [normalBodyReverseNilRule,
@@ -9947,21 +8675,14 @@ private theorem normalBodyReverseNilMatchRow_mem
     simp [read, readCopyAtom, consumeAtom, cursor, normalBodyReverseAtom,
       normalBodyReverseNilPhaseSpace, normalBodyReverseNilRule, listAtom]
   have matchCursor :
-      matchAtom [] normalBodyReverseNilCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalBodyReverseNilCursorTemplate cursor =
         some substitution := by
-    simp [normalBodyReverseNilCursorTemplate, cursor,
+    simp [MM2Transformation.normalBodyReverseNilCursorTemplate, cursor,
       normalBodyReverseAtom, substitution,
       normalBodyReverseNilSubstitution, listAtom, nilTag,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalBodyReverseNilDirective, matchInputSpec,
-    normalBodyReverseNilPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalBodyReverseNilDirective_fires_built
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -9972,32 +8693,10 @@ theorem normalBodyReverseNilDirective_fires_built
       normalBodyReverseNilDirective
     normalBodyBuiltAtom proofOwner proofPosition context resultBody ∈
       result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalBodyReverseNilPhaseSpace proofOwner context proofPosition
-        resultBody)
-      normalBodyReverseNilDirective.atom)
-    normalBodyReverseNilDirective.rule.input).map Prod.fst
-  let substitution := normalBodyReverseNilSubstitution proofOwner context
-    proofPosition resultBody
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalBodyReverseNilDirective] using
-      normalBodyReverseNilMatchRow_mem proofOwner context proofPosition
-        resultBody
-  have builtInstantiates :
-      instantiateTemplateAtom? substitution
-          normalBodyReverseNilBuiltTemplate =
-        some (normalBodyBuiltAtom proofOwner proofPosition context
-          resultBody) := by
-    rfl
-  have builtStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalBodyReverseNilBuiltTemplate
-    (normalBodyBuiltAtom proofOwner proofPosition context resultBody)
-    rowMember builtInstantiates
-  simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-    normalBodyReverseNilDirective, normalBodyReverseNilSinks,
-    reflectiveSupportSinkProvider]
-  exact Finset.mem_union_right _ (List.mem_toFinset.mpr builtStaged)
+  have rowMember :=
+    normalBodyReverseNilMatchRow_mem proofOwner context proofPosition
+      resultBody
+  exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
 
 theorem normalBodyReverseNilPhase_inhabits_target_native_type
     (proofOwner context : Atom) (proofPosition : Nat)
@@ -10022,17 +8721,17 @@ theorem normalBodyReverseNilPhase_inhabits_target_native_type
 
 /-! ### Persistent result-builder reload boundary -/
 
-private def normalBodyBuildReloadSelfTemplate : Atom :=
+protected def normalBodyBuildReloadSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalBodyBuildReloadLocation,
       .var "build-reload-self-input", .var "build-reload-self-output"]
 
-private def normalBodyBuildReloadTriggerTemplate : Atom :=
+protected def normalBodyBuildReloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-body-build", .var "build-reload-proof",
       .var "build-reload-pc"]
 
-private def normalBodyBuildReloadBundleTemplate : Atom :=
+protected def normalBodyBuildReloadBundleTemplate : Atom :=
   .expression
     [.symbol "mm-internal-body-build-rules",
       .var "build-rule-const", .var "build-rule-variable",
@@ -10040,13 +8739,13 @@ private def normalBodyBuildReloadBundleTemplate : Atom :=
       .var "build-rule-nil", .var "build-rule-reverse-cons",
       .var "build-rule-reverse-nil"]
 
-private def normalBodyBuildReloadPatternAtoms : List Atom :=
-  [normalBodyBuildReloadSelfTemplate, normalBodyBuildReloadTriggerTemplate,
-   normalBodyBuildReloadBundleTemplate]
+protected def normalBodyBuildReloadPatternAtoms : List Atom :=
+  [MM2Transformation.normalBodyBuildReloadSelfTemplate, MM2Transformation.normalBodyBuildReloadTriggerTemplate,
+   MM2Transformation.normalBodyBuildReloadBundleTemplate]
 
-private def normalBodyBuildReloadSinks : List Sink :=
-  [.add normalBodyBuildReloadSelfTemplate,
-   .remove normalBodyBuildReloadTriggerTemplate,
+protected def normalBodyBuildReloadSinks : List Sink :=
+  [.add MM2Transformation.normalBodyBuildReloadSelfTemplate,
+   .remove MM2Transformation.normalBodyBuildReloadTriggerTemplate,
    .add (.var "build-rule-const"),
    .add (.var "build-rule-variable"),
    .add (.var "build-rule-prefix-nil"),
@@ -10061,16 +8760,16 @@ def normalBodyBuildReloadDirective : SourceExecFact where
   rule :=
     { priority := 30
       name := "mm-normal-body-build-reload"
-      input := .compat (mkPattern normalBodyBuildReloadPatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalBodyBuildReloadPatternAtoms)
       guards := []
-      tmpl := mkTemplate normalBodyBuildReloadSinks }
+      tmpl := mkTemplate MM2Transformation.normalBodyBuildReloadSinks }
 
 theorem extract_normalBodyBuildReloadRule_exact :
     extractSupportedSourceExecFact normalBodyBuildReloadRule =
       some normalBodyBuildReloadDirective := by
   rfl
 
-def normalBodyBuildReloadPhaseSpace (proofOwner : Atom)
+@[expose] def normalBodyBuildReloadPhaseSpace (proofOwner : Atom)
     (proofPosition : Nat) : Space :=
   [normalBodyBuildReloadRule,
    normalBodyBuildReloadAtom proofOwner proofPosition,
@@ -10142,40 +8841,28 @@ private theorem normalBodyBuildReloadMatchRow_mem
       normalBodyBuildReloadPhaseSpace, normalBodyBuildReloadRule,
       normalBodyBuildRuleBundle]
   have matchSelf :
-      matchAtom [] normalBodyBuildReloadSelfTemplate
+      matchAtom [] MM2Transformation.normalBodyBuildReloadSelfTemplate
           normalBodyBuildReloadRule = some afterSelf := by
-    simp [normalBodyBuildReloadSelfTemplate, normalBodyBuildReloadRule,
+    simp [MM2Transformation.normalBodyBuildReloadSelfTemplate, normalBodyBuildReloadRule,
       normalBodyBuildReloadLocation, normalBodyBuildReloadInput,
       normalBodyBuildReloadOutput, afterSelf, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
   have matchRequest :
-      matchAtom afterSelf normalBodyBuildReloadTriggerTemplate request =
+      matchAtom afterSelf MM2Transformation.normalBodyBuildReloadTriggerTemplate request =
         some afterRequest := by
-    simp [normalBodyBuildReloadTriggerTemplate, request,
+    simp [MM2Transformation.normalBodyBuildReloadTriggerTemplate, request,
       normalBodyBuildReloadAtom, afterSelf, afterRequest, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
   have matchBundle :
-      matchAtom afterRequest normalBodyBuildReloadBundleTemplate
+      matchAtom afterRequest MM2Transformation.normalBodyBuildReloadBundleTemplate
           normalBodyBuildRuleBundle = some substitution := by
-    simp [normalBodyBuildReloadBundleTemplate, normalBodyBuildRuleBundle,
+    simp [MM2Transformation.normalBodyBuildReloadBundleTemplate, normalBodyBuildRuleBundle,
       afterRequest, substitution, normalBodyBuildReloadSubstitution,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution,
-    {normalBodyBuildReloadRule, request, normalBodyBuildRuleBundle}), ?_, rfl⟩
-  simp only [normalBodyBuildReloadDirective, matchInputSpec,
-    normalBodyBuildReloadPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterSelf, normalBodyBuildReloadRule),
-    matchOneInSpace_mem [] _ read normalBodyBuildReloadRule selfMem afterSelf
-      matchSelf, ?_⟩
-  refine ⟨(afterRequest, request),
-    matchOneInSpace_mem afterSelf _ read request requestMem afterRequest
-      matchRequest, ?_⟩
-  refine ⟨(substitution, normalBodyBuildRuleBundle),
-    matchOneInSpace_mem afterRequest _ read normalBodyBuildRuleBundle
-      bundleMem substitution matchBundle, ?_⟩
-  simp [substitution, request]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons selfMem matchSelf
+    (.cons requestMem matchRequest
+    (.cons bundleMem matchBundle (.nil _))))
 
 /-- Reload is part of the authored MM2 dynamics: OSLF classifies its exact
 target rather than treating rule reinstallation as a host-side operation. -/
@@ -10203,14 +8890,14 @@ def normalControlAtom (scopeOwner proofOwner : Atom)
       natAtom proofPosition, natAtom stackTop]
 
 /-- Exact source assertion occurrence retained by the result stack cell. -/
-def normalAssertionOccurrenceAtom (proofPosition : Nat)
+@[expose] def normalAssertionOccurrenceAtom (proofPosition : Nat)
     (assertionLabel : String) : Atom :=
   .expression
     [.symbol "mm-assertion-occurrence", natAtom proofPosition,
       stringAtom assertionLabel]
 
 /-- Result stack cell produced by an assertion application. -/
-def normalAssertionStackAtom (proofOwner : Atom) (stackPosition : Nat)
+@[expose] def normalAssertionStackAtom (proofOwner : Atom) (stackPosition : Nat)
     (resultTypecode : String) (resultBody : List Metamath.Verify.Sym)
     (proofPosition : Nat) (assertionLabel : String) : Atom :=
   .expression
@@ -10220,7 +8907,7 @@ def normalAssertionStackAtom (proofOwner : Atom) (stackPosition : Nat)
           listAtom runtimeSymAtom resultBody],
       normalAssertionOccurrenceAtom proofPosition assertionLabel]
 
-private def normalAssertionResultCompletePatternAtoms : List Atom :=
+protected def normalAssertionResultCompletePatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-body-built", .var "proof", .var "pc",
         .expression
@@ -10229,7 +8916,7 @@ private def normalAssertionResultCompletePatternAtoms : List Atom :=
             .var "stack-base", .var "next-top"],
         .var "result-body"]]
 
-private def normalAssertionResultCompleteCursorTemplate : Atom :=
+protected def normalAssertionResultCompleteCursorTemplate : Atom :=
   .expression
     [.symbol "mm-body-built", .var "proof", .var "pc",
       .expression
@@ -10238,12 +8925,12 @@ private def normalAssertionResultCompleteCursorTemplate : Atom :=
           .var "stack-base", .var "next-top"],
       .var "result-body"]
 
-private def normalAssertionResultCompleteControlTemplate : Atom :=
+protected def normalAssertionResultCompleteControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "scope", .var "proof",
       .var "next-pc", .var "next-top"]
 
-private def normalAssertionResultCompleteStackTemplate : Atom :=
+protected def normalAssertionResultCompleteStackTemplate : Atom :=
   .expression
     [.symbol "mm-stack-cell", .var "proof", .var "stack-base",
       .expression
@@ -10252,14 +8939,14 @@ private def normalAssertionResultCompleteStackTemplate : Atom :=
       .expression
         [.symbol "mm-assertion-occurrence", .var "pc", .var "label"]]
 
-private def normalAssertionResultCompleteReloadTemplate : Atom :=
+protected def normalAssertionResultCompleteReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-normal-dispatch", .var "proof"]
 
-private def normalAssertionResultCompleteSinks : List Sink :=
-  [.remove normalAssertionResultCompleteCursorTemplate,
-   .add normalAssertionResultCompleteControlTemplate,
-   .add normalAssertionResultCompleteStackTemplate,
-   .add normalAssertionResultCompleteReloadTemplate]
+protected def normalAssertionResultCompleteSinks : List Sink :=
+  [.remove MM2Transformation.normalAssertionResultCompleteCursorTemplate,
+   .add MM2Transformation.normalAssertionResultCompleteControlTemplate,
+   .add MM2Transformation.normalAssertionResultCompleteStackTemplate,
+   .add MM2Transformation.normalAssertionResultCompleteReloadTemplate]
 
 def normalAssertionResultCompleteDirective : SourceExecFact where
   atom := normalAssertionResultCompleteRule
@@ -10267,16 +8954,16 @@ def normalAssertionResultCompleteDirective : SourceExecFact where
   rule :=
     { priority := 31
       name := "mm-normal-result-complete"
-      input := .compat (mkPattern normalAssertionResultCompletePatternAtoms)
+      input := .compat (mkPattern MM2Transformation.normalAssertionResultCompletePatternAtoms)
       guards := []
-      tmpl := mkTemplate normalAssertionResultCompleteSinks }
+      tmpl := mkTemplate MM2Transformation.normalAssertionResultCompleteSinks }
 
 theorem extract_normalAssertionResultCompleteRule_exact :
     extractSupportedSourceExecFact normalAssertionResultCompleteRule =
       some normalAssertionResultCompleteDirective := by
   rfl
 
-def normalAssertionResultCompletePhaseSpace
+@[expose] def normalAssertionResultCompletePhaseSpace
     (scopeOwner proofOwner : Atom)
     (proofPosition nextProofPosition : Nat)
     (assertionLabel resultTypecode : String)
@@ -10361,21 +9048,14 @@ private theorem normalAssertionResultCompleteMatchRow_mem
       normalAssertionResultCompletePhaseSpace,
       normalAssertionResultCompleteRule]
   have matchCursor :
-      matchAtom [] normalAssertionResultCompleteCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalAssertionResultCompleteCursorTemplate cursor =
         some substitution := by
-    simp [normalAssertionResultCompleteCursorTemplate, cursor, context,
+    simp [MM2Transformation.normalAssertionResultCompleteCursorTemplate, cursor, context,
       normalBodyBuiltAtom, normalAssertionResultContextAtom, substitution,
       normalAssertionResultCompleteSubstitution, matchAtom,
       matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalAssertionResultCompleteDirective, matchInputSpec,
-    normalAssertionResultCompletePatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution
-      matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalAssertionResultCompleteDirective_fires_result
     (scopeOwner proofOwner : Atom)
@@ -10393,67 +9073,17 @@ theorem normalAssertionResultCompleteDirective_fires_result
       normalAssertionStackAtom proofOwner stackBase resultTypecode resultBody
             proofPosition assertionLabel ∈ result ∧
         normalAssertionReloadAtom proofOwner ∈ result := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalAssertionResultCompletePhaseSpace scopeOwner proofOwner
-        proofPosition nextProofPosition assertionLabel resultTypecode
-        stackBase nextTop resultBody)
-      normalAssertionResultCompleteDirective.atom)
-    normalAssertionResultCompleteDirective.rule.input).map Prod.fst
-  let substitution := normalAssertionResultCompleteSubstitution scopeOwner
-    proofOwner proofPosition nextProofPosition assertionLabel resultTypecode
-    stackBase nextTop resultBody
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution,
-      normalAssertionResultCompleteDirective] using
-      normalAssertionResultCompleteMatchRow_mem scopeOwner proofOwner
-        proofPosition nextProofPosition assertionLabel resultTypecode
-        stackBase nextTop resultBody
-  have controlInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionResultCompleteControlTemplate =
-        some (normalControlAtom scopeOwner proofOwner nextProofPosition
-          nextTop) := by
-    rfl
-  have stackInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionResultCompleteStackTemplate =
-        some (normalAssertionStackAtom proofOwner stackBase resultTypecode
-          resultBody proofPosition assertionLabel) := by
-    rfl
-  have reloadInstantiates :
-      instantiateTemplateAtom? substitution
-          normalAssertionResultCompleteReloadTemplate =
-        some (normalAssertionReloadAtom proofOwner) := by
-    rfl
-  have controlStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalAssertionResultCompleteControlTemplate
-    (normalControlAtom scopeOwner proofOwner nextProofPosition nextTop)
-    rowMember controlInstantiates
-  have stackStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalAssertionResultCompleteStackTemplate
-    (normalAssertionStackAtom proofOwner stackBase resultTypecode resultBody
-      proofPosition assertionLabel) rowMember stackInstantiates
-  have reloadStaged := reflectiveStage_add_contains_of_row rows substitution
-    normalAssertionResultCompleteReloadTemplate
-    (normalAssertionReloadAtom proofOwner) rowMember reloadInstantiates
+  have rowMember :=
+    normalAssertionResultCompleteMatchRow_mem scopeOwner proofOwner
+      proofPosition nextProofPosition assertionLabel resultTypecode
+      stackBase nextTop resultBody
   constructor
-  · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-      normalAssertionResultCompleteDirective,
-      normalAssertionResultCompleteSinks, reflectiveSupportSinkProvider]
-    exact Finset.mem_union_left _
-      (Finset.mem_union_left _
-        (Finset.mem_union_right _ (List.mem_toFinset.mpr controlStaged)))
+  · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
+
   · constructor
-    · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-        normalAssertionResultCompleteDirective,
-        normalAssertionResultCompleteSinks, reflectiveSupportSinkProvider]
-      exact Finset.mem_union_left _
-        (Finset.mem_union_right _ (List.mem_toFinset.mpr stackStaged))
-    · simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-        normalAssertionResultCompleteDirective,
-        normalAssertionResultCompleteSinks, reflectiveSupportSinkProvider]
-      exact Finset.mem_union_right _ (List.mem_toFinset.mpr reloadStaged)
+    · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
+
+    · exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 3 rfl rfl rowMember rfl
 
 theorem normalAssertionResultCompletePhase_inhabits_target_native_type
     (scopeOwner proofOwner : Atom)
@@ -10502,27 +9132,27 @@ theorem normalAssertionStackAtom_occurrence_injective
     natAtom] at equal
   exact ⟨equal.1, stringAtom_injective equal.2⟩
 
-private def normalDVCompletePatternAtoms : List Atom :=
+def normalDVCompletePatternAtoms : List Atom :=
   [.expression
       [.symbol "mm-dv-next-pair", .var "scope", .var "proof",
         .var "pc", .var "label", .var "hyp-end", .var "hyp-end",
         .var "source-body", .var "context"]]
 
-private def normalDVCompleteCursorTemplate : Atom :=
+protected def normalDVCompleteCursorTemplate : Atom :=
   .expression
     [.symbol "mm-dv-next-pair", .var "scope", .var "proof",
       .var "pc", .var "label", .var "hyp-end", .var "hyp-end",
       .var "source-body", .var "context"]
 
-private def normalDVCompleteBodyTemplate : Atom :=
+protected def normalDVCompleteBodyTemplate : Atom :=
   .expression
     [.symbol "mm-body-build", .var "proof", .var "pc",
       .var "source-body", .expression [.symbol "mm-nil"],
       .var "context"]
 
-private def normalDVCompleteSinks : List Sink :=
-  [.remove normalDVCompleteCursorTemplate,
-   .add normalDVCompleteBodyTemplate]
+protected def normalDVCompleteSinks : List Sink :=
+  [.remove MM2Transformation.normalDVCompleteCursorTemplate,
+   .add MM2Transformation.normalDVCompleteBodyTemplate]
 
 def normalDVCompleteDirective : SourceExecFact where
   atom := normalDVCompleteRule
@@ -10532,14 +9162,14 @@ def normalDVCompleteDirective : SourceExecFact where
       name := "mm-normal-dv-complete"
       input := .compat (mkPattern normalDVCompletePatternAtoms)
       guards := []
-      tmpl := mkTemplate normalDVCompleteSinks }
+      tmpl := mkTemplate MM2Transformation.normalDVCompleteSinks }
 
 theorem extract_normalDVCompleteRule_exact :
     extractSupportedSourceExecFact normalDVCompleteRule =
       some normalDVCompleteDirective := by
   rfl
 
-def normalDVCompletePhaseSpace (scopeOwner proofOwner : Atom)
+@[expose] def normalDVCompletePhaseSpace (scopeOwner proofOwner : Atom)
     (proofPosition : Nat) (assertionLabel : String) (pairEnd : Nat)
     (sourceBody : List Metamath.Verify.Sym) (context : Atom) : Space :=
   [normalDVCompleteRule,
@@ -10604,20 +9234,14 @@ private theorem normalDVCompleteMatchRow_mem
       normalDVCompleteLocation, normalDVCompleteInput,
       normalDVCompleteOutput, normalDVNextPairAtom]
   have matchCursor :
-      matchAtom [] normalDVCompleteCursorTemplate cursor =
+      matchAtom [] MM2Transformation.normalDVCompleteCursorTemplate cursor =
         some substitution := by
-    simp [normalDVCompleteCursorTemplate, cursor, normalDVNextPairAtom,
+    simp [MM2Transformation.normalDVCompleteCursorTemplate, cursor, normalDVNextPairAtom,
       substitution,
       normalDVCompleteSubstitution, matchAtom, matchAtom.matchAtomList,
       Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution, {cursor}), ?_, rfl⟩
-  simp only [normalDVCompleteDirective, matchInputSpec,
-    normalDVCompletePatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(substitution, cursor),
-    matchOneInSpace_mem [] _ read cursor cursorMem substitution matchCursor, ?_⟩
-  simp [substitution, cursor]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons cursorMem matchCursor (.nil _))
 
 theorem normalDVCompleteDirective_fires_body_build
     (scopeOwner proofOwner : Atom)
@@ -10628,31 +9252,10 @@ theorem normalDVCompleteDirective_fires_body_build
         (normalDVCompletePhaseSpace scopeOwner proofOwner proofPosition
           assertionLabel pairEnd sourceBody context)
         normalDVCompleteDirective := by
-  let rows := (matchInputSpec []
-    (readCopyAtom
-      (normalDVCompletePhaseSpace scopeOwner proofOwner proofPosition
-        assertionLabel pairEnd sourceBody context)
-      normalDVCompleteDirective.atom)
-    normalDVCompleteDirective.rule.input).map Prod.fst
-  let substitution := normalDVCompleteSubstitution scopeOwner proofOwner
-    proofPosition assertionLabel pairEnd sourceBody context
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalDVCompleteDirective] using
-      normalDVCompleteMatchRow_mem scopeOwner proofOwner proofPosition
-        assertionLabel pairEnd sourceBody context
-  have instantiates :
-      instantiateTemplateAtom? substitution normalDVCompleteBodyTemplate =
-        some (normalBodyBuildAtom proofOwner proofPosition sourceBody []
-          context) := by
-    rfl
-  have staged := reflectiveStage_add_contains_of_row rows substitution
-    normalDVCompleteBodyTemplate
-    (normalBodyBuildAtom proofOwner proofPosition sourceBody [] context)
-    rowMember instantiates
-  simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-    normalDVCompleteDirective, normalDVCompleteSinks,
-    reflectiveSupportSinkProvider]
-  exact Finset.mem_union_right _ (List.mem_toFinset.mpr staged)
+  have rowMember :=
+    normalDVCompleteMatchRow_mem scopeOwner proofOwner proofPosition
+      assertionLabel pairEnd sourceBody context
+  exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 1 rfl rfl rowMember rfl
 
 theorem normalDVCompletePhase_inhabits_target_native_type
     (scopeOwner proofOwner : Atom)
@@ -10676,7 +9279,7 @@ theorem normalDVCompletePhase_inhabits_target_native_type
   · exact normalDVCompleteDirective_fires_body_build scopeOwner proofOwner
       proofPosition assertionLabel pairEnd sourceBody context
 
-private def normalDispatchReloadableRules : List Atom :=
+@[expose] def normalDispatchReloadableRules : List Atom :=
   [normalHypothesisStepRule, normalAssertionStartRule,
    normalAssertionPopRule, normalAssertionBeginRule,
    normalAssertionFloatingRule, normalAssertionEssentialRule,
@@ -10699,17 +9302,17 @@ private def normalDispatchReloadableRules : List Atom :=
 Keeping rules in separate rows is semantically the same finite relation as a
 single wide bundle, but it also respects the ordinary MM2 parser's bound on
 expression-local variables. -/
-def normalDispatchRuleRow (rule : Atom) : Atom :=
+@[expose] def normalDispatchRuleRow (rule : Atom) : Atom :=
   .expression [.symbol "mm-internal-normal-dispatch-rule", rule]
 
-def normalDispatchRuleRows : List Atom :=
+@[expose] def normalDispatchRuleRows : List Atom :=
   normalDispatchReloadableRules.map normalDispatchRuleRow
 
-private def normalDispatchReloadRuleTemplate : Atom :=
+@[expose] def normalDispatchReloadRuleTemplate : Atom :=
   .expression
     [.symbol "mm-internal-normal-dispatch-rule", .var "reload-rule"]
 
-private def normalDispatchReloadInput : Atom :=
+@[expose] def normalDispatchReloadInput : Atom :=
   .expression
     [.symbol ",",
       .expression
@@ -10719,7 +9322,7 @@ private def normalDispatchReloadInput : Atom :=
         [.symbol "mm-reload-normal-dispatch", .var "reload-proof"],
       normalDispatchReloadRuleTemplate]
 
-private def normalDispatchReloadOutput : Atom :=
+@[expose] def normalDispatchReloadOutput : Atom :=
   .expression
     [.symbol "O",
       .expression
@@ -10738,25 +9341,25 @@ step.  MM2 removes every selected `exec` before interpreting it, including a
 rule whose pattern does not match.  Reinstallation is therefore required for
 a later assertion occurrence; it is explicit MM2 scheduling, not a hidden
 host worklist. -/
-def normalDispatchReloadRule : Atom :=
+@[expose] def normalDispatchReloadRule : Atom :=
   .expression
     [.symbol "exec", normalDispatchReloadLocation,
       normalDispatchReloadInput, normalDispatchReloadOutput]
 
-private def normalDispatchReloadSelfTemplate : Atom :=
+@[expose] def normalDispatchReloadSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalDispatchReloadLocation,
       .var "reload-self-input", .var "reload-self-output"]
 
-private def normalDispatchReloadTriggerTemplate : Atom :=
+@[expose] def normalDispatchReloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-normal-dispatch", .var "reload-proof"]
 
-private def normalDispatchReloadPatternAtoms : List Atom :=
+@[expose] def normalDispatchReloadPatternAtoms : List Atom :=
   [normalDispatchReloadSelfTemplate, normalDispatchReloadTriggerTemplate,
    normalDispatchReloadRuleTemplate]
 
-private def normalDispatchReloadSinks : List Sink :=
+@[expose] def normalDispatchReloadSinks : List Sink :=
   [.add normalDispatchReloadSelfTemplate,
    .remove normalDispatchReloadTriggerTemplate,
    .add (.var "reload-rule")]
@@ -10764,7 +9367,7 @@ private def normalDispatchReloadSinks : List Sink :=
 /-- The ordinary-MM2 directive represented by the whole-proof dispatch
 reloader.  Its rule payload is captured from verifier-owned inert data rather
 than reconstructed through an outer substitution. -/
-def normalDispatchReloadDirective : SourceExecFact where
+@[expose] def normalDispatchReloadDirective : SourceExecFact where
   atom := normalDispatchReloadRule
   loc := normalDispatchReloadLocation
   rule :=
@@ -10779,7 +9382,7 @@ theorem extract_normalDispatchReloadRule_exact :
       some normalDispatchReloadDirective := by
   rfl
 
-def normalDispatchReloadPhaseSpace (proofOwner rule : Atom) : Space :=
+@[expose] def normalDispatchReloadPhaseSpace (proofOwner rule : Atom) : Space :=
   [normalDispatchReloadRule,
    .expression [.symbol "mm-reload-normal-dispatch", proofOwner],
    normalDispatchRuleRow rule].toFinset
@@ -10854,27 +9457,15 @@ private theorem normalDispatchReloadMatchRow_mem (proofOwner rule : Atom) :
     simp [normalDispatchReloadRuleTemplate, normalDispatchRuleRow, ruleRow,
       normalDispatchReloadSubstitution, afterRequest, substitution,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution,
-    {normalDispatchReloadRule, request, ruleRow}), ?_, rfl⟩
-  simp only [normalDispatchReloadDirective, matchInputSpec,
-    normalDispatchReloadPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterSelf, normalDispatchReloadRule),
-    matchOneInSpace_mem [] _ read normalDispatchReloadRule selfMem afterSelf
-      matchSelf, ?_⟩
-  refine ⟨(afterRequest, request),
-    matchOneInSpace_mem afterSelf _ read request requestMem afterRequest
-      matchRequest, ?_⟩
-  refine ⟨(substitution, ruleRow),
-    matchOneInSpace_mem afterRequest _ read ruleRow
-      ruleRowMem substitution matchRuleRow, ?_⟩
-  simp [substitution, request, ruleRow]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons selfMem matchSelf
+    (.cons requestMem matchRequest
+    (.cons ruleRowMem matchRuleRow (.nil _))))
 
 /-- The real reload space contains the whole verifier-owned rule relation.
 The unary row representation keeps each stored MM2 expression within the
 target parser's expression-local variable bound. -/
-def normalDispatchReloadFullPhaseSpace (proofOwner : Atom) : Space :=
+@[expose] def normalDispatchReloadFullPhaseSpace (proofOwner : Atom) : Space :=
   (normalDispatchReloadRule ::
     .expression [.symbol "mm-reload-normal-dispatch", proofOwner] ::
     normalDispatchRuleRows).toFinset
@@ -10927,22 +9518,10 @@ private theorem normalDispatchReloadFullMatchRow_mem
     simp [normalDispatchReloadRuleTemplate, normalDispatchRuleRow, ruleRow,
       normalDispatchReloadSubstitution, afterRequest, substitution,
       matchAtom, matchAtom.matchAtomList, Subst.lookup]
-  rw [List.mem_map]
-  refine ⟨(substitution,
-    {normalDispatchReloadRule, request, ruleRow}), ?_, rfl⟩
-  simp only [normalDispatchReloadDirective, matchInputSpec,
-    normalDispatchReloadPatternAtoms, mkPattern, matchPattern,
-    matchPattern.go, List.mem_flatMap]
-  refine ⟨(afterSelf, normalDispatchReloadRule),
-    matchOneInSpace_mem [] _ read normalDispatchReloadRule selfMem afterSelf
-      matchSelf, ?_⟩
-  refine ⟨(afterRequest, request),
-    matchOneInSpace_mem afterSelf _ read request requestMem afterRequest
-      matchRequest, ?_⟩
-  refine ⟨(substitution, ruleRow),
-    matchOneInSpace_mem afterRequest _ read ruleRow
-      ruleRowMem substitution matchRuleRow, ?_⟩
-  simp [substitution, request, ruleRow]
+  exact mem_matchInputSpec_compat_of_trace
+    (.cons selfMem matchSelf
+    (.cons requestMem matchRequest
+    (.cons ruleRowMem matchRuleRow (.nil _))))
 
 /-- Dispatch reinstallation is one real authored target step and therefore
 inhabits the exact OSLF-derived target native type for its successor. -/
@@ -10969,25 +9548,9 @@ theorem normalDispatchReloadDirective_fires_rule
       fireReflectiveSourceExecFact
         (normalDispatchReloadFullPhaseSpace proofOwner)
         normalDispatchReloadDirective := by
-  let rows := (matchInputSpec []
-    (readCopyAtom (normalDispatchReloadFullPhaseSpace proofOwner)
-      normalDispatchReloadDirective.atom)
-    normalDispatchReloadDirective.rule.input).map Prod.fst
-  let substitution := normalDispatchReloadSubstitution proofOwner
-    rule
-  have rowMember : substitution ∈ rows := by
-    simpa [rows, substitution, normalDispatchReloadDirective] using
-      normalDispatchReloadFullMatchRow_mem proofOwner rule ruleMember
-  have instantiates :
-      instantiateTemplateAtom? substitution (.var "reload-rule") =
-        some rule := by
-    rfl
-  have staged := reflectiveStage_add_contains_of_row rows substitution
-    (.var "reload-rule") rule rowMember instantiates
-  simp only [fireReflectiveSourceExecFact, applyReflectiveSinkBatch,
-    normalDispatchReloadDirective, normalDispatchReloadSinks,
-    reflectiveSupportSinkProvider]
-  exact Finset.mem_union_right _ (List.mem_toFinset.mpr staged)
+  have rowMember :=
+    normalDispatchReloadFullMatchRow_mem proofOwner rule ruleMember
+  exact mem_fireReflectiveSourceExecFact_of_add_at _ _ 2 rfl rfl rowMember rfl
 
 theorem normalDispatchReloadDirective_fires_last_rule
     (proofOwner : Atom) :
@@ -10999,7 +9562,7 @@ theorem normalDispatchReloadDirective_fires_last_rule
     normalAssertionResultCompleteRule (by
       simp [normalDispatchReloadableRules])
 
-def normalProofMachineRules : List Atom :=
+@[expose] def normalProofMachineRules : List Atom :=
   [normalHypothesisStepRule, normalAssertionStartRule,
    normalAssertionPopRule, normalAssertionBeginRule,
    normalAssertionFloatingRule, normalAssertionEssentialRule,
@@ -11167,7 +9730,7 @@ theorem normalProofMachine_reflective_invariant_of_rawWithin
 /-- Decidable replay certificate for one concrete normal-verifier state.  It
 checks duplicate freedom and that every supported/raw executable fact belongs
 to the parsed generic verifier artifact. -/
-def normalProofMachineInvariantCheck (space : List Atom) : Bool :=
+@[expose] def normalProofMachineInvariantCheck (space : List Atom) : Bool :=
   decide space.Nodup &&
     (cSupportedSourceExecFacts space).all (fun directive =>
       decide (directive ∈ normalProofMachineDirectives)) &&
@@ -11263,7 +9826,7 @@ code to the legitimate dispatch reloader.  This concrete negative control
 prevents later proofs from silently treating the minimal state as an admitted
 entry state. -/
 
-private def forgedNormalExec : Atom :=
+@[expose] def forgedNormalExec : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "999", .symbol "forged"],
       .expression [.symbol ","], .expression [.symbol "O"]]
@@ -11274,7 +9837,7 @@ private def forgedNormalExecRaw : RawExecFact where
   inputExpr := .expression [.symbol ","]
   templateExpr := .expression [.symbol "O"]
 
-private def forgedNormalReloadSpace : List Atom :=
+@[expose] def forgedNormalReloadSpace : List Atom :=
   [normalDispatchReloadRule,
    .expression [.symbol "mm-reload-normal-dispatch",
      .symbol "forged-proof"],
@@ -11356,8 +9919,9 @@ def normalProofMachineAdequateTrace_of_closedFrom
 /-- Verifier-owned inert data used to capture variable-bearing executable
 code before reinstallation.  These rows are part of the generic verifier,
 never part of source event input. -/
-def normalVerifierInternalRows : List Atom :=
-  [normalBodyMatchRuleBundle, normalBodyBuildRuleBundle] ++
+@[expose] def normalVerifierInternalRows : List Atom :=
+  [normalBodyMatchRuleBundle, normalDVRuleBundle,
+    normalBodyBuildRuleBundle] ++
     normalDispatchRuleRows
 
 /-- Any inert atom whose head marks it as verifier-owned code must be one of
@@ -11515,63 +10079,34 @@ private theorem matchAtom_tagged_row_payload
               cases nilMatch
               exact ⟨_, rfl, lookup⟩
 
-/-- Matching the dispatch reloader's executable shell recovers its opaque
-input and output byte expressions without requiring those captured values to
-be structurally ground. -/
-private theorem matchAtom_dispatch_reload_shell
-    {result : Subst} {atom : Atom}
-    (matched : matchAtom [] normalDispatchReloadSelfTemplate atom =
-      some result) :
-    ∃ input output,
-      atom = .expression
-        [.symbol "exec", normalDispatchReloadLocation, input, output] ∧
-        result.lookup "reload-self-input" = some input ∧
-        result.lookup "reload-self-output" = some output := by
-  have relational := matchAtom_sound matched
-  cases relational with
-  | expr_cons execMatch tail1 =>
-      cases execMatch
-      cases tail1 with
-      | expr_cons locationMatch tail2 =>
-          cases locationMatch with
-          | expr_cons locationHead locationTail =>
-              cases locationHead
-              cases locationTail with
-              | expr_cons locationName locationNil =>
-                  cases locationName
-                  cases locationNil
-                  cases tail2 with
-                  | expr_cons inputMatch tail3 =>
-                      cases inputMatch with
-                      | var_fresh _ =>
-                          cases tail3 with
-                          | expr_cons outputMatch nilMatch =>
-                              cases outputMatch with
-                              | var_fresh _ =>
-                                  cases nilMatch
-                                  refine ⟨_, _, rfl, ?_, ?_⟩
-                                  · simp [Subst.lookup]
-                                  · simp [Subst.lookup]
-                              | var_bound outputLookup =>
-                                  cases nilMatch
-                                  exact ⟨_, _, rfl, by simp [Subst.lookup],
-                                    outputLookup⟩
-                      | var_bound inputLookup =>
-                          cases tail3 with
-                          | expr_cons outputMatch nilMatch =>
-                              cases outputMatch with
-                              | var_fresh _ =>
-                                  cases nilMatch
-                                  exact ⟨_, _, rfl, inputLookup,
-                                    by simp [Subst.lookup]⟩
-                              | var_bound outputLookup =>
-                                  cases nilMatch
-                                  exact ⟨_, _, rfl, inputLookup,
-                                    outputLookup⟩
+/-- Reinstalling the dispatch reloader preserves any ambient executable
+inventory that already contains both the live space and the selected shell. -/
+theorem normalDispatchReload_captured_self_raw_within
+    {allowed : List RawExecFact}
+    {space : List Atom} {substitution : Subst} {captured : Atom}
+    {raw : RawExecFact}
+    (rawWithin : RawExecFactsWithin allowed space)
+    (selectedWithin : ∀ selectedRaw,
+      extractRawExecFact normalDispatchReloadDirective.atom =
+        some selectedRaw → selectedRaw ∈ allowed)
+    (rowMember : substitution ∈
+      (Conformance.Computable.cmatchInputSpec []
+        (normalDispatchReloadDirective.atom ::
+          space.erase normalDispatchReloadDirective.atom)
+        normalDispatchReloadDirective.rule.input).map Prod.fst)
+    (instantiates :
+      instantiateTemplateAtom? substitution
+          normalDispatchReloadSelfTemplate = some captured)
+    (extracts : extractRawExecFact captured = some raw) :
+    raw ∈ allowed := by
+  have present := compat_factor_instantiated_mem _ (mkPattern normalDispatchReloadPatternAtoms)
+    List.mem_cons_self rowMember instantiates
+  rcases List.mem_cons.mp present with selected | prior
+  · exact selectedWithin raw (by rwa [← selected])
+  · exact rawWithin raw (List.mem_filterMap.mpr ⟨captured, List.mem_of_mem_erase prior, extracts⟩)
 
-/-- Reinstalling the dispatch reloader itself also preserves code origin:
-its input and output are captured from an executable shell already present in
-the owned space (or from the explicitly prepended selected directive). -/
+/-- Normal-only code origin is the exact-inventory instance of the ambient
+self-shell theorem. -/
 theorem normalDispatchReload_captured_self_raw_authorized
     {space : List Atom} {substitution : Subst} {captured : Atom}
     {raw : RawExecFact}
@@ -11586,74 +10121,21 @@ theorem normalDispatchReload_captured_self_raw_authorized
           normalDispatchReloadSelfTemplate = some captured)
     (extracts : extractRawExecFact captured = some raw) :
     raw ∈ normalProofMachineRawFacts := by
-  have rowMember' : substitution ∈
-      (Conformance.Computable.cmatchInputSpec []
-        (normalDispatchReloadDirective.atom ::
-          space.erase normalDispatchReloadDirective.atom)
-        (.compat (mkPattern
-          [normalDispatchReloadSelfTemplate,
-           normalDispatchReloadTriggerTemplate,
-           normalDispatchReloadRuleTemplate]))).map Prod.fst := by
-    simpa [normalDispatchReloadDirective, normalDispatchReloadPatternAtoms]
-      using rowMember
-  obtain ⟨afterFirst, afterSecond, firstAtom, secondAtom, thirdAtom,
-      firstMember, _secondMember, _thirdMember,
-      firstMatched, secondMatched, thirdMatched⟩ :=
-    cmatchInputSpec_three_match_chain rowMember'
-  rw [Conformance.cmatchAtom_eq_matchAtom] at firstMatched secondMatched
-  rw [Conformance.cmatchAtom_eq_matchAtom] at thirdMatched
-  obtain ⟨input, output, firstEq, inputLookup, outputLookup⟩ :=
-    matchAtom_dispatch_reload_shell firstMatched
-  have finalExtends : substitution.lookupExtends afterFirst :=
-    Subst.lookupExtends_trans
-      (matchAtom_lookupExtends secondMatched)
-      (matchAtom_lookupExtends thirdMatched)
-  have finalInputLookup : substitution.lookup "reload-self-input" =
-      some input :=
-    finalExtends "reload-self-input" input inputLookup
-  have finalOutputLookup : substitution.lookup "reload-self-output" =
-      some output :=
-    finalExtends "reload-self-output" output outputLookup
-  have instantiationFacts :
-      templateCovered substitution normalDispatchReloadSelfTemplate = true ∧
-        applySubst substitution normalDispatchReloadSelfTemplate = captured := by
-    simpa [instantiateTemplateAtom?] using instantiates
-  have appliedEq :
-      applySubst substitution normalDispatchReloadSelfTemplate = captured :=
-    instantiationFacts.2
-  have appliedFirst :
-      applySubst substitution normalDispatchReloadSelfTemplate = firstAtom := by
-    rw [firstEq]
-    change Atom.expression
-      [.symbol "exec", normalDispatchReloadLocation,
-        (substitution.lookup "reload-self-input").getD
-          (.var "reload-self-input"),
-        (substitution.lookup "reload-self-output").getD
-          (.var "reload-self-output")] =
-      Atom.expression
-        [.symbol "exec", normalDispatchReloadLocation, input, output]
-    rw [finalInputLookup, finalOutputLookup]
-    rfl
-  have capturedEq : captured = firstAtom := by
-    exact appliedEq.symm.trans appliedFirst
-  rw [capturedEq] at extracts
-  rcases List.mem_cons.mp firstMember with selected | prior
-  · rw [selected] at extracts
-    exact List.mem_filterMap.mpr
-      ⟨normalDispatchReloadDirective.atom,
-        by simp [normalProofMachineRules, normalDispatchReloadDirective],
-        extracts⟩
-  · apply state.1.2 raw
-    exact List.mem_filterMap.mpr
-      ⟨firstAtom, List.mem_of_mem_erase prior, extracts⟩
+  exact normalDispatchReload_captured_self_raw_within state.1.2
+    (fun selectedRaw selectedExtract =>
+      List.mem_filterMap.mpr
+        ⟨normalDispatchReloadDirective.atom,
+          by simp [normalProofMachineRules, normalDispatchReloadDirective],
+          selectedExtract⟩)
+    rowMember instantiates extracts
 
 /-- The dispatch reloader can emit only a rule recovered from the exact
 verifier-owned dispatch relation.  This is the symbolic dual of the hostile
 row counterexample above: ownership, not a suggestive row name, authorizes the
 captured executable payload. -/
-theorem normalDispatchReload_captured_rule_authorized
+theorem normalDispatchReload_captured_rule_authorized_of_internal
     {space : List Atom} {substitution : Subst} {captured : Atom}
-    (state : NormalProofMachineOwnedState space)
+    (internal : NormalVerifierInternalRowsIntact space)
     (rowMember : substitution ∈
       (Conformance.Computable.cmatchInputSpec []
         (normalDispatchReloadDirective.atom ::
@@ -11688,7 +10170,7 @@ theorem normalDispatchReload_captured_rule_authorized
     · rw [witnessEq] at equal
       simp [normalDispatchReloadDirective, normalDispatchReloadRule] at equal
     · exact List.mem_of_mem_erase erased
-  have authorizedRow := state.2 witness witnessInSpace
+  have authorizedRow := internal witness witnessInSpace
   have protectedShape : isVerifierOwnedInternalRowShape witness = true := by
     rw [witnessEq]
     rfl
@@ -11696,12 +10178,27 @@ theorem normalDispatchReload_captured_rule_authorized
   rw [witnessEq] at authorized
   have payloadMember : payload ∈ normalDispatchReloadableRules := by
     simpa [normalVerifierInternalRows, normalDispatchRuleRows,
-    normalDispatchRuleRow, normalBodyMatchRuleBundle,
+      normalDispatchRuleRow, normalBodyMatchRuleBundle, normalDVRuleBundle,
       normalBodyBuildRuleBundle] using authorized
   change payload ∈
     normalDispatchReloadableRules ++
       [normalDispatchReloadRule, normalAcceptRule]
   exact List.mem_append_left _ payloadMember
+
+theorem normalDispatchReload_captured_rule_authorized
+    {space : List Atom} {substitution : Subst} {captured : Atom}
+    (state : NormalProofMachineOwnedState space)
+    (rowMember : substitution ∈
+      (Conformance.Computable.cmatchInputSpec []
+        (normalDispatchReloadDirective.atom ::
+          space.erase normalDispatchReloadDirective.atom)
+        normalDispatchReloadDirective.rule.input).map Prod.fst)
+    (instantiates :
+      instantiateTemplateAtom? substitution (.var "reload-rule") =
+        some captured) :
+    captured ∈ normalProofMachineRules :=
+  normalDispatchReload_captured_rule_authorized_of_internal state.2
+    rowMember instantiates
 
 /-- Consequently, any captured dispatch payload which parses as executable
 belongs to the exact raw-executable inventory generated for the verifier. -/
@@ -11724,6 +10221,50 @@ theorem normalDispatchReload_captured_raw_authorized
       normalDispatchReload_captured_rule_authorized state rowMember
       instantiates,
       extracts⟩
+
+/-- Ambient-inventory dispatch closure: the persistent self shell is inherited
+from the selected/live space, while a variable payload is reconstructed from
+the exact verifier-owned dispatch relation. -/
+theorem normalDispatchReload_additions_raw_within
+    (allowed : List RawExecFact)
+    {space : List Atom}
+    (rawWithin : RawExecFactsWithin allowed space)
+    (internal : NormalVerifierInternalRowsIntact space)
+    (selectedWithin : ∀ selectedRaw,
+      extractRawExecFact normalDispatchReloadDirective.atom =
+        some selectedRaw → selectedRaw ∈ allowed)
+    (normalWithin : ∀ normalRaw ∈ normalProofMachineRawFacts,
+      normalRaw ∈ allowed) :
+    let rows := (Conformance.Computable.cmatchInputSpec []
+      (normalDispatchReloadDirective.atom ::
+        space.erase normalDispatchReloadDirective.atom)
+      normalDispatchReloadDirective.rule.input).map Prod.fst
+    ReflectiveAddedRawWithin allowed rows
+      normalDispatchReloadDirective.rule.tmpl := by
+  dsimp only
+  intro atom added raw extracts
+  rcases added with
+    ⟨sink, sinkMember, authored, sinkEq,
+      substitution, rowMember, instantiates⟩
+  subst sink
+  have authoredCases :
+      authored = normalDispatchReloadSelfTemplate ∨
+        authored = .var "reload-rule" := by
+    simpa [normalDispatchReloadDirective, normalDispatchReloadSinks,
+      mkTemplate] using sinkMember
+  cases authoredCases with
+  | inl selfSink =>
+    rw [selfSink] at instantiates
+    exact normalDispatchReload_captured_self_raw_within rawWithin
+      selectedWithin rowMember instantiates extracts
+  | inr ruleSink =>
+    rw [ruleSink] at instantiates
+    apply normalWithin raw
+    exact List.mem_filterMap.mpr
+      ⟨atom,
+        normalDispatchReload_captured_rule_authorized_of_internal internal
+          rowMember instantiates,
+        extracts⟩
 
 /-- Every executable atom introduced by the dispatch reloader is authorized:
 the self shell comes from an existing executable witness, and the variable
@@ -11944,7 +10485,7 @@ theorem normalBodyBuildReload_hygienic :
 /-- The rules contributed by the normal-proof operation.  Other source
 operations deliberately contribute no rules in this still-partial slice;
 their absence remains explicit in `uncoveredOperations` below. -/
-def verifierRulesForNormalSlice : SourceOperation → List Atom
+@[expose] def verifierRulesForNormalSlice : SourceOperation → List Atom
   | .checkTheoremNormal => normalProofMachineRules
   | _ => []
 
@@ -11986,7 +10527,7 @@ theorem verifierRulesForNormalSpine_no_internal_row_shape
       atom atomMember
 
 /-- A database- and proof-independent verifier artifact generated from the
-supplied Metamath operation presentation for the supplied MM2 target.  The
+supplied Metamath operation language for the supplied MM2 target.  The
 coverage split prevents the current normal slice from masquerading as the
 complete `mmverify.mm2` artifact. -/
 structure GenericVerifierSliceArtifact (target : MM2Target) where
@@ -11996,14 +10537,14 @@ structure GenericVerifierSliceArtifact (target : MM2Target) where
   internalRows : List Atom
   rules : List Atom
 
-def GenericVerifierSliceArtifact.program {target : MM2Target}
+@[expose] def GenericVerifierSliceArtifact.program {target : MM2Target}
     (artifact : GenericVerifierSliceArtifact target) : List Atom :=
   artifact.internalRows ++ artifact.rules
 
 /-- Transform the actual supplied Metamath verifier GSLT and MM2 target into
 the generic normal-proof rule slice.  The output contains no source state,
 database row, theorem, or proof input. -/
-def transformNormalVerifierSlice (source : MetamathVerifierGSLT)
+@[expose] def transformNormalVerifierSlice (source : MetamathVerifierGSLT)
     (target : MM2Target) : GenericVerifierSliceArtifact target where
   sourceOperations := source.operations
   coveredOperations :=
@@ -12052,7 +10593,7 @@ theorem transformNormalVerifierSlice_internal_rows_intact
 callers supply the proof-carrying admission object, not an arbitrary list of
 MM2 atoms; the program contains exactly the generated verifier followed by
 the decoded event rows and proof-neutral rows recomputed from them. -/
-def composeAdmittedNormalProgram (source : MetamathVerifierGSLT)
+@[expose] def composeAdmittedNormalProgram (source : MetamathVerifierGSLT)
     (target : MM2Target) {owner : Atom}
     (input : AdmittedSourceEventInput owner) : List Atom :=
   (transformNormalVerifierSlice source target).program ++ input.initialRows
@@ -12091,8 +10632,9 @@ def renderAdmittedNormalProgram? (source : MetamathVerifierGSLT)
     (input : AdmittedSourceEventInput owner) : Option String :=
   target.render (composeAdmittedNormalProgram source target input)
 
-/-- The authored operation spine really drives rule generation: its unique
-normal-proof operation contributes exactly the existing generic rule machine. -/
+/-- Fixed-profile bootstrap inventory.  The authored operation spine licenses
+the covered normal-proof operation, while the emitted rules are the existing
+generic normal-proof machine rather than a synthesis from `source.operational`. -/
 theorem authored_transformNormalVerifierSlice_rules
     (target : MM2Target) :
     (transformNormalVerifierSlice authoredMetamathVerifierGSLT target).rules =
@@ -12291,24 +10833,24 @@ def renderInvocation? (source : AdmittedSourceScope) (target : MM2Target)
   lowerProgram? target
     (invocationProgram source target scopeOwner proofOwner proof)
 
-/-! ## Presentation sensitivity and executable controls -/
+/-! ## Calculus-language sensitivity and executable controls -/
 
-/-- A changed authored checker-facing presentation changes the concrete
+/-- A changed authored checker-facing calculus language changes the concrete
 compiler artifact even when the scope identity and target are held fixed. -/
-theorem transformNormalScope_presentation_sensitive
+theorem transformNormalScope_language_sensitive
     (target : MM2Target) (scopeOwner : Atom)
     (left right : AdmittedSourceScope)
     (changed :
-      Mettapedia.GSLT.LanguageDef.InferencePresentationWire.RuntimePresentation.ofPresentation
-          left.presentation ≠
-        Mettapedia.GSLT.LanguageDef.InferencePresentationWire.RuntimePresentation.ofPresentation
-          right.presentation) :
+      Mettapedia.GSLT.LanguageDef.InferenceLanguageWire.RuntimeInferenceLanguage.ofDefinition
+          left.language ≠
+        Mettapedia.GSLT.LanguageDef.InferenceLanguageWire.RuntimeInferenceLanguage.ofDefinition
+          right.language) :
     transformNormalScope left target scopeOwner ≠
       transformNormalScope right target scopeOwner := by
   intro equal
   have sourceDataEqual := congrArg
-    (fun artifact => artifact.sourceData.presentation) equal
-  exact (transformScopeData_presentation_sensitive scopeOwner left right changed)
+    (fun artifact => artifact.sourceData.languageFact) equal
+  exact (transformScopeData_language_sensitive scopeOwner left right changed)
     sourceDataEqual
 
 theorem normalHypothesisStepRule_surface_safe :
@@ -12350,7 +10892,86 @@ theorem normal_step_rule_uses_reflective_capture :
             .var "self-input", .var "self-output"])) = false := by
   decide +kernel
 
-#print axioms transformNormalScope_presentation_sensitive
+/-! ## Loaded DV scheduler boundary -/
+
+/-- The eight phase rules installed by the verifier-owned DV reloader, in
+strict scheduler order. -/
+@[expose] def normalDVLoadedPhaseRules : List Atom :=
+  [normalDVPairBeginRule, normalDVLeftConstRule,
+   normalDVLeftVariableRule, normalDVRightConstRule,
+   normalDVRightVariableRule, normalDVRightNilRule,
+   normalDVLeftNilRule, normalDVCompleteRule]
+
+def normalDVLoadedPhaseDirectives : List SourceExecFact :=
+  [normalDVPairBeginDirective, normalDVLeftConstDirective,
+   normalDVLeftVariableDirective, normalDVRightConstDirective,
+   normalDVRightVariableDirective, normalDVRightNilDirective,
+   normalDVLeftNilDirective, normalDVCompleteDirective]
+
+/-- A loaded terminal DV cursor.  The earlier phase rules are present and are
+therefore observable administrative probes before completion. -/
+@[expose] def normalDVLoadedCompleteSpaceAt
+    (scopeOwner proofOwner proofAddress : Atom)
+    (assertionLabel : String) (pairEnd : Nat)
+    (sourceBody : List Metamath.Verify.Sym) (context : Atom) : List Atom :=
+  normalDVLoadedPhaseRules ++
+    [.expression
+      [.symbol "mm-dv-next-pair", scopeOwner, proofOwner, proofAddress,
+        stringAtom assertionLabel, natAtom pairEnd, natAtom pairEnd,
+        listAtom runtimeSymAtom sourceBody, context]]
+
+theorem normalDVLoadedComplete_supported_exact
+    (scopeOwner proofOwner proofAddress : Atom)
+    (assertionLabel : String) (pairEnd : Nat)
+    (sourceBody : List Metamath.Verify.Sym) (context : Atom) :
+    cSupportedSourceExecFacts
+        (normalDVLoadedCompleteSpaceAt scopeOwner proofOwner proofAddress
+          assertionLabel pairEnd sourceBody context) =
+      normalDVLoadedPhaseDirectives := by
+  rfl
+
+/-- At the terminal pair cursor the first loaded rule has no complete input:
+there is no pair row at the exclusive endpoint. -/
+theorem normalDVLoadedComplete_pairBegin_no_matches
+    (scopeOwner proofOwner proofAddress : Atom)
+    (assertionLabel : String) (pairEnd : Nat)
+    (sourceBody : List Metamath.Verify.Sym) (context : Atom) :
+    Conformance.Computable.cmatchInputSpec []
+        (normalDVPairBeginDirective.atom ::
+          (normalDVLoadedCompleteSpaceAt scopeOwner proofOwner proofAddress
+            assertionLabel pairEnd sourceBody context).erase
+              normalDVPairBeginDirective.atom)
+        normalDVPairBeginDirective.rule.input = [] := by
+  have readSpaceExact :
+      normalDVPairBeginDirective.atom ::
+          (normalDVLoadedCompleteSpaceAt scopeOwner proofOwner proofAddress
+            assertionLabel pairEnd sourceBody context).erase
+              normalDVPairBeginDirective.atom =
+        normalDVLoadedCompleteSpaceAt scopeOwner proofOwner proofAddress
+          assertionLabel pairEnd sourceBody context := by
+    rfl
+  rw [readSpaceExact]
+  change
+    Conformance.Computable.cmatchInputSpec []
+        (normalDVLoadedCompleteSpaceAt scopeOwner proofOwner proofAddress
+          assertionLabel pairEnd sourceBody context)
+        (.compat (mkPattern normalDVPairBeginPatternAtoms)) = []
+  apply Conformance.Computable.cmatchInputSpec_compat_eq_nil_of_factor_never_matches
+    (before := [normalDVPairBeginPatternAtoms[0]])
+    (factor := normalDVPairBeginPatternAtoms[1])
+    (after := normalDVPairBeginPatternAtoms.drop 2)
+  intro beforeFactor carrier carrierMember
+  simp only [normalDVLoadedCompleteSpaceAt, normalDVLoadedPhaseRules,
+    List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at carrierMember
+  rcases carrierMember with phaseMember | cursorEqual
+  · rcases phaseMember with h | h | h | h | h | h | h | h
+    all_goals (subst carrier; rfl)
+  · subst carrier
+    rfl
+
+#print axioms normalDVLoadedComplete_supported_exact
+#print axioms normalDVLoadedComplete_pairBegin_no_matches
+#print axioms transformNormalScope_language_sensitive
 #print axioms MM2Target.native_type_iff_step
 #print axioms MM2Target.no_invented_native_step
 #print axioms callerDVRow_mem_callerDVRows_iff
@@ -12523,8 +11144,11 @@ theorem normal_step_rule_uses_reflective_capture :
 #print axioms normalProofMachineAdequateTrace_of_closedFrom
 #print axioms forged_internal_reload_refutes_minimal_global_closure
 #print axioms normalVerifierInternalRows_intact
+#print axioms normalDispatchReload_captured_self_raw_within
+#print axioms normalDispatchReload_captured_rule_authorized_of_internal
 #print axioms normalDispatchReload_captured_rule_authorized
 #print axioms normalDispatchReload_captured_raw_authorized
+#print axioms normalDispatchReload_additions_raw_within
 #print axioms NormalProofMachineOwnedState.fire
 #print axioms NormalProofMachineOwnedState.step
 #print axioms NormalProofMachineOwnedState.of_reachable

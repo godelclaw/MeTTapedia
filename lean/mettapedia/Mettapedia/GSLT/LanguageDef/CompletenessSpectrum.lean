@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTCheckerCapabilities
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTCheckerCapabilities
 
 /-!
 # Completeness properties at the proof-kernel boundary
@@ -22,6 +24,9 @@ Search and decision remain separate.  They are already represented by
 `Checker.CompleteProducer` and `Checker.DecisionKernel` in
 `KernelAuthority`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
 
@@ -59,7 +64,7 @@ theorem CalculusExact.iff
 
 /-- Exact replay for derivations plus calculus soundness gives an exact
 derivational authority that projects soundly to the model meaning. -/
-def derivationalProjection
+theorem derivationalProjection
     {Claim : Type uClaim} {Certificate : Type uCertificate}
     {checker : Checker Claim Certificate}
     {Derivable Meaning : Claim -> Prop}
@@ -185,7 +190,7 @@ theorem semanticAuthority :
 
 /-- The derivational view remains available when proof structure rather than
 only semantic truth is the desired observation. -/
-def derivationalAuthorityProjection :
+theorem derivationalAuthorityProjection :
     authority.checker.AuthorityProjection
       authority.Derivable authority.Meaning :=
   derivationalProjection authority.replay authority.calculus.sound
@@ -194,14 +199,14 @@ end CompleteJudgmentAuthority
 
 /-! ## CertificateGSLT instances and per-language admission -/
 
-/-- A CertificateGSLT presentation with a two-sided adequacy theorem for an
+/-- A CertificateGSLT definition with a two-sided adequacy theorem for an
 independently stated meaning.  This is the unambiguous complete CertificateGSLT
 class: completeness is semantic, not merely completeness for its own
 inductive derivation type. -/
 structure SemanticallyCompleteCertificateGSLT
     (Claim : Type uClaim) (Meaning : Claim -> Prop) where
-  presentation : ValidatedPresentation
-  adequacy : ExactJudgmentPresentation Claim Meaning presentation
+  definition : ValidatedCalculusLanguageDef
+  adequacy : ExactJudgmentEncoding Claim Meaning definition
 
 namespace SemanticallyCompleteCertificateGSLT
 
@@ -213,7 +218,7 @@ system's semantic adequacy theorem. -/
 def checker {AuthorityId : Type uKind} (authorityId : AuthorityId) :=
   semanticChecker
     (judgmentWireAuthority authorityId
-      system.adequacy.toJudgmentPresentationAdequacy)
+      system.adequacy.toJudgmentEncodingAdequacy)
 
 /-- A semantically complete CertificateGSLT has exact wire-certificate authority
 for the named model meaning. -/
@@ -222,7 +227,7 @@ theorem checker_authority {AuthorityId : Type uKind}
     (system.checker authorityId).Authority Meaning where
   sound := semanticChecker_sound
     (judgmentWireAuthority authorityId
-      system.adequacy.toJudgmentPresentationAdequacy)
+      system.adequacy.toJudgmentEncodingAdequacy)
   complete := by
     intro claim meaningful
     exact (judgmentWireAuthority_correspondence
@@ -244,7 +249,7 @@ namespace ExactCertificateGSLTFamily
 variable {Kind : Type uKind} (family : ExactCertificateGSLTFamily Kind)
 
 /-- Exact per-kind CertificateGSLT admissions assemble into the generic dependent
-NIK authority family. -/
+SemanticService authority family. -/
 def toAuthorityFamily : AuthorityFamily Kind where
   Claim := family.Claim
   Certificate := fun _ => WireArticle
@@ -284,7 +289,7 @@ def Provable : Sentence -> Prop
   | .theorem => True
   | .atom | .negAtom => False
 
-private instance provableDecidable (sentence : Sentence) :
+instance provableDecidable (sentence : Sentence) :
     Decidable (Provable sentence) := by
   cases sentence <;> unfold Provable <;> infer_instance
 

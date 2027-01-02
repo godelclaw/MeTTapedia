@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mettapedia.GraphTheory.FourColor.Curriculum.Actual.SupportReduction
 import Mettapedia.GraphTheory.FourColor.Curriculum.Actual.SevenVertexFifteenEndpointDisconnectedColoring
 import Mettapedia.GraphTheory.FourColor.Curriculum.Actual.SevenVertexSixteenProfileFourTwoOneColoring

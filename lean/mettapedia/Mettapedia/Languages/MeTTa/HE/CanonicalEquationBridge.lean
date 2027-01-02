@@ -1,7 +1,17 @@
-import Mettapedia.Languages.MeTTa.HE.CanonAbsorbsFreshening
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
-import Mettapedia.Languages.MeTTa.HE.VariantQueryCorrectness
-import Provenance.Util.ValueTypeString
+module
+
+public import Mettapedia.Data.ScopedString
+public import Mettapedia.Languages.MeTTa.HE.BindingRenamingResolution
+public import Mettapedia.Languages.MeTTa.HE.CanonAbsorbsFreshening
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+public import Mettapedia.Languages.MeTTa.HE.VariantQueryCorrectness
+public import Provenance.Util.ValueTypeString
+
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
 
 namespace Mettapedia.Languages.MeTTa.HE.CanonicalEquationBridge
 
@@ -19,12 +29,9 @@ private def counterMapping (counter : Nat) (vars : List String) : List (String �
 
 private theorem counterSuffix_injective (counter : Nat) :
     Function.Injective (counterSuffix counter) := by
-  intro x y h
-  apply String.ext
-  have h' : x.toList ++ ("#" ++ toString counter).toList =
-      y.toList ++ ("#" ++ toString counter).toList := by
-    simpa [counterSuffix, String.toList_append, List.append_assoc] using congrArg String.toList h
-  exact (List.append_left_inj (("#" ++ toString counter).toList)).mp h'
+  intro x y same
+  change ScopedString.encode counter x = ScopedString.encode counter y at same
+  exact ((ScopedString.encode_equal_iff counter counter x y).mp same).2
 
 private theorem counterMapping_find?
     (counter : Nat) :
@@ -41,7 +48,7 @@ private theorem counterMapping_find?
         simp [counterMapping]
       · have hbeq : (x == v) = false := by
           simp [hx]
-        simpa [counterMapping, hbeq] using ih
+        simp [counterMapping, hbeq]
 
 private theorem counterSubst_lookup
     (counter : Nat) :
@@ -232,59 +239,6 @@ theorem freshenRule_alphaEq_snd
               rw [renameVars_counterMapping_eq_renBy_of_varsSubset counter (v :: vs) rhs hsubset]
         _ = canonicalizeVars rhs := canonicalizeVars_renBy_of_injective (counterSuffix_injective counter) rhs
 
-private def decodeFreshName (s : String) : String × Nat :=
-  let rs := s.toList.reverse
-  let revDigits := rs.takeWhile (fun c => c != '#')
-  let rest := rs.dropWhile (fun c => c != '#')
-  (String.ofList (rest.drop 1).reverse, natStringValue (String.ofList revDigits.reverse))
-
-private theorem digit_not_hash_of_mem_toDigits (n : Nat) :
-    ∀ a ∈ (Nat.toDigits 10 n).reverse, (a != '#') = true := by
-  intro a ha
-  have ha' : a ∈ Nat.toDigits 10 n := List.mem_reverse.mp ha
-  have hdig : a.isDigit = true :=
-    Nat.isDigit_of_mem_toDigits (b := 10) (n := n) (by omega) (by omega) ha'
-  have hneq : a ≠ '#' := by
-    intro h
-    simp [h] at hdig
-  simp [hneq]
-
-private theorem decodeFreshName_eq (v : String) (n : Nat) :
-    decodeFreshName (v ++ "#" ++ toString n) = (v, n) := by
-  unfold decodeFreshName
-  rw [String.toList_append, String.toList_append, List.reverse_append, List.reverse_append]
-  simp
-  have htake :=
-    List.takeWhile_append_of_pos
-      (l₁ := (Nat.toDigits 10 n).reverse)
-      (l₂ := '#' :: v.toList.reverse)
-      (p := fun c => c != '#')
-      (digit_not_hash_of_mem_toDigits n)
-  have hdrop :=
-    List.dropWhile_append_of_pos
-      (l₁ := (Nat.toDigits 10 n).reverse)
-      (l₂ := '#' :: v.toList.reverse)
-      (p := fun c => c != '#')
-      (digit_not_hash_of_mem_toDigits n)
-  rw [htake, hdrop]
-  have hnat : natStringValue (String.ofList (Nat.toDigits 10 n)) = n := by
-    simpa [natStringValue, Nat.toList_repr] using natStringValue_repr n
-  simp [hnat]
-
-private theorem freshName_injective :
-    Function.Injective (fun p : String × Nat => p.1 ++ "#" ++ toString p.2) := by
-  intro p q h
-  have hp : decodeFreshName (p.1 ++ "#" ++ toString p.2) =
-      decodeFreshName (q.1 ++ "#" ++ toString q.2) := congrArg decodeFreshName h
-  have hp' : decodeFreshName (p.1 ++ "#" ++ toString p.2) = p := by
-    simpa using (decodeFreshName_eq p.1 p.2)
-  have hq' : decodeFreshName (q.1 ++ "#" ++ toString q.2) = q := by
-    simpa using (decodeFreshName_eq q.1 q.2)
-  calc
-    p = decodeFreshName (p.1 ++ "#" ++ toString p.2) := hp'.symm
-    _ = decodeFreshName (q.1 ++ "#" ++ toString q.2) := hp
-    _ = q := hq'
-
 private def heFreshStep (st : List (String × String) × Nat) (v : String) :
     List (String × String) × Nat :=
   if st.1.any (fun p => p.1 == v) then st
@@ -460,16 +414,13 @@ private theorem freshMapping_applyRen_injOn_of_nodup
   intro u hu v hv huv
   rcases freshMapping_applyRen_of_mem_nodup hnd idx hu with ⟨ku, hku, hu'⟩
   rcases freshMapping_applyRen_of_mem_nodup hnd idx hv with ⟨kv, hkv, hv'⟩
-  have hpairs : (u, idx + ku) = (v, idx + kv) := by
-    apply freshName_injective
-    simpa [hu', hv'] using huv
-  have : u = v ∧ idx + ku = idx + kv := by
-    simpa using hpairs
-  exact this.1
+  have same : ScopedString.encode (idx + ku) u = ScopedString.encode (idx + kv) v := by
+    simpa [ScopedString.encode, hu', hv'] using huv
+  exact ((ScopedString.encode_equal_iff (idx + ku) (idx + kv) u v).mp same).2
 
-private theorem collectVars_eq_toLeaTTaAtom_vars_of_depth :
+private theorem collectVars_eq_encodeModelAtom_vars_of_depth :
     ∀ fuel (a : OSLFCore.Atom), atomDepth a + 1 ≤ fuel →
-      collectVars a fuel = (toLeaTTaAtom a).vars := by
+      collectVars a fuel = (encodeModelAtom a).vars := by
   intro fuel
   induction fuel with
   | zero =>
@@ -479,24 +430,24 @@ private theorem collectVars_eq_toLeaTTaAtom_vars_of_depth :
       intro a hdepth
       cases a with
       | symbol s =>
-          simp [collectVars, toLeaTTaAtom, Metta.Atom.vars]
+          simp [collectVars, encodeModelAtom, Metta.Atom.vars]
       | var v =>
-          simp [collectVars, toLeaTTaAtom, Metta.Atom.vars]
+          simp [collectVars, encodeModelAtom, Metta.Atom.vars]
       | grounded g =>
-          simp [collectVars, toLeaTTaAtom, Metta.Atom.vars]
+          simp [collectVars, encodeModelAtom, Metta.Atom.vars]
       | expression es =>
           have hlist :
               ∀ es : List OSLFCore.Atom, listDepth es + 1 ≤ fuel →
                 collectVars.collectVarsList es fuel =
-                  ((toLeaTTaAtoms es).map Metta.Atom.vars).flatten := by
+                  ((encodeModelAtoms es).map Metta.Atom.vars).flatten := by
             intro es
             induction es with
             | nil =>
                 intro _
-                simp [collectVars.collectVarsList, toLeaTTaAtoms]
+                simp [collectVars.collectVarsList, encodeModelAtoms]
             | cons e es ihEs =>
                 intro hes
-                simp [collectVars.collectVarsList, toLeaTTaAtoms, listDepth] at hes ⊢
+                simp [collectVars.collectVarsList, encodeModelAtoms, listDepth] at hes ⊢
                 have hhead : atomDepth e + 1 ≤ fuel := by
                   omega
                 have htail : listDepth es + 1 ≤ fuel := by
@@ -505,62 +456,62 @@ private theorem collectVars_eq_toLeaTTaAtom_vars_of_depth :
           have hes : listDepth es + 1 ≤ fuel := by
             simp [atomDepth] at hdepth
             omega
-          simpa [collectVars, toLeaTTaAtom, Metta.Atom.vars] using hlist es hes
+          simpa [collectVars, encodeModelAtom, Metta.Atom.vars] using hlist es hes
 
 theorem freshenEquation_alphaEq_fst
     (idx : Nat) (lhs rhs : OSLFCore.Atom) (fuel : Nat)
     (hdepth : atomDepth lhs + 1 ≤ fuel) :
-    Metta.AlphaEq (toLeaTTaAtom (freshenEquation idx lhs rhs fuel).1) (toLeaTTaAtom lhs) := by
+    Metta.AlphaEq (encodeModelAtom (freshenEquation idx lhs rhs fuel).1) (encodeModelAtom lhs) := by
   unfold Metta.AlphaEq
   let vars := (collectVars lhs fuel ++ collectVars rhs fuel).eraseDups
   have hrename :=
-    toLeaTTaAtom_freshenEquation_fst idx lhs rhs fuel hdepth
-  have hvarsEq : collectVars lhs fuel = (toLeaTTaAtom lhs).vars :=
-    collectVars_eq_toLeaTTaAtom_vars_of_depth fuel lhs hdepth
-  have hsubset : ∀ v ∈ (toLeaTTaAtom lhs).vars, v ∈ vars := by
+    encodeModelAtom_freshenEquation_fst idx lhs rhs fuel hdepth
+  have hvarsEq : collectVars lhs fuel = (encodeModelAtom lhs).vars :=
+    collectVars_eq_encodeModelAtom_vars_of_depth fuel lhs hdepth
+  have hsubset : ∀ v ∈ (encodeModelAtom lhs).vars, v ∈ vars := by
     intro v hv
     apply List.mem_eraseDups.mpr
     rw [← hvarsEq] at hv
     exact List.mem_append_left _ hv
   have hnd : vars.Nodup := nodup_eraseDups _
   have hinj :
-      Set.InjOn (applyRen (freshMapping idx vars).1) {v | v ∈ (toLeaTTaAtom lhs).vars} := by
+      Set.InjOn (applyRen (freshMapping idx vars).1) {v | v ∈ (encodeModelAtom lhs).vars} := by
     intro u hu v hv huv
     exact freshMapping_applyRen_injOn_of_nodup hnd idx (hsubset u hu) (hsubset v hv) huv
   calc
-    canonicalizeVars (toLeaTTaAtom (freshenEquation idx lhs rhs fuel).1)
+    canonicalizeVars (encodeModelAtom (freshenEquation idx lhs rhs fuel).1)
         = canonicalizeVars
-            (Metta.renameVars (freshMapping idx vars).1 (toLeaTTaAtom lhs)) := by
+            (Metta.renameVars (freshMapping idx vars).1 (encodeModelAtom lhs)) := by
               simpa [vars] using congrArg canonicalizeVars hrename
-    _ = canonicalizeVars (toLeaTTaAtom lhs) :=
+    _ = canonicalizeVars (encodeModelAtom lhs) :=
           canonicalizeVars_renameVars_of_injOn_vars hinj
 
 theorem freshenEquation_alphaEq_snd
     (idx : Nat) (lhs rhs : OSLFCore.Atom) (fuel : Nat)
     (hdepth : atomDepth rhs + 1 ≤ fuel) :
-    Metta.AlphaEq (toLeaTTaAtom (freshenEquation idx lhs rhs fuel).2) (toLeaTTaAtom rhs) := by
+    Metta.AlphaEq (encodeModelAtom (freshenEquation idx lhs rhs fuel).2) (encodeModelAtom rhs) := by
   unfold Metta.AlphaEq
   let vars := (collectVars lhs fuel ++ collectVars rhs fuel).eraseDups
   have hrename :=
-    toLeaTTaAtom_freshenEquation_snd idx lhs rhs fuel hdepth
-  have hvarsEq : collectVars rhs fuel = (toLeaTTaAtom rhs).vars :=
-    collectVars_eq_toLeaTTaAtom_vars_of_depth fuel rhs hdepth
-  have hsubset : ∀ v ∈ (toLeaTTaAtom rhs).vars, v ∈ vars := by
+    encodeModelAtom_freshenEquation_snd idx lhs rhs fuel hdepth
+  have hvarsEq : collectVars rhs fuel = (encodeModelAtom rhs).vars :=
+    collectVars_eq_encodeModelAtom_vars_of_depth fuel rhs hdepth
+  have hsubset : ∀ v ∈ (encodeModelAtom rhs).vars, v ∈ vars := by
     intro v hv
     apply List.mem_eraseDups.mpr
     rw [← hvarsEq] at hv
     exact List.mem_append_right _ hv
   have hnd : vars.Nodup := nodup_eraseDups _
   have hinj :
-      Set.InjOn (applyRen (freshMapping idx vars).1) {v | v ∈ (toLeaTTaAtom rhs).vars} := by
+      Set.InjOn (applyRen (freshMapping idx vars).1) {v | v ∈ (encodeModelAtom rhs).vars} := by
     intro u hu v hv huv
     exact freshMapping_applyRen_injOn_of_nodup hnd idx (hsubset u hu) (hsubset v hv) huv
   calc
-    canonicalizeVars (toLeaTTaAtom (freshenEquation idx lhs rhs fuel).2)
+    canonicalizeVars (encodeModelAtom (freshenEquation idx lhs rhs fuel).2)
         = canonicalizeVars
-            (Metta.renameVars (freshMapping idx vars).1 (toLeaTTaAtom rhs)) := by
+            (Metta.renameVars (freshMapping idx vars).1 (encodeModelAtom rhs)) := by
               simpa [vars] using congrArg canonicalizeVars hrename
-    _ = canonicalizeVars (toLeaTTaAtom rhs) :=
+    _ = canonicalizeVars (encodeModelAtom rhs) :=
           canonicalizeVars_renameVars_of_injOn_vars hinj
 
 /-- The two independent freshening conventions already agree at the canonical
@@ -571,11 +522,11 @@ theorem freshenRule_alphaEq_freshenEquation_fst
     (counter idx : Nat) (lhs rhs : OSLFCore.Atom) (fuel : Nat)
     (hdepth : atomDepth lhs + 1 ≤ fuel) :
     Metta.AlphaEq
-      (Metta.Minimal.freshenRule counter (toLeaTTaAtom lhs) (toLeaTTaAtom rhs)).1
-      (toLeaTTaAtom (freshenEquation idx lhs rhs fuel).1) := by
+      (Metta.Minimal.freshenRule counter (encodeModelAtom lhs) (encodeModelAtom rhs)).1
+      (encodeModelAtom (freshenEquation idx lhs rhs fuel).1) := by
   unfold Metta.AlphaEq
   exact
-    (freshenRule_alphaEq_fst counter (toLeaTTaAtom lhs) (toLeaTTaAtom rhs)).trans
+    (freshenRule_alphaEq_fst counter (encodeModelAtom lhs) (encodeModelAtom rhs)).trans
       (freshenEquation_alphaEq_fst idx lhs rhs fuel hdepth).symm
 
 /-- RHS companion to `freshenRule_alphaEq_freshenEquation_fst`. This is the
@@ -585,154 +536,43 @@ theorem freshenRule_alphaEq_freshenEquation_snd
     (counter idx : Nat) (lhs rhs : OSLFCore.Atom) (fuel : Nat)
     (hdepth : atomDepth rhs + 1 ≤ fuel) :
     Metta.AlphaEq
-      (Metta.Minimal.freshenRule counter (toLeaTTaAtom lhs) (toLeaTTaAtom rhs)).2
-      (toLeaTTaAtom (freshenEquation idx lhs rhs fuel).2) := by
+      (Metta.Minimal.freshenRule counter (encodeModelAtom lhs) (encodeModelAtom rhs)).2
+      (encodeModelAtom (freshenEquation idx lhs rhs fuel).2) := by
   unfold Metta.AlphaEq
   exact
-    (freshenRule_alphaEq_snd counter (toLeaTTaAtom lhs) (toLeaTTaAtom rhs)).trans
+    (freshenRule_alphaEq_snd counter (encodeModelAtom lhs) (encodeModelAtom rhs)).trans
       (freshenEquation_alphaEq_snd idx lhs rhs fuel hdepth).symm
 
-private theorem resolve_eq_lookup_or_none_of_noVar
-    {b : Bindings} (hno : NoVarAssignmentValues b) :
-    ∀ fuel v, b.resolve v fuel = match fuel with | 0 => none | _ + 1 => b.lookup v := by
-  intro fuel v
-  cases fuel with
-  | zero =>
-      rfl
-  | succ fuel =>
-      unfold Bindings.resolve
-      cases hlookup : b.lookup v with
-      | none =>
-          rfl
-      | some val =>
-          cases val with
-          | var x =>
-              exact False.elim (hno hlookup)
-          | symbol s =>
-              rfl
-          | grounded g =>
-              rfl
-          | expression es =>
-              rfl
-
-private theorem resolve_eq_lookup_or_none_of_keysRenamedBy_noVar
-    (r : VarRenaming) {b b' : Bindings}
-    (hrel : BindingsKeysRenamedBy r b b')
-    (hno : NoVarAssignmentValues b) :
-    ∀ fuel v,
-      b'.resolve (r.rename v) fuel =
-        match fuel with | 0 => none | _ + 1 => b'.lookup (r.rename v) := by
-  intro fuel v
-  cases fuel with
-  | zero =>
-      rfl
-  | succ fuel =>
-      unfold Bindings.resolve
-      cases hlookup : b.lookup v with
-      | none =>
-          have hnone' : b'.lookup (r.rename v) = none := by
-            have hbound := hrel.bound_iff v
-            simp [hlookup] at hbound
-            exact hbound
-          rw [hnone']
-      | some val =>
-          have hlookup' : b'.lookup (r.rename v) = some val :=
-            hrel.forward v val hlookup
-          cases val with
-          | var x =>
-              exact False.elim (hno hlookup)
-          | symbol s =>
-              rw [hlookup']
-          | grounded g =>
-              rw [hlookup']
-          | expression es =>
-              rw [hlookup']
-
-/-- When a pattern-key renaming leaves all matched values fixed and the original
-bindings carry no variable-valued assignments, applying the renamed bindings to
-the renamed atom computes the same result as renaming the original HE
-application result. This is the core HE-side transport lemma behind the
-restricted no-chain equation bridge: renamed matcher keys are harmless once
-recursive variable chains are absent. -/
-private theorem applyAtomTotal_apply_of_bindingsKeysRenamedBy_noVar
-    (r : VarRenaming) {b b' : Bindings}
-    (hrel : BindingsKeysRenamedBy r b b')
-    (hno : NoVarAssignmentValues b)
-    (hfix : ∀ {v val}, b.lookup v = some val → applyAtomTotal r val = val) :
-    ∀ fuel a,
-      b'.apply (applyAtomTotal r a) fuel = applyAtomTotal r (b.apply a fuel) := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro a
-      simp [Bindings.apply]
-  | succ fuel ih =>
-      intro a
-      cases a with
-      | symbol s =>
-          simp [Bindings.apply, applyAtomTotal]
-      | grounded g =>
-          simp [Bindings.apply, applyAtomTotal]
-      | expression es =>
-          simp [Bindings.apply, applyAtomTotal]
-          intro a ha
-          exact ih a
-      | var v =>
-          cases fuel with
-          | zero =>
-              simp [Bindings.apply, Bindings.resolve, applyAtomTotal]
-          | succ fuel =>
-              cases hlookup : b.lookup v with
-              | none =>
-                  have hnone' : b'.lookup (r.rename v) = none := by
-                    have hbound := hrel.bound_iff v
-                    simp [hlookup] at hbound
-                    exact hbound
-                  simp [Bindings.apply, Bindings.resolve, applyAtomTotal, hlookup, hnone']
-              | some val =>
-                  have hlookup' : b'.lookup (r.rename v) = some val :=
-                    hrel.forward v val hlookup
-                  have hfixed : applyAtomTotal r val = val := hfix hlookup
-                  cases val with
-                  | var x =>
-                      exact False.elim (hno hlookup)
-                  | symbol s =>
-                      simp [Bindings.apply, Bindings.resolve, applyAtomTotal, hlookup, hlookup', hfixed]
-                  | grounded g =>
-                      simp [Bindings.apply, Bindings.resolve, applyAtomTotal, hlookup, hlookup', hfixed]
-                  | expression es =>
-                      simp [Bindings.apply, Bindings.resolve, applyAtomTotal, hlookup, hlookup', hfixed]
-
-private theorem toLeaTTaAtom_applyAtomTotal_eq_renBy
+private theorem encodeModelAtom_applyAtomTotal_eq_renBy
     (r : VarRenaming) :
-    ∀ a : OSLFCore.Atom, toLeaTTaAtom (applyAtomTotal r a) = renBy r.rename (toLeaTTaAtom a)
-  | .symbol _ => by simp [applyAtomTotal, toLeaTTaAtom, renBy]
-  | .var _ => by simp [applyAtomTotal, toLeaTTaAtom]
-  | .grounded _ => by simp [applyAtomTotal, toLeaTTaAtom, renBy]
+    ∀ a : OSLFCore.Atom, encodeModelAtom (applyAtomTotal r a) = renBy r.rename (encodeModelAtom a)
+  | .symbol _ => by simp [applyAtomTotal, encodeModelAtom, renBy]
+  | .var _ => by simp [applyAtomTotal, encodeModelAtom]
+  | .grounded _ => by simp [applyAtomTotal, encodeModelAtom, renBy]
   | .expression es =>
       by
-        simp [applyAtomTotal, toLeaTTaAtom, toLeaTTaAtoms_applyAtomTotal_eq_map_renBy r es]
+        simp [applyAtomTotal, encodeModelAtom, encodeModelAtoms_applyAtomTotal_eq_map_renBy r es]
 where
-  toLeaTTaAtoms_applyAtomTotal_eq_map_renBy
+  encodeModelAtoms_applyAtomTotal_eq_map_renBy
       (r : VarRenaming) :
       ∀ es : List OSLFCore.Atom,
-        toLeaTTaAtoms (es.map (applyAtomTotal r)) =
-          (toLeaTTaAtoms es).map (renBy r.rename)
+        encodeModelAtoms (es.map (applyAtomTotal r)) =
+          (encodeModelAtoms es).map (renBy r.rename)
     | [] => rfl
     | e :: es => by
-        simp [toLeaTTaAtoms_applyAtomTotal_eq_map_renBy r es,
-          toLeaTTaAtom_applyAtomTotal_eq_renBy r e]
+        simp [encodeModelAtoms_applyAtomTotal_eq_map_renBy r es,
+          encodeModelAtom_applyAtomTotal_eq_renBy r e]
 
 /-- Any injective HE variable renaming is invisible to LeaTTa's canonical
 interface after translation: the renamed HE atom is alpha-equivalent to the
 original one. This is the free-metavariable half of the canonical-hub story,
 separate from the binder-level de Bruijn layer. -/
-private theorem alphaEq_toLeaTTaAtom_applyAtomTotal_of_injective
+private theorem alphaEq_encodeModelAtom_applyAtomTotal_of_injective
     (r : VarRenaming) (hr : r.Injective) (a : OSLFCore.Atom) :
-    Metta.AlphaEq (toLeaTTaAtom (applyAtomTotal r a)) (toLeaTTaAtom a) := by
+    Metta.AlphaEq (encodeModelAtom (applyAtomTotal r a)) (encodeModelAtom a) := by
   unfold Metta.AlphaEq
-  rw [toLeaTTaAtom_applyAtomTotal_eq_renBy]
-  exact canonicalizeVars_renBy_of_injective hr (toLeaTTaAtom a)
+  rw [encodeModelAtom_applyAtomTotal_eq_renBy]
+  exact canonicalizeVars_renBy_of_injective hr (encodeModelAtom a)
 
 mutual
 
@@ -768,33 +608,34 @@ theorem visible_successor_of_keyRenamed_instantiated_item
     {items : List Metta.Minimal.Item}
     (r : VarRenaming) (hr : r.Injective)
     (hrel : BindingsKeysRenamedBy r qb qb')
-    (hno : NoVarAssignmentValues qb)
     (hno' : NoVarAssignmentValues qb')
+    (heq' : qb'.equalities = [])
     (hkeys' : AssignmentsNodup qb')
+    (hfresh' : ValueKeysFreshForValues (toLeaTTaMatchBindings qb'))
     (hfix : ∀ {v val}, qb.lookup v = some val → applyAtomTotal r val = val)
     (hdepthRenamed : atomDepth (applyAtomTotal r rhs) + 2 ≤ fuel)
     (hitem :
       Metta.Minimal.evalResult prev
-          (Metta.instantiate (toLeaTTaMatchBindings qb') (toLeaTTaAtom (applyAtomTotal r rhs)))
+          (Metta.instantiate (toLeaTTaMatchBindings qb') (encodeModelAtom (applyAtomTotal r rhs)))
           (toLeaTTaMatchBindings qb') ∈ items) :
     ∃ emitted m,
       Metta.Minimal.evalResult prev emitted m ∈ items ∧
-      Metta.AlphaEq emitted (toLeaTTaAtom (qb.apply rhs fuel)) := by
+      Metta.AlphaEq emitted (encodeModelAtom (qb.apply rhs fuel)) := by
   obtain ⟨emitted, m, hmem, halphaRenamed⟩ :=
     visible_successor_of_instantiated_item
       (rhs := applyAtomTotal r rhs) (qb := qb') (fuel := fuel)
       (prev := prev) (items := items)
-      hno' hkeys' hdepthRenamed hitem
+      heq' hno' hkeys' hfresh' hdepthRenamed hitem
+  rw [Bindings.applyFull_no_equalities heq'] at halphaRenamed
   have happly :
       qb'.apply (applyAtomTotal r rhs) fuel = applyAtomTotal r (qb.apply rhs fuel) :=
-    applyAtomTotal_apply_of_bindingsKeysRenamedBy_noVar
-      r hrel hno (a := rhs) (fuel := fuel) hfix
+    apply_keysRenamed r hr hrel hfix fuel rhs
   have halphaApply :
       Metta.AlphaEq
-        (toLeaTTaAtom (qb'.apply (applyAtomTotal r rhs) fuel))
-        (toLeaTTaAtom (qb.apply rhs fuel)) := by
+        (encodeModelAtom (qb'.apply (applyAtomTotal r rhs) fuel))
+        (encodeModelAtom (qb.apply rhs fuel)) := by
     rw [happly]
-    exact alphaEq_toLeaTTaAtom_applyAtomTotal_of_injective r hr (qb.apply rhs fuel)
+    exact alphaEq_encodeModelAtom_applyAtomTotal_of_injective r hr (qb.apply rhs fuel)
   refine ⟨emitted, m, hmem, ?_⟩
   unfold Metta.AlphaEq at halphaRenamed halphaApply ⊢
   exact halphaRenamed.trans halphaApply
@@ -802,8 +643,9 @@ theorem visible_successor_of_keyRenamed_instantiated_item
 /-- Same restricted bridge, but with the LeaTTa-side nodup and renamed-depth
 facts discharged from an actual renamed successful match. This is the form the
 next transport proof wants: once the renamed matcher witness has been built,
-the remaining obligations are the semantic no-var and value-fix conditions,
-not bookkeeping about duplicate keys or structural depth. -/
+    the remaining obligations are the semantic no-var, equality-free,
+    value-freshness, and value-fix conditions, not bookkeeping about duplicate
+    keys or structural depth. -/
 theorem visible_successor_of_keyRenamed_instantiated_item_of_match
     {lhs target rhs : OSLFCore.Atom}
     {qb qb' : Bindings} {fuel : Nat} {prev : Metta.Minimal.Stack}
@@ -811,17 +653,18 @@ theorem visible_successor_of_keyRenamed_instantiated_item_of_match
     (r : VarRenaming) (hr : r.Injective)
     (hmatch' : simpleMatch (applyAtomTotal r lhs) target Bindings.empty fuel = some qb')
     (hrel : BindingsKeysRenamedBy r qb qb')
-    (hno : NoVarAssignmentValues qb)
     (hno' : NoVarAssignmentValues qb')
+    (heq' : qb'.equalities = [])
+    (hfresh' : ValueKeysFreshForValues (toLeaTTaMatchBindings qb'))
     (hfix : ∀ {v val}, qb.lookup v = some val → applyAtomTotal r val = val)
     (hdepth : atomDepth rhs + 2 ≤ fuel)
     (hitem :
       Metta.Minimal.evalResult prev
-          (Metta.instantiate (toLeaTTaMatchBindings qb') (toLeaTTaAtom (applyAtomTotal r rhs)))
+          (Metta.instantiate (toLeaTTaMatchBindings qb') (encodeModelAtom (applyAtomTotal r rhs)))
           (toLeaTTaMatchBindings qb') ∈ items) :
     ∃ emitted m,
       Metta.Minimal.evalResult prev emitted m ∈ items ∧
-      Metta.AlphaEq emitted (toLeaTTaAtom (qb.apply rhs fuel)) := by
+      Metta.AlphaEq emitted (encodeModelAtom (qb.apply rhs fuel)) := by
   have hkeys' : AssignmentsNodup qb' :=
     simpleMatch_assignmentsNodup hmatch'
   have hdepthRenamed : atomDepth (applyAtomTotal r rhs) + 2 ≤ fuel := by
@@ -830,7 +673,7 @@ theorem visible_successor_of_keyRenamed_instantiated_item_of_match
     visible_successor_of_keyRenamed_instantiated_item
       (rhs := rhs) (qb := qb) (qb' := qb') (fuel := fuel)
       (prev := prev) (items := items)
-      r hr hrel hno hno' hkeys' hfix hdepthRenamed hitem
+      r hr hrel hno' heq' hkeys' hfresh' hfix hdepthRenamed hitem
 
 private theorem applyAtomTotal_lookup_fixed_of_target_fixed_match
     (r : VarRenaming) (hr : r.Injective)
@@ -856,8 +699,8 @@ private theorem applyAtomTotal_lookup_fixed_of_target_fixed_match
 /-- Disjoint-name specialization of the restricted bridge: if the target atom
 is literally fixed by the key renaming, then the matcher-value-fix condition is
 automatic. This isolates a real sound fragment where the canonical-hub bridge
-needs only the renamed witness, no-var hypotheses, and the two successful
-matches. -/
+    needs only the renamed witness, explicit equality/freshness invariants,
+    a no-var hypothesis, and the two successful matches. -/
 theorem visible_successor_of_keyRenamed_instantiated_item_of_matches_targetFixed
     {lhs target rhs : OSLFCore.Atom}
     {qb qb' : Bindings} {fuel : Nat} {prev : Metta.Minimal.Stack}
@@ -867,16 +710,17 @@ theorem visible_successor_of_keyRenamed_instantiated_item_of_matches_targetFixed
     (hmatch : simpleMatch lhs target Bindings.empty fuel = some qb)
     (hmatch' : simpleMatch (applyAtomTotal r lhs) target Bindings.empty fuel = some qb')
     (hrel : BindingsKeysRenamedBy r qb qb')
-    (hno : NoVarAssignmentValues qb)
     (hno' : NoVarAssignmentValues qb')
+    (heq' : qb'.equalities = [])
+    (hfresh' : ValueKeysFreshForValues (toLeaTTaMatchBindings qb'))
     (hdepth : atomDepth rhs + 2 ≤ fuel)
     (hitem :
       Metta.Minimal.evalResult prev
-          (Metta.instantiate (toLeaTTaMatchBindings qb') (toLeaTTaAtom (applyAtomTotal r rhs)))
+          (Metta.instantiate (toLeaTTaMatchBindings qb') (encodeModelAtom (applyAtomTotal r rhs)))
           (toLeaTTaMatchBindings qb') ∈ items) :
     ∃ emitted m,
       Metta.Minimal.evalResult prev emitted m ∈ items ∧
-      Metta.AlphaEq emitted (toLeaTTaAtom (qb.apply rhs fuel)) := by
+      Metta.AlphaEq emitted (encodeModelAtom (qb.apply rhs fuel)) := by
   have hfix :
       ∀ {v val}, qb.lookup v = some val → applyAtomTotal r val = val :=
     applyAtomTotal_lookup_fixed_of_target_fixed_match r hr htarget hmatch
@@ -885,6 +729,6 @@ theorem visible_successor_of_keyRenamed_instantiated_item_of_matches_targetFixed
       (lhs := lhs) (target := target) (rhs := rhs)
       (qb := qb) (qb' := qb') (fuel := fuel)
       (prev := prev) (items := items)
-      r hr hmatch' hrel hno hno' hfix hdepth hitem
+      r hr hmatch' hrel hno' heq' hfresh' hfix hdepth hitem
 
 end Mettapedia.Languages.MeTTa.HE.CanonicalEquationBridge

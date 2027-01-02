@@ -850,8 +850,8 @@ theorem finite_speed (d : X → X → ℕ) (self : ∀ a, d a a = 0)
       ∃ u < t, ∃ b, live u b ∧ d b a ≤ 2*(t-u)) :
     ∀ t a, live t a → ∃ k ≤ t, ∃ b, source k b ∧ d b a ≤ 2*(t-k) := by
   intro t
-  induction t using Nat.strong_induction_on with
-  | h t ih =>
+  induction t using Nat.strongRecOn with
+  | ind t ih =>
     intro a ha
     rcases step t a ha with h|⟨u,hu,b,hb,hd⟩
     · exact ⟨t,le_rfl,a,h,by rw [self]; omega⟩
@@ -1117,7 +1117,7 @@ def law (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) : Probabil
   ProbabilityMeasure.map
     (⟨tilted β z V H, tilted_probability β z V H⟩ :
       ProbabilityMeasure (Field (doubleIndex n)))
-    (f := fun U => H U / β) (by fun_prop)
+    (fun U => H U / β)
 
 theorem log_laplace (β z s : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) :
     Real.log (∫ y, Real.exp (s*y) ∂(law β z V H : Measure ℝ)) =
@@ -1499,11 +1499,11 @@ lemma vacuum_probability {K δ : ℝ} (hd : 0 < δ)
       (𝓝 ((μ : Measure ℝ) {0})) := by
   have he : Set.Iic (δ/2) =ᵐ[(μ : Measure ℝ)] ({0} : Set ℝ) := by
     filter_upwards [h] with y hy
-    change (y ≤ δ/2) = (y = 0)
+    change y ≤ δ/2 ↔ y = 0
     rcases hy with rfl | hy
     · simp
       positivity
-    · exact propext (iff_of_false (by linarith [hy.1]) (by linarith [hy.1]))
+    · exact iff_of_false (by linarith [hy.1]) (by linarith [hy.1])
   rw [← measure_congr he]
   apply ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' ht
   rw [frontier_Iic]
@@ -3178,14 +3178,20 @@ lemma stiffness_le (v : Link 4 n → ℝ) (U : Field (doubleIndex n)) :
 
 lemma continuous_stiffness (v : Link 4 n → ℝ) : Continuous (stiffness v) := by
   unfold stiffness pairing
-  exact continuous_finsetSum _ (fun l _ =>
-    continuous_const.mul (continuous_const.inner (SU2WilsonAveragedPaths.continuous_mean l)))
+  apply continuous_finsetSum
+  intro l _
+  have hp := (continuous_const (y := SU2WilsonCoordinates.quaternion 1)).inner
+    (SU2WilsonAveragedPaths.continuous_mean l) (𝕜 := ℝ)
+  exact hp.const_mul (2 * v l ^ 2)
 
 lemma continuous_current (v : Link 4 n → ℝ) (a : Frame) (g : ℝ) :
     Continuous (current v a g) := by
   unfold current tangentPair
-  exact continuous_finsetSum _ (fun l _ =>
-    continuous_const.mul (continuous_const.inner (SU2WilsonAveragedPaths.continuous_mean l)))
+  apply continuous_finsetSum
+  intro l _
+  have hp := (continuous_const (y := WilsonKernelOutputResponse.generator a *
+    SU2WilsonCoordinates.quaternion 1)).inner (SU2WilsonAveragedPaths.continuous_mean l) (𝕜 := ℝ)
+  exact hp.const_mul (4 / g * v l)
 
 private lemma rotation_ratio (s : ℝ) (q : ℍ) (a : Frame) (u : ℝ) :
     log (rho s q (flow a u)) - log (rho s q 1) =

@@ -300,8 +300,9 @@ def probe (n j : ℕ) (s : ℝ) (i : Fin 4) (q : ℍ) : C(History n j, ℝ) :=
     apply continuous_finsetSum
     intro l _
     split_ifs
-    · exact continuous_const.mul (continuous_const.inner
-        ((continuous_mean l).comp (incoming_continuous n j)))
+    · have hq : Continuous (fun _ : History n j => q) := continuous_const
+      have hm := (continuous_mean l).comp (incoming_continuous n j)
+      exact continuous_const.mul (hq.inner hm)
     · exact continuous_const⟩
 
 def unitI : ℍ := ⟨0,1,0,0⟩

@@ -80,7 +80,7 @@ lemma rowVector_tsum {n : ℕ} (j : ℕ) (U : Field n) (p : Plane 4) (b : Bool) 
   apply (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Site 4 n=>ℍ)).injective
   rw [ContinuousLinearEquiv.map_tsum]
   funext x
-  rw [tsum_apply ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Site 4 n=>ℍ)).summable.mpr
+  rw [Pi.tsum_apply ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Site 4 n=>ℍ)).summable.mpr
     (summable_rowVector j U p b))]
   rfl
 

@@ -118,12 +118,6 @@ theorem strain_cyclic_eq_principalValue {vort : Space → Space}
   push_cast
   ring
 
-private theorem continuous_hessian {f : Space → ℝ} (hf : ContDiff ℝ ∞ f)
-    (hc : HasCompactSupport f) (i j : Fin 3) :
-    Continuous (pd3 i (pd3 j (newton3 f))) :=
-  (Lit3.newton3_poisson_aux_pdSmooth _
-    (Lit3.newton3_poisson_aux_pdSmooth _ (Lit3.newton3_smooth _ hf hc).1 j) i).continuous
-
 theorem exists_eLpNorm_strain_diagonal_le (i : Fin 3) (p : ℝ) (hp : 1 < p) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ vort : Space → Space, ContDiff ℝ ∞ vort → HasCompactSupport vort →
       eLpNorm (fun x ↦ strainRateApply (velocity vort) x (e3 i) i) (ENNReal.ofReal p) volume ≤
@@ -139,11 +133,11 @@ theorem exists_eLpNorm_strain_diagonal_le (i : Fin 3) (p : ℝ) (hp : 1 < p) :
     hc.comp_left (g := fun z : Space ↦ z k) rfl
   have hcoord (k : Fin 3) : eLpNorm (fun y ↦ vort y k) (ENNReal.ofReal p) volume ≤
       eLpNorm vort (ENNReal.ofReal p) volume :=
-    eLpNorm_mono (fun x ↦ PiLp.norm_apply_le (vort x) k)
+    eLpNorm_mono (hs k).continuous.aestronglyMeasurable (fun x ↦ PiLp.norm_apply_le (vort x) k)
   let A := pd3 i (pd3 (i + 1) (newton3 (fun y ↦ vort y (i + 2))))
   let B := pd3 i (pd3 (i + 2) (newton3 (fun y ↦ vort y (i + 1))))
-  have hA : Continuous A := continuous_hessian (hs _) (hcs _) _ _
-  have hB : Continuous B := continuous_hessian (hs _) (hcs _) _ _
+  have hA : Continuous A := continuous_newtonianHessian (hs _) (hcs _) _ _
+  have hB : Continuous B := continuous_newtonianHessian (hs _) (hcs _) _ _
   have hbA := (hb₁ _ (hs _) (hcs _)).trans (mul_le_mul_right (hcoord (i + 2)) _)
   have hbB := (hb₂ _ (hs _) (hcs _)).trans (mul_le_mul_right (hcoord (i + 1)) _)
   have hp' : 1 ≤ ENNReal.ofReal p := by simpa using ENNReal.ofReal_le_ofReal hp.le
@@ -151,7 +145,7 @@ theorem exists_eLpNorm_strain_diagonal_le (i : Fin 3) (p : ℝ) (hp : 1 < p) :
   change eLpNorm (-A + B) (ENNReal.ofReal p) volume ≤ _
   calc eLpNorm (-A + B) (ENNReal.ofReal p) volume
       ≤ eLpNorm (-A) (ENNReal.ofReal p) volume + eLpNorm B (ENNReal.ofReal p) volume :=
-        eLpNorm_add_le hA.neg.aestronglyMeasurable hB.aestronglyMeasurable hp'
+        eLpNorm_add_le hp'
     _ = eLpNorm A (ENNReal.ofReal p) volume + eLpNorm B (ENNReal.ofReal p) volume := by
       rw [eLpNorm_neg]
     _ ≤ ENNReal.ofReal C₁ * eLpNorm vort (ENNReal.ofReal p) volume +
@@ -174,15 +168,15 @@ theorem exists_eLpNorm_strain_cyclic_le (i : Fin 3) (p : ℝ) (hp : 1 < p) :
     hc.comp_left (g := fun z : Space ↦ z k) rfl
   have hcoord (k : Fin 3) : eLpNorm (fun y ↦ vort y k) (ENNReal.ofReal p) volume ≤
       eLpNorm vort (ENNReal.ofReal p) volume :=
-    eLpNorm_mono (fun x ↦ PiLp.norm_apply_le (vort x) k)
+    eLpNorm_mono (hs k).continuous.aestronglyMeasurable (fun x ↦ PiLp.norm_apply_le (vort x) k)
   let D := fun x ↦ pd3 i (pd3 i (newton3 (fun y ↦ vort y (i + 2)))) x -
     pd3 (i + 1) (pd3 (i + 1) (newton3 (fun y ↦ vort y (i + 2)))) x
   let A := pd3 (i + 1) (pd3 (i + 2) (newton3 (fun y ↦ vort y (i + 1))))
   let B := pd3 i (pd3 (i + 2) (newton3 (fun y ↦ vort y i)))
-  have hD : Continuous D := (continuous_hessian (hs (i + 2)) (hcs (i + 2)) i i).sub
-    (continuous_hessian (hs (i + 2)) (hcs (i + 2)) (i + 1) (i + 1))
-  have hA : Continuous A := continuous_hessian (hs (i + 1)) (hcs (i + 1)) (i + 1) (i + 2)
-  have hB : Continuous B := continuous_hessian (hs i) (hcs i) i (i + 2)
+  have hD : Continuous D := (continuous_newtonianHessian (hs (i + 2)) (hcs (i + 2)) i i).sub
+    (continuous_newtonianHessian (hs (i + 2)) (hcs (i + 2)) (i + 1) (i + 1))
+  have hA : Continuous A := continuous_newtonianHessian (hs (i + 1)) (hcs (i + 1)) (i + 1) (i + 2)
+  have hB : Continuous B := continuous_newtonianHessian (hs i) (hcs i) i (i + 2)
   have hbD := (hb₀ (fun y ↦ vort y (i + 2)) (hs (i + 2)) (hcs (i + 2))).trans
     (mul_le_mul_right (hcoord (i + 2)) _)
   have hbA := (hb₁ (fun y ↦ vort y (i + 1)) (hs (i + 1)) (hcs (i + 1))).trans
@@ -199,16 +193,16 @@ theorem exists_eLpNorm_strain_cyclic_le (i : Fin 3) (p : ℝ) (hp : 1 < p) :
   calc eLpNorm (fun x ↦ strainRateApply (velocity vort) x (e3 (i + 1)) i)
         (ENNReal.ofReal p) volume
       ≤ eLpNorm (D + A - B) (ENNReal.ofReal p) volume := by
-        exact eLpNorm_mono hpoint
+        refine eLpNorm_mono ?_ hpoint
+        simp_rw [strain_cyclic_eq_hessians hvort hc]
+        exact (((hD.add hA).sub hB).div_const 2).aestronglyMeasurable
     _ ≤ eLpNorm (D + A) (ENNReal.ofReal p) volume + eLpNorm B (ENNReal.ofReal p) volume :=
       by
-        exact eLpNorm_sub_le (f := D + A) (g := B)
-          (hD.add hA).aestronglyMeasurable hB.aestronglyMeasurable hp'
+        exact eLpNorm_sub_le (f := D + A) (g := B) hp'
     _ ≤ (eLpNorm D (ENNReal.ofReal p) volume + eLpNorm A (ENNReal.ofReal p) volume) +
         eLpNorm B (ENNReal.ofReal p) volume :=
       by
-        exact add_le_add (eLpNorm_add_le (f := D) (g := A)
-          hD.aestronglyMeasurable hA.aestronglyMeasurable hp') le_rfl
+        exact add_le_add (eLpNorm_add_le (f := D) (g := A) hp') le_rfl
     _ ≤ (ENNReal.ofReal C₀ * eLpNorm vort (ENNReal.ofReal p) volume +
         ENNReal.ofReal C₁ * eLpNorm vort (ENNReal.ofReal p) volume) +
         ENNReal.ofReal C₂ * eLpNorm vort (ENNReal.ofReal p) volume :=
@@ -296,13 +290,6 @@ theorem exists_eLpNorm_strainOperator_le (p : ℝ) (hp : 1 < p) :
       (hS.clm_apply continuous_const)
   let H (j i : Fin 3) : Space → ℝ :=
     fun x ↦ ‖strainRateApply (velocity vort) x (e3 j) i‖
-  have hH (j i : Fin 3) : Continuous (H j i) := (hentry j i).norm
-  have hsum (j : Fin 3) : Continuous (∑ i, H j i) := by
-    have he : (∑ i, H j i) = fun x ↦ ∑ i, H j i x := by
-      funext x
-      simp only [Finset.sum_apply]
-    rw [he]
-    exact continuous_finsetSum Finset.univ (fun i _ ↦ hH j i)
   have hp' : 1 ≤ ENNReal.ofReal p := by simpa using ENNReal.ofReal_le_ofReal hp.le
   have hdom (x : Space) : ‖strainOperator (velocity vort) x‖ ≤ (∑ j, ∑ i, H j i) x := by
     simpa only [Finset.sum_apply] using norm_strainOperator_le_sum_entries (velocity vort) x
@@ -313,18 +300,18 @@ theorem exists_eLpNorm_strainOperator_le (p : ℝ) (hp : 1 < p) :
     exact ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ hC j i)
   calc eLpNorm (strainOperator (velocity vort)) (ENNReal.ofReal p) volume
       ≤ eLpNorm (∑ j, ∑ i, H j i) (ENNReal.ofReal p) volume :=
-        eLpNorm_mono_ae_real (Filter.Eventually.of_forall hdom)
+        eLpNorm_mono_ae_real hS.aestronglyMeasurable (Filter.Eventually.of_forall hdom)
     _ ≤ ∑ j, eLpNorm (∑ i, H j i) (ENNReal.ofReal p) volume :=
-      eLpNorm_sum_le (fun j _ ↦ (hsum j).aestronglyMeasurable) hp'
+      eLpNorm_sum_le hp'
     _ ≤ ∑ j, ∑ i, eLpNorm (H j i) (ENNReal.ofReal p) volume :=
       Finset.sum_le_sum (fun j _ ↦
-        eLpNorm_sum_le (fun i _ ↦ (hH j i).aestronglyMeasurable) hp')
+        eLpNorm_sum_le hp')
     _ ≤ ∑ j, ∑ i, ENNReal.ofReal (C j i) * eLpNorm vort (ENNReal.ofReal p) volume := by
       apply Finset.sum_le_sum
       intro j _
       apply Finset.sum_le_sum
       intro i _
-      simpa only [H, eLpNorm_norm] using hb j i vort hvort hc
+      simpa only [H, eLpNorm_norm _ (hentry j i).aestronglyMeasurable] using hb j i vort hvort hc
     _ = _ := by simp only [hconstants, Finset.sum_mul]
 
 theorem memLp_strainOperator {vort : Space → Space} (hvort : ContDiff ℝ ∞ vort)
@@ -333,7 +320,7 @@ theorem memLp_strainOperator {vort : Space → Space} (hvort : ContDiff ℝ ∞ 
   obtain ⟨C, _, hb⟩ := exists_eLpNorm_strainOperator_le p hp
   have hv : MemLp vort (ENNReal.ofReal p) volume :=
     hvort.continuous.memLp_of_hasCompactSupport hc
-  exact ⟨(continuous_strainOperator (contDiff_velocity hvort hc)).aestronglyMeasurable,
-    (hb vort hvort hc).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hv.eLpNorm_lt_top)⟩
+  exact memLp_iff.mpr ((hb vort hvort hc).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hv.eLpNorm_lt_top))
 
 end Mettapedia.FluidDynamics.NavierStokes.WholeSpaceBiotSavart

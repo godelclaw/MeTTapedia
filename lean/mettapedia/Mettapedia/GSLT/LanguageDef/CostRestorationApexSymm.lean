@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelationQuoteArm
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelationQuoteArm
 
 /-!
 # Leaf-frame transposition and depth invariance for stable assignments
@@ -14,6 +16,9 @@ the false generalization that every stopped cell has empty target support:
 the depth quantifier in restoration premises is discharged by value
 closedness, not by a support-shape claim.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -145,7 +150,7 @@ theorem substituteAt_eq_of_liftStable_on_freeFvars
       apply inductionHypothesis argument membership
       intro name nameMembership shift
       apply stable name
-      simp only [Pattern.freeFvarNames]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
       exact List.mem_flatMap.mpr ⟨argument, membership, nameMembership⟩
   | hlambda binder body inductionHypothesis =>
       simp only [substituteAt]
@@ -181,7 +186,7 @@ theorem substituteAt_eq_of_liftStable_on_freeFvars
       apply inductionHypothesis element membership
       intro name nameMembership shift
       apply stable name
-      simp only [Pattern.freeFvarNames, List.mem_append]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
       exact Or.inl (List.mem_flatMap.mpr ⟨element, membership, nameMembership⟩)
 
 end ReflectiveContextSupport

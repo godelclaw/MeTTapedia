@@ -1,4 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.Conditional
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Conditional
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
 
 /-!
 # A computable universal interpreter with auxiliary input
@@ -16,20 +19,11 @@ Keeping that stronger construction separate prevents a plain interpreter from
 silently being advertised as prefix-free.
 -/
 
+@[expose] public section
+
 namespace KolmogorovComplexity
 
 open scoped Classical
-
-/-- A partial algorithm with a program and an auxiliary condition. -/
-abbrev ConditionalAlgorithm := BinString → BinString →. BinString
-
-/-- Uniform universality for conditional partial-recursive algorithms.  The
-compiler prefix may depend on the simulated algorithm, but not on the payload
-program, condition, or output. -/
-def IsUniversalConditional (U : ConditionalAlgorithm) : Prop :=
-  ∀ V : ConditionalAlgorithm, Partrec₂ V →
-    ∃ compilerPrefix : BinString, ∀ p condition x,
-      x ∈ V p condition → x ∈ U (compilerPrefix ++ p) condition
 
 /-- Read the unary machine index at the front of a program.  Malformed inputs
 containing no delimiter are assigned the length of the complete input; this

@@ -35,7 +35,7 @@ theorem paired_rank [DecidableEq I] (l r : I → J → K) (c d : K)
           by_cases e : i = j <;> simp [e]
           ring
         _ = ∑ k, (∑ i, g i • l i) k * r j k := by
-          simp only [sum_apply,Pi.smul_apply,smul_eq_mul,sum_mul,mul_sum,mul_assoc]
+          simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,sum_mul,mul_sum,mul_assoc]
           rw [sum_comm]
         _ = 0 := by rw [hg]; simp
     intro j

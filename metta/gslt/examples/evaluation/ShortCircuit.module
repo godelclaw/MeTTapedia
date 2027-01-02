@@ -1,0 +1,20 @@
+Module ShortCircuit {
+  Theory Bool() {
+    Types { Exp; }
+    Terms {
+      "True" . |- "true" : Exp;
+      "False" . |- "false" : Exp;
+      "Boom" . |- "boom" : Exp;
+      "Loop" . |- "loop" : Exp;
+      "And" . left:Exp, right:Exp |- left "&&" right : Exp;
+      priorities left And;
+    }
+    Equations {}
+    Rewrites {
+      AndTrue : "And"("True", y) ~> y;
+      AndFalse : "And"("False", y) ~> "False";
+      Effect : "Loop" ~> "Boom";
+    }
+  }
+  theory Bool()
+}

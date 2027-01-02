@@ -54,7 +54,7 @@ def interiorDualIsoFullDualInduce {source : SourceTrail G}
         (orbitFaceBoundary embedded.cellulation.rotation.toRotationSystem)
         (Finset.univ : Finset
           (OrbitFace embedded.cellulation.rotation.toRotationSystem))).induce
-        (fun face => face.1 ∈ embedded.cellulation.interiorFaces) where
+        {face | face.1 ∈ embedded.cellulation.interiorFaces} where
   toEquiv := embedded.internalFaceToFullFace
   map_rel_iff' := by
     intro left right
@@ -102,7 +102,7 @@ theorem internalDualConnected_iff_fullDualInduceConnected
         (orbitFaceBoundary embedded.cellulation.rotation.toRotationSystem)
         (Finset.univ : Finset
           (OrbitFace embedded.cellulation.rotation.toRotationSystem))).induce
-        (fun face => face.1 ∈ embedded.cellulation.interiorFaces)).Connected :=
+        {face | face.1 ∈ embedded.cellulation.interiorFaces}).Connected :=
   embedded.interiorDualIsoFullDualInduce.connected_iff
 
 end AnnularEmbedding

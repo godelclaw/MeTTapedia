@@ -111,9 +111,11 @@ theorem stronglyMeasurable_patchGradientSquare (gamma : ℝ) (hg : 0 < gamma)
   intro i _
   apply StronglyMeasurable.pow
   have hjoint : Continuous (fun z : T3 × ℝ ↦ patch gamma chi modes u centers tau i
-      (z.1 + coordinateShift j z.2)) :=
-    (continuous_patch gamma hg chi modes u hu centers hc tau i).comp
-      (continuous_fst.add ((continuous_coordinateShift j).comp continuous_snd))
+      (z.1 + coordinateShift j z.2)) := by
+    have hq : Continuous (fun z : T3 × ℝ ↦ z.1 + coordinateShift j z.2) :=
+      continuous_fst.add ((continuous_coordinateShift j).comp continuous_snd)
+    have h := (continuous_patch gamma hg chi modes u hu centers hc tau i).comp hq
+    simpa only [Function.comp_def] using! h
   exact Continuous.stronglyMeasurable_deriv_const
     (f := fun x h ↦ patch gamma chi modes u centers tau i (x + coordinateShift j h)) hjoint 0
 

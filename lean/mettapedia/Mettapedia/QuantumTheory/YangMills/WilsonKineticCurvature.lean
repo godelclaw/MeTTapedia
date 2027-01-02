@@ -208,7 +208,7 @@ lemma principalMean_one_of_gradient_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ)
   have hp : principalPhase n u J ψ μ = 1 := by
     change (2:ℂ)^J*(principalPhase n u J ψ μ-1) = 0 at he
     exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left (pow_ne_zero _ (by norm_num)))
-  exact filter_eq_one_of_final _ (fun k => principalPhase_square n u hu k ψ μ) J hp
+  exact filter_eq_one_of_final (fun k => principalPhase n u k ψ μ) (fun k => principalPhase_square n u hu k ψ μ) J hp
 
 lemma coefficient_one_of_gradient_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ)
     (hunit : ∀ k μ, ‖u k μ‖ = 1) (hu : ∀ k μ, (u (k+1) μ)^2 = u k μ)
@@ -301,7 +301,11 @@ theorem differentiableOn_continuedCoefficient (n : ℕ) (u : ℕ → Fin 4 → �
   have hd (κ : Fin 4) :=
     (differentiableOn_continuedDiagonal n u hunit hu j ψ κ ι).mono hs
   have had := (differentiableOn_continuedGaugeFactor n u hunit hu j ψ ι).mono hpr
-  apply ((hd μ).mul (hd ν) |>.mul had).inv
+  have hinv {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 precisionRadius))
+      (hne : ∀ z ∈ Metric.ball 0 precisionRadius, f z ≠ 0) :
+      DifferentiableOn ℂ (fun z => (f z)⁻¹) (Metric.ball 0 precisionRadius) := hf.inv hne
+  unfold continuedCoefficient
+  refine hinv ((hd μ).mul (hd ν) |>.mul had) ?_
   intro z hz
   have hz' : ‖z‖ ≤ precisionRadius :=
     (show ‖z‖ < precisionRadius by simpa only [Metric.mem_ball, dist_zero_right] using hz).le
@@ -345,8 +349,9 @@ lemma continuedCoefficient_one_of_gradient_zero (n : ℕ) (u : ℕ → Fin 4 →
     change (2:ℂ)^J*(perturbedPhase (fun k => principalPhase n u k ψ κ) (t κ) J-1) = 0 at h
     exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left (pow_ne_zero _ (by norm_num)))
   have hf (κ : Fin 4) : continuedMean n u t J ψ κ = 1 :=
-    filter_eq_one_of_final _ (perturbedPhase_square _
-      (fun k => principalPhase_square n u hu k ψ κ) _) J (hp κ)
+    filter_eq_one_of_final (perturbedPhase (fun k => principalPhase n u k ψ κ) (t κ))
+      (perturbedPhase_square (fun k => principalPhase n u k ψ κ)
+        (fun k => principalPhase_square n u hu k ψ κ) (t κ)) J (hp κ)
   have hg (κ : Fin 4) : continuedPartner n u t J ψ κ = 1 := by
     apply filter_eq_one_of_final
     · intro k
@@ -567,17 +572,17 @@ theorem multiplier_coefficient_eq_multiCoefficient (n j : ℕ) (u : ℕ → Fin 
     (fun χ : AddChar (Site 4 n) ℂ => χ e.1*star (χ f.1)*
       (WilsonKineticCurvature.coefficient n u j χ e.2 f.2:ℂ))
   rw [←hs]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   apply sum_congr rfl
   intro p _
   change momentumChar n p e.1*star (momentumChar n p f.1)*
     (WilsonKineticCurvature.coefficient n u j (momentumChar n p) e.2 f.2:ℂ) = _
   rw [momentumChar_pair]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   apply coefficient_eq_momentumCoefficient n j u hunit hu
   intro μ
   rw [hθ, momentumChar_step_exp, Circle.coe_exp, ←Complex.exp_add]
-  congr 1
+  refine congrArg Complex.exp ?_
   unfold mesh
   push_cast
   ring

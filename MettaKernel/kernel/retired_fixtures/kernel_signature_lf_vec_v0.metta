@@ -39,7 +39,7 @@
 ;   Indexed-family admission and generated eliminators remain out of scope here.
 ;
 ; Run:
-;   lean/externals/CeTTa/cetta kernel_signature_lf_vec_v0.metta
+;   cetta kernel_signature_lf_vec_v0.metta
 ; =============================================================================
 
 ; ---------- list helpers -----------------------------------------------------

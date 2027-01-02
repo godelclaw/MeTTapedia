@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Preimage
-import Mathlib.Order.Restriction
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mettapedia.Logic.MarkovLogicInfiniteSpecification
+module
+
+public import Mathlib.Data.Finset.Preimage
+public import Mathlib.Order.Restriction
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mettapedia.Logic.MarkovLogicInfiniteSpecification
 
 /-!
 # Countable Boolean Projective Extension Frontend
@@ -20,6 +22,9 @@ This does not yet solve the full infinite-MLN existence theorem.  It isolates a
 generic countable-Boolean extension layer that the infinite-MLN limit-family
 work can instantiate cleanly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicCountableProjectiveExtension
 
@@ -74,10 +79,7 @@ instance prefixFamily_isProbability
     IsProbabilityMeasure (prefixFamily e P n) := by
   classical
   unfold prefixFamily
-  exact Measure.isProbabilityMeasure_map
-    ((MeasurableEquiv.piCongrLeft
-      (fun i : ((Finset.Iic n).map e.toEmbedding) ↦ Bool)
-      (prefixEquiv e n)).symm.measurable.aemeasurable)
+  infer_instance
 
 /-- The reindexed prefix family satisfies the projective compatibility law on
 initial segments of `ℕ`. -/
@@ -100,13 +102,13 @@ theorem prefixFamily_projective
         ((MeasurableEquiv.piCongrLeft
           (fun i : Ib ↦ Bool)
           (prefixEquiv e b)).symm) by
-        simp [prefixFamily, Ib, BoolCoord, NatBoolCoord]]
+        simp [prefixFamily, Ib, NatBoolCoord]]
   rw [show prefixFamily e P a =
       (P Ia).map
         ((MeasurableEquiv.piCongrLeft
           (fun i : Ia ↦ Bool)
           (prefixEquiv e a)).symm) by
-        simp [prefixFamily, Ia, BoolCoord, NatBoolCoord]]
+        simp [prefixFamily, Ia, NatBoolCoord]]
   have hcomp :
       (Preorder.frestrictLe₂ (π := NatBoolCoord) hab) ∘
           ⇑((MeasurableEquiv.piCongrLeft

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostKeyedFixedPointFalsifier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostKeyedFixedPointFalsifier
+import all Init.Data.List.Sort.Basic
 
 /-!
 # A typed mixed-colour boundary for common restoration
@@ -11,6 +14,9 @@ must therefore use the actual same-colour static-region decomposition, which
 makes a foreign-colour static subtree opaque before ordering its parent.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
 open Mettapedia.GSLT.LanguageDef
@@ -22,7 +28,7 @@ open Mettapedia.GSLT.LanguageDef.CostStaticAtomKeyCospan
 
 namespace CostTypedMixedColorApexCounterexample
 
-private def processType : TypeExpr := .base (costBaseSortName "Proc")
+def processType : TypeExpr := .base (costBaseSortName "Proc")
 
 /-- Target context used to type the depth-stable restored atom. -/
 def typedApexTargetFree : FreeTypeContext :=
@@ -43,7 +49,8 @@ def typedApexShiftingAtom :
     · simp [Pattern.hasCanonicalBinderMetadata]
     · simp [isObjectPattern]
     · intro presentation membership
-      simp [Mettapedia.OSLF.MeTTaIL.ScopedPattern.binderSafeAt]
+      exact Mettapedia.OSLF.MeTTaIL.ScopedPattern.scopeSafeAt_of_binderSafeAt _ (by
+        simp [Mettapedia.OSLF.MeTTaIL.ScopedPattern.binderSafeAt])
 
 /-- A typed process atom whose restored value is independent of depth. -/
 def typedApexStableAtom :
@@ -60,7 +67,8 @@ def typedApexStableAtom :
     · simp [Pattern.hasCanonicalBinderMetadata]
     · simp [isObjectPattern]
     · intro presentation membership
-      simp [Mettapedia.OSLF.MeTTaIL.ScopedPattern.binderSafeAt]
+      exact Mettapedia.OSLF.MeTTaIL.ScopedPattern.scopeSafeAt_of_binderSafeAt _ (by
+        simp [Mettapedia.OSLF.MeTTaIL.ScopedPattern.binderSafeAt])
 
 /-- The two proof-relevant typed keys, exposed as a finite endpoint family. -/
 def typedApexEndpointKey (slot : Fin 2) : CostStaticAtomKey :=
@@ -140,11 +148,12 @@ theorem typedApexRaw_typed :
       (rule := costBaseConstructor rhoInteractionCut rhoCalc.terms[3])
       (parameterName := "ps") (elementType := processType)
   · exact rhoCIGSLT.costBaseConstructor_mem_costWhole _ rhoRuleThree_mem
-  · simp [processType, rho_costBaseParallelConstructor_params]
+  · rw [GrammarRule.bareParams_of_bare _ rfl]
+    simp [processType, rho_costBaseParallelConstructor_params]
   · exact .cons typedApexFirstAtom_typed
       (.cons typedApexSecondAtom_typed (.nil [] _))
 
-private def wrappedDeclaration : ReflectivePresentationDecl :=
+def wrappedDeclaration : ReflectivePresentationDecl :=
   costStaticReflectivePresentationDecl rhoCIGSLT .wrapped
     rhoReflectivePresentation.toReflectivePresentationDecl
 
@@ -259,7 +268,7 @@ theorem typedApex_sorted_three :
         (typedApexCospan.commonSemanticPatternKeyAt rhoCIGSLT 3)
         [typedApexFirstAtom, typedApexSecondAtom] =
       [typedApexSecondAtom, typedApexFirstAtom] := by
-  simp [Mettapedia.OSLF.MeTTaIL.PatternCode.sortPatternsBy, List.mergeSort,
+  simp [Mettapedia.OSLF.MeTTaIL.PatternCode.sortPatternsBy,
     typedApex_key_three_first, typedApex_key_three_second]
 
 @[simp] theorem typedApex_canonicalize_first (depth : Nat) :
@@ -357,10 +366,10 @@ def typedApexSelectedQuoteDrop : Pattern :=
   .apply (costWrappedConstructorName "NQuote")
     [.apply (costWrappedConstructorName "PDrop") [typedApexForeignQuote]]
 
-private def nameType : TypeExpr := .base (costBaseSortName "Name")
+def nameType : TypeExpr := .base (costBaseSortName "Name")
 
 private def typedApexDropConstructor :
-    StructuralMorphism.AuthoredConstructor rhoIGSLT.presentation.presentation :=
+    StructuralMorphism.DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoCalc.terms[1], List.getElem_mem _⟩
 
 private theorem typedApexDrop_selected :
@@ -371,7 +380,7 @@ private theorem typedApexDrop_selected :
   constructor <;> decide
 
 private def typedApexQuoteConstructor :
-    StructuralMorphism.AuthoredConstructor rhoIGSLT.presentation.presentation :=
+    StructuralMorphism.DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoCalc.terms[2], List.getElem_mem _⟩
 
 private theorem typedApexQuote_selected :

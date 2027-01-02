@@ -1,26 +1,27 @@
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Equiv.Prod
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
-import Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Logic.Equiv.Prod
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
 
 /-!
-# Discrete Semantics for Bayesian Networks (WIP)
+# Finite Discrete Semantics for Bayesian Networks
 
-This file starts the "Bayesian networks meet PLN" bridge in the **finite/discrete** setting.
-
-What we provide here (no probabilistic heavy-lifting yet):
+This file constructs the probabilistic semantics of finite discrete Bayesian networks:
 
 * A discrete CPT interface: each node has a `PMF` conditional on its parents.
-* The induced factor graph (one factor per node) whose unnormalized joint is the BN product form.
+* The induced factor graph, with one factor per node and the same supplied CPT product.
+* Normalization of that product from acyclicity, and its joint PMF and measure.
 
-What is intentionally left for later (may require real work / sorries):
-
-* Proving the BN product form is normalized (`partitionFunction = 1`) from acyclicity.
-* Proving Markov / d-separation soundness using Mathlib's conditional independence API.
+The conditional-independence results are developed in `DiscreteLocalMarkov`
+and `DSeparationSoundness`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 
@@ -28,7 +29,7 @@ open scoped Classical BigOperators ENNReal
 
 namespace BayesianNetwork
 
-open DirectedGraph ProbabilityTheory
+open DirectedGraph _root_.ProbabilityTheory
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -88,10 +89,10 @@ private lemma mem_parentsFinset_iff' (u v : V) :
 
 /-- The discrete factor graph induced by a BN + CPT:
 one factor per node with scope `{v} ∪ parents(v)` and potential equal to the CPT probability. -/
-noncomputable def toFactorGraph (cpt : bn.DiscreteCPT) : FactorGraph V ℝ≥0∞ where
+noncomputable abbrev toFactorGraph (cpt : bn.DiscreteCPT) : FactorGraph V ℝ≥0∞ where
   stateSpace := bn.stateSpace
   factors := V
-  scope := fun v => insert v (parentsFinset (bn := bn) v)
+  scope := fun v => insert v (Finset.univ.filter fun u : V => bn.graph.edges u v)
   potential := fun v x =>
     -- Build the parent assignment from the factor-scope configuration.
     let pa : bn.ParentAssignment v := fun u hu =>
@@ -159,7 +160,6 @@ lemma pmf_nonempty {α : Type*} [Fintype α] (p : PMF α) : Nonempty α := by
   by_contra h
   simp only [not_nonempty_iff] at h
   have h_sum : ∑ a : α, (p a : ℝ≥0∞) = 0 := by
-    haveI : IsEmpty α := h
     exact Finset.sum_eq_zero (fun a _ => (h.false a).elim)
   have h_one := pmf_sum_eq_one p
   rw [h_sum] at h_one
@@ -169,7 +169,7 @@ omit [Fintype V] [DecidableEq V] [(v : V) → Fintype (bn.stateSpace v)]
   [∀ (v : V), Nonempty (bn.stateSpace v)] in
 /-- A sink vertex is not a parent of any vertex. -/
 lemma sink_not_parent' (s : V) (hs : bn.graph.IsSink s) (v : V) : s ∉ bn.parents v := by
-  simp only [BayesianNetwork.parents, DirectedGraph.parents, Set.mem_setOf_eq]
+  simp only [BayesianNetwork.parents, DirectedGraph.parents, Set.mem_ofPred_eq]
   rw [DirectedGraph.isSink_iff] at hs
   exact hs v
 
@@ -240,7 +240,7 @@ private lemma jointWeight_split_sink (cpt : bn.DiscreteCPT) (s : V) (_hs : bn.gr
   -- Since {v | ¬(v ≠ s)} = {s}, this is a product over a singleton
   have h_singleton : ∀ (v : { v : V // ¬(v ≠ s) }), v.val = s := by
     intro ⟨v, hv⟩
-    push_neg at hv
+    push Not at hv
     exact hv
   -- The product over a singleton type equals the single value
   have h_unique : Unique { v : V // ¬(v ≠ s) } := by
@@ -251,7 +251,7 @@ private lemma jointWeight_split_sink (cpt : bn.DiscreteCPT) (s : V) (_hs : bn.gr
   conv_lhs =>
     arg 2; ext v
     rw [h_singleton v]
-  haveI : Unique { v : V // ¬(v ≠ s) } := h_unique
+  have : Unique { v : V // ¬(v ≠ s) } := h_unique
   rw [Fintype.prod_unique]
 
 omit [(v : V) → Fintype (bn.stateSpace v)] [∀ (v : V), Nonempty (bn.stateSpace v)] in
@@ -290,7 +290,7 @@ private lemma sum_nodeProb_sink_eq_one (cpt : bn.DiscreteCPT) (s : V) (hs : bn.g
            (cpt.cpt s (parentAssignOfConfig cpt ((Equiv.piSplitAt s bn.stateSpace).symm (xs, xrest)) s)) xs := by
     intro xs
     unfold nodeProb
-    simp only [Equiv.piSplitAt_symm_apply, dif_pos]
+    simp only [Equiv.piSplitAt_symm_apply, dite_eq_left]
   simp_rw [h]
   -- The parent assignment doesn't depend on xs (we can pick any reference value)
   -- Pick a reference xs₀ and show all parent assignments are equal
@@ -408,7 +408,7 @@ theorem jointWeight_sum_eq_one (cpt : bn.DiscreteCPT) :
             exact sink_not_parent' s hs v hu
           pa' ⟨u, hus⟩ (by
             simp only [bn', G', BayesianNetwork.parents, DirectedGraph.parents,
-                Set.mem_setOf_eq] at hu ⊢
+                Set.mem_ofPred_eq] at hu ⊢
             exact hu)
         cpt.cpt v pa
     }

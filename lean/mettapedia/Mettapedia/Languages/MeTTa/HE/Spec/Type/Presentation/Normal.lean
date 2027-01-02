@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
 
 /-!
 # Normal finite type substitutions
@@ -10,6 +12,9 @@ one-pass application removes every assigned variable, and the declarative
 `bind` operation preserves normality when its resolved right-hand side passes
 the occurs check.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
@@ -419,7 +424,7 @@ theorem lookup_bind
   by_cases hcandidate : candidate = name
   · subst candidate
     simp [TypeSubst.lookup]
-  · simp only [TypeSubst.lookup, hcandidate, if_false]
+  · simp only [TypeSubst.lookup, hcandidate, ite_false]
     rw [lookup_map_values]
     rw [lookup_erase_of_ne substitution hcandidate]
 
@@ -481,7 +486,7 @@ open TypeSubst
 
 mutual
 
-private def appliedOutputNormal
+private theorem appliedOutputNormal
     {substitution output : TypeSubst} {left right : Atom}
     (derivation : AppliedReducedTypeMatchRel substitution left right output)
     (normal : substitution.Normal)
@@ -498,7 +503,7 @@ private def appliedOutputNormal
       simpa [leftFixed] using occursClean
   | .expression children => appliedListOutputNormal children normal
 
-private def appliedPresentationOutputNormal
+private theorem appliedPresentationOutputNormal
     {substitution output : TypeSubst} {left right : Atom}
     (derivation : AppliedTypePresentationMatchRel
       substitution left right output)
@@ -509,7 +514,7 @@ private def appliedPresentationOutputNormal
         (by rw [← leftApply]; exact normal.apply_idempotent left)
         (by rw [← rightApply]; exact normal.apply_idempotent right)
 
-private def appliedListOutputNormal
+private theorem appliedListOutputNormal
     {substitution output : TypeSubst} {left right : List Atom}
     (derivation : AppliedReducedTypeListMatchRel
       substitution left right output)
@@ -520,7 +525,7 @@ private def appliedListOutputNormal
       appliedListOutputNormal tail
         (appliedPresentationOutputNormal head normal)
 
-private def reducedOutputNormal
+private theorem reducedOutputNormal
     {substitution output : TypeSubst} {left right : Atom}
     (derivation : ReducedTypePresentationMatchRel
       substitution left right output)
@@ -534,7 +539,7 @@ private def reducedOutputNormal
         (by rw [← leftApply]; exact normal.apply_idempotent left)
         (by rw [← rightApply]; exact normal.apply_idempotent right)
 
-private def reducedListOutputNormal
+private theorem reducedListOutputNormal
     {substitution output : TypeSubst} {left right : List Atom}
     (derivation : ReducedTypePresentationListMatchRel
       substitution left right output)

@@ -220,7 +220,7 @@ theorem mem_explicitAdmissibleIntrinsicCollarPortOverlapProfiles_iff
 /-- The computable subtype enumeration of admissible overlap profiles. -/
 @[reducible] def admissibleIntrinsicCollarPortOverlapProfileFintype :
     Fintype AdmissibleIntrinsicCollarPortOverlapProfile :=
-  Fintype.ofFinset explicitAdmissibleIntrinsicCollarPortOverlapProfiles
+  Fintype.subtype explicitAdmissibleIntrinsicCollarPortOverlapProfiles
     mem_explicitAdmissibleIntrinsicCollarPortOverlapProfiles_iff
 
 instance (priority := 2000) :

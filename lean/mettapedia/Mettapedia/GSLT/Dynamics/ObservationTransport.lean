@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ExecutionPathObservation
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Dynamics.ExecutionPathObservation
 
 /-!
 # Observation transport along operational translations
@@ -12,6 +15,8 @@ the same as observing the original path with the pulled-back discipline.  The
 construction acts separately on events, witness collection, and values.  It
 does not assert that a lossy observation reflects paths.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ObservationTransport
 
@@ -116,7 +121,6 @@ def pullback (eventMap : SourceEvent -> TargetEvent)
       discipline.observe (events.map eventMap) :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Pulling back along two event maps agrees extensionally with pulling back
 along their composite. -/
 theorem pullback_comp_observe
@@ -126,6 +130,7 @@ theorem pullback_comp_observe
     (pullback first (pullback second discipline)).observe events =
       (pullback (second ∘ first) discipline).observe events := by
   simp only [pullback_observe, List.map_map]
+  rfl
 
 /-- Pullback retains ordering on the value dial exactly; it neither chooses
 an order nor imposes one on disciplines that lack it. -/
@@ -163,7 +168,6 @@ theorem events_mapRoute
             (events rest).map (mapEvent translation)
       rw [inductionHypothesis]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The observation square for a complete proof-relevant path.  Translation
 acts on execution; pullback acts on observation; the two orders agree. -/
 theorem observe_mapRoute
@@ -178,12 +182,13 @@ theorem observe_mapRoute
       ofDiscipline targetDiscipline (translation.mapRoute path) := by
   simp only [ofDiscipline_apply, ObservationDiscipline.pullback_observe,
     events_mapRoute]
+  rfl
 
 /-! ## Negative control: naturality is not reflection -/
 
 namespace Canary
 
-abbrev system : GSLT := GSLT.discrete Bool
+abbrev system : GSLT := GSLT.stepFree Bool
 
 /-- Event-count observation has the required transport square along the
 identity translation. -/

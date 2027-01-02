@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Probabilistic.Semantics
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
+module
+
+public import Mettapedia.Logic.HOL.Probabilistic.Semantics
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
 
 /-!
 # Hierarchical States for Probabilistic HOL
@@ -20,6 +22,8 @@ distribution over probability measures on a fixed indexed model space, rather
 than as an explicit tower of nested probability syntax.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.HOL.Probabilistic
 
 open Mettapedia.Logic.HOL
@@ -32,6 +36,8 @@ abbrev ParametrizedDistribution :=
 
 variable {Base : Type u} {Const : Ty Base → Type v}
 
+-- Preserve ModelSpace's separate model-carrier and index universes.
+set_option linter.checkUnivs false in
 /-- A hierarchical probabilistic HOL state consists of a base indexed model
 space together with a higher-order probability over measures on that space. -/
 structure HierarchicalState (Base : Type u) (Const : Ty Base → Type v) where

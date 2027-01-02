@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticRootClassification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticRootClassification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
 
 /-!
 # Static-to-neutral collapse canary for rho Cost
@@ -11,6 +13,9 @@ canary records that a complete static-pair closure must therefore handle a
 static-to-structural atom case; static/static frame comparison alone is not
 exhaustive.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -50,10 +55,11 @@ def rhoStaticNeutralSingleton :
     ⟨⟨rhoStaticNeutralSingleton_typed, rfl, rfl,
       rhoStaticNeutralSingleton_typed.isWellScopedAt⟩, ?_⟩⟩
   intro declaration membership
-  simp [rhoStaticNeutralSingletonPattern, rhoBreadthLeftPattern,
+  exact Mettapedia.OSLF.MeTTaIL.ScopedPattern.scopeSafeAt_of_binderSafeAt _ (by
+    simp [rhoStaticNeutralSingletonPattern, rhoBreadthLeftPattern,
     rhoBreadthLeftProcess, rhoBreadthOutputName, rhoCutOrderRedex,
     rhoCutOrderBaseQuote, rhoCutOrderBaseDrop, rhoCutOrderWrappedDrop,
-    binderSafeAt, binderSafeListAt]
+    binderSafeAt, binderSafeListAt])
 
 /-- The deterministic compiler retains the bare base collection as a static
 root. -/

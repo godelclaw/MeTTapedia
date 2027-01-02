@@ -174,9 +174,10 @@ theorem paid_le (hf : f.Valid) (x : Site 4 (doubleIndex n)) (ω : History n) :
     f.paid x ω.2 ≤ 199997/200000*f.β*∑ q ∈ (f.box x).items, energy ω.2 ω.1 q := by
   refine le_trans ?_ (mul_le_mul_of_nonneg_left (liftPrice_le (f.box x).items ω.2 ω.1)
     (mul_nonneg (by norm_num) hf.1))
-  simp only [paid,correction,ContinuousMap.sub_apply,ContinuousMap.coe_mk]
-  generalize value _ _ _ _ = a
-  grind
+  let a := value f.β f.incoming (f.marked ∩ (f.box x).faces) ω.2
+  let c := 199997/200000*f.β*liftPrice (f.box x).items ω.2
+  change a - 21/20 * max (a - c) 0 ≤ c
+  linarith only [le_max_left (a - c) 0, le_max_right (a - c) 0]
 
 theorem balance_nonneg (hf : f.Valid) {z : ℝ} (hz : z ∈ Set.Icc (0:ℝ) 1)
     (W : Field n) (ω : History n) (i : Item₂ n) : 0 ≤ f.balance z W ω i := by
@@ -373,7 +374,9 @@ theorem budget_gauge (w : Window n) (z : ℝ) (x : Site 4 n)
       f.budget w z x (gaugeAct u V) ≤ f.budget w z x V := by
     refine f.le_budget w z x V fun ω =>
       (f.budget_le w z x _ (rotate u ω)).trans_eq ?_
-    simp only [region,ContinuousMap.coe_mk,balance_gauge]
+    change w.fraction * (∑ i ∈ w.items x, f.balance z (gaugeAct u V) (rotate u ω) i) =
+      w.fraction * (∑ i ∈ w.items x, f.balance z V ω i)
+    simp only [balance_gauge]
   refine le_antisymm (h g W) ?_
   have hi : gaugeAct g⁻¹ (gaugeAct g W) = W := by
     ext1 l

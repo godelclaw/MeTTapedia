@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationApexSymm
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationApexSymm
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrence
 
 /-!
 # Equation instances collapse at one endpoint, and the rho quote heads are
@@ -20,6 +22,9 @@ are exactly the two colour copies of `NQuote`.  Together with the aligned
 arms this makes the apply-head dispatch of the apex recursion exhaustive by
 name.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -65,7 +70,7 @@ collapsing (quote-headed) endpoint at its own colour: the redex for a
 forward instance, the contractum for a reverse instance. -/
 theorem rho_costEquationInstance_collapsingEndpoint
     {redex contractum : Pattern}
-    (witness : EquationSemantics.AuthoredEquationInstanceWitness
+    (witness : EquationSemantics.DeclaredEquationInstanceWitness
       defaultBasePremises rhoCIGSLT.costWholeLanguage redex contractum) :
     ∃ color : CostStaticColor,
       CollapsingRoot
@@ -76,7 +81,7 @@ theorem rho_costEquationInstance_collapsingEndpoint
             rhoReflectivePresentation.toReflectivePresentationDecl)
           contractum := by
   cases witness with
-  | forward fuel equation initialBindings finalBindings matched premises
+  | forward fuel equation _ initialBindings finalBindings matched premises
       target_eq =>
       obtain ⟨origin⟩ :=
         nonempty_rhoCostEquationDeclarationOrigin_of_mem equation.2
@@ -93,7 +98,7 @@ theorem rho_costEquationInstance_collapsingEndpoint
       rw [leftEq] at matched
       obtain ⟨termArguments, redexEq⟩ := matchPattern_apply_shape matched
       exact Or.inl ⟨termArguments, redexEq⟩
-  | reverse fuel equation initialBindings finalBindings matched premises
+  | reverse fuel equation _ initialBindings finalBindings matched premises
       target_eq =>
       obtain ⟨origin⟩ :=
         nonempty_rhoCostEquationDeclarationOrigin_of_mem equation.2
@@ -121,7 +126,7 @@ theorem rho_isQuoteConstructor_cases {constructor : String}
     constructor = costBaseConstructorName "NQuote" ∨
       constructor = costWrappedConstructorName "NQuote" := by
   unfold ReflectiveContextSupport.isQuoteConstructor at isQuote
-  rw [CIGSLT.costWholeReflectionProfile_presentations] at isQuote
+  rw [WrappableIGSLT.costWholeReflectionProfile_presentations] at isQuote
   have tableShape : rhoCIGSLT.costStaticReflectivePresentations =
       [costStaticReflectivePresentationDecl rhoCIGSLT .base
         rhoReflectivePresentation.toReflectivePresentationDecl,
@@ -130,9 +135,9 @@ theorem rho_isQuoteConstructor_cases {constructor : String}
     rfl
   rw [tableShape] at isQuote
   simp only [List.any_cons, List.any_nil, Bool.or_false,
-    Bool.or_eq_true, beq_iff_eq] at isQuote
+    Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at isQuote
   rcases isQuote with baseCase | wrappedCase
-  · exact Or.inl baseCase.symm
-  · exact Or.inr wrappedCase.symm
+  · exact Or.inl baseCase.2.symm
+  · exact Or.inr wrappedCase.2.symm
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus

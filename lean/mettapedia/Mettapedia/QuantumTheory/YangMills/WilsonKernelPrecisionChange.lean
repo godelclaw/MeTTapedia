@@ -329,7 +329,7 @@ theorem restrict_product (q : ι → ℍ) (a b : ι → ℝ) (A : Finset ι)
         simp [single,hji]
       unfold G
       rw [hh]
-      congr 1
+      refine congrArg (fun r : ℝ => F V * r) ?_
       refine prod_congr rfl fun j hj => ?_
       simp [single,ne_of_mem_erase hj]
     have hv (d : ι → ℝ) (h : ∀ j, j ≠ i → d j = c j) :
@@ -338,7 +338,7 @@ theorem restrict_product (q : ι → ℍ) (a b : ι → ℝ) (A : Finset ι)
       apply integral_congr_ae
       filter_upwards with V
       rw [product,← prod_erase_mul _ _ (mem_univ i),← mul_assoc]
-      congr 2
+      refine congrArg (fun r : ℝ => F V * r * rho (d i) (q i) (V i)) ?_
       exact prod_congr rfl fun j hj => by rw [h j (ne_of_mem_erase hj)]
     exact (hv e (fun j hj => Function.update_of_ne hj _ _)).trans (hv c (by simp)).symm
 

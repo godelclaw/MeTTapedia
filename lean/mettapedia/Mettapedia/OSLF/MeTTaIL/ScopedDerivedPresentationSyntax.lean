@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Scope-safe restriction of derived presentation terms
@@ -14,6 +16,8 @@ Quotation is the important case: its body is checked from depth zero, so the
 body is reconstructed in the empty context and then weakened into the local
 prefix.  No language-specific reduction rule participates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ScopedDerivedPresentationSyntax
 
@@ -152,7 +156,7 @@ end
 
 /-! ## Positive and negative controls -/
 
-private def prefixPresentation : ReflectiveProcessSignature where
+def prefixPresentation : ReflectiveProcessSignature where
   name := "prefix-control"
   nameSort := "Name"
   processSort := "Proc"
@@ -163,6 +167,8 @@ private def prefixPresentation : ReflectiveProcessSignature where
   parallelUnitConstructor := "Zero"
   parallelCollection := .hashBag
   quoteDropEquation := "QuoteDrop"
+  -- Closed: the removed ambient suffix is never visible inside a quotation.
+  quoteScope := .closed
 
 /-- Positive: a local input binder remains available after an unused ambient
 suffix is removed. -/

@@ -77,12 +77,10 @@ theorem outside_connected
   have result := CyclicFiveSevenPortConnectivity.complement_connected regular cyclic F.imageSide
     insideCycle bound (by omega)
   have eq : {v | ¬ F.imageSide v} = {v | outsideKeep data root v} := by
-    funext v
-    apply propext
-    change (¬(realization data root cubic closing).imageSide v) ↔ _
+    refine Set.ext fun v => ?_
+    change (¬(realization data root cubic closing).imageSide v) ↔ outsideKeep data root v
     rw [← keep_iff data root cubic closing]
     simp only [keep,deletedSideKeep,not_not]
-    rfl
   rw [eq] at result
   exact result
 

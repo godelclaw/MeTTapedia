@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAMultiplication
-import Mettapedia.GSLT.LanguageDef.PeanoExactArithmeticAddBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAMultiplication
+public import Mettapedia.GSLT.LanguageDef.PeanoExactArithmeticAddBridge
 
 /-!
 # Peano, radix, and native addition triangle
@@ -13,6 +15,9 @@ The three presentations below are independently authored:
 Their complete addition graphs coincide.  This is deliberately stronger than
 agreement on selected examples or operation names.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 
@@ -30,7 +35,7 @@ theorem encoded_addition_iff_peanoAdd
         (numeral first) (numeral second) (numeral result) := by
   rw [encoded_addition_graph, peanoAdd_iff]
 
-/-- Closed radix rewriting and the explicit exact-integer primitive contract
+/-- Closed radix rewriting and the explicit exact-integer primitive specification
 define the same complete natural-number addition graph. -/
 theorem encoded_addition_iff_nativeNatAdd
     (schema : Schema) (first second result : Nat) :

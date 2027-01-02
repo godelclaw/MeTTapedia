@@ -143,15 +143,24 @@ def cost {n : ℕ} (β s : ℝ) (E : C(Field (doubleIndex n),ℝ))
   β*E (rootedSection n V u)+∑l : Link 4 n,
     relativeKernelCost s (mean (rootedSection n V u) l) (V l)
 
+private lemma continuous_relativeKernel {n : ℕ} (s : ℝ) (V : Field n) (l : Link 4 n) :
+    Continuous (fun U : Field (doubleIndex n) => relativeKernelCost s (mean U l) (V l)) := by
+  have hp : Continuous (fun U : Field (doubleIndex n) => ((s, mean U l), V l)) :=
+    (continuous_const.prodMk (continuous_mean l)).prodMk continuous_const
+  have hc := continuous_rho.comp hp
+  exact (hc.log (fun U => (rho_pos _ _ _).ne')).neg.add continuous_const
+
 @[fun_prop] lemma continuous_cost {n : ℕ} (β s : ℝ) (E : C(Field (doubleIndex n),ℝ))
     (V : Field n) : Continuous (cost β s E V) := by
-  unfold cost relativeKernelCost
-  apply Continuous.add (by fun_prop)
-  apply continuous_finsetSum
-  intro l _
-  have hc : Continuous (fun u : RootConfig n=>rho s (mean (rootedSection n V u) l) (V l)) :=
-    continuous_rho.comp ((continuous_const.prodMk (by fun_prop)).prodMk continuous_const)
-  exact (hc.log (fun u=>(rho_pos _ _ _).ne')).neg.add continuous_const
+  have hg := continuous_rootedSection n V
+  have he : Continuous (fun u => β * E (rootedSection n V u)) :=
+    continuous_const.mul (E.continuous.comp hg)
+  have hsum : Continuous (fun u => ∑ l : Link 4 n,
+      relativeKernelCost s (mean (rootedSection n V u) l) (V l)) := by
+    apply continuous_finsetSum
+    intro l _
+    exact (continuous_relativeKernel s V l).comp hg
+  exact he.add hsum
 
 lemma cost_lower {n : ℕ} {β s : ℝ} (hβ : 0≤β) (hs : 4*β≤s)
     (E : C(Field (doubleIndex n),ℝ))
@@ -447,15 +456,13 @@ normalized expectations; each implementing kernel normalizer remains. -/
 def fieldWeight {n : ℕ} (β s : ℝ) (E : C(Field (doubleIndex n),ℝ)) (V : Field n) :
     C(Field (doubleIndex n),ℝ) :=
   ⟨fun U=>Real.exp (-(β*E U+∑l : Link 4 n,relativeKernelCost s (mean U l) (V l))),by
-    apply Real.continuous_exp.comp
-    apply Continuous.neg
-    apply Continuous.add (by fun_prop)
-    apply continuous_finsetSum
-    intro l _
-    unfold relativeKernelCost
-    have hc : Continuous (fun U : Field (doubleIndex n)=>rho s (mean U l) (V l)) :=
-      continuous_rho.comp ((continuous_const.prodMk (by fun_prop)).prodMk continuous_const)
-    exact (hc.log (fun U=>(rho_pos _ _ _).ne')).neg.add continuous_const⟩
+    have he : Continuous (fun U => β * E U) := continuous_const.mul E.continuous
+    have hsum : Continuous (fun U : Field (doubleIndex n) => ∑ l : Link 4 n,
+        relativeKernelCost s (mean U l) (V l)) := by
+      apply continuous_finsetSum
+      intro l _
+      exact continuous_relativeKernel s V l
+    exact (he.add hsum).neg.rexp⟩
 
 lemma fieldWeight_eq_kernel {n : ℕ} (β s : ℝ) (E : C(Field (doubleIndex n),ℝ))
     (V : Field n) (U : Field (doubleIndex n)) :

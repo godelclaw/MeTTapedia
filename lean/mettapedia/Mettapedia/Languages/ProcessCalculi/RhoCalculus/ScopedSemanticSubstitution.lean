@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedDerivedPresentationSyntax
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedDerivedPresentationSyntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
 
 /-!
 # Scope and sort preservation for semantic COMM substitution
@@ -10,6 +13,8 @@ the declaration-derived rho sorts and the quote-aware scope checker.  They
 state preservation on genuine closed rho terms, excluding dangling raw de
 Bruijn indices rather than weakening the calculus to accommodate them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
 
@@ -224,53 +229,45 @@ theorem semanticSubstName_preserves
         (semanticSubstName index replacement name) ∧
       binderSafeAt "NQuote" index
         (semanticSubstName index replacement name) = true := by
-  have normalization := semanticNormalizeName_preserves
-    (List.replicate (index + 1) rhoReflectivePresentation.nameSort)
-    typed (index + 1) safe
-  have normalizedTyped := normalization.1
-  have normalizedSafe := normalization.2
-  unfold semanticSubstName semanticSubstNameMark
-  generalize normalizedEq : semanticNormalizeName name = normalizedName at normalizedTyped normalizedSafe ⊢
-  cases normalizedTyped with
+  cases typed with
   | bvar lookup =>
-      rename_i boundIndex
-      have within : boundIndex < index + 1 := by
-        simpa [binderSafeAt] using normalizedSafe
-      by_cases hit : boundIndex = index
-      · subst boundIndex
-        exact ⟨by
-            simpa using replacementTyped.weakenBoundRight
-              (List.replicate index rhoReflectivePresentation.nameSort),
-          by
-            simpa using binderSafeAt_mono "NQuote" replacementSafe
-              (Nat.zero_le index)⟩
-      · have below : boundIndex < index := by omega
-        simp only [beq_iff_eq, hit, ↓reduceIte]
-        exact ⟨by
-            apply NameWellSorted.bvar
-            simp [below],
-          by simp [binderSafeAt, below]⟩
-  | fvar lookup =>
-      exact ⟨by simpa using (NameWellSorted.fvar lookup),
-        by simp [binderSafeAt]⟩
-  | quote processTyped =>
-      rename_i process
-      have processSafe : binderSafeAt "NQuote" 0 process = true := by
-        simpa [binderSafeAt, rhoReflectivePresentation] using normalizedSafe
-      have processClosed :
-          ProcWellSorted rhoReflectivePresentation free [] process := by
-        simpa using
-          (procWellSorted_restrictToBinderPrefix
-            (depth := 0)
-            (tail := List.replicate (index + 1)
-              rhoReflectivePresentation.nameSort)
-            processTyped processSafe)
+    rename_i boundIndex
+    have within : boundIndex < index + 1 := by simpa [binderSafeAt] using safe
+    by_cases hit : boundIndex = index
+    · subst boundIndex
+      simp only [semanticSubstName, semanticSubstNameMark, Canonical.canonicalize, ite_true]
       exact ⟨by
-          simpa [rhoReflectivePresentation] using
-            (NameWellSorted.quote
-              (processClosed.weakenBoundRight
-                (List.replicate index rhoReflectivePresentation.nameSort))),
-        by simpa [binderSafeAt, rhoReflectivePresentation] using processSafe⟩
+          simpa using replacementTyped.weakenBoundRight
+            (List.replicate index rhoReflectivePresentation.nameSort),
+        binderSafeAt_mono "NQuote" replacementSafe (Nat.zero_le index)⟩
+    · have below : boundIndex < index := by omega
+      simp only [semanticSubstName, semanticSubstNameMark, Canonical.canonicalize,
+        Pattern.bvar.injEq, ite_eq_right hit, semanticNormalizeName]
+      exact ⟨.bvar (by simp [below]), by simp [binderSafeAt, below]⟩
+  | fvar lookup =>
+    simp only [semanticSubstName, semanticSubstNameMark, Canonical.canonicalize, reduceCtorEq,
+      ite_false, semanticNormalizeName]
+    exact ⟨.fvar lookup, by simp [binderSafeAt]⟩
+  | quote processTyped =>
+    rename_i process
+    have localScope : binderSafeAt "NQuote" 0 process = true := by
+      simpa [binderSafeAt, rhoReflectivePresentation] using safe
+    have closed : ProcWellSorted rhoReflectivePresentation free [] process := by
+      simpa using procWellSorted_restrictToBinderPrefix
+        (depth := 0) (tail := List.replicate (index + 1) rhoReflectivePresentation.nameSort)
+        processTyped localScope
+    have sealed : binderSafeAt "NQuote" 0 (.apply "NQuote" [process]) = true := by
+      simpa [binderSafeAt] using localScope
+    have miss : Canonical.canonicalize (.apply "NQuote" [process]) ≠ .bvar index :=
+      fun hit => (Nat.not_lt_zero index) (CanonicalTyping.canonical_bound_index_lt sealed hit)
+    have remains : semanticSubstName index replacement (.apply rhoReflectivePresentation.quoteConstructor [process]) =
+        semanticNormalizeName (.apply rhoReflectivePresentation.quoteConstructor [process]) := by
+      unfold semanticSubstName semanticSubstNameMark
+      rw [ite_eq_right (show Canonical.canonicalize (.apply rhoReflectivePresentation.quoteConstructor [process]) ≠
+        .bvar index from miss)]
+    rw [remains]
+    have normalized := semanticNormalizeName_preserves [] (NameWellSorted.quote closed) 0 sealed
+    exact ⟨normalized.1.weakenBoundRight _, binderSafeAt_mono "NQuote" normalized.2 (Nat.zero_le index)⟩
 
 mutual
   /-- Process substitution removes one communication-name binder while

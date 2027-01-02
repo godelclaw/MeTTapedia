@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostGeneratorNormalizationSpan
-import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostGeneratorNormalizationSpan
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
 
 /-!
 # Authored generators aligned by hereditary Cost trees
@@ -9,6 +11,9 @@ Cost elaborations determine a normalization span.  This is the bridge from
 the occurrence-local semantic-atom proof to the existing compact executor
 invariance theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -35,6 +40,8 @@ def atRedex
   match witness with
   | .core (.equation _ instanceWitness) =>
       .core (.equation .hole instanceWitness)
+  | .core (.derived _ lawWitness) =>
+      .core (.derived .hole lawWitness)
   | .reflective _ declaration representatives =>
       .reflective .hole declaration representatives
 

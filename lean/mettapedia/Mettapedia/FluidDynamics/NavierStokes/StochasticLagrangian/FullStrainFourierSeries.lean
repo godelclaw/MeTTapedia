@@ -45,8 +45,9 @@ theorem hasSum_coordinateDerivative (u : FourierVelocity)
   have hm : Summable (indexedFirstMoment id u) := by
     simpa only [indexedFirstMoment_id] using hu
   rw [coordinateDerivative_fullFourierField id u hm]
-  exact (ContinuousMap.evalCLM (R := ℂ) (M := VelocityCoefficient) x).hasSum
+  have hs := (ContinuousMap.evalCLM (R := ℂ) (M := VelocityCoefficient) x).hasSum
     (summable_modeField id _ (summable_norm_derivativeCoefficients id u hm j)).hasSum
+  exact hs
 
 theorem hasSum_strain_matrix (u : FourierVelocity)
     (hu : Summable (fourierMoment 1 u)) (x : T3) :
@@ -72,9 +73,9 @@ theorem fullStrainOperator_eq_fourierSeries (u : FourierVelocity)
     (hu : Summable (fourierMoment 1 u)) (x : T3) :
     fullStrainOperator u x = realMatrixOperator (fullFourierField id (strainCoeff u) x) := by
   apply congrArg realMatrixOperator
-  exact (hasSum_strain_matrix u hu x).unique
-    ((ContinuousMap.evalCLM (R := ℂ) (M := MatrixCoefficient) x).hasSum
-      (summable_modeField id _ (summable_norm_strainCoeff u hu)).hasSum)
+  have hs := (ContinuousMap.evalCLM (R := ℂ) (M := MatrixCoefficient) x).hasSum
+    (summable_modeField id _ (summable_norm_strainCoeff u hu)).hasSum
+  exact (hasSum_strain_matrix u hu x).unique hs
 
 theorem tendsto_spatialStrain (u : FourierVelocity) (hu : Summable (fourierMoment 1 u))
     (x : T3) :

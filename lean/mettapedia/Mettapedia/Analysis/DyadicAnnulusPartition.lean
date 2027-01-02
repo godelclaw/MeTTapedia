@@ -82,7 +82,7 @@ theorem exists_finset_support_normalizedCutoff (x : E) :
   · subst x
     apply (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
     have hU : ∀ᶠ y : E in 𝓝 0, y ∈ Metric.ball 0 (1 / 2 : ℝ) :=
-      Metric.ball_mem_nhds _ (by norm_num)
+      Metric.ball_mem_nhds _ (half_pos zero_lt_one)
     filter_upwards [hU] with y hy
     have hy' : ‖y‖ < 1 / 2 := by simpa [Metric.mem_ball, dist_zero_right] using hy
     exact normalizedCutoff_eq_zero_of_norm_le y hy'.le

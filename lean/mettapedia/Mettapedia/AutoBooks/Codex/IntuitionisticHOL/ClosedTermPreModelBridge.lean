@@ -1,11 +1,15 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermQuotient
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModel
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermQuotient
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModel
+public import Mettapedia.Logic.HOL.Soundness
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
 open Mettapedia.Logic.HOL
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open ClosedTermCanonicalWorldModel
 open scoped ENNReal
 

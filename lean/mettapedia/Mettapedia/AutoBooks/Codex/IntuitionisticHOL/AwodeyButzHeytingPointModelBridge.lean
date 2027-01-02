@@ -1,7 +1,11 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHeyting
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHigherOrderPointModelBridge
-import Mettapedia.Logic.HOL.LindenbaumSet
-import Mettapedia.Logic.HOL.Semantics.Extensionality
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHeyting
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHigherOrderPointModelBridge
+public import Mettapedia.Logic.HOL.LindenbaumSet
+public import Mettapedia.Logic.HOL.Semantics.Extensionality
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -1264,15 +1268,15 @@ noncomputable def concreteOnePointTopologicalWitness :
   by
     rfl
 
-private noncomputable def concretePropTopSection :
+noncomputable def concretePropTopSection :
     (concreteOnePointTopologicalInterpretation (M := M)).propSpace.GlobalSection :=
   globalSectionOfPoint ((concreteOnePointTopologicalWitness (M := M)).encodeProp M.topP)
 
-private noncomputable def concretePropBotSection :
+noncomputable def concretePropBotSection :
     (concreteOnePointTopologicalInterpretation (M := M)).propSpace.GlobalSection :=
   globalSectionOfPoint ((concreteOnePointTopologicalWitness (M := M)).encodeProp M.botP)
 
-private noncomputable def concreteFiberMeet
+noncomputable def concreteFiberMeet
     (pq : PropFiberPair (concreteOnePointTopologicalInterpretation (M := M)).propSpace) :
     (concreteOnePointTopologicalInterpretation (M := M)).propSpace.Carrier :=
   (concreteOnePointTopologicalWitness (M := M)).encodeProp
@@ -1280,7 +1284,7 @@ private noncomputable def concreteFiberMeet
       ((concreteOnePointTopologicalWitness (M := M)).decodeProp pq.val.1)
       ((concreteOnePointTopologicalWitness (M := M)).decodeProp pq.val.2))
 
-private noncomputable def concreteFiberJoin
+noncomputable def concreteFiberJoin
     (pq : PropFiberPair (concreteOnePointTopologicalInterpretation (M := M)).propSpace) :
     (concreteOnePointTopologicalInterpretation (M := M)).propSpace.Carrier :=
   (concreteOnePointTopologicalWitness (M := M)).encodeProp
@@ -1288,7 +1292,7 @@ private noncomputable def concreteFiberJoin
       ((concreteOnePointTopologicalWitness (M := M)).decodeProp pq.val.1)
       ((concreteOnePointTopologicalWitness (M := M)).decodeProp pq.val.2))
 
-private noncomputable def concreteFiberHimp
+noncomputable def concreteFiberHimp
     (pq : PropFiberPair (concreteOnePointTopologicalInterpretation (M := M)).propSpace) :
     (concreteOnePointTopologicalInterpretation (M := M)).propSpace.Carrier :=
   (concreteOnePointTopologicalWitness (M := M)).encodeProp
@@ -1726,7 +1730,7 @@ noncomputable def concreteOnePointHeytingAlgebraWitness
   exact concreteOnePointPropositionWitness_decode_fiberHimp
     (M := M) (a.toContinuousMap ()) (b.toContinuousMap _) _
 
-private noncomputable def concretePropMeetSection
+noncomputable def concretePropMeetSection
     (a b : (concreteOnePointTopologicalInterpretation (M := M)).propSpace.GlobalSection) :
     (concreteOnePointTopologicalInterpretation (M := M)).propSpace.GlobalSection :=
   let P := concreteOnePointPropositionWitness (M := M)
@@ -1734,7 +1738,7 @@ private noncomputable def concretePropMeetSection
     (P.encodeProp (M.andP (P.decodeProp (a.toContinuousMap ()))
       (P.decodeProp (b.toContinuousMap ()))))
 
-private noncomputable def concretePropJoinSection
+noncomputable def concretePropJoinSection
     (a b : (concreteOnePointTopologicalInterpretation (M := M)).propSpace.GlobalSection) :
     (concreteOnePointTopologicalInterpretation (M := M)).propSpace.GlobalSection :=
   let P := concreteOnePointPropositionWitness (M := M)
@@ -1742,7 +1746,7 @@ private noncomputable def concretePropJoinSection
     (P.encodeProp (M.orP (P.decodeProp (a.toContinuousMap ()))
       (P.decodeProp (b.toContinuousMap ()))))
 
-private noncomputable def concretePropHimpSection
+noncomputable def concretePropHimpSection
     (a b : (concreteOnePointTopologicalInterpretation (M := M)).propSpace.GlobalSection) :
     (concreteOnePointTopologicalInterpretation (M := M)).propSpace.GlobalSection :=
   let P := concreteOnePointPropositionWitness (M := M)
@@ -1807,7 +1811,7 @@ private noncomputable def concretePropHimpSection
   rw [globalSectionOfPoint_apply]
   exact P.decodeProp_encodeProp _
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 noncomputable def concreteOnePointHeytingSectionWitness
     (laws : PropCarrierHeytingLaws M) :
     OnePointHeytingSectionWitness M :=
@@ -1981,7 +1985,7 @@ noncomputable def concreteOnePointHeytingSectionWitness
             P.decodeProp ((concretePropMeetSection (M := M) a b).toContinuousMap ())
         exact hleft }
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem concreteOnePointHeytingSectionWitness_propMeet_eq_propMeetOfPoint
     (laws : PropCarrierHeytingLaws M)
     (a b :
@@ -1998,7 +2002,7 @@ set_option backward.isDefEq.respectTransparency.types false in
   exact (concreteOnePointHeytingAlgebraWitness_decode_propMeetOfPoint
     (M := M) laws a b).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem concreteOnePointHeytingSectionWitness_propJoin_eq_propJoinOfPoint
     (laws : PropCarrierHeytingLaws M)
     (a b :
@@ -2015,7 +2019,7 @@ set_option backward.isDefEq.respectTransparency.types false in
   exact (concreteOnePointHeytingAlgebraWitness_decode_propJoinOfPoint
     (M := M) laws a b).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem concreteOnePointHeytingSectionWitness_propHimp_eq_propHimpOfPoint
     (laws : PropCarrierHeytingLaws M)
     (a b :
@@ -2572,3 +2576,5 @@ end ConcreteOnePointWitness
 end HigherOrderPointHeytingGlobalModelBridge
 
 end Mettapedia.AutoBooks.Codex.IntuitionisticHOL
+
+end

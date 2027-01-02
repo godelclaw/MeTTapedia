@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFiberEventBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiKernelUniqueness
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFiberEventBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiKernelUniqueness
 
 /-!
 # Markov de Finetti: Representation Theorem Assembly
@@ -28,6 +30,9 @@ The full theorem is already proved elsewhere in the codebase through the
 successor-matrix / PE route. This file records an alternative direct rowwise
 route: there, Step 5 is the only genuinely nontrivial local obligation.
 -/
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -324,10 +329,10 @@ theorem cylinderMixingIdentity_of_directingRowKernel_of_markovExchangeable_stron
           (rowProcessLaw (k := k) P i) := by
     intro i b
     let ρ : Measure (ℕ → Fin k) := rowProcessLaw (k := k) P i
-    letI : Nonempty (Fin k) := ⟨i⟩
-    letI : IsProbabilityMeasure ρ :=
-      Measure.isProbabilityMeasure_map
-        ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+    let : Nonempty (Fin k) := ⟨i⟩
+    let : IsProbabilityMeasure ρ := by
+      unfold ρ rowProcessLaw
+      infer_instance
     have hmeas :
         Measurable
           (fun r : ℕ → Fin k =>
@@ -348,10 +353,10 @@ theorem cylinderMixingIdentity_of_directingRowKernel_of_markovExchangeable_stron
           (rowProcessLaw (k := k) P i) := by
     intro i
     let ρ : Measure (ℕ → Fin k) := rowProcessLaw (k := k) P i
-    letI : Nonempty (Fin k) := ⟨i⟩
-    letI : IsProbabilityMeasure ρ :=
-      Measure.isProbabilityMeasure_map
-        ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+    let : Nonempty (Fin k) := ⟨i⟩
+    let : IsProbabilityMeasure ρ := by
+      unfold ρ rowProcessLaw
+      infer_instance
     have hdir_eval_meas :
         ∀ B : Set (Fin k), MeasurableSet B →
           Measurable

@@ -124,7 +124,7 @@ def hop (f : X → X) (a : X → SU2) : Matrix (X × Fin d) (X × Fin d) ℝ :=
 lemma shift_mul (f g : X → X) :
     shift f * shift g = shift (fun x => g (f x)) := by
   ext x y
-  rw [mul_apply, sum_eq_single (f x)]
+  rw [Matrix.mul_apply, sum_eq_single (f x)]
   · simp [shift]
   · intro j _ hj
     simp [shift, hj]
@@ -133,7 +133,7 @@ lemma shift_mul (f g : X → X) :
 lemma hop_mul (f g : X → X) (a b : X → SU2) :
     hop ρ f a * hop ρ g b = hop ρ (fun x => g (f x)) (fun x => a x * b (f x)) := by
   ext ⟨x,i⟩ ⟨y,j⟩
-  simp only [mul_apply, Fintype.sum_prod_type, hop, of_apply, ite_mul, zero_mul]
+  simp only [Matrix.mul_apply, Fintype.sum_prod_type, hop, of_apply, ite_mul, zero_mul]
   rw [sum_comm]
   simp only [sum_ite_eq', mem_univ, ite_true]
   by_cases h : y = g (f x)

@@ -227,12 +227,11 @@ private lemma gauge_mul (g h : Site 4 n → E) (V : Link 4 n → E) :
   funext l
   simp [WilsonDyadicGeometry.gaugeAct,mul_assoc]
 
-private lemma gauge_cont (V : Field n) :
-    Continuous (fun g : Site 4 n → SU2 => WilsonDyadicGeometry.gaugeAct g V) := by
+private lemma gauge_cont [TopologicalSpace E] [IsTopologicalGroup E] (V : Link 4 n → E) :
+    Continuous (fun g : Site 4 n → E => WilsonDyadicGeometry.gaugeAct g V) := by
   apply continuous_pi
   intro l
-  simp only [WilsonDyadicGeometry.gaugeAct]
-  fun_prop
+  exact ((continuous_apply _).mul continuous_const).mul (continuous_apply _).inv
 
 def averaged (s : ℝ) (V : Field n) (U : Field (doubleIndex n)) :=
   ∫ g : Site 4 n → SU2, density n s (WilsonDyadicGeometry.gaugeAct g V,U)

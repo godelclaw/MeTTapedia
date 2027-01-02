@@ -34,6 +34,7 @@ theorem ae_differentiableAt {E F : Type*}
 
 end LocallyLipschitz
 
+set_option maxHeartbeats 800000 in
 /-- Derivatives of a jointly continuous family are strongly measurable
 when evaluated at a fixed real parameter. -/
 theorem Continuous.stronglyMeasurable_deriv_const

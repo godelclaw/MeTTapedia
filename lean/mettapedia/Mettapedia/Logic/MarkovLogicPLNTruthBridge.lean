@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
-import Mettapedia.PLN.TruthValues.PLNTruthTower
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
 
 /-!
 # Infinite MLN Query Envelopes as PLN Width-Complement ITVs
@@ -10,6 +12,9 @@ the DLR query-outcome credal set is already packaged as a one-window projective
 credal specification, and finite `Bool` state space lets the existing
 width-complement ITV source discharge boundedness automatically.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicPLNTruthBridge
 
@@ -58,7 +63,7 @@ noncomputable def dlrQueryOutcomeTypedWidthComplementITV
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
     [Nonempty (DLRCompletion M)]
     (q : ConstraintQuery Atom) :
-    TypedITV (projectiveCredalWidthComplementITVSemantics.{0, 0} PUnit Bool) :=
+    TypedITV (projectiveCredalWidthComplementITVConstructor.{0, 0} PUnit Bool) :=
   TypedITV.fromProjectiveCredalWidthComplement
     (dlrQueryOutcomeWidthComplementITVSource M q)
 
@@ -160,7 +165,7 @@ theorem dlrQueryOutcomeWidthComplementITV_width_pos_of_queryStrictWidth
     (dlrQueryOutcomeTypedWidthComplementITV M q).lower =
       infiniteMLNLowerQueryEnvelope M q := by
   unfold dlrQueryOutcomeTypedWidthComplementITV
-  unfold TypedITV.lower TypedITV.value projectiveCredalWidthComplementITVSemantics
+  unfold TypedITV.lower TypedITV.value projectiveCredalWidthComplementITVConstructor
   unfold projectiveCredalWidthComplementITV
   unfold dlrQueryOutcomeWidthComplementITVSource
   unfold ProjectiveCredalWidthComplementITVSource.finite
@@ -178,7 +183,7 @@ theorem dlrQueryOutcomeWidthComplementITV_width_pos_of_queryStrictWidth
     (dlrQueryOutcomeTypedWidthComplementITV M q).upper =
       infiniteMLNUpperQueryEnvelope M q := by
   unfold dlrQueryOutcomeTypedWidthComplementITV
-  unfold TypedITV.upper TypedITV.value projectiveCredalWidthComplementITVSemantics
+  unfold TypedITV.upper TypedITV.value projectiveCredalWidthComplementITVConstructor
   unfold projectiveCredalWidthComplementITV
   unfold dlrQueryOutcomeWidthComplementITVSource
   unfold ProjectiveCredalWidthComplementITVSource.finite
@@ -195,7 +200,7 @@ theorem dlrQueryOutcomeWidthComplementITV_width_pos_of_queryStrictWidth
     (dlrQueryOutcomeTypedWidthComplementITV M q).width =
       infiniteMLNQueryEnvelopeWidth M q := by
   unfold dlrQueryOutcomeTypedWidthComplementITV
-  unfold TypedITV.width TypedITV.value projectiveCredalWidthComplementITVSemantics
+  unfold TypedITV.width TypedITV.value projectiveCredalWidthComplementITVConstructor
   unfold projectiveCredalWidthComplementITV ITV.width
   unfold dlrQueryOutcomeWidthComplementITVSource
   unfold ProjectiveCredalWidthComplementITVSource.finite
@@ -222,7 +227,7 @@ theorem dlrQueryOutcomeWidthComplementITV_width_pos_of_queryStrictWidth
         M q
   unfold dlrQueryOutcomeTypedWidthComplementITV
   unfold TypedITV.credibility TypedITV.value
-    projectiveCredalWidthComplementITVSemantics
+    projectiveCredalWidthComplementITVConstructor
   unfold projectiveCredalWidthComplementITV
   unfold dlrQueryOutcomeWidthComplementITVSource
   unfold ProjectiveCredalWidthComplementITVSource.finite
@@ -310,7 +315,7 @@ structure DLRQueryOutcomePLNBridgeProfile where
         1 - infiniteMLNQueryEnvelopeWidth M q
 
 /-- Current PLN-facing DLR query-outcome ITV bridge profile. -/
-noncomputable def dlrQueryOutcomePLNBridgeProfile :
+theorem dlrQueryOutcomePLNBridgeProfile :
     DLRQueryOutcomePLNBridgeProfile where
   boolTrueAtomInUnit :=
     boolTrueAtomGamble_mem_Icc

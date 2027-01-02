@@ -1,5 +1,9 @@
-import Mettapedia.Languages.GF.ArchivedLegacy.HandCrafted.English.InterfaceRefinement
-import Mettapedia.Languages.GF.WorldModelVisibleBridge
+module
+
+public import Mettapedia.Languages.GF.ArchivedLegacy.HandCrafted.English.InterfaceRefinement
+public import Mettapedia.Languages.GF.WorldModelVisibleBridge
+
+@[expose] public section
 
 /-!
 # GF Infrapolitics-Style Theorem Bundle
@@ -29,7 +33,7 @@ open Mettapedia.Languages.GF.WorldModelSemantics
 open Mettapedia.Languages.GF.WorldModelVisibleBridge
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.QuantifiedFormula2
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 /-- Store-mediated semantic coordination:
 if two agents share the same term and the same bind/ref footprint
@@ -110,3 +114,5 @@ theorem coarse_relation_with_fine_surface_separation :
       active_pf_string_ne_passive_pf_string⟩
 
 end Mettapedia.Languages.GF.HandCrafted.English.Infrapolitics
+
+end

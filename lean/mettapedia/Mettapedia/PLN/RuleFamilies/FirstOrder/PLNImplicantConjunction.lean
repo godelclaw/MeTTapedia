@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
-import Mettapedia.ProbabilityTheory.Basic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
+public import Mettapedia.ProbabilityTheory.Basic
 
 /-!
 # PLN Implicant Conjunction Introduction
@@ -38,10 +40,12 @@ $$P(C|A,B) = \frac{P(C|A) × P(C|B)}{P(C)}$$
 - Nil's nuPLN.tex, Section "Implicant Conjunction Introduction"
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNImplicantConjunction
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
 open Mettapedia.ProbabilityTheory
 open MeasureTheory

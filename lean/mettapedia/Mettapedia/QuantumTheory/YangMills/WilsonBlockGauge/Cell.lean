@@ -1663,8 +1663,8 @@ lemma rooted_nonwrap_bound (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
   suffices ∀ k, ∀ b : Corner, cornerWeight b=k → ∀ μ : Fin 4, b μ=0 →
       δ (U (corner b) μ)≤(k : ℝ)*M from this _ b rfl μ hμ
   intro k
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
     intro b hk μ hμ
     by_cases hh : ∀ ν, μ<ν → b ν=0
     · rw [rooted_corner U hU b μ hμ hh,map_one_eq_zero]
@@ -1748,8 +1748,8 @@ theorem rooted_length_le_weight_with_block (δ : GroupSeminorm E) (U : Field E) 
   suffices ∀ k, ∀ b : Corner, cornerWeight b=k → ∀ μ : Fin 4,
       δ (U (corner b) μ)≤5*(k : ℝ)*M from this _ b rfl μ
   intro k
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
     intro b hk μ
     by_cases hμ0 : b μ=0
     · have hn := rooted_nonwrap_bound δ U hU hM hf b μ hμ0
@@ -2025,8 +2025,8 @@ lemma rooted_nonwrap_bound {w : Fin 4 → ℕ} (δ : GroupSeminorm E) (U : Field
   suffices ∀k,∀b : Corner w,weight b=k → ∀μ : Fin 4,(b μ).val+1<w μ →
       δ (U (point b) μ)≤(k:ℝ)*M from this _ b rfl μ hμ
   intro k
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
     intro b hk μ hμ
     by_cases hh : ∀ν,μ < ν → (b ν).val=0
     · rw [rooted_corner U hU b μ hμ hh,map_one_eq_zero]
@@ -2069,8 +2069,8 @@ theorem rooted_length_le_weight {w : Fin 4 → ℕ} (hw : ∀i,w i≤3)
   suffices ∀k,∀b : Corner w,weight b=k → ∀μ : Fin 4,
       δ (U (point b) μ)≤9*(k:ℝ)*M from this _ b rfl μ
   intro k
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
     intro b hk μ
     by_cases hμn : (b μ).val+1<w μ
     · have h:=rooted_nonwrap_bound δ U hU hM hf b μ hμn
@@ -2269,8 +2269,8 @@ lemma gauge_congr (U W : I → E) (h : ∀ i, D.IsTree i → U i = W i) :
   funext x
   suffices ∀ k, ∀ x, D.height x = k → D.gauge U x = D.gauge W x from this _ x rfl
   intro k
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
     intro x hx
     by_cases hzero : D.height x = 0
     · rw [D.gauge_root U x hzero,D.gauge_root W x hzero]

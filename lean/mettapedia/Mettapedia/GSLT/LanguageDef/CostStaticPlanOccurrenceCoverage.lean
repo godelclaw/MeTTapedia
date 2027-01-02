@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanPairAlignment
-import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
-import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanPairAlignment
+public import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
+public import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
 
 /-!
 # Occurrence-tied coverage of changed static sites
@@ -29,6 +31,9 @@ into a `CostRegionTreeNormalizationAlignment`, and nonemptiness proves that
 a syntax-changing occurrence forces at least one changed site.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -51,10 +56,11 @@ def CostAuthoredGeneratorOrigin.sourceDeclaration
   match witness with
   | .core (.equation _ instanceWitness) =>
       match instanceWitness with
-      | .forward _ _ _ _ _ _ _ => fun origin =>
+      | .forward _ _ _ _ _ _ _ _ => fun origin =>
           .equation (CostEquationDeclarationOrigin.sourceEquation origin)
-      | .reverse _ _ _ _ _ _ _ => fun origin =>
+      | .reverse _ _ _ _ _ _ _ _ => fun origin =>
           .equation (CostEquationDeclarationOrigin.sourceEquation origin)
+  | .core (.derived _ lawWitness) => fun _ => .derived lawWitness.rule
   | .reflective _ _ _ => fun origin =>
       .reflective (CostReflectiveDeclarationOrigin.sourceDeclaration origin)
 

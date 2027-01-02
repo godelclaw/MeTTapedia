@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.KraftChaitin
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.KraftChaitin
 
 /-!
 # Online Kraft–Chaitin request streams
@@ -18,6 +20,8 @@ The stream construction is classical only when it reads back the output
 associated with an assigned code using `Nat.find`.  Allocation and every
 finite invariant are executable definitions.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 
@@ -396,7 +400,7 @@ theorem kcMachine_realizes_request
   have hindex : Nat.find hassigned = index :=
     streamCode_index_injective budget hfound hcode
   refine ⟨code, hlength, ?_⟩
-  simp only [kcMachine, kcCompute, dif_pos hassigned]
+  simp only [kcMachine, kcCompute, dite_eq_left hassigned]
   rw [hindex]
 
 /-- Kraft–Chaitin complexity theorem: every budgeted request is realized by a

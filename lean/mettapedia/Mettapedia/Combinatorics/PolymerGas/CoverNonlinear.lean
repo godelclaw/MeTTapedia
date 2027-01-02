@@ -115,7 +115,7 @@ theorem taylorSize_prod {f : V → E → ℝ} {M : V → ℝ} (S : Finset V)
   refine taylorSize_of_envelope Φ Φ hR hf hb hs (by unfold Φ; fun_prop) ?_
   refine Eventually.of_forall fun u N r hr hr' =>
     ⟨fun T => ∏ i ∈ S, r i T, ?_, fun w g h => ?_⟩
-  · apply Finset.prod_le_prod
+  · apply Finset.prod_le_prod₀
     · intro i _
       rw [← zeta_coefficient (r i) univ]
       exact sum_nonneg fun _ _ => hr _ _

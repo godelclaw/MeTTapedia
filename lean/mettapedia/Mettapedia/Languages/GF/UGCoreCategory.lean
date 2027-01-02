@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.UGCoreSelected
-import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+module
+
+public import Mettapedia.Languages.GF.UGCoreSelected
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Categorical Packaging of the Selected UG Core
@@ -8,6 +10,9 @@ Objects are surjective interfaces `AbstractNode -> carrier` that preserve a
 selected invariant signature. Morphisms commute with the abstract-tree
 injections. In this category, the selected-core quotient is terminal.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.UGCoreCategory
 
@@ -142,7 +147,7 @@ open Mettapedia.OSLF.Formula
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.QuantifiedFormula2
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 
 variable {State : Type u} [EvidenceType State] [BinaryWorldModel State Mettapedia.OSLF.MeTTaIL.Syntax.Pattern]
 

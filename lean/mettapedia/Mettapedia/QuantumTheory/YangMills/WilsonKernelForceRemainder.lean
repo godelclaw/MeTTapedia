@@ -323,13 +323,25 @@ theorem dispersion_le_selectedPotential {n : ℕ} (V : Field n) (u : RootConfig 
     (abs_le.mp (abs_pairing_le (V l) (mean (rootedSection n V u) l))).2
   nlinarith only [h, hpair, sq_nonneg (1 - ‖mean (rootedSection n V u) l‖)]
 
+open SU2WilsonAveragedOddRows (CrossingOffset crossingLink withinLink) in
+open SU2WilsonCoordinates (continuous_quaternion imaginary) in
 private theorem continuous_rootedForce {n : ℕ} (s : ℝ) (b : Link 4 (doubleIndex n) → Vector)
     (l : Link 4 n) :
     Continuous (fun X : Field (doubleIndex n) =>
       fderiv ℝ (remainder s) (mean X l) (rootedMeanRate X b l)) := by
-  apply ((contDiff_remainder s 1).continuous_fderiv (by norm_num)).comp (continuous_mean l) |>.clm_apply
-  unfold rootedMeanRate pathRate
-  fun_prop
+  have hq (e : Link 4 (doubleIndex n)) : Continuous (fun X : Field (doubleIndex n) => quaternion (X e)) :=
+    continuous_quaternion.comp (continuous_apply e)
+  have hp (f e : Link 4 (doubleIndex n)) : Continuous
+      (fun X : Field (doubleIndex n) => pathRate (X f) (X e) (b f) (b e)) := by
+    have h := (((hq f).mul_const (imaginary (b f))).mul (hq e)).add
+      (((hq f).mul (hq e)).mul_const (imaginary (b e)))
+    exact h
+  have hs := continuous_finsetSum (univ : Finset (CrossingOffset l.2)) fun ε _ =>
+    (hp (withinLink l ε) (crossingLink l ε)).add
+      (hp (crossingLink l ε) (withinLink (l.1 + step l.2,l.2) ε))
+  have h := (((contDiff_remainder s 1).continuous_fderiv (by norm_num)).comp
+    (continuous_mean l)).clm_apply (hs.const_smul (1/16:ℝ))
+  exact h
 
 private theorem rootedForce_eq_deriv {n : ℕ} (s : ℝ) (b : Link 4 (doubleIndex n) → Vector)
     (hb : ∀ e,IsTree e → b e = 0) (l : Link 4 n)
@@ -344,7 +356,7 @@ private theorem rootedForce_eq_deriv {n : ℕ} (s : ℝ) (b : Link 4 (doubleInde
       (mean (translateField X b 0) l) := by
     rw [he]
     exact ((contDiff_remainder s 1).differentiable (by norm_num) _).hasFDerivAt
-  exact (hr.comp_hasDerivAt 0 hd).deriv.symm
+  exact (hr.comp_hasDerivAt (f := fun t => mean (translateField X b t) l) 0 hd).deriv.symm
 
 open MaxwellAveragedBlock (cellPoint)
 open SU2WilsonAveragedClassical (path_eq_gaugeFix_pair)

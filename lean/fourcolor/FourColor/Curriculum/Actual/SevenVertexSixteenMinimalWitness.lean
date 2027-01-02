@@ -183,10 +183,10 @@ theorem sevenVertexSixteenWitness_colorable_deleteEdge
       cases v with
       | inl j =>
           fin_cases i <;> fin_cases j
-          · exact (False.elim <| sevenVertexSixteenWitness.loopless _ huv)
+          · exact (False.elim <| sevenVertexSixteenWitness.loopless.irrefl _ huv)
           · simpa using sevenVertexSixteenWitness_colorable_deleteApexEdge
           · simpa using sevenVertexSixteenWitness_colorable_deleteApexEdge_symm
-          · exact (False.elim <| sevenVertexSixteenWitness.loopless _ huv)
+          · exact (False.elim <| sevenVertexSixteenWitness.loopless.irrefl _ huv)
       | inr j =>
           simpa using sevenVertexSixteenWitness_colorable_deleteJoin i j
   | inr i =>
@@ -195,7 +195,7 @@ theorem sevenVertexSixteenWitness_colorable_deleteEdge
           simpa using (sevenVertexSixteenWitness_colorable_deleteJoin_symm j i)
       | inr j =>
           fin_cases i <;> fin_cases j
-          · exact (False.elim <| sevenVertexSixteenWitness.loopless _ huv)
+          · exact (False.elim <| sevenVertexSixteenWitness.loopless.irrefl _ huv)
           · have : ¬ sevenVertexSixteenWitness.Adj (Sum.inr 0) (Sum.inr 1) := by decide
             exact False.elim (this huv)
           · simpa using sevenVertexSixteenWitness_colorable_deleteCycleEdge02
@@ -204,7 +204,7 @@ theorem sevenVertexSixteenWitness_colorable_deleteEdge
             exact False.elim (this huv)
           · have : ¬ sevenVertexSixteenWitness.Adj (Sum.inr 1) (Sum.inr 0) := by decide
             exact False.elim (this huv)
-          · exact (False.elim <| sevenVertexSixteenWitness.loopless _ huv)
+          · exact (False.elim <| sevenVertexSixteenWitness.loopless.irrefl _ huv)
           · have : ¬ sevenVertexSixteenWitness.Adj (Sum.inr 1) (Sum.inr 2) := by decide
             exact False.elim (this huv)
           · simpa using sevenVertexSixteenWitness_colorable_deleteCycleEdge13
@@ -212,7 +212,7 @@ theorem sevenVertexSixteenWitness_colorable_deleteEdge
           · simpa using sevenVertexSixteenWitness_colorable_deleteCycleEdge20
           · have : ¬ sevenVertexSixteenWitness.Adj (Sum.inr 2) (Sum.inr 1) := by decide
             exact False.elim (this huv)
-          · exact (False.elim <| sevenVertexSixteenWitness.loopless _ huv)
+          · exact (False.elim <| sevenVertexSixteenWitness.loopless.irrefl _ huv)
           · have : ¬ sevenVertexSixteenWitness.Adj (Sum.inr 2) (Sum.inr 3) := by decide
             exact False.elim (this huv)
           · simpa using sevenVertexSixteenWitness_colorable_deleteCycleEdge24
@@ -220,7 +220,7 @@ theorem sevenVertexSixteenWitness_colorable_deleteEdge
           · simpa using sevenVertexSixteenWitness_colorable_deleteCycleEdge31
           · have : ¬ sevenVertexSixteenWitness.Adj (Sum.inr 3) (Sum.inr 2) := by decide
             exact False.elim (this huv)
-          · exact (False.elim <| sevenVertexSixteenWitness.loopless _ huv)
+          · exact (False.elim <| sevenVertexSixteenWitness.loopless.irrefl _ huv)
           · have : ¬ sevenVertexSixteenWitness.Adj (Sum.inr 3) (Sum.inr 4) := by decide
             exact False.elim (this huv)
           · have : ¬ sevenVertexSixteenWitness.Adj (Sum.inr 4) (Sum.inr 0) := by decide
@@ -229,7 +229,7 @@ theorem sevenVertexSixteenWitness_colorable_deleteEdge
           · simpa using sevenVertexSixteenWitness_colorable_deleteCycleEdge42
           · have : ¬ sevenVertexSixteenWitness.Adj (Sum.inr 4) (Sum.inr 3) := by decide
             exact False.elim (this huv)
-          · exact (False.elim <| sevenVertexSixteenWitness.loopless _ huv)
+          · exact (False.elim <| sevenVertexSixteenWitness.loopless.irrefl _ huv)
 
 /-- Deleting any nonempty set of present edges from the concrete witness leaves a `4`-colorable
 graph.
@@ -319,13 +319,17 @@ theorem sevenVertexSixteenWitnessOn_isMinimalNonColorable
       have htarget :
           (sevenVertexSixteenWitnessOn (V := V) hcard).map e.toEmbedding =
             sevenVertexSixteenWitness := by
-        have htrans : e.symm.toEmbedding.trans e.toEmbedding = Function.Embedding.refl _ := by
+        have htrans : (e : V → WitnessV) ∘ (e.symm : WitnessV → V) = id := by
           ext x
           simp
         change (sevenVertexSixteenWitness.map e.symm.toEmbedding).map e.toEmbedding =
           sevenVertexSixteenWitness
-        rw [SimpleGraph.map_map, htrans, SimpleGraph.map_id]
-      simpa [K, htarget] using hmap
+        rw [SimpleGraph.map_map]
+        change sevenVertexSixteenWitness.map
+          ((e : V → WitnessV) ∘ (e.symm : WitnessV → V)) = sevenVertexSixteenWitness
+        rw [htrans, SimpleGraph.map_id]
+      rw [htarget] at hmap
+      exact hmap
     · intro hEq
       have hEqComap :
           K.comap e.toEmbedding = sevenVertexSixteenWitness.comap e.toEmbedding := by
@@ -341,8 +345,9 @@ theorem sevenVertexSixteenWitnessOn_isMinimalNonColorable
         calc
           H = sevenVertexSixteenWitness.comap e.toEmbedding := hcomapEq
           _ = sevenVertexSixteenWitnessOn (V := V) hcard := by
-                simpa [sevenVertexSixteenWitnessOn, e] using
-                  (SimpleGraph.map_symm (G := sevenVertexSixteenWitness) e).symm
+                change sevenVertexSixteenWitness.comap e.toEmbedding =
+                  sevenVertexSixteenWitness.map e.symm.toEmbedding
+                exact (SimpleGraph.map_symm (G := sevenVertexSixteenWitness) e).symm
       exact hHG.ne this
   have hcolK : K.Colorable 4 :=
     sevenVertexSixteenWitness_isMinimalNonColorable.colorable_of_lt hK_lt

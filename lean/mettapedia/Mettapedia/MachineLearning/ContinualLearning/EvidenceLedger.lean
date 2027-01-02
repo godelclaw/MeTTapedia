@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.QuadraticTwoTask
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.QuadraticTwoTask
 
 /-!
 # Additive evidence ledgers and double counting
@@ -8,6 +10,8 @@ This file proves that a correctly sequenced ledger is exactly additive and
 that reusing one causal contribution leaves precisely one extra copy in both
 coordinates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -113,7 +117,6 @@ noncomputable def aggregateDistinctGaussian {Event Index : Type*}
   precision i j := ∑ event ∈ events, (contribution event).precision i j
   naturalParameter i := ∑ event ∈ events, (contribution event).naturalParameter i
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Gaussian evidence obeys inclusion--exclusion at the declared event
 identity.  This is the additive analogue of overlap correction for counts. -/
 theorem aggregateDistinctGaussian_inclusion_exclusion
@@ -125,17 +128,16 @@ theorem aggregateDistinctGaussian_inclusion_exclusion
         (aggregateDistinctGaussian right contribution) := by
   apply GaussianEvidence.extensionality
   · ext i j
-    simpa [aggregateDistinctGaussian, GaussianEvidence.add] using
+    exact
       (Finset.sum_union_inter
         (s₁ := left) (s₂ := right)
         (f := fun event ↦ (contribution event).precision i j))
   · funext i
-    simpa [aggregateDistinctGaussian, GaussianEvidence.add] using
+    exact
       (Finset.sum_union_inter
         (s₁ := left) (s₂ := right)
         (f := fun event ↦ (contribution event).naturalParameter i))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Disjoint event batches may be added without an overlap correction. -/
 theorem aggregateDistinctGaussian_union_of_disjoint
     {Event Index : Type*} [DecidableEq Event]
@@ -146,11 +148,11 @@ theorem aggregateDistinctGaussian_union_of_disjoint
         (aggregateDistinctGaussian right contribution) := by
   apply GaussianEvidence.extensionality
   · ext i j
-    simpa [aggregateDistinctGaussian, GaussianEvidence.add] using
+    exact
       (Finset.sum_union hdisjoint
         (f := fun event ↦ (contribution event).precision i j))
   · funext i
-    simpa [aggregateDistinctGaussian, GaussianEvidence.add] using
+    exact
       (Finset.sum_union hdisjoint
         (f := fun event ↦ (contribution event).naturalParameter i))
 
@@ -162,7 +164,6 @@ noncomputable def unitScalarEvidence : GaussianEvidence (Fin 1) where
   precision := fun _ _ => 1
   naturalParameter := fun _ => 1
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Positive fixture: reusing unit scalar evidence adds one unit of precision
 and one unit of natural parameter beyond once-each accounting. -/
 theorem scalarEvidence_reuse_doubleCounting :
@@ -171,9 +172,8 @@ theorem scalarEvidence_reuse_doubleCounting :
       (((zeroScalarEvidence.update unitScalarEvidence).update unitScalarEvidence).update
         zeroScalarEvidence).naturalParameter = fun _ => 2 := by
   constructor
-  ·
-    norm_num [GaussianEvidence.update, GaussianEvidence.add,
-      zeroScalarEvidence, unitScalarEvidence, Matrix.one_apply]
+  · change (0 : ℝ) + 1 + 1 + 0 = 2
+    norm_num
   · funext i
     fin_cases i
     norm_num [GaussianEvidence.update, GaussianEvidence.add,

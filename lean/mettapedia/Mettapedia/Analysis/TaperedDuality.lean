@@ -351,7 +351,7 @@ theorem Localized.mul {p : κ → ν → ℝ} {w : ι → ν → ℝ} {G : Matri
   let a := fun i j => |A i j| * exp (q i j)
   let g := fun j l => |G j l| * exp (p j l)
   have he (i l) : |(A * G) i l| * exp (w i l) ≤ ∑ j, a i j * g j l := by
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     refine (mul_le_mul_of_nonneg_right (abs_sum_le_sum_abs _ _) (exp_pos _).le).trans ?_
     rw [Finset.sum_mul]
     refine sum_le_sum fun j _ => ?_

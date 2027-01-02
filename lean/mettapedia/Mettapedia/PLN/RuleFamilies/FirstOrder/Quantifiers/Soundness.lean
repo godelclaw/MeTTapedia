@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FoundationBridge
-import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FoundationBridge
+public import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
 
 /-!
 ## PLN as Semantic Model (Not Proof System)
@@ -46,12 +48,14 @@ This file proves the **5 critical theorems** establishing the correctness of PLN
 
 - Plan file (hashed-baking-bumblebee.md), "Critical Theorems (All Must Be Proven)"
 - QuantaleWeakness.lean (820+ proven lines)
-- EvidenceQuantale.lean (BinaryEvidence with Frame structure)
+- BinaryEvidence.lean (BinaryEvidence with Frame structure)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.Algebra.QuantaleWeakness
 open Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
 open scoped ENNReal
@@ -143,7 +147,7 @@ theorem main_theorem_5_functoriality
   rw [f.map_sSup']
   congr 1
   ext e
-  simp only [Set.mem_image, Set.mem_setOf, WeightFunction.map_μ]
+  simp only [Set.mem_image, Set.mem_ofPred, WeightFunction.map_μ]
   constructor
   · intro ⟨e', ⟨uv, huv, he'⟩, he⟩
     rw [← he]

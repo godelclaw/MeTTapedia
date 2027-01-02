@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNMixedModeChainComposition
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBeliefBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDeductionBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNMixedModeChainComposition
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBeliefBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDeductionBridge
 
 /-!
 # PLN ProbHOL Planner Bridge
@@ -24,6 +26,9 @@ already adopted in the repository:
 - Scott Garrabrant, Tsvi Benson-Tilsen, Andrew Critch, Nate Soares, and
   Jessica Taylor, *Logical Induction*, arXiv:1609.03543v5 (2020)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 
@@ -70,7 +75,7 @@ joint ITV supplied by the deduction interval layer. -/
 noncomputable def HODeductionPlannerShadow.jointInterval
     {xs : Fin 5 → ℝ} (shadow : HODeductionPlannerShadow xs) :
     Mettapedia.PLN.TruthValues.PLNTruthTower.TypedITV
-      (Mettapedia.PLN.TruthValues.PLNTruthTower.credalEnvelopeITVSemantics
+      (Mettapedia.PLN.TruthValues.PLNTruthTower.credalEnvelopeITVConstructor
         Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction.DeductionAtom) :=
   Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction.deductionAllocationJointTypedITV
     (xs 0) (xs 1) (xs 2) (xs 3) (xs 4)

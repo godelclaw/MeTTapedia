@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Language-definition extensions as indexed GSLT layers
@@ -25,6 +29,8 @@ such as proof presentations satisfy the former condition, whereas a logic or
 native-operation layer may intentionally add observable behaviour and must
 prove its own stronger law.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Extension
 
@@ -190,6 +196,9 @@ end ExtensionLayer
 
 /-! ## A GSLT-authored extension language -/
 
+-- Source syntax and declaration fibres may inhabit different universes.
+-- Both levels must remain independent in the projections of this structure.
+set_option linter.checkUnivs false in
 /-- An extension layer whose own syntax and sugar are specified by a GSLT.
 
 `elaborate` is invariant under both authored equations and one-step rewrites.
@@ -353,9 +362,11 @@ may nest; elaboration flattens them in authored order. -/
 inductive DeclarationDocument (Declaration : Type uTerm) where
   | declaration (value : Declaration)
   | bundle (documents : List (DeclarationDocument Declaration))
-deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.Extension.DeclarationDocument
 
 namespace DeclarationDocument
+
+variable {Declaration : Type uTerm}
 
 mutual
 
@@ -400,6 +411,8 @@ abbrev DeclarationAuthoringGSLT (Payload : Type uFiber) :=
 
 namespace ExactDeclarationCodec
 
+variable {Syntax : Type uTerm} {Payload : Type uFiber}
+
 /-- Elaborate a declaration document by decoding and flattening it. -/
 def elaborate (codec : ExactDeclarationCodec Syntax Payload)
     (source : DeclarationDocument Syntax) : List Payload :=
@@ -439,29 +452,20 @@ def DeclarationDocumentEquiv (source target : DeclarationDocument Syntax) : Prop
 bundle trees with the same ordered declarations; it has no primitive semantic
 rewrite.  Component-specific sugar can layer rewrites before this canonical
 document language. -/
-def documentGSLT (Syntax : Type) : GSLT where
-  Term := DeclarationDocument Syntax
-  equations :=
+def documentGSLT (Syntax : Type) : GSLT :=
+  GSLT.equationOnly (DeclarationDocument Syntax)
     { r := DeclarationDocumentEquiv
       iseqv := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩ }
-  rewrites := fun _ _ => False
-  rewrites_resp_left := by
-    intro _ _ _ _ impossible
-    exact False.elim impossible
-  rewrites_resp_right := by
-    intro _ _ _ impossible _
-    exact False.elim impossible
 
 /-- Codec elaboration is well defined on the declaration-document
 equations. -/
-theorem elaborate_equation (codec : ExactDeclarationCodec Syntax Payload)
+theorem elaborate_equation {Syntax : Type} (codec : ExactDeclarationCodec Syntax Payload)
     {source target : DeclarationDocument Syntax}
     (equivalent : (documentGSLT Syntax).Equiv source target) :
     codec.elaborate source = codec.elaborate target := by
   change source.values = target.values at equivalent
   simp [ExactDeclarationCodec.elaborate, equivalent]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Declaration documents carry empty and concatenation internally to their
 GSLT.  Concatenation builds one bundle node; the monoid laws hold through the
 flattening equations. -/
@@ -471,16 +475,19 @@ def documentCompositional (Syntax : Type) : GSLT.Compositional where
   append := fun first second => .bundle [first, second]
   empty_append := by
     intro document
+    change DeclarationDocument Syntax at document
     change DeclarationDocumentEquiv (.bundle [.bundle [], document]) document
     simp [DeclarationDocumentEquiv, DeclarationDocument.values,
       DeclarationDocument.valuesList]
   append_empty := by
     intro document
+    change DeclarationDocument Syntax at document
     change DeclarationDocumentEquiv (.bundle [document, .bundle []]) document
     simp [DeclarationDocumentEquiv, DeclarationDocument.values,
       DeclarationDocument.valuesList]
   append_assoc := by
     intro first second third
+    change DeclarationDocument Syntax at first second third
     change DeclarationDocumentEquiv
       (.bundle [.bundle [first, second], third])
       (.bundle [first, .bundle [second, third]])
@@ -488,6 +495,7 @@ def documentCompositional (Syntax : Type) : GSLT.Compositional where
       DeclarationDocument.valuesList, List.append_assoc]
   append_equiv := by
     intro first first' second second' firstEquivalent secondEquivalent
+    change DeclarationDocument Syntax at first first' second second'
     change first.values = first'.values at firstEquivalent
     change second.values = second'.values at secondEquivalent
     change DeclarationDocumentEquiv (.bundle [first, second])
@@ -501,7 +509,6 @@ def documentCompositional (Syntax : Type) : GSLT.Compositional where
     intro _ _ _ impossible
     exact False.elim impossible
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Every exact declaration codec is automatically a compositional
 elaboration.  Payload composition is ordered list concatenation, and its
 algebraic laws are consequently derived from the authored bundle equations. -/
@@ -528,6 +535,7 @@ def compositionalElaboration {Syntax : Type} {Payload : Type uFiber}
       DeclarationDocument.values, DeclarationDocument.valuesList]
   elaborate_append := by
     intro first second
+    change DeclarationDocument Syntax at first second
     simp [documentCompositional, ExactDeclarationCodec.elaborate,
       DeclarationDocument.values, DeclarationDocument.valuesList,
       List.map_append]
@@ -547,7 +555,6 @@ def layer (Base : Type uBase)
   elaborate_rewrite := fun _ =>
     (codec.compositionalElaboration).elaboration.rewrite
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A baseline certified realization of declaration sequences as arrays.
 This is a genuine representation change: the semantic observation is the
 ordered declaration list recovered from the backend array. -/
@@ -561,7 +568,7 @@ def arrayRealization (Base : Type uBase)
   observeArtifact := fun _ artifact => artifact.toList
   adequate := by
     intro _ declarations
-    simp
+    exact List.toList_toArray
 
 /-- Dropping the final declaration is not adequate for the exact list
 observation.  The realization obligation therefore rules out a concrete
@@ -574,24 +581,19 @@ end ExactDeclarationCodec
 
 /-! ## Negative canary: extension data is not generally derivable from base -/
 
-private def booleanLayer : ExtensionLayer Unit where
-  Fiber := fun _ => Bool
-
-private def booleanAttachedFalse : booleanLayer.Total := ⟨(), false⟩
-private def booleanAttachedTrue : booleanLayer.Total := ⟨(), true⟩
-
-set_option backward.isDefEq.respectTransparency false in
 /-- Two extension declarations can share one base and still differ.  Therefore
 the fibre is genuine information, not a redundant function of the base. -/
 def booleanLayerNonTrivialFiber :
-    NonTrivialFiber booleanLayer.erase (fun attached => attached.2) where
-  left := booleanAttachedFalse
-  right := booleanAttachedTrue
+    NonTrivialFiber ({ Fiber := fun _ => Bool } : ExtensionLayer Unit).erase (fun attached => attached.2) where
+  left := ⟨(), false⟩
+  right := ⟨(), true⟩
   sameShadow := rfl
-  differentValue := by decide
+  differentValue := by
+    change false ≠ true
+    decide
 
 theorem extension_payload_not_determined_by_base :
-    ¬ Factors booleanLayer.erase (fun attached => attached.2) :=
+    ¬ Factors ({ Fiber := fun _ => Bool } : ExtensionLayer Unit).erase (fun attached => attached.2) :=
   booleanLayerNonTrivialFiber.not_factors
 
 end Mettapedia.GSLT.LanguageDef.Extension

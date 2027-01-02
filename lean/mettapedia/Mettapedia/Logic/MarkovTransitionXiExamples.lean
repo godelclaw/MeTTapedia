@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovTransitionXi
+module
+
+public import Mettapedia.Logic.MarkovTransitionXi
 
 /-!
 # Examples and Consumer Theorems for Direct Markov Xi Transition Atoms
@@ -7,13 +9,16 @@ This file gives small concrete examples for the direct Markov Xi query interface
 and packages the main semantics as user-facing WM query judgments.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovTransitionXiExamples
 
 open Mettapedia.Logic
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.Logic.WMMarkovCanonical
 open Mettapedia.Logic.MarkovTransitionXi
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 open scoped ENNReal

@@ -1,10 +1,14 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModel
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModel
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModelRegression
 
 open Mettapedia.Logic.HOL
-open Mettapedia.PLN.WorldModel.PLNWorldModel
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.Evidence
 open ClosedTermCanonicalWorldModel
 open scoped ENNReal
 

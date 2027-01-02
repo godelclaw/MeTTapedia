@@ -55,7 +55,7 @@ theorem Maximum.power (h : Maximum R n) (A : Type*) [Fintype A] :
   rw [Fintype.card_coe,Fintype.card_pi] at he
   refine he.trans ?_
   simpa only [prod_const,card_univ] using
-    (prod_le_prod' (s := (univ : Finset A)) (f := fun a => Fintype.card ↥(T a))
+    (prod_le_prod (s := (univ : Finset A)) (f := fun a => Fintype.card ↥(T a))
       (g := fun _ => n) (fun a _ => by rw [Fintype.card_coe];exact h.2 _ (hs.project a)))
 
 theorem Maximum.pull {U : Type*} (h : Maximum R n) (e : U ≃ Y) :

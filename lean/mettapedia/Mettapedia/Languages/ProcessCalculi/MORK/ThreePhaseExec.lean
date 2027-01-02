@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
 
 /-!
 # Authored Three-Phase Protocol over MORK
@@ -29,13 +31,15 @@ query protocol. Future protocol realizations may:
 protocol changes. They are not conformance canaries for raw upstream MORK.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
 /-! ## Phase type -/
 
-/-- The three phases of MORK execution. -/
+/-- The three phases of the authored protocol; the kernel has no phases. -/
 inductive Phase where
   | unfold : Phase   -- Phase 1: spawn sub-queries
   | base   : Phase   -- Phase 2: resolve leaf cases

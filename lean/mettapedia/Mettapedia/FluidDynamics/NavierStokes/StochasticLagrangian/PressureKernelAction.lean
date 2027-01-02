@@ -51,9 +51,12 @@ theorem kernelAction_localization (K : T6 → C3 →L[ℂ] C3 →L[ℂ] C3)
       kernelAction K (fun y ↦ c y • f y) (fun y ↦ d y • g y) x =
       ∫ q : T6, (c x * d x - c (x - firstTorusDisplacement q) * d (x - secondTorusDisplacement q)) •
         K q (f (x - firstTorusDisplacement q)) (g (x - secondTorusDisplacement q)) := by
-  exact smul_integral_sub_integral_apply_smul K _ _ _ _ _ _
-    (integrable_action_integrand K f g x hK hf hg)
-    (integrable_action_integrand K _ _ x hK (hc.smul hf) (hd.smul hg))
+  exact smul_integral_sub_integral_apply_smul K
+    (fun q ↦ f (x - firstTorusDisplacement q)) (fun q ↦ g (x - secondTorusDisplacement q))
+    (fun q ↦ c (x - firstTorusDisplacement q)) (fun q ↦ d (x - secondTorusDisplacement q))
+    (c x) (d x) (integrable_action_integrand K f g x hK hf hg)
+    (integrable_action_integrand K (fun y ↦ c y • f y) (fun y ↦ d y • g y) x hK
+      (hc.smul hf) (hd.smul hg))
 
 theorem norm_kernelAction_localization_le (K : T6 → C3 →L[ℂ] C3 →L[ℂ] C3)
     (f g : T3 → C3) (c d : T3 → ℂ) (x : T3)
@@ -66,9 +69,12 @@ theorem norm_kernelAction_localization_le (K : T6 → C3 →L[ℂ] C3 →L[ℂ] 
           ‖g (x - secondTorusDisplacement q)‖ +
         ‖c (x - firstTorusDisplacement q)‖ * ‖f (x - firstTorusDisplacement q)‖ *
           (‖d x - d (x - secondTorusDisplacement q)‖ * ‖g (x - secondTorusDisplacement q)‖)) := by
-  apply norm_smul_integral_sub_integral_apply_smul_le K _ _ _ _ _ _
-    (integrable_action_integrand K f g x hK hf hg)
-    (integrable_action_integrand K _ _ x hK (hc.smul hf) (hd.smul hg))
+  apply norm_smul_integral_sub_integral_apply_smul_le K
+    (fun q ↦ f (x - firstTorusDisplacement q)) (fun q ↦ g (x - secondTorusDisplacement q))
+    (fun q ↦ c (x - firstTorusDisplacement q)) (fun q ↦ d (x - secondTorusDisplacement q))
+    (c x) (d x) (integrable_action_integrand K f g x hK hf hg)
+    (integrable_action_integrand K (fun y ↦ c y • f y) (fun y ↦ d y • g y) x hK
+      (hc.smul hf) (hd.smul hg))
   have hb : Continuous (fun q : T6 ↦ ‖K q‖ *
       (‖d x‖ * (‖c x - c (x - firstTorusDisplacement q)‖ * ‖f (x - firstTorusDisplacement q)‖) *
         ‖g (x - secondTorusDisplacement q)‖ +

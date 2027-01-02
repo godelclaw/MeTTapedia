@@ -621,8 +621,8 @@ theorem cyclicRootProduct_signed_product_mono (N : ℕ) [NeZero N] (R : ℝ) (hR
     exact cyclicRootProduct_positive_mono N _ (lt_of_le_of_ne hg (Ne.symm (hne _))) z hz
   rw [norm_prod,norm_prod,hfactor,hfactor]
   apply mul_le_mul
-  · exact prod_le_prod (fun _ _=>norm_nonneg _) hrest
-  · exact prod_le_prod (fun _ _=>mul_nonneg (norm_nonneg _) (norm_nonneg _)) (fun i _=>hpair i)
+  · exact prod_le_prod₀ (fun _ _=>norm_nonneg _) hrest
+  · exact prod_le_prod₀ (fun _ _=>mul_nonneg (norm_nonneg _) (norm_nonneg _)) (fun i _=>hpair i)
   · exact prod_nonneg (fun _ _=>mul_nonneg (norm_nonneg _) (norm_nonneg _))
   · exact prod_nonneg (fun _ _=>norm_nonneg _)
 

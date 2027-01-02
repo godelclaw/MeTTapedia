@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHigherOrder
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHigherOrder
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Higher-Order Markov Bridge to the Borel/Giry Layer
@@ -20,6 +22,9 @@ We keep the boundary explicit:
 * no measurable-space structure on `HigherOrderMarkovParam` itself is claimed
   here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -216,25 +221,22 @@ noncomputable def higherOrderCylinderPrefixMeasure
     higherOrderSequenceMeasure (k := k) (m := m) θ
       (MarkovDeFinettiRecurrence.cylinder (k := k) xs)
   root_eq_one' := by
-    haveI :
+    have :
         IsProbabilityMeasure
           (higherOrderSequenceMeasure (k := k) (m := m) θ) := by
       unfold MarkovDeFinettiHigherOrder.higherOrderSequenceMeasure
-      haveI :
+      have :
           IsProbabilityMeasure
             (MarkovDeFinettiHigherOrder.contextSequenceMeasure (k := k) (m := m) θ) := by
         unfold MarkovDeFinettiHigherOrder.contextSequenceMeasure
-        haveI :
+        have :
             IsProbabilityMeasure
               (MarkovDeFinettiHigherOrder.encodedContextSequenceMeasure (k := k) (m := m) θ) :=
           MarkovDeFinettiSequenceKernel.markovSequenceMeasure_isProbability
             (k := Fintype.card (Context k m))
             (θ := toMarkovParam (k := k) (m := m) θ)
-        exact Measure.isProbabilityMeasure_map
-          (MarkovDeFinettiHigherOrder.measurable_decodeContextSeq (k := k) (m := m)).aemeasurable
-      exact Measure.isProbabilityMeasure_map
-        (MarkovDeFinettiHigherOrder.measurable_symbolSequenceOfContextTrajectory
-          (k := k) (m := m)).aemeasurable
+        exact inferInstance
+      exact inferInstance
     rw [show MarkovDeFinettiRecurrence.cylinder (k := k) [] = Set.univ by
       ext ω
       simp [MarkovDeFinettiRecurrence.cylinder]]
@@ -325,10 +327,8 @@ noncomputable def finiteHigherOrderEncodedMixingLaw
   let μ : ProbabilityMeasure (Fin n) := ⟨p.toMeasure, PMF.toMeasure.isProbabilityMeasure _⟩
   let g : Fin n → MarkovParam (HigherOrderContextCard k m) :=
     fun i => toMarkovParam (k := k) (m := m) (Θ i)
-  let hg : Measurable g := measurable_of_finite g
-  μ.map hg.aemeasurable
+  μ.map g
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The long-word weight of the encoded finite discrete mixture is exactly the
 weighted sum of the component higher-order long-word probabilities. -/
 theorem higherOrderLongWordWeightViaProbMarkov_eq_finiteDiracMixture
@@ -387,7 +387,7 @@ theorem higherOrderLongWordWeightViaProbMarkov_eq_finiteDiracMixture
         MarkovDeFinettiHard.wordProb (g i)
           (higherOrderEncodedContextWord (k := k) (m := m) xs hxs)
           ∂(μ : Measure (Fin n)) := by
-            simpa [finiteHigherOrderEncodedMixingLaw, p, μ, g, hg] using hmap
+            exact hmap
     _ =
       ∑ i : Fin n,
         ((μ : Measure (Fin n)) {i}) *

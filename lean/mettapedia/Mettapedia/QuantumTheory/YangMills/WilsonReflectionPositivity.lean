@@ -700,7 +700,7 @@ theorem density_le {ψ : E → ℝ} {C : ℝ} (hψ : ∀ g, |ψ g| ≤ C) (β : 
     (ω : Link d n → E) : density ψ β ω ≤ densityBound d n β C := by
   unfold density densityBound
   rw [← card_univ, ← Finset.prod_const]
-  apply prod_le_prod (fun _ _ => (Real.exp_pos _).le)
+  apply prod_le_prod₀ (fun _ _ => (Real.exp_pos _).le)
   intro p _
   apply Real.exp_le_exp.mpr
   calc
@@ -1948,8 +1948,10 @@ def halfMark (ψ : E → ℝ) (hψ : Continuous ψ) (β t : ℝ) (p : Plaquette 
     (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (σ : Site d n → Bool) : C(Link d n → E,ℝ) :=
   ⟨fun U => Real.exp (t*β*halfWeighted (Cell.half (e 0) (a (e 0))) σ
     (fun x => plaquetteValue ψ (mark p x) U)),by
-      apply Real.continuous_exp.comp
-      apply Continuous.mul continuous_const
+      refine Real.continuous_exp.comp (f := fun U => t*β*halfWeighted
+        (Cell.half (e 0) (a (e 0))) σ (fun x => plaquetteValue ψ (mark p x) U)) ?_
+      refine continuous_const.mul (g := fun U => halfWeighted
+        (Cell.half (e 0) (a (e 0))) σ (fun x => plaquetteValue ψ (mark p x) U)) ?_
       unfold halfWeighted
       apply continuous_finsetSum
       intro x _

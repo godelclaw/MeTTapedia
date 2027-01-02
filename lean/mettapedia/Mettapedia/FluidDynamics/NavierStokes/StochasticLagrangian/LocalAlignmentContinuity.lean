@@ -245,9 +245,9 @@ theorem continuous_forcingEnvelope_spaceTime (chi : Wavevector → ℂ)
   have hR := continuous_nonviscousRemainder_parametric _ hc g hg hSum (fun t ↦ hu t t.2)
     chi C hchi modes outputs
   have hf := continuous_strainMismatch_spaceTime s g hSum hu chi modes
+  have hi := hw.inner (𝕜 := ℝ) ((hS.clm_apply hw).add hf)
   exact (((continuous_const.mul hR.norm).mul (hw.norm.pow 2)).add
-    (continuous_const.mul (hf.norm.pow 2))).add
-      (continuous_const.mul (hw.inner ((hS.clm_apply hw).add hf)))
+    (continuous_const.mul (hf.norm.pow 2))).add (continuous_const.mul hi)
 
 omit hSum hu in
 /-- A continuous local space-time field has a continuous spatial mean. -/

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionBoundaryFiberSuffix
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionBoundaryFiberSuffix
 
 /-!
 # Boundary fibres projected from the authoritative static plan
@@ -9,6 +11,9 @@ and proves that certifying the projection recovers the plan's finite table
 exactly.  Thus syntax-level fibre conservation can be connected to the
 proof-relevant table without introducing a second boundary authority.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -135,7 +140,7 @@ end
 
 mutual
   /-- Recontextualization preserves the source abstract skeleton exactly. -/
-  def CostStaticRegionPlan.recontextualizeAbstractEq
+  theorem CostStaticRegionPlan.recontextualizeAbstractEq
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {sourceBound targetBound : List TypeExpr}
@@ -169,7 +174,7 @@ mutual
             children.recontextualizeAbstractEq newOuter
 
   /-- Argument-spine abstract skeletons ignore traversal recontextualization. -/
-  def CostStaticArgumentPlan.recontextualizeAbstractEq
+  theorem CostStaticArgumentPlan.recontextualizeAbstractEq
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {sourceBound targetBound : List TypeExpr}
@@ -192,7 +197,7 @@ mutual
           tail.recontextualizeAbstractEq _⟩
 
   /-- Collection-spine abstract skeletons ignore traversal recontextualization. -/
-  def CostStaticElementPlan.recontextualizeAbstractEq
+  theorem CostStaticElementPlan.recontextualizeAbstractEq
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {sourceBound targetBound : List TypeExpr}
@@ -729,7 +734,7 @@ namespace CostStaticAbstractPatternAlignment
 /- Appending unrelated table suffixes preserves every exact position in an
 aligned skeleton. -/
 mutual
-  def appendEntries
+  theorem appendEntries
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {smallEntries largeEntries :
@@ -771,7 +776,7 @@ mutual
             smallSuffix largeSuffix elements)
 
   /-- Ordered-list companion of `appendEntries`. -/
-  def CostStaticAbstractPatternListAlignment.appendEntries
+  theorem CostStaticAbstractPatternListAlignment.appendEntries
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {smallEntries largeEntries :
@@ -795,7 +800,7 @@ end
 /- Prepending unrelated table prefixes shifts every boundary position while
 preserving the selected endpoint entry. -/
 mutual
-  def prependEntries
+  theorem prependEntries
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       (smallPrefix largePrefix :
@@ -841,7 +846,7 @@ mutual
             smallPrefix largePrefix prefixLength_eq elements)
 
   /-- Ordered-list companion of `prependEntries`. -/
-  def CostStaticAbstractPatternListAlignment.prependEntries
+  theorem CostStaticAbstractPatternListAlignment.prependEntries
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       (smallPrefix largePrefix :
@@ -990,24 +995,24 @@ theorem CostRegionBoundaryFibers.AvailabilitySuffix.append_cast
 
 /-- Contracting a target index in the retained prefix is independent of an
 appended target suffix. -/
-theorem CostStaticBinderThinning.targetToSourceIndex?_append_of_lt
+theorem CostStaticTypeThinning.targetToSourceIndex?_append_of_lt
     (source : CIGSLT) (color : CostStaticColor)
     (retained suffix : List TypeExpr) (index : Nat)
     (inside : index < retained.length) :
-    CostStaticBinderThinning.targetToSourceIndex? source color
+    CostStaticTypeThinning.targetToSourceIndex? source color
         (retained ++ suffix) index =
-      CostStaticBinderThinning.targetToSourceIndex? source color retained
+      CostStaticTypeThinning.targetToSourceIndex? source color retained
         index := by
   induction retained generalizing index with
   | nil => simp at inside
   | cons targetType retained inductionHypothesis =>
       cases index with
-      | zero => simp [CostStaticBinderThinning.targetToSourceIndex?]
+      | zero => simp [CostStaticTypeThinning.targetToSourceIndex?]
       | succ index =>
           have tailInside : index < retained.length := by
             simpa using inside
-          cases decoded : decodeCostStaticTypeExpr source color targetType <;>
-            simp [CostStaticBinderThinning.targetToSourceIndex?, decoded,
+          cases decoded : CostStaticTypeImage.decode source.theory color targetType <;>
+            simp [CostStaticTypeThinning.targetToSourceIndex?, decoded,
               inductionHypothesis index tailInside]
 
 set_option maxHeartbeats 800000 in
@@ -1045,36 +1050,28 @@ mutual
         largeSourceType) :
       CostStaticRegionPlan.BoundaryFibersAvailabilitySuffix ambient regime small
         large := by
-    let rootExpected := mapTypeExpr (color.symbols source) smallSourceType
-    let binderFront : List TypeExpr :=
-      match pattern, smallSourceType with
-      | .lambda _ _, .arrow domain _ =>
-          [mapTypeExpr (color.symbols source) domain]
-      | .multiLambda arity _ _, .arrow (.multiBinder domain) _ =>
-          List.replicate arity (mapTypeExpr (color.symbols source) domain)
-      | _, _ => []
     subst largeTargetBound
-    cases small with
-    | @bvar _ _ _ _ _ targetIndex _ sourceIndex lookup correspondence
+    match (generalizing := true) pattern, smallSourceType, smallAvailable, small with
+    | _, _, smallAvailable, @CostStaticRegionPlan.bvar _ _ _ _ _ _ _ _ targetIndex _ sourceIndex lookup correspondence
         availableScope =>
         cases large with
         | bvar largeSourceIndex largeLookup largeCorrespondence
             largeAvailableScope =>
             have targetInside : targetIndex < smallTargetBound.length := by
               simpa [Pattern.isWellScopedAt] using scope
-            rw [CostStaticBinderThinning.toSourceIndex?_eq_targetToSourceIndex?]
+            rw [CostStaticTypeThinning.toSourceIndex?_eq_targetToSourceIndex?]
               at correspondence largeCorrespondence
-            rw [CostStaticBinderThinning.targetToSourceIndex?_append_of_lt
+            rw [CostStaticTypeThinning.targetToSourceIndex?_append_of_lt
               source color smallTargetBound ambient targetIndex targetInside]
               at largeCorrespondence
             have sourceIndexEq : sourceIndex = largeSourceIndex :=
               Option.some.inj (correspondence.symm.trans largeCorrespondence)
             subst largeSourceIndex
             exact ⟨sourceTypeEq, rfl, .nil, .bvar regime sourceIndex⟩
-    | fvar lookup =>
+    | _, _, smallAvailable, .fvar lookup =>
         cases large
         exact ⟨sourceTypeEq, rfl, .nil, .sourceFVar regime _⟩
-    | boundaryApplication smallConstructor smallRendered smallOutside
+    | _, _, smallAvailable, .boundaryApplication smallConstructor smallRendered smallOutside
         smallCertified smallCertifies =>
         cases large with
         | boundaryApplication largeConstructor largeRendered largeOutside
@@ -1101,7 +1098,7 @@ mutual
                 (smallRendered.trans largeRendered.symm)
             subst largeConstructor
             exact (smallOutside largeCurrent).elim
-    | @application _ _ _ _ _ wireName arguments smallConstructor
+    | _, _, smallAvailable, @CostStaticRegionPlan.application _ _ _ _ _ _ _ _ wireName arguments smallConstructor
         smallRendered smallCurrent smallPreimage smallNotBare smallChildren =>
         cases large with
         | boundaryApplication largeConstructor largeRendered largeOutside
@@ -1118,7 +1115,7 @@ mutual
                 (smallRendered.trans largeRendered.symm)
             subst largeConstructor
             have preimageEq : smallPreimage = largePreimage :=
-              CostStaticConstructorPreimage.eq _ _
+              Subsingleton.elim _ _
             have childSuffix : CostStaticAvailabilityAt ambient
                 (if ReflectiveContextSupport.isQuoteConstructor
                     source.reflection.1
@@ -1180,20 +1177,20 @@ mutual
                   (CostStaticAbstractPatternAlignment.apply regime
                     smallPreimage.sourceConstructor.1.label
                     childrenSuffix.abstractPatterns)⟩
-    | @lambda _ _ _ _ _ binder body domain codomain smallBody =>
+    | _, _, smallAvailable, @CostStaticRegionPlan.lambda _ _ _ _ _ _ _ _ binder body domain codomain smallBody =>
         cases large with
         | @lambda _ _ _ _ _ _ _ largeDomain largeCodomain largeBody =>
+            let binderFront := [mapTypeExpr (color.symbols source) largeDomain]
             injection sourceTypeEq with domainEq codomainEq
-            subst_vars
+            subst largeDomain
+            subst largeCodomain
             have childResult :=
               CostStaticRegionPlan.boundaryFibersAvailabilitySuffix_of_scoped
               unique
-              (by simpa [binderFront] using
-                (CostStaticAvailabilityAt.prepend binderFront
-                  availableSuffix))
+              (CostStaticAvailabilityAt.prepend binderFront availableSuffix)
               rfl rfl
               (by simpa [WellSorted.isObjectPattern] using object)
-              (by simpa [binderFront, Pattern.isWellScopedAt, Nat.add_comm]
+              (by simpa [Pattern.isWellScopedAt, Nat.add_comm]
                 using scope)
               smallBody largeBody
             exact ⟨rfl, childResult.occurrences_eq, childResult.fibers,
@@ -1205,29 +1202,29 @@ mutual
                   (.lambda binder smallBody.abstractPattern)
                   (.lambda binder largeBody.abstractPattern)
                 exact .lambda regime binder childResult.abstractPattern⟩
-    | @multiLambda _ _ _ _ _ arity binders body domain codomain smallBody =>
+    | _, _, smallAvailable, @CostStaticRegionPlan.multiLambda _ _ _ _ _ _ _ _ arity binders body domain codomain smallBody =>
         cases large with
         | @multiLambda _ _ _ _ _ _ _ _ largeDomain largeCodomain largeBody =>
+            let binderFront := List.replicate arity (mapTypeExpr (color.symbols source) largeDomain)
             injection sourceTypeEq with multiDomainEq codomainEq
             injection multiDomainEq with domainEq
-            subst_vars
+            subst largeDomain
+            subst largeCodomain
             have childTargetBoundEq :
                 List.replicate arity
-                    (mapTypeExpr (color.symbols source) largeDomain) ++
+                    (mapTypeExpr (color.symbols source) domain) ++
                     (smallTargetBound ++ ambient) =
                   (List.replicate arity
-                      (mapTypeExpr (color.symbols source) largeDomain) ++
+                      (mapTypeExpr (color.symbols source) domain) ++
                     smallTargetBound) ++ ambient := by
               rw [List.append_assoc]
             have childResult :=
               CostStaticRegionPlan.boundaryFibersAvailabilitySuffix_of_scoped
               unique
-              (by simpa [binderFront] using
-                (CostStaticAvailabilityAt.prepend binderFront
-                  availableSuffix))
+              (CostStaticAvailabilityAt.prepend binderFront availableSuffix)
               childTargetBoundEq rfl
               (by simpa [WellSorted.isObjectPattern] using object)
-              (by simpa [binderFront, Pattern.isWellScopedAt,
+              (by simpa [Pattern.isWellScopedAt,
                   List.length_append, List.length_replicate, Nat.add_comm]
                 using scope)
               smallBody largeBody
@@ -1241,8 +1238,9 @@ mutual
                   (.multiLambda arity binders largeBody.abstractPattern)
                 exact .multiLambda regime arity binders
                   childResult.abstractPattern⟩
-    | @collection _ _ _ _ _ collectionType elements rest smallType
+    | _, _, smallAvailable, @CostStaticRegionPlan.collection _ _ _ _ _ _ _ _ collectionType elements rest smallType
         smallChoice smallSelected smallChildren =>
+        let rootExpected := mapTypeExpr (color.symbols source) smallType
         cases sourceTypeEq
         cases large with
         | @collection _ _ _ _ _ _ _ _ _ largeChoice largeSelected
@@ -1314,9 +1312,10 @@ mutual
               simpa [rootExpected] using smallSelected
             rw [largeRejectedSmall] at smallSelected'
             simp at smallSelected'
-    | @boundaryCollection _ _ _ _ _ collectionType elements rest smallType
+    | _, _, smallAvailable, @CostStaticRegionPlan.boundaryCollection _ _ _ _ _ _ _ _ collectionType elements rest smallType
         smallRejected smallOpposite smallOppositeSelected smallCertified
           smallCertifies =>
+        let rootExpected := mapTypeExpr (color.symbols source) smallType
         cases sourceTypeEq
         cases large with
         | @collection _ _ _ _ _ _ _ _ _ largeChoice largeSelected
@@ -1361,10 +1360,7 @@ mutual
               regime (0 : Fin 1) (0 : Fin 1) rfl
               (by simpa [smallCertified.targetSupport_eq,
                 largeCertified.targetSupport_eq] using availableSuffix)
-  termination_by 3 * sizeOf pattern + 2
-  decreasing_by
-    all_goals subst_vars
-    all_goals simp <;> omega
+  termination_by structural small
 
   /-- Argument-spine companion of the plan-level suffix theorem. -/
   theorem CostStaticArgumentPlan.boundaryFibersAvailabilitySuffix_of_scoped
@@ -1400,11 +1396,11 @@ mutual
         large := by
     subst largeTargetBound
     cases parametersEq
-    cases small with
-    | nil =>
+    match (generalizing := true) arguments, smallParameters, smallAvailable, small with
+    | _, _, smallAvailable, .nil =>
         cases large
         exact ⟨rfl, rfl, .nil, .nil regime⟩
-    | @cons _ _ _ _ _ _ _ argument arguments parameter parameters
+    | _, _, smallAvailable, @CostStaticArgumentPlan.cons _ _ _ _ _ _ _ _ _ _ argument arguments parameter parameters
         smallExpected smallRepresentation smallParameterType smallHead
           smallTail =>
         cases large with
@@ -1449,10 +1445,7 @@ mutual
                 TypedCostRegionBoundaryTable.entries_append
                   largeHead.boundaryTable largeTail.boundaryTable]
               exact .cons regime headAbstract tailAbstract
-  termination_by 3 * sizeOf arguments + 1
-  decreasing_by
-    all_goals subst_vars
-    all_goals simp <;> omega
+  termination_by structural small
 
   /-- Homogeneous-element companion of the plan-level suffix theorem. -/
   theorem CostStaticElementPlan.boundaryFibersAvailabilitySuffix_of_scoped
@@ -1488,11 +1481,11 @@ mutual
         large := by
     subst largeTargetBound
     cases sourceElementTypeEq
-    cases small with
-    | nil =>
+    match (generalizing := true) elements, smallSourceElementType, smallAvailable, small with
+    | _, _, smallAvailable, .nil =>
         cases large
         exact ⟨rfl, rfl, .nil, .nil regime⟩
-    | @cons _ _ _ _ _ _ _ element elements _ _ smallHead smallTail =>
+    | _, _, smallAvailable, @CostStaticElementPlan.cons _ _ _ _ _ _ _ _ _ _ element elements _ _ smallHead smallTail =>
         cases large with
         | cons largeHead largeTail =>
             simp only [WellSorted.isObjectPatternList, Bool.and_eq_true]
@@ -1531,10 +1524,7 @@ mutual
                 TypedCostRegionBoundaryTable.entries_append
                   largeHead.boundaryTable largeTail.boundaryTable]
               exact .cons regime headAbstract tailAbstract
-  termination_by 3 * sizeOf elements + 1
-  decreasing_by
-    all_goals subst_vars
-    all_goals simp <;> omega
+  termination_by structural small
 
 end
 

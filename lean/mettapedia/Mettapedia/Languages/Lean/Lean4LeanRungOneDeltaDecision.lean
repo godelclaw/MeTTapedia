@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
+module
+
+public import Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
+import all Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
+@[expose] public section
 
 /-!
 # Executable finite-delta rung for the Lean GSLT family
@@ -250,7 +254,7 @@ theorem catalogHeadStepWithReceipt_sound
               levelsAccepted universeParameters definition.uvars levels with
           | false => simp [found, levelCheck] at accepted
           | true =>
-              simp only [found, levelCheck, if_true, Option.some.injEq,
+              simp only [found, levelCheck, ite_true, Option.some.injEq,
                 Prod.mk.injEq] at accepted
               rcases accepted with ⟨targetEqual, receiptEqual⟩
               subst target
@@ -418,7 +422,6 @@ theorem catalogHeadDecideStep_correct
     rw [catalogHeadStepWithReceipt_complete catalog universeParameters event]
     exact (vExprStructEq_eq_true_iff target target).mpr rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Exact decision for the existing raw Lean core under a finite complete
 definition catalog. -/
 def coreRawStepDecisionOfCatalog
@@ -429,9 +432,9 @@ def coreRawStepDecisionOfCatalog
   decideStep := catalogHeadDecideStep catalog universeParameters
   correct := by
     intro source target
-    rw [catalogHeadDecideStep_correct]
-    exact (nonempty_catalogHeadEvent_iff_coreRawHeadEvent catalog
-      universeParameters source target)
+    exact (catalogHeadDecideStep_correct catalog universeParameters source target).trans
+      (nonempty_catalogHeadEvent_iff_coreRawHeadEvent catalog
+        universeParameters source target)
 
 /-- Exact finite endpoint enumeration for the existing raw Lean GSLT. -/
 def coreRawSuccessorEnumerationOfCatalog
@@ -450,7 +453,6 @@ def coreRawSuccessorEnumerationOfCatalog
         (nonempty_catalogHeadEvent_iff_coreRawHeadEvent catalog
           universeParameters source target)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Catalog-driven execution accepts exactly the generated native target
 type of the existing raw Lean GSLT. -/
 theorem coreRawStepDecisionOfCatalog_accepts_iff_ntt
@@ -461,26 +463,27 @@ theorem coreRawStepDecisionOfCatalog_accepts_iff_ntt
       (gsltOSLF (coreRawHeadGSLT environment universeParameters)).satisfies
         source
         (exactCoreRawHeadTargetType environment universeParameters target).pred := by
-  rw [(coreRawStepDecisionOfCatalog catalog universeParameters).correct,
-    satisfies_exactCoreRawHeadTargetType_iff_event]
-  rfl
+  exact ((coreRawStepDecisionOfCatalog catalog universeParameters).correct
+    source target).trans
+      (satisfies_exactCoreRawHeadTargetType_iff_event environment
+        universeParameters source target).symm
 
 /-! ## Controls -/
 
 namespace Canary
 
-private def definitionName : Name := `rungOnePolymorphic
+def definitionName : Name := `rungOnePolymorphic
 
-private def definition : VDefVal where
+def definition : VDefVal where
   name := definitionName
   uvars := 1
   type := .sort (.succ (.param 0))
   value := .sort (.param 0)
 
-private def environment : VEnv :=
+def environment : VEnv :=
   VEnv.empty.addDefEq definition.toDefEq
 
-private def catalog : DefinitionCatalog environment where
+def catalog : DefinitionCatalog environment where
   entries := [definition]
   lookupExact := by
     intro candidate member
@@ -498,19 +501,19 @@ private def catalog : DefinitionCatalog environment where
     · exact ⟨definition, by simp, equal⟩
     · exact impossible.elim
 
-private def deltaSource : VExpr :=
+def deltaSource : VExpr :=
   .const definitionName [.zero]
 
-private def deltaTarget : VExpr :=
+def deltaTarget : VExpr :=
   .sort .zero
 
-private def argument : VExpr :=
+def argument : VExpr :=
   .const `rungOneArgument []
 
-private def headContextSource : VExpr :=
+def headContextSource : VExpr :=
   .app deltaSource argument
 
-private def headContextTarget : VExpr :=
+def headContextTarget : VExpr :=
   .app deltaTarget argument
 
 theorem delta_computes_from_catalog :
@@ -617,3 +620,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
+
+end

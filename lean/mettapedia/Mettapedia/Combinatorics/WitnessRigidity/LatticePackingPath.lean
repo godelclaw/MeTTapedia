@@ -77,8 +77,8 @@ theorem pack (r : Bool) (n : ℕ) : Packing (range n) edge (capacity r) (range n
 theorem cover (r : Bool) (n : ℕ) :
     ∃ c : Finset ℕ, c ⊆ range n ∧ Hits (range n) edge c ∧
       ∑ i ∈ range n, pulse r i = ∑ v ∈ c, capacity r v := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     match n with
     | 0 => exact ⟨∅,by simp,by simp [Hits],by simp⟩
     | 1 => exact ⟨{0},by simp,by simp [Hits,edge],by simp [pulse]⟩

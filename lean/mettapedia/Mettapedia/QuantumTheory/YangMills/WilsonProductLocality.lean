@@ -33,7 +33,7 @@ theorem measurePreserving_coordinateSelection {Y : Type*} [Fintype Y]
   have hi := ProbabilityTheory.iIndepFun_pi
     (μ := fun _ : X => ν₀) (X := fun _ : X => id) (fun _ => aemeasurable_id)
   have hj := ProbabilityTheory.iIndepFun.precomp hf hi
-  refine ⟨measurable_pi_lambda _ (fun y => measurable_pi_apply (f y)), ?_⟩
+  refine ⟨Measurable.of_eval (fun y => measurable_pi_apply (f y)), ?_⟩
   rw [hj.map_fun_eq_pi_map (fun y => (measurable_pi_apply (f y)).aemeasurable)]
   congr 1
   funext y

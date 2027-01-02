@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalTransformer
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalTransformer
 
 /-!
 # Transpose symmetry at an isolated square weight matrix
@@ -12,6 +14,8 @@ This module isolates that boundary symmetry before lifting it to the
 layer-encoded transformer.  It is a genuine extra symmetry of the isolated
 square architecture, not a neuron relabeling.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 
@@ -229,7 +233,6 @@ theorem firstWeightMatrix_singleSquareTranspose
   funext row column channel
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The complete boundary-aware neural-functional attention layer commutes
 with transpose on a network consisting of one square matrix.  The proof
 uses the exchange of the row and column heads and ordinary coordinate
@@ -308,7 +311,7 @@ theorem layeredNeuralFunctionalAttention_singleSquareTranspose
           (Sum.inl (row, column)) channel
     rw [rowSliceAttention_transpose_single]
     rw [columnSliceAttention_transpose_single]
-    rw [pointWeightAttention_transport]
+    rw [pointWeightAttention_transport (singleSquareTransposeEquiv layer) queries keys values (Sum.inl (row, column)) channel]
     ring
   · exact nomatch empty
 

@@ -146,8 +146,13 @@ lemma continuous_posteriorWeight_rotate (s : ℝ) (W : C(Field (doubleIndex n), 
 
 private lemma continuous_outputScore_rotate (s : ℝ) (V : Field n) (l : Link 4 n) (a : Frame) :
     Continuous (fun z : ℝ × Field (doubleIndex n) => outputScore s l a (rotateLink l a z.1 V) z.2) := by
-  simp only [outputScore, ContinuousMap.coe_mk, mark, pairing, rotateLink, ite_true]
-  fun_prop
+  have hr := (continuous_rotate_joint V l a).comp
+    (continuous_fst (Y := Field (doubleIndex n)))
+  have hv := (continuous_apply l).comp hr
+  have hq := SU2WilsonCoordinates.continuous_quaternion.comp (hv.const_mul a.1)
+  have hm := (continuous_mean l).comp (continuous_snd (X := ℝ))
+  have h := (hq.inner hm (𝕜 := ℝ)).const_mul s
+  exact h
 
 theorem hasDerivAt_log_coarseDensity_rotate (s : ℝ) (W : C(Field (doubleIndex n), ℝ))
     (hW : ∀ Y, 0 < W Y) (V : Field n) (l : Link 4 n) (a : Frame) (t : ℝ) :

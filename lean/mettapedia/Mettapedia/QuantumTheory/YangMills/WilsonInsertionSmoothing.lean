@@ -62,7 +62,7 @@ theorem factorProduct_bound (n : ℕ) {β α p σ : ℝ}
         (mul_le_mul_of_nonneg_left hs (by norm_num : (0:ℝ)≤2))
   unfold factorProduct
   apply (Finset.norm_prod_le I _).trans
-  simpa using Finset.prod_le_prod (fun f _ => norm_nonneg _) (fun f _ => hb f)
+  simpa using Finset.prod_le_prod₀ (fun f _ => norm_nonneg _) (fun f _ => hb f)
 
 /-- Bounds at all orders belong to the smoothed insertion product. -/
 theorem smoothed_product_derivative (n : ℕ) {β α p σ : ℝ}

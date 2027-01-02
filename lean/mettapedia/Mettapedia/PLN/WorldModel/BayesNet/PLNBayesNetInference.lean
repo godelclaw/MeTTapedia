@@ -1,8 +1,10 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
 
 /-!
 # Exact BN Query Answering from PLN CPT BinaryEvidence (Boolean Case)
@@ -18,11 +20,13 @@ Key idea:
 This is the first concrete instance of the “BN sublayer = tractable WM class” story.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetInference
 
 open scoped Classical BigOperators ENNReal
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
 open Mettapedia.ProbabilityTheory.BayesianNetworks
 open Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
@@ -338,7 +342,7 @@ namespace Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel.BoolBayesNet
 variable {n : ℕ} (bn : BoolBayesNet n)
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 noncomputable def toBayesianNetwork :
     Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork (Fin n) :=

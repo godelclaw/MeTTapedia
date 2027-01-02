@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSections
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSections
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSectionsRegression
 
@@ -68,7 +72,6 @@ theorem topSection_restrict_comp :
       topSection.toSectionOnTop.restrict (emptyInclTrue ≫ trueInclTop) := by
   exact topSection.toSectionOnTop.restrict_comp emptyInclTrue trueInclTop
 
-set_option backward.isDefEq.respectTransparency false in
 theorem false_not_mem_trueRestriction_range :
     false ∉
       ((topSection.toSectionOnTop.restrict trueInclTop).toLocalSection.range : Set reflEtale.Carrier) := by
@@ -76,7 +79,10 @@ theorem false_not_mem_trueRestriction_range :
   intro hfalse
   rcases hfalse with ⟨x, hx⟩
   rcases x with ⟨b, hb⟩
-  cases b <;> simp [trueOpen, trueSectionOn, EtaleSpace.SectionOn.toLocalSection] at hb hx
+  change b = true at hb
+  subst b
+  change true = false at hx
+  cases hx
 
 theorem sectionPresheaf_obj_top :
     reflEtale.sectionPresheaf.obj (Opposite.op ⊤) = reflEtale.SectionOn ⊤ := rfl

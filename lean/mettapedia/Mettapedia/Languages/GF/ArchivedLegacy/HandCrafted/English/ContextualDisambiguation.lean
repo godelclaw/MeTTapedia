@@ -1,11 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.Typing
-import Mettapedia.Languages.GF.LinguisticInvariance
-import Mettapedia.Languages.GF.WorldModelSemantics
-import Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
-import Mettapedia.PLN.WorldModel.PLNWorldModel
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.Typing
+public import Mettapedia.Languages.GF.LinguisticInvariance
+public import Mettapedia.Languages.GF.WorldModelSemantics
+public import Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.ContextualDisambiguation
 
@@ -17,8 +22,8 @@ open Mettapedia.Languages.GF.LinguisticInvariance
 open Mettapedia.Languages.GF.WorldModelSemantics
 open Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.Evidence
 open Mettapedia.Languages.GF.HandCrafted.English
 open Mettapedia.Languages.GF.HandCrafted.English.Examples
 open Nouns Verbs Adjectives Syntax Pronouns Relatives
@@ -26,10 +31,10 @@ open Nouns Verbs Adjectives Syntax Pronouns Relatives
 /-! ## Same-Surface Telescope Ambiguity -/
 
 /-- NP-attachment reading: John saw [the man with the telescope]. -/
-def telescopeNPAttachmentSurface : String := Examples.telescopeNPAttachmentSurface
+def telescopeNPAttachmentSurface : String := Examples.telescopeNPAttachmentText
 
 /-- VP-attachment reading: John [saw the man] [with the telescope]. -/
-def telescopeVPAttachmentSurface : String := Examples.telescopeVPAttachmentSurface
+def telescopeVPAttachmentSurface : String := Examples.telescopeVPAttachmentText
 
 theorem telescope_np_surface :
     telescopeNPAttachmentSurface = "John sees the man with the telescope" := by
@@ -104,8 +109,8 @@ abbrev TelescopeState := BinaryEvidence × BinaryEvidence
 noncomputable instance : EvidenceType TelescopeState :=
   { toAddCommMonoid := inferInstance }
 
-private def telescopeNPQuery : GFPattern := gfAbstractToPattern telescopeNPAttachmentTree
-private def telescopeVPQuery : GFPattern := gfAbstractToPattern telescopeVPAttachmentTree
+def telescopeNPQuery : GFPattern := gfAbstractToPattern telescopeNPAttachmentTree
+def telescopeVPQuery : GFPattern := gfAbstractToPattern telescopeVPAttachmentTree
 
 private theorem telescopeNPQuery_ne_telescopeVPQuery :
     telescopeNPQuery ≠ telescopeVPQuery := telescope_patterns_differ
@@ -191,10 +196,10 @@ theorem telescope_modifier_scene_values :
 /-! ## Same-Surface Anna Ambiguity -/
 
 /-- NP-attachment reading: Anna dressed [the baby in the crib]. -/
-def annaNPAttachmentSurface : String := Examples.annaNPAttachmentSurface
+def annaNPAttachmentSurface : String := Examples.annaNPAttachmentText
 
 /-- VP-attachment reading: Anna [dressed the baby] [in the crib]. -/
-def annaVPAttachmentSurface : String := Examples.annaVPAttachmentSurface
+def annaVPAttachmentSurface : String := Examples.annaVPAttachmentText
 
 theorem anna_np_surface :
     annaNPAttachmentSurface = "Anna dresses the baby in the crib" := by
@@ -248,8 +253,8 @@ theorem anna_shared_lexical_profile :
 
 /-! ## BinaryEvidence-Sensitive Anna Worlds -/
 
-private def annaNPQuery : GFPattern := gfAbstractToPattern annaNPAttachmentTree
-private def annaVPQuery : GFPattern := gfAbstractToPattern annaVPAttachmentTree
+def annaNPQuery : GFPattern := gfAbstractToPattern annaNPAttachmentTree
+def annaVPQuery : GFPattern := gfAbstractToPattern annaVPAttachmentTree
 
 private theorem annaNPQuery_ne_annaVPQuery :
     annaNPQuery ≠ annaVPQuery := anna_patterns_differ

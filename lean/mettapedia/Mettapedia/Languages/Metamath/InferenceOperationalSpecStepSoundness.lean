@@ -1,4 +1,11 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionStepAgreement
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionStepAgreement
+
+
+@[expose] public section
+
+open Mettapedia.GSLT.LanguageDef
 
 /-!
 # Soundness of projected Metamath steps in the operational specification
@@ -62,7 +69,6 @@ def operationalFrame (frame : RuntimeFrame)
   simp [operationalExpr, ConstantHeadedFormula.toRuntime,
     Metamath.Kernel.toExpr, Metamath.Kernel.toSym]
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem operationalFrame_vars
     (frame : RuntimeFrame) (hypotheses : List HypothesisView) :
     (operationalFrame frame hypotheses).vars =
@@ -74,6 +80,7 @@ set_option backward.isDefEq.respectTransparency.types false in
       cases hypothesis <;>
         simp [operationalHyp, floatingVariableNames,
           HypothesisView.floatingVariable?, ih]
+      rfl
 
 theorem convertHyp_of_projectHypothesis
     (db : RuntimeDB) (label : String) (hypothesis : HypothesisView)
@@ -115,7 +122,6 @@ private theorem mapM_convertHyp_of_forall₂
   | cons hhead _htail ih =>
       simp [convertHyp_of_projectHypothesis db _ _ hhead, ih]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Successful hypothesis projection determines the exact mm-lean4
 operational frame conversion, including hypothesis and DV order. -/
 theorem toFrame_of_projectHypotheses
@@ -128,7 +134,8 @@ theorem toFrame_of_projectHypotheses
   have hmap := mapM_convertHyp_of_forall₂ db
     (projectHypotheses?_forall₂ db frame.hyps.toList hypotheses hproject)
   simp [Metamath.Kernel.toFrame, hmap, operationalFrame,
-    ToSpecDVPairs, Metamath.Kernel.convertDV]
+    ToSpecDVPairs]
+  rfl
 
 /-- The ambient caller frame of a successful projection has the exact
 operational image used below. -/
@@ -289,7 +296,7 @@ private theorem bodySubstitution_to_operational
         simpa using hnameAbsent
       simp only [List.map_cons, Metamath.Verify.Sym.value,
         List.flatMap_cons]
-      rw [if_neg hvariableAbsent]
+      rw [ite_eq_right hvariableAbsent]
       simp only [List.singleton_append, List.cons.injEq, true_and]
       exact ih hrespect.2
   | @var name replacement sourceTail resultTail binding tail ih =>
@@ -302,7 +309,7 @@ private theorem bodySubstitution_to_operational
         simpa using hnamePresent
       simp only [List.map_cons, Metamath.Verify.Sym.value,
         List.flatMap_cons]
-      rw [if_pos hvariablePresent,
+      rw [ite_eq_left hvariablePresent,
         operationalSubstitution_eq_of_lookup fallback hunique binding,
         operationalExpr_syms, List.map_append, ih hrespect.2]
 
@@ -737,8 +744,8 @@ application, supplies all essential, DV, and result-substitution evidence
 needed by the exact upstream `useAxiom` constructor. -/
 theorem generatedAssertionNode_toProofValidFrom
     (db : RuntimeDB) (projection : PrefixProjection)
-    (target : ValidatedPresentation)
-    (hprojection : presentationOfProjection? projection = some target.1)
+    (target : ValidatedCalculusLanguageDef)
+    (hprojection : calculusLanguageDefOfProjection? projection = some target.1)
     (assertion : AssertionView)
     (actuals : List ConstantHeadedFormula)
     (result : ConstantHeadedFormula)
@@ -775,8 +782,8 @@ the direct operational-spec constructor and the already-proved exact live
 transition. -/
 theorem generatedAssertionNode_toSpec_and_stepNormal
     (db : RuntimeDB) (projection : PrefixProjection)
-    (target : ValidatedPresentation)
-    (hprojection : presentationOfProjection? projection = some target.1)
+    (target : ValidatedCalculusLanguageDef)
+    (hprojection : calculusLanguageDefOfProjection? projection = some target.1)
     (assertion : AssertionView) (pr : RuntimeProofState)
     (actuals : List ConstantHeadedFormula)
     (result : ConstantHeadedFormula)

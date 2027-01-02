@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.RuntimeExec
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeExec
 
 /-!
 # Elaborated MeTTa-Core Base
@@ -14,14 +16,18 @@ runtime-facing elaborated fragments:
 - overlap classification
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.ElaboratedCore
+
 
 open Mettapedia.Languages.MeTTa.RuntimeExec
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- The first explicit region split for elaborated MeTTa-Core. -/
 inductive ElaboratedRegion where
-  | pureKernelRegion
+  | twoSortKernelRegion
   | runtimeExecRegion
   | oracleRegion
   | metaRegion

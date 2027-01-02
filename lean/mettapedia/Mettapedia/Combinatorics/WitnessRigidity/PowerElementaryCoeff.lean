@@ -24,7 +24,7 @@ theorem symmetric (n k r : ℕ) : IsSymmetric (target K n k r) := by
   rw [target, map_mul, esymm_isSymmetric _ _ k σ, psum_isSymmetric _ _ r σ]
 
 theorem coeff_site (k r : ℕ) (j : Fin n) (t : Fin n →₀ ℕ) :
-    coeff t (esymm (Fin n) K k * X j ^ r) =
+    (esymm (Fin n) K k * X j ^ r).coeff t =
       if mass t = k+r ∧ Fits r t j then 1 else 0 := by
   rw [esymm_eq_sum_monomial, X_pow_eq_monomial, sum_mul, coeff_sum]
   simp only [monomial_mul_monomial, one_mul, coeff_monomial]
@@ -38,7 +38,7 @@ theorem coeff_site (k r : ℕ) (j : Fin n) (t : Fin n →₀ ℕ) :
   · simp [h]
 
 theorem coeff_sum_sites (k r : ℕ) (t : Fin n →₀ ℕ) :
-    coeff t (target K n k r) = if mass t = k+r then
+    (target K n k r).coeff t = if mass t = k+r then
       (∑ j, if Fits r t j then 1 else 0) else 0 := by
   rw [target,psum,mul_sum,coeff_sum]
   by_cases h : mass t = k+r <;> simp [coeff_site,h]
@@ -84,7 +84,7 @@ theorem count_other {e : Fin n → ℕ} (p : ¬ Plain e) (h : ¬ High r e) :
   simp [ne]
 
 theorem coeff_target (k : ℕ) (hr : 0 < r) (t : Fin n →₀ ℕ) :
-    coeff t (target K n k r) =
+    (target K n k r).coeff t =
       if mass t = k+r then
         if High r t then 1 else if Plain t ∧ r = 1 then ((k+1 : ℕ) : K) else 0
       else 0 := by

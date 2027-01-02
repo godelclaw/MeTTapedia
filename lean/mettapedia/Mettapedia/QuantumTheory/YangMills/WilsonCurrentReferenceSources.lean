@@ -177,7 +177,7 @@ theorem frozen_hessian_bound : sourceRate*referenceHessianBudget ≤ (2:ℝ)/(10
   have hh := mul_le_mul hcoef hsk (mul_nonneg hσ (sq_nonneg _)) (by norm_num)
   have hh' : sourceRate*(54*pairResponseBudget 3) ≤
       ((54*12:ℝ)*3*(32*((10:ℝ)^38/4))^3)*(localHistoryCoercivity 4/16) := by
-    convert! hh using 1
+    refine le_trans (le_of_eq ?_) hh
     rw [hpair]
     ring
   have hw := mul_le_mul_of_nonneg_left hsw (by norm_num : (0:ℝ) ≤ 9648)

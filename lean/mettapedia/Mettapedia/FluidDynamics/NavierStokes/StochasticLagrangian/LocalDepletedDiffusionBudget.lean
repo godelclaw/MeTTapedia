@@ -214,9 +214,9 @@ theorem integral_materialRate_add_residual_le
       (HasCompactSupport.of_compactSpace _)
   have h := integral_laplacian_diffusion_local_paid modes chi u hu
     (fun x ↦ materialRate chi modes outputs u delta nu x + ‖residual chi modes u x‖ ^ 2)
-    (depletedForcingEnvelope chi modes outputs u delta eta) delta epsilon nu hd heps hnu (hF.add hz) hR
+    (depletedForcingEnvelope chi modes outputs u delta eta) delta epsilon nu hd heps hnu (hF.fun_add hz) hR
     (Filter.Eventually.of_forall (materialRate_depleted_le chi modes outputs u delta nu eta heta))
   rw [integral_add hF hz] at h
-  simpa only [diffusionCost, mul_assoc, integral_const_mul] using h
+  simpa only [diffusionCost, mul_assoc, integral_const_mul] using! h
 
 end Mettapedia.FluidDynamics.NavierStokes.LocalDepletedDiffusionBudget

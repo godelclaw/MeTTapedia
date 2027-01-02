@@ -81,6 +81,7 @@ theorem kernel_ae_eq (N : ℕ) :
   filter_upwards [h] with x hx
   simp only [kernel, PeriodicRieszOperator.kernel_eq_sum_entryKernel, hx]
 
+set_option maxHeartbeats 1200000 in
 theorem kernel_sub_ae_eq (N : ℕ) (x : Td) :
     (fun y ↦ kernel N (x - y)) =ᵐ[volume]
       fun y ↦ PeriodicRieszOperator.kernel N (x - y) :=

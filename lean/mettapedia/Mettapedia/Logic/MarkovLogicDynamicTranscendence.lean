@@ -1,10 +1,12 @@
-import Mettapedia.Logic.MarkovLogicIndividuation
-import Mettapedia.Logic.MarkovLogicSelfTranscendence
-import Mettapedia.Logic.MarkovLogicFiniteVolumeContraction
-import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
-import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
-import Mettapedia.Logic.MarkovLogicInfiniteCylinders
-import Mettapedia.Logic.MarkovLogicInfinitePositive
+module
+
+public import Mettapedia.Logic.MarkovLogicIndividuation
+public import Mettapedia.Logic.MarkovLogicSelfTranscendence
+public import Mettapedia.Logic.MarkovLogicFiniteVolumeContraction
+public import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
+public import Mettapedia.Logic.MarkovLogicInfiniteCylinders
+public import Mettapedia.Logic.MarkovLogicInfinitePositive
 
 /-!
 # Dynamic Self-Transcendence: Approximate Preservation Under Rewriting
@@ -33,6 +35,9 @@ The Dobrushin budget controls how much the change propagates.
 - H.-O. Georgii, *Gibbs Measures and Phase Transitions*, Theorem 8.7.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovLogicDynamicTranscendence
 
 open Mettapedia.Logic.MarkovLogicClauseSemantics
@@ -51,7 +56,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicOntologyGrowth
 open Mettapedia.Logic.MarkovLogicIndividuation
 open Mettapedia.Logic.MarkovLogicSelfTranscendence
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open MeasureTheory
@@ -220,18 +225,18 @@ private theorem infiniteQueryEvent_eq_localQueryEvent_restrictQueryToRegion
   -- `hiff.symm` closes it by defeq.  (At 4.31 `simp`/`simpa` won't bridge the
   -- `worldRestriction`/`Finset.restrict` and `constraintQueryHolds` defeqs in its final check.)
   rw [hpatch] at hiff
-  simp only [infiniteQueryEvent, localQueryEvent, Set.mem_setOf_eq]
+  simp only [infiniteQueryEvent, localQueryEvent, Set.mem_ofPred_eq]
   exact hiff.symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 private lemma infiniteMLNMassSemantics_queryProb_empty_eq_one
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
     (μ : ProbabilityMeasure (InfiniteWorld Atom))
     (hμ : FixedRegionCylinderDLR M.toStrictlyPositiveInfiniteGroundMLNSpec
       (μ : Measure (InfiniteWorld Atom))) :
     (infiniteMLNMassSemantics M μ hμ).queryProb [] = 1 := by
-  simp only [MassSemantics.queryProb, infiniteMLNMassSemantics]
-  rw [if_neg (by simp : (1 : ENNReal) ≠ 0)]
+  change (if (1 : ENNReal) = 0 then 0 else
+    (μ : Measure (InfiniteWorld Atom)) (infiniteQueryEvent []) / 1) = 1
+  rw [ite_eq_right one_ne_zero]
   have huniv : infiniteQueryEvent ([] : ConstraintQuery Atom) = Set.univ := by
     ext ω
     simp [infiniteQueryEvent, satisfiesConstraints]
@@ -531,8 +536,8 @@ theorem DynamicTranscendenceStep.queryProb_approximately_preserved_of_uniformCon
     have hp₁ :
         ((infiniteMLNMassSemantics M₁ μ₁ hμ₁).queryProb q).toReal =
           ((μ₁ : Measure (InfiniteWorld Atom)) (localQueryEvent Γ qΓ)).toReal := by
-      unfold MassSemantics.queryProb infiniteMLNMassSemantics
-      rw [if_neg (by simp), div_one]
+      unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb infiniteMLNMassSemantics
+      rw [ite_eq_right (by simp), div_one]
       have hmeasureEvent :
           (μ₁ : Measure (InfiniteWorld Atom)) (infiniteQueryEvent q) =
             (μ₁ : Measure (InfiniteWorld Atom)) (localQueryEvent Γ qΓ) := by
@@ -541,8 +546,8 @@ theorem DynamicTranscendenceStep.queryProb_approximately_preserved_of_uniformCon
     have hp₂ :
         ((infiniteMLNMassSemantics M₂ μ₂ hμ₂).queryProb q).toReal =
           ((μ₂ : Measure (InfiniteWorld Atom)) (localQueryEvent Γ qΓ)).toReal := by
-      unfold MassSemantics.queryProb infiniteMLNMassSemantics
-      rw [if_neg (by simp), div_one]
+      unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb infiniteMLNMassSemantics
+      rw [ite_eq_right (by simp), div_one]
       have hmeasureEvent :
           (μ₂ : Measure (InfiniteWorld Atom)) (infiniteQueryEvent q) =
             (μ₂ : Measure (InfiniteWorld Atom)) (localQueryEvent Γ qΓ) := by

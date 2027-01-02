@@ -1,5 +1,7 @@
-import Batteries.Data.Array.Lemmas
-import Mettapedia.GSLT.LanguageDef.AuthoredGSLTHosting
+module
+
+public import Batteries.Data.Array.Lemmas
+public import Mettapedia.GSLT.LanguageDef.GSLTHosting
 
 /-!
 # Finite-sequence hosting by a bounded C-like array slice
@@ -20,14 +22,17 @@ purpose is to establish a non-circular sequence representation seam before
 those structures are added.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
 
 open Mettapedia.GSLT
 open Mettapedia.GSLT.IndexedOperational
 open Mettapedia.GSLT.Ultrainfinite
-open Mettapedia.GSLT.LanguageDef.NIKRouteAdmission
-open Mettapedia.GSLT.LanguageDef.NIKObservedRefinement
-open Mettapedia.GSLT.LanguageDef.AuthoredGSLTHosting
+open Mettapedia.GSLT.LanguageDef.OperationalAdmission
+open Mettapedia.GSLT.LanguageDef.ObservationRefinement
+open Mettapedia.GSLT.LanguageDef.GSLTHosting
 
 /-! ## Neutral finite-sequence source -/
 
@@ -78,7 +83,7 @@ inductive SequenceMeaning : SequenceTerm α → Prop
   | done (operation : SequenceOp) (values : List α) :
       SequenceMeaning (.done operation values)
 
-private def eqSetoid (β : Type*) : Setoid β :=
+def eqSetoid (β : Type*) : Setoid β :=
   ⟨Eq, ⟨fun _ => rfl, Eq.symm, Eq.trans⟩⟩
 
 def sequenceGSLT (α : Type) : GSLT where
@@ -303,7 +308,7 @@ def compileTerm : SequenceTerm α → ArrayTerm α
   | .done operation values =>
       .halted (compileOperation operation) (StackSlice.ofList values)
 
-private def one {source target : ArrayTerm α}
+def one {source target : ArrayTerm α}
     (step : ArrayStep source target) :
     ExecutionPath (arrayGSLT α) source target :=
   .cons ⟨step⟩ (.refl _)
@@ -331,7 +336,7 @@ def compileStep {source target : SequenceTerm α}
       subst targetEq
       exact one (ArrayStep.run _ _)
 
-def preservesMeaning {term : SequenceTerm α}
+theorem preservesMeaning {term : SequenceTerm α}
     (meaning : SequenceMeaning term) : ArrayMeaning (compileTerm term) := by
   cases meaning with
   | request operation values =>

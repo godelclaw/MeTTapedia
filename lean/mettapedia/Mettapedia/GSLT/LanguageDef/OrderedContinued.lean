@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-!
 # Ordered continued interactive GSLTs
@@ -9,9 +11,12 @@ on their exact canonical keys.  This category is independent of the Cost
 construction; Cost layers use it as their ambient source and target category.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
-open CategoryTheory
+open _root_.CategoryTheory
 open Mettapedia.OSLF.MeTTaIL.PatternCode
 
 namespace CIGSLT

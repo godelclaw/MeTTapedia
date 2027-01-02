@@ -1,14 +1,16 @@
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.Probability.Independence.Basic
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
-import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.TruthValues.PLNConfidenceWeight
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Probability.Independence.Basic
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
+public import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.TruthValues.PLNConfidenceWeight
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 
 /-!
 # Multi-path Frechet envelopes
@@ -23,10 +25,12 @@ The confidence coordinate is kept orthogonal and routed through the existing
 ENNReal confidence-weight functions.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathFrechet
 
 open scoped BigOperators ENNReal Topology
-open MeasureTheory ProbabilityTheory Filter Asymptotics
+open MeasureTheory _root_.Mettapedia.ProbabilityTheory Filter Asymptotics
 open Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
 open Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
@@ -414,7 +418,7 @@ theorem one_sub_prod_one_sub_le_sum {ι : Type*} (s : Finset ι) (p : ι → ℝ
       exact hp i (Finset.mem_insert_of_mem hi)
     have ihs : 1 - ∏ i ∈ s, (1 - p i) ≤ ∑ i ∈ s, p i := ih hp_s
     have hprod_le_one : ∏ i ∈ s, (1 - p i) ≤ 1 := by
-      exact Finset.prod_le_one (fun i hi => sub_nonneg.mpr (hp_s i hi).2)
+      exact Finset.prod_le_one₀ (fun i hi => sub_nonneg.mpr (hp_s i hi).2)
         (fun i hi => by linarith [(hp_s i hi).1])
     have hscale : (1 - p a) * (1 - ∏ i ∈ s, (1 - p i)) ≤
         1 - ∏ i ∈ s, (1 - p i) := by
@@ -434,7 +438,7 @@ theorem frequency_le_noisyOrFrequency {n : ℕ} (p : Fin (n + 1) → ℝ)
     (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) (i : Fin (n + 1)) :
     p i ≤ noisyOrFrequency p := by
   have hprod_le : Finset.univ.prod (fun j : Fin (n + 1) => 1 - p j) ≤ 1 - p i := by
-    have h := Finset.prod_le_prod_of_subset_of_le_one
+    have h := Finset.prod_le_prod_of_subset_of_le_one₀
       (s := ({i} : Finset (Fin (n + 1)))) (t := Finset.univ)
       (f := fun j : Fin (n + 1) => 1 - p j)
       (by intro j hj; simp)
@@ -485,9 +489,7 @@ theorem noisyOrFrequency_scaled_sub_linear_isLittleO {n : ℕ} (p : Fin n → �
       convert HasDerivAt.sub
         (hasDerivAt_const (x := (0 : ℝ)) (c := (1 : ℝ)))
         (hasDerivAt_mul_const (c := p i) (x := (0 : ℝ))) using 1
-      · funext t
-        simp only [Pi.sub_apply]
-      · ring_nf
+      ring_nf
     have hprod : @HasDerivAt ℝ _ ℝ Real.normedAddCommGroup.toAddCommGroup
         NormedField.toNormedSpace.toModule _ _
         (∏ i : Fin n, fun t : ℝ => 1 - t * p i)
@@ -496,9 +498,7 @@ theorem noisyOrFrequency_scaled_sub_linear_isLittleO {n : ℕ} (p : Fin n → �
     have h := HasDerivAt.sub
       (hasDerivAt_const (x := (0 : ℝ)) (c := (1 : ℝ))) hprod
     convert h using 1
-    · funext t
-      simp only [Pi.sub_apply]
-    · simp [sumFrequency]
+    simp [sumFrequency]
   have h := hderiv.isLittleO
   simpa [noisyOrFrequency, sumFrequency] using h
 

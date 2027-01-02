@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # GSLT BinaryEvidence Assignment: The Universal Bridge
@@ -30,10 +32,13 @@ The `GSLTEvidenceAssignment` structure captures this uniformly.
 - GPT-5.4 Pro review: BinaryWorldModel ≅ AddMonoidHom(State, Query → BinaryEvidence)
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.GSLTEvidence
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 /-! ## GSLT BinaryEvidence Assignment -/
 

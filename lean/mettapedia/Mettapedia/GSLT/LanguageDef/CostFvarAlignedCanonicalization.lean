@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
 
 /-!
 # Free-variable alignment through keyed canonicalization
@@ -14,6 +16,9 @@ only flexible leaves are free variables.  This file proves that exact relation
 is preserved by two endpoint-local keyed canonicalizers when aligned subterms
 receive equal keys.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -53,14 +58,14 @@ theorem patternLeafAligned_canonicalizeByDepths_not_unconditional
 namespace FvarAlignedList
 
 /-- Forget the project-specific list wrapper to `List.Forall₂`. -/
-def toForall₂ {relation : String → String → Prop} :
+theorem toForall₂ {relation : String → String → Prop} :
     ∀ {left right : List Pattern}, FvarAlignedList relation left right →
       List.Forall₂ (FvarAligned relation) left right
   | _, _, .nil => .nil
   | _, _, .cons head tail => .cons head (toForall₂ tail)
 
 /-- Rebuild the project-specific list wrapper from `List.Forall₂`. -/
-def ofForall₂ {relation : String → String → Prop} :
+theorem ofForall₂ {relation : String → String → Prop} :
     ∀ {left right : List Pattern},
       List.Forall₂ (FvarAligned relation) left right →
         FvarAlignedList relation left right
@@ -80,7 +85,7 @@ namespace FvarAligned
 mutual
   /-- Mapping one presentation on both endpoints preserves free-variable
   alignment; presentation maps leave free-variable spellings unchanged. -/
-  def mapPattern (symbols : PresentationSymbols)
+  theorem mapPattern (symbols : LanguageDefSymbolMap)
       {relation : String → String → Prop} :
       ∀ {left right}, FvarAligned relation left right →
         FvarAligned relation
@@ -101,7 +106,7 @@ mutual
           (FvarAlignedList.mapPattern symbols elements)
 
   /-- Listwise companion of `FvarAligned.mapPattern`. -/
-  def FvarAlignedList.mapPattern (symbols : PresentationSymbols)
+  theorem FvarAlignedList.mapPattern (symbols : LanguageDefSymbolMap)
       {relation : String → String → Prop} :
       ∀ {left right}, FvarAlignedList relation left right →
         FvarAlignedList relation (mapPatternList symbols left)
@@ -115,7 +120,7 @@ end
 mutual
   /-- Restoring ambient bound-variable positions with one thinning preserves
   free-variable alignment. -/
-  def thickenAmbientBVars
+  theorem thickenAmbientBVars
       {source : CIGSLT} {color : CostStaticColor}
       {sourceBound targetBound : List TypeExpr}
       (thinning : CostStaticBinderThinning source color sourceBound targetBound)
@@ -125,36 +130,36 @@ mutual
           (thinning.thickenAmbientBVars depth left)
           (thinning.thickenAmbientBVars depth right)
     | depth, _, _, .bvar index => by
-        simpa only [CostStaticBinderThinning.thickenAmbientBVars] using
+        simpa only [CostStaticTypeThinning.thickenAmbientBVars_bvar] using
           (FvarAligned.bvar (relation := relation)
             (thinning.embedIndexAt depth index))
     | depth, _, _, .fvar related => by
-        simpa only [CostStaticBinderThinning.thickenAmbientBVars] using
+        simpa only [CostStaticTypeThinning.thickenAmbientBVars_fvar] using
           (FvarAligned.fvar related)
     | depth, _, _, .apply constructor arguments => by
-        simpa only [CostStaticBinderThinning.thickenAmbientBVars] using
+        simpa only [CostStaticTypeThinning.thickenAmbientBVars_apply] using
           (FvarAligned.apply constructor
             (FvarAlignedList.thickenAmbientBVars thinning depth arguments))
     | depth, _, _, .lambda binder body => by
-        simpa only [CostStaticBinderThinning.thickenAmbientBVars] using
+        simpa only [CostStaticTypeThinning.thickenAmbientBVars_lambda] using
           (FvarAligned.lambda binder
             (body.thickenAmbientBVars thinning (depth + 1)))
     | depth, _, _, .multiLambda arity binders body => by
-        simpa only [CostStaticBinderThinning.thickenAmbientBVars] using
+        simpa only [CostStaticTypeThinning.thickenAmbientBVars_multiLambda] using
           (FvarAligned.multiLambda arity binders
             (body.thickenAmbientBVars thinning (depth + arity)))
     | depth, _, _, .subst body replacement => by
-        simpa only [CostStaticBinderThinning.thickenAmbientBVars] using
+        simpa only [CostStaticTypeThinning.thickenAmbientBVars_subst] using
           (FvarAligned.subst
             (body.thickenAmbientBVars thinning (depth + 1))
             (replacement.thickenAmbientBVars thinning depth))
     | depth, _, _, .collection collectionType rest elements => by
-        simpa only [CostStaticBinderThinning.thickenAmbientBVars] using
+        simpa only [CostStaticTypeThinning.thickenAmbientBVars_collection] using
           (FvarAligned.collection collectionType rest
             (FvarAlignedList.thickenAmbientBVars thinning depth elements))
 
   /-- Listwise companion of `FvarAligned.thickenAmbientBVars`. -/
-  def FvarAlignedList.thickenAmbientBVars
+  theorem FvarAlignedList.thickenAmbientBVars
       {source : CIGSLT} {color : CostStaticColor}
       {sourceBound targetBound : List TypeExpr}
       (thinning : CostStaticBinderThinning source color sourceBound targetBound)
@@ -295,7 +300,7 @@ theorem parallelSplice {relation : String → String → Prop}
           by_cases selected : collectionType = declaration.parallelCollection
           · subst collectionType
             simpa only [Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.parallelSplice,
-              beq_self_eq_true, if_true] using
+              beq_self_eq_true, ite_true] using
               elements.toForall₂
           · have selectedFalse :
                 (collectionType == declaration.parallelCollection) = false :=
@@ -410,13 +415,13 @@ theorem finishNormalizeReflectiveApply
   · cases aligned with
     | nil =>
         simp only [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply,
-          quoteHead, if_true]
+          quoteHead, ite_true]
         exact .apply constructor .nil
     | cons head tail =>
         cases tail with
         | cons second rest =>
             simp only [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply,
-              quoteHead, if_true]
+              quoteHead, ite_true]
             exact .apply constructor (.cons head (.cons second rest))
         | nil =>
             cases head with
@@ -482,7 +487,7 @@ end FvarAlignedList
 mutual
   /-- Two-depth keyed canonicalization preserves exact structural alignment
   when every aligned subterm receives equal endpoint-local keys. -/
-  def FvarAligned.canonicalizeByDepths
+  theorem FvarAligned.canonicalizeByDepths
       {Key : Type} [LinearOrder Key]
       {relation : String → String → Prop}
       (leftKey rightKey : Nat → Nat → Pattern → Key)
@@ -550,7 +555,7 @@ mutual
                 (FvarAligned.collection collectionType none normalizedElements)
 
   /-- Listwise companion of `FvarAligned.canonicalizeByDepths`. -/
-  def FvarAlignedList.canonicalizeByDepths
+  theorem FvarAlignedList.canonicalizeByDepths
       {Key : Type} [LinearOrder Key]
       {relation : String → String → Prop}
       (leftKey rightKey : Nat → Nat → Pattern → Key)

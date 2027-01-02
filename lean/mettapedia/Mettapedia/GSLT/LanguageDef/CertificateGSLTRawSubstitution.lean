@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
 
 /-!
 # Raw substitution of open proof trees
@@ -14,6 +16,9 @@ unchanged, so the operation is total and the rule-count accounting below is
 exact without side conditions: an out-of-range citation contributes zero
 because the untouched citation has zero rule nodes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
@@ -201,13 +206,13 @@ private theorem sum_map_single (indices : List Nat) (target : Nat)
             exact (List.nodup_cons.mp nodup).1 inTail
           simp [notEqual]
         rw [tailZero]
-        simp only [if_true]
+        simp only [ite_true]
         omega
       · have notEqual : target ≠ head := by
           intro equal
           have selfInTail : head ∈ tail := by rw [← equal]; exact inTail
           exact (List.nodup_cons.mp nodup).1 selfInTail
-        simp only [List.map_cons, List.sum_cons, if_neg notEqual,
+        simp only [List.map_cons, List.sum_cons, ite_eq_right notEqual,
           Nat.zero_mul, Nat.zero_add]
         exact inductionHypothesis (List.nodup_cons.mp nodup).2 inTail
 
@@ -291,21 +296,20 @@ end RawOpenProof
 namespace OpenDerivationList
 
 /-- Erasure preserves ordered length. -/
-theorem length_eraseOpen {presentation : ValidatedPresentation}
+theorem length_eraseOpen {definition : ValidatedCalculusLanguageDef}
     {context goals : List Pattern}
-    (derivations : OpenDerivationList presentation context goals) :
+    (derivations : OpenDerivationList definition context goals) :
     derivations.eraseOpen.length = goals.length := by
   cases derivations with
   | nil => rfl
   | cons head tail =>
       simp [OpenDerivationList.eraseOpen, length_eraseOpen tail]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Positional lookup of an erased environment is erasure of the typed
 lookup. -/
-theorem eraseOpen_getD {presentation : ValidatedPresentation}
+theorem eraseOpen_getD {definition : ValidatedCalculusLanguageDef}
     {context goals : List Pattern}
-    (derivations : OpenDerivationList presentation context goals)
+    (derivations : OpenDerivationList definition context goals)
     (index : Fin goals.length) (fallback : RawOpenProof) :
     derivations.eraseOpen.getD index.val fallback =
       (derivations.get index).eraseOpen := by
@@ -314,8 +318,7 @@ theorem eraseOpen_getD {presentation : ValidatedPresentation}
   | cons head tail =>
       refine Fin.cases ?_ (fun tailIndex => ?_) index
       · rfl
-      · simpa [OpenDerivationList.eraseOpen, OpenDerivationList.get] using
-          eraseOpen_getD tail tailIndex fallback
+      · exact eraseOpen_getD tail tailIndex fallback
 
 end OpenDerivationList
 
@@ -323,11 +326,11 @@ mutual
 
 /-- Erasing a plugged derivation is raw substitution of the erasures. -/
 theorem OpenDerivation.eraseOpen_bind
-    {presentation : ValidatedPresentation}
+    {definition : ValidatedCalculusLanguageDef}
     {sourceContext targetContext : List Pattern} {goal : Pattern}
-    (derivation : OpenDerivation presentation sourceContext goal)
+    (derivation : OpenDerivation definition sourceContext goal)
     (environment :
-      OpenDerivationList presentation targetContext sourceContext) :
+      OpenDerivationList definition targetContext sourceContext) :
     (derivation.bind environment).eraseOpen =
       RawOpenProof.substitute environment.eraseOpen derivation.eraseOpen := by
   cases derivation with
@@ -342,11 +345,11 @@ theorem OpenDerivation.eraseOpen_bind
 
 /-- Pointwise erasure/plugging exchange for ordered children. -/
 theorem OpenDerivationList.eraseOpen_bind
-    {presentation : ValidatedPresentation}
+    {definition : ValidatedCalculusLanguageDef}
     {sourceContext targetContext goals : List Pattern}
-    (derivations : OpenDerivationList presentation sourceContext goals)
+    (derivations : OpenDerivationList definition sourceContext goals)
     (environment :
-      OpenDerivationList presentation targetContext sourceContext) :
+      OpenDerivationList definition targetContext sourceContext) :
     (derivations.bind environment).eraseOpen =
       RawOpenProof.substituteList environment.eraseOpen
         derivations.eraseOpen := by

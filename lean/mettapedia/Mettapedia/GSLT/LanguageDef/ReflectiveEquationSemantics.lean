@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
-import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+public import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 /-!
 # Equational semantics of a reflection extension
@@ -11,6 +13,9 @@ This module adds canonical equality selected by an explicit
 `ReflectionProfile`.  The separate relation makes the semantic dependency on
 the extension visible and provides an exact embedding of the core relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
 
@@ -316,11 +321,12 @@ equivalence is exactly syntactic equality. -/
 theorem equationEquiv_iff_eq_of_no_generators
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
     {language : LanguageDef}
-    (equationsEmpty : language.equations = [])
+    (equationFree : language.isEquationFree = true)
     (presentationsEmpty : profile.presentations = [])
     (source target : Pattern) :
     ReflectiveEquationEquiv profile base language source target ↔
       source = target := by
+  have equationsEmpty := equations_eq_nil_of_isEquationFree equationFree
   constructor
   · intro equivalent
     induction equivalent with
@@ -328,10 +334,16 @@ theorem equationEquiv_iff_eq_of_no_generators
         cases step with
         | core coreStep =>
             cases coreStep with
-            | inContext context equationWitness =>
-                exact False.elim
-                  (no_equationInstance_of_equations_eq_nil
-                    equationsEmpty _ _ equationWitness)
+            | inContext context generator =>
+                cases generator with
+                | inl equationWitness =>
+                    exact False.elim
+                      (no_equationInstance_of_equations_eq_nil
+                        equationsEmpty _ _ equationWitness)
+                | inr derivedWitness =>
+                    exact False.elim
+                      (no_derivedInstance_of_isEquationFree
+                        equationFree _ _ derivedWitness)
         | reflectiveInContext context membership representatives =>
             rw [presentationsEmpty] at membership
             cases membership

@@ -31,13 +31,16 @@ def weight (T : Test) (u : Sample n) : C(Config n,ℝ) :=
   ⟨fun U => (Fintype.card (Test.Draw n) : ℝ)⁻¹ * T.prob U u.2,
     continuous_const.mul (T.prob_continuous _)⟩
 
+private lemma weight_apply (T : Test) (u : Sample n) (U : Config n) :
+    weight n T u U = (Fintype.card (Test.Draw n) : ℝ)⁻¹ * T.prob U u.2 := rfl
+
 theorem weight_nonneg (T : Test) (u : Sample n) (U : Config n) : 0 ≤ weight n T u U :=
   mul_nonneg (by positivity) (T.prob_nonneg U _)
 
 theorem weight_total (T : Test) (U : Config n) : ∑ u, weight n T u U = 1 := by
   have hc : (Fintype.card (Test.Draw n) : ℝ) ≠ 0 := by positivity
   rw [Fintype.sum_prod_type]
-  simp only [weight,ContinuousMap.coe_mk,← Finset.mul_sum,T.total,mul_one,sum_const,
+  simp only [weight_apply,← Finset.mul_sum,T.total,mul_one,sum_const,
     card_univ,nsmul_eq_mul,mul_inv_cancel₀ hc]
 
 def paired (T : Test) (m R : ℕ) (u : Sample n) : C(Config n,Config n × Config n) :=
@@ -51,7 +54,8 @@ def pairLaw : Prediction → Measure (Config n × Config n)
 instance (p : Prediction) : IsProbabilityMeasure (pairLaw n p) := by
   cases p with
   | ordinary =>
-    exact Measure.isProbabilityMeasure_map (measurable_id.prodMk measurable_id).aemeasurable
+    unfold pairLaw
+    infer_instance
   | repair T m R hi ha => exact probability volume _ _ (weight_nonneg n T) (weight_total n T)
 
 theorem first_marginal (p : Prediction) (F : C(Config n,ℝ)) :
@@ -97,7 +101,7 @@ theorem transition_test (a : Layer) (W : C(Config (dilate a.k n),ℝ)) (V : Conf
     filter_upwards with U
     rw [Fintype.sum_prod_type]
     change W U * T.mixture m R (SU2CenteredBlock.rectangle k n) s (V,U) = _
-    simp only [Test.mixture,Test.branch,ContinuousMap.coe_mk,weight,G,paired,
+    simp only [Test.mixture,Test.branch,ContinuousMap.coe_mk,weight_apply,G,paired,
       mul_comm (W U) _,mul_sum,sum_mul]
     refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun A _ => ?_
     ring

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.RoleIndexedAntiUnification
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.RoleIndexedAntiUnification
 
 /-!
 # Canonical identities for role-indexed program schemas
@@ -13,6 +15,8 @@ represented by its role and the position of its first occurrence in the
 preorder hole stream.  Repeated holes therefore retain their sharing, while a
 bijective renaming of concrete memo keys cannot change the exported schema.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierCanonicalSchema
 
@@ -163,7 +167,7 @@ theorem idxOf_map_injective {α β : Type*}
           beq_false_of_ne renamed_head_ne
         have head_beq : (head == needle) = false := beq_false_of_ne head_ne
         simp only [List.map_cons, List.idxOf_cons, renamed_beq, head_beq,
-          cond_false, inductionHypothesis]
+          Bool.cond_false, inductionHypothesis]
 
 /-- `idxOf` is invariant when a map is injective only on the list being
 mapped.  This is the exact finite-support statement needed by canonical
@@ -197,7 +201,7 @@ theorem idxOf_map_injectiveOn {α β : Type*}
           exact injectiveOn left (by simp [left_mem]) right (by simp [right_mem])
         have tail_result := inductionHypothesis needle_tail tail_injective
         simp only [List.map_cons, List.idxOf_cons, renamed_beq, head_beq,
-          cond_false, tail_result]
+          Bool.cond_false, tail_result]
 
 /-- Record, at every occurrence, the position of that value's first
 occurrence. -/
@@ -418,7 +422,7 @@ end
 mutual
 
 /-- Equality of erased schemas reconstructs structural alpha-equivalence. -/
-def alphaSameOfSchemaWithEq
+theorem alphaSameOfSchemaWithEq
     (leftOccurrences rightOccurrences : List HoleKey) :
     (left right : Pattern) →
       schemaWith leftOccurrences left = schemaWith rightOccurrences right →
@@ -437,7 +441,7 @@ def alphaSameOfSchemaWithEq
         (SchemaPattern.node.inj equal).2)
 
 /-- Forest counterpart of `alphaSameOfSchemaWithEq`. -/
-def alphaSameChildrenOfSchemaListWithEq
+theorem alphaSameChildrenOfSchemaListWithEq
     (leftOccurrences rightOccurrences : List HoleKey) :
     (left right : List Pattern) →
       schemaListWith leftOccurrences left =
@@ -632,7 +636,7 @@ theorem lgg_alphaEquivalent_comm (sig : Signature σ) (role : HoleRole)
 
 mutual
 
-/-- The existing role contract transported to name-independent schemas. -/
+/-- The existing role condition transported to name-independent schemas. -/
 inductive SchemaRolesCorrect (sig : Signature σ) :
     HoleRole → SchemaPattern → Prop where
   | hole {role actualRole : HoleRole} {index : Nat} :

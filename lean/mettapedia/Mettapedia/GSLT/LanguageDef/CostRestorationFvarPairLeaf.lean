@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationLeafDichotomy
-import Mettapedia.GSLT.LanguageDef.CostRestorationBoundaryVariable
-import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationLeafDichotomy
+public import Mettapedia.GSLT.LanguageDef.CostRestorationBoundaryVariable
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
 
 /-!
 # When two free-variable leaves restore together
@@ -35,6 +37,9 @@ callback: it is exactly as strong as "every name is jointly absent, or
 jointly present with agreeing assignment arithmetic" — a property of the
 *environment pair*, not of the recursion that consumes the callback.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -202,7 +207,7 @@ theorem CostStaticAtomKeyCospan.reifyWith_eq_of_free
       intro argument membership
       refine inductionHypothesis argument membership (fun name inArgument => ?_)
       exact names name (by
-        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
         exact ⟨argument, membership, inArgument⟩)
   | hlambda binder body inductionHypothesis =>
       intro names
@@ -230,7 +235,7 @@ theorem CostStaticAtomKeyCospan.reifyWith_eq_of_free
       intro element membership
       refine inductionHypothesis element membership (fun name inElement => ?_)
       exact names name (by
-        simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
         exact .inl ⟨element, membership, inElement⟩)
 
 /-- **Thickening ambient binders leaves the free variables alone.**
@@ -239,7 +244,7 @@ theorem CostStaticAtomKeyCospan.reifyWith_eq_of_free
 so it does not disturb the name set.  With
 `StructuralMorphism.mapPattern_freeFvarNames` this lets leg agreement be
 demanded on a frame's own names rather than on the reified argument's. -/
-theorem CostStaticBinderThinning.thickenAmbientBVars_freeFvarNames
+theorem CostStaticTypeThinning.thickenAmbientBVars_freeFvarNames
     {source : CIGSLT} {color : CostStaticColor}
     {sourceBound targetBound : List TypeExpr}
     (thinning : CostStaticBinderThinning source color sourceBound targetBound) :
@@ -248,29 +253,31 @@ theorem CostStaticBinderThinning.thickenAmbientBVars_freeFvarNames
         pattern.freeFvarNames := by
   intro pattern
   induction pattern using Pattern.inductionOn with
-  | hbvar index => intro depth; simp [thickenAmbientBVars, Pattern.freeFvarNames]
-  | hfvar name => intro depth; simp [thickenAmbientBVars, Pattern.freeFvarNames]
+  | hbvar index => intro depth; simp [thickenAmbientBVars_bvar, Pattern.freeFvarNames]
+  | hfvar name => intro depth; simp [thickenAmbientBVars_fvar, Pattern.freeFvarNames]
   | happly constructor arguments inductionHypothesis =>
       intro depth
-      simp only [thickenAmbientBVars, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [thickenAmbientBVars_apply, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_map]
       apply List.flatMap_congr
       intro argument membership
       exact inductionHypothesis argument membership depth
   | hlambda binder body inductionHypothesis =>
       intro depth
-      simp only [thickenAmbientBVars, Pattern.freeFvarNames]
+      simp only [thickenAmbientBVars_lambda, Pattern.freeFvarNames]
       exact inductionHypothesis (depth + 1)
   | hmultiLambda arity binders body inductionHypothesis =>
       intro depth
-      simp only [thickenAmbientBVars, Pattern.freeFvarNames]
+      simp only [thickenAmbientBVars_multiLambda, Pattern.freeFvarNames]
       exact inductionHypothesis (depth + arity)
   | hsubst body replacement bodyHypothesis replacementHypothesis =>
       intro depth
-      simp only [thickenAmbientBVars, Pattern.freeFvarNames]
+      simp only [thickenAmbientBVars_subst, Pattern.freeFvarNames]
       rw [bodyHypothesis (depth + 1), replacementHypothesis depth]
   | hcollection collectionType elements rest inductionHypothesis =>
       intro depth
-      simp only [thickenAmbientBVars, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [thickenAmbientBVars_collection, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_map]
       congr 1
       apply List.flatMap_congr
       intro element membership
@@ -350,33 +357,6 @@ where
         exact ⟨reifyWith_eq_of_fvarAligned_of_names cospan leftResolve
           rightResolve names head,
           reifyWithList_eq cospan leftResolve rightResolve names tail⟩
-
-/-- **A non-quote application head survives keyed canonicalization.**
-
-`canonicalizeByDepths` rewrites an application only through
-`finishNormalizeReflectiveApply`, which acts at the quote constructor; every
-other head is returned intact over canonicalized arguments.
-
-This is the structural half of source-frame alignment: `CanonicalRootAligned`
-carries `ne : constructor ≠ declaration.quoteConstructor` on its `apply` arm,
-so two root-aligned patterns keep their shared constructor through
-canonicalization and `PatternLeafAligned.apply` can fire.  The collapsing arms
-are exactly the cases this excludes. -/
-theorem Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByDepths_apply_of_ne_quote {Key : Type} [LinearOrder Key]
-    (key : Nat → Nat → Pattern → Key)
-    (declaration : ReflectivePresentationDecl)
-    (availableDepth scopeDepth : Nat) (constructor : String)
-    (arguments : List Pattern)
-    (notQuote : constructor ≠ declaration.quoteConstructor) :
-    Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByDepths key declaration availableDepth scopeDepth
-        (.apply constructor arguments) =
-      .apply constructor
-        (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeListByDepths key declaration availableDepth scopeDepth
-          arguments) := by
-  unfold Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByDepths
-  simp only [beq_iff_eq, notQuote, if_false]
-  unfold Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply
-  simp [notQuote]
 
 namespace CostStaticAtomEnvironment
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTArticleIdentity
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTArticleIdentity
 
 /-!
 # Canaries for the versioned article wire semantics
 
-A three-node chronological article over a small authored presentation is
+A three-node chronological article over a small authored definition is
 accepted, both directly and through its canonical wire rendering.  Every
 structural and semantic mutation the ABI must reject is then exercised as a
 compiled negative: version tamper, unknown rule identifier, malformed
@@ -13,81 +15,84 @@ references in a closed article, bad root, target mismatch, and undecodable
 wire terms.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.WireFormatCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
-/-! ## The authored presentation -/
+/-! ## The authored definition -/
 
-private def wireType : TypeDecl := TypeDecl.plain "WT"
+def wireType : TypeDecl := TypeDecl.plain "WT"
 
-private def wireA : GrammarRule :=
+def wireA : GrammarRule :=
   { label := "wire-a", category := "WT", params := []
     syntaxPattern := [] }
 
-private def termA : Pattern := .apply "wire-a" []
+def termA : Pattern := .apply "wire-a" []
 
-private def judgJ (subject : Pattern) : Pattern := .apply "WJ" [subject]
-private def judgK (subject : Pattern) : Pattern := .apply "WK" [subject]
-private def judgL (first second : Pattern) : Pattern :=
+def judgJ (subject : Pattern) : Pattern := .apply "WJ" [subject]
+def judgK (subject : Pattern) : Pattern := .apply "WK" [subject]
+def judgL (first second : Pattern) : Pattern :=
   .apply "WL" [first, second]
 
-private def axJ : RuleSchema :=
+def axJ : RuleSchema :=
   { id := ⟨"wire-ax-j"⟩
     metavariables := []
     premises := []
     conclusion := judgJ termA }
 
-private def upK : RuleSchema :=
+def upK : RuleSchema :=
   { id := ⟨"wire-up-k"⟩
     metavariables := []
     premises := [judgJ termA]
     conclusion := judgK termA }
 
-private def pairL : RuleSchema :=
+def pairL : RuleSchema :=
   { id := ⟨"wire-pair-l"⟩
     metavariables := []
     premises := [judgJ termA, judgK termA]
     conclusion := judgL termA termA }
 
-private def needK : RuleSchema :=
+def needK : RuleSchema :=
   { id := ⟨"wire-need-k"⟩
     metavariables := [("x", 0)]
     premises := []
     conclusion := judgK (.fvar "x") }
 
-private def wireLanguage : LanguageDef :=
+def wireLanguage : LanguageDef :=
   { name := "certificate-gslt-wire-format-canary"
     types := [wireType]
     terms := [wireA]
     equations := []
     rewrites := [] }
 
-private def wireCalculus :
+def wireCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { judgments := [⟨"WJ", 1⟩, ⟨"WK", 1⟩, ⟨"WL", 2⟩]
     rules := [axJ, upK, pairL, needK] }
 
-private def wirePresentation : Presentation :=
-  { language := wireLanguage, calculus := wireCalculus }
+def wireDefinition : CalculusLanguageDef :=
+  CalculusLanguageDef.extend wireLanguage wireCalculus
 
-private theorem wire_validate : wirePresentation.language.validate = [] := by
+private theorem wire_validate : wireDefinition.toLanguageDef.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [wirePresentation, wireLanguage, wireType, wireA,
+    simp [wireDefinition, wireLanguage, wireType, wireA,
       LanguageDef.typeNames, TermParam.typeExpr, TypeDecl.plain]
 
-private theorem wire_valid : wirePresentation.isValidV2 = true := by
-  unfold Presentation.isValidV2 Presentation.isValidV1
+theorem wire_valid : wireDefinition.isValid = true := by
+  unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [wire_validate]
-  simp [wirePresentation, wireCalculus, wireLanguage, wireType, wireA, axJ, upK, pairL,
+  simp [wireDefinition, wireCalculus, wireLanguage, wireType, wireA, axJ, upK, pairL,
     needK, termA, judgJ, judgK, judgL,
-    Presentation.judgmentSignatureValid, Presentation.judgmentHeads,
-    Presentation.ruleIds, RuleSchema.isValidIn,
-    Presentation.judgmentSchemaValid, Presentation.lookupJudgment?,
+    CalculusLanguageDef.judgmentSignatureValid, CalculusLanguageDef.judgmentHeads,
+    CalculusLanguageDef.ruleIds, RuleSchema.isValidIn,
+    CalculusLanguageDef.judgmentSchemaValid, CalculusLanguageDef.lookupJudgment?,
     fixedConstructorListsValid, fixedConstructorsValid,
-    languageHasConstructorArity, RuleSchema.isValidV1,
+    languageHasConstructorArity, RuleSchema.isLocallyValid,
     RuleSchema.metavariableNames, RuleSchema.occurrences,
     RuleSchema.patterns, patternMetavariableOccurrencesAt,
     patternsMetavariableOccurrencesAt, patternHasNoCollectionRest,
@@ -95,46 +100,46 @@ private theorem wire_valid : wirePresentation.isValidV2 = true := by
     Pattern.evalHead, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList,
-    Presentation.conversionDeclarationValid]
+    CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def validated : ValidatedPresentation :=
-  ⟨wirePresentation, wire_valid⟩
+def validated : ValidatedCalculusLanguageDef :=
+  ⟨wireDefinition, wire_valid⟩
 
 /-! ## Rule instantiation computations -/
 
 private theorem axJ_instantiates :
     instantiateRule? validated ⟨⟨"wire-ax-j"⟩, []⟩ =
       some ([], judgJ termA) := by
-  simp [instantiateRule?, validated, wirePresentation, wireCalculus, wireLanguage, axJ,
-    upK, pairL, needK, Presentation.lookupRule?, argumentsValidAt,
+  simp [instantiateRule?, validated, wireDefinition, wireCalculus, wireLanguage, axJ,
+    upK, pairL, needK, CalculusLanguageDef.lookupRule?, argumentsValidAt,
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, judgJ, termA]
 
 private theorem upK_instantiates :
     instantiateRule? validated ⟨⟨"wire-up-k"⟩, []⟩ =
       some ([judgJ termA], judgK termA) := by
-  simp [instantiateRule?, validated, wirePresentation, wireCalculus, wireLanguage, axJ,
-    upK, pairL, needK, Presentation.lookupRule?, argumentsValidAt,
+  simp [instantiateRule?, validated, wireDefinition, wireCalculus, wireLanguage, axJ,
+    upK, pairL, needK, CalculusLanguageDef.lookupRule?, argumentsValidAt,
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, judgJ, judgK, termA]
 
 private theorem pairL_instantiates :
     instantiateRule? validated ⟨⟨"wire-pair-l"⟩, []⟩ =
       some ([judgJ termA, judgK termA], judgL termA termA) := by
-  simp [instantiateRule?, validated, wirePresentation, wireCalculus, wireLanguage, axJ,
-    upK, pairL, needK, Presentation.lookupRule?, argumentsValidAt,
+  simp [instantiateRule?, validated, wireDefinition, wireCalculus, wireLanguage, axJ,
+    upK, pairL, needK, CalculusLanguageDef.lookupRule?, argumentsValidAt,
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, judgJ, judgK, judgL, termA]
 
 /-! ## The accepted article -/
 
-private def nodeJ : OpenDAGNode := ⟨0, ⟨⟨"wire-ax-j"⟩, []⟩, []⟩
-private def nodeK : OpenDAGNode := ⟨1, ⟨⟨"wire-up-k"⟩, []⟩, [.node 0]⟩
-private def nodeL : OpenDAGNode :=
+def nodeJ : OpenDAGNode := ⟨0, ⟨⟨"wire-ax-j"⟩, []⟩, []⟩
+def nodeK : OpenDAGNode := ⟨1, ⟨⟨"wire-up-k"⟩, []⟩, [.node 0]⟩
+def nodeL : OpenDAGNode :=
   ⟨2, ⟨⟨"wire-pair-l"⟩, []⟩, [.node 0, .node 1]⟩
 
-private def goodArticle : WireArticle :=
+def goodArticle : WireArticle :=
   ⟨wireArticleVersion, [nodeJ, nodeK, nodeL], 2, judgL termA termA⟩
 
 /-- The simp set that evaluates the article checker on closed data. -/
@@ -175,8 +180,8 @@ theorem unknown_rule_rejected :
   simp [checkWireArticle, wireArticleVersion, checkOpenDAGBlocks,
     expandOpenDAGBlocks?, checkOpenDAGBlocks?, checkOpenDAGNodes?,
     checkOpenDAGNode?, findOpenDAGEntry?, instantiateRule?, validated,
-    wirePresentation, wireCalculus, wireLanguage, axJ, upK, pairL, needK,
-    Presentation.lookupRule?]
+    wireDefinition, wireCalculus, wireLanguage, axJ, upK, pairL, needK,
+    CalculusLanguageDef.lookupRule?]
 
 /-- Non-ground rule-instance arguments reject. -/
 theorem malformed_argument_rejected :
@@ -186,8 +191,8 @@ theorem malformed_argument_rejected :
   simp [checkWireArticle, wireArticleVersion, checkOpenDAGBlocks,
     expandOpenDAGBlocks?, checkOpenDAGBlocks?, checkOpenDAGNodes?,
     checkOpenDAGNode?, findOpenDAGEntry?, instantiateRule?, validated,
-    wirePresentation, wireCalculus, wireLanguage, axJ, upK, pairL, needK,
-    Presentation.lookupRule?, argumentsValidAt, argumentValidAt,
+    wireDefinition, wireCalculus, wireLanguage, axJ, upK, pairL, needK,
+    CalculusLanguageDef.lookupRule?, argumentsValidAt, argumentValidAt,
     Pattern.isGroundAt]
 
 /-- Duplicate node identifiers reject. -/
@@ -307,41 +312,41 @@ theorem tampered_rendering_rejected :
   rw [checkWireTerm_encodeArticle]
   exact version_tamper_rejected
 
-/-! ## Conservative presentation evolution -/
+/-! ## Conservative definition evolution -/
 
-private def extraJ : RuleSchema :=
+def extraJ : RuleSchema :=
   { id := ⟨"wire-extra-j"⟩
     metavariables := []
     premises := []
     conclusion := judgJ termA }
 
-private def extendedLanguage : LanguageDef :=
+def extendedLanguage : LanguageDef :=
   wireLanguage
 
-private def extendedCalculus :
+def extendedCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { wireCalculus with rules := wireCalculus.rules ++ [extraJ] }
 
-private def extendedPresentation : Presentation :=
-  { language := extendedLanguage, calculus := extendedCalculus }
+def extendedDefinition : CalculusLanguageDef :=
+  CalculusLanguageDef.extend extendedLanguage extendedCalculus
 
 private theorem extended_validate :
-    extendedPresentation.language.validate = [] := by
+    extendedDefinition.toLanguageDef.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [extendedPresentation, extendedLanguage, wireLanguage, wireType,
+    simp [extendedDefinition, extendedLanguage, wireLanguage, wireType,
       wireA, LanguageDef.typeNames, TermParam.typeExpr, TypeDecl.plain]
 
-private theorem extended_valid : extendedPresentation.isValidV2 = true := by
-  unfold Presentation.isValidV2 Presentation.isValidV1
+theorem extended_valid : extendedDefinition.isValid = true := by
+  unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [extended_validate]
-  simp [extendedPresentation, extendedCalculus, extendedLanguage,
+  simp [extendedDefinition, extendedCalculus, extendedLanguage,
     wireCalculus, wireLanguage, wireType, wireA,
     axJ, upK, pairL, needK, extraJ, termA,
-    judgJ, judgK, judgL, Presentation.judgmentSignatureValid,
-    Presentation.judgmentHeads, Presentation.ruleIds, RuleSchema.isValidIn,
-    Presentation.judgmentSchemaValid, Presentation.lookupJudgment?,
+    judgJ, judgK, judgL, CalculusLanguageDef.judgmentSignatureValid,
+    CalculusLanguageDef.judgmentHeads, CalculusLanguageDef.ruleIds, RuleSchema.isValidIn,
+    CalculusLanguageDef.judgmentSchemaValid, CalculusLanguageDef.lookupJudgment?,
     fixedConstructorListsValid, fixedConstructorsValid,
-    languageHasConstructorArity, RuleSchema.isValidV1,
+    languageHasConstructorArity, RuleSchema.isLocallyValid,
     RuleSchema.metavariableNames, RuleSchema.occurrences,
     RuleSchema.patterns, patternMetavariableOccurrencesAt,
     patternsMetavariableOccurrencesAt, patternHasNoCollectionRest,
@@ -349,11 +354,11 @@ private theorem extended_valid : extendedPresentation.isValidV2 = true := by
     Pattern.evalHead, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList,
-    Presentation.conversionDeclarationValid]
+    CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def extendedValidated : ValidatedPresentation :=
-  ⟨extendedPresentation, extended_valid⟩
+def extendedValidated : ValidatedCalculusLanguageDef :=
+  ⟨extendedDefinition, extended_valid⟩
 
 private theorem base_refines_extension :
     RuleLookupRefines validated extendedValidated := by
@@ -367,17 +372,17 @@ theorem old_article_survives_rule_extension :
   checkWireArticle_true_of_ruleLookupRefines base_refines_extension
     article_accepted
 
-private def extraArticle : WireArticle :=
+def extraArticle : WireArticle :=
   ⟨wireArticleVersion,
     [⟨0, ⟨⟨"wire-extra-j"⟩, []⟩, []⟩], 0, judgJ termA⟩
 
 private theorem extra_rule_instantiates :
     instantiateRule? extendedValidated ⟨⟨"wire-extra-j"⟩, []⟩ =
       some ([], judgJ termA) := by
-  simp [instantiateRule?, extendedValidated, extendedPresentation,
+  simp [instantiateRule?, extendedValidated, extendedDefinition,
     extendedCalculus, wireCalculus,
     extendedLanguage, wireLanguage, axJ, upK, pairL, needK, extraJ,
-    Presentation.lookupRule?, argumentsValidAt,
+    CalculusLanguageDef.lookupRule?, argumentsValidAt,
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, judgJ, termA]
 
@@ -395,9 +400,9 @@ theorem new_article_does_not_transport_backward :
   · simp [checkWireArticle, extraArticle, wireArticleVersion,
       checkOpenDAGBlocks, expandOpenDAGBlocks?, checkOpenDAGBlocks?,
       checkOpenDAGNodes?, checkOpenDAGNode?, findOpenDAGEntry?,
-      instantiateRule?, validated, wirePresentation, wireCalculus,
+      instantiateRule?, validated, wireDefinition, wireCalculus,
       wireLanguage, axJ, upK,
-      pairL, needK, Presentation.lookupRule?, judgJ, termA]
+      pairL, needK, CalculusLanguageDef.lookupRule?, judgJ, termA]
 
 /-! ## Reviewer finding: unreachable nodes are accepted
 
@@ -415,9 +420,9 @@ cost is not a function of the proof.  The policy question it forces (rooted
 articles versus an explicitly projected article library) is recorded here
 rather than silently resolved. -/
 
-private def deadNode : OpenDAGNode := ⟨3, ⟨⟨"wire-ax-j"⟩, []⟩, []⟩
+def deadNode : OpenDAGNode := ⟨3, ⟨⟨"wire-ax-j"⟩, []⟩, []⟩
 
-private def deadNodeArticle : WireArticle :=
+def deadNodeArticle : WireArticle :=
   ⟨wireArticleVersion, [nodeJ, nodeK, nodeL, deadNode], 2, judgL termA termA⟩
 
 /-- Confirmed: an unreachable but individually valid node does not affect
@@ -470,7 +475,7 @@ theorem rooted_checker_separates_dead_node :
   · simp [checkRootedArticle, article_accepted, goodArticle_rooted]
   · simp [checkRootedArticle, deadNodeArticle_not_rooted]
 
-/-- Local rule agreement in action: extending the presentation with a rule
+/-- Local rule agreement in action: extending the definition with a rule
 the article never cites cannot change its acceptance, in either direction.
 This is the property a large library needs — the earlier whole-table
 transport says nothing once the table grows. -/

@@ -78,7 +78,7 @@ theorem undo_distance (h0 : 0 ≤ t) (ht : t < 1/2) (x : I → Bool) :
       1 / (1 - 2*t) ^ Fintype.card I - 1 := by
   have hd : 0 < 1 - 2*t := by linarith
   have hx : 1 ≤ independent (undo t) x x := by
-    refine one_le_prod ?_
+    refine one_le_prod₀ ?_
     intro i _
     simp only [undo, ite_true]
     rw [le_div_iff₀ hd]
@@ -204,14 +204,14 @@ theorem copies_min (h0 : 0 ≤ t) (ht : t ≤ 1/2)
   calc
     _ = ∑ a, coin p a * ∏ _i : I, t := by rw [← sum_mul, coin_sum]; simp
     _ ≤ _ := sum_le_sum fun a _ => mul_le_mul_of_nonneg_left
-      (prod_le_prod (fun _ _ => h0) (fun _ _ => flip_min ht _ _))
+      (prod_le_prod₀ (fun _ _ => h0) (fun _ _ => flip_min ht _ _))
         (by cases a <;> simp [coin, hp, hu])
 
 theorem copies_change (h0 : 0 ≤ t) (ht : t ≤ 1/2) (p q : ℝ) (y : I → Bool) :
     |copies t q y - copies t p y| ≤ |q-p| := by
   have he (a : Bool) : ∏ i, flip t a (y i) ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨prod_nonneg fun _ _ => h0.trans (flip_min ht _ _),
-      prod_le_one (fun _ _ => h0.trans (flip_min ht _ _)) fun i _ => by
+      prod_le_one₀ (fun _ _ => h0.trans (flip_min ht _ _)) fun i _ => by
         unfold flip
         split <;> linarith⟩
   rw [show copies t q y - copies t p y = (q-p) *

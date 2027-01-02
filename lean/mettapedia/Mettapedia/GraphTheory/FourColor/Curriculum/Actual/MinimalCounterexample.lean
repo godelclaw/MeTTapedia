@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 import Mettapedia.GraphTheory.FourColor.Curriculum.Actual.ExtremalColoring
 

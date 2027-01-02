@@ -42,7 +42,7 @@ theorem sevenVertexSixteenWitnessOn_cliqueFree_five
     (sevenVertexSixteenWitnessOn (V := V) hcard).CliqueFree 5 := by
   exact
     SimpleGraph.CliqueFree.comap
-      ((sevenVertexSixteenWitnessOnIso (V := V) hcard).symm.toEmbedding)
+      (sevenVertexSixteenWitnessOnIso (V := V) hcard).symm.isContained
       sevenVertexSixteenWitness_cliqueFree_five
 
 /-- The transported witness remains non-`4`-colorable. -/

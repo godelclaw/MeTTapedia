@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
 
 /-!
 # Markov de Finetti Fortini Bridge: Crux Layer (Internal)
@@ -10,6 +12,8 @@ For canonical theorem work, import:
 `Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridge`
 or `Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCanonical`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -69,7 +73,9 @@ lemma aemeasurable_rowKernelStepProd
                 (fun ω : ℕ → Fin k =>
                   rowKernelStepProd (k := k) rowKernel ω (b :: tail)) P := by
             simpa using ih
-          simpa [rowKernelStepProd] using hfactor.fun_mul htail
+          convert hfactor.mul htail using 1
+          funext ω
+          simp [rowKernelStepProd]
 
 /-- The step-product is uniformly bounded by `1`. -/
 lemma rowKernelStepProd_le_one
@@ -448,7 +454,7 @@ lemma measurable_rowKernel_eval_set_of_hEval_singletons_of_complete
     ∀ i : Fin k, ∀ B : Set (Fin k), MeasurableSet B →
       Measurable (fun r : ℕ → Fin k => (rowKernel i r : Measure (Fin k)) B) := by
   intro i B hB
-  letI : (rowProcessLaw (k := k) P i).IsComplete := hComplete i
+  let : (rowProcessLaw (k := k) P i).IsComplete := hComplete i
   have hAE :
       AEMeasurable
         (fun r : ℕ → Fin k => (rowKernel i r : Measure (Fin k)) B)
@@ -773,7 +779,7 @@ theorem pair_cylinder_identity_of_rowKernelData_restrict_direct
       rowProcessLaw (k := k) Q a ({r : ℕ → Fin k | r 0 = b}) := by
     have hmeas_map :
         Measurable (fun r : ℕ → Fin k => fun j : Fin 1 => r ((fun _ : Fin 1 => 0) j)) := by
-      exact measurable_pi_lambda _ (fun _ : Fin 1 => measurable_pi_apply 0)
+      exact Measurable.of_eval (fun _ : Fin 1 => measurable_pi_apply 0)
     calc
       (Measure.map (fun r : ℕ → Fin k => fun j : Fin 1 => r ((fun _ : Fin 1 => 0) j))
           (rowProcessLaw (k := k) Q a)) ({x : Fin 1 → Fin k | x 0 = b})
@@ -1168,7 +1174,7 @@ theorem fortiniSuccessorMatrixInvarianceTheoremInternal_proved :
     FortiniSuccessorMatrixInvarianceTheoremInternal k := by
   intro μ ⟨P, hPprob, hExt, rowKernel, hcrux⟩
   rcases hcrux with ⟨hEval, hrow_restrict_data, hPi, hstep⟩
-  letI : IsProbabilityMeasure P := hPprob
+  let : IsProbabilityMeasure P := hPprob
   have hθ := aemeasurable_rowKernelToMarkovParam_diracInit_lifted P rowKernel hEval
   have hCM := cylinderMixingIdentity_P_of_rowKernelData
       (k := k) P rowKernel ⟨hEval, hrow_restrict_data, hPi, hstep⟩
@@ -1178,9 +1184,9 @@ theorem fortiniSuccessorMatrixInvarianceTheoremInternal_proved :
       (initKernel := fun ω => ⟨Measure.dirac (ω 0), Measure.dirac.isProbabilityMeasure⟩)
       (liftedRowKernelFromRowProcess (k := k) rowKernel) with hlaw_def
   have hlaw_prob : IsProbabilityMeasure law :=
-    Measure.isProbabilityMeasure_map (f := rowKernelToMarkovParam (k := k)
-      (initKernel := fun ω => ⟨Measure.dirac (ω 0), Measure.dirac.isProbabilityMeasure⟩)
-      (liftedRowKernelFromRowProcess (k := k) rowKernel)) hθ
+    ⟨by
+      show (Measure.map (rowKernelToMarkovParam_diracInit (liftedRowKernelFromRowProcess (k := k) rowKernel)) P) Set.univ = 1
+      rw [Measure.map_apply_of_aemeasurable hθ MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
   refine ⟨law, hlaw_prob, ?_⟩
   intro xs
   rw [hExt xs]
@@ -1304,7 +1310,7 @@ theorem rowSuccessorValueEvent_permInvariant_of_successorMatrixPE
         Measurable
           (fun ω : ℕ → Fin k =>
             fun j : Fin 1 => rowSuccessorVisitProcess (k := k) i ω ((σrow i) n)) := by
-      exact measurable_pi_lambda _ (fun _ : Fin 1 =>
+      exact Measurable.of_eval (fun _ : Fin 1 =>
         (measurable_pi_apply ((σrow i) n)).comp
           (measurable_rowSuccessorVisitProcess (k := k) i))
     calc
@@ -1340,7 +1346,7 @@ theorem rowSuccessorValueEvent_permInvariant_of_successorMatrixPE
         Measurable
           (fun ω : ℕ → Fin k =>
             fun j : Fin 1 => rowSuccessorVisitProcess (k := k) i ω n) := by
-      exact measurable_pi_lambda _ (fun _ : Fin 1 =>
+      exact Measurable.of_eval (fun _ : Fin 1 =>
         (measurable_pi_apply n).comp
           (measurable_rowSuccessorVisitProcess (k := k) i))
     calc
@@ -1390,7 +1396,7 @@ theorem rowProcessLaw_permInvariant_of_successorMatrixPE
   intro i σ
   let ρ : Measure (ℕ → Fin k) := rowProcessLaw (k := k) P i
   have hmeas_rowPermute : Measurable (rowPermute (k := k) σ) := by
-    exact measurable_pi_lambda _ (fun n => measurable_pi_apply (σ n))
+    exact Measurable.of_eval (fun n => measurable_pi_apply (σ n))
   have hfin :
       ∀ n (S : Set (Fin n → Fin k)) (_hS : MeasurableSet S),
         Measure.map (Exchangeability.prefixProj (α := Fin k) n)
@@ -1428,7 +1434,7 @@ theorem rowProcessLaw_permInvariant_of_successorMatrixPE
                     (μ := P)
                     (g := fun r : ℕ → Fin k => fun j : Fin n => r (σ j))
                     (f := rowSuccessorVisitProcess (k := k) i)
-                    (measurable_pi_lambda _ (fun j => measurable_pi_apply (σ j)))
+                    (Measurable.of_eval (fun j => measurable_pi_apply (σ j)))
                     (measurable_rowSuccessorVisitProcess (k := k) i))
         _ =
           Measure.map
@@ -1489,12 +1495,11 @@ theorem rowProcessLaw_permInvariant_of_successorMatrixPE
       _ =
         Measure.map (Exchangeability.prefixProj (α := Fin k) n) ρ S := by
           exact congrArg (fun M => M S) hright.symm
-  haveI hρ_prob : IsProbabilityMeasure ρ := by
+  have hρ_prob : IsProbabilityMeasure ρ := by
     unfold ρ rowProcessLaw
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
-  haveI hρσ_prob : IsProbabilityMeasure (Measure.map (rowPermute (k := k) σ) ρ) := by
-    exact Measure.isProbabilityMeasure_map hmeas_rowPermute.aemeasurable
+    infer_instance
+  have hρσ_prob : IsProbabilityMeasure (Measure.map (rowPermute (k := k) σ) ρ) :=
+    inferInstance
   exact
     Exchangeability.measure_eq_of_fin_marginals_eq_prob
       (α := Fin k)
@@ -1687,7 +1692,7 @@ theorem startRestrictedRowSuccessorPermInvariant_diagonal_of_offDiagonal
       P ({ω : ℕ → Fin k | ω 0 = a} ∩ rowSuccessorValueEvent (k := k) i (σ n) i)
         =
       P ({ω : ℕ → Fin k | ω 0 = a} ∩ rowSuccessorValueEvent (k := k) i n i) := by
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   intro i a σ n
   let s : Set (ℕ → Fin k) := {ω : ℕ → Fin k | ω 0 = a}
   let Sσ : ENNReal :=
@@ -2158,9 +2163,9 @@ theorem exists_markovParamLaw_of_hEval_and_crossAnchor
       (initKernel := fun ω => ⟨Measure.dirac (ω 0), Measure.dirac.isProbabilityMeasure⟩)
       (liftedRowKernelFromRowProcess (k := k) rowKernel) with hlaw_def
   have hlaw_prob : IsProbabilityMeasure law :=
-    Measure.isProbabilityMeasure_map (f := rowKernelToMarkovParam (k := k)
-      (initKernel := fun ω => ⟨Measure.dirac (ω 0), Measure.dirac.isProbabilityMeasure⟩)
-      (liftedRowKernelFromRowProcess (k := k) rowKernel)) hθ
+    ⟨by
+      show (Measure.map (rowKernelToMarkovParam_diracInit (liftedRowKernelFromRowProcess (k := k) rowKernel)) P) Set.univ = 1
+      rw [Measure.map_apply_of_aemeasurable hθ MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
   refine ⟨law, hlaw_prob, ?_⟩
   intro xs
   exact hall xs
@@ -2341,7 +2346,7 @@ theorem successorMatrixPEToBuiltRowKernelOnExtension_of_start_and_invariance
     ExistsBuiltRowKernel_of_successorMatrixPE k := by
   apply successorMatrixPEToBuiltRowKernelOnExtension_of_componentBuilders (k := k)
   · intro P hP hPE
-    letI : IsProbabilityMeasure P := hP
+    let : IsProbabilityMeasure P := hP
     exact exists_rowKernel_hEval_hPi_of_successorMatrixPE (k := k) hk P hPE
   · exact hStartFromPE
   · exact hInvFromPE
@@ -2437,7 +2442,7 @@ theorem fortiniSuccessorMatrixInvarianceTheoremStrongRecurrence_of_successorMatr
   rcases hExtStrong with ⟨P, hP, hExt, hStrong⟩
   have hPE : SuccessorMatrixPartialExchangeable (k := k) P :=
     hPEStrong μ P hP hμ hExt hStrong
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   rcases exists_rowKernel_with_crossAnchor_of_successorMatrixPE
       (k := k) (P := P) hBuildFromPE hPE with ⟨rowKernel, hbuilt, hcross⟩
   rcases hbuilt with ⟨hEval, _, _, _⟩
@@ -2460,7 +2465,7 @@ theorem fortiniSuccessorMatrixInvarianceTheoremStrongRecurrence_of_successorMatr
   rcases hExtStrong with ⟨P, hP, hExt, hStrong⟩
   have hPE : SuccessorMatrixPartialExchangeable (k := k) P :=
     hPEStrong μ P hP hμ hExt hStrong
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   rcases hKernelFromPE P hP hPE with ⟨rowKernel, hEval, hInv⟩
   rcases exists_markovParamLaw_of_hEval_and_rowSuccessorMatrixInvariance
       (k := k) (P := P) rowKernel hEval hInv with ⟨pi, hpi, hreprP⟩
@@ -2599,7 +2604,7 @@ theorem fortiniSuccessorMatrixInvarianceTheorem_of_recurrentLatentCoherenceBridg
     FortiniSuccessorMatrixInvarianceTheorem k := by
   intro μ hμ hrec
   rcases hBridge μ hμ hrec with ⟨P, hP, hExt, rowKernel, hbuilt⟩
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   have hcross :
       CrossAnchorProductIdentity (k := k) P rowKernel :=
     crossAnchorProductIdentity_of_builtRowKernelOnExtension
@@ -2622,7 +2627,7 @@ theorem fortiniSuccessorMatrixInvarianceTheorem_of_canonicalAssumptions
     FortiniSuccessorMatrixInvarianceTheorem k := by
   intro μ hμ hrec
   rcases hPEBridge μ hμ hrec with ⟨P, hP, hExt, hPE⟩
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   rcases exists_rowKernel_with_crossAnchor_of_successorMatrixPE
       (k := k) (P := P) hBuildFromPE hPE with ⟨rowKernel, hbuilt, hcross⟩
   rcases hbuilt with ⟨hEval, _, _, _⟩
@@ -2643,7 +2648,7 @@ theorem fortiniSuccessorMatrixInvarianceTheorem_of_canonicalAssumptions_minimal
     FortiniSuccessorMatrixInvarianceTheorem k := by
   intro μ hμ hrec
   rcases hPEBridge μ hμ hrec with ⟨P, hP, hExt, hPE⟩
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   rcases hKernelFromPE P hP hPE with ⟨rowKernel, hEval, hInv⟩
   rcases exists_markovParamLaw_of_hEval_and_rowSuccessorMatrixInvariance
       (k := k) (P := P) rowKernel hEval hInv with ⟨pi, hpi, hreprP⟩

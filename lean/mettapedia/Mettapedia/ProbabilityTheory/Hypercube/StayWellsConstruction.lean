@@ -26,11 +26,14 @@ Applying the H_Σ functor to these rewrites generates:
 - Knuth & Skilling, "Foundations of Inference", Appendix A
 - Meredith & Stay, "Rely-Possibly Semantics" (OSLF)
 -/
+module
 
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.StayWells
 
@@ -51,10 +54,11 @@ inductive ProbObj where
   | Density : ProbObj         -- Quantum density matrices
   deriving DecidableEq, Repr, Inhabited
 
-/-- Sort symbols: ∗ (inhabited types) and □ (uninhabited kinds) -/
+/-- Sort symbols: ∗ classifies ordinary types and □ classifies kinds.
+Neither symbol asserts that every classifier has an inhabitant. -/
 inductive PSort where
-  | star : PSort  -- ∗ = concrete values that exist
-  | box : PSort   -- □ = type-level only (no inhabitants)
+  | star : PSort
+  | box : PSort
   deriving DecidableEq, Repr
 
 /-!
@@ -232,7 +236,7 @@ def ksAssocPositions : List ProbSubtermPosition :=
 /-!
 ## §4: Slots and Sort Assignments
 
-Each position has slots that can be assigned ∗ (inhabited) or □ (uninhabited).
+Each position has slots that can be assigned the type sort ∗ or the kind sort □.
 -/
 
 /-- A slot in a modality's sort family -/

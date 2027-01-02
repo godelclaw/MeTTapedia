@@ -110,9 +110,13 @@ theorem tendsto_finiteWork (u : FourierVelocity) (hu : Summable (fourierMoment 1
       (norm_nonneg _))
   · exact hb
   · filter_upwards with x
-    exact tendsto_const_nhds.inner
-      ((ContinuousLinearMap.apply ℝ R3 (fullVorticity u x)).continuous.tendsto _ |>.comp
-        (tendsto_spatialStrain u hu x))
+    have he : Tendsto (fun modes : Finset Wavevector ↦
+        (spatialStrain modes u x).1 (fullVorticity u x))
+        atTop (𝓝 (fullStrainOperator u x (fullVorticity u x))) := by
+      have h := ((ContinuousLinearMap.apply ℝ R3 (fullVorticity u x)).continuous.tendsto
+        (fullStrainOperator u x)).comp (tendsto_spatialStrain u hu x)
+      simpa only [Function.comp_def, ContinuousLinearMap.apply_apply] using! h
+    exact tendsto_const_nhds.inner he
 
 theorem tendsto_pairedWork (u : FourierVelocity) (hu : Summable (fourierMoment 1 u))
     (hr : ∀ k, u (-k) = coefficientConjugate (u k))

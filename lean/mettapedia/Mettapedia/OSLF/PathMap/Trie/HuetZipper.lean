@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TrieZipper
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TrieZipper
 
 /-!
 # Huet Trie Zipper — Navigation with Round-Trip and Lookup Laws
@@ -20,6 +22,9 @@ proved round-trip laws, and focus-lookup agreement for descended zippers.
 - Huet (1997): "The Zipper"
 - McBride (2001): "The Derivative of a Regular Type is its Type of One-Hole Contexts"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 
@@ -72,18 +77,18 @@ theorem splitAtByte_rejoin (b : UInt8) (children : List (UInt8 × FTrie V))
     obtain ⟨k, c⟩ := hd
     simp only [splitAtByte] at hsplit
     by_cases hkb : (k == b) = true
-    · rw [if_pos hkb] at hsplit
+    · rw [ite_eq_left hkb] at hsplit
       simp only [Option.some.injEq, Prod.mk.injEq] at hsplit
       obtain ⟨rfl, rfl, rfl⟩ := hsplit
       simp [rejoinChildren, beq_iff_eq.mp hkb]
-    · rw [if_neg hkb] at hsplit
+    · rw [ite_eq_right hkb] at hsplit
       match hsplit' : splitAtByte b tl with
       | some (left', child', right') =>
         rw [hsplit'] at hsplit
         simp only [Option.some.injEq, Prod.mk.injEq] at hsplit
         obtain ⟨rfl, rfl, rfl⟩ := hsplit
         have hrej := ih left' hsplit'
-        simp only [rejoinChildren, List.append] at hrej ⊢
+        simp only [rejoinChildren] at hrej ⊢
         exact congrArg ((k, c) :: ·) hrej
       | none => rw [hsplit'] at hsplit; simp at hsplit
 
@@ -163,11 +168,11 @@ theorem splitAtByte_lookupChild (b : UInt8) (rest : List UInt8)
     obtain ⟨k, c⟩ := hd
     simp only [splitAtByte] at hsplit
     by_cases hkb : (k == b) = true
-    · rw [if_pos hkb] at hsplit
+    · rw [ite_eq_left hkb] at hsplit
       simp only [Option.some.injEq, Prod.mk.injEq] at hsplit
       obtain ⟨_, hc, _⟩ := hsplit; subst hc
       simp only [FTrie.lookupChild, hkb, ↓reduceIte]
-    · rw [if_neg hkb] at hsplit
+    · rw [ite_eq_right hkb] at hsplit
       match hsplit' : splitAtByte b tl with
       | some (left', child', right') =>
         rw [hsplit'] at hsplit
@@ -296,7 +301,7 @@ theorem HuetTrieZipper.toSimpleZipper_values (z : HuetTrieZipper V) :
     the OSLF type system transfers to HuetTrieZipper because the focus's
     iteration-sound zipper agrees with the full trie at the cursor path. -/
 theorem HuetTrieZipper.zam_transfer (t : FTrie V)
-    (z : HuetTrieZipper V) (hreach : ReachableFrom t z) :
+    (z : HuetTrieZipper V) (_hreach : ReachableFrom t z) :
     z.toSimpleZipper.remaining.map Prod.snd =
     z.focus.entries.map Prod.snd := by
   simp [toSimpleZipper, SimpleTrieZipper.fromTrie]

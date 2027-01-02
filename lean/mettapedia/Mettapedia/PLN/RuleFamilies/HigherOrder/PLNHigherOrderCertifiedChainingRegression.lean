@@ -1,7 +1,9 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGWASHigherOrderBridge
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCalibrationContracts
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNVarianceChainNoGo
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGWASHigherOrderBridge
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCalibrationContracts
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNVarianceChainNoGo
 
 /-!
 # Higher-Order Certified Chaining Regression
@@ -18,13 +20,16 @@ theorems land on actual finite examples:
 - and one GWAS-shaped higher-order example.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 
 open Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
 
 /-! ## Small finite regime canary -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 inductive DemoRegime where
   | focused
   | alternate
@@ -232,7 +237,7 @@ def gwasFocusedHypothesis : GWASHypothesis where
   mechanism := "regulatory"
   phenotype := "obesity"
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 theorem certifiedChaining_regression_gwas_broadSupport_eq :
     gwasBroadSupport gwasFocusedProfile gwasFocusedQuery = 3 / 5 := by
   simp [gwasBroadSupport, gwasFocusedProfile, gwasFocusedPosterior,
@@ -281,7 +286,7 @@ noncomputable def gwasMixedPosterior : CertifiedRegimePosterior GWASLatentRegime
         · subst h1; simp [hne]
         · by_cases h2 : r = gwasMultiRegime
           · subst h2; simp [Ne.symm hne]
-          · simp only [if_neg h1, if_neg h2, add_zero]
+          · simp only [ite_eq_right h1, ite_eq_right h2, add_zero]
       have hsumFocused :
           ∑ r : GWASLatentRegime,
               (if r = gwasFocusedRegime then (3 : ℝ) / 4 else 0) = 3 / 4 := by

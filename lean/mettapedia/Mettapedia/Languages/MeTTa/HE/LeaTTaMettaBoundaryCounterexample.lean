@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import MettaHyperonFull.Minimal.Interpreter
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import MettaHyperonFull.Minimal.Interpreter
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Repaired expected-type and space consumption at LeaTTa's `metta` boundary
@@ -33,7 +38,7 @@ private def mettaItem
 
 /-- The pre-repair `metta` branch, retained verbatim as a negative canary.
 Both semantic operands were accepted and then ignored. -/
-private def legacyMettaBoundary
+def legacyMettaBoundary
     (env : Metta.Minimal.MinEnv) (fuel : Nat) (state : Metta.Minimal.St)
     (bindings : Metta.Bindings) (atom : Metta.Atom)
     (_expectedType _space : Metta.Atom) :
@@ -72,18 +77,18 @@ theorem repaired_bad_type_shape :
           Metta.Atom.sym "A"]] := by
   rfl
 
-private def typedASpace : Space :=
+def typedASpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "a", .symbol "A"]]
 
-private def noHostDispatch : GroundedDispatch where
+def noHostDispatch : Spec.Eval.GroundedDispatch where
   executable := fun _ => False
   outcome := fun _ _ _ => False
 
 private theorem aHasTypeA :
     TypeOfRel typedASpace (.symbol "a") (.symbol "A") := by
   refine ⟨[.symbol "A"], ?_, by simp⟩
-  exact TypesOfRel.symbolKnown
+  exact StorageTypesRel.symbolKnown
     (AnnotationTypesRel.hit AnnotationTypesRel.nil) (by simp)
 
 private theorem expectedBDoesNotMatchActualA (candidate : Bindings) :
@@ -102,7 +107,7 @@ theorem spec_type_cast_rejects_A_as_B :
         Bindings.empty) := by
   apply TypeCastRel.failure (types := [.symbol "A"])
       (actualType := .symbol "A")
-  · exact TypesOfRel.symbolKnown
+  · exact StorageTypesRel.symbolKnown
       (AnnotationTypesRel.hit AnnotationTypesRel.nil) (by simp)
   · simp
   · intro candidateType hmem candidate
@@ -124,6 +129,7 @@ theorem spec_eval_atom_rejects_A_as_B :
   · simp [Atom.atomType, Atom.symbolType, Atom.variableType]
   · exact Or.inl ⟨"a", rfl⟩
   · exact spec_type_cast_rejects_A_as_B
+  · exact .same .renew _
 
 /-- The spec-required error is observably different from the unchanged atom
 currently produced when the expected type is discarded. -/

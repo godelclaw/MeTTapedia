@@ -74,7 +74,7 @@ theorem testSum_expand (W : Sym2 (V × Fin 3) → ℂ) (u : V) (α : Fin 3) (ψ 
     refine Finset.sum_congr rfl (fun v _ => ?_)
     first
     | rfl
-    | (congr 1; simp [Sym2.map_pair_eq, paint])
+    | (congr 1; simp [Sym2.map_mk, paint])
   have key : ∀ c : V → Fin 3,
       amplitude W c * (if c u = α then 1 else 0) * ∏ w ∈ Finset.univ.erase u, ψ w (c w)
         = ∑ v ∈ Finset.univ.erase u,
@@ -357,7 +357,7 @@ theorem pairSum_expand (W : Sym2 (V × Fin 3) → ℂ) {u₁ u₂ : V} (h12 : u�
     refine Finset.sum_congr rfl (fun v _ => ?_)
     first
     | rfl
-    | (congr 1; simp [Sym2.map_pair_eq, paint])
+    | (congr 1; simp [Sym2.map_mk, paint])
   have key : ∀ c : V → Fin 3,
       amplitude W c * (if c u₁ = α then 1 else 0) * (if c u₂ = β then 1 else 0)
           * ∏ w ∈ (Finset.univ.erase u₁).erase u₂, ψ w (c w)
@@ -475,7 +475,7 @@ theorem testSum_expand_one (W : Sym2 (V × Fin 3) → ℂ) {u u₂ : V} (h12 : u
     refine Finset.sum_congr rfl (fun v _ => ?_)
     first
     | rfl
-    | (congr 1; simp [Sym2.map_pair_eq, paint])
+    | (congr 1; simp [Sym2.map_mk, paint])
   have key : ∀ c : V → Fin 3,
       amplitude W c * (if c u = α then 1 else 0)
           * ∏ w ∈ Finset.univ.erase u, ψ w (c w)
@@ -793,7 +793,7 @@ theorem testSum_expand_full (W : Sym2 (V × Fin 3) → ℂ) (u : V) (a : Fin 3)
     refine Finset.sum_congr rfl (fun v _ => ?_)
     first
     | rfl
-    | (congr 1; simp [Sym2.map_pair_eq, paint])
+    | (congr 1; simp [Sym2.map_mk, paint])
   have key : ∀ c : V → Fin 3,
       amplitude W c * (if c u = a then 1 else 0)
           * ∏ w ∈ Finset.univ.erase u, ψ w (c w)
@@ -1772,7 +1772,7 @@ theorem genSum_expand (W : Sym2 (V × Fin 3) → ℂ) {u v : V} (hv : v ≠ u)
     refine Finset.sum_congr rfl (fun y _ => ?_)
     first
     | rfl
-    | (congr 1; simp [Sym2.map_pair_eq, paint])
+    | (congr 1; simp [Sym2.map_mk, paint])
   have key : ∀ c : V → Fin 3,
       amplitude W c * ρ (c u) * χ (c v) * ∏ w ∈ (Finset.univ.erase u).erase v, ψ w (c w)
         = ∑ y ∈ Finset.univ.erase u,

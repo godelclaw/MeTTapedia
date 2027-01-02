@@ -36,7 +36,7 @@ theorem Through.one (f : A → R) (g : B → R) :
     Through (Matrix.of fun i j => f i * g j) 1 := by
   refine ⟨Matrix.of fun i _ => f i,Matrix.of fun _ j => g j,?_⟩
   ext i j
-  simp [mul_apply]
+  simp [Matrix.mul_apply]
 
 theorem Recoverable.through [Fintype A] {M : Matrix A B R} (h : Recoverable M w) :
     Through M w := by
@@ -50,7 +50,7 @@ theorem coordinates [Fintype B] {D : Type*} (M : Matrix A D R) (G : Matrix B D R
   choose c hc using fun a => (mem_span_range_iff_exists_fun R).mp (h a)
   refine ⟨Matrix.of c,?_⟩
   ext a d
-  simpa [mul_apply] using (congrFun (hc a) d).symm
+  simpa [Matrix.mul_apply] using (congrFun (hc a) d).symm
 
 theorem recover [Fintype A] [IsBezout R] (M : Matrix A (Fin w) R) :
     Recoverable M w := by
@@ -92,7 +92,7 @@ theorem bezout_iff (R : Type*) [CommRing R] :
       exact mem_span_singleton.mpr ⟨L i 0,ex.symm⟩
     · rw [span_singleton_le_iff_mem]
       unfold a
-      rw [mul_apply]
+      rw [Matrix.mul_apply]
       apply Submodule.sum_mem
       intro i _
       exact smul_mem _ (C 0 i) (subset_span (show i.val ∈ (s : Set R) from i.property))

@@ -1,5 +1,8 @@
-import Mathlib.Algebra.Order.Quantale
-import Mathlib.Order.FixedPoints
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.Order.Quantale
+public import Mathlib.Order.FixedPoints
 
 /-!
 # Modal μ-Calculus
@@ -10,8 +13,12 @@ with fixed-point operators for reasoning about infinite behavior.
 ## Mathematical Foundation
 
 Modal μ-calculus extends Hennessy-Milner Logic (HML) with:
-- **Least fixed point**: μ X . φ (finite/inductive properties)
-- **Greatest fixed point**: ν X . φ (infinite/coinductive properties)
+- **Least fixed point**: μ X . φ (inductively defined properties)
+- **Greatest fixed point**: ν X . φ (coinductively defined properties)
+
+Neither constructor says that the described executions terminate or are
+deterministic. Finite-state model checking can finish while deciding a property
+of an infinite execution.
 
 This is the foundation for model checking and program verification.
 
@@ -28,6 +35,8 @@ The modal μ-calculus provides a semantic foundation for Temporal PLN:
 [2] Kozen (1983). "Results on the Propositional μ-Calculus"
 [3] Bradfield & Stirling. "Modal μ-Calculi" (Handbook of Modal Logic)
 -/
+
+@[expose] public section
 
 universe u v
 
@@ -66,7 +75,8 @@ inductive Formula (Act : Type*) : ℕ → Type _ where
   | nu : Formula Act (n + 1) → Formula Act n
   /-- Bound variable reference (de Bruijn index) -/
   | var : Fin n → Formula Act n
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.ModalMuCalculus.Formula
+deriving instance DecidableEq for _root_.Mettapedia.Logic.ModalMuCalculus.Formula
 
 namespace Formula
 
@@ -242,17 +252,17 @@ def eventually (a : Act) (φ : Formula Act 0) : Formula Act 0 :=
 def always (a : Act) (φ : Formula Act 0) : Formula Act 0 :=
   nu (conj (weaken φ) (box a (var 0)))
 
-/-- Always eventually φ (□◇φ): φ holds infinitely often
-    GF φ = ν Y . (μ X . (φ ∨ ⟨·⟩X)) ∧ [·]Y
-    Note: nested fixed points require careful weakening -/
+/-- `AG EF φ`: from every reachable state there is a finite path to `φ`.
+    This branching property does not require any one path to visit `φ`
+    infinitely often. Nested fixed points require careful weakening. -/
 def alwaysEventually (a : Act) (φ : Formula Act 0) : Formula Act 0 :=
   -- Inner eventually: μ X . (φ ∨ ⟨a⟩X) at level 1
   let innerEv : Formula Act 1 := mu (disj (weaken (weaken φ)) (diamond a (var 0)))
   -- Outer always: ν Y . innerEv ∧ [a]Y
   nu (conj innerEv (box a (var 0)))
 
-/-- Eventually always φ (◇□φ): φ eventually holds forever
-    FG φ = μ Y . (ν X . (φ ∧ [·]X)) ∨ ⟨·⟩Y -/
+/-- `EF AG φ`: some reachable state satisfies `φ` at every state reachable
+    from it. This is a branching property, not a single-path `FG` claim. -/
 def eventuallyAlways (a : Act) (φ : Formula Act 0) : Formula Act 0 :=
   -- Inner always: ν X . (φ ∧ [a]X) at level 1
   let innerAlw : Formula Act 1 := nu (conj (weaken (weaken φ)) (box a (var 0)))
@@ -412,7 +422,7 @@ theorem satisfies_congr
       exact or_congr (leftHypothesis environment state)
         (rightHypothesis environment state)
   | diamond action formula inductionHypothesis =>
-      simp only [satisfies, LTS.successors, Set.mem_setOf_eq]
+      simp only [satisfies, LTS.successors, Set.mem_ofPred_eq]
       constructor
       · rintro ⟨target, transition, satisfied⟩
         exact ⟨target, (transitions _ _ _).mp transition,
@@ -421,7 +431,7 @@ theorem satisfies_congr
         exact ⟨target, (transitions _ _ _).mpr transition,
           (inductionHypothesis environment target).mpr satisfied⟩
   | box action formula inductionHypothesis =>
-      simp only [satisfies, LTS.successors, Set.mem_setOf_eq]
+      simp only [satisfies, LTS.successors, Set.mem_ofPred_eq]
       constructor
       · intro allTargets target transition
         exact (inductionHypothesis environment target).mp
@@ -466,7 +476,7 @@ theorem satisfies_congr
 theorem diamond_box_dual (lts : LTS S Act) (ρ : Env S n) (a : Act) (φ : Formula Act n) (s : S) :
     satisfies lts ρ (Formula.diamond a φ) s ↔
     ¬ satisfies lts ρ (Formula.box a (Formula.neg φ)) s := by
-  simp only [satisfies, LTS.successors, Set.mem_setOf_eq]
+  simp only [satisfies, LTS.successors, Set.mem_ofPred_eq]
   constructor
   · intro ⟨s', htrans, hsat⟩ hall
     exact absurd hsat (hall s' htrans)
@@ -478,7 +488,7 @@ theorem diamond_box_dual (lts : LTS S Act) (ρ : Env S n) (a : Act) (φ : Formul
 theorem box_as_neg_diamond_neg (lts : LTS S Act) (ρ : Env S n) (a : Act) (φ : Formula Act n) (s : S) :
     satisfies lts ρ (Formula.box a φ) s ↔
     ¬ satisfies lts ρ (Formula.diamond a (Formula.neg φ)) s := by
-  simp only [satisfies, LTS.successors, Set.mem_setOf_eq]
+  simp only [satisfies, LTS.successors, Set.mem_ofPred_eq]
   constructor
   · intro hall ⟨s', htrans, hnsat⟩
     exact hnsat (hall s' htrans)

@@ -324,7 +324,9 @@ theorem patch_bounds (b : Plaquette 4 (doubleIndex n) → ℝ)
   let A := fun U => ∑ p, -(b p) * plaquetteTrace p U
   have hc : Continuous G := by
     refine continuous_finsetProd _ fun e _ => ?_
-    exact continuous_rho.comp ((continuous_const.prodMk (continuous_mean _)).prodMk continuous_const)
+    have h := continuous_rho.comp (((continuous_const (y := s e)).prodMk
+      (continuous_mean e)).prodMk (continuous_const (y := V e)))
+    exact h
   have hc' : Continuous A :=
     continuous_finsetSum _ fun p _ => continuous_const.mul (plaquetteTrace p).continuous
   have hg (U) : 0 ≤ G U := prod_nonneg fun e _ => (rho_pos _ _ _).le
@@ -334,8 +336,8 @@ theorem patch_bounds (b : Plaquette 4 (doubleIndex n) → ℝ)
   have hid : observed s S (centeredWilson b) V = ∫ U, Real.cosh (A U) * G U := by
     have h₁ (U) : centeredWilson b U = Real.exp (A U) := rfl
     have h₂ (U) : centeredWilson (-b) U = Real.exp (-A U) := by
-      simp only [centeredWilson,ContinuousMap.coe_mk,A,Pi.neg_apply,neg_neg,neg_mul,
-        sum_neg_distrib]
+      change Real.exp (∑ p, -((-b) p) * plaquetteTrace p U) = _
+      simp only [A, Pi.neg_apply, neg_neg, neg_mul, sum_neg_distrib]
     have h (U) : Real.cosh (A U) * G U =
         (centeredWilson b U * G U + centeredWilson (-b) U * G U) / 2 := by
       rw [h₁,h₂,Real.cosh_eq]
@@ -380,7 +382,9 @@ theorem line_bound (d : Plane 4) (b : Site 4 (doubleIndex n) → ℝ)
     ∑ x ∈ univ.filter (fun x => a x = r), b x * plaquetteTrace (x,d) U
   have hc : Continuous G := by
     refine continuous_finsetProd _ fun e _ => ?_
-    exact continuous_rho.comp ((continuous_const.prodMk (continuous_mean _)).prodMk continuous_const)
+    have h := continuous_rho.comp (((continuous_const (y := s e)).prodMk
+      (continuous_mean e)).prodMk (continuous_const (y := V e)))
+    exact h
   have hc' (r) : Continuous (F r) :=
     continuous_finsetSum _ fun x _ => continuous_const.mul (plaquetteTrace (x,d)).continuous
   have hg (U) : 0 ≤ G U := prod_nonneg fun e _ => (rho_pos _ _ _).le

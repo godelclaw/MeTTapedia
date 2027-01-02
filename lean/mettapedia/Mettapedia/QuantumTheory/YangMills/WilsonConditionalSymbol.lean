@@ -125,7 +125,7 @@ lemma aliasPrior_torus (n j : ℕ) (p : Site 4 n) :
       aliasPrior j (torusPoint n p) := by
   ext e f
   rw [aliasMatrix_momentum,aliasPrior]
-  congr 1
+  refine congrArg (fun x : ℂ => (1/16:ℂ) * x) ?_
   apply sum_congr rfl
   intro ε _
   dsimp only
@@ -163,9 +163,9 @@ lemma blockSymbol_torus (n : ℕ) (p : Site 4 n) :
   unfold cellBlockMatrix blockSymbol
   congr 1
   unfold cellBlockL blockSymbolL
-  congr 1
+  refine congrArg (fun x : Fin 4 → ((FreeCell → ℂ) →ₗ[ℂ] ℂ) => LinearMap.pi x) ?_
   funext μ
-  congr 1
+  refine congrArg (fun x : (FreeCell → ℂ) →ₗ[ℂ] ℂ => (1/16:ℂ) • x) ?_
   apply sum_congr rfl
   intro ε _
   simp only [MaxwellAveragedBackground.cellPhase,one_pow,prod_const_one,one_smul,one_mul,
@@ -385,7 +385,7 @@ lemma continuous_phaseAt (ε : Cell.Corner) : Continuous (fun p=>phaseAt p ε) :
 lemma continuous_aliasPrior (j : ℕ) (e f : FreeCell) :
     Continuous (fun p=>aliasPrior j p e f) := by
   unfold aliasPrior
-  apply continuous_const.mul
+  refine Continuous.const_mul ?_ (1/16:ℂ)
   apply continuous_finsetSum
   intro ε _
   exact (((continuous_phaseAt _).comp (continuous_aliasPoint _)).mul
@@ -408,7 +408,7 @@ lemma continuous_conditionalSymbol (j : ℕ) (δ : ℝ) (e f : FreeCell) :
   simp only [conditionalSymbol,Matrix.add_apply,Matrix.smul_apply,smul_eq_mul,
     Matrix.mul_apply,Matrix.conjTranspose_apply]
   apply (continuous_aliasPrior j e f).add
-  apply continuous_const.mul
+  refine Continuous.const_mul ?_ (δ:ℂ)
   apply continuous_finsetSum
   intro μ _
   exact (continuous_blockSymbol μ e).star.mul (continuous_blockSymbol μ f)

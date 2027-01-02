@@ -112,7 +112,7 @@ theorem regularTerm_jets (n : ℕ) {β α r : ℝ} (hβ : 1 ≤ β) (hα0 : 0 �
   have hh := ContinuousMultilinearMap.norm_compContinuousLinearMap_le
     (iteratedFDeriv ℝ k (localRemainder n β α r V f) (L B)) (fun _ : Fin k => L)
   have hp : (∏ _i : Fin k, ‖L‖) ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun _ _ => hL)
+    Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) (fun _ _ => hL)
   exact (hh.trans (mul_le_of_le_one_right (norm_nonneg _) hp)).trans
     (localRemainder_jets n hβ hα0 hα8 hr hr1 V f (L B) k hk)
 

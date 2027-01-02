@@ -1,14 +1,19 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiAnchorAdapter
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Exchangeability.DeFinetti.Theorem
-import Mathlib.Data.Nat.Nth
-import Mathlib.Topology.Basic
+module
+
+import Mathlib.Data.List.GetD
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiAnchorAdapter
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Exchangeability.DeFinetti.Theorem
+public import Mathlib.Data.Nat.Nth
+public import Mathlib.Topology.Basic
 
 /-!
 # Markov de Finetti: Fortini-Style Bridge (Active Minimal Interface)
 
 Minimal Fortini-facing abstractions and adapters, with no archive imports.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -97,14 +102,14 @@ lemma nthClassVisitTime_singleton (i : Fin k) (ω : ℕ → Fin k) (n : ℕ) :
               nthVisitTimeExists (k := k) ω i n :=
     nthClassVisitTimeExists_singleton (k := k) i ω n
   by_cases h : nthVisitTimeExists (k := k) ω i n
-  · simp only [dif_pos h, dif_pos (hiff.2 h)]
+  · simp only [dite_eq_left h, dite_eq_left (hiff.2 h)]
     congr 1
     apply Nat.le_antisymm
     · apply Nat.find_le
       exact (isNthClassVisitTime_singleton (k := k) i ω n _).2 (Nat.find_spec h)
     · apply Nat.find_le
       exact (isNthClassVisitTime_singleton (k := k) i ω n _).1 (Nat.find_spec (hiff.2 h))
-  · simp only [dif_neg h, dif_neg (fun hc => h (hiff.1 hc))]
+  · simp only [dite_eq_right h, dite_eq_right (fun hc => h (hiff.1 hc))]
 
 end ClassVisits
 
@@ -289,12 +294,12 @@ lemma measurableSet_isNthVisitTime (i : Fin k) (n t : ℕ) :
       {ω : ℕ → Fin k | visitCountBefore (k := k) ω i t = n} := by
     have hmeas := measurable_visitCountBefore (k := k) i t
     simpa [Set.preimage] using hmeas (MeasurableSet.singleton n)
-  simpa [isNthVisitTime, Set.setOf_and] using hvisit.inter hcount
+  simpa [isNthVisitTime, Set.ofPred_and] using hvisit.inter hcount
 
 lemma measurableSet_nthVisitTimeExists (i : Fin k) (n : ℕ) :
     MeasurableSet {ω : ℕ → Fin k | nthVisitTimeExists (k := k) ω i n} := by
   unfold nthVisitTimeExists
-  simpa [Set.setOf_exists] using
+  simpa [Set.ofPred_exists] using
     (MeasurableSet.iUnion (fun t => measurableSet_isNthVisitTime (k := k) i n t))
 
 lemma visitCountBefore_eq_natCount
@@ -310,8 +315,8 @@ lemma nthVisitTimeExists_of_infinite_visits
     nthVisitTimeExists (k := k) ω i n := by
   classical
   let p : ℕ → Prop := fun t => ω t = i
-  have hinf' : {t | p t}.Infinite := by
-    simpa [p] using hinf
+  have hinf' : (Set.ofPred p).Infinite := by
+    exact hinf
   refine ⟨Nat.nth p n, ?_⟩
   refine ⟨?_, ?_⟩
   · exact Nat.nth_mem_of_infinite hinf' n
@@ -524,7 +529,7 @@ lemma measurableSet_nthVisitTime_eq_none (i : Fin k) (n : ℕ) :
         {ω : ℕ → Fin k | ¬ nthVisitTimeExists (k := k) ω i n} := by
     ext ω
     exact nthVisitTime_eq_none_iff (k := k) ω i n
-  simpa [hEq, Set.compl_setOf] using
+  simpa [hEq, Set.compl_ofPred] using
     (measurableSet_nthVisitTimeExists (k := k) i n).compl
 
 lemma measurableSet_successorAt_eq (a : Fin k) (t : ℕ) :
@@ -539,7 +544,7 @@ lemma measurableSet_rowSuccessorValueEventAtTime
     measurableSet_nthVisitTime_eq_some (k := k) i n t
   have hsucc : MeasurableSet {ω : ℕ → Fin k | successorAt (k := k) ω t = a} :=
     measurableSet_successorAt_eq (k := k) a t
-  simpa [rowSuccessorValueEventAtTime, Set.setOf_and] using hvisit.inter hsucc
+  simpa [rowSuccessorValueEventAtTime, Set.ofPred_and] using hvisit.inter hsucc
 
 lemma measurableSet_rowSuccessorAtNthVisit_eq
     (i : Fin k) (n : ℕ) (a : Fin k) :
@@ -721,7 +726,7 @@ lemma idxOf_filter_eq_countP_take_idxOf
             intro hax
             subst hax
             exact ha (List.mem_of_mem_filter hx')
-          rw [List.filter_cons, if_pos hp]
+          rw [List.filter_cons, ite_eq_left hp]
           rw [List.idxOf_cons_ne (a := x) (b := a) (l := List.filter p l) hxa.symm,
             List.idxOf_cons_ne (a := x) (b := a) (l := l) hxa.symm]
           simp [hp, idxOf_filter_eq_countP_take_idxOf p hnd' hx']
@@ -731,7 +736,7 @@ lemma idxOf_filter_eq_countP_take_idxOf
           intro hax
           subst hax
           simp [hp] at hx'
-        rw [List.filter_cons, if_neg hp]
+        rw [List.filter_cons, ite_eq_right hp]
         rw [List.idxOf_cons_ne (a := x) (b := a) (l := l) hxa.symm]
         simp [hp, idxOf_filter_eq_countP_take_idxOf p hnd' hx']
 
@@ -919,7 +924,7 @@ def wordSuccessorTuple
 lemma measurable_wordSuccessorTupleMap
     (a : Fin k) (ys : List (Fin k)) :
     Measurable (wordSuccessorTupleMap (k := k) a ys) := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro j
   simpa [wordSuccessorTupleMap] using
     measurable_rowSuccessorAtNthVisit (k := k) ((a :: ys).getD j.1 a)
@@ -956,7 +961,7 @@ lemma cylinder_cons_eq_start_inter_preimage_wordSuccessorTuple
           ({wordSuccessorTuple (k := k) a ys} : Set (Fin ys.length → Fin k)) := by
   ext ω
   rw [mem_cylinder_cons_iff_start_and_wordSuccessorTuple (k := k) ω a ys]
-  simp [Set.preimage, Set.mem_setOf_eq]
+  simp [Set.preimage]
 
 lemma measurableSet_rowVisitCylinderEventUpTo
     (i : Fin k) (S : Finset ℕ) (v : ℕ → Fin k) (N : ℕ) :
@@ -1039,7 +1044,7 @@ noncomputable def rowVisitCylinderEventUpToPrefixCarrier
     Finset (Fin (N + 1) → Fin k) := by
   classical
   exact (Finset.univ : Finset (Fin (N + 1) → Fin k)).filter
-    (fun xs => rowVisitCylinderEventUpTo (k := k) i S v N (prefixExtend (k := k) N xs))
+    (fun xs => prefixExtend (k := k) N xs ∈ rowVisitCylinderEventUpTo (k := k) i S v N)
 
 lemma rowVisitCylinderEventUpTo_eq_iUnion_cylinder
     (i : Fin k) (S : Finset ℕ) (v : ℕ → Fin k) (N : ℕ) :
@@ -1066,7 +1071,7 @@ lemma rowVisitCylinderEventUpTo_eq_iUnion_cylinder
     rcases Set.mem_iUnion.mp hω with ⟨xs, hω⟩
     rcases Set.mem_iUnion.mp hω with ⟨hxs, hmem⟩
     have hxs' :
-        rowVisitCylinderEventUpTo (k := k) i S v N (prefixExtend (k := k) N xs) := by
+        prefixExtend (k := k) N xs ∈ rowVisitCylinderEventUpTo (k := k) i S v N := by
       simpa [rowVisitCylinderEventUpToPrefixCarrier] using (Finset.mem_filter.mp hxs).2
     have hprefix : ∀ m ≤ N, ω m = prefixExtend (k := k) N xs m :=
       eq_prefixExtend_of_mem_cylinder (k := k) ω N xs hmem
@@ -1488,9 +1493,9 @@ theorem rowProcessLaw_exchangeable_of_perm_invariant
           rowProcessLaw (k := k) P i) :
     Exchangeability.Exchangeable (rowProcessLaw (k := k) P i)
       (fun n (r : ℕ → Fin k) => r n) := by
-  letI : IsProbabilityMeasure (rowProcessLaw (k := k) P i) :=
-    Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+  let : IsProbabilityMeasure (rowProcessLaw (k := k) P i) := by
+    unfold rowProcessLaw
+    infer_instance
   have hmeas : ∀ n : ℕ, Measurable (fun r : ℕ → Fin k => r n) := by
     intro n
     exact measurable_pi_apply n
@@ -1514,10 +1519,10 @@ theorem rowProcessLaw_conditionallyIID_of_perm_invariant
           rowProcessLaw (k := k) P i) :
     Exchangeability.ConditionallyIID (rowProcessLaw (k := k) P i)
       (fun n (r : ℕ → Fin k) => r n) := by
-  haveI : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
-  letI : IsProbabilityMeasure (rowProcessLaw (k := k) P i) :=
-    Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+  have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+  let : IsProbabilityMeasure (rowProcessLaw (k := k) P i) := by
+    unfold rowProcessLaw
+    infer_instance
   have hmeas : ∀ n : ℕ, Measurable (fun r : ℕ → Fin k => r n) := by
     intro n
     exact measurable_pi_apply n
@@ -1665,7 +1670,7 @@ theorem aemeasurable_rowKernelToMarkovParam_diracInit_lifted
       (rowKernelToMarkovParam_diracInit (k := k)
         (liftedRowKernelFromRowProcess (k := k) rowKernel)) P := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · haveI : IsEmpty (MarkovParam 0) := by
+  · have : IsEmpty (MarkovParam 0) := by
       constructor; intro ⟨init, _⟩
       have h := init.prop.measure_univ
       rw [show (Set.univ : Set (Fin 0)) = ∅ from Set.eq_empty_of_isEmpty _] at h
@@ -2077,7 +2082,7 @@ lemma lintegral_start_cesaro_eq_const
                     ∫⁻ ω,
                       (s.indicator (fun _ => (1 : ENNReal)) ω) *
                         rowSuccessorValueIndicator i n b ω ∂P) := by
-                    refine lintegral_finset_sum' _ ?_
+                    refine lintegral_finsetSum' _ ?_
                     intro n hn
                     have hmeas_ind :
                         Measurable (s.indicator (fun _ => (1 : ENNReal))) :=
@@ -2238,7 +2243,7 @@ lemma restrict_singleton_le_restrict_class (P : Measure (ℕ → Fin k)) (a : Fi
     P.restrict {ω : ℕ → Fin k | ω 0 = a} ≤ P.restrict {ω : ℕ → Fin k | ω 0 ∈ C} := by
   have hsub : {ω : ℕ → Fin k | ω 0 = a} ⊆ {ω : ℕ → Fin k | ω 0 ∈ C} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω ⊢
+    simp only [Set.mem_ofPred_eq] at hω ⊢
     rw [hω]; exact ha
   exact Measure.restrict_mono hsub le_rfl
 
@@ -2269,7 +2274,7 @@ lemma rowProcessLaw_restrictClass_eq_finsetSum
     exact hab (hω.1.1.symm.trans hω.2.1)
   have hs_union : (⋃ a : Fin k, s a) = S := by
     ext ω
-    simp only [s, S, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_setOf_eq]
+    simp only [s, S, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq]
     constructor
     · intro hω
       exact hω.choose_spec.2

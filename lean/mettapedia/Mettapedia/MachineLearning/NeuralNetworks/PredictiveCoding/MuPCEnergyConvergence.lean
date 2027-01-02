@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DepthScalingVector
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DepthScalingVector
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Deterministic core of the μPC energy limit
@@ -31,6 +33,8 @@ not turn the paper's random-matrix scaling argument into an assumption, and
 we make no claim here about changing-dimensional random matrices or trained
 weights.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 
@@ -167,9 +171,10 @@ theorem muPCDiagonalAspectInverseRescaling_tendsto_one
     intro j
     by_cases hij : i = j
     · subst j
-      simpa using
-        ((continuousAt_const.fun_add
-          (continuousAt_id.fun_mul continuousAt_const)).fun_inv₀ (by norm_num))
+      simp only [ite_true]
+      have hne : (1 : ℝ) + (0 : ℝ) * coefficient i ≠ 0 := by norm_num
+      exact (continuousAt_const.add
+          (continuousAt_id.mul continuousAt_const)).inv₀ hne
     · simpa [hij] using
         (continuousAt_const : ContinuousAt (fun _ : ℝ => (0 : ℝ)) 0)
   rw [← muPCDiagonalAspectInverseRescaling_zero coefficient]

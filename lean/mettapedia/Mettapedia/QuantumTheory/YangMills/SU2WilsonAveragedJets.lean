@@ -646,7 +646,9 @@ theorem quarticWitness_energy_pos :
     change 0<‖curl (gradientSecond quarticWitness) ((0 : Site 4 0),⟨(0,1),by decide⟩)‖^2
     rw [quarticWitness_curl,SU2WilsonQuarticModes.norm_colorAxis]
     norm_num
-  exact mul_pos (by norm_num) (sum_norm_sq_pos (fun q => curl (gradientSecond quarticWitness) q) p hp)
+  with_reducible_and_instances
+    exact mul_pos (show (0 : ℝ) < 1 / 2 by norm_num)
+      (sum_norm_sq_pos (fun q => curl (gradientSecond quarticWitness) q) p hp)
 
 lemma mean_eq_norm_smul_block {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (l : Link 4 n) :
     mean U l=‖mean U l‖ • quaternion (block U l) := by

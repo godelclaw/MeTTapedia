@@ -100,7 +100,7 @@ theorem bernoulliFisher_finsetProd_le {I : Type*} (s : Finset I) (f : I → ℝ 
   | insert i s hi ih =>
     let p : ℝ → ℝ := fun u => ∏ j ∈ s, f j u
     have hp (u : ℝ) : 0 ≤ p u := Finset.prod_nonneg (fun j _ => h₀ j u)
-    have hp' (u : ℝ) : p u ≤ 1 := Finset.prod_le_one (fun j _ => h₀ j u) (fun j _ => h₁ j u)
+    have hp' (u : ℝ) : p u ≤ 1 := Finset.prod_le_one₀ (fun j _ => h₀ j u) (fun j _ => h₁ j u)
     have hd : DifferentiableAt ℝ p t := DifferentiableAt.fun_finsetProd (fun j _ => hf j)
     simp only [Finset.prod_insert hi, Finset.sum_insert hi]
     change bernoulliFisher (f i t * p t) (deriv (f i * p) t) ≤ _
@@ -303,7 +303,7 @@ private lemma cutoffIntegral_antitone {g : ι → C(X, ℝ)}
   apply integral_mono (integrable_cutoff μ g M T) (integrable_cutoff μ g M S)
   intro x
   apply mul_le_mul_of_nonneg_left _ (hM x)
-  exact Finset.prod_le_prod_of_subset_of_le_one hST
+  exact Finset.prod_le_prod_of_subset_of_le_one₀ hST
     (fun i _ ↦ (hg i x).1) (fun i _ _ ↦ (hg i x).2)
 
 omit [CompactSpace X] [BorelSpace X] [IsFiniteMeasure μ] in
@@ -344,7 +344,7 @@ theorem setIntegral_le_sqrt_pow_mul_softened
   rw [← Finset.prod_sdiff hST, mul_left_comm ((Real.sqrt b) ^ S.card)]
   apply mul_le_mul_of_nonneg_left _ (Finset.prod_nonneg fun i _ ↦ hg i x)
   rw [← Finset.prod_const, ← Finset.prod_mul_distrib]
-  refine Finset.prod_le_prod (fun i _ ↦ hg i x) (fun i hi ↦ ?_)
+  refine Finset.prod_le_prod₀ (fun i _ ↦ hg i x) (fun i hi ↦ ?_)
   calc
     g i x = Real.sqrt (g i x) * Real.sqrt (g i x) := (Real.mul_self_sqrt (hg _ _)).symm
     _ ≤ Real.sqrt b * Real.sqrt (g i x) :=
@@ -522,9 +522,9 @@ theorem prod_softened_le_of_inward {κ : Type*} [DecidableEq κ]
   calc
     _ ≤ (∏ i ∈ T \ S, h i) * (∏ i ∈ S, q⁻¹ * h i) :=
       mul_le_mul
-        (Finset.prod_le_prod (fun i hi ↦ hg i (Finset.mem_sdiff.mp hi).1)
+        (Finset.prod_le_prod₀ (fun i hi ↦ hg i (Finset.mem_sdiff.mp hi).1)
           (fun i hi ↦ hgh i (Finset.mem_sdiff.mp hi).1))
-        (Finset.prod_le_prod (fun _ _ ↦ Real.sqrt_nonneg _) hsoft)
+        (Finset.prod_le_prod₀ (fun _ _ ↦ Real.sqrt_nonneg _) hsoft)
         (Finset.prod_nonneg fun _ _ ↦ Real.sqrt_nonneg _)
         (Finset.prod_nonneg fun i hi ↦
           (hg i (Finset.mem_sdiff.mp hi).1).trans (hgh i (Finset.mem_sdiff.mp hi).1))
@@ -547,7 +547,7 @@ theorem softened_le_of_cutoffIntegral_ge
   have hJ := integrable_cutoff μ g 1 (T \ S)
   apply (mul_le_mul_of_nonneg_left (integral_mono hI hJ ?_) (pow_nonneg hr _)).trans hrestore
   intro x
-  have hs : (∏ i ∈ S, Real.sqrt (g i x)) ≤ 1 := Finset.prod_le_one
+  have hs : (∏ i ∈ S, Real.sqrt (g i x)) ≤ 1 := Finset.prod_le_one₀
     (fun _ _ ↦ Real.sqrt_nonneg _) (fun i _ ↦ by simpa using Real.sqrt_le_sqrt (hg i x).2)
   simpa only [ContinuousMap.one_apply, one_mul] using
     mul_le_of_le_one_right (Finset.prod_nonneg fun i _ ↦ (hg i x).1) hs

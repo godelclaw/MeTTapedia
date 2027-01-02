@@ -153,8 +153,15 @@ def restored (B : Target) (s : Strength (ZMod T × X)) (a : ZMod T → ZMod T) :
 omit [NeZero T] in
 theorem spatial_restored (B : Target) (s : Strength (ZMod T × X)) (a : ZMod T → ZMod T)
     (t : ZMod T) : spatial e (restored B s a) t = spatial e s (a t) := by
+  have hr (x : X) (p : Plane 3) :
+      restored B s a (t,x) p.1.1.succ p.1.2.succ = s (a t,x) p.1.1.succ p.1.2.succ := by
+    simp [restored]
   ext U
-  simp [spatial,restored]
+  have h := sum_congr (rfl : (univ : Finset (Plane 3)) = univ) fun p _ =>
+    sum_congr (rfl : (univ : Finset X) = univ) fun x _ =>
+      congrArg (fun z : ℝ => logFactor z (U (x,p.1.1) * U (x+e p.1.1,p.1.2) *
+        (U (x+e p.1.2,p.1.1))⁻¹ * (U (x,p.1.2))⁻¹)) (hr x p)
+  exact congrArg Real.exp h
 
 omit [AddCommGroup X] [Fintype X] [NeZero T] in
 theorem electric_restored (B : Target) (s : Strength (ZMod T × X)) (a : ZMod T → ZMod T)

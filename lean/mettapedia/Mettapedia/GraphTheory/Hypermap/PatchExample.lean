@@ -93,10 +93,10 @@ def hdEx : Fin 4 → Fin 6 := ![0, 1, 2, 5]
 def hrEx : Fin 4 → Fin 6 := ![2, 3, 4, 5]
 
 /-- The disk border: one edge orbit of the disk. -/
-def bdEx : Set (Fin 4) := fun x => x = 2 ∨ x = 3
+def bdEx : Set (Fin 4) := {x | x = 2 ∨ x = 3}
 
 /-- The remainder border: one node orbit of the remainder. -/
-def brEx : Set (Fin 4) := fun x => x = 0 ∨ x = 3
+def brEx : Set (Fin 4) := {x | x = 0 ∨ x = 3}
 
 instance : ∀ x, Decidable (x ∈ bdEx) :=
   fun x => inferInstanceAs (Decidable (x = 2 ∨ x = 3))

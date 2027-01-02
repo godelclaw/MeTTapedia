@@ -1,4 +1,4 @@
-import Mettapedia.Languages.Metamath.DatabaseNIKAuthority
+import Mettapedia.Languages.Metamath.DatabaseCheckerAuthority
 
 /-!
 # Executable whole-database NIK audit
@@ -11,8 +11,8 @@ and incomplete-proof rejection.
 
 namespace Mettapedia.Languages.Metamath.DatabaseNIKAudit
 
-open Mettapedia.GSLT.LanguageDef.NIKDefaultProfile
-open Mettapedia.Languages.Metamath.DatabaseNIKAuthority
+open Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+open Mettapedia.Languages.Metamath.DatabaseCheckerAuthority
 
 inductive AuditMode where
   | verifyDatabase

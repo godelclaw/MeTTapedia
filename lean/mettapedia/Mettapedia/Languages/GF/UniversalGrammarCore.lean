@@ -1,7 +1,9 @@
-import Mettapedia.Languages.GF.LinguisticInvariance
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.WorldModelSemantics
-import Mettapedia.PLN.WorldModel.PLNWorldModelCalculus
+module
+
+public import Mettapedia.Languages.GF.LinguisticInvariance
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.WorldModelSemantics
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # Universal Grammar as a Shared Semantic Core
@@ -21,6 +23,9 @@ structure inside the current GF architecture, not a biological or empirical
 theory of all human languages.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.GF.UniversalGrammarCore
 
 open Mettapedia.Languages.GF
@@ -32,7 +37,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.OSLF.Formula
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open scoped ENNReal
 
 universe u
@@ -173,7 +178,7 @@ section GenericWM
 variable {State : Type u} [EvidenceType State] [BinaryWorldModel State Pattern]
 
 /-- World-model evidence as a semantic-core view. -/
-noncomputable def evidenceView (W : State) : GrammarInterface Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence where
+noncomputable def evidenceView (W : State) : GrammarInterface Mettapedia.PLN.Evidence.BinaryEvidence where
   observe := fun t => gfEvidenceDenote W t
 
 theorem evidenceView_factorsThrough_semanticCore (W : State) :
@@ -184,7 +189,7 @@ theorem evidenceView_factorsThrough_semanticCore (W : State) :
 
 /-- BinaryEvidence extraction at a fixed state is a semantics-preserving interface. -/
 noncomputable def evidenceInterface (W : State) :
-    SemanticsPreservingInterface Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence where
+    SemanticsPreservingInterface Mettapedia.PLN.Evidence.BinaryEvidence where
   observe := (evidenceView W).observe
   factorsThroughSemanticCore := evidenceView_factorsThrough_semanticCore W
 

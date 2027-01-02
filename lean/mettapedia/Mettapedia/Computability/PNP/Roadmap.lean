@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.ProofState
+module
+
+public import Mettapedia.Computability.PNP.ProofState
+
+@[expose] public section
 
 /-!
 # PNP roadmap
@@ -8,6 +12,10 @@ roadmap for honest proof-state movement, not a P versus NP result.
 -/
 
 namespace Mettapedia.Computability.PNP
+
+-- Membership proofs below unfold the whole roadmap; checking them needs more
+-- than the default recursion depth.
+set_option maxRecDepth 4096
 
 /-- Roadmap stage tags for the current PNP lane. -/
 inductive PNPRoadmapStage where
@@ -574,3 +582,5 @@ theorem currentPNPRoadmap_records_v13_observer_ladder :
   simp [currentPNPRoadmap]
 
 end Mettapedia.Computability.PNP
+
+end

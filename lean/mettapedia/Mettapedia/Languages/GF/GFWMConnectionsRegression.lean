@@ -1,10 +1,15 @@
-import Mettapedia.Languages.GF.GFWMConnections
+module
+
+public import Mettapedia.Languages.GF.GFWMConnections
 
 /-!
 # GF ↔ WM Connections Regression
 
 Small theorem-level fixtures that consume the `GFWMConnections` endpoints.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFWMConnectionsRegression
 
@@ -14,10 +19,10 @@ open Mettapedia.Languages.GF.OSLFBridge
 open Mettapedia.Languages.GF.OSLFToNTT
 open Mettapedia.Languages.GF.Typing
 open Mettapedia.Languages.GF.GFWMConnections
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.CategoryTheory.NativeTypeTheory
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
 open Mettapedia.CategoryTheory.PLNInstance
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.QuantifiedFormula2

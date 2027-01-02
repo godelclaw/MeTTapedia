@@ -126,7 +126,7 @@ theorem gradientProjection_eq_field {ι : Type*} (freq : ι → Wavevector)
   have he : (fun j ↦ indexedRealField freq (projectedFamily freq J j)) =
       ∑' q, fun j ↦ realMode (freq q) (projectedFamily freq J j q) := by
     funext j
-    rw [tsum_apply hs, indexedRealField_eq_tsum freq _ (summable_norm_projectedFamily freq J hJ j)]
+    rw [Pi.tsum_apply hs, indexedRealField_eq_tsum freq _ (summable_norm_projectedFamily freq J hJ j)]
   rw [he]
   exact ((tensorEmbedding (d := Fin 3) (E := R3)).map_tsum hs).symm
 

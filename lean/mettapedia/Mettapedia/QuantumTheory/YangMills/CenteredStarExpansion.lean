@@ -95,7 +95,7 @@ theorem four_expansions {D u : ℝ} (hD : 4 ≤ D) (hu : 0 ≤ u) (hu' : u ≤ 1
     D^2 * (D-1+u) ≤ ∏ i, p i := by
   have hd : 0 < D := by linarith
   by_cases ht : ∀ i, D-1 ≤ p i
-  · have hh := prod_le_prod (s := univ) (fun _ _ => show 0 ≤ D-1 by linarith) (fun i _ => ht i)
+  · have hh := prod_le_prod₀ (s := univ) (fun _ _ => show 0 ≤ D-1 by linarith) (fun i _ => ht i)
     rw [prod_const,card_univ,Fintype.card_fin] at hh
     refine le_trans ?_ hh
     linarith only [mul_le_mul_of_nonneg_left hu' (sq_nonneg D),

@@ -1,6 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySameColorReachedPairApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignPlanStopRestoration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryAlignedPlanStopRestoration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySameColorReachedPairApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignPlanStopRestoration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryAlignedPlanStopRestoration
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -13,7 +19,7 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInterac
 
 /-- The authored rho quotation has exactly one process parameter. -/
 theorem rhoCalc_params_eq_singleton_process_of_label_eq_quote
-    (rule : StructuralMorphism.AuthoredConstructor
+    (rule : StructuralMorphism.DeclaredConstructor
       rhoIGSLT.presentation.presentation)
     (label : rule.1.label = rhoReflectivePresentation.quoteConstructor) :
     rule.1.params = [.simple "p" (.base "Proc")] := by
@@ -34,7 +40,7 @@ theorem rhoCalc_params_eq_singleton_process_of_label_eq_quote
 
 /-- The authored rho Drop has exactly one name parameter. -/
 theorem rhoCalc_params_eq_singleton_name_of_label_eq_drop
-    (rule : StructuralMorphism.AuthoredConstructor
+    (rule : StructuralMorphism.DeclaredConstructor
       rhoIGSLT.presentation.presentation)
     (label : rule.1.label = rhoReflectivePresentation.dropConstructor) :
     rule.1.params = [.simple "n" (.base "Name")] := by
@@ -55,7 +61,7 @@ theorem rhoCalc_params_eq_singleton_name_of_label_eq_drop
 
 /-- The exact authored rho Drop constructor. -/
 def rhoDropConstructor :
-    StructuralMorphism.AuthoredConstructor rhoValidatedLanguageDef :=
+    StructuralMorphism.DeclaredConstructor rhoValidatedLanguageDef :=
   ⟨rhoCalc.terms[1], List.getElem_mem (by simp [rhoCalc])⟩
 
 /-- Drop belongs to the wrapped rho fragment. -/
@@ -343,7 +349,7 @@ theorem CostStaticPlanReached.exists_quoteArgumentPlan
             true := by
         rw [rhoCIGSLT.materializeDeclaredCostConstructor_label, rendered,
           generatedLabel]
-        apply isQuoteConstructor_costStaticReflectivePresentationDecl
+        apply isQuoteConstructor_costStaticReflectivePresentationDecl _ _ _ rfl
         change rhoReflectivePresentation.toReflectivePresentationDecl ∈
           ReflectionExtension.rhoReflectionProfile.presentations
         simp [ReflectionExtension.rhoReflectionProfile]
@@ -385,7 +391,7 @@ theorem CostStaticPlanReached.exists_quoteArgumentPlan
             argumentsScopedZero
         have argumentsReflective :
             ∀ presentation ∈ rhoCIGSLT.costWholeReflectionProfile.presentations,
-              binderSafeListAt presentation.quoteConstructor 0 arguments =
+              scopeSafeListAt presentation.quoteScope presentation.quoteConstructor 0 arguments =
                 true :=
           WellSorted.reflectiveScopeSafeListAt_zero_of_typed_quote
             rhoCIGSLT.costWholeLanguage_validate
@@ -428,7 +434,7 @@ theorem CostStaticPlanReached.exists_quoteArgumentPlan
           rw [originalAbstractShape]
           exact congrArg
             (fun label => Pattern.apply label [head.abstractPattern]) sourceLabel
-        · exact (if_pos quoteDetected)
+        · exact (ite_eq_left quoteDetected)
         · change Nonempty (CostStaticPlanEntryEmbedding rhoCIGSLT color
             targetFree head.boundaryTable.entries
               children.boundaryTable.entries)
@@ -485,7 +491,7 @@ def CostStaticPlanReached.quoteArgumentRoute
       · simpa only [rhoCIGSLT.costWholeLanguage_terms] using
           rhoCIGSLT.materializeDeclaredCostConstructor_mem constructor
       · intro targetBare
-        exact notBare (preimage.source_usesBareCollection current targetBare)
+        exact notBare (preimage.usesBareCollection_iff.mp targetBare)
       · rw [preimage.parametersMap]
         apply List.mem_map_of_mem
         rw [paramsShape]
@@ -907,7 +913,7 @@ theorem CostStaticPlanReached.exists_reachedName_of_quoteCanonicalDrop
 /-- Two reached authored Quotes have a parent-cospan apex whenever executable
 payload trees in their exact availability fibres have the same hereditary
 normal form. -/
-noncomputable def quotePlanStops_commonRestorationApex_of_payloadNormalEq
+theorem quotePlanStops_commonRestorationApex_of_payloadNormalEq
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -1026,7 +1032,7 @@ noncomputable def quotePlanStops_commonRestorationApex_of_payloadNormalEq
 
 /-- Paired reached Quotes close recursively whenever their exact availability
 fibres agree or either endpoint is sealed. -/
-noncomputable def quotePlanStops_commonRestorationApex_of_closeSmaller_supportCase
+theorem quotePlanStops_commonRestorationApex_of_closeSmaller_supportCase
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -1036,27 +1042,8 @@ noncomputable def quotePlanStops_commonRestorationApex_of_closeSmaller_supportCa
     {color : CostStaticColor}
     (leftView : left.StaticRootView color)
     (rightView : right.StaticRootView color)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT color
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT color
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller color targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1))
     {leftPayload rightPayload leftAbstract rightAbstract : Pattern}
     (leftReached : CostStaticPlanReached rhoCIGSLT color targetFree leftPayload
       leftView.node.plan.abstractPattern)
@@ -1362,8 +1349,7 @@ theorem CostStaticPlanReached.parentNameFrame_canonicalizeByAt_depth_independent
     dsimp only [frame]
     simp_rw [environment.reify_eq_renameFVars,
       cospan.reifyWith_eq_renameFVars]
-    simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map,
-      CostStaticBinderThinning.thickenAmbientBVars, List.map_map]
+    simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_apply, List.map_map]
     rfl
   obtain ⟨sourceBound, targetBound, thinning, sourceAvailable, outer,
       sourceType, plan, skeletonContext, abstractEq⟩ := reached
@@ -1376,16 +1362,14 @@ theorem CostStaticPlanReached.parentNameFrame_canonicalizeByAt_depth_independent
   | bvar sourceIndex lookup correspondence availableScope =>
       simp [frame, CostStaticRegionPlan.abstractPattern,
         Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars, canonicalizeByAt]
+        CostStaticTypeThinning.thickenAmbientBVars_bvar, canonicalizeByAt]
   | fvar lookup =>
       simp [frame, CostStaticRegionPlan.abstractPattern,
-        Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars, canonicalizeByAt]
+        Pattern.renameFVars, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar, canonicalizeByAt]
   | boundaryApplication constructor rendered outsideCurrent certified
       certifies =>
       simp [frame, CostStaticRegionPlan.abstractPattern,
-        Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars, canonicalizeByAt]
+        Pattern.renameFVars, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar, canonicalizeByAt]
   | application constructor rendered current preimage notBare children =>
       by_cases labelEq : preimage.sourceConstructor.1.label =
           rhoReflectivePresentation.quoteConstructor
@@ -1398,7 +1382,7 @@ theorem CostStaticPlanReached.parentNameFrame_canonicalizeByAt_depth_independent
             costStaticReflectivePresentationDecl_eq_map,
             ReflectionExtension.mapReflectivePresentation]
         rw [mappedQuote]
-        simp only [canonicalizeByAt, beq_self_eq_true, if_true]
+        simp only [canonicalizeByAt, beq_self_eq_true, ite_true]
       · have processType := rho_applicationPlan_sourceType_eq_proc_of_not_quote
           (CostStaticRegionPlan.application constructor rendered current
             preimage notBare children) rfl labelEq
@@ -1425,8 +1409,7 @@ theorem CostStaticPlanReached.parentNameFrame_canonicalizeByAt_depth_independent
   | boundaryCollection currentRejected oppositeChoice oppositeSelected
       certified certifies =>
       simp [frame, CostStaticRegionPlan.abstractPattern,
-        Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars, canonicalizeByAt]
+        Pattern.renameFVars, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar, canonicalizeByAt]
 
 /-- The parent-cospan keyed frame of a Quote whose process argument exposes a
 unique Drop is exactly the keyed frame of the surviving reached Name. -/
@@ -1502,8 +1485,7 @@ theorem CostStaticPlanReached.parentCanonicalFrame_eq_nameFrame_of_quoteCanonica
     dsimp only [frame]
     simp_rw [environment.reify_eq_renameFVars,
       cospan.reifyWith_eq_renameFVars]
-    simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map,
-      CostStaticBinderThinning.thickenAmbientBVars, List.map_map]
+    simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_apply, List.map_map]
     rfl
   have reachedNaturality :=
     ParallelFrontier.reached_parentCanonicalFrame_commonReify parentNode
@@ -1544,6 +1526,7 @@ theorem CostStaticPlanReached.parentCanonicalFrame_eq_nameFrame_of_quoteCanonica
     rootTypedName.toHasType.selectedQuoteArgument
       rhoCIGSLT.costWholeLanguage_validate
       rhoCIGSLT.costWholeReflectionProfile_validate declarationMembership
+      (CostCanonicalLaws.rho_costWholeReflectionProfile_closed _ declarationMembership)
       (rootTypedName.toHasType.reflectiveSupportSafeAt_empty
         (reached.sourceBound.map
           (mapTypeExpr (color.symbols rhoCIGSLT))))
@@ -1697,7 +1680,7 @@ theorem CostStaticPlanReached.rootClass_eq_quote_of_name_canonical_quote
 closes against a right Quote when the shared canonical Name still has a Quote
 root.  The exposed Name is sealed, so the recursive call may be transported
 to the right endpoint's ambient availability. -/
-noncomputable def quotePlanStops_commonRestorationApex_of_leftCanonicalDrop_rightCanonicalQuote
+theorem quotePlanStops_commonRestorationApex_of_leftCanonicalDrop_rightCanonicalQuote
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -1707,27 +1690,8 @@ noncomputable def quotePlanStops_commonRestorationApex_of_leftCanonicalDrop_righ
     {color : CostStaticColor}
     (leftView : left.StaticRootView color)
     (rightView : right.StaticRootView color)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT color
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT color
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller color targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1))
     {leftPayload rightPayload leftAbstract rightAbstract inner name
       nameArguments : Pattern}
     (leftReached : CostStaticPlanReached rhoCIGSLT color targetFree leftPayload
@@ -1856,7 +1820,7 @@ noncomputable def quotePlanStops_commonRestorationApex_of_leftCanonicalDrop_righ
     leftEndpointEq.symm rfl recursiveApex
 
 /-- Right-oriented companion of the one-sided canonical-Drop constructor. -/
-noncomputable def quotePlanStops_commonRestorationApex_of_leftQuote_rightCanonicalDrop
+theorem quotePlanStops_commonRestorationApex_of_leftQuote_rightCanonicalDrop
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -1866,27 +1830,8 @@ noncomputable def quotePlanStops_commonRestorationApex_of_leftQuote_rightCanonic
     {color : CostStaticColor}
     (leftView : left.StaticRootView color)
     (rightView : right.StaticRootView color)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT color
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT color
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller color targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1))
     {leftPayload rightPayload leftAbstract rightAbstract inner name
       nameArguments : Pattern}
     (leftReached : CostStaticPlanReached rhoCIGSLT color targetFree leftPayload
@@ -2019,7 +1964,7 @@ noncomputable def quotePlanStops_commonRestorationApex_of_leftQuote_rightCanonic
 /-- Two reached Quotes whose process payloads both canonically expose Drops
 close by descending to the two exact sealed Name plans and reindexing the
 result through Quote/Drop absorption on both parent frames. -/
-noncomputable def quotePlanStops_commonRestorationApex_of_canonicalDrops
+theorem quotePlanStops_commonRestorationApex_of_canonicalDrops
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -2247,12 +2192,12 @@ noncomputable def quotePlanStops_commonRestorationApex_of_canonicalDrops
   exact CostStaticAtomKeyCospan.CommonRestorationApex.reindex
     leftEndpointEq.symm rightEndpointEq.symm namesApex
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Two reached authored Quotes close in their parent semantic cospan when
 their unique process arguments have the same selected-colour canonical form.
 The recursive argument apex is formed at quote depth zero and then lifted
 through the synchronized Quote finish. -/
-noncomputable def quotePlanStops_commonRestorationApex_of_argumentCanonical
+theorem quotePlanStops_commonRestorationApex_of_argumentCanonical
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -2527,7 +2472,7 @@ noncomputable def quotePlanStops_commonRestorationApex_of_argumentCanonical
       (isQuoteConstructor_costStaticReflectivePresentationDecl color _ (by
         change rhoReflectivePresentation.toReflectivePresentationDecl ∈
           ReflectionExtension.rhoReflectionProfile.presentations
-        simp [ReflectionExtension.rhoReflectionProfile]))
+        simp [ReflectionExtension.rhoReflectionProfile]) rfl)
       (rho_currentStaticHead_reflectiveConstructorsAllowed color).drop
       (declC_dropNeQuote color)
       (CostCanonicalLaws.rho_costStatic_drop_isOrdinary color)
@@ -2560,7 +2505,7 @@ noncomputable def quotePlanStops_commonRestorationApex_of_argumentCanonical
     leftArgumentFrame, rightArgumentFrame, canonicalizeByDepths,
     canonicalizeListByDepths, canonicalizeListByDepths_eq_map,
     CostStaticAtomEnvironment.reify, Pattern.renameFVars, mapPattern,
-    CostStaticBinderThinning.thickenAmbientBVars,
+    CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
     CostStaticAtomKeyCospan.reifyLeft, CostStaticAtomKeyCospan.reifyRight,
     CostStaticAtomKeyCospan.reifyWith, mapPatternList_eq_map, List.map_map,
     Function.comp_def, costStaticReflectivePresentationDecl_eq_map,
@@ -2573,7 +2518,7 @@ noncomputable def quotePlanStops_commonRestorationApex_of_argumentCanonical
 /-- Exhaustive same-colour constructor for a pair of reached authored Quotes.
 Quote/Drop absorption is handled by the sealed Name constructors, while the
 retained-Quote arm descends to the unique process arguments. -/
-noncomputable def quotePlanStops_commonRestorationApex
+theorem quotePlanStops_commonRestorationApex
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -2711,7 +2656,7 @@ noncomputable def quotePlanStops_commonRestorationApex
 endpoint budget: every paired frontier leaf is strictly smaller than the
 bare-parallel payload pair even when the payload pair itself occupies the
 whole enclosing measure. -/
-noncomputable def parallelPlanStops_commonRestorationApex_of_closeSmaller
+theorem parallelPlanStops_commonRestorationApex_of_closeSmaller
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -2942,7 +2887,7 @@ noncomputable def parallelPlanStops_commonRestorationApex_of_closeSmaller
 semantic cospan.  Strict payload pairs use ordinary reached-pair descent;
 endpoint pairs are exhausted by the boundary, parallel, Quote, and variable
 constructors. -/
-noncomputable def rho_staticPlanStopCommonApex_of_sameColor_succ
+theorem rho_staticPlanStopCommonApex_of_sameColor_succ
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern

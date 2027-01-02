@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryQuoteBoundaryAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryDescent
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryQuoteBoundaryAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryDescent
 
 /-!
 # Current/authored parallel-frontier correspondence with admissions
@@ -9,6 +11,9 @@ corresponds pointwise, in occurrence order, to `parallelLeaves` of the plan's
 authored abstract: each pair carries a reached subplan at the leaf, its raw
 admission, and an entry embedding into the enclosing table.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 namespace ParallelFrontier
@@ -57,19 +62,6 @@ theorem isWellScopedListAt_mem {depth : Nat} {patterns : List Pattern}
   | nil => cases membership
   | cons head tail ih =>
       simp only [Pattern.isWellScopedListAt, Bool.and_eq_true] at all
-      rcases List.mem_cons.mp membership with rfl | tailMem
-      · exact all.1
-      · exact ih all.2 tailMem
-
-theorem binderSafeListAt_mem {quote : String} {depth : Nat}
-    {patterns : List Pattern}
-    (all : binderSafeListAt quote depth patterns = true)
-    {pattern : Pattern} (membership : pattern ∈ patterns) :
-    binderSafeAt quote depth pattern = true := by
-  induction patterns with
-  | nil => cases membership
-  | cons head tail ih =>
-      simp only [binderSafeListAt, Bool.and_eq_true] at all
       rcases List.mem_cons.mp membership with rfl | tailMem
       · exact all.1
       · exact ih all.2 tailMem
@@ -155,9 +147,8 @@ theorem childAdmission_of_collectionElement
         admission.wellSorted.1.2.2.1) membership
   · exact isWellScopedListAt_mem elementScope membership
   · intro presentation presentationMembership
-    exact binderSafeListAt_mem
-      (by simpa [binderSafeAt] using
-        admission.wellSorted.2 presentation presentationMembership) membership
+    exact (scopeSafeListAt_eq_true_iff _ _ _ _).mp
+      (by simpa using admission.wellSorted.2 presentation presentationMembership) _ membership
 
 
 /-! ## Frontier evaluation helpers -/
@@ -169,7 +160,7 @@ theorem parallelLeaves_apply_of_not_unit
       arguments = [])) :
     parallelLeaves declaration (.apply wire arguments) =
       [.apply wire arguments] := by
-  simp only [parallelLeaves, if_neg notUnit]
+  simp only [parallelLeaves, ite_eq_right notUnit]
 
 theorem parallelLeaves_apply_unit
     (declaration : ReflectivePresentationDecl) :
@@ -185,7 +176,7 @@ theorem parallelLeaves_collection_of_not_parallel
       rest = none)) :
     parallelLeaves declaration (.collection collectionType elements rest) =
       [.collection collectionType elements rest] := by
-  simp only [parallelLeaves, if_neg notParallel]
+  simp only [parallelLeaves, ite_eq_right notParallel]
 
 theorem parallelLeaves_parallel
     (declaration : ReflectivePresentationDecl) (elements : List Pattern) :
@@ -667,15 +658,13 @@ theorem commonReifiedMappedThickened_root_stable
   cases pattern with
   | bvar index =>
       simp [Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars]
+        CostStaticTypeThinning.thickenAmbientBVars_bvar]
   | fvar name =>
-      simp [Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars]
+      simp [Pattern.renameFVars, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar]
   | apply constructor arguments =>
       constructor
       · intro equality
-        simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map,
-          CostStaticBinderThinning.thickenAmbientBVars] at equality
+        simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_apply] at equality
         have constructorEq :
             (color.symbols rhoCIGSLT).constructor constructor =
               targetDeclaration.parallelUnitConstructor :=
@@ -687,16 +676,14 @@ theorem commonReifiedMappedThickened_root_stable
         have argumentsEq : arguments = [] := by
           have mappedEq := (Pattern.apply.inj equality).2
           simpa [Pattern.renameFVars, mapPattern, mapPatternList_eq_map,
-            CostStaticBinderThinning.thickenAmbientBVars] using mappedEq
+            CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection] using mappedEq
         exact stable.1 (by rw [sourceConstructorEq, argumentsEq])
       · constructor
         · intro elements equality
-          simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map,
-            CostStaticBinderThinning.thickenAmbientBVars] at equality
+          simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_apply] at equality
           cases equality
         · intro quoteArguments equality
-          simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map,
-            CostStaticBinderThinning.thickenAmbientBVars] at equality
+          simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_apply] at equality
           have constructorEq :
               (color.symbols rhoCIGSLT).constructor constructor =
                 targetDeclaration.quoteConstructor :=
@@ -707,24 +694,19 @@ theorem commonReifiedMappedThickened_root_stable
             exact constructorEq.trans quoteMap
           exact stable.2.2 arguments (by rw [sourceConstructorEq])
   | lambda binder body =>
-      simp [Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars]
+      simp [Pattern.renameFVars, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_lambda]
   | multiLambda arity binders body =>
-      simp [Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars]
+      simp [Pattern.renameFVars, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_multiLambda]
   | subst body replacement =>
-      simp [Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars]
+      simp [Pattern.renameFVars, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_subst]
   | collection collectionType elements rest =>
       constructor
       · intro equality
-        simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map,
-          CostStaticBinderThinning.thickenAmbientBVars] at equality
+        simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_collection] at equality
         cases equality
       · constructor
         · intro framedElements equality
-          simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map,
-            CostStaticBinderThinning.thickenAmbientBVars] at equality
+          simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_collection] at equality
           have collectionEq : collectionType =
               targetDeclaration.parallelCollection :=
             (Pattern.collection.inj equality).1
@@ -735,8 +717,7 @@ theorem commonReifiedMappedThickened_root_stable
           subst rest
           rw [collectionEq, parallelMap]
         · intro arguments equality
-          simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map,
-            CostStaticBinderThinning.thickenAmbientBVars] at equality
+          simp only [Pattern.renameFVars, mapPattern, mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_collection] at equality
           cases equality
 
 mutual
@@ -928,10 +909,10 @@ theorem canonicalizeByAt_parallel_singleton_parallel
               List.filter_eq_self.mpr (fun element membership =>
                 by simpa using normalizedNoUnit element membership)
             simp only [collapseParallel, parallelContents, List.flatMap_cons,
-              List.flatMap_nil, parallelSplice, beq_self_eq_true, if_true,
+              List.flatMap_nil, parallelSplice, beq_self_eq_true, ite_true,
               List.append_nil]
             exact filterFixed
-  simp only [canonicalizeByAt, beq_self_eq_true, if_true,
+  simp only [canonicalizeByAt, beq_self_eq_true, ite_true,
     canonicalizeListByAt]
   change collapseParallel declaration
       (normalizeParallelElementsBy (key depth) declaration
@@ -1051,8 +1032,7 @@ theorem processPlan_commonFrame_parallelSingleton_absorbed
       simp only [frame]
       rw [cospan.reifyWith_eq_renameFVars,
         environment.reify_eq_renameFVars]
-      simp [sourceDeclaration, declaration, Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars]
+      simp [sourceDeclaration, declaration, Pattern.renameFVars, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply]
       cases color <;> rfl
     rw [frameEq]
     apply canonicalizeByAt_parallel_singleton_of_not_parallel
@@ -1074,8 +1054,7 @@ theorem processPlan_commonFrame_parallelSingleton_absorbed
         rw [cospan.reifyWith_eq_renameFVars,
           environment.reify_eq_renameFVars]
         simp only [Pattern.renameFVars, mapPattern,
-          mapPatternList_eq_map,
-          CostStaticBinderThinning.thickenAmbientBVars]
+          mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_collection]
         cases color <;> refine ⟨_, rfl⟩
       obtain ⟨framedElements, frameEq⟩ := frameEq
       rw [frameEq]
@@ -1125,10 +1104,10 @@ mutual
         by_cases parallel : collectionType = declaration.parallelCollection ∧
           rest = none
         · rcases parallel with ⟨rfl, rfl⟩
-          simp only [Pattern.renameFVars, parallelLeaves, and_self, if_true]
+          simp only [Pattern.renameFVars, parallelLeaves, and_self, ite_true]
           exact parallelLeavesList_renameFVars declaration rename elements
         · simp only [Pattern.renameFVars, parallelLeaves,
-            if_neg parallel, List.map_singleton]
+            ite_eq_right parallel, List.map_singleton]
 
   /-- List companion of `parallelLeaves_renameFVars`. -/
   theorem parallelLeavesList_renameFVars
@@ -1174,7 +1153,7 @@ mutual
                 mapPatternList (color.symbols rhoCIGSLT) [] = [] :=
             ⟨unitMap.symm, rfl⟩
           simp only [mapPattern, parallelLeaves]
-          rw [if_pos mappedUnit]
+          rw [ite_eq_left mappedUnit]
           simp
         · have mappedNotUnit : ¬
             ((color.symbols rhoCIGSLT).constructor constructor =
@@ -1188,7 +1167,7 @@ mutual
               simpa [unitMap] using constructorEq
             · simpa [mapPatternList_eq_map] using argumentsEq
           simp only [mapPattern, parallelLeaves]
-          rw [if_neg mappedNotUnit, if_neg unit]
+          rw [ite_eq_right mappedNotUnit, ite_eq_right unit]
           rfl
     | .lambda binder body => by simp [parallelLeaves, mapPattern]
     | .multiLambda arity binders body => by simp [parallelLeaves, mapPattern]
@@ -1204,14 +1183,14 @@ mutual
         · rcases parallel with ⟨rfl, rfl⟩
           simp only [mapPattern, parallelLeaves, mapPatternList_eq_map]
           rw [parallelMap]
-          simp only [and_self, if_true]
+          simp only [and_self, ite_true]
           exact parallelLeavesList_mapCostStatic color declaration elements
         · have mappedNotParallel : ¬
             (collectionType = targetDeclaration.parallelCollection ∧
               rest = none) := by
             simpa [parallelMap] using parallel
           simp only [mapPattern, parallelLeaves, mapPatternList_eq_map]
-          rw [if_neg parallel, if_neg mappedNotParallel]
+          rw [ite_eq_right parallel, ite_eq_right mappedNotParallel]
           simp [mapPattern, mapPatternList_eq_map]
 
   /-- List companion of `parallelLeaves_mapCostStatic`. -/
@@ -1246,32 +1225,32 @@ mutual
         (parallelLeaves declaration pattern).map
           (thinning.thickenAmbientBVars depth)
     | .bvar index => by
-        simp [parallelLeaves, CostStaticBinderThinning.thickenAmbientBVars]
+        simp [parallelLeaves, CostStaticTypeThinning.thickenAmbientBVars_bvar]
     | .fvar name => by
-        simp [parallelLeaves, CostStaticBinderThinning.thickenAmbientBVars]
+        simp [parallelLeaves, CostStaticTypeThinning.thickenAmbientBVars_fvar]
     | .apply constructor arguments => by
         by_cases unit : constructor = declaration.parallelUnitConstructor ∧
             arguments = []
         · rcases unit with ⟨rfl, rfl⟩
-          simp [parallelLeaves, CostStaticBinderThinning.thickenAmbientBVars]
-        · simp [parallelLeaves, CostStaticBinderThinning.thickenAmbientBVars,
+          simp [parallelLeaves, CostStaticTypeThinning.thickenAmbientBVars_apply]
+        · simp [parallelLeaves, CostStaticTypeThinning.thickenAmbientBVars_apply,
             unit]
     | .lambda binder body => by
-        simp [parallelLeaves, CostStaticBinderThinning.thickenAmbientBVars]
+        simp [parallelLeaves, CostStaticTypeThinning.thickenAmbientBVars_lambda]
     | .multiLambda arity binders body => by
-        simp [parallelLeaves, CostStaticBinderThinning.thickenAmbientBVars]
+        simp [parallelLeaves, CostStaticTypeThinning.thickenAmbientBVars_multiLambda]
     | .subst body replacement => by
-        simp [parallelLeaves, CostStaticBinderThinning.thickenAmbientBVars]
+        simp [parallelLeaves, CostStaticTypeThinning.thickenAmbientBVars_subst]
     | .collection collectionType elements rest => by
         by_cases parallel : collectionType = declaration.parallelCollection ∧
             rest = none
         · rcases parallel with ⟨rfl, rfl⟩
-          simp only [CostStaticBinderThinning.thickenAmbientBVars,
-            parallelLeaves, and_self, if_true]
+          simp only [CostStaticTypeThinning.thickenAmbientBVars_collection,
+            parallelLeaves, and_self, ite_true]
           exact parallelLeavesList_thickenAmbientBVars thinning declaration
             depth elements
-        · simp only [CostStaticBinderThinning.thickenAmbientBVars,
-            parallelLeaves, if_neg parallel, List.map_singleton]
+        · simp only [CostStaticTypeThinning.thickenAmbientBVars_collection,
+            parallelLeaves, ite_eq_right parallel, List.map_singleton]
 
   /-- List companion of `parallelLeaves_thickenAmbientBVars`. -/
   theorem parallelLeavesList_thickenAmbientBVars
@@ -1735,8 +1714,7 @@ theorem boundaryPlan_commonReifiedMappedThickened_eq_atom
       boundary.stopped.boundaryOccurrence)
   refine ⟨slot, ?_⟩
   rw [boundary.abstract_eq]
-  simp only [CostStaticAtomEnvironment.reify,
-    CostStaticBinderThinning.thickenAmbientBVars, mapPattern]
+  simp only [CostStaticAtomEnvironment.reify, CostStaticTypeThinning.thickenAmbientBVars_fvar, mapPattern]
   unfold CostStaticAtomEnvironment.reifyName
   have selected' : environment.slotOfName?
       (costRegionBoundaryVariableName boundary.stopped.certified.typed.boundary) =
@@ -2092,8 +2070,7 @@ theorem boundaryPlan_commonAtom_normalized_application
         cospan.reifyWith environment.lookupAtom? leg
           (.fvar (environment.atomName slot)) := by
     rw [boundary.abstract_eq]
-    simp only [CostStaticAtomEnvironment.reify,
-      CostStaticBinderThinning.thickenAmbientBVars, mapPattern]
+    simp only [CostStaticAtomEnvironment.reify, CostStaticTypeThinning.thickenAmbientBVars_fvar, mapPattern]
     unfold CostStaticAtomEnvironment.reifyName
     have selected' : environment.slotOfName?
         (costRegionBoundaryVariableName
@@ -2267,7 +2244,7 @@ theorem nonBoundaryPlan_commonFrame_restored_root_cases
       rw [abstractEq]
       simp only [frame, cospan.reifyWith_eq_renameFVars,
         environment.reify_eq_renameFVars, Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars]
+        CostStaticTypeThinning.thickenAmbientBVars_bvar]
     dsimp only [restored, endpoint]
     rw [frameShape]
     simp only [canonicalizeByAt,
@@ -2292,8 +2269,7 @@ theorem nonBoundaryPlan_commonFrame_restored_root_cases
         .fvar (cospan.commonAtomName (leg slot)) := by
       rw [abstractEq]
       simp [frame,
-        Pattern.renameFVars, mapPattern,
-        CostStaticBinderThinning.thickenAmbientBVars,
+        Pattern.renameFVars, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar,
         CostStaticAtomEnvironment.reifyName, selectedAtName,
         CostStaticAtomKeyCospan.reifyNameWith,
         CostStaticAtomEnvironment.lookupAtom?_atomName]
@@ -2319,8 +2295,7 @@ theorem nonBoundaryPlan_commonFrame_restored_root_cases
       rw [show targetWire = (color.symbols rhoCIGSLT).constructor sourceWire
         from targetWireEq]
       simp [frame, Pattern.renameFVars, mapPattern,
-        mapPatternList_eq_map,
-        CostStaticBinderThinning.thickenAmbientBVars]
+        mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_apply]
     have notQuote : targetWire ≠ targetDeclaration.quoteConstructor := by
       intro equality
       apply framedStable.2.2 framedArguments
@@ -2347,8 +2322,7 @@ theorem nonBoundaryPlan_commonFrame_restored_root_cases
           .collection collectionType framedElements rest := by
       rw [abstractEq]
       simp [frame, Pattern.renameFVars, mapPattern,
-        mapPatternList_eq_map,
-        CostStaticBinderThinning.thickenAmbientBVars]
+        mapPatternList_eq_map, CostStaticTypeThinning.thickenAmbientBVars_collection]
     dsimp only [restored, endpoint]
     rw [frameShape]
     by_cases restNone : rest = none
@@ -2582,7 +2556,7 @@ theorem frontierForall2_spine_aux
       true)
     (reflectiveList : ∀ presentation ∈
       rhoCIGSLT.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor sourceAvailable.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor sourceAvailable.length
         elements = true)
     (sealed : List TypeExpr)
     (split : targetBound = sourceAvailable ++ sealed)
@@ -2630,8 +2604,8 @@ theorem frontierForall2_spine_aux
         { wellSorted := ⟨⟨headTyped, metaList.1, objectList.1, scopedList.1⟩,
             fun presentation membership => by
               have safeCons := reflectiveList presentation membership
-              simp only [binderSafeListAt, Bool.and_eq_true] at safeCons
-              simpa [binderSafeAt] using safeCons.1⟩
+              simp only [scopeSafeListAt_cons, Bool.and_eq_true] at safeCons
+              exact safeCons.1⟩
           targetBound_split := ⟨sealed, split⟩ }
       have absCons : (CostStaticElementPlan.cons head tail).abstractPatterns =
           head.abstractPattern :: tail.abstractPatterns := rfl
@@ -2657,7 +2631,7 @@ theorem frontierForall2_spine_aux
         metaList.2 objectList.2 scopedList.2
         (fun presentation membership => by
           have safeCons := reflectiveList presentation membership
-          simp only [binderSafeListAt, Bool.and_eq_true] at safeCons
+          simp only [scopeSafeListAt_cons, Bool.and_eq_true] at safeCons
           exact safeCons.2)
         (beforeAbstracts ++ [head.abstractPattern])
         (by
@@ -2841,7 +2815,7 @@ theorem frontierForall2_plan_fuel
             admission.wellSorted.1.2.2.1
         have reflectiveList : ∀ presentation ∈
             rhoCIGSLT.costWholeReflectionProfile.presentations,
-            binderSafeListAt presentation.quoteConstructor
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
               sourceAvailable.length elements = true := by
           intro presentation membership
           simpa [binderSafeAt] using
@@ -2887,7 +2861,6 @@ theorem frontierForall2_plan_fuel
                     rhoReflectivePresentation.toReflectivePresentationDecl
                     ).parallelCollection elements none) := by
               simp_wf
-              omega
             omega
           exact frontierForall2_plan_fuel (fuel - 1) childPlan childAdmission
             childF childEq childEmbedding childMeasure
@@ -3009,7 +2982,7 @@ theorem frontierForall2_spine
       true)
     (reflectiveList : ∀ presentation ∈
       rhoCIGSLT.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor sourceAvailable.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor sourceAvailable.length
         elements = true)
     (sealed : List TypeExpr)
     (split : targetBound = sourceAvailable ++ sealed)
@@ -3455,7 +3428,7 @@ canonicalized in their respective parent semantic environments, then the two
 finite frontier permutations are composed with the foreign canonical
 matching.  The singleton parallel wrappers expose exactly the representation
 consumed by `CommonRestorationApex.parallel`. -/
-noncomputable def
+theorem
     processPlans_commonRestorationApex_of_foreignCanonical
     {color declarationColor : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
@@ -3628,7 +3601,7 @@ restoration depth are independent.  Canonically paired source occurrences
 establish the key permutation; every equal-key cross-pair must additionally
 restore uniformly, which is precisely the coherence required by stable
 sorting in the presence of ties. -/
-noncomputable def
+theorem
     processPlans_commonRestorationApex_at_independentDepths_of_foreignCanonical
     {color declarationColor : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
@@ -3917,7 +3890,7 @@ noncomputable def
 the diagonal where the restoration and available-depth indices agree.  This
 is the exact parallel adapter used below an authored Quote, whose child
 indices are all reset to zero. -/
-noncomputable def
+theorem
     parallelPlanStops_commonRestorationApex_of_frontiers_at_availableDepth
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}

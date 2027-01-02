@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderLeftCollapsing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderLeftCollapsing
 
 /-!
 # The aligned arm of the rho static-pair provider
@@ -53,6 +56,9 @@ such statements.
   with the previous item this says the aligned arm of the provider does not
   require `RhoAlignedViewsRestorationAlignedInDomain` at all.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -328,7 +334,7 @@ theorem rightRootAdmissible_of_admissible
 /-- The certified-boundary/certified-boundary quadrant of the depth-uniform
 plan-stop obligation is discharged by the existing boundary producer, which
 consumes exactly the provider's strictly-smaller recursion callback. -/
-noncomputable def RhoStaticPlanStopSourceAligned.of_nonBoundaryRemainder
+theorem RhoStaticPlanStopSourceAligned.of_nonBoundaryRemainder
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -351,27 +357,8 @@ noncomputable def RhoStaticPlanStopSourceAligned.of_nonBoundaryRemainder
         canonicalize
           (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
             rhoReflectivePresentation) right)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1))
     (remaining : RhoStaticNonBoundaryPlanStopSourceAligned leftView rightView
       declarationColor rawStop) :
     RhoStaticPlanStopSourceAligned leftView rightView declarationColor
@@ -655,7 +642,7 @@ noncomputable def rhoHereditaryCostLayer_ofApexObligations
     rhoHereditaryStaticNormalizer_preservesReflectiveSupport_path
 
 /-- The cost layer object laws over the apex-form obligations. -/
-noncomputable def rhoHereditaryCompactOpenNormalizerLaws_ofApexObligations
+theorem rhoHereditaryCompactOpenNormalizerLaws_ofApexObligations
     (alignedApex : ∀ color, RhoAlignedPlanStops.HaveCommonRestoration color)
     (collapsingRestoration :
       ∀ color, RhoCollapsingViewsRestorationAlignedInDomain color)

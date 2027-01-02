@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.AbstractMachineBoundary
-import Mettapedia.Languages.MeTTa.HE.SpaceQuerySupport
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.AbstractMachineBoundary
+public import Mettapedia.Languages.MeTTa.HE.SpaceQuerySupport
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
 
 /-!
 # CeTTa Space-Engine Refinement
@@ -19,7 +21,21 @@ Positive example:
 
 Negative example:
 - a faithful query backend does not by itself grant runtime-rule execution.
+
+Relation to occurrence-level refinement: this seam fixes one HE space and
+compares supports. `SpaceKindRefinement` states refinement of space kinds at
+the level of occurrence bags, for every program. `SpaceKindSupportBridge`
+proves that a refinement of the atom kind induces this seam after every
+program whose equations are closed (`sharedQueryRefinement_of_refines`), that
+for equations with variables no store knowing only the bag can match HE's
+query support, since HE renames equation variables by list position
+(`no_bag_level_query_support`), and that the converse fails: a store of the
+support alone yields this seam without being an atom engine
+(`seam_without_atom_refinement`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.CeTTaSpaceEngineRefinement
 
@@ -31,7 +47,7 @@ open Mettapedia.Languages.MeTTa.ElaboratedCore
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 
-private abbrev HESpace := Mettapedia.Languages.MeTTa.HE.Space
+abbrev HESpace := Mettapedia.Languages.MeTTa.HE.Space
 
 /-- The honest query-side refinement seam for a CeTTa backend.
 

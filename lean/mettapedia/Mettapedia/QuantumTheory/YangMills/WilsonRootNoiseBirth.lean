@@ -44,9 +44,17 @@ lemma noiseEnergy_nonneg {n : ℕ} (V : Field n) (U : Field (doubleIndex n))
 
 @[fun_prop] lemma continuous_noiseEnergy {n : ℕ} (e : Link 4 (doubleIndex n)) :
     Continuous (fun p : Field n × Field (doubleIndex n)=>noiseEnergy p.1 p.2 e) := by
-  apply SU2WilsonBlockIntegration.potential.continuous.comp
-  unfold noise referenceLift
-  split_ifs <;> fun_prop
+  have hg : Continuous (fun U : Field (doubleIndex n) => gaugeFix U e) :=
+    (continuous_apply e).comp continuous_gaugeFix
+  have hr : Continuous (fun V : Field n => referenceLift V e) := by
+    unfold referenceLift
+    split_ifs
+    · exact continuous_apply _
+    · exact continuous_const
+  have h : Continuous (fun p : Field n × Field (doubleIndex n) => noise p.1 p.2 e) :=
+    (hg.comp continuous_snd).mul (hr.comp continuous_fst).inv
+  have hcomp := SU2WilsonBlockIntegration.potential.continuous.comp h
+  exact hcomp
 
 lemma coarseLink_fiber_le {n : ℕ} (l : Link 4 n) :
     Fintype.card {e : Link 4 (doubleIndex n) // coarseLink e=l}≤16 := by

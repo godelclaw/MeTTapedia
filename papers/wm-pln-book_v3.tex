@@ -20,6 +20,20 @@
 \usepackage{url}
 \usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
 
+\newcommand{\wmplnincludegraphics}[2][]{%
+  \IfFileExists{#2}{%
+    \includegraphics[#1]{#2}%
+  }{%
+    \fbox{%
+      \parbox[c][0.22\textheight][c]{0.85\linewidth}{%
+        \centering
+        \footnotesize Missing external figure\\
+        \texttt{\detokenize{#2}}%
+      }%
+    }%
+  }%
+}
+
 \title{The World-Model Calculus\\[6pt]
   \large A Sprout from the Formalization of PLN\\[12pt]
   \normalsize\texttt{(v3 --- \today)}}
@@ -515,9 +529,9 @@ full native typed realization of the same calculus: a rewrite family whose
 terms, rules, and native types expose the same mathematical structure from
 inside.
 
-In the additive regime, the core rewrite system is organized by a
-$2 \times 2$ calculus square: raw versus guarded, and plain versus
-congruence-aware.  Later chapters expand this to a richer typed
+In the additive regime, the core rewrite system has one calculus, with a
+congruence-aware extension, and both are sound for a world model of every
+axis.  Later chapters expand this to a richer typed
 family, prove the encoding is biconditionally adequate (the typed
 and algebraic presentations agree exactly), and show that for any
 type~$T$, multiset ensembles give a canonical world
@@ -1187,7 +1201,8 @@ sensor) is unchanged.}
 Evidence can be neither \emph{fabricated} (inference cannot create
 support that was not present in the premises) nor \emph{overcounted}
 (the same observation cannot contribute twice to the same query).
-Formally, three conservation laws hold under exact-inverse forgetting:
+Formally, three conservation laws hold for every revision~$\Delta$ that
+forgetting its scope~$S$ erases ($\mathrm{forget}(S, \Delta) = 0$):
 \begin{enumerate}
 \item \textbf{Anti-hallucination}: a revision $\Delta$ within scope
   $S$ contributes zero evidence to queries outside~$S$.
@@ -1236,8 +1251,8 @@ twice.
 D7 is discharged by the evidence conservation pack
 (\code{Evidence\-Conservation\-Pack} in
 Chapter~\ref{ch:state-ops}, \S``Conservation Theorems'') and the
-exact-inverse no-go theorem (if evidence leaked, forgetting cannot
-exactly undo it).
+erasure no-go theorem (if evidence leaked, forgetting cannot erase
+it).
 
 \paragraph{Independence witness.}
 A system with scoped forgetting (D6) but no conservation guarantee
@@ -1300,9 +1315,9 @@ The book contains a substantial family of boundary results:
 \item \textbf{No binary mixed policy}
   (Chapter~\ref{ch:intensional}): the classical two-channel
   intensional mixture is refuted.
-\item \textbf{Exact-inverse no-go}
+\item \textbf{Erasure no-go}
   (Chapter~\ref{ch:state-ops}): if evidence leaked, forgetting
-  cannot exactly undo it.
+  cannot erase it.
 \item \textbf{Strength non-monotonicity}
   (Chapter~\ref{ch:views}): more evidence can yield lower strength.
 \end{itemize}
@@ -1558,7 +1573,7 @@ Part~III.  Revision of SCMs with conflicting equations
 is \emph{not} additive; it requires the overlap-aware or trust-gated
 regimes described in the next section.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/WorldModelBase.lean}.}
+\codepath{Mettapedia/Logic/WorldModel/Basic.lean}.}
 
 \maplecourt{%
 Each Maple Court apartment carries a private state over questions
@@ -1644,7 +1659,7 @@ This theorem is the formal boundary between the additive and
 overlap regimes: additivity is not assumed---it is
 \emph{recovered} when the independence condition holds.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/WorldModelOverlap.lean}
+\codepath{Mettapedia/PLN/WorldModel/WorldModelOverlap.lean}
 (7~theorems, 0~sorry).}
 
 The \code{SubtractiveOverlapLayer} makes the correction explicit
@@ -1693,7 +1708,7 @@ per-channel evidence or summarize to a point?  The KS
 representation theorem gives the unique algebra for each
 vertex.%
 \footnote{Classification kernel-checked in
-\codepath{Mettapedia/Logic/WMHypercubeClassification.lean}
+\codepath{Mettapedia/PLN/WorldModel/WMHypercubeClassification.lean}
 (17~items, 0~sorry).}
 
 The carrier axis is orthogonal: binary, Dirichlet, and
@@ -1833,8 +1848,8 @@ This asymmetry determines
 the inference architecture and is developed in
 Chapter~\ref{ch:views}.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNWorldModelGeneric.lean}
-and \codepath{Mettapedia/Logic/WorldModelCore.lean}.}
+\codepath{Mettapedia/PLN/WorldModel/PLNWorldModelGeneric.lean}
+and \codepath{Mettapedia/PLN/WorldModel/WorldModelCore.lean}.}
 
 For the implementer: to build a new additive world model, implement
 \code{extract} and prove the two laws.  The rest of the stack---views,
@@ -1950,23 +1965,13 @@ unique homomorphism to $(V, +, 0)$.
 \end{theorem}
 
 \noindent
-These five rules organize into a $2 \times 2$ square along two
-orthogonal axes:
-
-\begin{center}
-\begin{tabular}{lll}
-\toprule
-& \textbf{Plain} & \textbf{+ Congruence} \\
-\midrule
-\textbf{Raw (schematic)} & all rules fire & + context descent \\
-\textbf{Guarded (faithful)} & side-condition oracle & + context descent \\
-\bottomrule
-\end{tabular}
-\end{center}
+These five rules form one calculus, and a congruence extension lets them act
+inside subterms.  Rules beyond the core carry their side conditions as
+premises, which fire only on rows that a relation environment returns.
 
 \noindent
 This is presented \emph{abstractly} here.
-Chapter~\ref{ch:typed} incarnates the $2 \times 2$ square as
+Chapter~\ref{ch:typed} incarnates the calculus as
 concrete typed rewrite rules over the 13-axis vertex family.
 
 
@@ -2070,7 +2075,7 @@ The additive evidence algebra over \code{BinEvNat} satisfies all four
 structural rules of classical sequent calculus: cut, weakening,
 exchange, and contraction.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/EvidenceProofSystem.lean}
+\codepath{Mettapedia/PLN/Evidence/EvidenceProofSystem.lean}
 (10~theorems, 0~sorry).}
 \end{theorem}
 
@@ -2239,7 +2244,7 @@ from states to answer profiles:
 Both directions are definitional: the world-model interface IS the
 additive morphism, and vice versa, up to definitional equality in
 Lean---no propositional reasoning is needed.%
-\footnote{Formalized in \codepath{Mettapedia/Logic/WorldModelCore.lean}.
+\footnote{Formalized in \codepath{Mettapedia/PLN/WorldModel/WorldModelCore.lean}.
 The structural equivalence \code{equivGSLTProfileHom} has both
 roundtrips by \code{rfl}.}
 \end{theorem}
@@ -2305,7 +2310,7 @@ This is the \emph{satisfaction condition} of an institution: truth
 notation.%
 \footnote{Formalized as
 \code{satisfactionCondition\_is\_naturality} in
-\codepath{Mettapedia/Logic/PLNWorldModelInstitution.lean}.}
+\codepath{Mettapedia/PLN/WorldModel/WorldModelInstitution.lean}.}
 \footnote{Open program: the GSLT universal theorem---every
 graph-structured lambda theory with parallel composition naturally
 induces a WorldModel.  See Meredith~\cite{meredith2026ccc}.}
@@ -2352,14 +2357,127 @@ Each arrow is proved.  Together they show that revision-as-addition
 is not an arbitrary choice but a categorical necessity under
 exchangeability.%
 \footnote{See
-\codepath{Mettapedia/ProbabilityTheory/GiryMonad.lean}
+\codepath{Mettapedia/ProbabilityTheory/HigherOrderProbability/GiryMonad.lean}
 and
-\codepath{Mettapedia/ProbabilityTheory/DeFinettiConnection.lean}
+\codepath{Mettapedia/ProbabilityTheory/HigherOrderProbability/DeFinettiConnection.lean}.
+\textbf{Markov extension (April 2026):} The Diaconis--Freedman (1980)
+theorem---extending de~Finetti from i.i.d.\ to Markov-exchangeable
+sequences---is now fully formalized in
+\codepath{Mettapedia/ProbabilityTheory/Exchangeability/MarkovDeFinetti*.lean} (28~files,
+${\sim}$23{,}900~lines, 0~sorry).  Under Markov exchangeability, the
+transition-count matrix $N(i,j)$ is the sufficient statistic,
+extending the chain: Markov exchangeability $\to$ Markov mixture
+$\to$ Dirichlet-per-row conjugacy $\to$ transition-count sufficiency.
 }%
 \footnote{Open program: the terminal
 \code{WorldModel (Measure $\Omega$) Query} instance remains future
 work.}
 
+\subsection{Markov Transition World Models}
+
+The Markov de~Finetti formalization provides a measure-theoretic foundation.
+The WM-PLN bridge exposes three layers:
+
+\paragraph{Layer 1: Single-step transition queries.}
+The \code{markovDirichletQueryCarrier}
+(\codepath{Mettapedia/PLN/Bridges/ProbabilityTheory/PLNXiCarrierScreening.lean:483})
+extracts row-conditioned categorical evidence from transition multisets.
+Theorem: \code{markovTransitionAtom\_semE\_eq\_rowProjection}.
+
+\paragraph{Layer 2: Multi-step predictive chaining.}
+The \code{markovWMPosteriorChain} (\codepath{MarkovPredictiveChaining.lean:32})
+computes $n$-step arrival probabilities via Chapman-Kolmogorov summation.
+
+\paragraph{Layer 3: Path atoms.}
+The \code{markov-transition*} atom family (\codepath{MarkovPathXi.lean:43})
+provides direct OSLF semantics for multi-step path queries with concrete
+binary examples (\code{bit001}, \code{bit011}).
+
+\paragraph{Key negative result.} PLN's additive deduction screening is
+\emph{unfillable} for Markov carriers. Transition composition requires
+matrix multiplication, not evidence addition. This validates the design
+choice of separate predictive models over retrofitting additive carriers.
+
+\subsection{Controlled Hidden Markov Models and Credal Planning}
+
+The same lesson becomes sharper under partial observability.  A
+controlled finite hidden Markov model (HMM) adds an action-conditioned
+latent transition kernel and an observation kernel:
+\[
+  \theta = (\pi_0,\; T(a,x,x'),\; E(x,y)).
+\]
+Completed action--observation cycles induce a history-level filtering
+state, smoothing state, and observed trace law.  This gives a
+structured finite POMDP substrate inside the world-model calculus: the
+latent dynamics remain finite-state, but the agent only sees the
+observations.
+
+Three theorem families now matter operationally.
+
+\paragraph{Observed-only inference.}
+The controlled HMM theorem set provides exact filtering and smoothing
+posteriors for completed action--observation traces, together with
+their normalization theorems.  This is the first honest
+observation-only belief-state layer for the finite controlled setting.%
+\footnote{Formalized in
+\codepath{Mettapedia/ProbabilityTheory/HiddenMarkovModels/ControlledFiniteHiddenMarkovObservedInference.lean}.}
+
+\paragraph{Credal WM semantics.}
+Observation-only additive evidence cannot in general determine hidden
+belief states.  The formalization proves a concrete obstruction theorem
+for observation-only carriers and replaces the impossible additive
+theorem set with a \emph{credal} one: lower and upper latent-state
+strengths are packaged as an indefinite truth value, and these bounds
+are propagated into lower and upper finite-horizon trace-mass values.
+The environment uses unnormalized extended-trace masses, whose row total is
+the past trace probability. Recursive envelopes re-select model-specific rows
+at later histories after the action is given; static values retain one model.
+Normalized conditional HMM planning remains a separate extension.%
+\footnote{Formalized in
+\codepath{Mettapedia/Logic/WMControlledFiniteHiddenMarkovCredal.lean}
+and packaged for downstream use in
+\codepath{Mettapedia/UniversalAI/ControlledFiniteHiddenMarkovExports.lean}.}
+
+\paragraph{BayesianAgents planning.}
+Each controlled finite HMM is turned into a concrete
+\code{BayesianAgents.Environment}.  The planning examples prove
+nontrivial \code{qValue}, \code{optimalValue}, and
+\code{optimalAction} facts, culminating in an ambiguity-sensitive
+family where the recursive credal interval for \code{optimalValue} is
+strictly wider than a point and no single observation-history-based
+action is optimal across the whole family.  This is the decision-theoretic
+teeth of the non-identifiability result.%
+\footnote{Formalized in
+\codepath{Mettapedia/UniversalAI/ControlledFiniteHiddenMarkovBridge.lean}
+and
+\codepath{Mettapedia/UniversalAI/ControlledFiniteHiddenMarkovPlanningExamples.lean}.}
+
+\paragraph{Controlled Solomonoff leg.}
+The universal-prediction triangle now has a concrete controlled leg at
+the theorem level.  The formalization introduces
+\code{ControlledSemimeasure} and \code{ControlledPrefixMeasure}, then
+lifts the ordinary observation-alphabet Solomonoff mixture into the
+controlled setting by ignoring the action side-information.  Along any
+fixed action stream, the conditioned controlled predictor is exactly
+the ordinary finite-alphabet Solomonoff semimeasure~\code{M2}; hence
+the standard finite-horizon log-loss regret bound applies to any
+controlled prefix law whose conditioned observation process is lower
+semicomputable.%
+\footnote{Formalized in
+\codepath{Mettapedia/UniversalAI/UniversalPrediction/FiniteAlphabet/ControlledPrefixMeasure.lean},
+\codepath{Mettapedia/UniversalAI/UniversalPrediction/FiniteAlphabet/ControlledSolomonoffBridge.lean},
+and
+\codepath{Mettapedia/UniversalAI/ControlledFiniteHiddenMarkovUniversalPredictionBridge.lean}.}
+
+\medskip\noindent
+This controlled Solomonoff result is intentionally conservative.
+\emph{Positive example:} it gives a real controlled regret theorem now,
+compatible with the existing finite-alphabet Solomonoff machinery.
+\emph{Negative example:} it is not yet a genuinely action-aware
+universal prior.  The lower-semicomputability hypothesis remains a
+genuine domain condition, because the current controlled-HMM parameter
+record allows arbitrary probability measures rather than computable
+ones.
 
 \section{Four Verbs: Revise, Query, Forget, Explain}
 
@@ -2387,7 +2505,7 @@ explaining show \emph{why} the kernel stores states rather than bare
 values.  A bare value can be queried but cannot be partially retracted
 or audited.
 
-The $2 \times 2$ calculus square of~\S\ref{sec:algebraic-core} is
+The calculus of~\S\ref{sec:algebraic-core} is
 the abstract face of a full natively typed presentation: the five
 algebraic rules encode as typed rewrite rules over a 13-axis vertex
 family, developed in Chapter~\ref{ch:typed}.  Native types do not
@@ -2411,7 +2529,7 @@ for $\mathrm{prop}(A)$, sum where $A$ is true vs.\ false; for
 $\mathrm{link}(A, B)$, sum where $A \wedge B$ vs.\ $A \wedge \neg B$.
 Revision is pointwise addition of pseudo-counts.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNJointEvidence.lean}.}
+\codepath{Mettapedia/PLN/Evidence/PLNJointEvidence.lean}.}
 
 This instance satisfies all the laws of
 \code{AdditiveWorldModel}: extraction commutes with revision, and the
@@ -2500,7 +2618,7 @@ where $n^+$ counts positive and $n^-$ counts negative observations.
 Under a Beta prior $\text{Beta}(\alpha, \beta)$, the posterior is
 $\text{Beta}(\alpha + n^+, \beta + n^-)$.  The Laplace-smoothed
 strength is $s = (1 + n^+) / (2 + n)$.%
-\footnote{Formalized in \codepath{Mettapedia/Logic/BinaryEvidence.lean}
+\footnote{Formalized in \codepath{Mettapedia/PLN/Evidence/BinaryEvidence.lean}
 and \codepath{Mettapedia/PLN/Bridges/ProbabilityTheory/EvidenceBeta.lean}.}
 
 \paragraph{Dirichlet-Multinomial ($k$-valued).}
@@ -2675,7 +2793,7 @@ distributing over arbitrary joins (a quantale).
 $e_{AB} \htensor e_{BC} \le e_{AC}$ in the information ordering.
 Equality holds under screening-off.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/EvidenceQuantale.lean}.}
+\codepath{Mettapedia/PLN/Evidence/BinaryEvidence.lean}.}
 \end{theorem}
 
 \noindent
@@ -2709,11 +2827,11 @@ evidence is not evidence of absence.  The ``totality gate'':
 $(3,0)$ and $(0,3)$ are incomparable, so no faithful
 $\mathbb{R}$-embedding exists.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/HeytingValuationOnEvidence.lean}.}%
+\codepath{Mettapedia/PLN/Evidence/HeytingValuationOnEvidence.lean}.}%
 \footnote{The Heyting structure has been extended to $k$-ary
 Dirichlet evidence: \codepath{Mettapedia/PLN/Bridges/ProbabilityTheory/EvidenceDirichletQuantale.lean}
 (13~theorems, 0~sorry).  The Boolean-to-Heyting categorical bridge is in
-\codepath{Mettapedia/Logic/BooleanHeytingBridge.lean} (4~theorems).}
+\codepath{Mettapedia/PLN/Bridges/Logic/BooleanHeytingBridge.lean} (4~theorems).}
 
 
 \section{Theoretical Foundations}
@@ -2736,7 +2854,7 @@ addition: adding counts IS the algebraically forced update under
 exchangeability.  The proof extends to Dirichlet-Multinomial and
 Normal-Gamma via the same mixture logic.%
 \footnote{Formalized in
-\codepath{Mettapedia/ProbabilityTheory/DeFinettiConnection.lean}
+\codepath{Mettapedia/ProbabilityTheory/HigherOrderProbability/DeFinettiConnection.lean}
 }
 
 \paragraph{Walley predictive intervals.}
@@ -2801,7 +2919,7 @@ KS axioms, and the measure theory follows inevitably.%
 theorems (0~sorry for the core representation; 11~sorry in
 experimental Shore-Johnson extensions).
 The triangle bridge is in
-\codepath{Mettapedia/Logic/KSEvidenceMeasureBridge.lean}.
+\codepath{Mettapedia/PLN/Evidence/KSEvidenceMeasureBridge.lean}.
 The $\sigma$-additivity boundary
 (\codepath{Mettapedia/ProbabilityTheory/KnuthSkilling/%
 Counterexamples/SigmaAdditivityNecessity.lean})
@@ -2833,7 +2951,7 @@ homomorphism: compressing two raw-data batches separately and
 adding the results gives the same sufficient statistics as
 compressing the concatenated batch.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/EvidentialLedger.lean}.}
+\codepath{Mettapedia/PLN/Evidence/EvidentialLedger.lean}.}
 This means the system can keep raw data for model switching or
 distributional queries while using compressed statistics for
 efficient $O(1)$ revision---the two representations are provably
@@ -2916,7 +3034,7 @@ language: forgetting changes the profile only within the declared scope.
 Idempotence says forgetting the same scope twice is the same as
 forgetting it once.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/GenericWorldModelForgetting.lean}
+\codepath{Mettapedia/PLN/WorldModel/GenericWorldModelForgetting.lean}
 .}
 
 \maplecourt{%
@@ -2930,15 +3048,23 @@ layer's forgetting is independent and scope-delimited.}
 \section{Conservation Theorems}
 \label{sec:conservation}
 
-Under \emph{exact inverse forgetting}---where forgetting scope~$S$
-exactly undoes a revision~$\Delta$ that was entirely within~$S$---a
-family of conservation laws holds.
+The conservation laws concern a revision~$\Delta$ that forgetting its
+scope~$S$ \emph{erases}: $\mathrm{forget}(S, \Delta) = 0$.  Undoing
+$\Delta$ on every base cannot be asked: if
+$\mathrm{forget}(S, W + \Delta) = W$ for all~$W$, then forgetting~$S$ is
+the identity and $\Delta = 0$ (\code{exactInverse\_everywhere\_degenerate}).
+In a \code{SupportTrackedForgettingLayer}, a revision supported inside
+the footprint of~$S$ is erased and absorbed on every base,
+$\mathrm{forget}(S, W + \Delta) = \mathrm{forget}(S, W)$
+(\code{forget\_add\_of\_supported}), and undone exactly on bases clean
+for~$S$, $\mathrm{forget}(S, W + \Delta) = W$
+(\code{exactInverse\_of\_clean}).
 
 \begin{theorem}[Evidence conservation (\claimCore{})]
 \label{thm:conservation}
-If $\Delta$ is a revision whose evidence lies entirely within scope~$S$
-(i.e., $\forall W,\; \mathrm{forget}(S, W + \Delta) = W$), then for
-every query~$q$ outside~$S$:
+In a zero-preserving world model, if forgetting scope~$S$ erases the
+revision~$\Delta$ ($\mathrm{forget}(S, \Delta) = 0$), then for every
+query~$q$ outside~$S$:
 \begin{enumerate}
 \item \textbf{Anti-hallucination}: $\mathrm{extract}(\Delta, q) = 0$.
   The revision contributes zero evidence outside its scope.
@@ -2950,17 +3076,18 @@ every query~$q$ outside~$S$:
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Exact-inverse no-go (\claimBoundary{})]
-If a revision~$\Delta$ has nonzero evidence at any query outside
-scope~$S$, then no forgetting operation can exactly undo~$\Delta$.
+\begin{theorem}[Erasure no-go (\claimBoundary{})]
+In a zero-preserving world model, if a revision~$\Delta$ has nonzero
+evidence at any query outside scope~$S$, then forgetting~$S$ does not
+erase~$\Delta$: $\mathrm{forget}(S, \Delta) \neq 0$.
 \end{theorem}
 
 \noindent
-This is the precise boundary: forgetting cannot undo what leaked.
+This is the precise boundary: forgetting cannot erase what leaked.
 The conservation theorems and the no-go are packaged as a single
 \code{EvidenceConservationPack}.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNWorldModelConservationPack.lean}
+\codepath{Mettapedia/PLN/WorldModel/WorldModelConservationPack.lean}
 .}
 
 These results are the \emph{state-level, scoped-forgetting} face of
@@ -2983,22 +3110,23 @@ This connects to the non-commutative vertex of the probability
 hypercube (Chapter~\ref{ch:future}).}
 
 \paragraph{Forgetting in the non-additive perimeter.}
-The conservation and exact-inverse theorems above assume additive
+The conservation and erasure theorems above assume additive
 revision.  In the overlap regime
 (\S\ref{sec:non-additive}), exact forgetting requires stronger
-conditions: the \code{SupportTrackedForgettingLayer} proves that
-exact inverse is possible \emph{only} when the revision evidence
-vanishes outside the forgotten scope.  The semitopology bridge
+conditions: forgetting erases a revision \emph{only} when its evidence
+vanishes outside the forgotten scope, and the
+\code{SupportTrackedForgettingLayer} undoes a supported revision
+exactly on clean bases.  The semitopology bridge
 provides the recovery theorem
 (Theorem~\ref{thm:additive-recovery}): when the overlap footprint
 is non-actionable, forgetting the overlap recovers additivity on
 the remainder---and the conservation laws apply to the
 remainder.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/GenericWorldModelForgetting.lean}
-(193~lines, 6~theorems) and
-\codepath{Mettapedia/Logic/PLNWorldModelSupportForgetting.lean}
-(75~lines, 3~theorems).  Both 0~sorry.}
+\codepath{Mettapedia/PLN/WorldModel/GenericWorldModelForgetting.lean}
+(214~lines, 9~theorems) and
+\codepath{Mettapedia/PLN/WorldModel/PLNWorldModelSupportForgetting.lean}
+(116~lines, 4~theorems).  Both 0~sorry.}
 
 
 \section{Provenance and Explanation}
@@ -3125,7 +3253,7 @@ calculus adds it with proved conservation.%
 \footnote{Formalized in
 \codepath{Mettapedia/PLN/WorldModel/Provenance/PLNProvenanceInference.lean} (general
 theory) and
-\codepath{Mettapedia/Logic/PLNClassicExamples.lean}
+\codepath{Mettapedia/Examples/PLN/ClassicExamples.lean}
 (20~conformance checks).}
 
 \subsection{Stepped Walkthrough: DeductionRevision with Provenance}
@@ -3447,7 +3575,7 @@ reclassify a concept in a large ontology, using evidence from
 multiple authoritative sources, with kernel-checked ranking and
 sensitivity analysis.%
 \footnote{Generic framework:
-\codepath{Mettapedia/Logic/EvidentialLedger.lean}.
+\codepath{Mettapedia/PLN/Evidence/EvidentialLedger.lean}.
 Concrete case:
 \codepath{Mettapedia/Languages/GF/SUMO/PainEvidenceWM.lean}.
 All 10~theorems by \code{decide}, 0~sorry.}
@@ -3562,7 +3690,7 @@ the same formally verified framework.
 
 \maplecourt{%
 The building's elevator inspection reports come from three
-sources: the manufacturer's sensor, the resident review, and the
+sources: the manufacturer's sensor, the resident council, and the
 annual city inspector.  Each contributes a support vector over
 (normal, slow, faulty).  The \code{EvidentialLedger} aggregates
 them additively, tracks which source contributed what, and answers
@@ -3607,7 +3735,7 @@ theorem.
 There exist $e_1 \le e_2$ in the information order with
 $\mathrm{strength}(e_1) > \mathrm{strength}(e_2)$.%
 \footnote{Formalized as \code{toStrength\_not\_monotone\_info\_order}
-in \codepath{Mettapedia/Logic/PLNWorldModelProfiles.lean}.}
+in \codepath{Mettapedia/PLN/WorldModel/WorldModelProfiles.lean}.}
 \end{theorem}
 
 \noindent
@@ -3632,9 +3760,23 @@ space.  Every carrier has its own natural views:
 \end{itemize}
 
 \noindent
-No single view suffices to reconstruct the original evidence.  Views
-are useful for display, thresholding, and action.  They are not the
-semantics.
+No single view suffices to reconstruct the original evidence.  The
+pair $(s,c)$ with a fixed evidence scale $k$ can recover the two
+binary counts in the idealized scalar model, but it still does not
+recover provenance, overlap/stamps, context, or the richer posterior
+shape carried by larger world-model states.  Views are useful for
+display, thresholding, and action.  They are not the semantics.
+
+The choice $c=n/(n+k)$ is therefore not forced merely by the
+two-count reconstruction problem.  The formal coordinate theorem in
+\codepath{Mettapedia/PLN/TruthValues/PLNConfidenceWeight.lean} shows that any
+confidence coordinate with a known left inverse on nonnegative evidence
+weights can reconstruct the binary counts from $(s,c)$.  A qualitatively
+different ``reserve-half'' coordinate, $c=n/(2n+k)$, is proved to reconstruct
+the same counts while keeping all displayed confidence below $1/2$.
+What the usual PLN/NARS formula adds is an extra interpretation:
+confidence odds are linear in evidence weight,
+$c/(1-c)=n/k$.
 
 \begin{figure}[htbp]
 \centering
@@ -3659,10 +3801,12 @@ semantics.
   at ($(conf.east) + (16mm, 0)$)
   {Cannot reconstruct\\evidence from\\any single view};
 \end{tikzpicture}
-\caption{Views of binary evidence are lossy projections.  Each carrier
+\caption{Individual views of binary evidence are lossy projections.  Each carrier
 has its own views (Dirichlet: per-category means; Normal-Gamma:
-posterior mean and variance).  No single view reconstructs the
-evidence.}
+posterior mean and variance).  A fixed-$k$ strength--confidence pair
+can recover binary counts in the idealized scalar model, but no scalar
+view reconstructs provenance, overlap, context, or richer posterior
+state.}
 \label{fig:tv-views-projections}
 \end{figure}
 
@@ -3692,7 +3836,7 @@ There exist $e_1, e_2$ such that
 $\mathrm{strength}(e_1 + e_2) \ne
 \mathrm{strength}(e_1) + \mathrm{strength}(e_2)$.%
 \footnote{Counterexample: $e_1 = (1, 0)$, $e_2 = (0, 1)$.
-Formalized in \codepath{Mettapedia/Logic/WorldModelCore.lean}.}
+Formalized in \codepath{Mettapedia/PLN/WorldModel/WorldModelCore.lean}.}
 \end{theorem}
 
 \noindent
@@ -3704,10 +3848,13 @@ evidence through inference chains; extract views only at the end.
 
 A \emph{simple truth value} (STV) is a pair $\langle s, c \rangle$
 where $s = n^+ / (n^+ + n^-)$ is the strength and
-$c = n / (n + k)$ is the confidence.  It is compact, intuitive,
-and lossy: two different evidence values can produce the same STV.%
+$c = n / (n + k)$ is the confidence.  It is compact and intuitive.
+With fixed $k$ and ideal real arithmetic, it is equivalent to the two
+binary count coordinates $(n^+,n^-)$.  It is still lossy as a
+world-model view: it discards provenance, overlap/stamps, context, and
+posterior shape beyond the two-count summary.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/BinaryEvidence.lean}.}
+\codepath{Mettapedia/PLN/Evidence/BinaryEvidence.lean}.}
 
 \maplecourt{%
 Querying ``Is the pipe leaking?'' extracts $(1, 4)$: one leak alarm,
@@ -3718,11 +3865,257 @@ low-strength hypothesis.  The fork query ``Is the room occupied?''
 extracts $(5, 1)$ with $\langle 0.83, 0.38 \rangle$: higher strength,
 similar confidence.  Both views are lossy projections of the same
 underlying evidence.  The strength of $(5, 1)$ exceeds that of
-$(1, 4)$, but neither STV reveals how many observations contributed
----that information lives in the evidence, not the view.%
+$(1, 4)$.  The confidence coordinate can recover the total observation
+count here because $k$ is fixed and the numbers are exact, but the STV
+still does not reveal which observations, stamps, or provenance
+contributed---that information lives in the evidence, not the view.%
 \footnote{Proved in
 \codepath{artifacts/conformance/maple\_court\_bn\_motifs.metta}
 (leak: strength $= 0.2$; fork: strength $\approx 0.833$).}}
+
+\section{Degrees of Freedom Versus Forcing}
+\label{sec:dof-forcing-views}
+
+The formal theory now separates three questions that are often
+conflated when one writes only $\langle s,c\rangle$:
+
+\begin{enumerate}
+\item What is the underlying evidence state?
+\item Which view coordinate is being displayed?
+\item Which extra law, if any, makes that coordinate canonical?
+\end{enumerate}
+
+\noindent
+For binary counts with positive total evidence, the state decomposes
+exactly as a cone point:
+\[
+(n^+,n^-)
+\;\cong\;
+\bigl(s,\; n\bigr)
+\qquad
+s=\frac{n^+}{n^+ + n^-},\quad n=n^+ + n^- .
+\]
+This is the precise ``polar-coordinate'' theorem for binary evidence:
+strength is the simplex direction, and total evidence is the scale.%
+\footnote{Formalized as
+\code{positiveBinaryCountsEquivSimplexScale} and packaged in
+\code{MeanConcentrationProfile}.}
+
+Confidence is different.  It is not the direction; it is a chart on the
+scale axis.  Reconstruction alone says only that the chart must decode
+back to total evidence.  The family of valid confidence charts therefore
+has torsorial freedom: differences between charts are meaningful
+reparametrizations, but no chart is selected until an extra law is named.
+The usual PLN chart becomes distinguished by two independent forcing
+laws:
+
+\begin{itemize}
+\item \textbf{Canonical confidence-odds additivity:}
+  if $c/(1-c)$ is additive under evidence-weight revision, with the
+  stated nonnegative-domain regularity and nonsingularity gates, then
+  $c=n/(n+k)$.
+\item \textbf{Walley width complement:}
+  for binary IDM predictive intervals, imposing
+  credibility $=1-\mathrm{width}$ gives
+  $c = 1 - s/(n+s)=n/(n+s)$.
+\end{itemize}
+
+\noindent
+The two routes name the same horizon parameter: the confidence scale
+$k$ is the concentration or IDM strength parameter.  Other charts are
+not fake.  Exponential/noisy-OR, tanh/Einstein, arctan, and reserve-half
+coordinates are proved valid reconstruction charts when supplied with
+their own transported revision laws.  They simply do not satisfy the
+standard confidence-odds additivity law.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}p{0.20\textwidth}p{0.29\textwidth}p{0.34\textwidth}@{}}
+\toprule
+\textbf{Coordinate} & \textbf{Free before laws} & \textbf{Forced by extra law} \\
+\midrule
+Strength $s$ &
+Prior mean may shrink the empirical direction &
+Evidence direction $n^+/(n^++n^-)$; revision is weighted mixture \\
+Confidence $c$ &
+Any reconstructive chart on total evidence weight &
+PLN $n/(n+k)$ under canonical-odds additivity or Walley width complement \\
+ITV strength view &
+Selector choice: lower, midpoint, or upper &
+Midpoint is bounded and ordered once selected; Walley fixes width/credibility \\
+Phase &
+Absent from ordinary PLN views &
+Only visible in an amplitude extension with interference semantics \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  every node/.style={font=\small},
+  state/.style={draw, rounded corners=3pt, fill=blue!8,
+    align=center, minimum width=33mm, minimum height=11mm},
+  view/.style={draw, rounded corners=3pt, fill=green!8,
+    align=center, minimum width=31mm, minimum height=11mm},
+  law/.style={draw, rounded corners=3pt, fill=orange!10,
+    align=center, minimum width=34mm, minimum height=11mm},
+  boundary/.style={draw, dashed, rounded corners=3pt, fill=purple!7,
+    align=center, minimum width=35mm, minimum height=11mm},
+]
+\node[state] (counts) {Binary evidence\\$(n^+,n^-)$};
+\node[view, right=20mm of counts] (polar) {Simplex-scale\\$(s,n)$};
+\node[view, above right=9mm and 20mm of polar] (stv) {Ordinary STV\\$\langle s,c\rangle$};
+\node[law, below right=9mm and 20mm of polar] (laws)
+  {Forcing laws\\Walley / odds-additive};
+\node[boundary, right=34mm of stv] (phase)
+  {Amplitude extension\\Born shadow $+$ phase};
+
+\draw[->, thick] (counts) -- node[above, font=\scriptsize] {equiv.} (polar);
+\draw[->, thick] (polar) -- node[above, sloped, font=\scriptsize]
+  {choose chart $c=\chi(n)$} (stv);
+\draw[->, thick] (laws) -- node[below, sloped, font=\scriptsize]
+  {select PLN chart} (stv);
+\draw[->, dashed, thick] (phase) -- node[above, font=\scriptsize]
+  {forget phase} (stv);
+\draw[->, dashed, thick] (polar) to[bend right=15]
+  node[below, font=\scriptsize] {Hellinger/Born shadow} (phase);
+\end{tikzpicture}
+\caption{The proof-carrying DOF-vs-forcing map.  Evidence first
+decomposes into direction and scale.  Strength is the direction view.
+Confidence is a chart on scale, free until a law selects one chart.
+Amplitude/phase states project back to the same ordinary STV by
+forgetting phase; phase is extra extension structure, not hidden inside
+$s$ or $c$.}
+\label{fig:dof-forcing-map}
+\end{figure}
+
+\noindent
+The bundled Lean API
+\code{PaperFacingDOFForcingSynthesisProfile} collects this map in one
+place: strength as simplex direction, confidence as chart freedom,
+revision and Walley laws as PLN-chart selectors, Beta prior
+mean/concentration as learnable axes, Bernoulli e/m/Fisher geometry as
+the differential reading, and phase as an explicit extension boundary.%
+\footnote{Formalized in
+\codepath{Mettapedia/PLN/TruthValues/PLNTruthTheoryIndex.lean}, with the
+supporting chart, information-geometry, and amplitude-boundary theorems
+in \codepath{Mettapedia/PLN/TruthValues/PLNConfidenceWeightRevision.lean},
+\codepath{Mettapedia/PLN/TruthValues/PLNInformationGeometry.lean}, and
+\codepath{Mettapedia/PLN/TruthValues/PLNAmplitudePhase.lean}.}
+
+The differential reading is also explicit.  The m-flat Bernoulli
+geodesic is the straight mean-coordinate path
+\[
+  \gamma_m(t)=(1-t)p+tq,
+  \qquad
+  \frac{d\gamma_m}{dt}=q-p .
+\]
+The e-flat Bernoulli geodesic is straight only after applying the
+natural coordinate $\theta=\log(p/(1-p))$:
+\[
+  \theta(\gamma_e(t))=(1-t)\theta(p)+t\theta(q),
+  \qquad
+  \frac{d}{dt}\theta(\gamma_e(t))=\theta(q)-\theta(p).
+\]
+These are formalized as derivative-backed geodesic handles, not just
+as endpoint identities.
+
+The amplitude boundary is now more than a metaphor.  In the formal
+formalization, a complex phase factor is identified with $\exp(i\theta)$, a
+complex amplitude is identified with $r\exp(i\theta)$, and Born's rule
+erases the phase for a single path:
+\[
+  \left\lvert \sqrt{p}\,e^{i\theta}\right\rvert^2 = p .
+\]
+For two paths the phase reappears exactly as interference:
+\[
+  \left\lvert r e^{i\theta} + s e^{i\phi}\right\rvert^2
+  = r^2 + s^2 + 2rs\cos(\theta-\phi).
+\]
+So ordinary STV/ITV truth values are not ``missing a better confidence
+formula'' here; they are the phaseless projection of a richer carrier.
+The missing structure is phase, and phase changes how alternatives add.
+
+\paragraph{Five tiny witnesses.}
+The marble-bag witness separates strength from confidence.  With
+horizon $k=2$, one red draw and no blue draw has empirical strength
+$1/(1+0)=1$ but confidence $1/(1+2)=1/3$; one hundred red and one
+hundred blue draws has strength $100/200=1/2$ but confidence
+$200/(200+2)$.  Strength is the direction of the evidence cone.
+Confidence is the scale of the evidence.  Confusing them makes one red
+marble look like certainty.  The formal counterparts are the
+simplex--scale equivalence
+\code{positiveBinaryCountsEquivSimplexScale} and the prior-shift canary
+\code{singlePositive\_uniform\_prior\_changes\_strength}.
+
+The loudspeaker witness separates coherent phase from incoherent
+addition.  Two speakers playing the same tone have two unit-amplitude
+paths.  A phase-blind reader predicts weight $1^2+1^2=2$ everywhere.
+At a point where the waves arrive in phase, however,
+\[
+  \lvert e^{i0}+e^{i0}\rvert^2 = 4;
+\]
+at a point where they arrive half a cycle out of phase,
+\[
+  \lvert e^{i0}+e^{i\pi}\rvert^2 = 0.
+\]
+Forgetting phase therefore confuses perfect reinforcement, ordinary
+incoherent addition, and perfect cancellation.  This is the intuitive
+content of the constructive/destructive interference canaries and the
+two-path theorem
+\code{complexTwoPathBornWeight\_interference}.
+
+The confidence-chart witness separates a displayed number from the
+evidence law that makes it meaningful.  Suppose two sources each display
+confidence $1/2$.  Under the PLN/Mobius count chart, revising them gives
+\[
+  \frac{1/2+1/2-2(1/2)(1/2)}{1-(1/2)(1/2)}
+  = \frac{2}{3}.
+\]
+Under the exponential/noisy-OR chart it gives $3/4$: two independent
+chances to find the key succeed if at least one works.  Under the
+tanh/Einstein chart it gives $4/5$: two half-speed bounded signals
+combine by $(v+w)/(1+vw)$, not by ordinary addition.  Thus the number
+$1/2$ is not self-interpreting.  PLN is the right chart for count-like
+concentration; exponential is natural for hazard or independent
+opportunity; tanh is natural for bounded signed support or trust.  These
+are witnessed by
+\code{plnConfidence\_revision\_closedForm},
+\code{expCoordinate\_revision\_closedForm}, and
+\code{tanhCoordinate\_revision\_closedForm}, with the $2/3$, $3/4$,
+and $4/5$ canaries at one half.
+
+The Goldilocks witness explains why the phase carrier is complex rather
+than an arbitrary two-dimensional number system.  A dual-number carrier
+has a nonzero infinitesimal direction whose conjugate norm cannot be a
+positive-definite Born weight; the extra coordinate can be present while
+the weight fails to see it faithfully.  A split-complex carrier has
+norm $a^2-b^2$, so weights can become negative.  The ordinary complex
+carrier has norm $a^2+b^2$, which is positive-definite and still carries
+phase.  The formal ablation is
+\code{ksComplexPhaseCarrier\_positiveDefinite} versus
+\code{dualCarrier\_not\_positiveDefinite} and
+\code{splitCarrier\_not\_positiveDefinite}.
+
+The pool-versus-chain witness separates the m- and e-connections.
+Start from prior odds $1:1$.  Two independent lab tests each with
+likelihood ratio $3$ should be chained by multiplying odds:
+$1\cdot 3\cdot 3=9$, hence posterior probability $9/10$.  If instead
+one averages the two single-test posterior probabilities, each test
+gives $3/(1+3)=3/4$, and the mixture average remains $3/4$.  Pooling
+rates and chaining independent evidence are different operations.  The
+m-flat story is straight in mean coordinate; the e-flat story is
+straight in log-odds coordinate.  The derivative-backed handles are
+\code{bernoulliMixtureGeodesic\_hasDerivAt} and
+\code{bernoulliLogOdds\_exponentialGeodesic\_hasDerivAt}.  All five
+witnesses are formalized as exact Lean facts in
+\codepath{Mettapedia/PLN/TruthValues/PLNDidacticWitnesses.lean} and mirrored as
+runtime canaries in
+\codepath{PeTTa/examples/pln\_didactic\_witnesses.metta}
+and
+\codepath{CeTTa/tests/test\_wmpln\_didactic\_witnesses.metta}.
 
 
 \section{Confidence}
@@ -3735,7 +4128,7 @@ A high-confidence negative result is still informative.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{../results/figures/confidence_curves.pdf}
+\wmplnincludegraphics[width=0.85\textwidth]{../results/figures/confidence_curves.pdf}
 \caption{Confidence as a function of sample size for the three
   carriers.  All three are monotone: more evidence always means
   higher confidence.  The PPLBench comparison
@@ -3747,7 +4140,8 @@ A high-confidence negative result is still informative.
 
 \section{Indefinite Truth Values}
 
-An interval $[s_L, s_U]$ bounds the strength.  Three semantics
+An interval $[s_L, s_U]$ gives endpoints for a selected uncertainty semantics.
+Three semantics
 exist and must not be conflated:
 
 \begin{enumerate}
@@ -3759,9 +4153,9 @@ exist and must not be conflated:
   Imprecise Dirichlet Model~\cite{Walley1996BagOfMarbles}.
   Prior-free but wider.
 
-\item \textbf{Frequentist confidence intervals}: the true parameter
-  lies within them with specified coverage probability over repeated
-  sampling.
+\item \textbf{Frequentist confidence intervals}: intervals produced by a
+  procedure with specified long-run coverage.  After observing a dataset,
+  they are not posterior probability statements about the parameter.
 \end{enumerate}
 
 \noindent
@@ -3770,7 +4164,29 @@ which interval semantics is intended, and the system computes
 accordingly.  The Walley connection is developed in
 Chapter~\ref{ch:evidence}, \S``Walley predictive intervals.''%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNIndefiniteTruth.lean}.}
+\codepath{Mettapedia/PLN/TruthValues/PLNIndefiniteTruth.lean}.}
+
+The degrees of freedom are explicit in the constructors.  Once lower and
+upper bounds are chosen, width is definitionally $s_U-s_L$.  The scalar
+``strength'' exported from an ITV is the midpoint $(s_L+s_U)/2$, a
+display representative rather than a theorem that decisions must use the
+midpoint.  Bayesian ITV constructors choose a prior context, credible
+level, and interval backend; in the current formalization these choices
+affect the bounds, while credibility remains the BinaryEvidence
+concentration with $\kappa=\alpha_0+\beta_0$.  Walley-IDM constructors
+instead choose one strength parameter $s>0$; then lower, upper, width,
+and credibility are fixed by the IDM predictive formulas.
+
+This selector choice matters for the confidence coordinate.  Generic
+ITVs do not require a law relating width and credibility.  But Walley's
+IDM predictive interval has width $s/(n+s)$; if one imposes the
+ITV-compatibility law ``credibility is the complement of predictive
+width,'' then $c = 1 - s/(n+s) = n/(n+s)$.  The Lean theorem
+\code{walley\_width\_complement\_forces\_plnOdds} proves that this
+condition forces the usual PLN/NARS odds coordinate with $k=s$, while the
+reserve-half coordinate is also proved incompatible with this Walley law.
+Thus the ITV route does narrow the viable $c$-values in the Walley-IDM
+case, but not in the generic Bayesian-credible-interval case.
 
 
 \section{Why Views Are Not Proof Objects}
@@ -3785,12 +4201,12 @@ and the raw counts.
 The discipline of the calculus: carry evidence between inference
 steps; extract views only at the end, for display or decision.
 
-\paragraph{A concrete illustration: three PLN confidence bugs.}
-The MeTTa PLN implementation contains three formally proved
+\paragraph{A concrete illustration: historical PLN confidence bugs.}
+The MeTTa-style PLN formulas have had formally proved
 confidence-formula errors that arise precisely from operating on views
-instead of evidence:%
+as if they were evidence:%
 \footnote{Formalized:
-\codepath{Mettapedia/Logic/PLNBugAnalysis.lean}
+\codepath{Mettapedia/PLN/TruthValues/PLNBugAnalysis.lean}
 (0~sorry, 14~theorems with concrete counterexamples and MeTTa
 patches).}
 
@@ -3827,13 +4243,13 @@ patches).}
 
 \noindent
 All three bugs disappear when the system works with evidence
-pairs rather than confidence scalars.  In weight space (which is
-isomorphic to evidence counts via the round-trip
-$\code{w2c}(\code{c2w}(c)) = c$, proved), composition is
-multiplication; in confidence space, it is not.  This is the
-practical consequence of D4 (Evidence over Views): the bugs are not
-implementation accidents---they are symptoms of operating on the
-wrong abstraction layer.
+pairs and provenance rather than confidence scalars.  For fixed $k$,
+$\code{c2w}$ and $\code{w2c}$ are inverse coordinate transforms between
+confidence and total evidence weight, but weight is only one coordinate
+of binary evidence and still omits provenance/overlap.  The practical
+consequence of D4 (Evidence over Views) is that confidence is safe as a
+display/query coordinate, not as a substitute for the state that
+generated it.
 
 \begin{quote}
 \emph{Probability is what you query; evidence is what you carry.}
@@ -3846,7 +4262,7 @@ wrong abstraction layer.
 
 Chapter~\ref{ch:world-models} presented the world-model calculus as
 an algebraic interface: three operations, five rules in the additive
-regime, a $2 \times 2$ refinement square.  This chapter shows that the
+regime, one calculus with its congruence extension.  This chapter shows that the
 same calculus has a \emph{typed rewrite face}: a concrete family of
 typed rewrite rules whose terms carry native types and whose reductions
 correspond exactly to the algebraic laws.
@@ -3899,7 +4315,7 @@ core that is always present.%
 The five algebraic rules from \S\ref{sec:algebraic-core} --- the
 same five, now expressed as pattern-matching rewrites rather than
 algebraic identities:  Each has a typed left-hand
-side, a right-hand side, and (for guarded rules) a premise:
+side, a right-hand side, and (for rules with side conditions) premises:
 
 \begin{enumerate}
 \item $\mathsf{Extract}(\mathsf{Revise}(W_1, W_2), q) \;\leadsto\;
@@ -3922,36 +4338,36 @@ side, a right-hand side, and (for guarded rules) a premise:
 All five derive from the single condition that $\mathsf{Extract}$ is
 an additive monoid homomorphism.  The Lean formalization encodes each
 as a \code{RewriteRule} with typed metavariables, premises, and
-left/right patterns.  Sixteen step lemmas are kernel-checked across
+left/right patterns.  Twenty-four step lemmas are kernel-checked across
 the core and extension axes.%
 \footnote{Formalized in
 \codepath{Mettapedia/OSLF/Framework/WMCalculusLanguageDef.lean}.}
 
 
-\section{The \texorpdfstring{$2 \times 2$}{2x2} Calculus Square
-  as Concrete Rewrites}
+\section{One Calculus as Concrete Rewrites}
 
-Two orthogonal refinements produce four variant calculi:
-
-\begin{center}
-\begin{tabular}{lll}
-\toprule
-& \textbf{Plain} & \textbf{+ Congruence} \\
-\midrule
-\textbf{Raw} & all rules fire & + descent into subterms \\
-\textbf{Guarded} & side-condition oracle & + descent into subterms \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\noindent
-The raw calculus overapproximates the guarded one: dropping premises
-only enables more reductions.  The congruence extension adds
-15~explicit rules enabling reductions to propagate into subterms.
-All four inclusion arrows and Galois connections
-$\Diamond \dashv \Box$ are kernel-checked.%
+Every rule with a side condition carries it as a premise that reads rows from
+a relation environment: compatibility for fallback and partial revision, an
+enumerated query space for the cascade bound, equal counts for a vanishing
+swap anomaly, a factorization for the Blackwell rules, satisfaction or
+refutation for singleton Kripke states, query equivalence for transport, and
+the forgetting and conservation conditions.  So each vertex has one calculus.
+The congruence extension adds explicit rules, one per argument position,
+enabling reductions to propagate into subterms; every step is a step of the
+extension, under every relation environment, and Galois connections
+$\Diamond \dashv \Box$ are kernel-checked for both.%
 \footnote{Formalized in
 \codepath{Mettapedia/OSLF/Framework/WMCalculusContextClosure.lean}.}
+
+The calculus is sound for a world model of every axis: under a relation
+environment whose rows denote related values, every step and every run, at
+any contextual depth, preserves the denotation of the term it rewrites.  The
+rules as they stood before their premises were added are kept as negative
+controls; a singleton refutation, for example, read zero evidence where the
+law gives one observation against.%
+\footnote{Formalized in
+\codepath{Mettapedia/OSLF/Framework/WMCalculusDenotationalSoundness.lean}
+and \codepath{Mettapedia/OSLF/Framework/WMCalculusCounterexamples.lean}.}
 
 The congruence infrastructure enables multi-step decomposition under
 context.  For example, the term
@@ -4022,7 +4438,7 @@ calculus:
 1--4 & Base (logic, tv, interval, typing)
      & $24$ combinations & model-level (same rules) \\
 5 & Overlap & additive $|$ overlapAware & +1 rule \\
-6 & Forgetting & none $|$ scopeBased $|$ tracked & +2--3 rules \\
+6 & Forgetting & none $|$ scopeBased $|$ tracked & +2--4 rules \\
 7 & Provenance & none $|$ sourceLabeled & +6 rules \\
 8 & Fixpoint & none $|$ closure $|$ policy & +2--4 rules \\
 9 & Cost & none $|$ costTracked & +3 rules \\
@@ -4038,7 +4454,7 @@ calculus:
 The first four axes are model-level: all 24~combinations produce the
 same rewrite rules.  The remaining nine are syntactic: each adds new
 rules.  The minimal vertex (all extensions off) has 5~rules; the
-maximal vertex has 36.%
+maximal vertex has 37.%
 \footnote{Formalized in
 \codepath{Mettapedia/OSLF/Framework/TypeSynthesis.lean}.}
 
@@ -4057,7 +4473,7 @@ family: each regime determines specific axis settings
 (commutativity, derived-additivity, probabilistic
 interpretation).%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/ModalProbabilityBridge.lean}
+\codepath{Mettapedia/PLN/Bridges/ProbabilityTheory/ModalProbabilityBridge.lean}
 (14~items, 0~sorry).}
 
 
@@ -4186,7 +4602,7 @@ $\mathrm{extract}(E, B)$, $\mathrm{extract}(E, C)$,
 $\mathrm{extract}(E, A \!\Rightarrow\! B)$,
 $\mathrm{extract}(E, B \!\Rightarrow\! C)$.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNJointEvidenceNoGo.lean}.}
+\codepath{Mettapedia/PLN/Evidence/PLNJointEvidenceNoGo.lean}.}
 \end{theorem}
 
 \begin{proof}[Proof sketch]
@@ -4298,7 +4714,7 @@ The rule is a theorem, not a heuristic.
 The side condition $\Sigma$ is not optional.  When it fails, the
 rule does not apply.  The system falls back to the full posterior.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNBayesNetFastRules.lean} and
+\codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNBayesNetFastRules.lean} and
 \codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNDerivation.lean}.}
 
 \section{The Compiled Rule Catalog}
@@ -4352,7 +4768,7 @@ conditions.  Revision is evidence addition
 (\S\ref{sec:additive-regime}).%
 \footnote{Formalized in \codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNDerivation.lean}
 (strength formulas, bounds, and Bayes-inversion theorems) and
-\codepath{Mettapedia/Logic/PLNBayesNetFastRules.lean} (BN exactness
+\codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNBayesNetFastRules.lean} (BN exactness
 theorems).}
 
 \section{Compiled Tactics vs.\ Foundational Semantics}
@@ -4473,7 +4889,7 @@ screening-off:
   \mathrm{plnDed}(s_{AB}, s_{BC}, s_B, s_C).
 \]%
 \footnote{Formalized: \code{chainBN\_plnDeductionStrength\_exact}
-in \codepath{Mettapedia/Logic/PLNBayesNetFastRules.lean}.}
+in \codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNBayesNetFastRules.lean}.}
 \end{theorem}
 
 \noindent
@@ -4495,6 +4911,59 @@ $s_{BC} = s_{CB} \cdot s_C / s_B$, then deduction.%
 \codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNDerivation.lean}:
 \code{plnInduction\_eq\_bayes\_deduction},
 \code{plnAbduction\_eq\_bayes\_deduction}.}
+
+\paragraph{Induction as online class induction.}
+A single application of the induction rule is the \emph{atomic step} of a
+statistical class induction.  Read $C$ as an observed individual and $A,B$ as
+classes: the premises $C\!\to\!A$, $C\!\to\!B$ say only that one individual
+instantiates both classes, while the conclusion $A\!\to\!B$ is a class law.
+Each individual deposits evidence into \emph{both} directions ($A\!\to\!B$ and
+$B\!\to\!A$); iterating over independent individuals and combining by revision,
+which is sequential Bayesian updating (\S\ref{sec:additive-regime}), drives
+$s_{AB}\to P(B\mid A)$ with confidence $\to 1$.  The \emph{direction} is fixed
+by the base-rate factor $s_B/s_A$ already present in the inversion: the reverse
+link converges to $P(A\mid B)$, which is diluted by every $B$-instance that is
+not an $A$.  Thus ``ravens are black'' ($P(\mathrm{black}\mid\mathrm{raven})
+\approx 1$) survives while ``black things are ravens''
+($P(\mathrm{raven}\mid\mathrm{black})$) decays toward its base rate---the
+extensional asymmetry of \code{Inheritance} reconstructed dynamically.
+Convergence to the true conditional requires \emph{independent} evidence (else
+revision double-counts); this is the role of the trail-free, fresh-evidence
+discipline of Theorem~\ref{thm:damped-convergence}, and is why
+\code{RavenInduction} assigns its two ravens disjoint provenance stamps.  We
+leave as a target for
+\codepath{Mettapedia/PLN/TruthValues/PLNDistributionalConvergence.lean} the statement
+that iterated induction-plus-revision on i.i.d.\ instance evidence converges in
+strength to $P(B\mid A)$ with confidence $\to 1$, the reverse link to
+$P(A\mid B)$, their ratio fixed by the base rates.
+
+A first installment of this target is now discharged, sorry-free and
+axiom-free, in \codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/RavenAsymmetricInduction.lean}.
+Modelling induction as iterated revision on \code{BinaryEvidence}, $R$ black
+ravens and $M$ other black items give \code{strength\_ravenBlack}~$=R/R=1$ and
+\code{strength\_blackRaven}~$=R/(R+M)$; the inverse link is antitone in $M$
+(\code{strength\_blackRaven\_antitone}) and \emph{converges to the base rate},
+\code{strength\_blackRaven\_tendsto\_zero} proving $R/(R+M)\to 0$ as
+$M\to\infty$ so that the asymmetry gap tends to $1$.  A dataset layer over
+finite observation lists proves the strengths depend only on the two sufficient
+counts (\code{aggregate\_blackRaven\_eq\_counts}) and are order-insensitive
+(exchangeability, \code{aggregate\_blackRaven\_perm}); what remains open is the
+full i.i.d.\ statement with confidence $\to 1$.  The runnable mirror is
+\codepath{papers/examples/RavenAsymmetricInduction.metta}.
+
+The query-side dual is abduction, formalized in
+\codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/RavenAbduction.lean}.  With the unnormalized
+posterior $\mathrm{score}(h)=\pi(h)\prod_i P(\mathrm{feature}_i\mid h)$, a single
+common feature is dominated by the base rate
+(\code{base\_rate\_dominates\_shared\_feature}): from $\mathrm{black}$ alone the
+\emph{common} species is the better hypothesis (\code{crow\_best\_on\_black}),
+precisely because $P(\mathrm{raven}\mid\mathrm{black})$ is small.  A
+discriminating feature (``croaks'') flips the best explanation
+(\code{raven\_best\_on\_black\_and\_croak}), so the best explanation is
+non-monotone in evidence (\code{best\_explanation\_flips}).  The atomic NARS
+abduction rule (\code{Truth\_Abduction}) generates the hypothesis but does not
+rank competing explanations; ranking needs the prior.  Runnable mirror:
+\codepath{papers/examples/RavenAbduction.metta}.
 
 The chain theorem above is stated at the strength (scalar) level.
 At the \emph{distributional level}, the story is cleaner: propagate
@@ -4542,7 +5011,7 @@ naive abduction fails.  The negative controls are as important as
 the positive ones --- they show that the $\Sigma$-discipline catches
 real errors.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNProofCarryingContractionDemo.lean}.}
+\codepath{Mettapedia/PLN/RuleFamilies/HigherOrder/PLNProofCarryingContractionDemo.lean}.}
 
 
 \section{PLN v0.9 Examples as Compiled WM Instances}
@@ -4568,7 +5037,7 @@ is a compiled BN rewrite with provenance tracking:
 \noindent
 All verified with 20~kernel-checked conformance tests.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNClassicExamples.lean}.}
+\codepath{Mettapedia/Examples/PLN/ClassicExamples.lean}.}
 
 The stepped walkthrough for DeductionRevision with provenance
 appears in Chapter~\ref{ch:state-ops},
@@ -4655,7 +5124,7 @@ chaining at the scalar (view) level rather than the distributional
   $\ge \delta$, the total accumulated variance is
   $\ge n \cdot \delta$.  Variance grows at least linearly.%
   \footnote{Formalized in
-  \codepath{Mettapedia/Logic/PLNVarianceChainNoGo.lean}.}
+  \codepath{Mettapedia/PLN/RuleFamilies/HigherOrder/PLNVarianceChainNoGo.lean}.}
 
 \item \textbf{Sensitivity amplification.}  If each step is
   $K$-Lipschitz, composing $n$ steps yields a $K^n$-Lipschitz chain.
@@ -4675,7 +5144,7 @@ chaining at the scalar (view) level rather than the distributional
   parameterizations.  No function of the topology alone bounds
   it non-trivially.%
   \footnote{Formalized in
-  \codepath{Mettapedia/Logic/PLNTopologyCPTNoGo.lean}.}
+  \codepath{Mettapedia/PLN/RuleFamilies/HigherOrder/PLNTopologyCPTNoGo.lean}.}
 
 \item \textbf{No universal error bound.}  There is no function of
   the number of chaining steps that bounds the error for all world
@@ -4704,7 +5173,7 @@ content.  After $k$ steps, the distributional chain preserves the
 full posterior shape, while the scalar chain has accumulated artificial
 precision.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNDistributionalConvergence.lean}.}
+\codepath{Mettapedia/PLN/TruthValues/PLNDistributionalConvergence.lean}.}
 \end{theorem}
 
 \noindent
@@ -4870,7 +5339,7 @@ inclusion-exclusion terms alone:
 \]%
 \footnote{Formalized:
 \code{no\_universal\_union\_predictor\_from\_first\_two\_terms}
-in \codepath{Mettapedia/Logic/PLNInclusionExclusionIdentifiability.lean}
+in \codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNInclusionExclusionIdentifiability.lean}
 }
 \end{theorem}
 
@@ -4901,7 +5370,7 @@ overlap (the residual) is known.  The two-term estimate equals
 the full union cardinality if and only if $|A \cap B \cap C| = 0$.%
 \footnote{Formalized:
 \code{unionCard\_eq\_twoTerm\_plus\_residualZ}
-in \codepath{Mettapedia/Logic/PLNMultideductionResidual.lean}
+in \codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNMultideductionResidual.lean}
   The proof works in $\mathbb{Z}$ to handle the
 subtraction, then lifts to $\mathbb{Q}$-probability form.}
 \end{theorem}
@@ -4914,7 +5383,7 @@ whenever PLN combines rule-level evidence counts.
 Both theorems extend to $n$-way families via indexed
 generalizations.%
 \footnote{\code{unionCardN\_eq\_twoTerm\_plus\_residualNZ}
-in \codepath{Mettapedia/Logic/PLNMultideductionResidual.lean}.}
+in \codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNMultideductionResidual.lean}.}
 
 \begin{corollary}[No universal additive correction (\claimCore{})]
 \label{cor:no-universal-xi}
@@ -4925,7 +5394,7 @@ $\xi$-correction cannot be a universal constant derived from
 low-order statistics alone.%
 \footnote{Formalized:
 \code{no\_universal\_constant\_correction}
-in \codepath{Mettapedia/Logic/PLNMultideductionResidual.lean}.}
+in \codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNMultideductionResidual.lean}.}
 \end{corollary}
 
 \noindent
@@ -5514,7 +5983,7 @@ met, the accepted result agrees with the full posterior query up to
 the distributional approximation bound of
 Chapter~\ref{ch:error-transport}.%
 \footnote{Formalized:
-\code{ch9\_selector\_rewrite\_threshold\_end\_to\_end\_of\_interval}
+\code{selector\_rewrite\_threshold\_end\_to\_end\_of\_interval}
 in \codepath{Mettapedia/PLN/Core/PLNCanonicalAPI.lean}}
 \end{theorem}
 
@@ -5660,7 +6129,7 @@ $F$ and the target concept~$W$.  Extensional inheritance is the left
 side; intensional inheritance is the exponent on the right.%
 \footnote{Formalized:
 \code{goertzel\_formula} in
-\codepath{Mettapedia/Logic/IntensionalInheritance.lean}
+\codepath{Mettapedia/KR/ConceptGeometry/IntensionalInheritance.lean}
 }
 
 \begin{theorem}[Singleton reduction (\claimCore{})]
@@ -5708,7 +6177,7 @@ family:
 \]
 Each sort has its own evidence extraction and strength computation.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNIntensionalWorldModel.lean}
+\codepath{Mettapedia/PLN/ConceptGeometry/AssocPat/PLNIntensionalWorldModel.lean}
 }
 \end{definition}
 
@@ -5736,7 +6205,7 @@ explicit theorem endpoints.%
 \footnote{Formalized:
 \code{intensionalFromConditional\_eq\_log2\_ratio} and
 \code{intensionalFromXiGeom\_eq\_log2\_ratio} in
-\codepath{Mettapedia/Logic/IntensionalInheritanceSolomonoffBridge.lean}
+\codepath{Mettapedia/KR/ConceptGeometry/Bridges/UniversalAI/IntensionalInheritanceSolomonoffBridge.lean}
 }
 
 
@@ -5754,7 +6223,7 @@ There exists a concrete state with evidence scores $(3, 2, 1)$ for
 contributes nontrivially and the mixed result cannot be expressed
 as any function of only the extensional and ASSOC values.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNIntensionalCanary.lean}
+\codepath{Mettapedia/PLN/ConceptGeometry/AssocPat/PLNIntensionalCanary.lean}
 }
 \end{theorem}
 
@@ -5764,7 +6233,7 @@ general law: the full three-channel model (extensional, ASSOC, PAT)
 is needed.  The corrected model is a typed three-channel mixed
 rule with selector-specialized endpoints.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNIntensionalAssocPatClosure.lean}
+\codepath{Mettapedia/PLN/ConceptGeometry/AssocPat/PLNIntensionalAssocPatClosure.lean}
 }
 
 \medskip\noindent
@@ -5848,7 +6317,7 @@ group action $\varphi : T \to (Q \to Q)$ by quantale automorphisms:
 \end{itemize}%
 \footnote{Formalized:
 \code{TemporalQuantale} class in
-\codepath{Mettapedia/Logic/TemporalQuantale.lean}}
+\codepath{Mettapedia/Algebra/TemporalQuantale.lean}}
 \end{definition}
 
 \noindent
@@ -6259,11 +6728,11 @@ depends on the interaction strength.
 
 The formalization certifies both sides of this story.  For
 \emph{finite-support} MLNs the partition function is finite and the WM bridge
-is an exact identity (Theorem~\ref{thm:mln-wm-strength}).  For
-\emph{countably infinite} MLNs the semantics becomes a Gibbs/DLR measure
-problem, and the formalization proves existence, uniqueness under a uniform
-contraction condition, and a bridge theorem connecting the Gibbs probability
-back to WM-PLN query strength.
+is an exact identity (Theorem~\ref{thm:mln-wm-strength}).  For the
+\emph{countably infinite} case, the formalization proves conditional
+existence theorems for the configured DLR/Gibbs setup, uniqueness under a
+uniform contraction condition, and bridge theorems connecting Gibbs
+probability back to WM-PLN query strength.
 
 A caveat before the theorems: the formalization certifies
 \emph{well-posedness}, not closed-form computation.  For a concrete weight
@@ -6276,8 +6745,9 @@ it is well-defined --- but leaves the approximation algorithm to the runtime.
 
 \medskip
 \noindent
-The first of the three infinite-case theorems establishes that the Gibbs
-specification always admits at least one global probability measure.
+The first of the three infinite-case theorems establishes existence for the
+configured Gibbs specification under the stated countability, exhaustion, and
+boundary-condition data.
 
 \begin{theorem}[Infinite MLN existence on countable domains (\claimConditional{})]
 \label{thm:infinite-mln-existence}
@@ -6349,7 +6819,7 @@ equilibria (phase transitions) opens up.
 \noindent
 Once a DLR measure exists, it can be fed into the WM-PLN bridge.  The
 construction is elementary: a probability measure has total mass~$1$, so
-the \texttt{MassSemantics} record from the WM interface is immediate, and the
+the \texttt{Mettapedia.ProbabilityTheory.MassSemantics} record from the WM interface is immediate, and the
 query strength reduces to the Gibbs probability of the query's cylinder event.
 
 \begin{theorem}[Infinite MLN world-model bridge (\claimConditional{})]
@@ -6378,14 +6848,14 @@ the infinite case, and a clean return map from Gibbs measures back into the
 algebraic WM interface.
 
 \paragraph{The formalization chain.}
-The infinite story is certified across twelve sorry-free files in three
+The infinite story is certified across twelve active Lean files in three
 layers:
 \begin{description}
 \item[Theory.]  \codepath{MarkovLogicInfiniteExistence.lean} (DLR existence
   via compactness), \codepath{MarkovLogicInfiniteUniqueness.lean} (Dobrushin
-  uniqueness via descending-shell contraction, 6{,}758~lines).
+  uniqueness via descending-shell contraction).
 \item[Bridge.]  \codepath{MarkovLogicInfiniteWorldModel.lean} (Gibbs
-  $\to$ \texttt{MassSemantics} $\to$ \texttt{queryStrength}),
+  $\to$ \texttt{Mettapedia.ProbabilityTheory.MassSemantics} $\to$ \texttt{queryStrength}),
   \codepath{MarkovLogicInfiniteBoundaryStability.lean} (geometric shell
   decay), \codepath{MarkovLogicOntologyGrowth.lean} (cross-specification
   exact invariance), \codepath{MarkovLogicIndividuation.lean} (individuated
@@ -6557,8 +7027,8 @@ compiled deduction rewrite.}
 
 \paragraph{The semantic pipeline: from specification to truth value.}
 The full chain from an infinite MLN specification to a PLN truth value
-passes through four stages.  Each stage is a single, sorry-free Lean
-definition or theorem; together they form the return map from Gibbs
+passes through four stages.  Each stage is a single Lean
+definition or theorem in the active WM-PLN development; together they form the return map from Gibbs
 semantics back into the algebraic WM interface.
 
 \begin{figure}[htbp]
@@ -6576,10 +7046,10 @@ semantics back into the algebraic WM interface.
   \node[stage, fill=green!8] (meas) at (0, 3.3)
     {\texttt{ProbabilityMeasure}\;$\mu$};
   \node[stage, fill=orange!8] (mass) at (0, 1.6)
-    {\texttt{MassSemantics}\quad
+    {\texttt{Mettapedia.ProbabilityTheory.MassSemantics}\quad
      $\mathrm{totalMass} = 1$};
   \node[stage, fill=yellow!12] (wm) at (0, 0)
-    {$\mathrm{queryStrength} = \mu(q)$};
+    {$\mathrm{STV}(q)=\langle \mu(q),\,1\rangle$};
 
   \draw[arrow] (spec) -- (meas)
     node[midway, right=10mm, note] {DLR existence};
@@ -6587,7 +7057,7 @@ semantics back into the algebraic WM interface.
     node[midway, right=10mm, note] {$\mu$ is a probability measure};
   \draw[arrow] (mass) -- (wm)
     node[midway, right=10mm, note]
-    {$\langle\mu(q),\;1{-}\mu(q)\rangle$};
+    {$\mu(q)$ = true mass,\quad $1{-}\mu(q)$ = false mass};
 
   % Uniqueness brace
   \draw[thick, red!60!black, decorate,
@@ -6598,7 +7068,9 @@ semantics back into the algebraic WM interface.
 \end{tikzpicture}
 \caption{The infinite MLN $\to$ WM semantic pipeline.  Each arrow is a
   Lean definition or theorem; the left brace marks the scope of the
-  Dobrushin uniqueness guarantee.}
+  Dobrushin uniqueness guarantee. Under uniqueness, the query credal width is
+  zero, so the confidence-like width-complement is $1$; the separate
+  $1-\mu(q)$ quantity is false mass, not confidence.}
 \label{fig:infinite-mln-pipeline}
 \end{figure}
 
@@ -6739,14 +7211,14 @@ $w = 0.2$ (each neighbour multiplies odds by $e^{0.2}\approx 1.22$), the
 Dobrushin budget is $2\times 0.2 = 0.4$, safely below~$1$.  The probability
 that sensor~$(15,23)$ reads high is uniquely determined by the specification,
 regardless of boundary conditions at infinity.  But with $w = 0.6$, the budget
-$2\times 0.6 = 1.2$ exceeds the threshold---this is the regime of the
-classical 2D Ising model at low temperature, the most studied phase transition
-in all of statistical mechanics.  Existence of a Gibbs measure still holds, but
-the proved uniqueness theorem no longer applies: coexisting $+$ and $-$
-equilibria become possible.%
+$2\times 0.6 = 1.2$ exceeds the threshold, so the proved Dobrushin uniqueness
+theorem no longer applies. This points toward the classical low-temperature
+Ising phase-transition story, where plus/minus infinite-volume phases can
+coexist, but the present Lean development does not yet prove that specific 2D
+plus/minus separation.%
 \footnote{Formalized in
 \codepath{Mettapedia/Logic/MarkovLogicInfiniteGridExample.lean}
-(430~lines, 0~sorry).  The proof reuses the full pipeline:
+(0~sorry in the current slice).  The proof reuses the full pipeline:
 \code{gridClassicalSpec\_uniformSmallTotalInfluence},
 \code{grid\_uniqueMeasure},
 \code{grid\_wmBridge\_unique}.}
@@ -7320,7 +7792,7 @@ $P(W|x)$ scores now give approximate intensional-inheritance strengths with a
 proved error envelope that shrinks as the approximation budget
 grows.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/IntensionalInheritanceApproximationBridge.lean}
+\codepath{Mettapedia/KR/ConceptGeometry/Bridges/UniversalAI/IntensionalInheritanceApproximationBridge.lean}
 (0~sorry).}
 
 A concrete end-to-end example instantiates the full bridge: a two-step
@@ -7603,7 +8075,7 @@ The practical action-rendering bridges into the meaning/WM layer, and the
 public WM-grounding API now covers three lanes, not just one: Gewirth PGC,
 universal-duty/non-maleficence, and universal-duty/consent.  All five ethical
 grounds (asserted, Gewirth PGC, universal duty, care relation, consequentialist)
-now carry non-trivial witnesses via \code{Witnessed₀}.%
+now carry non-trivial witnesses via \code{Witnessed}\(_0\).%
 \footnote{Formalized in
 \codepath{Mettapedia/CognitiveArchitecture/GodelClaw/Ethics/MetaEthicsTrustTriangleExample.lean}
 and
@@ -7626,7 +8098,7 @@ trust triangle:
   non-maleficence.  Resolver recommends \emph{lock down}, budget
   52~comparisons.  This case also exercises the candidate-local
   consequentialist witness, verifying that the
-  \code{WitnessedForCandidateSet₀} machinery works on a live choice set.
+  \code{WitnessedForCandidateSet}\(_0\) machinery works on a live choice set.
 \end{itemize}
 \noindent
 Each case provides a proved dominant admissible action, an explicit polynomial
@@ -7774,7 +8246,7 @@ The WM calculus adds two things:
   \footnote{Formalized:
   \code{noisyOrDeltaVariance\_le\_sumVariance} and
   \code{deltaConfidence\_single} in
-  \codepath{Mettapedia/Logic/PLNNoisyOr.lean}
+  \codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNNoisyOr.lean}
   (50~theorems, 0~sorry).}
 \end{itemize}
 
@@ -7848,6 +8320,116 @@ converts this to PLN evidence $(n^+, n^-) = (1.2, 0.3)$ with
 strength $0.8$ and confidence $0.6$---the same belief, now
 carrying evidence counts that support revision and forgetting.}
 
+\begin{example}[Temporal chaining: what the \texttt{q r m} stream says]
+\label{ex:qrm-temporal-chaining}
+Consider the following finite event stream:
+\begin{quote}
+\small\ttfamily
+k a q r m b h t q r m s p q n r c q r z d m a r\\
+q h q r m b l q r m t c q r v n p q r m s
+\end{quote}
+There are several different questions one might accidentally call
+``$q \to m$''.  They are not the same question.
+
+\medskip
+\begin{center}
+\small
+\begin{tabular}{p{0.22\linewidth}p{0.18\linewidth}p{0.48\linewidth}}
+\toprule
+\textbf{Question} & \textbf{Count in the stream} & \textbf{Meaning} \\
+\midrule
+$q \to r$ & $7/9$ & after seeing $q$, expect $r$ next often \\
+$r \to m$ & $5/9$ & after seeing $r$, expect $m$ next sometimes \\
+$q \to m$ in one step & $0/9$ & $m$ never appears immediately after $q$ \\
+$(q,r) \to m$ & $5/7$ & once $q$ is followed by $r$, $m$ is likely next \\
+$q \to r \to m$ in two steps & $5/9$ & five of the nine $q$'s start a $qrm$ pattern \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Here $(q,r)$ means a two-event context: the last two events were
+$q$ and then $r$.  It is not the same as asking what follows $q$
+alone.  The common mistake is to flatten all of these into one
+generic ``$q \to m$'' question.
+
+\noindent
+So the plain-language answer is:
+\[
+\boxed{\begin{gathered}
+\text{Do not believe immediate } q \to m.\\
+\text{Do believe the mediated pattern } q \to r \to m.
+\end{gathered}}
+\]
+If you have seen only $q$, the next useful prediction is $r$, not
+$m$.  If you have seen $q$ followed by $r$, then $m$ is the good
+prediction.  This is the answer the world-model view wants us to
+represent.
+
+NARS gives a useful scalar warning for the collapsed claim.  Its
+deduction rule derives a weak chain estimate for ``$q$ leads to
+$m$'':
+\[
+  \langle 35/81,\;7/20\rangle
+  \approx \langle 0.432,\;0.350\rangle.
+\]
+Revising that with the direct negative one-step evidence
+$\langle 0,\;0.9\rangle$ gives
+\[
+  \langle 245/10044,\;124/137\rangle
+  \approx \langle 0.024,\;0.905\rangle.
+\]
+As a one-number warning, this is sensible: the collapsed one-step
+claim $q \to m$ should be near zero.
+
+A deliberately naive scalar PLN calculation gives a different scalar
+if we force the same collapsed question through the full deduction
+formula using the
+stream marginals $P(q)=P(r)=9/45$ and $P(m)=6/45$:
+\[
+  \text{chain estimate} =
+  \langle 71/162,\;0.9\rangle
+  \approx \langle 0.438,\;0.9\rangle,
+\]
+and naive scalar revision with the direct negative packet gives
+\[
+  \langle 71/324,\;18/19\rangle
+  \approx \langle 0.219,\;0.947\rangle.
+\]
+This is not the answer we should trust for the one observed stream.
+The reason is not that PLN arithmetic is meaningless.  The reason is
+that the chain estimate and the direct one-step estimate were both
+computed from the same 45 observations.  Revision is evidence
+addition.  You cannot get more evidence by counting the same data
+twice and pretending that it came from two independent experiments.
+Evidence addition is licensed when the packets are fresh or
+provenance-disjoint.  Here they are not fresh: the same $q$ positions
+are being reused.
+
+WM-PLN therefore gives more guidance than either bare scalar:
+\begin{enumerate}
+\item Ask the right query.  The immediate query $q \to m$ is false in
+  this stream; the mediated query $q \to r \to m$ is supported.
+\item Keep the structured answer.  Store $q \to r$ and
+  $(q,r)\to m$ rather than collapsing everything into one
+  unconditional $q \to m$ truth value.
+\item Do not revise same-stream derived evidence with same-stream
+  direct evidence as if it were new data.
+\item If an independent validation stream later supplies a direct
+  $q \to m$ estimate, then revision is legitimate; the provenance
+  stamps are disjoint.
+\end{enumerate}
+
+\noindent
+This example is formalized in Lean and mirrored by two runtime probes:
+\begin{flushleft}
+\footnotesize
+\codepath{Mettapedia/Examples/PLN/TemporalChainingExample.lean}\\
+\codepath{hyperon/PeTTa/examples/nars\_temporal\_sequence\_probe.metta}\\
+\codepath{hyperon/PeTTa/examples/pln\_temporal\_sequence\_probe.metta}
+\end{flushleft}
+\end{example}
+
 
 %% ═══════════════════════════════════════════════════════════════
 \section{PLN v0.9 Subsumption}
@@ -7868,7 +8450,7 @@ rule's stated side conditions.  Twenty conformance tests---including
 the classic DeductionRevision and RavenInheritance
 examples---verify exact numerical agreement.%
 \footnote{Formalized:
-\codepath{Mettapedia/Logic/PLNClassicExamples.lean}
+\codepath{Mettapedia/Examples/PLN/ClassicExamples.lean}
 (20~conformance tests, all by \code{decide}).}
 \end{theorem}
 
@@ -8165,7 +8747,7 @@ The formalization operates at three tiers of generality:
   finiteness constraint.  The evidence carriers (binary over
   $\mathbb{R}_{\ge 0}^\infty$, Normal-Gamma over~$\mathbb{R}$)
   and view projections are explicitly continuous.  The infinitary
-  MLN layer (77~theorems, 0~sorry) and FOL/PredCode infinitary
+  MLN layer and FOL/PredCode infinitary
   completeness theorems (34~theorems) demonstrate extension to
   countable and uncountable domains.  The gas sensor, steel
   fault, and NAB application demos all use $\mathbb{R}$-valued
@@ -8224,9 +8806,17 @@ applications, but the experimental demonstration is incomplete.
 
 The Universal Prediction module explores connections between the
 world-model calculus and algorithmic information theory.  This module
-is work-in-progress and is not part of the stable core narrative.
-Its theorems are not referenced by the main development, and its
-sorry count is nonzero.
+is still broader and more exploratory than the stable core narrative.
+However, the finite-alphabet Solomonoff layer and its controlled-HMM
+bridge are now theorem-grade and directly connected to the WM-facing
+development: the finite-alphabet universal mixture is concrete, the
+controlled fixed-action-stream regret theorem is proved, and the
+controlled-HMM export API reuses it.  What remains open is the
+genuinely action-aware universal mixture and the broader integration of
+the exploratory universal-prediction modules.  So the honest status is
+mixed: the core controlled-HMM/Solomonoff seam is now stable and
+sorry-free, while the larger universal-prediction program remains
+work-in-progress.
 
 \section{Codebase Organization}
 
@@ -8340,6 +8930,32 @@ would extend to a KS-Amplitude-QuantumMeasure triangle.
 The \code{universalEnsembleWorldModel} would then provide
 amplitudes for any typed rewrite system---a formal grounding
 for ``It from Bit'' at the evidence layer.
+
+The current formalization has begun this boundary without claiming the
+full quantum calculus.  The file
+\codepath{Mettapedia/PLN/TruthValues/PLNAmplitudePhase.lean} proves that ordinary
+binary PLN strength is recovered as the Born shadow of the Hellinger
+amplitude, that the ordinary typed-STV projection forgets relative
+phase, and that the complex amplitude
+$r\exp(i\theta)$ satisfies the exact two-path interference law
+$|r e^{i\theta}+s e^{i\phi}|^2
+= r^2+s^2+2rs\cos(\theta-\phi)$.  It also reuses the
+two-dimensional Knuth--Skilling-style algebra classification:
+the negative-$\mu$ carrier is equivalent to $\mathbb{C}$ and is exactly
+the positive-definite conjugate-norm regime, while the dual-number and
+split-complex carriers fail that gate.  Thus standard PLN is the real
+phaseless shadow; a waveform or quantum PLN would need a separate phase
+semantics rather than another confidence formula.
+
+A useful future-work witness for the infinitary side is now more sharply
+split. A first concrete infinitary contrast is already formalized: a
+geometrically reinforced half-line yields positive origin-spin envelope
+width, while the zero-weight zero-field grid collapses under the Dobrushin
+budget. What remains open is the genuinely classical 2D low-temperature
+Ising plus/minus separation, where two distinct infinite-volume Gibbs
+measures are constructed and shown to separate a named query. That is the
+right next phase-coexistence crown linking infinite MLNs, projective
+completion, and imprecise de~Finetti.
 
 \section{Universality}
 
@@ -8570,11 +9186,11 @@ detector (binary evidence) form a product state.  Sleep
 consolidation is verified: morning $+$ night batch $=$ sequential
 update.  Confidence grows monotonically with observations.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNBrokenSensorDemo.lean} (420~lines).}
+\codepath{Mettapedia/Examples/PLN/BrokenSensorDemo.lean} (420~lines).}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{../results/figures/broken_sensor.pdf}
+\wmplnincludegraphics[width=0.85\textwidth]{../results/figures/broken_sensor.pdf}
 \caption{Broken sensor demo.  Gray dashed: prior predictive.
   Blue: posterior after morning shift ($\sim$16\textdegree{}C).
   Red: posterior after night shift ($\sim$22\textdegree{}C).
@@ -8591,7 +9207,7 @@ exceedance probabilities remains a valid probability, bounded
 between the components.  Machine~B is $3.5\times$ more likely to
 produce defects than Machine~A.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNWidgetFactoryDemo.lean} (422~lines).}
+\codepath{Mettapedia/Examples/PLN/WidgetFactoryDemo.lean} (422~lines).}
 
 \paragraph{Kalman filter wake/sleep.}
 A 1D random-walk tracker with noisy observations.  The flagship
@@ -8601,7 +9217,7 @@ theorem: batch replay of deferred observations yields the
 \code{filterOrbit} composed twice).  This is the temporal
 counterpart of sleep consolidation.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNKalmanSleepDemo.lean} (374~lines).}
+\codepath{Mettapedia/Examples/PLN/KalmanSleepDemo.lean} (374~lines).}
 
 
 \section{Gas Sensor Array Drift}
@@ -8659,7 +9275,7 @@ underlying update laws}.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../results/figures/gas_sensor_drift.pdf}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/gas_sensor_drift.pdf}
 \caption{Gas sensor array drift.  Solid curves: batch~1
   posterior predictive (2007).  Dashed: consolidated posterior
   after both batches.  Toluene shows dramatic drift: batch~10
@@ -8670,7 +9286,7 @@ underlying update laws}.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../results/figures/gas_drift_protocols.pdf}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/gas_drift_protocols.pdf}
 \caption{Gas sensor drift protocols on the full 128-feature
   representation.  Cumulative replay is the strongest average
   protocol in both the 3-gas and 6-gas settings.}
@@ -8707,7 +9323,7 @@ composition is safe for this lane.%
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../results/figures/gas_policy_frontier.pdf}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/gas_policy_frontier.pdf}
 \caption{Sequential gas-drift governance policies.  Each point
   is a batch-level retraining policy over batches~2\ldots10,
   trading sample-weighted accuracy against label budget.
@@ -8751,7 +9367,7 @@ the evidence algebra.%
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../results/figures/steel_classification.pdf}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/steel_classification.pdf}
 \caption{Steel fault classification.  \emph{Left:} Student-$t$
   predictive densities for each fault type after 5~observations;
   K\_Scratch (red) is clearly separated rightward.  \emph{Right:}
@@ -8791,7 +9407,7 @@ which are set from the training portion of the NAB stream.%
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../results/figures/nab_kalman_tracking.pdf}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/nab_kalman_tracking.pdf}
 \caption{NAB machine temperature: Kalman tracking with anomaly
   detection.  The posterior predictive interval (shaded)
   narrows as evidence accumulates; observations outside the
@@ -8832,7 +9448,7 @@ state as sequential online processing.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../results/figures/gjp_forecasting.pdf}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/gjp_forecasting.pdf}
 \caption{GJP forecast aggregation.  WM reliability weighting
   improves Brier and log scores over unweighted and top-$k$
   pooling baselines on year-4 binary and multi-option questions.}
@@ -8932,7 +9548,7 @@ networks.  A worked example on a fork+chain fixture with all
 three modes---clean hard-gated chaining, bounded-mode interval
 certification, and soft-mode fallback---is kernel-checked.%
 \footnote{Formalized in
-\codepath{Mettapedia/Logic/PLNProbGuardedAdmissibilityDemo.lean}
+\codepath{Mettapedia/PLN/RuleFamilies/HigherOrder/PLNProbGuardedAdmissibilityDemo.lean}
 (13~theorems, 0~sorry).}
 
 
@@ -9119,7 +9735,7 @@ the combined confidence is computed via variance propagation
 through the noisy-OR function.  Combining more mechanisms
 provably increases confidence
 (\code{noisyOrDeltaVariance\_le\_sumVariance} in
-\codepath{Mettapedia/Logic/PLNNoisyOr.lean}).
+\codepath{Mettapedia/PLN/RuleFamilies/FirstOrder/PLNNoisyOr.lean}).
 
 This answers an open question raised at the Hyperon Workshop
 (March 2026): ``Since EM is done outside of PLN, how do we
@@ -9140,9 +9756,9 @@ question---\emph{which genes does a SNP influence that direct evidence
 discovered patterns.
 
 We apply the typed backward chainer (\code{nilbc},
-Chapter~\ref{ch:inference}) to the same genomic KB, augmented with
+Chapter~\ref{ch:intensional}) to the same genomic KB, augmented with
 co-regulation and co-expression patterns mined by the Hyperon pattern
-miner (Section~\ref{sec:pln-selector}).  Three typed PLN rules
+miner (Section~\ref{sec:selectors}).  Three typed PLN rules
 serve as inference steps:
 \begin{enumerate}
 \item \textbf{Direct target}: eQTL link $\to$ gene is a target;
@@ -9190,7 +9806,7 @@ relation type, preventing the circular chains that plague deep
 single-relation chaining.
 
 We extend the knowledge base with 132{,}556 human Gene$\to$Pathway
-edges from Reactome~\cite{Reactome2022} (124 pathways, up to 2{,}000
+edges from Reactome~\cite{Fabregat2018Reactome} (124 pathways, up to 2{,}000
 genes per pathway, 35{,}738 reachable genes).  Three additional
 typed PLN rules:
 \begin{enumerate}
@@ -9253,7 +9869,7 @@ reads ``pathway-mediated target via co-regulation transfer
 (rs10000544$\leftrightarrow$rs10000795$\to$Gene$_1$) and
 shared Reactome pathway membership with Gene$_2$.''
 
-Adding Hetionet~\cite{Himmelstein2017} disease associations (42~edges
+Adding Hetionet~\cite{Himmelstein2017Rephetio} disease associations (42~edges
 for our genes) and compound--target bindings (15~edges) completes the
 \emph{variant-to-drug} chain.  Three additional typed rules:
 \begin{enumerate}
@@ -9350,7 +9966,7 @@ CDO1 (cysteine dioxygenase type~1, chr5q22.3) catalyzes the
 rate-limiting step in taurine biosynthesis: cysteine $\to$
 cysteine sulfinic acid.  Taurine modulates blood pressure via
 vasodilation, and taurine supplementation trials show
-antihypertensive effects~\cite{Militante2004Taurine}.  The
+antihypertensive effects~\cite{Militante2002Taurine}.  The
 backward chainer identified this chain from 58~eQTL SNPs
 (tissue-broad, effect-strong) and Hetionet's CDO1--hypertension
 annotation.  Tissue extraction confirmed 723 eQTL variants
@@ -9762,7 +10378,7 @@ the WM update took constant time, not $O(N)$ MCMC samples.}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../results/figures/pplbench_normal_holdout.pdf}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/pplbench_normal_holdout.pdf}
 \caption{Normal-Normal holdout comparison.  Stan (NUTS) vs.\
   WM-PLN on held-out data: identical posteriors, $O(1)$~vs.\
   $O(N)$ updates.  The PLL difference is $< 10^{-10}$ across
@@ -9788,7 +10404,7 @@ both the carrier and the full inference procedure are exact.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{../results/figures/pplbench_normal_normal_adaptive_pll.png}
+\wmplnincludegraphics[width=0.85\textwidth]{../results/figures/pplbench_normal_normal_adaptive_pll.png}
 \caption{Hook-B Adaptive Normal-Normal: mixture posterior over
   prior-variance hypotheses.  The adaptive lane matches the
   universal prediction bound.}
@@ -9821,7 +10437,7 @@ dimension changes.}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{../results/figures/pplbench_dirichlet_categorical_pll.png}
+\wmplnincludegraphics[width=0.85\textwidth]{../results/figures/pplbench_dirichlet_categorical_pll.png}
 \caption{Dirichlet-Categorical lane: WM-PLN predictive
   log-likelihood matches the analytical conjugate posterior.}
 \label{fig:pplbench-dirichlet}
@@ -9924,21 +10540,21 @@ part of the evidence state.
 \centering
 \begin{minipage}{0.48\textwidth}
 \centering
-\includegraphics[width=\textwidth]{../results/figures/pplbench_crowd_sourced_annotation_pll.png}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/pplbench_crowd_sourced_annotation_pll.png}
 \end{minipage}\hfill
 \begin{minipage}{0.48\textwidth}
 \centering
-\includegraphics[width=\textwidth]{../results/figures/pplbench_n_schools_pll.png}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/pplbench_n_schools_pll.png}
 \end{minipage}
 
 \medskip
 \begin{minipage}{0.48\textwidth}
 \centering
-\includegraphics[width=\textwidth]{../results/figures/pplbench_logistic_regression_pll.png}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/pplbench_logistic_regression_pll.png}
 \end{minipage}\hfill
 \begin{minipage}{0.48\textwidth}
 \centering
-\includegraphics[width=\textwidth]{../results/figures/pplbench_robust_regression_pll.png}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/pplbench_robust_regression_pll.png}
 \end{minipage}
 \caption{Remaining PPLBench lanes.
   \emph{Top left:} crowd-sourced annotation (EM scheduler).
@@ -9958,7 +10574,7 @@ comparison.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../results/figures/pplbench_refresh_checks.pdf}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/pplbench_refresh_checks.pdf}
 \caption{Cross-lane refresh verification.  All eight lanes pass
   numerical agreement checks between the Python reference
   implementation and the Lean-specified carrier semantics.}
@@ -10147,7 +10763,7 @@ narrow intervals; reliability filtering mostly reopens them.}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../results/figures/ai_outcomes_assumption_ladder.pdf}
+\wmplnincludegraphics[width=\textwidth]{../results/figures/ai_outcomes_assumption_ladder.pdf}
 \caption{Assumption ladder.  At A1, weak direct-target numerics
   narrow some lenses (colored intervals).  At A2, requiring
   calibrated sources reopens them to full width---the calculus
@@ -10357,19 +10973,19 @@ Path & Lines & Thms & Book refs \\
 \endhead
 \multicolumn{4}{@{}l}{\emph{Foundations (Part~II)}} \\
 \midrule
-\code{Logic/PLNWorldModelGeneric} & 254 & 12 & Ch~3--4 \\
-\code{Logic/BinaryEvidence} & 1597 & 44 & Ch~4 \\
-\code{Logic/PLNNoisyOr} & 765 & 50 & Ch~4, 22 \\
-\code{Logic/WorldModelOverlap} & $\sim$120 & 7 & Ch~3 \\
+\code{PLN/WorldModel/PLNWorldModelGeneric} & 254 & 12 & Ch~3--4 \\
+\code{PLN/Evidence/BinaryEvidence} & 1597 & 44 & Ch~4 \\
+\code{PLN/RuleFamilies/FirstOrder/PLNNoisyOr} & 765 & 50 & Ch~4, 22 \\
+\code{PLN/WorldModel/WorldModelOverlap} & $\sim$120 & 7 & Ch~3 \\
 \code{PLN/Bridges/ProbabilityTheory/EvidenceNormalGammaLattice} & $\sim$150 & 10 & Ch~4 \\
 \code{Examples/PLN/MapleCourtDemo} & 906 & 47 & Ch~2--6 \\
 \code{Examples/PLN/WMDerivationTrackingDemo} & 453 & 31 & Ch~5 \\
-\code{Logic/EvidentialLedger} & 114 & 2 & Ch~5 \\
+\code{PLN/Evidence/EvidentialLedger} & 114 & 2 & Ch~5 \\
 \code{Languages/GF/SUMO/PainEvidenceWM} & 192 & 10 & Ch~5 \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Core Theory (Part~III)}} \\
 \midrule
-\code{Logic/PLNBayesNetInference} & 404 & 7 & Ch~10 \\
+\code{PLN/WorldModel/BayesNet/PLNBayesNetInference} & 404 & 7 & Ch~10 \\
 \code{Logic/DDLPlus/Core} & 410 & 11 & Ch~15 \\
 \code{Logic/DDLPlus/WMBridge} & 133 & 4 & Ch~16 \\
 \code{Logic/DDLPlus/Theorems} & 319 & 31 & Ch~15 \\
@@ -10415,36 +11031,36 @@ Path & Lines & Thms & Book refs \\
 \compactcodepath{UniversalAI/GodelMachine}{MetaGoalUniversalApproximationBridge} & 75 & 1 & Ch~16 \\
 \compactcodepath{UniversalAI/GodelMachine}{MetaGoalUniversalApproximationExample} & 164 & 3 & Ch~16 \\
 \compactcodepath{UniversalAI/GodelMachine}{PLNPatternMinerSelectorExample} & 340 & 5 & Ch~16 \\
-\compactcodepath{CogArch/GodelClaw/Ethics}{ProtectedGoals} & 363 & 9 & Ch~16 \\
-\compactcodepath{CogArch/GodelClaw/Ethics}{BodhisattvaExample} & 391 & 8 & Ch~16 \\
-\compactcodepath{CogArch/GodelClaw/Ethics}{FoundationalMeaningAgencyWMBridge} & 348 & 10 & Ch~16 \\
-\compactcodepath{CogArch/GodelClaw/Ethics}{FoundationalMeaningAgencyExample} & 235 & 5 & Ch~16 \\
-\compactcodepath{CogArch/GodelClaw/Ethics}{EthicalDecisionProblems} & 161 & 5 & Ch~16 \\
-\compactcodepath{CogArch/GodelClaw/Ethics}{EthicalDecisionProblemCaseStudies} & 973 & 18 & Ch~16 \\
-\compactcodepath{CogArch/GodelClaw/Ethics}{CoupledCommunitiesMeaningAgencyExample} & 196 & 4 & Ch~16 \\
+\compactcodepath{CognitiveArchitecture/GodelClaw/Ethics}{ProtectedGoals} & 363 & 9 & Ch~16 \\
+\compactcodepath{CognitiveArchitecture/GodelClaw/Ethics}{BodhisattvaExample} & 391 & 8 & Ch~16 \\
+\compactcodepath{CognitiveArchitecture/GodelClaw/Ethics}{FoundationalMeaningAgencyWMBridge} & 348 & 10 & Ch~16 \\
+\compactcodepath{CognitiveArchitecture/GodelClaw/Ethics}{FoundationalMeaningAgencyExample} & 235 & 5 & Ch~16 \\
+\compactcodepath{CognitiveArchitecture/GodelClaw/Ethics}{EthicalDecisionProblems} & 161 & 5 & Ch~16 \\
+\compactcodepath{CognitiveArchitecture/GodelClaw/Ethics}{EthicalDecisionProblemCaseStudies} & 973 & 18 & Ch~16 \\
+\compactcodepath{CognitiveArchitecture/GodelClaw/Ethics}{CoupledCommunitiesMeaningAgencyExample} & 196 & 4 & Ch~16 \\
 \compactcodepath{Logic}{UniversalPredictionConditionalApproximation} & 230 & 8 & Ch~16 \\
 \compactcodepath{Logic}{IntensionalInheritanceApproximationBridge} & 223 & 7 & Ch~16 \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Applications (Part~VI)}} \\
 \midrule
-\code{Logic/PLNBrokenSensorDemo} & 420 & 31 & Ch~20 \\
-\code{Logic/PLNWidgetFactoryDemo} & 422 & 30 & Ch~20 \\
-\code{Logic/PLNKalmanSleepDemo} & 374 & 35 & Ch~20 \\
+\code{Examples/PLN/BrokenSensorDemo} & 420 & 31 & Ch~20 \\
+\code{Examples/PLN/WidgetFactoryDemo} & 422 & 30 & Ch~20 \\
+\code{Examples/PLN/KalmanSleepDemo} & 374 & 35 & Ch~20 \\
 \code{Examples/PLN/WMGasSensorDriftDemo} & 652 & 58 & Ch~20 \\
 \code{Examples/PLN/WMSteelFaultDemo} & 568 & 46 & Ch~20 \\
 \code{Examples/PLN/WMNABSleepDemo} & 344 & 30 & Ch~20 \\
 \code{Examples/PLN/GJPForecastDemo} & 255 & 14 & Ch~20 \\
 \compactcodepath{PLN/WorldModel/OrderCost}{PLNWorldModelOrderCostGasPolicyDemo} & 155 & 6 & Ch~20 \\
 \code{Examples/PLN/BioHypothesisGeneration} & 635 & 36 & Ch~22 \\
-\code{Logic/PLNGWASHigherOrderBridge} & 310 & 17 & Ch~22 \\
+\code{PLN/RuleFamilies/HigherOrder/PLNGWASHigherOrderBridge} & 310 & 17 & Ch~22 \\
 \code{Examples/PLN/WMDemandDemo} & 258 & 27 & Ch~12 \\
 \code{Examples/PLN/WMForkDemandDemo} & $\sim$300 & 23 & Ch~12 \\
 \code{Examples/PLN/WMUWCSEGateDemo} & 177 & 12 & Ch~16 \\
 \code{PLN/Bridges/ProbabilityTheory/EvidenceDirichletQuantale} & $\sim$200 & 13 & Ch~2, 4 \\
-\code{Logic/PLNProbGuardedAdmissibilityDemo} & $\sim$200 & 13 & Ch~21 \\
+\code{PLN/RuleFamilies/HigherOrder/PLNProbGuardedAdmissibilityDemo} & $\sim$200 & 13 & Ch~21 \\
 \compactcodepath{PLN/WorldModel/OrderCost}{PLNWorldModelOrderCostProvenanceDemo} & 255 & 5 & Ch~12 \\
-\code{Logic/PLNQuantaleDivergence} & 121 & 3 & Ch~4 \\
-\code{Logic/BooleanHeytingBridge} & $\sim$100 & 4 & Ch~4 \\
+\code{PLN/RuleFamilies/QuantaleSemantics/PLNQuantaleDivergence} & 121 & 3 & Ch~4 \\
+\code{PLN/Bridges/Logic/BooleanHeytingBridge} & $\sim$100 & 4 & Ch~4 \\
 \code{Examples/PLN/AIOutcomesDemo} & 280 & 13 & Ch~24 \\
 \midrule
 \textbf{Total (book-referenced files)} & \textbf{$\sim$19,000+} & \textbf{$\sim$950} & \\
@@ -10464,7 +11080,7 @@ has 0~sorry and 0~\code{native\_decide}.
 \label{app:code-nav}
 
 The formalization lives in the Lean~4 project at
-\code{lean-projects/mettapedia/}, built with Lean~4.28.0 and
+\code{Mettapedia/lean/mettapedia/}, built with Lean~4.28.0 and
 Mathlib~v4.28.0 (\code{lake build}).
 
 \begin{description}

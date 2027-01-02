@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitutionComposition
-import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
-import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitutionComposition
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
+public import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
 
 /-!
 # Occurrence-indexed support for hereditary rho Cost normalization
@@ -17,6 +19,9 @@ The support of a semantic atom is the greatest suffix common to all of its
 occurrence contexts.  Merely choosing an arbitrary common suffix is too weak:
 it can discard binders on which the atom depends.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -266,18 +271,18 @@ end OccurrenceClassSupport
 
 /-- Two semantic classes, each with two positional occurrences and a distinct
 nonempty greatest common suffix. -/
-private def twoClassAvailable : Bool × Bool → List Bool
+def twoClassAvailable : Bool × Bool → List Bool
   | (false, false) => [false, true]
   | (false, true) => [true]
   | (true, false) => [true, false]
   | (true, true) => [false]
 
-private theorem twoClass_surjective :
+theorem twoClass_surjective :
     Function.Surjective (Prod.fst : Bool × Bool → Bool) := by
   intro semanticClass
   exact ⟨(semanticClass, false), rfl⟩
 
-private noncomputable def twoClassSupport :
+noncomputable def twoClassSupport :
     OccurrenceClassSupport (Item := Bool)
       (Prod.fst : Bool × Bool → Bool) :=
   OccurrenceClassSupport.ofSurjective twoClassAvailable twoClass_surjective
@@ -331,7 +336,7 @@ theorem twoClassSupport_retains_distinct_greatestSuffixes :
 
 /-- Two occurrence contexts sharing a nonempty tail.  The second occurrence
 is exactly that tail, so it witnesses maximality directly. -/
-private def suffixCanaryAvailable {Item : Type} (head tail : Item) :
+def suffixCanaryAvailable {Item : Type} (head tail : Item) :
     Bool → List Item
   | false => [head, tail]
   | true => [tail]
@@ -934,7 +939,7 @@ inductive CostStaticSemanticLeafSafeAt
       {decodesName : decodeCostRegionSourceVariableName occurrence.name =
         some sourceName}
       {targetLookup : targetFree sourceName = some targetType}
-      {decodesType : decodeCostStaticTypeExpr source color targetType =
+      {decodesType : CostStaticTypeImage.decode source.theory color targetType =
         some sourceType}
       {bound : List TypeExpr}
       (safe : (WellSorted.HasType.fvar
@@ -1299,7 +1304,7 @@ private theorem reflectiveSupportSafeAt_collectionData
                 binderImage) ∨
       (∃ rule parameterName elementType,
         ∃ _membership : rule ∈ source.costWholeLanguage.terms,
-          ∃ _parameterShape : rule.params =
+          ∃ _parameterShape : rule.bareParams =
               [.simple parameterName
                 (.collection collectionType elementType)],
             ∃ elementsTyped : WellSorted.ElementsHaveType
@@ -1326,7 +1331,7 @@ private theorem collectionConstructorSafeAt_elements
     {parameterName : String} {collectionType : CollType}
     {elements : List Pattern} {rest : Option String} {elementType : TypeExpr}
     {membership : rule ∈ source.costWholeLanguage.terms}
-    {parameterShape : rule.params =
+    {parameterShape : rule.bareParams =
       [.simple parameterName (.collection collectionType elementType)]}
     {elementsTyped : WellSorted.ElementsHaveType source.costWholeLanguage
       targetFree targetBound elements elementType}
@@ -1751,15 +1756,17 @@ theorem collectionElementsSafe
     cases color with
     | base =>
         have parameterEquality :=
-          costBaseConstructor_params_eq_map_of_mem_wrappedLabels source rule
+          costBaseConstructor_params_eq_map_of_mem_wrappedLabels source.continuationRetyping rule
             ruleMembership wrappedMembership
-        have targetShape : (costBaseConstructor source.cut rule).params =
+        have targetShape : (costBaseConstructor source.cut rule).bareParams =
             [.simple parameterName
               (.collection collectionType
                 (mapTypeExpr (CostStaticColor.base.symbols source)
                   sourceElementType))] := by
-          simp [parameterEquality, parameterShape,
-            mapTermParam_costBaseStaticSymbols, CostStaticColor.symbols,
+          apply (GrammarRule.bareParams_cons_iff _ _ _).mpr
+          refine ⟨by simpa using ((GrammarRule.bareParams_cons_iff _ _ _).mp parameterShape).1, ?_⟩
+          simp [parameterEquality, ((GrammarRule.bareParams_cons_iff _ _ _).mp parameterShape).2,
+            mapTermParam_costBaseStaticSymbols, CostStaticColor.symbols, CostStaticColor.symbolsOf,
             mapParameterType, costBaseTypeExpr]
         have selectedSafe :
             (WellSorted.HasType.collectionConstructor (rest := rest)
@@ -1778,20 +1785,22 @@ theorem collectionElementsSafe
             (parameterShape := targetShape) (elementsTyped := elementsTyped)
             collectionDeterministic selectedSafe⟩
     | wrapped =>
-        let authored : StructuralMorphism.AuthoredConstructor
+        let authored : StructuralMorphism.DeclaredConstructor
             source.theory.presentation.presentation := ⟨rule, ruleMembership⟩
         have wrappedConstructor : authored ∈
             source.continuationRetyping.wrappedConstructors :=
           (source.continuationRetyping.mem_wrappedLabels_iff authored).mp
             wrappedMembership
         have targetShape :
-            (costWrappedConstructor (theory := source.theory) rule).params =
+            (costWrappedConstructor (theory := source.theory) rule).bareParams =
               [.simple parameterName
                 (.collection collectionType
                   (mapTypeExpr (CostStaticColor.wrapped.symbols source)
                     sourceElementType))] := by
-          simp [costWrappedConstructor, parameterShape,
-            CostStaticColor.symbols, mapParameterType, costWrappedTypeExpr]
+          apply (GrammarRule.bareParams_cons_iff _ _ _).mpr
+          refine ⟨((GrammarRule.bareParams_cons_iff _ _ _).mp parameterShape).1, ?_⟩
+          simp [costWrappedConstructor, ((GrammarRule.bareParams_cons_iff _ _ _).mp parameterShape).2,
+            CostStaticColor.symbols, CostStaticColor.symbolsOf, mapParameterType, costWrappedTypeExpr]
         have selectedSafe :
             (WellSorted.HasType.collectionConstructor (rest := rest)
               (source.costWrappedConstructor_mem_costWhole authored
@@ -2185,7 +2194,7 @@ end
 
 /-! ### Carrier-erasure canary -/
 
-private def planOccurrenceAvailabilityCanary (source : CIGSLT)
+def planOccurrenceAvailabilityCanary (source : CIGSLT)
     (available : List TypeExpr) : CostStaticPlanDecoration source :=
   .mk [] [] available .hole (.fvar "target") (.base "Canary") []
     (.fvar "source")
@@ -2390,7 +2399,7 @@ theorem classValueSafeAt
     profile.classSupport.occurrenceAvailable position.1
   obtain ⟨representative, representativeClass⟩ :=
     profile.exists_representative slot
-  letI : Nonempty Fiber := ⟨⟨representative, representativeClass⟩⟩
+  let : Nonempty Fiber := ⟨⟨representative, representativeClass⟩⟩
   have greatest : GreatestCommonSuffix fiberAvailable
       (profile.classSupport.classAvailable slot) := by
     constructor
@@ -2448,7 +2457,7 @@ structure ClassValueSupport
 and the independent root-footprint obligation.  The latter is kept as an
 explicit argument because support safety below an internal binder does not
 entail a root-level suffix. -/
-def classValueSupport
+theorem classValueSupport
     {source : CIGSLT} {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     {occurrences : List CostRegionOccurrence}

@@ -1,13 +1,18 @@
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCrossRowFactorization
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorDictionary
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovObservedInference
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCrossRowFactorization
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorDictionary
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovObservedInference
 
 /-!
 # Generator Hierarchy Characterization
 
 Collapse and separation facts for finite-token generator laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -111,8 +116,7 @@ theorem iterJoin_isProbability (α : Type u) [MeasurableSpace α] :
       let f : GiryTower α (n + 1) → Measure α := iterJoin α n
       have hf_meas : Measurable f := measurable_iterJoin α n
       haveI : IsProbabilityMeasure Pμ := hOuter
-      haveI : IsProbabilityMeasure (Measure.map f Pμ) :=
-        Measure.isProbabilityMeasure_map hf_meas.aemeasurable
+      haveI : IsProbabilityMeasure (Measure.map f Pμ) := inferInstance
       have hFiberBase_source :
           ∀ᵐ τ ∂Pμ, IsProbabilityMeasure (f τ) :=
         hFiber.mono fun τ hτ =>
@@ -130,7 +134,6 @@ def towerWordLaw (xs : List (Fin k)) :
   | 0, μ => ∫⁻ θ, wordProb (k := k) θ xs ∂μ
   | Nat.succ n, P => ∫⁻ τ, towerWordLaw xs n τ ∂P
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Iterated Giry mixtures of Markov parameters collapse to their single joined
 law. This is a law-level statement only: it does not identify computational
 descriptions, search costs, or generator syntax. -/
@@ -154,7 +157,7 @@ theorem levelTower_collapse
             (fun μ : Measure (MarkovParam k) =>
               ∫⁻ θ, wordProb (k := k) θ xs ∂μ) :=
         Measure.measurable_lintegral (measurable_wordProb (k := k) xs)
-      rw [lintegral_map hF (measurable_iterJoin (MarkovParam k) n)]
+      erw [lintegral_map hF (measurable_iterJoin (MarkovParam k) n)]
       refine lintegral_congr_ae ?_
       exact (And.right hP).mono fun τ hτ =>
         levelTower_collapse xs n τ hτ
@@ -260,7 +263,7 @@ private def fairPMF2 : PMF (Fin 2) :=
 private def fairPM2 : ProbabilityMeasure (Fin 2) :=
   ⟨fairPMF2.toMeasure, by infer_instance⟩
 
-private def diracPM2 (a : Fin 2) : ProbabilityMeasure (Fin 2) :=
+def diracPM2 (a : Fin 2) : ProbabilityMeasure (Fin 2) :=
   ⟨Measure.dirac a, Measure.dirac.isProbabilityMeasure⟩
 
 @[simp] private theorem fairPM2_toMeasure_singleton (y : Fin 2) :

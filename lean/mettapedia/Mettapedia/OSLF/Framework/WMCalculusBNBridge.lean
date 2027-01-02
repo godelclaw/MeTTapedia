@@ -1,32 +1,35 @@
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.OSLF.Framework.WMCalculusContextClosure
-import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
-import Mettapedia.OSLF.Framework.WMCalculusEncoding
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.OSLF.Framework.WMCalculusContextClosure
+public import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
+public import Mettapedia.OSLF.Framework.WMCalculusEncoding
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
-# WM Calculus — Bayesian Network Compiled Inference Bridge
+# WM Calculus — Premise-Guarded Inference and Evidence Interpretation
 
-Bridges the guarded WM rewrite calculus (Pattern-level) with Bayesian network
-d-separation (oracle-level). Three BN motifs:
-
-1. **Chain (A → B → C)**: d-separated queries use guarded forgetting (positive).
-2. **Fork (A ← B → C)**: symmetric d-separation enables guarded forgetting (positive).
-3. **Collider (A → C ← B)**: no d-separation, guarded forgetting blocked (negative).
-
-The guarded rule `ruleForgetOutsideGuarded` has premise
+The forgetting rule `ruleForgetOutside` has the premise
 `[.relationQuery "outsideScope" [.fvar "S", .fvar "q"]]`.
-A `RelationEnv` answers `outsideScope(S, q)` when `q` is d-separated from scope `S`.
+A `RelationEnv` supplies relation-query answers. These results describe what
+happens when an `outsideScope(S, q)` answer survives premise evaluation; they do
+not construct a Bayesian network or prove that a provider decides d-separation.
+Such an interpretation requires a separate provider-soundness theorem.
 
 Architecture:
-- **Positive** (`guarded_forget_of_dsep`): Parametric in the oracle.
+- **Positive** (`forget_of_dsep`): Parametric in the oracle.
   Given ANY `RelationEnv` that satisfies the outsideScope premise,
-  the guarded forgetting rule fires. The specific BN structure
-  (chain, fork) determines which oracles are sound.
+  the guarded forgetting rule fires. The hypothesis is operational query
+  success, not a checked d-separation certificate.
 - **Negative** (`collider_premise_empty`): With `RelationEnv.empty`,
   the premise evaluation returns `[]`, blocking the rule entirely.
-  This models the collider motif where no d-separation holds.
+  This is an empty-provider control, not a collider-network instance. In a
+  collider `A → C ← B`, the path is blocked without conditioning on `C` or a
+  descendant and becomes open when such conditioning occurs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusBNBridge
 
@@ -40,102 +43,100 @@ open Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
 open Mettapedia.OSLF.Framework.WMCalculusLanguageDef
 open Mettapedia.OSLF.Framework.WMCalculusContextClosure
 open Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.OSLF.Framework.WMCalculusEncoding
 
 /-! ## §1: Rule Membership -/
 
-/-- `ruleForgetOutsideGuarded` is in the guarded ext vertex rule set
+/-- `ruleForgetOutside` is in the ext vertex rule set
     when forgetting is enabled (scopeBased or supportTracked). -/
-theorem ruleForgetOutsideGuarded_mem_guarded (v : WMExtVertex)
+theorem ruleForgetOutside_mem_wmExtVertex (v : WMExtVertex)
     (hf : v.forgetting = .scopeBased ∨ v.forgetting = .supportTracked) :
-    ruleForgetOutsideGuarded ∈ (wmExtVertexLanguageDefGuarded v).rewrites := by
-  simp only [wmExtVertexLanguageDefGuarded, List.mem_append]
+    ruleForgetOutside ∈ (wmExtVertexLanguageDef v).rewrites := by
+  simp only [wmExtVertexLanguageDef, List.mem_append]
   cases hf with
-  | inl h => rw [h]; simp [forgettingRulesGuarded]
-  | inr h => rw [h]; simp [forgettingRulesGuarded]
+  | inl h => rw [h]; simp [forgettingRules]
+  | inr h => rw [h]; simp [forgettingRules]
 
 /-! ## §2: Positive Theorem — Guarded Forgetting Fires (Parametric)
 
 The key positive theorem: given ANY `RelationEnv` that satisfies the
 `outsideScope(S, q)` premise, the guarded forgetting rule fires.
 
-This is parametric in the oracle — the specific BN motif (chain, fork)
-determines which oracles are sound for a given network topology.
-The calculus only cares that the oracle answers positively. -/
+This is parametric in the provider. No network-topology interpretation or
+provider-soundness result is assumed implicitly. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Under any RelationEnv that satisfies the outsideScope premise,
     the guarded forgetting rule fires:
     `Extract(Forget(S, W), q) ↦ Extract(W, q)`.
 
-    The hypothesis `hprem` witnesses that the oracle provides a
-    d-separation certificate for query `q` outside scope `S`. -/
-theorem guarded_forget_of_dsep
+    The hypothesis `hprem` is membership in the premise evaluator's returned
+    bindings. It does not establish a Bayesian interpretation of the answer. -/
+theorem forget_of_dsep
     (v : WMExtVertex) (hf : v.forgetting = .scopeBased ∨ v.forgetting = .supportTracked)
     (relEnv : RelationEnv) (pS pW pq : Pattern)
     (hprem : [("q", pq), ("W", pW), ("S", pS)] ∈
-      applyPremisesWithEnv relEnv (wmExtVertexLanguageDefGuarded v)
-        ruleForgetOutsideGuarded.premises [("q", pq), ("W", pW), ("S", pS)]) :
+      applyPremisesWithEnv relEnv (wmExtVertexLanguageDef v)
+        ruleForgetOutside.premises [("q", pq), ("W", pW), ("S", pS)]) :
     langReducesUsing relEnv
-      (wmExtVertexLanguageDefGuarded v)
+      (wmExtVertexLanguageDef v)
       (pExtract (pForget pS pW) pq)
       (pExtract pW pq) := by
   unfold langReducesUsing
   exact step_of_rule
     (relEnv := relEnv)
-    (lang := wmExtVertexLanguageDefGuarded v)
-    (rule := ruleForgetOutsideGuarded)
+    (lang := wmExtVertexLanguageDef v)
+    (rule := ruleForgetOutside)
     (initialBindings := [("q", pq), ("W", pW), ("S", pS)])
     (finalBindings := [("q", pq), ("W", pW), ("S", pS)])
-    (ruleForgetOutsideGuarded_mem_guarded v hf)
-    (by simp [ruleForgetOutsideGuarded, pExtract, pForget,
+    (ruleForgetOutside_mem_wmExtVertex v hf)
+    (by simp [ruleForgetOutside, pExtract, pForget,
       Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule,
       matchPattern, matchArgs, mergeBindings])
     (.relationQuery .nil)
     hprem
-    (by simp [ruleForgetOutsideGuarded, pExtract,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
-      applyBindings])
+    (by
+      rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_applyBindings
+        _ _ _ (by decide +kernel)]
+      simp [ruleForgetOutside, pExtract, applyBindings])
 
-/-- Existential form: there EXISTS a RelationEnv under which guarded forgetting fires.
-    This witnesses that the guarded rule is not vacuous — it CAN fire with
-    the right d-separation oracle. -/
-theorem guarded_forget_possible
+/-- Transports an assumed successful provider to an existential reduction.
+    This theorem does not itself construct a provider or a network witness. -/
+theorem forget_possible
     (v : WMExtVertex) (hf : v.forgetting = .scopeBased ∨ v.forgetting = .supportTracked)
     (pS pW pq : Pattern)
     (hprem : ∃ relEnv : RelationEnv,
       [("q", pq), ("W", pW), ("S", pS)] ∈
-        applyPremisesWithEnv relEnv (wmExtVertexLanguageDefGuarded v)
-          ruleForgetOutsideGuarded.premises [("q", pq), ("W", pW), ("S", pS)]) :
+        applyPremisesWithEnv relEnv (wmExtVertexLanguageDef v)
+          ruleForgetOutside.premises [("q", pq), ("W", pW), ("S", pS)]) :
     ∃ relEnv : RelationEnv,
       langReducesUsing relEnv
-        (wmExtVertexLanguageDefGuarded v)
+        (wmExtVertexLanguageDef v)
         (pExtract (pForget pS pW) pq)
         (pExtract pW pq) := by
   obtain ⟨relEnv, hprem⟩ := hprem
-  exact ⟨relEnv, guarded_forget_of_dsep v hf relEnv pS pW pq hprem⟩
+  exact ⟨relEnv, forget_of_dsep v hf relEnv pS pW pq hprem⟩
 
-/-! ## §3: Negative Theorem — Collider Blocks Forgetting
+/-! ## §3: Negative Theorem — Empty Provider Blocks the Premise
 
 With `RelationEnv.empty`, the `outsideScope` premise can never be satisfied.
-This models the collider BN A→C←B where A and B are NOT d-separated
-(without conditioning on C, "explaining away" creates dependence). -/
+The legacy theorem names below do not supply a collider interpretation. -/
 
 /-- With the empty oracle, the outsideScope premise evaluation returns `[]`.
-    No bindings survive, so `ruleForgetOutsideGuarded` cannot fire. -/
+    No bindings survive, so `ruleForgetOutside` cannot fire. -/
 theorem collider_premise_empty (v : WMExtVertex) (pS pW pq : Pattern) :
-    applyPremisesWithEnv RelationEnv.empty (wmExtVertexLanguageDefGuarded v)
-      ruleForgetOutsideGuarded.premises [("q", pq), ("W", pW), ("S", pS)] = [] := by
-  simp [applyPremisesWithEnv, ruleForgetOutsideGuarded, premiseStepWithEnv,
+    applyPremisesWithEnv RelationEnv.empty (wmExtVertexLanguageDef v)
+      ruleForgetOutside.premises [("q", pq), ("W", pW), ("S", pS)] = [] := by
+  simp [applyPremisesWithEnv, ruleForgetOutside, premiseStepWithEnv,
         relationQueryStep, builtinRelationTuples, RelationEnv.empty,
         applyBindings, mergeBindings]
 
 /-- Corollary: no bindings satisfy the outsideScope premise under the empty oracle. -/
 theorem collider_no_premise_satisfaction (v : WMExtVertex) (pS pW pq : Pattern)
     (bs : Bindings) :
-    bs ∉ applyPremisesWithEnv RelationEnv.empty (wmExtVertexLanguageDefGuarded v)
-      ruleForgetOutsideGuarded.premises [("q", pq), ("W", pW), ("S", pS)] := by
+    bs ∉ applyPremisesWithEnv RelationEnv.empty (wmExtVertexLanguageDef v)
+      ruleForgetOutside.premises [("q", pq), ("W", pW), ("S", pS)] := by
   rw [collider_premise_empty]; exact List.not_mem_nil
 
 /-! ## §4: BinaryEvidence-Add Core Rules (Oracle-Independent)
@@ -144,9 +145,9 @@ Core rules like `ruleEvidenceAdd` have empty premises and therefore
 work under any `RelationEnv`, including `RelationEnv.empty`. These
 theorems lift the existing evidence-add chain from `WMCalculusOSLFBridge`. -/
 
-/-- Guarded reductions under `RelationEnv.empty` lift to any `RelationEnv`.
+/-- Reductions under `RelationEnv.empty` lift to any `RelationEnv`.
     Core rules (evidence-add, combine, etc.) have empty premises. -/
-theorem guarded_reduction_lifts_relEnv
+theorem reduction_lifts_relEnv
     {relEnv : RelationEnv} {lang : LanguageDef}
     {p q : Pattern}
     (hred : langReducesUsing RelationEnv.empty lang p q) :
@@ -154,79 +155,74 @@ theorem guarded_reduction_lifts_relEnv
   unfold langReducesUsing at hred ⊢
   exact hred.mono_relEnv (RelationEnv.empty_le relEnv)
 
-/-- The evidence-add chain fires under any RelationEnv since it uses
-    only core rules (no premises).
+/-- The existing empty-provider evidence-add chain, using only core rules.
+    Its steps can be lifted with `reduction_lifts_relEnv`; the relation
+    in this statement itself has no provider parameter.
     `Extract(Revise(Revise(W₁,W₂), W₃), q)` →*
     `Combine(Combine(Extract(W₁,q), Extract(W₂,q)), Extract(W₃,q))`. -/
 theorem evidenceAdd_chain_any_relEnv
     (v : WMExtVertex) (pw₁ pw₂ pw₃ pq : Pattern) :
-    LangReducesStar (wmExtVertexLanguageDefGuardedWithCong v)
+    LangReducesStar (wmExtVertexLanguageDefWithCong v)
       (pExtract (pRevise (pRevise pw₁ pw₂) pw₃) pq)
       (pCombine (pCombine (pExtract pw₁ pq) (pExtract pw₂ pq)) (pExtract pw₃ pq)) :=
-  guarded_chain_evidence_add_fully_nested v pw₁ pw₂ pw₃ pq
+  chain_evidence_add_fully_nested_using v pw₁ pw₂ pw₃ pq
 
 /-! ## §5: Compiled Pipeline -/
 
-/-- Combined pipeline: guarded forget + evidence-add.
-    Under a d-separation oracle, `Extract(Forget(S, Revise(W₁,W₂)), q)` first
-    reduces to `Extract(Revise(W₁,W₂), q)` (guarded forget, oracle-dependent),
-    then to `Combine(Extract(W₁,q), Extract(W₂,q))` (evidence-add, oracle-free). -/
+/-- The guarded-forgetting stage on a revised world model.
+    This statement proves one step to `Extract(Revise(W₁,W₂), q)`, not the
+    subsequent evidence-add step of a combined pipeline. -/
 theorem compiled_dsep_forget_evidenceAdd
     (v : WMExtVertex) (hf : v.forgetting = .scopeBased ∨ v.forgetting = .supportTracked)
     (relEnv : RelationEnv) (pS pW₁ pW₂ pq : Pattern)
     (hprem : [("q", pq), ("W", pRevise pW₁ pW₂), ("S", pS)] ∈
-      applyPremisesWithEnv relEnv (wmExtVertexLanguageDefGuarded v)
-        ruleForgetOutsideGuarded.premises [("q", pq), ("W", pRevise pW₁ pW₂), ("S", pS)]) :
+      applyPremisesWithEnv relEnv (wmExtVertexLanguageDef v)
+        ruleForgetOutside.premises [("q", pq), ("W", pRevise pW₁ pW₂), ("S", pS)]) :
     langReducesUsing relEnv
-      (wmExtVertexLanguageDefGuarded v)
+      (wmExtVertexLanguageDef v)
       (pExtract (pForget pS (pRevise pW₁ pW₂)) pq)
       (pExtract (pRevise pW₁ pW₂) pq) :=
-  guarded_forget_of_dsep v hf relEnv pS (pRevise pW₁ pW₂) pq hprem
+  forget_of_dsep v hf relEnv pS (pRevise pW₁ pW₂) pq hprem
 
-/-! ## §6: Clean d-Separation Predicate (Concern 1)
+/-! ## §6: Operational Outside-Scope Predicate
 
-Wrap the raw `applyPremisesWithEnv` membership in a semantic predicate
-that hides the engine plumbing. -/
+Wrap the raw `applyPremisesWithEnv` membership without changing its meaning. -/
 
-/-- `OutsideScope relEnv lang pS pq` holds when the d-separation oracle
-    confirms that query `pq` is outside scope `pS` — i.e., the bindings
-    from matching `ruleForgetOutsideGuarded` survive premise evaluation.
+/-- `OutsideScope relEnv lang pS pq` holds when the bindings from matching
+    `ruleForgetOutside` survive premise evaluation for every `pW`.
 
-    This abstracts away the internal `applyPremisesWithEnv` machinery. -/
+    It abbreviates operational query success, not Bayesian d-separation. -/
 def OutsideScope (relEnv : RelationEnv) (lang : LanguageDef)
     (pS pq : Pattern) : Prop :=
   ∀ pW : Pattern, [("q", pq), ("W", pW), ("S", pS)] ∈
     applyPremisesWithEnv relEnv lang
-      ruleForgetOutsideGuarded.premises [("q", pq), ("W", pW), ("S", pS)]
+      ruleForgetOutside.premises [("q", pq), ("W", pW), ("S", pS)]
 
-/-- With the empty oracle, no query is outside any scope. -/
+/-- The operational `OutsideScope` predicate fails for the empty provider. -/
 theorem outsideScope_empty_false (v : WMExtVertex) (pS pq : Pattern) :
-    ¬ OutsideScope RelationEnv.empty (wmExtVertexLanguageDefGuarded v) pS pq := by
+    ¬ OutsideScope RelationEnv.empty (wmExtVertexLanguageDef v) pS pq := by
   intro h
   have := h pS  -- instantiate with any world model
   rw [collider_premise_empty] at this
   exact List.not_mem_nil this
 
 /-- If `OutsideScope` holds, guarded forgetting fires for ALL world models. -/
-theorem guarded_forget_of_outsideScope
+theorem forget_of_outsideScope
     (v : WMExtVertex) (hf : v.forgetting = .scopeBased ∨ v.forgetting = .supportTracked)
     (relEnv : RelationEnv) (pS pW pq : Pattern)
-    (hdsep : OutsideScope relEnv (wmExtVertexLanguageDefGuarded v) pS pq) :
+    (hdsep : OutsideScope relEnv (wmExtVertexLanguageDef v) pS pq) :
     langReducesUsing relEnv
-      (wmExtVertexLanguageDefGuarded v)
+      (wmExtVertexLanguageDef v)
       (pExtract (pForget pS pW) pq)
       (pExtract pW pq) :=
-  guarded_forget_of_dsep v hf relEnv pS pW pq (hdsep pW)
+  forget_of_dsep v hf relEnv pS pW pq (hdsep pW)
 
-/-! ## §7: Completeness — Guarded Forget is the Unique Applicable Rule
+/-! ## §7: Raw Matcher Exclusions
 
-In the guarded ext vertex calculus, `ruleForgetOutsideGuarded` is the ONLY
-rule whose left-hand side matches `Extract(Forget(S, W), q)`. No core rule,
-overlap rule, or other forgetting rule can fire on this pattern shape.
-
-This gives a genuine completeness result: if guarded forgetting reduces
-`Extract(Forget(S, W), q)` to `Extract(W, q)`, then the d-separation
-oracle MUST have satisfied the `outsideScope(S, q)` premise. -/
+The following lemmas exclude other rules using `matchPattern` on the literal
+shape `Extract(Forget(S, W), q)`. They are not a converse theorem for the
+rule-aware operational relation, matching modulo equations, or Bayesian
+d-separation. -/
 
 /-- No core rule matches `Extract(Forget(S, W), q)`. -/
 private theorem coreRules_no_match_forgetExtract (pS pW pq : Pattern) :
@@ -249,43 +245,41 @@ private theorem forgetIdempotent_no_match_forgetExtract (pS pW pq : Pattern) :
     matchPattern ruleForgetIdempotent.left (pExtract (pForget pS pW) pq) = [] := by
   simp [ruleForgetIdempotent, pExtract, pForget, matchPattern]
 
-/-- In the guarded forgetting rules, only `ruleForgetOutsideGuarded` matches
+/-- Among the forgetting rules, only `ruleForgetOutside` matches
     `Extract(Forget(S, W), q)`. -/
-private theorem forgettingRulesGuarded_unique_match (mode : WMForgettingMode)
+private theorem forgettingRules_unique_match (mode : WMForgettingMode)
     (pS pW pq : Pattern) :
-    ∀ r ∈ forgettingRulesGuarded mode,
+    ∀ r ∈ forgettingRules mode,
       matchPattern r.left (pExtract (pForget pS pW) pq) ≠ [] →
-      r = ruleForgetOutsideGuarded := by
+      r = ruleForgetOutside := by
   intro r hr hne
   cases mode with
-  | none => simp [forgettingRulesGuarded] at hr
+  | none => simp [forgettingRules] at hr
   | scopeBased =>
-    simp [forgettingRulesGuarded] at hr
+    simp [forgettingRules] at hr
     rcases hr with rfl | rfl
     · rfl
     · exact absurd (forgetIdempotent_no_match_forgetExtract pS pW pq) hne
   | supportTracked =>
-    simp [forgettingRulesGuarded] at hr
+    simp [forgettingRules] at hr
     rcases hr with rfl | rfl
     · rfl
     · exact absurd (forgetIdempotent_no_match_forgetExtract pS pW pq) hne
 
-/-! ## §8: Semantic Bridge — BinaryEvidence Interpretation (Concern 2)
+/-! ## §8: Additive Extraction Interpretation
 
-The WM calculus operates on syntactic Patterns. The PLN probability semantics
-interprets these patterns in the `BinaryEvidence` quantale (ℝ≥0∞ × ℝ≥0∞).
-
-An `EvidenceInterpretation` is a denotation function `⟦·⟧` from patterns to
-`BinaryEvidence` values that validates the core rewrite rules: the evidence-add
-rule corresponds to `hplus` (parallel evidence aggregation). -/
+An `EvidenceInterpretation` assigns extraction values in `BinaryEvidence`
+(ℝ≥0∞ × ℝ≥0∞) and assumes additivity under revision and zero extraction.
+The remaining algebraic equalities below follow from these laws. This record
+does not define a denotation for every Pattern or construct an interpretation. -/
 
 /-- An evidence interpretation assigns `BinaryEvidence` values to extraction results
     and validates the core algebraic laws.
 
     `extract W q` denotes the evidence for query `q` in world-model `W`.
-    The key soundness condition `combine_hplus` asserts that the syntactic
-    `Combine(e₁, e₂)` operation corresponds to `BinaryEvidence.hplus`:
-    independent evidence sources aggregate additively. -/
+    The law `combine_hplus` asserts that extraction under syntactic revision
+    aggregates additively in this interpretation. No probabilistic
+    independence theorem is part of the record. -/
 structure EvidenceInterpretation where
   /-- BinaryEvidence for query `q` in world-model `W`. -/
   extract : Pattern → Pattern → BinaryEvidence
@@ -293,14 +287,13 @@ structure EvidenceInterpretation where
       `⟦Extract(Revise(W₁,W₂), q)⟧ = ⟦Extract(W₁,q)⟧ ⊕ ⟦Extract(W₂,q)⟧`. -/
   combine_hplus : ∀ W₁ W₂ q,
     extract (pRevise W₁ W₂) q = extract W₁ q + extract W₂ q
-  /-- Zero-evidence soundness: extracting from zero evidence yields zero.
-      Validates `ruleCombineZero`. -/
+  /-- Extracting from the literal zero world model yields zero evidence.
+      This is separate from the additive identity used by `ruleCombineZero`. -/
   zero_extract : ∀ q, extract (.apply "Zero" []) q = BinaryEvidence.zero
 
-/-! All 5 WM core rules are DERIVED from `combine_hplus` + `zero_extract` +
-the `AddCommMonoid` structure of `BinaryEvidence`. The WM term algebra modulo
-rewriting is the free commutative monoid on world-model atoms;
-`extract` is the unique homomorphism to `(BinaryEvidence, hplus, zero)`. -/
+/-! Revision commutativity and associativity follow from `combine_hplus`;
+combine commutativity and zero are laws of `BinaryEvidence` itself. No free
+term-algebra construction or uniqueness theorem is established here. -/
 
 /-- Rule 1 (evidence-add): direct from `combine_hplus`. -/
 theorem evidence_add_sound (I : EvidenceInterpretation) (W₁ W₂ q : Pattern) :

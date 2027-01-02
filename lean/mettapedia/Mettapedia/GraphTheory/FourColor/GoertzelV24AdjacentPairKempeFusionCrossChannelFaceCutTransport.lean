@@ -57,7 +57,7 @@ theorem firstDart_eq_edgeDartAt_of_incident_pair_of_other_not_mem_edges
     simp only [incidentEdgeFinset, Finset.mem_filter, Finset.mem_univ,
       true_and]
     dsimp only [firstEdge]
-    simpa [SimpleGraph.Dart.edge] using
+    simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge] using
       Sym2.mem_mk_left (walk.firstDart hnil).fst
         (walk.firstDart hnil).snd
   have hfirstInEdges : firstEdge.1 ∈ walk.edges := by
@@ -91,7 +91,7 @@ theorem lastDart_symm_eq_edgeDartAt_of_incident_pair_of_other_not_mem_edges
     simp only [incidentEdgeFinset, Finset.mem_filter, Finset.mem_univ,
       true_and]
     dsimp only [lastEdge]
-    simpa [SimpleGraph.Dart.edge] using
+    simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge] using
       Sym2.mem_mk_right (walk.lastDart hnil).fst
         (walk.lastDart hnil).snd
   have hlastInEdges : lastEdge.1 ∈ walk.edges := by

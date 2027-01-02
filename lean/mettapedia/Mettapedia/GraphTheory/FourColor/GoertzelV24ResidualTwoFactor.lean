@@ -215,11 +215,10 @@ theorem exists_odd_closedWalk_residual_of_not_taitColorable
       Odd walk.length := by
   have hnon :=
     residualGraph_not_isBipartite_of_not_taitColorable hG hnot sigma hsigma
-  have hnon' : ¬ (residualGraph G sigma).Colorable 2 := hnon
-  rw [SimpleGraph.two_colorable_iff_forall_loop_even] at hnon'
-  push Not at hnon'
-  rcases hnon' with ⟨root, walk, hwalk⟩
-  exact ⟨root, walk, Nat.not_even_iff_odd.mp hwalk⟩
+  rw [SimpleGraph.isBipartite_iff_forall_walk_even_length] at hnon
+  push Not at hnon
+  rcases hnon with ⟨root, walk, hwalk⟩
+  exact ⟨root, walk, hwalk⟩
 
 /-- Consumer-facing normal form: a bridge-free cubic Tait counterexample has
 a starting supported matching, every supported matching overlaps it, and its

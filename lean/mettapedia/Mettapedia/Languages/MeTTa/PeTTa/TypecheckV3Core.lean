@@ -33,7 +33,11 @@ and rational trees have a separate bounded replay with witnessed conflicts.
 The remaining obligation (see `handoffObligations`) is the per-census-case
 correspondence run.
 -/
-import Mathlib.Order.Basic
+module
+
+public import Mathlib.Order.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
 
@@ -611,7 +615,7 @@ theorem consistent_unknown (t : Ty) :
     Consistent t .unknown ∧ Consistent .unknown t :=
   ⟨.unknownR t, .unknownL t⟩
 
-/-! ### The executable checker (NIK mode 1: direct decision, no certificate) -/
+/-! ### The executable checker (SemanticService mode 1: direct decision, no certificate) -/
 
 mutual
 
@@ -1317,7 +1321,7 @@ that distinction structural, preserves list/Boolean selector facts through
 control flow, and keeps empty-result cardinality separate from result type.
 -/
 
-/-- Positive boundary facts used by total clause selection. -/
+/-- Positive boundary facts used by total equation selection. -/
 structure BoundaryFacts where
   properList : Bool := false
   boolean : Bool := false
@@ -1411,7 +1415,7 @@ def aliasEvidence (evidence : RuntimeEvidence) : RuntimeEvidence := evidence
 /-! ### Pattern admission
 
 Patterns consume types contravariantly: they describe the subset of a
-scrutinee that can reach a clause and introduce local assumptions for the
+scrutinee that can reach an equation and introduce local assumptions for the
 variables they bind.  Provider lookup has already resolved a constructor to
 its result and field types before it enters this calculus. -/
 
@@ -1515,14 +1519,14 @@ example :
     PatternEnv.lookup, mayOverlap?]
 
 /-- Negative match witness: a literal disjoint from its domain makes the
-clause unreachable rather than making the whole program ill-typed. -/
+equation unreachable rather than making the whole program ill-typed. -/
 example :
     ∃ conflict,
       bindPattern (.literal (.prim .str)) (.prim .num) [] =
         .empty conflict := by
   simp [bindPattern, admitPatternOverlap, mayOverlap?, consistent?]
 
-/-- Negative match witness: incompatible repeated occurrences make the clause
+/-- Negative match witness: incompatible repeated occurrences make the equation
 unreachable; exhaustiveness is a separate relation-level judgment. -/
 example :
     ∃ conflict,
@@ -1533,10 +1537,10 @@ example :
 
 /-! ### Relation-level coverage
 
-Coverage is decided once a whole mutually visible clause group is available.
+Coverage is decided once a whole mutually visible equation group is available.
 It remains success-typing asymmetric: an open pattern column proves nothing,
 while a fully keyed column may refute totality only by producing a concrete
-inhabiting key that no clause covers. -/
+inhabiting key that no equation covers. -/
 
 /-- The top-level value shape observed by one pattern column.  The numeric tag
 is provider-resolved constructor identity; arity distinguishes constructors
@@ -1555,7 +1559,7 @@ def collectPatternKeys : List (Option PatternKey) → Option (List PatternKey)
   | some key :: rest => (collectPatternKeys rest).map (key :: ·)
 
 /-- Find a definitely inhabiting candidate shape absent from all observed
-clause keys.  The provider supplies candidates: a closed finite domain may
+equation keys.  The provider supplies candidates: a closed finite domain may
 supply all constructors, while an infinite primitive supplies one fresh
 literal witness. -/
 def findMissingKey (candidates observed : List PatternKey) :
@@ -1575,7 +1579,7 @@ def findMissingKey (candidates observed : List PatternKey) :
         some ⟨key, by simp, h⟩
 
 /-- A negative totality decision carries both evidence boundaries: every
-clause in the selected column had a key, and the provider supplied a concrete
+equation in the selected column had a key, and the provider supplied a concrete
 inhabiting key not among them. -/
 structure CoverageConflict
     (candidates : List PatternKey) (column : List (Option PatternKey)) where
@@ -1859,7 +1863,7 @@ def EvidenceConflict.valid : EvidenceConflict → Bool
   | .shape actual expected => !(consistent? actual expected)
   | .cardinality actual demand => !(modeFits (.grade actual) demand)
 
-/-- The NIK outcome algebra used at the evidence boundary.  Exhaustion is
+/-- The SemanticService outcome algebra used at the evidence boundary.  Exhaustion is
 separate from both ignorance and a witnessed refutation. -/
 inductive EvidenceOutcome where
   | established

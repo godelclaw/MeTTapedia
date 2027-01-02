@@ -1,5 +1,9 @@
-import Mettapedia.Ethics.GewirthPGC
-import Mettapedia.Ethics.Core
+module
+
+public import Mettapedia.Ethics.GewirthPGC
+public import Mettapedia.Ethics.Core
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,7 +39,7 @@ abbrev PGCModel : Type (u + 1) :=
 /-- The Gewirth PGC *assumption set* (all statements except the goal `PGC_strong`),
     as a `Theory` in the Mettapedia.Ethics sense. -/
 def PGCAssumptionTheory : Theory PGCStatementName :=
-  fun s => s ≠ .PGC_strong
+  {s | s ≠ .PGC_strong}
 
 /-! ## §2 Semantics and Entailment -/
 
@@ -83,7 +87,7 @@ inductive PGCAFPSentence : Type
 
 /-- The AFP-aligned theory: all sentences except `PGC_strong`. -/
 def PGCAFPTheory : Theory PGCAFPSentence :=
-  fun s => s ≠ .base .PGC_strong
+  {s | s ≠ .base .PGC_strong}
 
 /-- Satisfaction for the full AFP-aligned sentence type.
     The base cases delegate to `pgcSemantics`; the extra cases add the

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Apply the single import compatibility edit to the pinned reference source."""
+"""Prepare the pinned reference with the shared Lean and Mathlib versions."""
 
 import argparse
+import json
 from pathlib import Path
 import subprocess
 
@@ -19,20 +20,28 @@ def main():
                                        cwd=reference, text=True).strip()
     if revision != REVISION:
         raise SystemExit("Reference revision differs from the integration pin")
-    original = subprocess.check_output(["git", "show", REVISION + ":" + SOURCE],
-                                       cwd=reference)
-    old = b"import Mathlib.Basic.Denumerable"
-    new = b"import Mathlib.Logic.Denumerable"
-    if original.count(old) != 1:
-        raise SystemExit("The pinned source has an unexpected import layout")
-    compatible = original.replace(old, new)
-    source = reference / SOURCE
-    current = source.read_bytes()
-    if current not in (original, compatible):
-        raise SystemExit("Preserving a reference file with unrelated edits")
-    if current != compatible:
-        source.write_bytes(compatible)
-    print("Pinned reference import compatibility verified; proof bodies unchanged.")
+    def original(name):
+        return subprocess.check_output(["git", "show", REVISION + ":" + name], cwd=reference)
+
+    project = Path(__file__).resolve().parents[1]
+    manifest = json.loads((project / "compositional/lake-manifest.json").read_text())
+    manifest["name"] = "FourColor"
+    manifest["packages"] = [pkg for pkg in manifest["packages"] if pkg["name"] != "FourColor"]
+    prepared = {
+        "lean-toolchain": (project / "lean-toolchain").read_bytes(),
+        "lake-manifest.json": (json.dumps(manifest, indent=2) + "\n").encode(),
+    }
+    if (reference / SOURCE).read_bytes() != original(SOURCE):
+        raise SystemExit("The reference needs its original Denumerable import for this toolchain")
+    for name, data in prepared.items():
+        current = (reference / name).read_bytes()
+        if current not in (original(name), data):
+            raise SystemExit("Preserving unrelated changes in " + name)
+    for name, data in prepared.items():
+        path = reference / name
+        if path.read_bytes() != data:
+            path.write_bytes(data)
+    print("Pinned reference and dependency versions verified. Proof sources unchanged.")
 
 
 if __name__ == "__main__":

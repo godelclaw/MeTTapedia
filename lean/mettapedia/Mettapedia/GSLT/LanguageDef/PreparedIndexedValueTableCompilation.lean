@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.Composition
+module
+
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Prepared indexed-value table compilation
@@ -14,6 +16,8 @@ unambiguous immutable-values/indexed-stream boundary, distinct roles, no
 mutation of the selected value role, and a call-local region.  Unsupported,
 ambiguous, mutable, or escaping shapes fail closed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PreparedIndexedValueTableCompilation
 
@@ -147,7 +151,7 @@ theorem preparedSplitLookup_toArray
   by_cases inside : index < prepared.length
   · have insideArray : index < prepared.toArray.size := by
       simpa using inside
-    rw [preparedSplitLookup, if_pos insideArray]
+    rw [preparedSplitLookup, ite_eq_left insideArray]
     simp only [sourceSplitLookup]
     rw [List.getElem?_append_left]
     · simp
@@ -155,7 +159,7 @@ theorem preparedSplitLookup_toArray
   · have after : prepared.length ≤ index := Nat.le_of_not_gt inside
     have outsideArray : ¬index < prepared.toArray.size := by
       simpa using inside
-    rw [preparedSplitLookup, if_neg outsideArray]
+    rw [preparedSplitLookup, ite_eq_right outsideArray]
     simp only [sourceSplitLookup]
     rw [List.getElem?_append_right]
     · simp only [List.length_map]

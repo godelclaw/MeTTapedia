@@ -166,7 +166,7 @@ theorem exists_distinct_component_card_three_four_or_five_of_card_eq_seven_of_di
     calc
       d.supp.ncard ≤ ((Set.univ : Set W) \ c.supp).ncard := Set.ncard_le_ncard hdsubset
       _ = 7 - c.supp.ncard := by
-        rw [Set.ncard_diff (show c.supp ⊆ (Set.univ : Set W) by intro x hx; simp)]
+        rw [Set.ncard_sdiff (show c.supp ⊆ (Set.univ : Set W) by intro x hx; simp)]
         simp [Set.ncard_univ, Nat.card_eq_fintype_card, hcard]
       _ ≤ 5 := by omega
   have hcases : d.supp.ncard = 3 ∨ d.supp.ncard = 4 ∨ d.supp.ncard = 5 := by

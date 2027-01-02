@@ -36,7 +36,7 @@ theorem mem_simpleGraphRotationSystem_endpoints_iff
       congrArg Subtype.val hedgeSubtype
     change dart.fst = vertex at hvert
     have hfst : dart.fst ∈ dart.edge := by
-      simp [SimpleGraph.Dart.edge]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
     rw [hedge] at hfst
     simpa [hvert] using hfst
   · intro hvertex

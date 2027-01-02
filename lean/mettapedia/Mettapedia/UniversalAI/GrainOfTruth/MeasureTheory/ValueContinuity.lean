@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.TotalVariation
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.TotalVariation
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
 
 /-!
 # Value Continuity on Finite Prefix Spaces
@@ -9,10 +11,11 @@ from `TotalVariation.lean`, specialized to the interaction prefix types used in 
 Thompson sampling development.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.ValueContinuity
 
 open scoped BigOperators
-open MeasureTheory
 open Mettapedia.UniversalAI.BayesianAgents
 open Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
 open Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.TotalVariation

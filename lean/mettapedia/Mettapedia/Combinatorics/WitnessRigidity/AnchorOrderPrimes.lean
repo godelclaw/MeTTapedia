@@ -35,7 +35,7 @@ variable {P : ℕ → ℕ} {Y : ℕ}
 theorem enough (hn : 0 < n) (hm : n ≤ 2^m) : n ≤ m+1 + m*n.primeCounting := by
   have hh : Nat.lcmUpto n ≤ (2^m)^n.primeCounting := by
     rw [Nat.lcmUpto_eq_prod_pow_log]
-    refine le_trans (prod_le_prod' (s := n.primesLE) (fun p _ =>
+    refine le_trans (prod_le_prod (s := n.primesLE) (fun p _ =>
       (Nat.pow_log_le_self p hn.ne').trans hm)) ?_
     rw [prod_const,Nat.primesLE_card_eq_primeCounting]
   have hs : n+1 ≤ 2^(m+1) := by

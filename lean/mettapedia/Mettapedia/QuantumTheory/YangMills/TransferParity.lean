@@ -40,7 +40,7 @@ include h
 theorem timeDeficit_nonneg (hx : 0 < x) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
     0 ≤ timeDeficit Z x b c d := by
   have hh := (h.convex_log.cut _ _ _ hb hc hd).2 (show x ∈ Ioi (0:ℝ) from hx)
-    (show 2*x ∈ Ioi (0:ℝ) from by exact mul_pos (by norm_num) hx)
+    (show 2*x ∈ Ioi (0:ℝ) from mul_pos (by norm_num : (0 : ℝ) < 2) hx)
     (show (0:ℝ) ≤ 1/2 by norm_num) (show (0:ℝ) ≤ 1/2 by norm_num) (by norm_num)
   simp only [smul_eq_mul, logBox, show 1/2*x+1/2*(2*x)=3*x/2 by ring] at hh
   unfold timeDeficit

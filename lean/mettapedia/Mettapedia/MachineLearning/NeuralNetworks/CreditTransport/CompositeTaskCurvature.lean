@@ -1,5 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
 
 /-!
 # Composite task curvature and affine readout transport
@@ -9,6 +11,8 @@ auxiliary losses.  This file proves that directional upper models compose with
 those weights and transport exactly through an affine readout.  It also records
 the boundary that an affine pullback does not cover a nonlinear decoder map.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -98,7 +102,6 @@ theorem weightedTask_hasDirectionalTaskUpperModelAt
 
 /-! ## The registered TGAD loss schema -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The eight component families occurring in the registered TGAD task loss. -/
 inductive TGADTaskSite
   | primary
@@ -109,7 +112,11 @@ inductive TGADTaskSite
   | nextResidueTwo
   | nextResidueThree
   | nextResidueFive
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype TGADTaskSite where
+  elems := { .primary, .operatorBag, .lengthBucket, .nextSign, .nextLogBucket, .nextResidueTwo, .nextResidueThree, .nextResidueFive }
+  complete x := by cases x <;> simp
 
 /-- Exact-real idealization of the source weights.  The next-term heads are
 inactive when their target is unavailable. -/

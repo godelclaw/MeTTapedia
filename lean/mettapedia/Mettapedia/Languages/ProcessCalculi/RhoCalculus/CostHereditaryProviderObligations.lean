@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryAlignedRestoration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingRestoration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryAlignedRestoration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingRestoration
 
 /-!
 # The provider over apex-form obligations on every static branch
@@ -29,6 +31,9 @@ Nothing here retires the restoration-form obligations; both assemblies
 coexist, and whichever family of obligations is discharged first seals the
 object.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -279,7 +284,7 @@ noncomputable def rhoHereditaryCostLayer_ofRestorationObligations
     rhoHereditaryStaticNormalizer_preservesReflectiveSupport_path
 
 /-- The cost layer object laws over the restoration obligations. -/
-noncomputable def rhoHereditaryCompactOpenNormalizerLaws_ofRestorationObligations
+theorem rhoHereditaryCompactOpenNormalizerLaws_ofRestorationObligations
     (alignedApex : ∀ color, RhoAlignedPlanStops.HaveCommonRestoration color)
     (collapsingApex :
       ∀ color, RhoCollapsingPlanStops.HaveCommonRestoration color)

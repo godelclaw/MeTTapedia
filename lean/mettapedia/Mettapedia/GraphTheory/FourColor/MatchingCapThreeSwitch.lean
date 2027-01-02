@@ -59,6 +59,7 @@ private def baseChain (r s : Fin 3) (x : Edge) : List Edge :=
   else if (r = 0 ∨ s = 0) ∧ (r = 2 ∨ s = 2) then firstChain 3
   else if x ∈ firstChain 4 then firstChain 4 else firstChain 5
 
+set_option synthInstance.maxSize 512 in
 private theorem base_chain_certificate : ∀ r s x, x ∈ old →
     (baseAssignment x = r ∨ baseAssignment x = s) →
     x ∈ baseChain r s x ∧ (baseChain r s x).IsChain (graph inc old).Adj ∧

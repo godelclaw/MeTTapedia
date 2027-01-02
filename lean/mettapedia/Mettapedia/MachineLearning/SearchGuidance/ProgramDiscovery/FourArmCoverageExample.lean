@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
 
 /-!
 # Exact six-program verifier-guidance fixture
@@ -9,23 +11,35 @@ mass, or submission order without receiving authority over the accepted
 ledger.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
 namespace FourArmCoverageExample
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive Program where
   | p0 | p1 | p2 | p3 | p4 | p5
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype Program where
+  elems := {.p0, .p1, .p2, .p3, .p4, .p5}
+  complete := by intro value; cases value <;> simp
+
 inductive Action where
   | a0 | a1
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype Action where
+  elems := {.a0, .a1}
+  complete := by intro value; cases value <;> simp
+
 inductive Lineage where
   | source0 | source1 | shared2 | independent4a | independent4b
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype Lineage where
+  elems := {.source0, .source1, .shared2, .independent4a, .independent4b}
+  complete := by intro value; cases value <;> simp
 
 open Program Action Lineage
 open SemanticShaping
@@ -129,20 +143,23 @@ def model : SearchModel Program Action where
   guidedQueue := guidedQueue
   semanticSlots := 2
 
+private theorem checkerMember (program : Program) :
+    program ∈ checkerSet model ↔ model.checker program = true :=
+  (Finset.mem_filter).trans (and_iff_right (Finset.mem_univ program))
+
 theorem checker_boundary_nontrivial : HasAcceptanceBoundary model := by
   exact ⟨⟨.p1, rfl⟩, ⟨.p0, rfl⟩⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem checker_set_exact : checkerSet model = {.p1, .p4} := by
   ext program
-  fin_cases program <;> simp [checkerSet, model, checker]
+  simp only [checkerMember]
+  fin_cases program <;> simp [model, checker]
 
 theorem exact_reward_support :
     positiveSupport (exactReward model) = {.p1, .p4} := by
   rw [positiveSupport_exactReward]
   exact checker_set_exact
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem squared_reward_support :
     positiveSupport (fun program ↦ (exactReward model program) ^ 2) =
       {.p1, .p4} := by
@@ -151,7 +168,8 @@ theorem squared_reward_support :
       square_preservesBooleanPositiveSupport
   rw [hsupport]
   ext program
-  fin_cases program <;> simp [checkerSet, model, checker]
+  simp only [checkerMember]
+  fin_cases program <;> simp [model, checker]
 
 noncomputable def additivePartialReward (program : Program) : ℚ :=
   exactReward model program + partialPriority program
@@ -164,7 +182,6 @@ theorem additive_partial_support :
       checker, partialPriority]
   all_goals decide
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem additive_partial_creates_rejected_support :
     ({.p0, .p2, .p3} : Finset Program) ⊆
         positiveSupport additivePartialReward ∧
@@ -173,7 +190,8 @@ theorem additive_partial_creates_rejected_support :
   · rw [additive_partial_support]
     decide
   · ext program
-    fin_cases program <;> simp [checkerSet, model, checker]
+    simp only [Finset.mem_inter, checkerMember]
+    fin_cases program <;> simp [model, checker]
 
 theorem checker_filter_after_partial_is_exact :
     checkerFilteredSupport model additivePartialReward = {.p1, .p4} := by
@@ -335,11 +353,10 @@ theorem baseline_submission_times :
       [0, 3, 6, 9, 12, 15] := by
   decide
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem semantic_only_budget_one_omits_accepted :
     .p1 ∈ checkerSet model ∧ .p1 ∉ guidedQueue.take 1 := by
   constructor
-  · simp [checkerSet, model, checker]
+  · simp only [checkerMember]; simp [model, checker]
   · decide
 
 #print axioms exact_reward_support

@@ -1,12 +1,13 @@
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.TermModel.HenkinCompleteness
-import Mettapedia.Logic.HOL.WitnessedWorld
-import Mettapedia.Logic.HOL.WitnessedSaturation
-import Mettapedia.Logic.HOL.Embedding.FirstOrder
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBeliefBridge
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridge
+module
+
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.TermModel.HenkinCompletenessControls
+public import Mettapedia.Logic.HOL.WitnessedWorld
+public import Mettapedia.Logic.HOL.WitnessedSaturation
+public import Mettapedia.Logic.HOL.Embedding.FirstOrder
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBeliefBridge
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridge
 
 /-!
 # HOL Example Ladder
@@ -43,12 +44,16 @@ Negative examples:
 - `benchmarkBeliefNotGlobalOracleExample`
 - `plannerShadowNotGlobalOracleExample`
 
-This is intentionally an example ladder, not the final end-to-end theorem. In
-particular, the final witnessed original-signature HOL completeness theorem is
-still in progress, so the current probabilistic/planner-facing examples are
-theorem-backed uses of the HOL semantic layers rather than consequences of that
-final missing completeness bridge.
+This is an example ladder, not an end-to-end theorem. Soundness and
+completeness over the original signature are
+`Mettapedia.Logic.HOL.SevenVirtues.provable_iff_valid` (countable signatures with
+a closed term at each base type, excluded middle as one axiom). The
+probabilistic and planner-facing examples below use the HOL semantic layers; they
+are not consequences of that theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.HOLExampleLadder
 
@@ -62,10 +67,12 @@ general Henkin model whenever that extended theory is consistent. -/
 abbrev henkinSatisfiabilityExample :=
   @Mettapedia.Logic.HOL.ClosedTheorySet.henkin_satisfiable
 
-/-- Positive example: in the honest classical/Henkin regime, consistency of the
-original parameter-free theory yields a Henkin model of that theory. -/
+/-- Positive example: `ClosedTheorySet.henkin_model_exists_of_consistent_classical`
+applied to the single excluded-middle axiom over the propositional signature with
+parameters, which is consistent, mentions no parameter and proves every
+excluded-middle instance. -/
 abbrev henkinClassicalModelExistenceExample :=
-  @Mettapedia.Logic.HOL.ClosedTheorySet.henkin_model_exists_of_consistent_classical
+  @Mettapedia.Logic.HOL.HenkinCompletenessControls.excludedMiddleTheory_has_model
 
 /-- Positive example: consistent parameter-free theories extend to witnessed,
 prime, deductively closed Henkin worlds. -/
@@ -85,17 +92,17 @@ abbrev firstOrderEmbeddingSentenceExample :=
 /-- Positive example: truth of a closed HOL formula is equivalent to singleton
 world-model strength `1` in the pointed-Henkin world-model bridge. -/
 abbrev singletonWorldModelAdequacyExample :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.singleton_adequacy_strength_one
+  @Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.singleton_adequacy_strength_one
 
 /-- Negative example: falsity of a closed HOL formula yields singleton
 counterevidence in the world-model bridge. -/
 abbrev singletonWorldModelCounterevidenceExample :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence_singleton_of_not_satisfies
+  @Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.crispEvidence_singleton_of_not_satisfies
 
 /-- Positive example: pointwise HOL implication is exactly singleton
 world-model consequence on pointed Henkin states. -/
 abbrev worldModelSingletonConsequenceExample :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.pointwiseImplies_iff_singletonConsequence
+  @Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.pointwiseImplies_iff_singletonStrengthLE
 
 /-- Positive example: the benchmark hierarchical query strength coincides with
 the higher-order semantic value in the probabilistic HOL bridge. -/

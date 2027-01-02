@@ -271,7 +271,9 @@ lemma word_difference_pointwise {n : ℕ} (U : Link 4 n → SU2) (as bs : List L
     rw [←he]
     exact hf
   rw [ha,hb]
-  exact (norm_le_countingNorm _ x).trans (by simpa only [g,countingNorm_single] using h g)
+  have hw := (norm_le_countingNorm (word U as g-word U bs g) x).trans (h g)
+  simp only [g,countingNorm_single] at hw
+  exact hw
 
 /-- A shared endpoint turns a counting-L² estimate into a spatially
  weighted estimate with exactly the distance traveled. -/
@@ -587,7 +589,9 @@ lemma windingBudget_pos : 0<windingBudget := by
     Real.exp_lt_one_iff.mpr (by have h:=factorDecayRate_pos;linarith)
   have hd : 0<1-Real.exp (-(factorDecayRate/2/(4:ℝ))) := sub_pos.mpr h
   unfold windingBudget exponentialVolumeBound
-  positivity
+  push_cast
+  exact mul_pos (by norm_num)
+    (pow_pos (mul_pos (by norm_num) (pow_pos (mul_pos (by norm_num) (inv_pos.mpr hd)) _)) _)
 
 /-! ## Scalar kernel Grams and their localized path errors -/
 

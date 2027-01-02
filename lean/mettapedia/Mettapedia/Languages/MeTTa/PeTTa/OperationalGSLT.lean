@@ -1,236 +1,336 @@
-import Mettapedia.GSLT.Dynamics.RelationalAnswerEvaluation
-import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.OSLF.NativeTypes.Semantics.Families
 
 /-!
-# PeTTa's declarative operational core as an OSLF-generating GSLT
+# PeTTa execution as an OSLF-generating GSLT
 
-The older `pettaSpaceToLangDef` route contains only user-authored rewrite
-rules.  It therefore cannot, by itself, expose the state changes, built-ins,
-empty successful runs, or ordered duplicate answers of PeTTa evaluation.
-
-This module instead instantiates the generic relational-answer GSLT with
-`CoreDecl`, PeTTa's declarative stateful operational core.  The bridge theorem
-`coreDecl_iff_pettaCmd` then identifies every first-stage GSLT edge with the
-existing command semantics.  OSLF modalities are generated from this actual
-operational graph, not from a second hand-written typing relation.
-
-The scope is intentionally named `core`: `CoreDecl` does not yet cover every
-library/profile feature of the running PeTTa dialect.  Extending that
-declarative relation extends this construction without changing the OSLF
-machinery.
+The operational rules in `DeclarativeSpec`, including effects and I/O, form
+the GSLT in `Eval`, and OSLF modalities are generated from that graph. The
+type of configurations reachable in one step is exactly the transition
+judgment and, by adequacy, the executable step function.
+Printed output only grows and input is consumed in order along every
+transition. The selected-rewrite view, a GSLT built from the `CoreDecl` relation over
+`Pattern`, is in `PatternRewrite.OperationalGSLT`; relating the two needs a
+fragment simulation, not a renaming.
 -/
+
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
 
-open Mettapedia.GSLT
-open Mettapedia.GSLT.Dynamics.RelationalAnswerEvaluation
+open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
+open SpaceSemantics (Program)
+open Eval
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-open Mettapedia.OSLF.MeTTaIL.Syntax
+open Mettapedia.OSLF.Framework.DerivedModalities
 
-/-- PeTTa's declarative stateful core supplies the relational evaluator. -/
-def coreSource : RelationalAnswerSource EvalState Pattern Pattern where
-  Evaluates := CoreDecl
+def system (program : Program) := gsltOSLF (theory program)
 
-/-- The state-preserving pure operational fragment, expressed in the same
-relational-answer interface as the stateful core. -/
-def pureSource : RelationalAnswerSource EvalState Pattern Pattern where
-  Evaluates := fun initial request final answers =>
-    final = initial ∧ PureDecl initial.space request answers
+/-- The generated modality directly classifies the declarative transitions. -/
+theorem next_configuration_type_iff_transition
+    (program : Program) (source target : Configuration) :
+    (system program).satisfies (S := ()) source
+      (exactTargetNativeType (theory program) target).pred ↔
+        DeclarativeSpec.Transition program source target :=
+  satisfies_exactTargetNativeType_iff_step (theory program) source target
 
-/-- The pure fragment refines into the stateful declarative core. -/
-theorem pureSource_refines_coreSource : pureSource.Refines coreSource := by
-  intro initial request final answers evaluation
-  obtain ⟨rfl, pureEvaluation⟩ := evaluation
-  exact CoreDecl.pure _ _ _ pureEvaluation
+theorem next_configuration_type (program : Program) (source target : Configuration) :
+    (system program).satisfies (S := ()) source
+      (exactTargetNativeType (theory program) target).pred ↔
+        step program source = some target :=
+  (next_configuration_type_iff_transition program source target).trans
+    (step_iff_transition program source target).symm
 
-/-- Consequently every pure operational GSLT edge has a corresponding core
-edge after the lossless source rebasing. -/
-theorem pureStep_simulates_coreStep
-    {source target : (evaluationGSLT pureSource).Term}
-    (step : (evaluationGSLT pureSource).Step source target) :
-    (evaluationGSLT coreSource).Step
-      (source.rebase coreSource) (target.rebase coreSource) :=
-  step_rebase_of_refines pureSource_refines_coreSource step
+theorem output_extends (program : Program) (source target : Configuration)
+    (transition : step program source = some target) :
+    ∃ added, target.output = source.output ++ added := by
+  cases source with
+  | mk state control frames input output =>
+      cases control <;> cases frames
+      all_goals simp only [step] at transition
+      all_goals
+        repeat' first
+          | contradiction
+          | split at transition
+          | solve
+              | cases transition
+                simp_all
 
-/-- The evidence-bearing, state- and occurrence-preserving operational GSLT. -/
-abbrev CoreOperationalGSLT : GSLT := evaluationGSLT coreSource
+theorem input_is_consumed_in_order (program : Program) (source target : Configuration)
+    (transition : step program source = some target) :
+    ∃ consumed, source.input = consumed ++ target.input := by
+  cases source with
+  | mk state control frames input output =>
+      cases control <;> cases frames
+      all_goals simp only [step] at transition
+      all_goals
+        repeat' first
+          | contradiction
+          | split at transition
+          | solve
+              | cases transition
+                simp_all
+                all_goals first | exact ⟨[], rfl⟩ | exact ⟨[_], rfl⟩
 
-/-- Terms of the generated PeTTa operational theory. -/
-abbrev CoreOperationalTerm : Type := EvaluationTerm coreSource
+def Printed (history : List Atom) (configuration : Configuration) : Prop :=
+  ∃ suffix, configuration.output = history ++ suffix
 
-/-- The OSLF system mechanically generated from PeTTa's operational GSLT. -/
-abbrev coreOSLF := gsltOSLF CoreOperationalGSLT
+theorem printed_preserved (program : Program) (history : List Atom) :
+    Printed history ≤ derivedForwardBox (gsltSpan (theory program)) (Printed history) := by
+  intro source observed edge atSource
+  obtain ⟨suffix, before⟩ := observed
+  obtain ⟨added, after⟩ := output_extends program edge.source edge.target
+    (transition_step edge.step)
+  change edge.source = source at atSource
+  subst source
+  refine ⟨suffix ++ added, ?_⟩
+  change edge.target.output = history ++ (suffix ++ added)
+  rw [after, before, List.append_assoc]
 
-/-- Rich native predicates generated over PeTTa operational terms. -/
-abbrev CoreNativeType := GSLTNativeType CoreOperationalGSLT
+theorem printed_step_image (program : Program) (history : List Atom) :
+    derivedImage (gsltSpan (theory program)) (Printed history) ≤ Printed history :=
+  (preserved_iff_derivedImage_le (gsltSpan (theory program)) (Printed history)).mp
+    (printed_preserved program history)
 
-/-- A request-to-completion edge is exactly a declarative PeTTa core run. -/
-theorem request_step_completed_iff_coreDecl
-    (initial : EvalState) (request : Pattern) (final : EvalState)
-    (answers : Answers) :
-    CoreOperationalGSLT.Step (.request initial request)
-        (.completed initial request final answers) ↔
-      CoreDecl initial request final answers :=
-  request_step_completed_iff coreSource initial request final answers
+/-- Finiteness is preserved by the actual judgment-generated GSLT. -/
+theorem finite_cells_preserved (program : SpaceSemantics.Program) :
+    (fun configuration : Configuration => NamedSpaces.Store.FiniteCells configuration.state) ≤
+      derivedForwardBox (gsltSpan (theory program))
+        (fun configuration => NamedSpaces.Store.FiniteCells configuration.state) := by
+  intro source finite edge atSource
+  change edge.source = source at atSource
+  subst source
+  exact DeclarativeSpec.transition_finite_cells finite edge.step
 
-/-- The same edge is exactly the established stateful command semantics.
-This theorem rules out a new operational authority hidden in the OSLF view. -/
-theorem request_step_completed_iff_pettaCmd
-    (initial : EvalState) (request : Pattern) (final : EvalState)
-    (answers : Answers) :
-    CoreOperationalGSLT.Step (.request initial request)
-        (.completed initial request final answers) ↔
-      PeTTaCmd initial request final answers := by
-  rw [request_step_completed_iff_coreDecl,
-    coreDecl_iff_pettaCmd]
+theorem empty_tail_preserved (program : SpaceSemantics.Program) :
+    (fun configuration : Configuration => NamedSpaces.Store.EmptyTail configuration.state []) ≤
+      derivedForwardBox (gsltSpan (theory program))
+        (fun configuration => NamedSpaces.Store.EmptyTail configuration.state []) := by
+  intro source vacant edge atSource
+  change edge.source = source at atSource
+  subst source
+  exact DeclarativeSpec.transition_empty_tail vacant edge.step
 
-/-- The exact completion reached by a run, represented as an OSLF native
-behavioral type. -/
-def completionPredicate (initial : EvalState) (request : Pattern)
-    (final : EvalState) (answers : Answers) : CoreOperationalTerm → Prop :=
-  gsltDiamond CoreOperationalGSLT
-    (fun candidate => candidate = .completed initial request final answers)
 
-/-- Package the exact-completion predicate with the sole operational sort. -/
-def completionNativeType (initial : EvalState) (request : Pattern)
-    (final : EvalState) (answers : Answers) : CoreNativeType :=
-  { sort := ()
-    pred := completionPredicate initial request final answers }
+/-! ## Retained output of a pure, terminating singleton computation -/
 
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Inhabiting a completion type is exactly the PeTTa declarative run. -/
-theorem satisfies_completionNativeType_iff_coreDecl
-    (initial : EvalState) (request : Pattern) (final : EvalState)
-    (answers : Answers) :
-    completionPredicate initial request final answers
-        (.request initial request) ↔
-      CoreDecl initial request final answers := by
-  rw [completionPredicate, gsltDiamond_singleton_iff_step,
-    request_step_completed_iff_coreDecl]
+/-- Native membership is stated directly by the executable target machine.
+The returned value is unconstrained; the state and I/O observations must be
+unchanged. This is stronger than a cardinality bound on answers. -/
+def pureSingletonPredicate (program : Program) : EquationPredicate (theory program) :=
+  ⟨fun configuration => ∃ value fuel,
+      run program fuel configuration = .complete configuration.state [value]
+        configuration.input configuration.output,
+   by intro first second same; cases same; rfl⟩
 
-/-- The command-semantics formulation of the same generated native type. -/
-theorem satisfies_completionNativeType_iff_pettaCmd
-    (initial : EvalState) (request : Pattern) (final : EvalState)
-    (answers : Answers) :
-    completionPredicate initial request final answers
-        (.request initial request) ↔
-      PeTTaCmd initial request final answers := by
-  rw [satisfies_completionNativeType_iff_coreDecl,
-    coreDecl_iff_pettaCmd]
+/-- The dependent family retains the actual returned value and its independent
+operational derivation. Lists inside that value retain every occurrence. -/
+def pureSingletonOutput (program : Program) :
+    Mettapedia.OSLF.NativeTypes.Semantics.Families.NativeOutput (theory program) where
+  predicate := pureSingletonPredicate program
+  Family configuration := {value : Atom // DeclarativeSpec.Runs program configuration
+    (.complete configuration.state [value] configuration.input configuration.output)}
+  supportExact configuration := by
+    constructor
+    · rintro ⟨⟨value, derives⟩⟩
+      obtain ⟨fuel, computed⟩ := (completed_run_iff_derivation program configuration _ _ _ _).mpr derives
+      exact ⟨value, fuel, computed⟩
+    · rintro ⟨value, fuel, computed⟩
+      exact ⟨⟨value, (completed_run_iff_derivation program configuration _ _ _ _).mp ⟨fuel, computed⟩⟩⟩
 
-/-! ## Positive and negative operational witnesses -/
+/-- A retained pure output determines every completed execution, including
+all observations. Determinacy rules out a second effectful completion. -/
+theorem pureSingleton_all_completed (program : Program) (configuration : Configuration)
+    (witness : (pureSingletonOutput program).Family configuration)
+    (after : Effects.State) (answers input output : List Atom)
+    (completed : ∃ fuel, run program fuel configuration = .complete after answers input output) :
+    after = configuration.state ∧ answers = [witness.val] ∧
+      input = configuration.input ∧ output = configuration.output := by
+  obtain ⟨firstFuel, first⟩ := (completed_run_iff_derivation program configuration _ _ _ _).mpr witness.property
+  obtain ⟨secondFuel, second⟩ := completed
+  obtain ⟨stateEq, answersEq, inputEq, outputEq⟩ :=
+    completed_result_unique program firstFuel secondFuel configuration _ _ _ _ _ _ _ _ first second
+  exact ⟨stateEq.symm, answersEq.symm, inputEq.symm, outputEq.symm⟩
 
-private def foo : Pattern := .apply "foo" []
-
-private def addThenGet : Pattern :=
-  .apply "progn"
-    [ .apply "add-atom" [.apply "&self" [], foo]
-    , .apply "get-atoms" [.apply "&self" []] ]
-
-private def fooState : EvalState :=
-  { space := { facts := [foo], rules := [] } }
-
-/-- The stateful extension is genuine: adding an atom is a core run that the
-state-preserving pure source cannot license. -/
-theorem addAtom_core_not_pure :
-    CoreDecl EvalState.empty
-        (.apply "add-atom" [.apply "&self" [], foo])
-        (EvalState.empty.addAtom foo) [unitAtom] ∧
-      ¬ pureSource.Evaluates EvalState.empty
-        (.apply "add-atom" [.apply "&self" [], foo])
-        (EvalState.empty.addAtom foo) [unitAtom] := by
+theorem pureSingleton_family_subsingleton (program : Program) (configuration : Configuration) :
+    Subsingleton ((pureSingletonOutput program).Family configuration) := by
   constructor
-  · exact CoreDecl.addAtom _ _
-  · rintro ⟨stateEqual, _⟩
-    have factsEqual := congrArg (fun state : EvalState => state.space.facts) stateEqual
-    simp [EvalState.empty, EvalState.addAtom, PeTTaSpace.addAtom, foo] at factsEqual
+  intro first second
+  apply Subtype.ext
+  have same := pureSingleton_all_completed program configuration first
+    configuration.state [second.val] configuration.input configuration.output
+    ((completed_run_iff_derivation program configuration _ _ _ _).mpr second.property)
+  exact (List.singleton_inj.mp same.2.1).symm
 
-/-- A real state-changing PeTTa run inhabits its generated OSLF native type. -/
-theorem addThenGet_inhabits_completionNativeType :
-    completionPredicate EvalState.empty addThenGet fooState [foo]
-      (.request EvalState.empty addThenGet) := by
-  apply (satisfies_completionNativeType_iff_coreDecl _ _ _ _).2
-  exact coreDecl_positive_example_progn
+/-- The compositional execution proof earns the native certificate; the
+certificate is not supplied by a compiler annotation or a source readback. -/
+def pureSingleton_of_returns (program : Program)
+    (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
+    (state : Effects.State) (expression value : Atom)
+    (returned : PureReturns program bindings state expression state value) :
+    (pureSingletonOutput program).Family { state := state, control := .evaluate bindings expression } :=
+  ⟨value, (pure_returns_derivation_iff program bindings state state expression value returned state [value] [] []).mpr
+    ⟨rfl, rfl, rfl, rfl⟩⟩
 
-private def emptySuperpose : Pattern :=
-  .apply "superpose" [.collection .vec [] none]
+/-- Consumers recover the actual pure execution obligation from the native
+certificate, while retaining its returned value. -/
+theorem pureSingleton_returns (program : Program)
+    (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
+    (state : Effects.State) (expression : Atom)
+    (witness : (pureSingletonOutput program).Family
+      { state := state, control := .evaluate bindings expression }) :
+    PureReturns program bindings state expression state witness.val :=
+  (completed_run_iff_path program _ state [witness.val] [] []).mp
+    ((completed_run_iff_derivation program _ state [witness.val] [] []).mpr witness.property)
 
-/-- An empty answer list is still a completed run. -/
-theorem emptySuperpose_inhabits_completionNativeType :
-    completionPredicate EvalState.empty emptySuperpose EvalState.empty []
-      (.request EvalState.empty emptySuperpose) := by
-  apply (satisfies_completionNativeType_iff_coreDecl _ _ _ _).2
-  exact CoreDecl.pure _ _ _ (PureDecl.superpose [])
+/-- An actual print cannot inhabit the unchanged-I/O native output, even
+though its ordinary result is a singleton boolean. -/
+theorem println_not_pureSingleton (program : Program)
+    (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst) (state : Effects.State)
+    (name : String) (value : Atom)
+    (demanded : argumentIsRaw program "println!" 0 = false)
+    (captured : Mettapedia.Languages.ProcessCalculi.MORK.applySubst bindings (.var name) = value) :
+    ¬ (pureSingletonPredicate program)
+      { state := state, control := .evaluate bindings (.expression [.symbol "println!", .var name]) } := by
+  intro supported
+  obtain ⟨witness⟩ := (pureSingletonOutput program).supportExact _ |>.mpr supported
+  have printed := Eval.InputOutput.println_variable_io_returns program bindings state name value [] [] demanded captured
+  have observed := pureSingleton_all_completed program _ witness state [Effects.boolean true] [] [value]
+    (path_has_sufficient_fuel program _ state [Effects.boolean true] [] [value] printed)
+  have impossible : [value] = [] := observed.2.2.2
+  simp at impossible
 
-/-- The successful empty completion emits no answer occurrence. -/
-theorem emptySuperpose_completion_isNormalForm :
-    CoreOperationalGSLT.IsNormalForm
-      (.completed EvalState.empty emptySuperpose EvalState.empty []) :=
-  empty_completion_isNormalForm coreSource _ _ _
+/-! ## Physical occurrences in an operationally observed output list -/
 
-/-- A free variable evaluates to itself, not to an empty answer list. -/
-theorem freeVariable_not_empty_completion (name : String) :
-    ¬ CoreDecl EvalState.empty (.fvar name) EvalState.empty [] := by
-  intro evaluation
-  cases evaluation with
-  | pure _ _ _ pureEvaluation =>
-      exact pureDecl_negative_example_var_not_empty _ _ pureEvaluation
+/-- An observer reads a list from the returned target value. Membership is
+stated by actual execution and the observer, independently of any source
+validity predicate. The observer may reject values outside its wire format. -/
+def orderedOutputPredicate {α : Type*} (program : Program)
+    (read : Atom → List α → Prop) : EquationPredicate (theory program) :=
+  ⟨fun configuration => ∃ (value : Atom) (values : List α) (index : Nat) (payload : α) (fuel : Nat),
+      run program fuel configuration = .complete configuration.state [value]
+        configuration.input configuration.output ∧
+      read value values ∧ values[index]? = some payload,
+   by intro first second same; cases same; rfl⟩
 
-/-- Consequently the impossible completion native type is uninhabited. -/
-theorem freeVariable_not_inhabits_empty_completion (name : String) :
-    ¬ completionPredicate EvalState.empty (.fvar name) EvalState.empty []
-      (.request EvalState.empty (.fvar name)) := by
-  rw [satisfies_completionNativeType_iff_coreDecl]
-  exact freeVariable_not_empty_completion name
+/-- Physical indices distinguish equal payloads at different positions.
+Execution derivations and evaluator budgets are propositions, so they do
+not manufacture additional receipt identities. -/
+def orderedOutput {α : Type*} (program : Program)
+    (read : Atom → List α → Prop) :
+    Mettapedia.OSLF.NativeTypes.Semantics.Families.NativeOutput (theory program) where
+  predicate := orderedOutputPredicate program read
+  Family configuration := {occurrence : Nat × α // ∃ value values,
+    DeclarativeSpec.Runs program configuration
+      (.complete configuration.state [value] configuration.input configuration.output) ∧
+    read value values ∧ values[occurrence.1]? = some occurrence.2}
+  supportExact configuration := by
+    constructor
+    · rintro ⟨⟨⟨index, payload⟩, value, values, completed, observed, present⟩⟩
+      obtain ⟨fuel, computed⟩ := (completed_run_iff_derivation program configuration _ _ _ _).mpr completed
+      exact ⟨value, values, index, payload, fuel, computed, observed, present⟩
+    · rintro ⟨value, values, index, payload, fuel, computed, observed, present⟩
+      exact ⟨⟨⟨index, payload⟩, value, values,
+        (completed_run_iff_derivation program configuration _ _ _ _).mp ⟨fuel, computed⟩,
+        observed, present⟩⟩
 
-/-! ## Ordered duplicate occurrences -/
+/-- Exact execution and a functional target observer identify every retained
+output occurrence. This compares data identities, not evaluation witnesses. -/
+def orderedOutputEquiv {α : Type*} (program : Program)
+    (read : Atom → List α → Prop)
+    (functional : ∀ value first second, read value first → read value second → first = second)
+    (configuration : Configuration)
+    (witness : (pureSingletonOutput program).Family configuration)
+    (values : List α) (observed : read witness.val values) :
+    {occurrence : Nat × α // values[occurrence.1]? = some occurrence.2} ≃
+      (orderedOutput program read).Family configuration where
+  toFun occurrence := ⟨occurrence.val, witness.val, values, witness.property, observed, occurrence.property⟩
+  invFun occurrence := ⟨occurrence.val, by
+    obtain ⟨value, results, completed, readout, present⟩ := occurrence.property
+    have same := pureSingleton_all_completed program configuration witness
+      configuration.state [value] configuration.input configuration.output
+      ((completed_run_iff_derivation program configuration _ _ _ _).mpr completed)
+    have valueEq : value = witness.val := List.singleton_inj.mp same.2.1
+    have resultEq : results = values := functional witness.val results values (valueEq ▸ readout) observed
+    simpa only [resultEq] using present⟩
+  left_inv _ := Subtype.ext rfl
+  right_inv _ := Subtype.ext rfl
 
-private def duplicateSuperpose : Pattern :=
-  .apply "superpose" [.collection .vec [foo, foo] none]
+@[simp] theorem orderedOutputEquiv_preserves_occurrence {α : Type*} (program : Program)
+    (read : Atom → List α → Prop)
+    (functional : ∀ value first second, read value first → read value second → first = second)
+    (configuration : Configuration)
+    (witness : (pureSingletonOutput program).Family configuration)
+    (values : List α) (observed : read witness.val values)
+    (occurrence : {occurrence : Nat × α // values[occurrence.1]? = some occurrence.2}) :
+    (orderedOutputEquiv program read functional configuration witness values observed occurrence).val =
+      occurrence.val := rfl
 
-private def duplicateAnswers : Answers := [foo, foo]
+/-- Universal questions range over every physical result position. Their
+transport uses exact output coverage; a single successful result is insufficient. -/
+theorem orderedOutput_forall_iff {α : Type*} (program : Program)
+    (read : Atom → List α → Prop)
+    (functional : ∀ value first second, read value first → read value second → first = second)
+    (configuration : Configuration)
+    (witness : (pureSingletonOutput program).Family configuration)
+    (values : List α) (observed : read witness.val values) (property : Nat → α → Prop) :
+    (∀ occurrence : (orderedOutput program read).Family configuration,
+      property occurrence.val.1 occurrence.val.2) ↔
+      ∀ index payload, values[index]? = some payload → property index payload := by
+  let comparison := orderedOutputEquiv program read functional configuration witness values observed
+  constructor
+  · intro universal index payload present
+    exact universal (comparison ⟨⟨index, payload⟩, present⟩)
+  · intro universal occurrence
+    obtain ⟨original, rfl⟩ := comparison.surjective occurrence
+    exact universal original.val.1 original.val.2 original.property
 
-private def duplicateCompletion : CoreOperationalTerm :=
-  .completed EvalState.empty duplicateSuperpose EvalState.empty duplicateAnswers
+namespace OrderedOutputControls
 
-private def duplicateOccurrence0 : Fin duplicateAnswers.length := ⟨0, by decide⟩
-private def duplicateOccurrence1 : Fin duplicateAnswers.length := ⟨1, by decide⟩
+def readExpression (value : Atom) (values : List Atom) : Prop := value = .expression values
 
-/-- The duplicate-producing run is admitted by the declarative semantics. -/
-theorem duplicateSuperpose_coreDecl :
-    CoreDecl EvalState.empty duplicateSuperpose EvalState.empty duplicateAnswers :=
-  CoreDecl.pure _ _ _ (PureDecl.superpose [foo, foo])
+theorem readExpression_functional (value : Atom) (first second : List Atom)
+    (firstRead : readExpression value first) (secondRead : readExpression value second) : first = second :=
+  Atom.expression.inj (firstRead.symm.trans secondRead)
 
-/-- Both duplicate occurrences are distinct GSLT edges. -/
-theorem duplicateSuperpose_emits_both :
-    CoreOperationalGSLT.Step duplicateCompletion
-        (.answer EvalState.empty duplicateSuperpose EvalState.empty
-          duplicateAnswers duplicateOccurrence0) ∧
-      CoreOperationalGSLT.Step duplicateCompletion
-        (.answer EvalState.empty duplicateSuperpose EvalState.empty
-          duplicateAnswers duplicateOccurrence1) :=
-  ⟨completed_step_answer coreSource _ _ _ _ _,
-    completed_step_answer coreSource _ _ _ _ _⟩
+def quotedConfiguration (state : Effects.State) (values : List Atom) : Configuration :=
+  {state, control := .evaluate [] (.expression [.symbol "quote", .expression values])}
 
-/-- Equal answer values at different positions are not collapsed. -/
-theorem duplicateSuperpose_occurrences_distinct :
-    (EvaluationTerm.answer EvalState.empty duplicateSuperpose EvalState.empty
-        duplicateAnswers duplicateOccurrence0 : CoreOperationalTerm) ≠
-      .answer EvalState.empty duplicateSuperpose EvalState.empty
-        duplicateAnswers duplicateOccurrence1 := by
-  intro equal
-  have positionsEqual :=
-    answer_occurrence_injective coreSource EvalState.empty duplicateSuperpose
-      EvalState.empty duplicateAnswers equal
-  have positionsDifferent : duplicateOccurrence0 ≠ duplicateOccurrence1 := by
-    decide
-  exact positionsDifferent positionsEqual
+def quotedWitness (program : Program) (state : Effects.State) (values : List Atom) :
+    (pureSingletonOutput program).Family (quotedConfiguration state values) :=
+  pureSingleton_of_returns program [] state (.expression [.symbol "quote", .expression values]) (.expression values) (by
+    simpa only [Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil] using
+      quote_returns program [] state (.expression values))
 
-/-- The distinct occurrences nevertheless select the same answer value. -/
-theorem duplicateSuperpose_selected_values_equal :
-    duplicateAnswers.get duplicateOccurrence0 =
-      duplicateAnswers.get duplicateOccurrence1 :=
-  rfl
+def quotedOccurrence (program : Program) (state : Effects.State)
+    (values : List Atom) (index : Nat) (value : Atom) (present : values[index]? = some value) :
+    (orderedOutput program readExpression).Family (quotedConfiguration state values) :=
+  orderedOutputEquiv program readExpression readExpression_functional _
+    (quotedWitness program state values) values rfl ⟨⟨index, value⟩, present⟩
+
+/-- Actual quotation of equal payloads retains two distinct native witnesses. -/
+theorem equal_payloads_distinct_occurrences (program : Program) (state : Effects.State) (value : Atom) :
+    quotedOccurrence program state [value, value] 0 value rfl ≠
+      quotedOccurrence program state [value, value] 1 value rfl := by
+  intro same
+  have impossible : (0 : Nat) = 1 := congrArg (fun occurrence => occurrence.val.1) same
+  exact Nat.zero_ne_one impossible
+
+/-- An actual returned empty list has no output-occurrence native member. -/
+theorem empty_output_has_no_occurrence (program : Program) (state : Effects.State) :
+    ¬ (orderedOutput program readExpression).predicate (quotedConfiguration state []) := by
+  intro supported
+  obtain ⟨occurrence⟩ := (orderedOutput program readExpression).supportExact _ |>.mpr supported
+  have original := (orderedOutputEquiv program readExpression readExpression_functional _
+    (quotedWitness program state []) [] rfl).symm occurrence
+  have impossible := original.property
+  simp at impossible
+
+end OrderedOutputControls
 
 end Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT

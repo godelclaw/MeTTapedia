@@ -187,7 +187,7 @@ theorem labels_alpha_chordDart_eq_innerHole_of_left_before
       (embedded.RS.edgeOf incident)
     change ambient.getVert position ∈ incident.edge
     rw [← hbasedPosition, ← hincident]
-    simp [SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
   have hprefixTransport :=
     walk_labels_eq_firstDart_alpha_lastDart_of_vertices_avoid_cut
       embedded.cellulation.rotation hrotation labels
@@ -216,7 +216,7 @@ theorem labels_alpha_chordDart_eq_innerHole_of_left_before
       change dart.fst = (escapePrefix.lastDart hprefixNonempty).snd at hbase
       simpa [escapePrefix, ambient, SimpleGraph.Walk.lastDart] using hbase
     rw [← hvertex]
-    simp [SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
   have hturn :
       labels (dartOrbitFace embedded.RS
           (embedded.RS.alpha (escapePrefix.lastDart hprefixNonempty))) =
@@ -319,7 +319,7 @@ theorem labels_chordDart_eq_outerHole_of_right_after
       (embedded.RS.edgeOf incident)
     change ambient.getVert position ∈ incident.edge
     rw [← hbasedPosition, ← hincident]
-    simp [SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
   have hsuffixTransport :=
     walk_labels_eq_firstDart_alpha_lastDart_of_vertices_avoid_cut
       embedded.cellulation.rotation hrotation labels
@@ -350,7 +350,7 @@ theorem labels_chordDart_eq_outerHole_of_right_after
       change dart.fst = other.chordDart.snd at hbase
       simpa [ambient, MajorityChordOnRadialPath.chordDart] using hbase
     rw [← hvertex]
-    simp [SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
   have hturn :
       labels (dartOrbitFace embedded.RS
           (embedded.RS.alpha other.chordDart)) =

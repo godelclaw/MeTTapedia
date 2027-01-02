@@ -668,12 +668,12 @@ theorem dyadBoundaryReturnPerm_apply_val
   · have hturnRhoNe : RS.edgeOf (RS.rho turn.1) ≠ RS.edgeOf turn.1 :=
       edgeOf_rho_ne_edgeOf data hcubic hrotation turn.1
     have hturnAt : turn.1.fst ∈ (RS.edgeOf turn.1 : Sym2 V) := by
-      simp [RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
     have hrhoFst : (RS.rho turn.1).fst = turn.1.fst := by
       simpa [RS, Data.toRotationSystem_vertOf] using RS.vert_rho turn.1
     have hrhoAt : turn.1.fst ∈ (RS.edgeOf (RS.rho turn.1) : Sym2 V) := by
       rw [← hrhoFst]
-      simp [RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
     have hrhoColor : C (RS.edgeOf (RS.rho turn.1)) ≠ x := by
       intro heq
       exact C.valid
@@ -796,18 +796,18 @@ theorem lineGraph_adj_dyadBoundaryReturnPerm
   have hfirstEdge : RS.edgeOf first = RS.edgeOf root.1.1 :=
     RS.edge_alpha root.1.1
   have hfirstAt : first.fst ∈ (RS.edgeOf first : Sym2 V) := by
-    simp [RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
   have hturnFst : turn.fst = first.fst := by
     simpa [turn, RS, Data.toRotationSystem_vertOf] using RS.vert_rho first
   have hturnAt : first.fst ∈ (RS.edgeOf turn : Sym2 V) := by
     rw [← hturnFst]
-    simp [turn, RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, turn, RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
   have hrhoTurnFst : (RS.rho turn).fst = first.fst := by
     have hstep := RS.vert_rho turn
     simpa [RS, Data.toRotationSystem_vertOf] using hstep.trans hturnFst
   have hrhoTurnAt : first.fst ∈ (RS.edgeOf (RS.rho turn) : Sym2 V) := by
     rw [← hrhoTurnFst]
-    simp [RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
   rw [dyadBoundaryReturnPerm_apply_val data htwoSided hcubic hrotation]
   change G.lineGraph.Adj (RS.edgeOf root.1.1)
     (RS.edgeOf (if C (RS.edgeOf turn) = a + b then RS.rho turn else turn))
@@ -1153,12 +1153,12 @@ theorem exists_dyadBoundaryDart_sameCycle
   · have hturnRhoNe : RS.edgeOf (RS.rho turn.1) ≠ RS.edgeOf turn.1 :=
       edgeOf_rho_ne_edgeOf data hcubic hrotation turn.1
     have hturnAt : turn.1.fst ∈ (RS.edgeOf turn.1 : Sym2 V) := by
-      simp [RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
     have hrhoFst : (RS.rho turn.1).fst = turn.1.fst := by
       simpa [RS, Data.toRotationSystem_vertOf] using RS.vert_rho turn.1
     have hrhoAt : turn.1.fst ∈ (RS.edgeOf (RS.rho turn.1) : Sym2 V) := by
       rw [← hrhoFst]
-      simp [RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, RS, Data.toRotationSystem_edgeOf, SimpleGraph.Dart.edge]
     have hrhoColor : C (RS.edgeOf (RS.rho turn.1)) ≠ x := by
       intro heq
       exact C.valid

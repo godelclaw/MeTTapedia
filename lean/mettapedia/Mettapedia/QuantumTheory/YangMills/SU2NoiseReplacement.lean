@@ -243,16 +243,24 @@ theorem measurable_accepted (C : Column ι) (A : ℍ) : MeasurableSet {x | C.acc
 
 theorem continuous_joint (C : Column ι) (t : ℝ) (v : ι → SU2) :
     Continuous (C.joint t v) :=
-  continuous_finsetProd _ fun i _ =>
-    continuous_rho.comp ((continuous_const.prodMk (C.continuous_row i)).prodMk continuous_const)
+  continuous_finsetProd _ fun i _ => by
+    have hp : Continuous (fun x : SU2 => ((t, C.M x i), v i)) :=
+      (continuous_const.prodMk (C.continuous_row i)).prodMk continuous_const
+    have h := continuous_rho.comp hp
+    exact h
 
 theorem continuous_bill (C : Column ι) (t : ℝ) (v : ι → SU2) :
     Continuous (C.bill t v) :=
-  continuous_finsetSum _ fun i _ =>
-    (cost_continuous t).comp ((C.continuous_row i).prodMk continuous_const)
+  continuous_finsetSum _ fun i _ => by
+    have hp : Continuous (fun x : SU2 => (C.M x i, v i)) :=
+      (C.continuous_row i).prodMk continuous_const
+    have h := (cost_continuous t).comp hp
+    exact h
 
-lemma likelihood_cont (s : ℝ) (q : ℍ) : Continuous (rho s q) :=
-  continuous_rho.comp ((continuous_const.prodMk continuous_const).prodMk continuous_id)
+lemma likelihood_cont (s : ℝ) (q : ℍ) : Continuous (rho s q) := by
+  have hp : Continuous (fun x : SU2 => ((s, q), x)) := continuous_const.prodMk continuous_id
+  have h := continuous_rho.comp hp
+  exact h
 
 /-- A bound for the actual conditional density at each accepted link.
 The remaining observation is held fixed and can be arbitrarily rough. -/
@@ -272,8 +280,10 @@ theorem posterior (C : Column ι) (A : ℍ) (ht : 0 ≤ t) (hs : t ≤ s) (v : �
     (∫ x in {x | C.accepted A x},
       rho s A x * C.joint t v x * Real.exp (0.415*cost s A x - 0.414*C.bill t v x)) ≤
       Real.exp (logPrice ι) * ∫ y, rho s A y * C.joint t v y := by
-  have hc : Continuous (cost s A) :=
-    (cost_continuous s).comp (continuous_const.prodMk continuous_id)
+  have hc : Continuous (cost s A) := by
+    have hp : Continuous (fun x : SU2 => (A, x)) := continuous_const.prodMk continuous_id
+    have h := (cost_continuous s).comp hp
+    exact h
   have he : Continuous (fun x => Real.exp (0.415*cost s A x - 0.414*C.bill t v x)) :=
     (Continuous.sub (continuous_const.mul hc) (continuous_const.mul (C.continuous_bill t v))).rexp
   let L := ∫ y, rho s A y * C.joint t v y

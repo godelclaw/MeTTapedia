@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import FourColor.Curriculum.Actual.SupportReduction
 import FourColor.Curriculum.Actual.SevenVertexFifteenEndpointDisconnectedColoring
 import FourColor.Curriculum.Actual.SevenVertexSixteenProfileFourTwoOneColoring
@@ -336,7 +336,7 @@ theorem colorable_four_of_compl_path_components_card_two_five
             · exact hcolor_b4
           have hz3 : color z = 3 := by rw [← hyzEq, hy3]
           rw [bucket3 hy3, bucket3 hz3] at hyz
-          exact G.loopless b4 hyz
+          exact G.loopless.irrefl b4 hyz
   exact hcolor.colorable
 
 /-- If the complement splits as `P₃ ⊔ P₄`, then the original graph is `4`-colorable.
@@ -574,7 +574,7 @@ theorem colorable_four_of_compl_path_components_card_three_four
     · by_cases hy1 : color y = 1
       · have hz1 : color z = 1 := by rw [← hyzEq, hy1]
         rw [bucket1 hy1, bucket1 hz1] at hyz
-        exact G.loopless a2 hyz
+        exact G.loopless.irrefl a2 hyz
       · by_cases hy2 : color y = 2
         · have hz2 : color z = 2 := by rw [← hyzEq, hy2]
           rcases bucket2 hy2 with rfl | rfl

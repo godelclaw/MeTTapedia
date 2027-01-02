@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.WorldModel.PLNWorldModelCalculus
-import Mettapedia.Logic.GovernanceReasoning.Core
+module
+
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.Logic.GovernanceReasoning.Core
 
 /-!
 # Kripke WM Consequence Rules (Deontic Modal Layer)
@@ -12,14 +14,16 @@ deontic-transition models and lifts two core modal bridge theorems:
 - `dts_ob_pe_modal`          -> strength inequality `obFormula φ ⪯ peFormula φ`
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeConsequence
 
 open scoped ENNReal
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.Logic.ModalMuCalculus
 open Mettapedia.Logic.GovernanceReasoning.Core
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 
 abbrev DeonticQuery := Formula DeonticAct 0
 
@@ -40,8 +44,6 @@ def satisfies (pk : PointedDeonticKripke S) (φ : DeonticQuery) : Prop :=
 end PointedDeonticKripke
 
 variable {S : Type*}
-
-instance : EvidenceType (Multiset (PointedDeonticKripke S)) where
 
 /-- BinaryEvidence from a multiset of pointed deontic models:
 positive count = satisfying points; negative count = refuting points. -/

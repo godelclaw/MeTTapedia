@@ -120,12 +120,12 @@ theorem pointwise (e : Axis → X) (U : Field X SU2) {β : ℝ} {k : ℕ}
       (i.1.1.1,false) (i.1.1.2,false))).1]
   constructor
   · rw [← product_exp]
-    exact prod_le_prod (fun _ _ => (exp_pos _).le)
+    exact prod_le_prod₀ (fun _ _ => (exp_pos _).le)
       (fun i _ => truncation_ge (hx i) (he i) hk')
   · have hh := product_exp e U β 0
     simp only [sub_zero] at hh
     rw [← hh]
-    exact prod_le_prod (fun i _ => (exp_pos _).le.trans (truncation_ge (hx i) (he i) hk'))
+    exact prod_le_prod₀ (fun i _ => (exp_pos _).le.trans (truncation_ge (hx i) (he i) hk'))
       (fun i _ => truncation_le k (hx i))
 
 def partition (e : Axis → X) (β : ℝ) (k : ℕ) : ℝ :=

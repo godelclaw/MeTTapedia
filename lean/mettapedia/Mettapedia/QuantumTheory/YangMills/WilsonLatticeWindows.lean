@@ -269,7 +269,7 @@ lemma window_nonneg (n R : ℕ) (x : Site 4 n) : 0≤window n R x :=
   prod_nonneg (fun _ _=>tent_nonneg _ _ _)
 
 lemma window_le_radius (n R : ℕ) (x : Site 4 n) : window n R x≤(R : ℝ)^4 := by
-  have h:=prod_le_prod (s:=(univ : Finset (Fin 4)))
+  have h:=prod_le_prod₀ (s:=(univ : Finset (Fin 4)))
     (f:=fun μ=>tent n R (x μ)) (g:=fun _=>(R : ℝ))
     (fun _ _=>tent_nonneg _ _ _) (fun _ _=>tent_le_radius _ _ _)
   simpa only [window,prod_const,card_univ,Fintype.card_fin] using h
@@ -279,7 +279,7 @@ lemma window_difference_abs (n R : ℕ) (x : Site 4 n) (μ : Fin 4) :
   let P:=∏ν∈(univ : Finset (Fin 4)).erase μ,tent n R (x ν)
   have hP : 0≤P := prod_nonneg (fun _ _=>tent_nonneg _ _ _)
   have hPr : P≤(R : ℝ)^3 := by
-    have h:=prod_le_prod (s:=(univ : Finset (Fin 4)).erase μ)
+    have h:=prod_le_prod₀ (s:=(univ : Finset (Fin 4)).erase μ)
       (f:=fun ν=>tent n R (x ν)) (g:=fun _=>(R : ℝ))
       (fun _ _=>tent_nonneg _ _ _) (fun _ _=>tent_le_radius _ _ _)
     simpa only [P,prod_const,card_erase_of_mem (mem_univ μ),card_univ,Fintype.card_fin] using h
@@ -365,7 +365,7 @@ lemma normalizedWindow_interior {n R : ℕ} (hR : 0<R) (x : Site 4 n)
   have ht (μ : Fin 4) : (R : ℝ)/2≤tent n R (x μ) := by
     have h:=tent_lower_circle n R (x μ)
     linarith only [h,hx μ]
-  have hprod:=prod_le_prod (s:=(univ : Finset (Fin 4)))
+  have hprod:=prod_le_prod₀ (s:=(univ : Finset (Fin 4)))
     (f:=fun _=>(R : ℝ)/2) (g:=fun μ=>tent n R (x μ))
     (fun _ _=>by positivity) (fun μ _=>ht μ)
   simp only [prod_const,card_univ,Fintype.card_fin] at hprod
@@ -482,7 +482,7 @@ lemma prod_le_prod_add_card {ι : Type*} (s : Finset ι) (a b : ι → ℝ) {c :
       (fun j hj=>ha1 j (mem_insert_of_mem hj)) (fun j hj=>hb1 j (mem_insert_of_mem hj))
       (fun j hj=>hab j (mem_insert_of_mem hj))
     have hnA : 0≤∏j∈s,a j := prod_nonneg (fun j hj=>ha j (mem_insert_of_mem hj))
-    have hA1 : (∏j∈s,a j)≤1 := prod_le_one (fun j hj=>ha j (mem_insert_of_mem hj))
+    have hA1 : (∏j∈s,a j)≤1 := prod_le_one₀ (fun j hj=>ha j (mem_insert_of_mem hj))
       (fun j hj=>ha1 j (mem_insert_of_mem hj))
     have hmain:=mul_le_mul_of_nonneg_right (hab i (mem_insert_self _ _)) hnA
     have hrestp:=mul_le_mul_of_nonneg_left hrest hbi
@@ -498,7 +498,7 @@ lemma plateauWindow_nonneg (n : ℕ) (P B : ℝ) (x : Site 4 n) : 0≤plateauWin
   prod_nonneg (fun _ _=>plateauRamp_nonneg _ _ _)
 
 lemma plateauWindow_le_one (n : ℕ) (P B : ℝ) (x : Site 4 n) : plateauWindow n P B x≤1 :=
-  prod_le_one (fun _ _=>plateauRamp_nonneg _ _ _) (fun _ _=>plateauRamp_le_one _ _ _)
+  prod_le_one₀ (fun _ _=>plateauRamp_nonneg _ _ _) (fun _ _=>plateauRamp_le_one _ _ _)
 
 lemma norm_coordinate_double_error {n : ℕ} (x : Site 4 (doubleIndex n)) (y : Site 4 n) (μ : Fin 4) :
     |‖coordinateCircle (doubleIndex n) (x μ)‖-2*‖coordinateCircle n (y μ)‖|≤
@@ -518,7 +518,7 @@ lemma plateauWindow_doubling_lower {n : ℕ} {P B M : ℝ} (hB : 0<B)
     (x : Site 4 (doubleIndex n)) (y : Site 4 n)
     (hnear : dist ((x,0) : Link 4 (doubleIndex n)) (doubleSite y,0)≤M) :
     plateauWindow n P B y≤plateauWindow (doubleIndex n) (2*P+M) (2*B) x := by
-  apply prod_le_prod
+  apply prod_le_prod₀
   · intro μ _;exact plateauRamp_nonneg _ _ _
   · intro μ _
     have h:=(norm_coordinate_double_error x y μ).trans hnear
@@ -574,8 +574,8 @@ lemma plateauWindow_narrow {n : ℕ} {P B M : ℝ} (hB : 0<B) (x : Site 4 (doubl
     plateauWindow (doubleIndex n) (2*P+B/2+M) ((3/2)*B) x≤
       (4/3:ℝ)^4*plateauWindow (doubleIndex n) (2*P+M) (2*B) x := by
   constructor
-  · exact prod_le_prod (fun _ _=>plateauRamp_nonneg _ _ _) (fun μ _=>(plateauRamp_narrow hB (r:=‖coordinateCircle (doubleIndex n) (x μ)‖)).1)
-  · have h:=prod_le_prod (s:=(univ : Finset (Fin 4)))
+  · exact prod_le_prod₀ (fun _ _=>plateauRamp_nonneg _ _ _) (fun μ _=>(plateauRamp_narrow hB (r:=‖coordinateCircle (doubleIndex n) (x μ)‖)).1)
+  · have h:=prod_le_prod₀ (s:=(univ : Finset (Fin 4)))
       (f:=fun μ=>plateauRamp (2*P+B/2+M) ((3/2)*B) ‖coordinateCircle (doubleIndex n) (x μ)‖)
       (g:=fun μ=>(4/3)*plateauRamp (2*P+M) (2*B) ‖coordinateCircle (doubleIndex n) (x μ)‖)
       (fun _ _=>plateauRamp_nonneg _ _ _)
@@ -698,7 +698,7 @@ lemma plateauWindow_step_abs {n : ℕ} {P B : ℝ} (hB : 0<B) (x : Site 4 n) (μ
   let a (ν : Fin 4):=plateauRamp P B ‖coordinateCircle n (x ν)‖
   let E:=∏ν∈(univ : Finset (Fin 4)).erase μ,a ν
   have hE : 0≤E := prod_nonneg (fun _ _=>plateauRamp_nonneg _ _ _)
-  have hE1 : E≤1 := prod_le_one (fun _ _=>plateauRamp_nonneg _ _ _)
+  have hE1 : E≤1 := prod_le_one₀ (fun _ _=>plateauRamp_nonneg _ _ _)
     (fun _ _=>plateauRamp_le_one _ _ _)
   have hnew:=mul_prod_erase (univ : Finset (Fin 4))
     (fun ν=>plateauRamp P B ‖coordinateCircle n ((x+step (n:=n) μ : Site 4 n) ν)‖) (mem_univ μ)
@@ -769,7 +769,7 @@ lemma plateauRamp_mono_core {P Q B : ℝ} (hPQ : P≤Q) (hB : 0<B) (r : ℝ) :
 
 lemma plateauWindow_mono_core {n : ℕ} {P Q B : ℝ} (hPQ : P≤Q) (hB : 0<B) (x : Site 4 n) :
     plateauWindow n P B x≤plateauWindow n Q B x := by
-  exact prod_le_prod (fun _ _=>plateauRamp_nonneg _ _ _) (fun _ _=>plateauRamp_mono_core hPQ hB _)
+  exact prod_le_prod₀ (fun _ _=>plateauRamp_nonneg _ _ _) (fun _ _=>plateauRamp_mono_core hPQ hB _)
 
 open StrongCouplingCrossing WilsonDyadicGeometry
 

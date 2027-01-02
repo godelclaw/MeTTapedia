@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransportSound
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransportSound
 
 /-!
 # Stable proof-relevant semantic Cost regions
@@ -8,6 +10,9 @@ finite boundary values while normalizing the represented Cost term in place.
 Compact syntax remains the checked execution boundary; semantic choices live in
 the indexed tree and are never recovered by reparsing an erasure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -24,13 +29,9 @@ def normalize {source : CIGSLT} {color : CostStaticColor}
     {sort : LangSort source.theory.presentation.presentation.language}
     (term : CostStaticSourceTerm source color free support sourceBound
       targetBound sort) :
-    CostStaticSourceTerm source color free support sourceBound targetBound sort
-    where
-  term := source.openCanonical.normalize term.term
-  supported := source.openCanonicalPreservesWrappedConstructorTyping
-    term.term term.supported
-  safe := source.openCanonical.preservesReflectiveSupport term.term support
-    targetBound (mapTypeExpr (color.symbols source)) term.safe
+    CostStaticSourceTerm source color free support sourceBound targetBound sort :=
+  ContinuationDecorationProfile.StaticSourceTerm.normalize source.openCanonical
+    source.openCanonicalPreservesWrappedConstructorTyping term
 
 @[simp]
 theorem normalize_term {source : CIGSLT} {color : CostStaticColor}
@@ -48,14 +49,9 @@ theorem normalize_idempotent {source : CIGSLT} {color : CostStaticColor}
     {sort : LangSort source.theory.presentation.presentation.language}
     (term : CostStaticSourceTerm source color free support sourceBound
       targetBound sort) :
-    term.normalize.normalize = term.normalize := by
-  cases term with
-  | mk term supported safe =>
-      have identity :=
-        ComputableReflectiveFiberSection.normalize_idempotent
-          source.openCanonical.toComputableReflectiveFiberSection term
-      unfold CostStaticSourceTerm.normalize
-      congr
+    term.normalize.normalize = term.normalize :=
+  ContinuationDecorationProfile.StaticSourceTerm.normalize_idempotent
+    source.openCanonical source.openCanonicalPreservesWrappedConstructorTyping term
 
 theorem normalize_eq_of_equationSetoid
     {source : CIGSLT} {color : CostStaticColor}
@@ -66,27 +62,9 @@ theorem normalize_eq_of_equationSetoid
       targetBound sort}
     (equivalent : (CostStaticSourceTerm.equationSetoid source color free support
       sourceBound targetBound sort).r left right) :
-    left.normalize = right.normalize := by
-  have erased :
-      (ReflectiveEquationSemantics.reflectiveOpenPatternEquationSetoid
-        source.reflection.1 defaultBasePremises
-        source.theory.presentation.presentation.language free sourceBound
-          (.base sort.1)).r left.term right.term := by
-    induction equivalent with
-    | rel left right generator =>
-        exact Relation.EqvGen.rel _ _ generator
-    | refl term => exact Relation.EqvGen.refl _
-    | symm left right relation inductionHypothesis =>
-        exact Relation.EqvGen.symm _ _ inductionHypothesis
-    | trans left middle right first second firstIH secondIH =>
-        exact Relation.EqvGen.trans _ _ _ firstIH secondIH
-  have identity := source.openCanonical.complete erased
-  cases left with
-  | mk leftTerm leftSupported leftSafe =>
-      cases right with
-      | mk rightTerm rightSupported rightSafe =>
-          unfold CostStaticSourceTerm.normalize
-          congr
+    left.normalize = right.normalize :=
+  ContinuationDecorationProfile.StaticSourceTerm.normalize_eq_of_equationSetoid
+    source.openCanonical source.openCanonicalPreservesWrappedConstructorTyping equivalent
 
 end CostStaticSourceTerm
 end CostStaticRegionNode
@@ -119,6 +97,7 @@ def original {source : CIGSLT} {color : CostStaticColor}
   current := frame.sourceActionTerm
   canonicalPath := by
     simpa [CostStaticSourceTerm.normalize,
+      ContinuationDecorationProfile.StaticSourceTerm.normalize,
       CostStaticRegionNode.sourceActionTerm,
       CostStaticRegionNode.normalizedSourceActionTerm] using canonicalPath
 
@@ -129,7 +108,6 @@ def normalize {source : CIGSLT} {color : CostStaticColor}
   current := state.current.normalize
   canonicalPath := by
     rw [CostStaticSourceTerm.normalize_idempotent]
-    exact Relation.EqvGen.refl _
 
 @[simp]
 theorem normalize_current {source : CIGSLT} {color : CostStaticColor}
@@ -576,7 +554,7 @@ mutual
             objectPattern := fun _ => normalized.objectPattern
             reflectiveScope := by
               intro presentation membership depth availableWithin safe
-              exact binderSafeAt_mono presentation.quoteConstructor
+              exact scopeSafeAt_mono
                 (normalized.reflectiveScope presentation membership)
                 availableWithin
             matchesParameterRepresentation := by
@@ -604,28 +582,15 @@ mutual
             reflectiveScope := by
               intro presentation presentationMembership depth availableWithin
                 safe
-              have notThisQuote :
-                  rule.label ≠ presentation.quoteConstructor := by
-                intro labelEquality
-                have detected : ReflectiveContextSupport.isQuoteConstructor
-                    source.costWholeReflectionProfile rule.label = true := by
-                  unfold ReflectiveContextSupport.isQuoteConstructor
-                  rw [List.any_eq_true]
-                  exact ⟨presentation, presentationMembership,
-                    by simp [labelEquality]⟩
-                rw [detected] at ordinary
-                contradiction
-              have inputList : binderSafeListAt presentation.quoteConstructor
+              have notThisQuote :=
+                ReflectiveContextSupport.not_sealing_of_ordinary presentationMembership ordinary
+              have inputList : scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                   depth arguments = true :=
-                binderSafeListAt_of_binderSafeAt_apply_of_ne
-                  presentation.quoteConstructor rule.label depth arguments
-                  notThisQuote safe
+                scopeSafeListAt_of_apply notThisQuote safe
               have outputList := normalized.result.reflectiveScope presentation
                 presentationMembership availableWithin inputList
-              exact binderSafeAt_apply_of_spines
-                presentation.quoteConstructor rule.label depth
-                normalized.result.patterns
-                (fun equality => (notThisQuote equality).elim)
+              exact scopeSafeAt_apply_of_arguments
+                (fun closed equality => (notThisQuote closed equality).elim)
                 outputList
             matchesParameterRepresentation := by
               intro parameter representation
@@ -652,8 +617,7 @@ mutual
                 simpa [WellSorted.isObjectPattern] using objects)
             reflectiveScope := by
               intro presentation presentationMembership depth _ safe
-              exact binderSafeAt_apply_of_length_eq_of_list_preserving
-                presentation.quoteConstructor rule.label depth
+              exact scopeSafeAt_apply_of_length_eq_of_list_preserving
                 normalized.result.length_eq
                 (fun localDepth inputList =>
                   normalized.result.reflectiveScope presentation
@@ -684,7 +648,7 @@ mutual
             reflectiveScope := by
               intro presentation presentationMembership depth availableWithin
                 safe
-              simp only [binderSafeAt] at safe ⊢
+              simp only [scopeSafeAt_lambda] at safe ⊢
               exact normalized.result.reflectiveScope presentation
                 presentationMembership (by simp; omega) safe
             matchesParameterRepresentation := by
@@ -712,7 +676,7 @@ mutual
             reflectiveScope := by
               intro presentation presentationMembership depth availableWithin
                 safe
-              simp only [binderSafeAt] at safe ⊢
+              simp only [scopeSafeAt_multiLambda] at safe ⊢
               exact normalized.result.reflectiveScope presentation
                 presentationMembership (by
                   simp [List.length_append, List.length_replicate]
@@ -744,7 +708,7 @@ mutual
             reflectiveScope := by
               intro presentation presentationMembership depth availableWithin
                 safe
-              simp only [binderSafeAt, Bool.and_eq_true] at safe ⊢
+              simp only [scopeSafeAt_subst, Bool.and_eq_true] at safe ⊢
               exact ⟨normalizedBody.result.reflectiveScope presentation
                   presentationMembership (by simp; omega) safe.1,
                 normalizedReplacement.result.reflectiveScope presentation
@@ -775,10 +739,10 @@ mutual
             reflectiveScope := by
               intro presentation presentationMembership depth availableWithin
                 safe
-              have inputList : binderSafeListAt presentation.quoteConstructor
+              have inputList : scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                   depth elements = true := by
-                simpa [binderSafeAt] using safe
-              simpa [binderSafeAt] using
+                simpa using safe
+              simpa using
                 normalized.result.reflectiveScope presentation
                   presentationMembership availableWithin inputList
             matchesParameterRepresentation := by
@@ -809,7 +773,7 @@ mutual
             canonicalBinderMetadata := by
               simp [Pattern.hasCanonicalBinderMetadataList]
             objectPatterns := by simp [WellSorted.isObjectPatternList]
-            reflectiveScope := by simp [binderSafeListAt] }
+            reflectiveScope := by simp }
           trees := .nil }
     | @CostSemanticArgumentTrees.cons _ _ available outer argument arguments
         parameter parameters expected representation parameterType head tail =>
@@ -839,7 +803,7 @@ mutual
             reflectiveScope := by
               intro presentation presentationMembership depth availableWithin
                 safe
-              simp only [binderSafeListAt, Bool.and_eq_true] at safe ⊢
+              simp only [scopeSafeListAt_cons, Bool.and_eq_true] at safe ⊢
               exact ⟨normalizedHead.result.reflectiveScope presentation
                   presentationMembership availableWithin safe.1,
                 normalizedTail.result.reflectiveScope presentation
@@ -870,7 +834,7 @@ mutual
             canonicalBinderMetadata := by
               simp [Pattern.hasCanonicalBinderMetadataList]
             objectPatterns := by simp [WellSorted.isObjectPatternList]
-            reflectiveScope := by simp [binderSafeListAt] }
+            reflectiveScope := by simp }
           trees := .nil available outer elementType }
     | @CostSemanticElementTrees.cons _ _ available outer element elements
         elementType head tail =>
@@ -897,7 +861,7 @@ mutual
             reflectiveScope := by
               intro presentation presentationMembership depth availableWithin
                 safe
-              simp only [binderSafeListAt, Bool.and_eq_true] at safe ⊢
+              simp only [scopeSafeListAt_cons, Bool.and_eq_true] at safe ⊢
               exact ⟨normalizedHead.result.reflectiveScope presentation
                   presentationMembership availableWithin safe.1,
                 normalizedTail.result.reflectiveScope presentation

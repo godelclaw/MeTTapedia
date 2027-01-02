@@ -4,7 +4,7 @@ open System Lake DSL
 package krenn where
   version := v!"0.1.0"
 
-require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.31.0"
+require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.36.0"
 
 /-- Shared MeTTapedia combinatorics used by the standalone Krenn development.
 The source remains in the canonical MeTTapedia tree while this small library

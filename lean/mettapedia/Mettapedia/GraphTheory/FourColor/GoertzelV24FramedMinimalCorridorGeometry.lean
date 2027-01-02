@@ -121,8 +121,8 @@ theorem corridorGeometry_of_vertexMinimalTaitCounterexample_of_fullDualInduceCon
         (orbitFaceBoundary embedded.cellulation.rotation.toRotationSystem)
         (Finset.univ : Finset
           (OrbitFace embedded.cellulation.rotation.toRotationSystem))).induce
-        (fun face => face.1 ∈
-          embedded.cellulation.interiorFaces)).Connected) :
+        {face | face.1 ∈
+          embedded.cellulation.interiorFaces}).Connected) :
     embedded.CorridorGeometry :=
   embedded.corridorGeometry_of_vertexMinimalTaitCounterexample minimal
     (embedded.internalDualConnected_iff_fullDualInduceConnected.mpr

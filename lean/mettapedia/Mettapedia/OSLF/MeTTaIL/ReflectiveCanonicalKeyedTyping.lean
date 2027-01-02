@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
-import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Typing preservation for keyed reflective canonicalization
@@ -10,6 +12,9 @@ This file proves that the choice of key is irrelevant to the derived
 name/process sorting judgment: splicing, unit removal, permutation, and
 collapse all remain inside the authored process fiber.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
@@ -165,7 +170,7 @@ mutual
     | bvar lookup => exact .bvar lookup
     | fvar lookup => exact .fvar lookup
     | quote processTyped =>
-        simp only [canonicalizeByAt, beq_self_eq_true, if_true,
+        simp only [canonicalizeByAt, beq_self_eq_true, ite_true,
           canonicalizeListByAt]
         exact finishQuote_nameWellSorted
           (canonicalizeByAt_procWellSorted key presentation quote_ne_drop
@@ -224,7 +229,7 @@ mutual
           finishNormalizeReflectiveApply, childDepth] using
           (ProcWellSorted.input channelNormalized bodyNormalized)
     | parallel processesTyped =>
-        simp only [canonicalizeByAt, beq_self_eq_true, if_true]
+        simp only [canonicalizeByAt, beq_self_eq_true, ite_true]
         apply collapseParallel_procWellSorted
         apply normalizeParallelElementsBy_procListWellSorted
         exact canonicalizeListByAt_procListWellSorted key presentation
@@ -907,14 +912,14 @@ private theorem finishNormalizeReflectiveApply_binderSafeAt
                                   (declaration.quoteConstructor ==
                                     observedQuote) = true :=
                                 beq_iff_eq.mpr outerObserved
-                              simp only [outerDecision, if_true] at nestedSafe
+                              simp only [outerDecision, ite_true] at nestedSafe
                               by_cases dropObserved :
                                   declaration.dropConstructor = observedQuote
                               · have dropDecision :
                                     (declaration.dropConstructor ==
                                       observedQuote) = true :=
                                   beq_iff_eq.mpr dropObserved
-                                simp only [binderSafeAt, dropDecision, if_true]
+                                simp only [binderSafeAt, dropDecision, ite_true]
                                   at nestedSafe
                                 exact binderSafeAt_mono observedQuote nestedSafe
                                   (Nat.zero_le depth)
@@ -937,7 +942,7 @@ private theorem finishNormalizeReflectiveApply_binderSafeAt
                                     (declaration.dropConstructor ==
                                       observedQuote) = true :=
                                   beq_iff_eq.mpr dropObserved
-                                simp only [binderSafeAt, dropDecision, if_true]
+                                simp only [binderSafeAt, dropDecision, ite_true]
                                   at nestedSafe
                                 exact binderSafeAt_mono observedQuote nestedSafe
                                   (Nat.zero_le depth)

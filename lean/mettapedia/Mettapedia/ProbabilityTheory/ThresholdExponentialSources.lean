@@ -63,7 +63,7 @@ lemma pressure (u : Finset ι) (hu : u ⊆ s) :
   have hp (x : Ω) : Real.exp (∑ i ∈ u, f i x) ≤
       ∑ t ∈ u.powerset, ∏ i ∈ t, major f a i x := by
     rw [Real.exp_sum, ← prod_one_add]
-    refine prod_le_prod (fun i _ => (Real.exp_pos _).le) fun i hi => ?_
+    refine prod_le_prod₀ (fun i _ => (Real.exp_pos _).le) fun i hi => ?_
     unfold major
     rcases H.gap i (hu hi) x with h0|hx
     · rw [h0, Real.exp_zero]
@@ -81,7 +81,7 @@ lemma pressure (u : Finset ι) (hu : u ⊆ s) :
   rw [integral_finsetSum _ hfin]
   refine (sum_le_sum fun t ht => H.major_bound t ((mem_powerset.mp ht).trans hu)).trans ?_
   rw [← prod_one_add, Real.exp_sum]
-  exact prod_le_prod (fun i _ => by positivity) fun i _ => by
+  exact prod_le_prod₀ (fun i _ => by positivity) fun i _ => by
     rw [add_comm]
     exact Real.add_one_le_exp _
 
@@ -112,7 +112,7 @@ theorem posterior (hm : m ≤ mΩ)
       (∏ i ∈ u, A i ^ r) * ∏ i ∈ u, major f a i x := by
     unfold F
     rw [norm_prod, ← Real.finsetProd_rpow _ _ (fun i _ => norm_nonneg _), ← prod_mul_distrib]
-    refine prod_le_prod (fun i _ => by positivity) fun i hi => ?_
+    refine prod_le_prod₀ (fun i _ => by positivity) fun i hi => ?_
     have hai := hA i hi
     unfold major
     by_cases hz : G i x = 0

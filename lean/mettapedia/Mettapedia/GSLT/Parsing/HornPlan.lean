@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornSpecialization
-import Mettapedia.GSLT.Parsing.BackendCorrespondence
+module
+
+public import Mettapedia.GSLT.Parsing.HornSpecialization
+public import Mettapedia.GSLT.Parsing.BackendCorrespondence
 
 /-!
 # Checked Horn-specialization plans
@@ -18,13 +20,16 @@ the request list over every applicable Horn specialization remains a separate
 admission obligation.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Parsing.HornPlan
 
 open CompilerCorrespondence GuardCorrespondence HornSpecialization
 open PackedForest GroundedChart BackendCorrespondence
 
 abbrev NormalizedRule := GuardCorrespondence.SourceRule
-abbrev NormalizedPresentation := GuardCorrespondence.SourcePresentation
+abbrev NormalizedPresentation := GuardCorrespondence.SourceDefinition
 
 structure LinearRequest where
   certificate : SpecializationCertificate

@@ -177,7 +177,7 @@ theorem gated_product (S : Finset V) :
   have h (w) : ‖G w‖ ≤ ∏ i ∈ S, m i := by
     unfold G
     rw [norm_prod]
-    exact Finset.prod_le_prod (fun _ _ => norm_nonneg _)
+    exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
       (fun i _ => switch_bound c f hm hb i _ _)
   refine (integrate_noise a ν G hg h).trans (integral_congr_ae (ae_of_all _ ?_))
   intro x

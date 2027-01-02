@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
+module
 
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
+import all Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 /-!
 # Contextual semantics of Walters--Zantema DA
 
@@ -9,6 +11,9 @@ substitution followed by closure under the DA constructors.  Administrative
 congruence rules used by an executable generic engine belong to a later
 realization and are not counted as paper rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 
@@ -32,7 +37,7 @@ def instantiate (substitution : String → SemanticTerm) : SemanticTerm → Sema
     (semanticCarryApply schema first second body).instantiate substitution =
       semanticCarryApply schema first second (body.instantiate substitution) := by
   by_cases carry : schema.radix ≤ first + second
-  · simp only [semanticCarryApply, carry, if_pos]
+  · simp only [semanticCarryApply, carry, ite_eq_left]
     rfl
   · simp only [semanticCarryApply, carry]
     rfl
@@ -167,7 +172,7 @@ private theorem instantiate_semanticDigitProductNumeral
   unfold semanticDigitProductNumeral
   by_cases productZero : first * second = 0
   · simp [productZero, SemanticTerm.instantiate]
-  · simp only [productZero, if_false]
+  · simp only [productZero, ite_false]
     by_cases highZero : first * second / schema.radix = 0
     · simp [highZero, SemanticTerm.instantiate]
     · simp [highZero, SemanticTerm.instantiate]
@@ -330,7 +335,7 @@ theorem multiStep_sound {schema : Schema} {source target : SemanticTerm}
 
 /-! ## Positive and negative semantic controls -/
 
-private def emptySubstitution : String → SemanticTerm :=
+def emptySubstitution : String → SemanticTerm :=
   fun _ => .empty
 
 /-- The generated carry rule really contracts `1 + 1` to binary `10`. -/

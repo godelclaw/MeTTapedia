@@ -1,4 +1,6 @@
-import Mettapedia.Logic.GovernanceReasoning.TreatyKernelAcceptance
+module
+
+public import Mettapedia.Logic.GovernanceReasoning.TreatyKernelAcceptance
 
 /-!
 # Governance Acceptance Preorders
@@ -15,9 +17,11 @@ This module introduces:
 - Soundness lemmas connecting admitted events to admitted traces.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.GovernanceReasoning.AcceptancePreorder
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.Logic.GovernanceReasoning.TreatyKernel
 open Mettapedia.Logic.GovernanceReasoning.TreatyKernelAcceptance
 open scoped ENNReal

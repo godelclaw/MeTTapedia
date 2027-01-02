@@ -83,9 +83,11 @@ def rescale (a : ι → ℝ) : Kernel (X := X) (volume : Measure (ι → SU2)) w
   density := ⟨fun p => ∏ i, rho (a i*s) (M.center p.2 i) (p.1 i), by
     apply continuous_finsetProd
     intro i _
-    exact continuous_rho.comp
-      ((continuous_const.prodMk ((M.cont i).comp continuous_snd)).prodMk
-        ((continuous_apply i).comp continuous_fst))⟩
+    have hp : Continuous (fun p : (ι → SU2) × X => ((a i*s,M.center p.2 i),p.1 i)) :=
+      (continuous_const.prodMk ((M.cont i).comp continuous_snd)).prodMk
+        ((continuous_apply i).comp continuous_fst)
+    have h := continuous_rho.comp hp
+    exact h⟩
   positive _ := prod_pos fun _ _ => rho_pos ..
   normalized U := by
     change (∫ V : ι → SU2, ∏ i, rho (a i*s) (M.center U i) (V i)) = 1

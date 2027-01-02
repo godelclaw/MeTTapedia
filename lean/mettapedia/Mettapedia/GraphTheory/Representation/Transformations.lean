@@ -1,9 +1,11 @@
-import Mettapedia.GraphTheory.Representation.EdgeList
-import Mettapedia.GraphTheory.Representation.AdjacencyMatrix
-import Mettapedia.GraphTheory.Representation.AdjacencyRows
-import Mettapedia.GraphTheory.Representation.NeighborFinsets
-import Mettapedia.GraphTheory.Representation.IncidenceMatrix
-import Mettapedia.GraphTheory.Representation.CSR
+module
+
+public import Mettapedia.GraphTheory.Representation.EdgeList
+public import Mettapedia.GraphTheory.Representation.AdjacencyMatrix
+public import Mettapedia.GraphTheory.Representation.AdjacencyRows
+public import Mettapedia.GraphTheory.Representation.NeighborFinsets
+public import Mettapedia.GraphTheory.Representation.IncidenceMatrix
+public import Mettapedia.GraphTheory.Representation.CSR
 
 /-!
 # Sound transformations between finite graph representations
@@ -15,6 +17,8 @@ supplies a proved Boolean edge observer.  Edge lists and adjacency rows also
 have direct matrix refinements, so transformations compose without consulting
 an external graph oracle.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.Transformations
 
@@ -380,6 +384,30 @@ def rowsToCSRRule (n : Nat) :
     Refinement (AdjacencyRows.presentation n) (CSR.presentation n) where
   map := rowsToCSR
   commute := rowsToCSR_commutes
+
+/-- Expose the actual packed slices as ordered adjacency rows. No neighbor
+order or occurrence is reconstructed from a Boolean adjacency query. -/
+def csrToRows {n : Nat} (graph : CSR.Rep n) : AdjacencyRows.Rep n where
+  row := CSR.row graph
+  symmetric := graph.symmetric
+  loopless := graph.loopless
+  nodup := graph.nodup
+
+theorem csrToRows_commutes {n : Nat} (graph : CSR.Rep n) :
+    AdjacencyRows.denote (csrToRows graph) = CSR.denote graph := rfl
+
+def csrToRowsRule (n : Nat) :
+    Refinement (CSR.presentation n) (AdjacencyRows.presentation n) where
+  map := csrToRows
+  commute := csrToRows_commutes
+
+/-- Packing and exposing preserve the complete ordered rows, rather than
+only their simple-graph meaning. -/
+@[simp] theorem csrToRows_rowsToCSR {n : Nat} (graph : AdjacencyRows.Rep n) :
+    csrToRows (rowsToCSR graph) = graph := by
+  apply AdjacencyRows.Rep.ext
+  funext vertex
+  exact rowsToCSR_row graph vertex
 
 /-- Matrix-to-CSR is the lawful composite of row expansion and packing. -/
 def matrixToCSRRule (n : Nat) :

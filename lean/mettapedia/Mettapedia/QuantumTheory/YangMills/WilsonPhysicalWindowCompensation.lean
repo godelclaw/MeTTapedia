@@ -58,7 +58,7 @@ lemma cellBad_bounds {n : ℕ} (θ : ℝ) (x : Site 4 (doubleIndex n))
     (U : Field (doubleIndex n)) : 0 ≤ cellBad θ x U ∧ cellBad θ x U ≤ 1 := by
   have hn (p : Plaquette 4 (doubleIndex n)) := (plaquetteGood_bounds θ p U).1
   have hu (p : Plaquette 4 (doubleIndex n)) := (plaquetteGood_bounds θ p U).2
-  exact ⟨sub_nonneg.mpr (prod_le_one (fun p _ => hn p) (fun p _ => hu p)),
+  exact ⟨sub_nonneg.mpr (prod_le_one₀ (fun p _ => hn p) (fun p _ => hu p)),
     sub_le_self _ (prod_nonneg (fun p _ => hn p))⟩
 
 lemma half_threshold_of_cellBad_ne_zero {n : ℕ} {θ : ℝ} (hθ : 0 < θ)
@@ -154,7 +154,7 @@ theorem angular_price_mul_prod_compensatedBad_le {n : ℕ} {v θ a : ℝ}
           exact Real.exp_le_exp.mpr (by
             dsimp [b]
             nlinarith only [mul_le_mul_of_nonneg_left hh hv])
-  have hprod := prod_le_prod (s := marks)
+  have hprod := prod_le_prod₀ (s := marks)
     (fun x _ => mul_nonneg (Real.exp_nonneg _) (cellBad_bounds θ x U).1) (fun x _ => hval x)
   have hsum : (∑ x ∈ marks, if x ∈ I then (0 : ℝ) else -b) =
       -b * ((marks \ I).card : ℝ) := by

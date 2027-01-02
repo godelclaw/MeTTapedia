@@ -687,7 +687,7 @@ lemma canonicalBlock_add {n : ℕ} (B : Field (doubleIndex n))
   funext l
   simp only [canonicalBlock, Pi.add_apply]
   rw [←smul_add, ←sum_add_distrib]
-  congr 1
+  refine congrArg (fun q : ℍ => (1 / 16 : ℝ) • q) ?_
   apply sum_congr rfl
   intro ε _
   simp only [adjointAction_add]

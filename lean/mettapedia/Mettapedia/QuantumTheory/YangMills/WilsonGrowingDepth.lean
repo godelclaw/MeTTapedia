@@ -247,8 +247,8 @@ theorem uniform {J : ℕ} (he : ∀ i q a, 0 ≤ E i q a)
       ∀ p ∈ H.sites j, H.error E j p ≤ δ + 48^j * H.transfer E j p) :
     ∀ j ≤ J, ∀ p ∈ H.sites j, H.error E j p ≤ 4093/4021 * δ := by
   intro j
-  induction j using Nat.strong_induction_on with
-  | h j ih =>
+  induction j using Nat.strongRecOn with
+  | ind j ih =>
     intro hJ p hp
     have hu := hd.1
     have h₀ (i : ℕ) (hi : i < j) := ih i hi (hi.le.trans hJ)

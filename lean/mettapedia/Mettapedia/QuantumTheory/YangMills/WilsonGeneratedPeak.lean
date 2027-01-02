@@ -132,7 +132,7 @@ lemma distanceCost_nonneg (v w : ι→SU2) : 0≤distanceCost v w:=
 lemma product_reflection {s : ℝ} (hs : 0≤s) (q : ι→ℍ) (hq : ∀i,‖q i‖≤1) (w v : ι→SU2) :
     productDensity s q w^2≤Real.exp (2*s*distanceCost v w)*
       productDensity s q v*productDensity s q (fun i=>reflect (w i) (v i)) := by
-  have h:=prod_le_prod (fun i (_ : i∈(univ : Finset ι))=>sq_nonneg (rho s (q i) (w i)))
+  have h:=prod_le_prod₀ (fun i (_ : i∈(univ : Finset ι))=>sq_nonneg (rho s (q i) (w i)))
     (fun (i : ι) _=>rho_reflection hs (q i) (hq i) (w i) (v i))
   simpa only [productDensity,distanceCost,mul_sum,Real.exp_sum,prod_mul_distrib,prod_pow] using h
 
@@ -146,13 +146,22 @@ lemma integral_exp_distanceCost {ι : Type} [Fintype ι] (t : ℝ) (w : ι→SU2
   rw [hu,SU2WilsonAveragedRegional.integral_exp_coordinatePotential] at he
   exact he.symm
 
+private lemma continuous_scaled_distanceCost {ι : Type} [Fintype ι] (a b : ℝ) (w : ι→SU2) :
+    Continuous (fun u : ι→SU2 => b * Real.exp (-a * distanceCost u w)) := by
+  have hd : Continuous (fun u : ι→SU2 => distanceCost u w) := by
+    unfold distanceCost
+    apply continuous_finsetSum
+    intro i _
+    have hp : Continuous (fun u : ι→SU2 => u i * (w i)⁻¹) := (continuous_apply i).mul continuous_const
+    exact potential.continuous.comp hp
+  exact ((hd.const_mul (-a)).rexp).const_mul b
+
 lemma haar_peak_partition_lower {ι : Type} [Fintype ι] (t : ℝ)
     (F : C(ι→SU2,ℝ)) (w : ι→SU2)
     (h : ∀v,F w*Real.exp (-t*distanceCost v w)≤F v) :
     F w*Thermal.laplace t^Fintype.card ι≤∫v : ι→SU2,F v := by
   have hh:=integral_mono
-    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (show Continuous
-      (fun u : ι→SU2=>F w*Real.exp (-t*distanceCost u w)) by unfold distanceCost;fun_prop))
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (continuous_scaled_distanceCost t (F w) w))
     (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume F.continuous) h
   rwa [integral_const_mul,integral_exp_distanceCost] at hh
 
@@ -460,8 +469,8 @@ lemma next_cost_first_upper {n : ℕ} {s : ℝ} (hs : 0≤s)
 private lemma reflect_chord (w u : SU2) :
     ‖quaternion (reflect w u)-quaternion w‖=‖quaternion u-quaternion w‖ := by
   have he : reflect w u*w⁻¹=(u*w⁻¹)⁻¹:=by unfold reflect;group
-  rw [←norm_relative_chord,he,SU2WilsonAveragedLinearization.quaternion_inv_star,
-    ←star_one,←star_sub,norm_star,norm_relative_chord]
+  rw [←norm_relative_chord,he,SU2WilsonAveragedLinearization.quaternion_inv_star]
+  simpa only [star_sub,star_one,norm_relative_chord] using norm_star (quaternion (u*w⁻¹)-1)
 
 private lemma kernel_reflection_of_cost_upper {n : ℕ} (s D : ℝ)
     (U W : Field (doubleIndex n)) (V : Field n)
@@ -555,8 +564,7 @@ lemma haar_cap_upper {ι : Type} [Fintype ι] (g : C(ι→SU2,ℝ)) (a g0 : ℝ)
     (hcap : ∀u,g u≤g0*Real.exp (-a*distanceCost u z)) :
     (∫u : ι→SU2,g u)≤g0*Thermal.laplace a^Fintype.card ι := by
   have h:=integral_mono (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume g.continuous)
-    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (show Continuous
-      (fun u : ι→SU2=>g0*Real.exp (-a*distanceCost u z)) by unfold distanceCost;fun_prop)) hcap
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (continuous_scaled_distanceCost a g0 z)) hcap
   rwa [integral_const_mul,integral_exp_distanceCost] at h
 
 set_option maxRecDepth 4096

@@ -39,7 +39,7 @@ theorem Shared.program (j : Fin w) {f : Fin w → Word E (n+1) → K} (h : Share
     intro i x
     have first := eq i (x 0) (Fin.tail x)
     rw [cons, Fin.cons_self_tail] at first
-    rw [first,run_cons,mul_apply]
+    rw [first,run_cons,Matrix.mul_apply]
     exact sum_congr rfl fun l _ => by rw [hB]
 
 theorem Bounded.realizes (len : 0 < n) (pos : 0 < w) {f : Word E n → K}

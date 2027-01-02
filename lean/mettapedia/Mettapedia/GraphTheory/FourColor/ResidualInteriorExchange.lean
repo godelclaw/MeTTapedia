@@ -158,8 +158,8 @@ theorem outside_connected : (sideMultigraph outside).Connected := by
   have reach : ∀ n : Nat, ∀ v : {v : Fin 228 // outsideKeep v},
       outsideRank v.val = n → (sideMultigraph outside).Reach r v := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       intro v hn
       by_cases hv : v = r
       · subst v; exact .refl

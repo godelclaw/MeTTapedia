@@ -48,7 +48,7 @@ theorem split_le {f : Word E (m+q) → K} (h : Realizes f w) :
     Matrix.of fun r b => run (fun p => M (Fin.natAdd m p)) b r j
   have eq : split (m := m) (q := q) f = L * R := by
     ext a b
-    simp [split,hM,run_append,L,R,mul_apply]
+    simp [split,hM,run_append,L,R,Matrix.mul_apply]
   rw [eq]
   exact (rank_mul_le_left _ _).trans (rank_le_card_width _ |>.trans_eq (Fintype.card_fin _))
 

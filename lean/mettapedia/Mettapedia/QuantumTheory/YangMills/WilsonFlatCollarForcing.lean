@@ -253,7 +253,7 @@ lemma product_kernel_gain (n : ℕ) {s : ℝ} (hs : 0≤s) (U : Field (doubleInd
     Real.exp (s*pairing v ((∑l : Link 4 n,mean U l)-(∑_l : Link 4 n,(1:ℍ))))*
       SU2WilsonAveragedBlock.density n s (fun _=>v,1)≤
         SU2WilsonAveragedBlock.density n s (fun _=>v,U) := by
-  have hp:=Finset.prod_le_prod (s:=univ)
+  have hp:=Finset.prod_le_prod₀ (s:=univ)
     (fun l _=>mul_nonneg (Real.exp_pos _).le (rho_pos s 1 v).le)
     (fun l _=>kernel_row_gain hs (mean U l) (norm_mean_le U l) v)
   have hsum : (∑l : Link 4 n,(pairing v (mean U l)-pairing v 1))=
@@ -622,6 +622,8 @@ lemma actual_prior_single_conjugate (n : ℕ) (β s : ℝ) (h g : SU2) :
   change WilsonGeneratedSourceEntry.density n β s (WilsonDyadicGeometry.gaugeAct (fun _=>g) (changedField n h))=_ at hg
   rw [he] at hg
   exact hg
+
+attribute [local irreducible] WilsonKineticResponse.sourceRate
 
 /-- The erased raw-source factor cannot have a coupling-independent cap,
 even at one fixed volume with physically flat original data. This does

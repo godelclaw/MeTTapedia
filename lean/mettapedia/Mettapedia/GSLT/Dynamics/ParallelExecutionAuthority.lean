@@ -1,15 +1,17 @@
-import Mettapedia.GSLT.Dynamics.EventValuation
-import Mettapedia.GSLT.Dynamics.OperatorRealization
-import Mettapedia.GSLT.LanguageDef.NIKDefaultProfile
+module
+
+public import Mettapedia.GSLT.Dynamics.EventValuation
+public import Mettapedia.GSLT.Dynamics.OperatorRealization
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
 
 /-!
-# Parallel execution articles as a NIK authority
+# Parallel execution articles as a SemanticService authority
 
 This module connects three independently useful boundaries:
 
 * query-relative commutation and resource compatibility of revision events;
 * revision-bound operator plans, deltas, and execution receipts;
-* the open, fail-closed NIK authority family.
+* the open, fail-closed SemanticService authority family.
 
 A backend admission predicate is semantic policy, not executable evidence by
 itself.  `AdmissionAuthority` therefore requires a two-sided checker for the
@@ -23,6 +25,9 @@ commuting pair.  Consequently the combined checker is an exact authority for
 `Certified`, and only an authority projection into `Meaning`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Dynamics.ParallelExecutionAuthority
 
 open Mettapedia.GSLT.Dynamics.QueryRevision
@@ -30,7 +35,7 @@ open Mettapedia.GSLT.Dynamics.EventValuation
 open Mettapedia.GSLT.Dynamics.OperatorRealization
 open Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
 open Mettapedia.GSLT.LanguageDef.KernelAuthority
-open Mettapedia.GSLT.LanguageDef.NIKDefaultProfile
+open Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
 
 set_option autoImplicit false
 
@@ -80,7 +85,7 @@ theorem selectedObservationPreserved_of_queryCoexecutible
     observationAgrees := congrFun square.observationAgrees claim.request }⟩
 
 /-- An independently replayable checker for a backend's exact admission
-predicate.  This is the backend-specific input to the generic NIK article;
+predicate.  This is the backend-specific input to the generic SemanticService article;
 the generic checker never guesses admission from a scheduler decision. -/
 structure AdmissionAuthority {theory : Theory}
     (backend : ParallelBackend theory) where
@@ -95,7 +100,7 @@ variable {theory : Theory} {backend : ParallelBackend theory}
 
 /-- Exact backend admission projects to observer-relative commutation and
 resource compatibility by the backend's declared soundness law. -/
-def projection : admission.checker.AuthorityProjection
+theorem projection : admission.checker.AuthorityProjection
     (Admitted backend)
     (fun claim =>
       SelectedObservationPreserved claim ∧
@@ -239,7 +244,7 @@ theorem certified_implies_meaning
 
 /-- The combined checker is an exact authority for admitted articles and a
 sound projection into their observer-relative semantics. -/
-def authorityProjection
+theorem authorityProjection
     (admission : AdmissionAuthority.{uCertificate} backend) :
     (replayChecker admission).AuthorityProjection
       (Certified (theory := theory) (Backend := Backend)
@@ -268,16 +273,16 @@ theorem meaning_preserves_plan_observation
   simpa [observerBound] using square.observationAgrees
 
 /-- Accepted articles retain the exact authored occurrence order and
-multiplicity checked by the core realization contract. -/
+multiplicity checked by the core realization theorem. -/
 theorem meaning_preserves_authored_occurrences
     {claim : Claim theory Backend StoreRevision Payload PlanId DeltaId}
     (meaning : Meaning (backend := backend) claim) :
     claim.receipt.authoredOccurrences = claim.plan.authoredOccurrences :=
   accepted_authored_order meaning.2.2.1
 
-/-! ## Admission into the open NIK family -/
+/-! ## Admission into the open SemanticService family -/
 
-/-- Parallel execution replay as one ordinary NIK authority fibre. -/
+/-- Parallel execution replay as one ordinary SemanticService authority fibre. -/
 def family (admission : AdmissionAuthority.{uCertificate} backend) :
     AuthorityFamily Unit where
   Claim := fun _ => Claim theory Backend StoreRevision Payload PlanId DeltaId
@@ -294,7 +299,7 @@ def family (admission : AdmissionAuthority.{uCertificate} backend) :
   projection := fun _ => authorityProjection admission
 
 /-- Add parallel execution articles to any existing guest authority family
-without adding a privileged branch to the NIK evaluator. -/
+without adding a privileged branch to the SemanticService evaluator. -/
 def withParallelExecution
     {Kind : Type uKind}
     (guest : AuthorityFamily.{uKind, uClaim, uGuestCertificate} Kind)
@@ -311,7 +316,7 @@ def typedFrontend (admission : AdmissionAuthority.{uCertificate} backend) :=
       (StoreRevision := StoreRevision) (Payload := Payload)
       (PlanId := PlanId) (DeltaId := DeltaId) admission)
 
-/-- Package one parallel article for the ordinary NIK frontend. -/
+/-- Package one parallel article for the ordinary SemanticService frontend. -/
 def submission (admission : AdmissionAuthority.{uCertificate} backend)
     (claim : Claim theory Backend StoreRevision Payload PlanId DeltaId)
     (certificate : admission.Certificate) :
@@ -321,7 +326,7 @@ def submission (admission : AdmissionAuthority.{uCertificate} backend)
         (PlanId := PlanId) (DeltaId := DeltaId) admission) :=
   ⟨(), claim, certificate⟩
 
-/-- An accepted parallel article is processed by the ordinary statusful NIK
+/-- An accepted parallel article is processed by the ordinary statusful SemanticService
 frontend, not by a concurrency-specific evaluator. -/
 theorem accepted_defaultRun
     (admission : AdmissionAuthority.{uCertificate} backend)
@@ -360,10 +365,10 @@ namespace Canary
 
 open Mettapedia.GSLT.Dynamics.EventValuation.Canary
 
-private instance : DecidableEq noOpTheory.Revision :=
+instance : DecidableEq noOpTheory.Revision :=
   inferInstanceAs (DecidableEq Bool)
 
-private instance : DecidableEq noOpTheory.Query :=
+instance : DecidableEq noOpTheory.Query :=
   inferInstanceAs (DecidableEq Unit)
 
 /-- Exact executable admission for the conservative same-class backend. -/
@@ -465,8 +470,8 @@ theorem stale_article_rejected :
     (replayChecker sameClassAdmission).check staleClaim () = false := by
   decide
 
-/-- The accepted article genuinely enters the default statusful NIK. -/
-theorem positive_article_defaultNIK_accepts :
+/-- The accepted article genuinely enters the default statusful SemanticService. -/
+theorem positive_article_submissionProfile_accepts :
     (typedFrontend sameClassAdmission).run
         ((typedFrontend sameClassAdmission).encode
           (submission sameClassAdmission positiveClaim ())) =

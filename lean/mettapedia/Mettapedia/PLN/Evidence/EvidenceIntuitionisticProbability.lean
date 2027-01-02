@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.Evidence.EvidenceKSBridge
-import KnuthSkilling.Core.Basic
-import Mathlib.Data.ENNReal.Inv
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Evidence.EvidenceKSBridge
+public import KnuthSkilling.Core.Basic
+public import Mathlib.Data.ENNReal.Inv
 
 /-!
 # Intuitionistic Probability on BinaryEvidence
@@ -24,9 +26,11 @@ K&S at Heyting level:   P(¬A) ≤ 1 - P(A)         (inequality - less precise!)
 PLN's 2D BinaryEvidence keeps BOTH (n⁺, n⁻), avoiding the precision loss.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence.EvidenceIntuitionisticProbability
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open KnuthSkilling
 
 /-! ## K&S Valuations on BinaryEvidence
@@ -71,13 +75,13 @@ noncomputable def trivialValuation : Valuation BinaryEvidence where
   val_bot := by
     -- ⊥ = ⟨0, 0⟩, so condition is true
     have h : (⊥ : BinaryEvidence).pos = 0 ∧ (⊥ : BinaryEvidence).neg = 0 := ⟨rfl, rfl⟩
-    exact if_pos h
+    exact ite_eq_left h
   val_top := by
     have h : ¬((⊤ : BinaryEvidence).pos = 0 ∧ (⊤ : BinaryEvidence).neg = 0) := by
       simp only [not_and]
       intro _
       exact ENNReal.top_ne_zero
-    exact if_neg h
+    exact ite_eq_right h
 
 /-! ## Intuitionistic Probability Rules
 

@@ -141,6 +141,7 @@ lemma fractionalLoad_sum_le {n : ℕ} (j : ℕ) (T : Finset (Plaquette 4 n)) :
   exact (div_le_iff₀ energyUpper_pos).mpr (by
     simpa only [mul_comm] using sourceLoad_sum_le j T)
 
+attribute [local irreducible] sourceRate in
 /-- The decaying reference tails are paid without amplifying source entropy.
 The selected Wilson source premise is under this same current probability law. -/
 theorem reference_source_of_wilson_sources (n j : ℕ) (μ : Measure (Field n))

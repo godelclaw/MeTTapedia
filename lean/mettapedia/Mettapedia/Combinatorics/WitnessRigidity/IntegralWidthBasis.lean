@@ -76,8 +76,8 @@ theorem integral_factor {M : Matrix A B R} (h : (M.map (algebraMap R K)).rank �
   choose C ec using fun j => (Submodule.mem_span_range_iff_exists_fun R).mp (new j)
   refine ⟨Matrix.of L,G,Matrix.of C,?_,?_⟩
   · ext a t
-    simpa [mul_apply] using (congrFun (el a) t).symm
+    simpa [Matrix.mul_apply] using (congrFun (el a) t).symm
   · ext j t
-    simpa [mul_apply] using (congrFun (ec j) t).symm
+    simpa [Matrix.mul_apply] using (congrFun (ec j) t).symm
 
 end Mettapedia.Combinatorics.WitnessRigidity.IntegralWidth

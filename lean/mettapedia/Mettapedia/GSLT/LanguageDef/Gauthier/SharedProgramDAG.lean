@@ -14,9 +14,12 @@ identity.  This module therefore separates two layers:
 Unfolding always delegates to the established Gauthier parser, so the DAG
 layer introduces neither a second syntax nor a second well-formedness notion.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonTrace
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonTrace
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierProgramDAG
 
@@ -238,7 +241,7 @@ theorem unfoldWire_wellFormed {sig : Signature σ} {dag : WireProgramDAG}
   cases haccepted : wireAccepted sig dag with
   | false => simp [haccepted] at hunfold
   | true =>
-      simp only [haccepted, if_true] at hunfold
+      simp only [haccepted, ite_true] at hunfold
       cases hresolved : resolveWireNodes dag.nodes [] with
       | none => simp [hresolved] at hunfold
       | some programs =>

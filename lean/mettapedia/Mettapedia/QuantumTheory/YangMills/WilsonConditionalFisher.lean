@@ -176,16 +176,17 @@ theorem weighted_complete_fisher_le {s : ℝ} (hs : 0≤s) (Q : C(X,ι→ℍ)) (
         ext p;change (jointDensity s Q W p*w p.1)*(completeScore s Q a c p)^2=
           jointDensity s Q W p*(w p.1*(completeScore s Q a c p)^2);ring
     rw [he,joint_integral]
-    congr 1;ext x;congr 1
-    change (∫v,productDensity s (Q x) v*(w v*(productScore s (Q x) a c v)^2))=_
-    change (∫v,productDensity s (Q x) v*(w v*(productScore s (Q x) a c v)^2))=
-      ∫v,w v*productDensity s (Q x) v*(productScore s (Q x) a c v)^2
-    apply integral_congr_ae;exact ae_of_all _ (fun v=>by ring)
+    apply integral_congr_ae; filter_upwards with x
+    refine congrArg (fun r : ℝ => W x * r) ?_
+    apply integral_congr_ae
+    filter_upwards with v
+    change productDensity s (Q x) v*(w v*(productScore s (Q x) a c v)^2)=
+      w v*productDensity s (Q x) v*(productScore s (Q x) a c v)^2
+    ring
   have hZ : (∫p,D p ∂volume.prod μ)=∫x,W x*Z x ∂μ :=by
     rw [show (fun p=>D p)=(fun p=>jointDensity s Q W p*lift w p) from rfl,joint_integral]
-    congr 1;ext x;congr 1
-    change (∫v,productDensity s (Q x) v*w v)=_
-    change (∫v,productDensity s (Q x) v*w v)=∫v,w v*productDensity s (Q x) v
+    apply integral_congr_ae; filter_upwards with x
+    refine congrArg (fun r : ℝ => W x * r) ?_
     apply integral_congr_ae;exact ae_of_all _ (fun v=>mul_comm _ _)
   have hB : (∫p,D p*lift (b^2) p ∂volume.prod μ)=∫x,W x*B x ∂μ :=by
     have he : (fun p=>D p*lift (b^2) p)=
@@ -193,10 +194,12 @@ theorem weighted_complete_fisher_le {s : ℝ} (hs : 0≤s) (Q : C(X,ι→ℍ)) (
         ext p;change (jointDensity s Q W p*w p.1)*(b p.1)^2=
           jointDensity s Q W p*(w p.1*(b p.1)^2);ring
     rw [he,joint_integral]
-    congr 1;ext x;congr 1
-    change (∫v,productDensity s (Q x) v*(w v*(b v)^2))=_
-    change (∫v,productDensity s (Q x) v*(w v*(b v)^2))=∫v,w v*productDensity s (Q x) v*(b v)^2
-    apply integral_congr_ae;exact ae_of_all _ (fun v=>by ring)
+    apply integral_congr_ae; filter_upwards with x
+    refine congrArg (fun r : ℝ => W x * r) ?_
+    apply integral_congr_ae
+    filter_upwards with v
+    change productDensity s (Q x) v*(w v*(b v)^2)=w v*productDensity s (Q x) v*(b v)^2
+    ring
   rw [hA,hZ,hB]
   have he : (∫x,W x*((2*s*∑i,c i^2)*Z x+B x) ∂μ)=
       (2*s*∑i,c i^2)*(∫x,W x*Z x ∂μ)+∫x,W x*B x ∂μ:=by
@@ -504,8 +507,9 @@ theorem actual_conditional_fisher_le {s : ℝ} (hs : 0≤s) (n : ℕ)
   simp_rw [he] at h
   change (∫U,(deriv (fun t=>Real.log (F (rotation a c t U))) 0)^2 ∂conditionalLaw n s F V)≤_
   simp_rw [he]
-  change (∫U,(B^2) U ∂normalizedLaw volume (F*rowWeight n s V))≤
-    2*s*(∑l,c l^2)+∫U,((inputScore n s V a c)^2) U ∂normalizedLaw volume (F*rowWeight n s V)
+  have hcond : conditionalLaw n s F V = normalizedLaw volume (F*rowWeight n s V) := rfl
+  rw [hcond]
+  simp only [← ContinuousMap.pow_apply]
   rw [integral_normalizedLaw volume _ hFw,integral_normalizedLaw volume _ hFw]
   exact h
 

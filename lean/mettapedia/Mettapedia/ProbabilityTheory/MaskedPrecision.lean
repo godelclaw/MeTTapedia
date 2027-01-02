@@ -210,7 +210,7 @@ theorem logPolynomial_pad_diagonal_eq (s t : Finset ι) (H : Matrix ι ι ℂ)
     hR (step_range _ _ hR (pad_finiteRange s hR hH)) i N
     (fun x hx y => by simp only [step, Matrix.sub_apply, Matrix.smul_apply, hrow x hx y])
   simp only [logPolynomial, Matrix.sub_apply, Matrix.smul_apply, Matrix.sum_apply]
-  congr 1
+  apply congrArg (fun z : ℂ => Real.log M • (1 : Matrix ι ι ℂ) i i - z)
   apply sum_congr rfl
   intro k hk
   rw [hp (k+1) (Nat.succ_le_of_lt (mem_range.mp hk)) i]

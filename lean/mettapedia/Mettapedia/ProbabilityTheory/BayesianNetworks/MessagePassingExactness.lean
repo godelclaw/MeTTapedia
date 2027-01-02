@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingBridge
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingBridge
 
 /-!
 # Tiny Exactness Theorems for Abstract Belief Propagation
@@ -11,6 +13,8 @@ The first result is the minimal nontrivial case: a three-node factor-graph tree
 the neutral message state, the BP message `f -> v` agrees exactly with
 eliminating `u` from the factor by VE.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 
@@ -147,7 +151,6 @@ theorem twoFactorChain_varToFactor_twoRounds_exact
             (φ := VariableElimination.Factor.ofGraph (fg := fg) f) u)).val x := by
           simpa [σ₁] using hPairwise.symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Two-factor chain exactness: in `u - f - w - g - v`, after three
 synchronous rounds from the neutral state, the message `g -> v` is exactly what
 you get by first eliminating the leaf factor `f` into a unary message on `w`,
@@ -217,7 +220,9 @@ theorem twoFactorChain_factorToVar_threeRounds_exact
               hwg
               hfg hNbrs
               (Function.update x w x_w)
-          simpa using! congrArg
+          have hProp' := (congrArg (σ₂.varToFactor w g)
+            (Function.update_self w x_w x)).symm.trans hProp
+          exact congrArg
             (fun z =>
               fg.potential g
                 (VariableElimination.Factor.extend
@@ -225,7 +230,7 @@ theorem twoFactorChain_factorToVar_threeRounds_exact
                   v hvg
                   (singletonOtherScopeAssign (fg := fg) g v w hLeafG x_w)
                   (x v)) * z)
-            hProp
+            hProp'
 
 /-- The three-round chain theorem repackaged at the actual VE factor layer:
 the propagated subtree message is `sumOut` of the product of the local factor

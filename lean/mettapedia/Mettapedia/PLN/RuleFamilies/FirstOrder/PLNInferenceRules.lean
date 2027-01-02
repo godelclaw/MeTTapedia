@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 
 /-!
 # PLN Inference Rules: First-Order Extensional Inference
@@ -40,6 +42,8 @@ All rules derive from:
 - Goertzel, Ikle, et al. "Probabilistic Logic Networks" (2008), Chapter 5
 - Wang, "Non-Axiomatic Reasoning System" (for NARS comparison)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
 
@@ -129,9 +133,9 @@ theorem twoInh2Sim_eq_one_iff (s_AC s_CA : ℝ)
   · intro hsim
     by_cases hzero : s_AC = 0 ∨ s_CA = 0
     · unfold twoInh2Sim at hsim
-      rw [if_pos hzero] at hsim
+      rw [ite_eq_left hzero] at hsim
       norm_num at hsim
-    · push_neg at hzero
+    · push Not at hzero
       have hAC_pos : 0 < s_AC := lt_of_le_of_ne hAC.1 hzero.1.symm
       have hCA_pos : 0 < s_CA := lt_of_le_of_ne hCA.1 hzero.2.symm
       have hden_pos : 0 < s_AC + s_CA - s_AC * s_CA := by
@@ -163,7 +167,7 @@ theorem twoInh2Sim_nonneg (s_AC s_CA : ℝ)
   · -- Case: s_AC = 0 ∨ s_CA = 0 → result is 0
     linarith
   · -- Case: both non-zero
-    push_neg at h
+    push Not at h
     -- Result is 1 / (1/s_AC + 1/s_CA - 1)
     -- Both terms in denom are positive when s_AC, s_CA ∈ (0, 1]
     have hAC_pos : 0 < s_AC := hAC.1.lt_of_ne' h.1
@@ -194,7 +198,7 @@ theorem twoInh2Sim_mono_on_unit {s_AC₁ s_AC₂ s_CA₁ s_CA₂ : ℝ}
   have hCA₂_nonneg : 0 ≤ s_CA₂ := le_trans hCA₁_nonneg hCA
   by_cases hleft : s_AC₁ = 0 ∨ s_CA₁ = 0
   · unfold twoInh2Sim
-    rw [if_pos hleft]
+    rw [ite_eq_left hleft]
     exact twoInh2Sim_nonneg s_AC₂ s_CA₂
       ⟨hAC₂_nonneg, hAC₂_le_one⟩ ⟨hCA₂_nonneg, hCA₂_le_one⟩
   · by_cases hright : s_AC₂ = 0 ∨ s_CA₂ = 0
@@ -205,7 +209,7 @@ theorem twoInh2Sim_mono_on_unit {s_AC₁ s_AC₂ s_CA₁ s_CA₂ : ℝ}
       · have hCA₁_zero : s_CA₁ = 0 :=
           le_antisymm (by simpa [hCA₂_zero] using hCA) hCA₁_nonneg
         exact False.elim (hleft (Or.inr hCA₁_zero))
-    · push_neg at hleft hright
+    · push Not at hleft hright
       have hAC₁_pos : 0 < s_AC₁ :=
         lt_of_le_of_ne hAC₁_nonneg hleft.1.symm
       have hCA₁_pos : 0 < s_CA₁ :=
@@ -379,11 +383,9 @@ theorem sim2inh_antitone_source {sim_AB s_A₁ s_A₂ s_B : ℝ}
   have hfactor : 0 ≤ sim_AB / (1 + sim_AB) :=
     div_nonneg hsim_nonneg (le_of_lt hden)
   have hdiv : s_B / s_A₂ ≤ s_B / s_A₁ := by
-    rw [div_eq_mul_one_div, div_eq_mul_one_div]
+    rw [div_eq_mul_inv, div_eq_mul_inv]
     exact mul_le_mul_of_nonneg_left
-      (by
-        simpa [one_div] using
-          one_div_le_one_div_of_le h_sA₁_pos h_source_le)
+      (inv_anti₀ h_sA₁_pos h_source_le)
       h_sB_nonneg
   calc
     (1 + s_B / s_A₂) * sim_AB / (1 + sim_AB)
@@ -798,7 +800,7 @@ theorem inference_triad_unified (s1 s2 s_A s_B s_C : ℝ) :
 
 Consistent story:
 - The foundational carrier in this repo is `BinaryEvidence := (n⁺, n⁻)` with a partial order and tensor
-  (see `Mettapedia.PLN.Evidence.EvidenceQuantale` and `Mettapedia.PLN.Evidence.PLN_KS_Bridge`).
+  (see `Mettapedia.PLN.Evidence.BinaryEvidence` and `Mettapedia.PLN.Evidence.PLN_KS_Bridge`).
 - Strength-level `[0,1]` formulas are views/projections of that richer semantics.
 - The former exploratory strength-level packaging is archived at
   `Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNQuantaleConnectionLegacy`; the live module path

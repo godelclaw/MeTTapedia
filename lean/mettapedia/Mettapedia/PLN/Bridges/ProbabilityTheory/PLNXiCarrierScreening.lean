@@ -1,7 +1,9 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiRuleRegistry
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.Logic.WMMarkovCanonical
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiRuleRegistry
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.Logic.WMMarkovCanonical
 
 /-!
 # PLN Xi Carrier-Specific Screening Rules
@@ -31,11 +33,14 @@ parameter and read from the state at carrier level.
 All theorems are fully proved (0 sorry).
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.PLNXiCarrierScreening
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiRuleRegistry
 open Mettapedia.OSLF.Framework.EvidenceSemantics

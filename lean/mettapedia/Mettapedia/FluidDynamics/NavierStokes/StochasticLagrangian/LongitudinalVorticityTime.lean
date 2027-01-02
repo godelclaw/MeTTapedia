@@ -181,7 +181,7 @@ theorem continuous_longitudinalField :
     Continuous (fun t : Set.Icc (0 : ℝ) T ↦ longitudinalField (s.coefficients t)) := by
   apply continuous_finsetSum
   intro j _
-  exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp
+  exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp
     ((componentField j).continuous.comp (continuous_vorticityField s g hSum hu))).clm_apply
       (continuous_gradientField s g hSum hu j)
 
@@ -220,10 +220,10 @@ theorem continuous_eulerianRateField (hB : 0 ≤ B) :
   apply continuous_finsetSum
   intro j _
   apply Continuous.add
-  · exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp
+  · exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp
       ((componentField j).continuous.comp (continuous_vorticityField s g hSum hu))).clm_apply
         (continuous_gradientRHSField s g hg hSum hu hB j)
-  · exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp
+  · exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp
       ((componentField j).continuous.comp (continuous_vorticityRHSField s g hg hSum hu hB))).clm_apply
         (continuous_gradientField s g hSum hu j)
 

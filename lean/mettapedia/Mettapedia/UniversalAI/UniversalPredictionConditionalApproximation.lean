@@ -1,5 +1,7 @@
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mettapedia.UniversalAI.UniversalPredictionConditionalWMBridge
+module
+
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+public import Mettapedia.UniversalAI.UniversalPredictionConditionalWMBridge
 
 /-!
 # Quantitative Conditional Approximation for Universal Mixtures
@@ -23,10 +25,12 @@ Negative example:
   claimed.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.UniversalPrediction
 
 open scoped Classical
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 
 /-- The canonical geometric tail budget after keeping the first `n` mixture
 components. -/

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.PLNJointEvidence
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.PLN.Evidence.PLNJointEvidence
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # No-Go: Complete Deduction Cannot Be Based on Local (Per-Link) BinaryEvidence Alone
@@ -20,12 +22,14 @@ Therefore, there is no function that can compute the *complete* evidence for `A 
 these local premises.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence.PLNJointEvidenceNoGo
 
 open scoped BigOperators ENNReal
 
 open Mettapedia.PLN.Core.CompletePLN
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.PLNJointEvidence
 open Mettapedia.PLN.Evidence.PLNJointEvidence.JointEvidence
 

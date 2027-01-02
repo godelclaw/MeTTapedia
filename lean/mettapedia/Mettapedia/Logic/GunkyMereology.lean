@@ -1,10 +1,12 @@
-import Mathlib.Order.Atoms
-import Mathlib.Data.NNReal.Defs
-import Mathlib.Topology.Sets.Opens
-import Mathlib.Topology.Sets.Closeds
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Tactic
+module
+
+public import Mathlib.Order.Atoms
+public import Mathlib.Basic.NNReal.Defs
+public import Mathlib.Topology.Sets.Opens
+public import Mathlib.Topology.Sets.Closeds
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Tactic
 
 /-!
 # Gunky (atomless) mereology — an infinite-native foundation
@@ -23,6 +25,8 @@ fact that the *atoms* of a powerset are exactly its singletons, i.e. the support
 reals are the paradigm gunky individual (`isGunky_nnreal`); a two-valued algebra is the
 paradigm non-gunky one (`not_isGunky_bool`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Foundations.Gunk
 
@@ -132,7 +136,7 @@ algebra is obtained only by quotienting these away (the move from principal to f
 ultrafilters). -/
 theorem not_isGunky_set {α : Type u} [Nonempty α] : ¬ IsGunky (Set α) := by
   rw [isGunky_iff_no_isAtom]
-  push_neg
+  push Not
   obtain ⟨x⟩ := (inferInstance : Nonempty α)
   exact ⟨{x}, isAtom_set_singleton x⟩
 
@@ -214,7 +218,7 @@ theorem isGunky_clopens_cantor : IsGunky (Clopens (ℕ → Bool)) := by
   -- a coordinate `n` not fixed by the cylinder
   obtain ⟨n, hn⟩ : ∃ n, n ∉ I := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     exact Set.infinite_univ (hIfin.subset fun n _ => hcon n)
   -- the clopen "coordinate `n` equals `f n`"
   have hCclopen : IsClopen {g : ℕ → Bool | g n = f n} := by
@@ -242,7 +246,7 @@ theorem isGunky_clopens_cantor : IsGunky (Clopens (ℕ → Bool)) := by
       rw [hgdef]
       exact Function.update_of_ne hine _ _
     have hgnotC : g ∉ ({x | x n = f n} : Set (ℕ → Bool)) := by
-      simp only [Set.mem_setOf_eq, hgdef, Function.update_self]
+      simp only [Set.mem_ofPred_eq, hgdef, Function.update_self]
       exact Bool.not_ne_self (f n)
     have hgV : g ∈ ((U ⊓ C : Clopens (ℕ → Bool)) : Set (ℕ → Bool)) := by
       rw [h]; exact hgU

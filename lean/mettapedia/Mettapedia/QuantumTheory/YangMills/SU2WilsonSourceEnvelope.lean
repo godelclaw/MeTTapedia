@@ -166,8 +166,9 @@ omit [Fintype ι] in
     · simp only [pin,h,↓reduceIte]; fun_prop
   unfold source
   have hw : Continuous (fun V : ι → SU2 => ∏ i ∈ S, rho s (q i) (V i)) := by
-    exact continuous_finsetProd _ fun j _ => continuous_rho.comp
-      ((continuous_const.prodMk continuous_const).prodMk (continuous_apply j))
+    exact continuous_finsetProd S fun j _ =>
+      (show Continuous (rho s (q j)) from (weight s (q j)).continuous.div_const (Z s (q j))).comp
+        (continuous_apply j)
   exact hw.mul (continuous_const.mul (hc.comp hp)).rexp
 
 omit [Fintype ι] in
@@ -254,8 +255,9 @@ theorem upper (hs : 0 ≤ s) (q : ι → ℍ) (S : Finset ι) {a : ℝ} (ha : 0 
   let t (i : ι) := if i ∈ S then a*s else s
   let k := Real.exp (s * A - #S * (3/2 * Real.log a))
   have hi (u : ι → ℝ) : Continuous (fun V : ι → SU2 => ∏ i, rho (u i) (q i) (V i)) :=
-    continuous_finsetProd _ fun j _ => continuous_rho.comp
-      ((continuous_const.prodMk continuous_const).prodMk (continuous_apply j))
+    continuous_finsetProd Finset.univ fun j _ =>
+      (show Continuous (rho (u j) (q j)) from
+        (weight (u j) (q j)).continuous.div_const (Z (u j) (q j))).comp (continuous_apply j)
   have hm : (∫ V : ι → SU2, (∏ i, rho (t i) (q i) (V i)) * k) = k := by
     rw [integral_mul_const,volume_pi,
         integral_fintype_prod_eq_prod (μ := fun _ => (volume : Measure SU2))]

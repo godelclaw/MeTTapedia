@@ -34,7 +34,7 @@ theorem singletons (F U : Finset J)
   have ht := sum_le_sum (s := F \ U) fun j hj => hu j (mem_sdiff.mp hj).2
   rw [sum_const,smul_eq_mul,mul_one] at ht
   have hh : (F.biUnion G).card ≤ ((F ∩ U).biUnion G).card + (F \ U).card := by
-    have hu : (F ∩ U) ∪ (F \ U) = F := by ext; simp; tauto
+    have hu : (F ∩ U) ∪ (F \ U) = F := by ext; simp
     have he : F.biUnion G = (F ∩ U).biUnion G ∪ (F \ U).biUnion G := by
       rw [← union_biUnion,hu]
     rw [he]

@@ -1,7 +1,9 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mettapedia.Logic.HOL.Probabilistic.Flattening
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mettapedia.Logic.HOL.Probabilistic.Flattening
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
 
 /-!
 # Benchmark Bridge for Hierarchical Probabilistic HOL
@@ -29,6 +31,9 @@ topology; those additional coordinates are intentionally left as later
 refinements instead of being introduced half-formed here.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 
 open Mettapedia.Logic.HOL.Probabilistic
@@ -37,7 +42,7 @@ open Mettapedia.Logic.HOL
 open Mettapedia.Logic.HOL.Probabilistic.HierarchicalState
 open Mettapedia.Logic.HOL.Probabilistic.ModelSpace
 open Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
-open scoped ENNReal ProbabilityTheory
+open scoped ENNReal _root_.ProbabilityTheory
 
 universe u
 
@@ -47,7 +52,6 @@ inductive BenchmarkConst : Ty BenchmarkBase → Type
   | query : BenchmarkConst .prop
 deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Benchmark-side hidden-context status carried as an explicit latent
 coordinate.  The current benchmark bridge is still query-focused, but making
 this coordinate first-class now keeps later Pathfinder/Hailfinder refinements
@@ -55,24 +59,34 @@ from having to smuggle context back in through ad hoc payload fields. -/
 inductive BenchmarkContextStatus where
   | contextMissing
   | contextComplete
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype BenchmarkContextStatus where
+  elems := {.contextMissing, .contextComplete}
+  complete := by intro value; cases value <;> simp
+
 /-- Benchmark-side trust/calibration regime carried as an explicit latent
 coordinate. -/
 inductive BenchmarkTrustRegime where
   | skeptical
   | baseline
   | confident
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype BenchmarkTrustRegime where
+  elems := {.skeptical, .baseline, .confident}
+  complete := by intro value; cases value <;> simp
+
 /-- Benchmark-side topology class carried as an explicit latent coordinate. -/
 inductive BenchmarkTopologyClass where
   | unspecified
   | hubDominated
   | loopyDense
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype BenchmarkTopologyClass where
+  elems := {.unspecified, .hubDominated, .loopyDense}
+  complete := by intro value; cases value <;> simp
 
 /-- Non-regime latent benchmark profile.  The current semantic bridge still
 recovers the existing guarded payload exactly, but the hidden context, trust,
@@ -183,7 +197,7 @@ def regimeMass (weights : GuardRegimeWeights) : GuardRegime → ℝ≥0∞
   | .boundedViolation => ENNReal.ofReal weights.boundedMass
   | .fallbackRequired => ENNReal.ofReal weights.fallbackMass
 
-private theorem sum_regimeMass_eq_one
+theorem sum_regimeMass_eq_one
     (weights : GuardRegimeWeights)
     (hweights : ValidGuardRegimeWeights weights) :
     ∑ g : GuardRegime, regimeMass weights g = 1 := by
@@ -346,11 +360,9 @@ noncomputable def benchmarkLatentHierarchicalState
     mixingMeasure := benchmarkLatentMixingMeasure profile payload.weights hvalid.validWeights
     mixing_isProbability := by
       unfold benchmarkLatentMixingMeasure
-      exact MeasureTheory.Measure.isProbabilityMeasure_map
-        (measurable_attachBenchmarkProfile profile).aemeasurable
+      infer_instance
   }
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Each guarded branch value is realized as a semantic sentence probability in
 the benchmark bridge. -/
 theorem componentSentenceProb_eq_branchMass
@@ -359,13 +371,11 @@ theorem componentSentenceProb_eq_branchMass
     (g : GuardRegime) :
     (benchmarkHierarchicalState payload hvalid).componentSentenceProb g benchmarkSentence =
       branchMass payload g := by
-  rw [HierarchicalState.componentSentenceProb, sentenceProb]
   change (branchPMF payload hvalid g).toMeasure ({true} : Set Bool) =
     branchMass payload g
   rw [PMF.toMeasure_apply_singleton _ true (measurableSet_singleton true)]
   simp [branchPMF_apply_true]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The richer latent hierarchy still realizes each branch value as the
 semantic sentence probability of the benchmark query. -/
 theorem latentComponentSentenceProb_eq_branchMass
@@ -375,7 +385,6 @@ theorem latentComponentSentenceProb_eq_branchMass
     (θ : BenchmarkLatent) :
     (benchmarkLatentHierarchicalState profile payload hvalid).componentSentenceProb θ benchmarkSentence =
       branchMass payload θ.guardRegime := by
-  rw [HierarchicalState.componentSentenceProb, sentenceProb]
   change (branchPMF payload hvalid θ.guardRegime).toMeasure ({true} : Set Bool) =
     branchMass payload θ.guardRegime
   rw [PMF.toMeasure_apply_singleton _ true (measurableSet_singleton true)]

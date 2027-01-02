@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Interaction cuts selected from an authored language definition
@@ -10,7 +12,16 @@ continuation positions, residual constructor, and ordered source
 factorization of the interaction rewrite already authored by the retained
 `LanguageDef`.  The rewrite schema and its least declarative interpretation
 remain the sole authority for contraction.
+
+An operand meets the contact either as itself or as one summand of a declared
+choice: a named multiset of summands, of which the interaction selects the
+operand and discards the others (`OperandOccurrence`).  This is the additive
+cut: CCS's action and co-action stand as summands of two sums, and their
+reaction releases both continuations and drops every other summand.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -23,7 +34,7 @@ open WellSorted
 /-- A parameter position in one exact authored constructor. -/
 structure ConstructorParameter
     {presentation : ValidatedLanguageDef}
-    (constructor : AuthoredConstructor presentation) where
+    (constructor : DeclaredConstructor presentation) where
   index : Nat
   inBounds : index < constructor.1.params.length
 
@@ -32,7 +43,7 @@ namespace ConstructorParameter
 /-- The parameter declaration selected by a position. -/
 def parameter
     {presentation : ValidatedLanguageDef}
-    {constructor : AuthoredConstructor presentation}
+    {constructor : DeclaredConstructor presentation}
     (position : ConstructorParameter constructor) : TermParam :=
   constructor.1.params[position.index]'position.inBounds
 
@@ -51,7 +62,7 @@ def continuationResult? (parameter : TermParam) : Option TypeExpr :=
 interacting sort. -/
 structure ContinuationPosition
     (presentation : InteractivePresentation)
-    (constructor : AuthoredConstructor presentation.presentation)
+    (constructor : DeclaredConstructor presentation.presentation)
     extends ConstructorParameter constructor where
   hasInteractingResult :
     continuationResult? toConstructorParameter.parameter =
@@ -61,7 +72,7 @@ structure ContinuationPosition
 record that the subject is structurally carried by the contact constructor. -/
 inductive SubjectSelection
     {presentation : ValidatedLanguageDef}
-    (constructor : AuthoredConstructor presentation)
+    (constructor : DeclaredConstructor presentation)
     (schemaTerm : Pattern) where
   | absent
   | argument
@@ -76,7 +87,7 @@ namespace SubjectSelection
 /-- The selected nominal subject, when one is explicitly present. -/
 def pattern
     {presentation : ValidatedLanguageDef}
-    {constructor : AuthoredConstructor presentation}
+    {constructor : DeclaredConstructor presentation}
     {schemaTerm : Pattern} :
     SubjectSelection constructor schemaTerm → Option Pattern
   | .absent => none
@@ -123,7 +134,7 @@ theorem patternName?_eq_name {pattern : Pattern}
 metadata unchanged. -/
 @[simp]
 theorem patternName?_mapPattern {pattern : Pattern}
-    (symbols : PresentationSymbols)
+    (symbols : LanguageDefSymbolMap)
     (witness : ContinuationSchemaVariable pattern) :
     patternName? (mapPattern symbols pattern) = some witness.name := by
   cases witness <;>
@@ -153,7 +164,7 @@ uses the locally nameless substitution form directly, so the degenerate
 inductive ResidualRepresentation
     {presentation : ValidatedLanguageDef} : Pattern → Type where
   | constructor
-      (residual : AuthoredConstructor presentation)
+      (residual : DeclaredConstructor presentation)
       {contractum : Pattern}
       (represented : RepresentedBy residual.1 contractum) :
       ResidualRepresentation contractum
@@ -173,7 +184,7 @@ selected continuation.  A genuine introduction selects one of its authored
 constructor arguments.  A direct operand is exactly the continuation. -/
 inductive InteractionOperandForm
     {presentation : InteractivePresentation}
-    (constructor : AuthoredConstructor presentation.presentation)
+    (constructor : DeclaredConstructor presentation.presentation)
     (continuation : ContinuationPosition presentation constructor)
     (schemaTerm continuationPattern : Pattern) where
   | introduced
@@ -194,7 +205,7 @@ an ordinary introduction this is a position of that introduction; for a
 direct operand it is the corresponding position of the contact constructor. -/
 structure InteractionOperandProfile
     (presentation : InteractivePresentation) where
-  constructor : AuthoredConstructor presentation.presentation
+  constructor : DeclaredConstructor presentation.presentation
   schemaTerm : Pattern
   continuation : ContinuationPosition presentation constructor
   continuationPattern : Pattern
@@ -238,8 +249,8 @@ interactive presentation.  A derived gated theory may retain a retyped,
 heterogeneous copy below an administrative envelope while exposing a
 different homogeneous root contact. -/
 structure CoreContactPresentation (presentation : ValidatedLanguageDef) where
-  sort : AuthoredSort presentation
-  constructor : AuthoredConstructor presentation
+  sort : DeclaredSort presentation
+  constructor : DeclaredConstructor presentation
   representation : ContactRepresentation
   representsCore :
     coreContactRepresentation? sort.1 constructor.1 = some representation
@@ -279,24 +290,60 @@ inductive InteractionOperandPlacement
       (atSide : operand.continuation.index = side.binaryIndex) :
       InteractionOperandPlacement contact side operand
 
+/-- A declared choice: a constructor whose one argument is a named multiset of
+summands, wrapped in its own application. -/
+def IsChoice (constructor : GrammarRule) : Prop :=
+  constructor.collectionRepresentation = .wrapped ∧
+    ∃ parameterName elementType,
+      constructor.params = [.simple parameterName (.collection .hashBag elementType)]
+
+/-- **How an ordered operand meets the contact**: as itself, or as one summand
+of a declared choice whose other summands, the open rest `others`, the
+interaction discards. -/
+inductive OperandOccurrence {presentation : ValidatedLanguageDef} (operand : Pattern) : Pattern → Prop where
+  | itself : OperandOccurrence operand operand
+  | summand (choice : DeclaredConstructor presentation) (others : String) (isChoice : IsChoice choice.1) :
+      OperandOccurrence operand (.apply choice.1.label [.collection .hashBag [operand] (some others)])
+
+/-- Whether a pattern has the form of one summand selected from a choice. -/
+def choiceForm : Pattern → Bool
+  | .apply _ [argument] =>
+      match argument with
+      | .collection .hashBag [_] (some _) => true
+      | _ => false
+  | _ => false
+
+/-- An operand occurring in a pattern that is no choice form is that pattern. -/
+theorem OperandOccurrence.eq_of_choiceForm {presentation : ValidatedLanguageDef} {operand term : Pattern}
+    (occurrence : OperandOccurrence (presentation := presentation) operand term)
+    (direct : choiceForm term = false) : operand = term := by
+  cases occurrence with
+  | itself => rfl
+  | summand => simp [choiceForm] at direct
+
 /-- The selected interaction core has an ordered program/environment contact.
 Collection contact may retain an open surrounding context, but the two
-principal introductions remain ordered data. -/
+principal introductions remain ordered data, each as itself or as a summand of
+a declared choice. -/
 inductive CutSourceShape
     {presentation : ValidatedLanguageDef}
     (contact : CoreContactPresentation presentation)
     (program environment : Pattern) : Pattern → Prop where
-  | binary
+  | binary {programTerm environmentTerm : Pattern}
+      (programOccurs : OperandOccurrence (presentation := presentation) program programTerm)
+      (environmentOccurs : OperandOccurrence (presentation := presentation) environment environmentTerm)
       (binaryContact : contact.representation = .binary) :
       CutSourceShape contact program environment
-        (.apply contact.constructor.1.label [program, environment])
+        (.apply contact.constructor.1.label [programTerm, environmentTerm])
   | collection
-      {collectionType : CollType} (context : List Pattern)
+      {collectionType : CollType} {programTerm environmentTerm : Pattern} (context : List Pattern)
       (rest : Option String)
+      (programOccurs : OperandOccurrence (presentation := presentation) program programTerm)
+      (environmentOccurs : OperandOccurrence (presentation := presentation) environment environmentTerm)
       (collectionContact :
         contact.representation = .collection collectionType) :
       CutSourceShape contact program environment
-        (.collection collectionType (program :: environment :: context) rest)
+        (.collection collectionType (programTerm :: environmentTerm :: context) rest)
 
 /-- An interaction core may occur beneath one structural envelope in the
 authored rewrite source.  The core still contains the ordered program and
@@ -505,25 +552,25 @@ end ContinuationStableContext
 
 /-! ## Rho instance and ordered controls -/
 
-private def rhoInputConstructor :
-    AuthoredConstructor rhoValidatedLanguageDef :=
+def rhoInputConstructor :
+    DeclaredConstructor rhoValidatedLanguageDef :=
   ⟨rhoCalc.terms[5], List.getElem_mem (by simp [rhoCalc])⟩
 
-private def rhoOutputConstructor :
-    AuthoredConstructor rhoValidatedLanguageDef :=
+def rhoOutputConstructor :
+    DeclaredConstructor rhoValidatedLanguageDef :=
   ⟨rhoCalc.terms[4], List.getElem_mem (by simp [rhoCalc])⟩
 
 /-- The exact parallel constructor selected from `rhoCalc`. -/
 def rhoParallelConstructor :
-    AuthoredConstructor rhoValidatedLanguageDef :=
+    DeclaredConstructor rhoValidatedLanguageDef :=
   ⟨rhoCalc.terms[3], List.getElem_mem (by simp [rhoCalc])⟩
 
 /-- The exact quotation constructor selected from `rhoCalc`. -/
 def rhoQuoteConstructor :
-    AuthoredConstructor rhoValidatedLanguageDef :=
+    DeclaredConstructor rhoValidatedLanguageDef :=
   ⟨rhoCalc.terms[2], List.getElem_mem (by simp [rhoCalc])⟩
 
-private def rhoProgramIntroduction :
+def rhoProgramIntroduction :
     InteractionOperandProfile rhoInteractivePresentation where
   constructor := rhoInputConstructor
   schemaTerm :=
@@ -542,7 +589,7 @@ private def rhoProgramIntroduction :
       simp [RepresentedBy, UsesBareCollection, rhoInputConstructor, rhoCalc])
     (by rfl)
 
-private def rhoEnvironmentIntroduction :
+def rhoEnvironmentIntroduction :
     InteractionOperandProfile rhoInteractivePresentation where
   constructor := rhoOutputConstructor
   schemaTerm := .apply "POutput" [.fvar "n", .fvar "q"]
@@ -568,7 +615,6 @@ def rhoCoreContact : CoreContactPresentation rhoValidatedLanguageDef where
   representation := rhoInteractivePresentation.contactRepresentation
   representsCore := by rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Pure rho's COMM rule, factored as the ordered input/output interaction
 cut selected from `rhoCalc`. -/
 def rhoInteractionCut : InteractionCutPresentation rhoIGSLT where
@@ -578,13 +624,13 @@ def rhoInteractionCut : InteractionCutPresentation rhoIGSLT where
   programPlacement := .introduced rfl (by
       intro equality
       have labels := congrArg (fun constructor => constructor.1.label) equality
-      simp [rhoProgramIntroduction, rhoInputConstructor, rhoCoreContact,
-        rhoInteractivePresentation, rhoCalc] at labels)
+      change "PInput" = "PPar" at labels
+      exact (by decide : ("PInput" : String) ≠ "PPar") labels)
   environmentPlacement := .introduced rfl (by
       intro equality
       have labels := congrArg (fun constructor => constructor.1.label) equality
-      simp [rhoEnvironmentIntroduction, rhoOutputConstructor, rhoCoreContact,
-        rhoInteractivePresentation, rhoCalc] at labels)
+      change "POutput" = "PPar" at labels
+      exact (by decide : ("POutput" : String) ≠ "PPar") labels)
   sourceShape :=
     { core := rhoCommRewrite.left
       coreShape := by
@@ -593,7 +639,7 @@ def rhoInteractionCut : InteractionCutPresentation rhoIGSLT where
           rhoEnvironmentIntroduction.schemaTerm rhoCommRewrite.left
         simpa [rhoCommRewrite, rhoProgramIntroduction,
           rhoEnvironmentIntroduction] using
-          (CutSourceShape.collection [] (some "rest") rfl :
+          (CutSourceShape.collection [] (some "rest") .itself .itself rfl :
             CutSourceShape rhoCoreContact
               rhoProgramIntroduction.schemaTerm
               rhoEnvironmentIntroduction.schemaTerm

@@ -203,7 +203,9 @@ theorem region_affine (x : Site 4 n) (y : Field n × History n) (s : ℝ) :
     apply sum_congr rfl
     intro i _
     rcases i with a|q|l <;> simp only [balance] <;> ring
-  · simp only [region,ContinuousMap.coe_mk,sum_add_distrib,← mul_sum,sum_sub_distrib]
+  · have h (t : ℝ) : f.region w t x y =
+        w.fraction * ∑ i ∈ w.items x, f.balance t y.1 y.2 i := rfl
+    simp only [h,sum_add_distrib,← mul_sum,sum_sub_distrib]
     ring
 
 theorem budget_concave (x : Site 4 n) (W : Field n) :

@@ -116,6 +116,7 @@ theorem liftSum_eq_of_projection_eq (K : Rd → E) {x y : Rd}
 
 variable [CompleteSpace E]
 
+set_option maxHeartbeats 2400000 in
 theorem hasFDerivAt_liftSum (K : 𝓢(Rd, E)) (x : Rd) :
     HasFDerivAt (liftSum K) (liftSum (SchwartzMap.fderivCLM ℝ Rd E K) x) x := by
   let K' := SchwartzMap.fderivCLM ℝ Rd E K

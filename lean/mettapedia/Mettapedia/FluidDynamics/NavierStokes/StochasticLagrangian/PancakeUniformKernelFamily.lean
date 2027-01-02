@@ -110,6 +110,7 @@ theorem exists_uniform_pow_mul_iteratedFDeriv_bound
     rw [hzero, norm_zero, mul_zero]
     exact le_max_right _ _
 
+set_option maxHeartbeats 800000 in
 /-- Every Schwartz seminorm of each explicit complex six-frequency symbol
 entry is bounded uniformly in the aperture. -/
 theorem exists_uniform_complexNormalizedStretchEntry_seminorm
@@ -131,8 +132,10 @@ theorem exists_uniform_complexNormalizedStretchEntry_seminorm
     contDiff_fst.prodMk
       (euclideanToFrequencyPairEquiv.contDiff.comp contDiff_snd)
   have hF : ContDiff ℝ ∞ F := by
-    exact Complex.ofRealCLM.contDiff.comp
-      ((contDiff_joint_localizedNormalizedStretchEntry i j l).comp hpair)
+    have hjoint := (contDiff_joint_localizedNormalizedStretchEntry i j l).comp
+      (f := fun q : ℝ × EuclideanFrequencyPair ↦ (q.1, euclideanToFrequencyPairEquiv q.2)) hpair
+    have hc := Complex.ofRealCLM.contDiff.comp hjoint
+    exact hc
   have hL : IsCompact L :=
     euclideanToFrequencyPairEquiv.toHomeomorph.isCompact_preimage.mpr
       (isCompact_closedBall pairCenter retainedPairBump.rOut)

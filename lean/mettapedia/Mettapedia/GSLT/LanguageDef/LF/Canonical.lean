@@ -1,7 +1,7 @@
 /-
-# Canonical forms for the simple erasure of indexed LF
+# Canonical forms for the simple erasure of the MettaKernel kind-result prototype
 
-The indexed LF profile is dependently typed, but hereditary substitution is
+The historical MettaKernel kind-result profile is dependently typed, but hereditary substitution is
 well-founded on the ordinary simple erasure of a cut type.  This module makes
 that erasure explicit.  `Normal` is intrinsically beta-normal and eta-long:
 function-shaped normal forms are lambdas, while neutral heads can appear as
@@ -15,8 +15,11 @@ instantiation, which contracts it while constructing the result.
 Its scope is the typed action skeleton after simple erasure.  It is not a
 normalizer or authentication route for dependent DTTBench source witnesses.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.LF.Profiles
+public import Mettapedia.GSLT.LanguageDef.LF.Profiles
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFCanonical
 

@@ -1,5 +1,9 @@
-import Mathlib.Algebra.Group.Basic
-import Mettapedia.GSLT.Core.Composition
+module
+
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Distinction.CausalGluing
 
 /-!
 # Compositional valuations of proof-relevant events
@@ -11,6 +15,8 @@ events in a `PartialMonoid`; chronological histories fold through that
 algebra.  Independent valuations combine by product, and valuations pull back
 along event encodings.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.IndexedEventValuation
 
@@ -72,6 +78,61 @@ theorem historyGrade_append {Event : Type uEvent}
           valuation.algebra.op left right :=
   valuation.algebra.foldOption_append valuation.grade first second
 
+/-- Partial resource composition of two actual events. -/
+def combine? {Event : Type uEvent} (valuation : Valuation Event)
+    (first second : Event) : Option valuation.Grade := do
+  let firstGrade ← valuation.grade first
+  let secondGrade ← valuation.grade second
+  valuation.algebra.op firstGrade secondGrade
+
+def Compatible {Event : Type uEvent} (valuation : Valuation Event)
+    (first second : Event) : Prop := (valuation.combine? first second).isSome
+
+/-- Pairwise composition is the two-event case of the same chronological fold. -/
+theorem combine_eq_historyGrade {Event : Type uEvent} (valuation : Valuation Event)
+    (first second : Event) :
+    valuation.combine? first second = valuation.historyGrade [first, second] := by
+  simp [combine?, historyGrade_cons, historyGrade_nil, valuation.algebra.op_unit]
+
+/-- Local agreement of the two actual grade compositions lifts through
+arbitrary chronological context, including partial composition failures. -/
+theorem historyGrade_swap_adjacent {Event : Type uEvent}
+    (valuation : Valuation.{uEvent, uGrade} Event) {first second : Event}
+    (orderAgrees : valuation.combine? first second = valuation.combine? second first)
+    (preceding following : List Event) :
+    valuation.historyGrade (preceding ++ first :: second :: following) =
+      valuation.historyGrade (preceding ++ second :: first :: following) := by
+  change valuation.historyGrade (preceding ++ ([first, second] ++ following)) =
+    valuation.historyGrade (preceding ++ ([second, first] ++ following))
+  simp only [historyGrade_append, ← combine_eq_historyGrade, orderAgrees]
+
+/-- Successful composition and its result are retained together; merely
+succeeding in both orders is not the same statement. -/
+theorem compatible_swap_of_composition_agrees {Event : Type uEvent}
+    (valuation : Valuation.{uEvent, uGrade} Event) {first second : Event}
+    (orderAgrees : valuation.combine? first second = valuation.combine? second first) :
+    valuation.Compatible first second ↔ valuation.Compatible second first := by
+  simp only [Compatible, orderAgrees]
+
+
+/-- The existing generated trace equivalence preserves a partial valuation
+exactly when its declared local swaps preserve their actual compositions.
+The result includes failures and retains repeated event occurrences. -/
+theorem historyGrade_traceEquiv {Event : Type uEvent}
+    (valuation : Valuation.{uEvent, uGrade} Event)
+    (independent : Event → Event → Prop)
+    (lawful : ∀ first second, independent first second →
+      valuation.combine? first second = valuation.combine? second first)
+    {first second : List Event}
+    (equivalent : Mettapedia.GSLT.Distinction.CausalGluing.TraceEquiv
+      independent first second) :
+    valuation.historyGrade first = valuation.historyGrade second :=
+  Mettapedia.GSLT.Distinction.CausalGluing.TraceEquiv.invariant
+    valuation.historyGrade
+    (fun preceding following a b related =>
+      valuation.historyGrade_swap_adjacent (lawful a b related) preceding following)
+    equivalent
+
 /-- Product valuation is exactly the product of the two independent history
 valuations.  In particular, neither coordinate may silently stand in for a
 failure of the other. -/
@@ -92,6 +153,20 @@ theorem prod_historyGrade {Event : Type uEvent}
         cases hLeftTail : left.historyGrade events <;>
         cases hRightTail : right.historyGrade events <;>
         simp [PartialMonoid.prod]
+
+/-- Every resource coordinate must accept before their product accepts. -/
+theorem prod_compatible {Event : Type uEvent}
+    (left : Valuation.{uEvent, uLeft} Event) (right : Valuation.{uEvent, uRight} Event)
+    (first second : Event)
+    (leftCompatible : left.Compatible first second)
+    (rightCompatible : right.Compatible first second) :
+    (left.prod right).Compatible first second := by
+  change ((left.prod right).combine? first second).isSome = true
+  rw [combine_eq_historyGrade, prod_historyGrade]
+  rw [← combine_eq_historyGrade, ← combine_eq_historyGrade]
+  obtain ⟨leftGrade, leftEquation⟩ := Option.isSome_iff_exists.mp leftCompatible
+  obtain ⟨rightGrade, rightEquation⟩ := Option.isSome_iff_exists.mp rightCompatible
+  simp [leftEquation, rightEquation]
 
 /-- A total valuation cannot reject an event or a composition of grades. -/
 structure IsTotal {Event : Type uEvent} (valuation : Valuation Event) : Prop where
@@ -179,6 +254,26 @@ abbrev chronological {Event : Type uEvent} {Item : Type uGrade}
   algebra := chronologicalListPartialMonoid Item
   grade := fun event => some [item event]
 
+/-- An additive valuation computes the ordered sum of the actual event grades. -/
+@[simp] theorem additive_historyGrade {Event : Type uEvent} {Grade : Type uGrade}
+    [AddMonoid Grade] (grade : Event → Grade) (events : List Event) :
+    (additive grade).historyGrade events = some ((events.map grade).sum) := by
+  induction events with
+  | nil => rfl
+  | cons event events ih =>
+      rw [Valuation.historyGrade_cons, ih]
+      rfl
+
+/-- A chronological valuation keeps every event in order, including repetitions. -/
+@[simp] theorem chronological_historyGrade {Event : Type uEvent} {Item : Type uGrade}
+    (item : Event → Item) (events : List Event) :
+    (chronological item).historyGrade events = some (events.map item) := by
+  induction events with
+  | nil => rfl
+  | cons event events ih =>
+      rw [Valuation.historyGrade_cons, ih]
+      rfl
+
 theorem additive_isTotal {Event : Type uEvent} {Grade : Type uGrade}
     [AddMonoid Grade] (grade : Event -> Grade) :
     (additive grade).IsTotal := by
@@ -202,5 +297,25 @@ theorem chronological_isTotal {Event : Type uEvent} {Item : Type uGrade}
       (chronologicalListPartialMonoid Item).op left right = some result
     intro left right
     exact ⟨left ++ right, rfl⟩
+
+/-- Commutative additive work satisfies the local composition law without
+making every other grade axis commutative. -/
+theorem additive_composition_swap {Event : Type uEvent} {Grade : Type uGrade}
+    [AddCommMonoid Grade] (grade : Event → Grade) (first second : Event) :
+    (additive grade).combine? first second = (additive grade).combine? second first := by
+  change some (grade first + grade second) = some (grade second + grade first)
+  rw [add_comm]
+
+/-- Keeping actual chronology forbids erasing a swap of distinct events,
+even though both histories are accepted by this total algebra. -/
+theorem chronological_composition_cannot_swap {Event : Type uEvent}
+    (first second : Event) (distinct : first ≠ second) :
+    (chronological id).combine? first second ≠ (chronological id).combine? second first := by
+  rw [Valuation.combine_eq_historyGrade, Valuation.combine_eq_historyGrade,
+    chronological_historyGrade, chronological_historyGrade]
+  intro equation
+  have pairs : [first, second] = [second, first] := Option.some.inj equation
+  exact distinct (List.cons.inj pairs).1
+
 
 end Mettapedia.GSLT.Dynamics.IndexedEventValuation

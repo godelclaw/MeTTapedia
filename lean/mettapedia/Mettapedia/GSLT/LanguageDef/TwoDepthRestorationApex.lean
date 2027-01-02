@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
-import Mettapedia.GSLT.LanguageDef.QuoteBoundaryDivergence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+public import Mettapedia.GSLT.LanguageDef.QuoteBoundaryDivergence
 
 /-!
 # The apex with its two depths separated
@@ -39,6 +41,9 @@ hypothesis is *false* over every Cost-generated language
 must not be used to migrate evidence.  It is stated for single-colour
 profiles, where it is meaningful.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -193,14 +198,14 @@ is necessary rather than merely convenient. -/
 theorem not_quoteStatusAgrees_of_foreignQuote {source : CIGSLT}
     {declaration owner : ReflectivePresentationDecl}
     (ownerMem : owner ∈ source.costWholeReflectionProfile.presentations)
+    (ownerClosed : owner.quoteScope = .closed)
     (foreign : owner.quoteConstructor ≠ declaration.quoteConstructor) :
     ¬ QuoteStatusAgrees source declaration := by
   intro agrees
   have restoration :
       ReflectiveContextSupport.isQuoteConstructor
-        source.costWholeReflectionProfile owner.quoteConstructor = true := by
-    unfold ReflectiveContextSupport.isQuoteConstructor
-    exact List.any_eq_true.mpr ⟨owner, ownerMem, beq_self_eq_true _⟩
+        source.costWholeReflectionProfile owner.quoteConstructor = true :=
+    ReflectiveContextSupport.isQuoteConstructor_of_mem ownerMem ownerClosed
   have keying :
       (owner.quoteConstructor == declaration.quoteConstructor) = false :=
     beq_eq_false_iff_ne.mpr foreign
@@ -391,14 +396,14 @@ only the endpoint-indexed condition and can discharge it locally. -/
 theorem not_ordinaryHeadCondition_of_foreignQuote {source : CIGSLT}
     {declaration owner : ReflectivePresentationDecl}
     (ownerMem : owner ∈ source.costWholeReflectionProfile.presentations)
+    (ownerClosed : owner.quoteScope = .closed)
     (foreign : owner.quoteConstructor ≠ declaration.quoteConstructor) :
     ¬ OrdinaryHeadCondition source declaration := by
   intro ordinaryHead
   have restoration :
       ReflectiveContextSupport.isQuoteConstructor
-        source.costWholeReflectionProfile owner.quoteConstructor = true := by
-    unfold ReflectiveContextSupport.isQuoteConstructor
-    exact List.any_eq_true.mpr ⟨owner, ownerMem, beq_self_eq_true _⟩
+        source.costWholeReflectionProfile owner.quoteConstructor = true :=
+    ReflectiveContextSupport.isQuoteConstructor_of_mem ownerMem ownerClosed
   have refuted := ordinaryHead owner.quoteConstructor foreign
   rw [restoration] at refuted
   exact Bool.noConfusion refuted
@@ -629,7 +634,7 @@ theorem keyDepthThroughContext_ne_restorationDepthThroughContext_at_foreignQuote
       restorationDepthThroughContext source depth
         (.apply constructor before .hole after) := by
   simp only [keyDepthThroughContext, restorationDepthThroughContext,
-    beq_eq_false_iff_ne.mpr foreign, isQuote, if_true]
+    beq_eq_false_iff_ne.mpr foreign, isQuote, ite_true]
   exact positive
 
 /-! ## Paired one-hole contexts carrying both disciplines -/
@@ -835,7 +840,7 @@ structure TwoDepthPermutation
   permutation : List.Perm middle right
 
 /-- Pointwise view of a two-depth apex list. -/
-private theorem twoDepthApexList_toForall₂ {source : CIGSLT}
+theorem twoDepthApexList_toForall₂ {source : CIGSLT}
     {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -852,7 +857,7 @@ private theorem twoDepthApexList_toForall₂ {source : CIGSLT}
   | _, _, .cons head tail => .cons head (twoDepthApexList_toForall₂ tail)
 
 /-- Inverse of the pointwise view. -/
-private theorem twoDepthApexList_ofForall₂ {source : CIGSLT}
+theorem twoDepthApexList_ofForall₂ {source : CIGSLT}
     {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}

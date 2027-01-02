@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyIdentities
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyIdentities
 
 /-!
 # Navier-Stokes Energy: Schwartz Dissipation Bounded Energy
 
 Semantic layer split from `NavierStokesEnergySchwartzDissipation`.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false
@@ -89,8 +93,10 @@ theorem boundedKineticEnergy_of_add_scalar_smul_schwartz_of_abs_le
       AEStronglyMeasurable (kineticEnergyDensity u t) (volume : Measure NSSpace) := by
     have hCont :
         Continuous (fun x : NSSpace => kineticEnergyDensity u t x) := by
-      simpa [u, kineticEnergyDensity, Pi.pow_def] using
-        (((f.continuous.const_smul (a t)).add (g.continuous.const_smul (b t))).norm.pow 2)
+      have hf := f.continuous
+      have hg := g.continuous
+      simp only [u, kineticEnergyDensity]
+      fun_prop
     exact hCont.aestronglyMeasurable
   have hIntDensity : Integrable (kineticEnergyDensity u t) := by
     refine Integrable.mono' (hIntF.add hIntG) hMeas ?_

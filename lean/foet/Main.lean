@@ -122,6 +122,8 @@ def dummySig : SumoEthicsSig World :=
     SituationClass := Unit
     Value := Unit
     VirtueAttribute := Unit
+    EthicalPhilosophy := Unit
+    UtilityFormulaFn := Unit
     hasAgent := fun _ _ => fun _ => True
     situationFn := fun _ => ()
     part := fun _ _ => fun _ => True
@@ -135,10 +137,17 @@ def dummySig : SumoEthicsSig World :=
     hasAttribute := fun _ _ => fun _ => True
     desires := fun _ φ => φ
     prefers := fun _ _ _ => fun _ => True
+    interferesWith := fun _ _ => fun _ => False
     holdsObligation := fun _ _ => fun _ => True
+    holdsEthicalPhilosophy := fun _ _ => fun _ => True
+    practicesEthicalPhilosophy := fun _ _ => fun _ => True
     realizesFormula := fun _ _ => fun _ => True
     capableInSituation := fun _ _ _ => fun _ => True
-    holdsValue := fun _ _ => fun _ => True }
+    holdsValue := fun _ _ => fun _ => True
+    bestActionByUtilityInSituation := fun _ _ _ => fun _ => True
+    relevantField := fun _ _ => fun _ => True
+    relevantProcessClass := fun _ _ => fun _ => True
+    similar := fun _ _ _ => fun _ => True }
 
 def demoVirtueDesire : Formula World :=
   dummySig.virtueDesireFormula () (fun _ => True)
@@ -154,3 +163,7 @@ example : demoInSituation World.w := by
   trivial
 
 end Foet
+
+def main : IO Unit := do
+  let value := Foet.utilSem.utility Foet.World.w Foet.utilSentence.formula
+  IO.println s!"The example world assigns utility {value} to the sample formula."

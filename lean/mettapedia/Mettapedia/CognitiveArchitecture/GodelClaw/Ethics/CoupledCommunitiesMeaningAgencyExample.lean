@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
-import Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
+public import Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
 
 /-!
 # Coupled Communities Meaning / Agency Ethics Example
@@ -24,6 +26,9 @@ meaning/agency bridge already supports a genuinely relational WM grounding
 without leaning on SUMO.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 
 open Mettapedia.Hyperseed
@@ -34,7 +39,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicCoupledSubsystems
 open Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open MeasureTheory

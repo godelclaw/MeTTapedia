@@ -570,8 +570,10 @@ theorem word_word_pointwise {n : ℕ} (U : Link 4 n → SU2)
     apply word_congr_at
     convert hf using 2 <;> dsimp [y] <;> abel
   rw [hab,hba]
-  exact (norm_le_countingNorm _ x).trans
-    (by simpa only [g,countingNorm_single] using word_word_regular U θ hθ hreg as bs g)
+  have h := (norm_le_countingNorm (word U as (word U bs g)-word U bs (word U as g)) x).trans
+    (word_word_regular U θ hθ hreg as bs g)
+  simp only [g,countingNorm_single] at h
+  exact h
 
 lemma countingNorm_pointwise_le {n : ℕ} (f g : WilsonCovariantEnergy.Field n)
     (C : ℝ) (hC : 0 ≤ C) (h : ∀ x,‖f x‖ ≤ C*‖g x‖) :

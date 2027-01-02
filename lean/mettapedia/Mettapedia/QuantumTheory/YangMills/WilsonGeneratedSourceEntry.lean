@@ -137,6 +137,8 @@ lemma short_partition (n j : ℕ) {β s : ℝ} (hβ : 0<β) (hs : 4*β≤s)
   rwa [Real.log_div hN.ne' hD.ne'] at hl
 
 
+attribute [local irreducible] sourceRate
+
 def noiseRate : ℝ := WilsonRootNoiseBirth.sourceRate (sourceRate*wilsonReserve)
 lemma noiseRate_pos : 0<noiseRate := WilsonRootNoiseBirth.sourceRate_pos
   (mul_pos sourceRate_pos wilsonReserve_pos)

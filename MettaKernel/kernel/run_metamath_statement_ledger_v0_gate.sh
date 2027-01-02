@@ -28,7 +28,8 @@ fail() {
 LEAN_BUILD_LOG="$LOGDIR/source-gslt-build.log"
 if ! (
   cd "$LEAN_ROOT"
-  lake build \
+  LEAN_NUM_THREADS=1 LAKE_JOBS=1 \
+    lake build \
       Mettapedia.GSLT.CheckedLanguage \
       Mettapedia.Languages.Megalodon.CheckedLanguageSkeleton \
       Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler \
@@ -48,7 +49,8 @@ FRESH_GRAMMAR="$LOGDIR/lib_parse_metamath_grammar_generated_v0.fresh.metta"
 EXPORT_LOG="$LOGDIR/source-gslt-export.log"
 if ! (
   cd "$LEAN_ROOT"
-  lake env lean --run "$EXPORTER" "$FRESH_GRAMMAR"
+  LEAN_NUM_THREADS=1 LAKE_JOBS=1 \
+    lake env lean --run "$EXPORTER" "$FRESH_GRAMMAR"
 ) >"$EXPORT_LOG" 2>&1; then
   fail "source GSLT export; log: $EXPORT_LOG"
 fi
@@ -59,7 +61,8 @@ FRESH_PARSER_PRESENTATION="$LOGDIR/metamath_appendix_e_v1.fresh.metta"
 PARSER_EXPORT_LOG="$LOGDIR/source-gslt-parser-export.log"
 if ! (
   cd "$LEAN_ROOT"
-  lake env lean --run "$PARSER_EXPORTER" "$FRESH_PARSER_PRESENTATION"
+  LEAN_NUM_THREADS=1 LAKE_JOBS=1 \
+    lake env lean --run "$PARSER_EXPORTER" "$FRESH_PARSER_PRESENTATION"
 ) >"$PARSER_EXPORT_LOG" 2>&1; then
   fail "source GSLT parser-presentation export; log: $PARSER_EXPORT_LOG"
 fi
@@ -98,7 +101,7 @@ run_summary() {
   expression="!(metamath-ledger:summary (metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"$revision\" \"$digest\") \"$source\"))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -122,7 +125,7 @@ run_overview() {
   expression="!(metamath-ledger:overview (metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"$revision\" \"$digest\") \"$source\"))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -145,7 +148,7 @@ run_claims() {
   expression="!(metamath-ledger:theorem-claims (metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"$revision\" \"$digest\") \"$source\"))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -165,7 +168,7 @@ run_rejection() {
   expression="!(metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"negative/$label\" \"$digest\") \"$source\")"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -184,7 +187,7 @@ run_checker_rejection_syntax_acceptance() {
   expression="!(metamath-ledger:summary (metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"negative/$label\" \"$digest\") \"$source\"))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -209,7 +212,7 @@ run_semantic_agreement() {
   expression="!(mm-semantic:agrees (metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"$revision\" \"$digest\") \"$source\") (mm-semantic-reference-v0 \"$digest\"))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e "!(import! &self $reference_module)" \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -229,10 +232,10 @@ run_tree_substitution_rejection() {
   local digest="$2"
   local log="$LOGDIR/tree-substitution.rejection.log"
   local expression
-  expression="!(case (fs:read-text \"$source\") ((\$text (case (lib_parse:mm-lex-string \$text) (((Ok \$tokens) (case (lib_parse:mm-parse-database-shared \"$GRAMMAR\" \$tokens) (((Unique \$tree) (case (lib_parse:dag-presentation-candidate (lib_parse:mm-database-grammar) \"$digest\" \$tokens) (((LPInferencePresentation (GPresentation \$constructors \$judgments \$rules)) (case (gparse:inference-dag-proof (lib_parse:mm-database-grammar) \"$digest\" outer_database \$tokens \$tree) (((LPInferenceDagBlocks \$goal \$root \$blocks \$node-count) (case (gic-build-pathmap-index-parts \$constructors \$judgments \$rules) (((GICIndexOK \$space) (metamath-ledger:checked-dag-ledger \$space \"negative/tree-substitution\" \"$digest\" \$tokens (EpsC) \$goal \$root \$blocks \$node-count)) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))"
+  expression="!(case (fs:read-text \"$source\") ((\$text (case (lib_parse:mm-lex-string \$text) (((Ok \$tokens) (case (lib_parse:mm-parse-database-shared \"$GRAMMAR\" \$tokens) (((Unique \$tree) (case (lib_parse:dag-language-candidate (lib_parse:mm-database-grammar) \"$digest\" \$tokens) (((LPInferenceLanguage \$language) (case (gparse:inference-dag-proof (lib_parse:mm-database-grammar) \"$digest\" outer_database \$tokens \$tree) (((LPInferenceDagBlocks \$goal \$root \$blocks \$node-count) (case (gic-build-pathmap-index \$language) (((GICIndexOK \$space) (metamath-ledger:checked-dag-ledger \$space \"negative/tree-substitution\" \"$digest\" \$tokens (EpsC) \$goal \$root \$blocks \$node-count)) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -301,7 +304,8 @@ check_source forward-reference "$FORWARD_REFERENCE" \
 SEMANTIC_ORACLE_LOG="$LOGDIR/mm-lean4-semantic-oracle.log"
 if ! (
   cd "$LEAN_ROOT"
-  lake env lean --run "$SEMANTIC_ORACLE" \
+  LEAN_NUM_THREADS=1 LAKE_JOBS=1 \
+    lake env lean --run "$SEMANTIC_ORACLE" \
       "$DEMO0" "$MIU" "$PEANO" "$DV" "$NORMAL" "$COMPRESSED" \
       "$SETMM_PROPOSITIONAL"
 ) >"$SEMANTIC_ORACLE_LOG" 2>&1; then
@@ -314,7 +318,8 @@ fi
 SEMANTIC_REJECTION_LOG="$LOGDIR/mm-lean4-semantic-rejections.log"
 if ! (
   cd "$LEAN_ROOT"
-  lake env lean --run "$SEMANTIC_ORACLE" --reject \
+  LEAN_NUM_THREADS=1 LAKE_JOBS=1 \
+    lake env lean --run "$SEMANTIC_ORACLE" --reject \
       "$UNDEFINED_PROOF_LABEL" "$DV_VIOLATION" \
       "$CORRUPTED_COMPRESSED" "$FORWARD_REFERENCE"
 ) >"$SEMANTIC_REJECTION_LOG" 2>&1; then
@@ -338,7 +343,8 @@ FRESH_SEMANTIC_REFERENCE="$LOGDIR/metamath_statement_semantic_reference_v0.fresh
 SEMANTIC_EXPORT_LOG="$LOGDIR/mm-lean4-semantic-export.log"
 if ! (
   cd "$LEAN_ROOT"
-  lake env lean --run "$SEMANTIC_EXPORTER" \
+  LEAN_NUM_THREADS=1 LAKE_JOBS=1 \
+    lake env lean --run "$SEMANTIC_EXPORTER" \
       "$FRESH_SEMANTIC_REFERENCE" \
       metamath-test/demo0.mm "$DEMO0_HASH" "$DEMO0" \
       metamath-test/miu.mm "$MIU_HASH" "$MIU" \
@@ -424,7 +430,7 @@ perl -0pe \
   "$LEXER" >"$MUTATED"
 MUTATION_LOG="$LOGDIR/label-rule-mutation.log"
 if ! (
-  "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+  "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
     "$MUTATED"
 ) >"$MUTATION_LOG" 2>&1; then
   fail "label-rule mutation process; log: $MUTATION_LOG"
@@ -478,6 +484,7 @@ if ! git -C "$AIHUB/Mettapedia" diff --check -- \
     MettaKernel/kernel/run_metamath_statement_ledger_v0_gate.sh \
     lean/mettapedia/Mettapedia/Languages/Metamath/SourceGSLT.lean \
     lean/mettapedia/Mettapedia/Languages/Metamath/SourceGSLTMeTTaExport.lean \
+    lean/mettapedia/Mettapedia/Languages/Metamath/SourceGSLTParserDefinition.lean \
     lean/mettapedia/Mettapedia/Languages/Metamath/SourceGSLTParserExport.lean \
     lean/mettapedia/Mettapedia/Languages/Metamath/VerifiedCheckerSemantics.lean \
     lean/mettapedia/Mettapedia/Languages/Metamath/SourceGSLTCheckerAlignment.lean \
@@ -496,6 +503,7 @@ fi
 if rg -n '\bsorry\b|\badmit\b|_wanted\b|\bnative_decide\b|^\s*axiom\b' \
     "$LEAN_ROOT/Mettapedia/Languages/Metamath/SourceGSLT.lean" \
     "$LEAN_ROOT/Mettapedia/Languages/Metamath/SourceGSLTMeTTaExport.lean" \
+    "$LEAN_ROOT/Mettapedia/Languages/Metamath/SourceGSLTParserDefinition.lean" \
     "$LEAN_ROOT/Mettapedia/Languages/Metamath/SourceGSLTParserExport.lean" \
     "$LEAN_ROOT/Mettapedia/Languages/Metamath/VerifiedCheckerSemantics.lean" \
     "$LEAN_ROOT/Mettapedia/Languages/Metamath/SourceGSLTCheckerAlignment.lean" \

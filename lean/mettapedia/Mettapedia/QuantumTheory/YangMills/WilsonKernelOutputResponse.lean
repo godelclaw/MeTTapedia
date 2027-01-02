@@ -162,7 +162,14 @@ def score (s : ℝ) (a : Frame) (q : ℍ) (v : SU2) : ℝ:=s*tangentPair a q v
   unfold score;fun_prop
 
 @[fun_prop] lemma continuous_rho_fixed (s : ℝ) (q : ℍ) : Continuous (rho s q):=
-  continuous_rho.comp ((continuous_const.prodMk continuous_const).prodMk continuous_id)
+  (weight s q).continuous.div_const (Z s q)
+
+private lemma continuous_rho_pair (s : ℝ) :
+    Continuous (fun p : ℍ × SU2 => rho s p.1 p.2) := by
+  have hp : Continuous (fun p : ℍ × SU2 => ((s, p.1), p.2)) :=
+    (continuous_const.prodMk continuous_fst).prodMk continuous_snd
+  have h := continuous_rho.comp hp
+  exact h
 
 lemma ward_score_power (a : Frame) (q : ℍ) (s : ℝ) (k : ℕ) :
     (∫v : SU2,(score s a q v^(k+2)-((k+1:ℕ):ℝ)*s*pairing v q*score s a q v^k)*rho s q v)=0:=by
@@ -268,12 +275,9 @@ lemma hasDerivAt_rho_flow (s : ℝ) (a : Frame) (q : ℍ) (v : SU2) :
     convert! (((Real.hasDerivAt_cos 0).mul_const (pairing v q)).add
       ((Real.hasDerivAt_sin 0).mul_const (tangentPair a q v))).const_mul s using 1
     simp only [Real.sin_zero,Real.cos_zero,neg_zero,zero_mul,one_mul,zero_add,mark_generator,score]
-  have he (t : ℝ) : rho s q (flow a t*v)=Real.exp (s*pairing (flow a t*v) q)/Z s q:=rfl
-  simp_rw [he]
-  convert! hd.exp.div_const (Z s q) using 1
-  simp only [pairing_flow,Real.cos_zero,Real.sin_zero,one_mul,zero_mul,add_zero,
-    rho,weight,ContinuousMap.coe_mk]
-  ring
+  have h := hd.exp.div_const (Z s q)
+  simp only [flow_zero, one_mul, mul_div_right_comm] at h
+  exact h
 
 /-- Left output differentiation along a genuine unit imaginary SU(2) frame. -/
 def outputDerivative (a : Frame) (f : SU2→ℝ) (v : SU2) : ℝ:=
@@ -667,7 +671,7 @@ lemma hasDerivAt_response3_flow (s : ℝ) (q : ℍ) (a b c d : Frame) (v : SU2) 
     Continuous (fun p : ℍ×SU2=>response1 s p.1 a p.2):=by
   simp_rw [response1_eq]
   have hρ : Continuous (fun p : ℍ×SU2=>rho s p.1 p.2):=
-    continuous_rho.comp ((continuous_const.prodMk continuous_fst).prodMk continuous_snd)
+    continuous_rho_pair s
   apply hρ.mul
   unfold mark pairing
   fun_prop
@@ -676,7 +680,7 @@ lemma hasDerivAt_response3_flow (s : ℝ) (q : ℍ) (a b c d : Frame) (v : SU2) 
     Continuous (fun p : ℍ×SU2=>response2 s p.1 a b p.2):=by
   simp_rw [response2_eq]
   have hρ : Continuous (fun p : ℍ×SU2=>rho s p.1 p.2):=
-    continuous_rho.comp ((continuous_const.prodMk continuous_fst).prodMk continuous_snd)
+    continuous_rho_pair s
   apply hρ.mul
   unfold mark pairing
   fun_prop
@@ -685,7 +689,7 @@ lemma hasDerivAt_response3_flow (s : ℝ) (q : ℍ) (a b c d : Frame) (v : SU2) 
     Continuous (fun p : ℍ×SU2=>response3 s p.1 a b c p.2):=by
   simp_rw [response3_eq]
   have hρ : Continuous (fun p : ℍ×SU2=>rho s p.1 p.2):=
-    continuous_rho.comp ((continuous_const.prodMk continuous_fst).prodMk continuous_snd)
+    continuous_rho_pair s
   apply hρ.mul
   unfold mark pairing
   fun_prop
@@ -694,7 +698,7 @@ lemma hasDerivAt_response3_flow (s : ℝ) (q : ℍ) (a b c d : Frame) (v : SU2) 
     Continuous (fun p : ℍ×SU2=>response4 s p.1 a b c d p.2):=by
   simp_rw [response4_eq]
   have hρ : Continuous (fun p : ℍ×SU2=>rho s p.1 p.2):=
-    continuous_rho.comp ((continuous_const.prodMk continuous_fst).prodMk continuous_snd)
+    continuous_rho_pair s
   apply hρ.mul
   unfold mark pairing
   fun_prop
@@ -706,8 +710,11 @@ variable {X : Type} [TopologicalSpace X] [CompactSpace X] [Nonempty X]
 
 /-- A single output factor of the existing normalized SU(2) kernel, with its actual centre. -/
 def centerKernel (s : ℝ) (Q : C(X,ℍ)) : WilsonKernelTransport.Kernel (X:=X) (volume : Measure SU2) where
-  density:=⟨fun p=>rho s (Q p.2) p.1,continuous_rho.comp
-    ((continuous_const.prodMk (Q.continuous.comp continuous_snd)).prodMk continuous_fst)⟩
+  density:=⟨fun p=>rho s (Q p.2) p.1, by
+    have hc : Continuous (fun p : SU2 × X => (Q p.2, p.1)) :=
+      (Q.continuous.comp continuous_snd).prodMk continuous_fst
+    have h := (continuous_rho_pair s).comp hc
+    exact h⟩
   positive:=fun p=>rho_pos s (Q p.2) p.1
   normalized:=fun x=>integral_rho s (Q x)
 
@@ -718,7 +725,9 @@ lemma outputDerivative_integral (a : Frame) (A : C(X,ℝ)) (Q : C(X,ℍ))
     outputDerivative a (fun w=>∫x,A x*F (Q x) w ∂μ) v=∫x,A x*G (Q x) v ∂μ:=by
   let f (t : ℝ) (x : X):=A x*F (Q x) (flow a t*v)
   let rate (t : ℝ) (x : X):=A x*G (Q x) (flow a t*v)
-  have hc : Continuous (fun z : ℝ×X=>(Q z.2,flow a z.1*v)):=by fun_prop
+  have hc : Continuous (fun z : ℝ×X=>(Q z.2,flow a z.1*v)) :=
+    (Q.continuous.comp continuous_snd).prodMk
+      (((continuous_flow a).comp continuous_fst).mul continuous_const)
   have hf : Continuous f.uncurry:=(A.continuous.comp continuous_snd).mul (hF.comp hc)
   have hg : Continuous rate.uncurry:=(A.continuous.comp continuous_snd).mul (hG.comp hc)
   have hd (t : ℝ) (x : X) : HasDerivAt (fun r=>f r x) (rate t x) t:=
@@ -738,7 +747,7 @@ theorem mixture_response4 (s : ℝ) (A : C(X,ℝ)) (Q : C(X,ℍ)) (a b c d : Fra
       (fun w=>∫x,A x*response1 s (Q x) a w ∂μ):=by
     funext w
     apply outputDerivative_integral μ a A Q (fun q w=>rho s q w) (fun q w=>response1 s q a w)
-    · exact continuous_rho.comp ((continuous_const.prodMk continuous_fst).prodMk continuous_snd)
+    · exact continuous_rho_pair s
     · exact continuous_response1 s a
     · intro q v
       simpa only [response1_eq] using hasDerivAt_rho_flow s a q v

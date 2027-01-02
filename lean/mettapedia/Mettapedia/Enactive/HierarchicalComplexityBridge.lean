@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.HierarchicalComplexity.Composition
-import Mettapedia.Enactive.MetasystemTransition
-import Mettapedia.Order.RankedStep
+module
+
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Composition
+public import Mettapedia.Enactive.MetasystemTransition
+public import Mettapedia.Order.RankedStep
 
 /-!
 # Task generations and hierarchical levels
@@ -25,6 +27,8 @@ References:
   Complexity* (2008), for the equal-order coordination condition HC2 and the
   no-gaps condition C2.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -310,7 +314,7 @@ theorem taskOne_isChild_taskTwo : taskOne.IsChild taskTwo := by
         rw [equal]
         simp [taskTwo]
       have true_ne_redundant : trueAspect ≠ redundantTrueAspect :=
-        PrimeGeneration.Canary.trueAspect_ne_redundantTrueAspect
+        ScopedGeneration.Canary.trueAspect_ne_redundantTrueAspect
       have aspectCases :
           redundantTrueAspect = emptyAspect ∨
             redundantTrueAspect = trueAspect := by

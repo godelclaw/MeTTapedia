@@ -193,18 +193,20 @@ theorem generatedScore_difference_sq {s : ℝ} (hs : 0 ≤ s) (Q : C(X, ι → �
       s*(A^2-1)^2*∑ i, c i^2 := by
   have hC : 1 ≤ A^2:= by nlinarith only [hA, sq_nonneg (A-1)]
   have hb (v : ι → SU2) : (generatedScore μ s Q V hV a c v-generatedScore μ s Q W hW a c v)^2 ≤
-      (A^2-1)^2*posteriorVariance μ s Q W hW a c v :=
-    expectation_difference_sq μ _ _ ((completeScore s Q a c).curry v)
+      (A^2-1)^2*posteriorVariance μ s Q W hW a c v := by
+    have h := expectation_difference_sq μ ((jointDensity s Q W).curry v)
+      ((jointDensity s Q V).curry v) ((completeScore s Q a c).curry v)
       (fun x => jointDensity_pos s Q W hW (v, x)) (fun x => jointDensity_pos s Q V hV (v, x)) hC
       (posterior_ratio_le μ s Q W V hW hV (by linarith) hVW hWV v)
       (posterior_ratio_le μ s Q V W hV hW (by linarith) hWV hVW v)
+    exact h
   have h:=expectation_mono volume (generatedWeight μ s Q W)
     ((generatedScore μ s Q V hV a c-generatedScore μ s Q W hW a c)^2)
     ((A^2-1)^2 • posteriorVariance μ s Q W hW a c)
     (marginal_pos μ _ (jointDensity_pos s Q W hW)) hb
   have he : expectation volume (generatedWeight μ s Q W) ((A^2-1)^2 • posteriorVariance μ s Q W hW a c) =
       (A^2-1)^2*expectation volume (generatedWeight μ s Q W) (posteriorVariance μ s Q W hW a c) :=
-    map_smul (expectationLinear volume _) _ _
+    map_smul (expectationLinear volume (generatedWeight μ s Q W)) ((A^2-1)^2) (posteriorVariance μ s Q W hW a c)
   rw [he] at h
   exact h.trans ((mul_le_mul_of_nonneg_left (posterior_variance_le μ hs Q hQ W hW a c)
     (sq_nonneg _)).trans_eq (by ring))

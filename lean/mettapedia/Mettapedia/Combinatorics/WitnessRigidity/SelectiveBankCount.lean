@@ -38,7 +38,7 @@ theorem require_scaled (S : Finset A) (T : Finset U)
   have he (i : A) (_ : i ∈ univ) :
       (if i ∈ S then m else 1) * (if i ∈ S then T else univ).card ≤ Fintype.card U := by
     by_cases hi : i ∈ S <;> simp [hi,h]
-  have hw := prod_le_prod' he
+  have hw := prod_le_prod he
   rw [prod_mul_distrib,prod_ite_mem_eq S (fun _ => m),prod_const,prod_const,card_univ] at hw
   rwa [require,Fintype.card_piFinset,Fintype.card_fun]
 

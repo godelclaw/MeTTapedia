@@ -1,5 +1,7 @@
-import Mettapedia.Logic.GovernanceReasoning.Core
-import Mettapedia.PLN.WorldModel.PLNWorldModelCalculus
+module
+
+public import Mettapedia.Logic.GovernanceReasoning.Core
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # Governance Reasoning: WM Calculus Bridge
@@ -21,11 +23,13 @@ PLN world-model calculus (`BinaryWorldModel`, `WMRewriteRule`, `BinaryEvidence`)
 - governance-reasoning-engine/reason/eventuality_level.metta (role negation)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.GovernanceReasoning.Bridge
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.GovernanceReasoning.Core
 
 open scoped ENNReal

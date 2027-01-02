@@ -639,7 +639,9 @@ theorem ramp_omitted (j : ℕ) (hβ : 0 ≤ β) (b : ℝ) : Omitted j β b (ramp
     exact (min_le_left _ _).trans (Real.one_le_exp (by positivity [source_pos j]))
 
 theorem ramp_at_two (hb : b + 1 ≤ 2*β) : ramp β b 2 = 1 := by
-  exact min_eq_left (le_max_of_le_right (by linarith))
+  have h : min 1 (max 0 (β * 2 - b)) = 1 :=
+    min_eq_left (le_max_of_le_right (by linarith))
+  exact h
 
 
 /-- A finite action tilt. Only its positive part needs an upper bound. -/

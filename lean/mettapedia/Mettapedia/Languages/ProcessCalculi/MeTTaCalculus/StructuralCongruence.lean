@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Syntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Syntax
 
 /-!
 # MeTTa-Calculus Structural Congruence
@@ -8,7 +10,7 @@ parallel-bag algebra and the inactive process law.
 
 ## Source attribution
 
-Aligned with the structural `equiv` clauses in:
+Aligned with the structural `equiv` equations in:
 
 - `hyperon/rho4u/metta-calculus/metta-calculus.core.tex`
 
@@ -17,6 +19,8 @@ including:
 - `P | 0 ≡ P`
 - commutativity/associativity of parallel composition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
 

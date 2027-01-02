@@ -11,21 +11,16 @@ import time
 
 from replay_adapters import OPTIONS, REFERENCE_REVISION, capture
 
-MODULES = ["ExecutableConfiguration", "ConfigurationTable", "ConfigurationRealization",
-           "ConfigurationFaceGraph", "DiamondConfigurations", "DiamondInsertion",
-           "DiamondInsertionGSLT", "DiamondInsertionAudit",
-           "DiamondBoundarySummary", "DiamondBoundarySummaryAudit", "ExecutableContract",
-           "ConfigurationContract", "DiamondContract", "DiamondContractAudit",
-           "DiamondJointContract", "DiamondKempeBoundary", "DiamondKempeBoundaryAudit",
-           "KempeAnswerComposition", "DiamondBoundaryRepair", "DiamondJointRepair",
-           "DiamondJointRepairAudit", "KempeBoundarySplit", "DiamondSplitRepair",
-           "DiamondSplitRepairAudit", "KempeBoundaryMerge", "BoundaryEarRepair",
-           "BoundaryEarGSLT", "DiamondEarFamily", "DiamondEarFamilyAudit",
-           "DiamondProfile", "KempeProfileCertificate", "KempeChordExchange", "KempeChordMasks",
-           "KempeAnchorProjection",
-           "DiamondProfileData",
-           "DiamondProfileCertificate", "DiamondProfileFamilyRepair",
-           "DiamondProfileReducibility", "DiamondProfileAudit"]
+MODULES = [
+    "DiamondInsertionAudit", "DiamondBoundarySummaryAudit", "DiamondContractAudit",
+    "DiamondKempeBoundary", "DiamondKempeBoundaryAudit", "DiamondJointRepairAudit",
+    "KempeBoundarySplit", "DiamondSplitTransport", "DiamondSplitRepair",
+    "DiamondSplitRepairAudit", "KempeBoundaryMerge", "BoundaryEarRepair", "BoundaryEarGSLT",
+    "DiamondEarFamily", "DiamondEarFamilyAudit", "DiamondProfile", "KempeProfileCertificate",
+    "KempeChordExchange", "KempeChordMasks", "KempeAnchorProjection", "DiamondProfileData",
+    "DiamondProfileCertificate", "DiamondProfileFamilyRepair", "DiamondProfileReducibility",
+    "DiamondProfileAudit",
+]
 
 
 def main():

@@ -23,7 +23,7 @@ theorem palette_size {q : ℕ} (hq : 0 < q) :
   by_cases h : q = 1
   · subst q;decide
   have hn : 1 < q := by omega
-  have hu := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) hn
+  have hu := Nat.pow_pred_clog_lt_self 2 hn
   have he : 2 ^ height q = 2 ^ (Nat.clog 2 q).pred * 2 := by
     rw [← pow_succ]
     congr 1

@@ -151,7 +151,7 @@ lemma localTerm_third (n : ℕ) {β α r : ℝ} (hβ : 1 ≤ β) (hα0 : 0 ≤ �
     have hh := ContinuousMultilinearMap.norm_compContinuousLinearMap_le
       (iteratedFDeriv ℝ 3 (logFactor n β α V f) (L x)) (fun _ : Fin 3 => L)
     have hp : (∏ _i : Fin 3, ‖L‖) ≤ 1 :=
-      Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun _ _ => insert_norm n (.inl f))
+      Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) (fun _ _ => insert_norm n (.inl f))
     apply (hh.trans (mul_le_of_le_one_right (norm_nonneg _) hp)).trans
     apply hf.trans
     dsimp only [localThirdBudget]
@@ -169,7 +169,7 @@ lemma localTerm_third (n : ℕ) {β α r : ℝ} (hβ : 1 ≤ β) (hα0 : 0 ≤ �
     have hh := ContinuousMultilinearMap.norm_compContinuousLinearMap_le
       (iteratedFDeriv ℝ 3 haarPotential (L x)) (fun _ : Fin 3 => L)
     have hp : (∏ _i : Fin 3, ‖L‖) ≤ 1 :=
-      Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun _ _ => hL)
+      Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) (fun _ _ => hL)
     apply (hh.trans (mul_le_of_le_one_right (norm_nonneg _) hp)).trans
     apply (norm_haarPotential_third_le hx1).trans
     dsimp only [localThirdBudget]

@@ -53,7 +53,7 @@ theorem paddedJoint_eq_pad (D : Finset κ) (A : Matrix ι ι ℂ) (B : Matrix ι
   · by_cases hj : j ∈ D <;> simp [pad, paddedJoint, freeProjection, mul_diagonal, hj]
   · by_cases hi : i ∈ D <;> simp [pad, paddedJoint, freeProjection, diagonal_mul, hi]
   · by_cases hi : i ∈ D <;> by_cases hj : j ∈ D <;> by_cases hij : i = j <;>
-      simp_all [pad, paddedJoint, freeProjection, diagonal_mul, mul_diagonal, one_apply]
+      simp_all [pad, paddedJoint, freeProjection, diagonal_mul, mul_diagonal, Matrix.one_apply]
 
 /-- The two principal masks act independently. Inactive coordinates on
 either side contribute identity, and a cross entry reads both mask bits. -/
@@ -62,13 +62,13 @@ theorem paddedJoint_eq_pad_disjSum (O : Finset ι) (D : Finset κ) (A : Matrix �
     paddedJoint (pad O A) (freeProjection O * B) (C * freeProjection O) K (freeProjection D) =
       pad (O.disjSum D) (fromBlocks A B C K) := by
   ext (i | i) (j | j)
-  · simp [pad, paddedJoint, one_apply]
+  · simp [pad, paddedJoint, Matrix.one_apply]
   · by_cases hi : i ∈ O <;> by_cases hj : j ∈ D <;>
       simp [pad, paddedJoint, freeProjection, diagonal_mul, mul_diagonal, hi, hj]
   · by_cases hi : i ∈ D <;> by_cases hj : j ∈ O <;>
       simp [pad, paddedJoint, freeProjection, diagonal_mul, mul_diagonal, hi, hj]
   · by_cases hi : i ∈ D <;> by_cases hj : j ∈ D <;> by_cases hij : i = j <;>
-      simp_all [pad, paddedJoint, freeProjection, diagonal_mul, mul_diagonal, one_apply]
+      simp_all [pad, paddedJoint, freeProjection, diagonal_mul, mul_diagonal, Matrix.one_apply]
 
 private theorem paddedSchur_eq (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ)
     (K P : Matrix κ κ ℂ) :

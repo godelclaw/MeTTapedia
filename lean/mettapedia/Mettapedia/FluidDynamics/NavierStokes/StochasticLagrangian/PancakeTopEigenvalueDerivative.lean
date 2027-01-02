@@ -66,7 +66,9 @@ theorem hasDerivAt_topEigenvalue (S : ℝ → SymmetricStrain)
   let v : ℝ → R3 := fun tau ↦ topEigenlineProjector (S tau) e
   have he : ‖e‖ = 1 := (orderedEigenframe (S t).1 (S t).2).eigenbasis.norm_eq_one 0
   have hvt : v t = e := topEigenlineProjector_fixes_topEigenvector (S t)
-  have hS : ContinuousAt S t := hd.continuousAt.codRestrict _
+  have hS : ContinuousAt S t := by
+    have hi : Topology.IsInducing (fun A : SymmetricStrain ↦ A.1) := ⟨rfl⟩
+    exact (hi.continuousAt_iff (f := S) (x := t)).mpr hd.continuousAt
   have hv : ContinuousAt v t :=
     (continuousAt_topEigenlineProjector_comp_of_topGap_pos S t hS hgap).clm_apply
       continuousAt_const

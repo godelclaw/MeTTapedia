@@ -496,10 +496,11 @@ theorem preparation_or_odd_walk :
       preparation_history data center C r b p rb pb _ (fun _ h => h),
       prepared_pattern data center step C r b p pattern twoSided dual connected
         sphere cubic rotation injective rb pb rp B⟩
-  · rw [_root_.SimpleGraph.two_colorable_iff_forall_loop_even] at bip
+  · change ¬ (faceSupport data center C r p).IsBipartite at bip
+    rw [_root_.SimpleGraph.isBipartite_iff_forall_walk_even_length] at bip
     push Not at bip
     obtain ⟨v,walk,odd⟩ := bip
-    exact Or.inr ⟨v,walk,Nat.not_even_iff_odd.mp odd⟩
+    exact Or.inr ⟨v,walk,odd⟩
 
 open GoertzelV24RotationVertexCutProfile GoertzelV24SimpleGraphTaitBridge
 open PhysicalForkCodeFaces PhysicalForkCodeCut FaceRegionDegree FaceRegionBoundary

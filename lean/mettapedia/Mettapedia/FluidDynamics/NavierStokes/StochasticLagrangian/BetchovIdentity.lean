@@ -107,17 +107,19 @@ theorem hasDerivAt_grad (u : FourierVelocity) (hu : Summable (fourierMoment 2 u)
   exact h
 
 theorem locallyLipschitz_vel (u : FourierVelocity) (hu : Summable (fourierMoment 1 u)) (j : Fin 3) :
-    LocallyLipschitz (fun r : X3 ↦ realFullField u (torusPoint r) j) :=
-  (EuclideanSpace.proj j : R3 →L[ℝ] ℝ).lipschitzWith.locallyLipschitz.comp
+    LocallyLipschitz (fun r : X3 ↦ realFullField u (torusPoint r) j) := by
+  have h := (EuclideanSpace.proj j : R3 →L[ℝ] ℝ).lipschitzWith.locallyLipschitz.comp
     (complexRealPartEuclideanCLM.lipschitzWith.locallyLipschitz.comp
       (InfiniteFourierTransport.lipschitzWith_fullFourierField_lift u hu).locallyLipschitz)
+  exact h
 
 theorem locallyLipschitz_grad (u : FourierVelocity) (hu : Summable (fourierMoment 2 u))
-    (a b : Fin 3) : LocallyLipschitz (fun r : X3 ↦ velocityJet u b (torusPoint r) a) :=
-  (EuclideanSpace.proj a : R3 →L[ℝ] ℝ).lipschitzWith.locallyLipschitz.comp
+    (a b : Fin 3) : LocallyLipschitz (fun r : X3 ↦ velocityJet u b (torusPoint r) a) := by
+  have h := (EuclideanSpace.proj a : R3 →L[ℝ] ℝ).lipschitzWith.locallyLipschitz.comp
     (complexRealPartEuclideanCLM.lipschitzWith.locallyLipschitz.comp
       (InfiniteFourierTransport.lipschitzWith_fullFourierField_lift _
         (summable_firstMoment_derivative u hu b)).locallyLipschitz)
+  exact h
 
 theorem locallyLipschitz_finsetSum {ι : Type*} (s : Finset ι) (f : ι → X3 → ℝ)
     (hf : ∀ i ∈ s, LocallyLipschitz (f i)) : LocallyLipschitz (fun r ↦ ∑ i ∈ s, f i r) := by

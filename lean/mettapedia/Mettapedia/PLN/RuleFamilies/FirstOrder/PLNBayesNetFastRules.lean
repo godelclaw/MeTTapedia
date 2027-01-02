@@ -1,9 +1,11 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.MeasureTheory.MeasurableSpace.Instances
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ScreeningOffFromCondIndep
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.MeasureTheory.MeasurableSpace.Instances
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ScreeningOffFromCondIndep
 
 /-!
 # Bayesian Networks as a Tractable Sublayer: Exactness Conditions for Fast PLN Deduction
@@ -19,13 +21,15 @@ properties).  A general d-separation soundness theorem is a larger project; here
 chain case directly from the BN product-form semantics.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesNetFastRules
 
 open scoped Classical BigOperators ENNReal
 
-open MeasureTheory ProbabilityTheory Set
+open MeasureTheory _root_.Mettapedia.ProbabilityTheory Set
 
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 open Mettapedia.ProbabilityTheory.BayesianNetworks
@@ -66,7 +70,6 @@ abbrev A : Set ChainBN.JointSpace := eventTrue Three.A
 abbrev B : Set ChainBN.JointSpace := eventTrue Three.B
 abbrev C : Set ChainBN.JointSpace := eventTrue Three.C
 
-set_option backward.isDefEq.respectTransparency false in
 lemma measurable_eventTrue (v : Three) : MeasurableSet (eventTrue v) := by
   have hproj : Measurable (fun ω : ChainBN.JointSpace => ω v) := by
     fun_prop
@@ -218,7 +221,7 @@ lemma jointWeight_split_C (c : ChainBN.stateSpace Three.C) (r : Rest) :
         have hx : ¬(x.val ≠ Three.C) := x.property
         simpa using (not_not.mp hx)
       exact this
-  haveI : Unique { v : Three // ¬(v ≠ Three.C) } := h_unique
+  have : Unique { v : Three // ¬(v ≠ Three.C) } := h_unique
   have hC : (∏ v : { v : Three // ¬(v ≠ Three.C) }, nodeProb cpt (cfg c r) v.val) =
       nodeProb cpt (cfg c r) Three.C := by
     classical
@@ -273,12 +276,10 @@ variable (cpt : ChainBN.DiscreteCPT)
 noncomputable def restB (b : Bool) : Rest :=
   fun v => if v = idxB then b else false
 
-set_option backward.isDefEq.respectTransparency false in
 lemma restB_idxB (b : Bool) : restB b idxB = b := by
   classical
   simp [restB]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma nodeProb_C_eq_of_B_eq (c : Bool) {r r' : Rest} (hB : r idxB = r' idxB) :
     nodeProb cpt (cfg c r) Three.C = nodeProb cpt (cfg c r') Three.C := by
   classical
@@ -296,7 +297,6 @@ lemma nodeProb_C_eq_of_B_eq (c : Bool) {r r' : Rest} (hB : r idxB = r' idxB) :
 noncomputable def qC_givenB (b : Bool) : ℝ≥0∞ :=
   nodeProb cpt (cfg true (restB b)) Three.C
 
-set_option backward.isDefEq.respectTransparency false in
 lemma nodeProb_C_true_eq_qC_givenB {r : Rest} {b : Bool} (hb : r idxB = b) :
     nodeProb cpt (cfg true r) Three.C = qC_givenB (cpt := cpt) b := by
   classical
@@ -315,7 +315,6 @@ open SplitAtC
 
 variable (cpt : ChainBN.DiscreteCPT)
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_B_eq_sum_rest :
     (μ (cpt := cpt)) (B : Set ChainBN.JointSpace) =
       ∑ r : Rest,
@@ -344,7 +343,6 @@ private lemma mu_B_eq_sum_rest :
       refine Fintype.sum_congr (α := Rest) (M := ℝ≥0∞) _ _ (fun r => ?_)
       by_cases h : r idxB = true <;> simp [h]
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_C_inter_B_eq_sum_rest :
     (μ (cpt := cpt)) (C ∩ (B : Set ChainBN.JointSpace)) =
       ∑ r : Rest, (if r idxB = true then cpt.jointWeight (cfg true r) else 0) := by
@@ -355,7 +353,6 @@ private lemma mu_C_inter_B_eq_sum_rest :
   -- Only the `c = true` summand contributes to `C`.
   simp [C, B, eventTrue, Set.indicator]
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_Bc_eq_sum_rest :
     (μ (cpt := cpt)) ((B : Set ChainBN.JointSpace)ᶜ) =
       ∑ r : Rest,
@@ -387,7 +384,6 @@ private lemma mu_Bc_eq_sum_rest :
       refine Fintype.sum_congr (α := Rest) (M := ℝ≥0∞) _ _ (fun r => ?_)
       cases hb : r idxB <;> simp
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_C_inter_Bc_eq_sum_rest :
     (μ (cpt := cpt)) (C ∩ (B : Set ChainBN.JointSpace)ᶜ) =
       ∑ r : Rest, (if r idxB = false then cpt.jointWeight (cfg true r) else 0) := by
@@ -396,10 +392,7 @@ private lemma mu_C_inter_Bc_eq_sum_rest :
         (hS := measurable_C.inter measurable_B.compl)]
   rw [sum_piSplitAtC (f := fun ω => (C ∩ (B : Set ChainBN.JointSpace)ᶜ).indicator cpt.jointWeight ω)]
   simp [C, B, eventTrue, Set.indicator]
-  refine Fintype.sum_congr (α := Rest) (M := ℝ≥0∞) _ _ (fun r => ?_)
-  cases hb : r idxB <;> simp
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_A_inter_B_eq_sum_rest :
     (μ (cpt := cpt)) (A ∩ (B : Set ChainBN.JointSpace)) =
       ∑ r : Rest,
@@ -430,7 +423,6 @@ private lemma mu_A_inter_B_eq_sum_rest :
       refine Fintype.sum_congr (α := Rest) (M := ℝ≥0∞) _ _ (fun r => ?_)
       by_cases h : r idxA = true ∧ r idxB = true <;> simp [h]
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_C_inter_A_inter_B_eq_sum_rest :
     (μ (cpt := cpt)) (C ∩ (A ∩ (B : Set ChainBN.JointSpace))) =
       ∑ r : Rest, (if r idxA = true ∧ r idxB = true then cpt.jointWeight (cfg true r) else 0) := by
@@ -440,7 +432,6 @@ private lemma mu_C_inter_A_inter_B_eq_sum_rest :
   rw [sum_piSplitAtC (f := fun ω => (C ∩ (A ∩ (B : Set ChainBN.JointSpace))).indicator cpt.jointWeight ω)]
   simp [C, A, B, eventTrue, Set.indicator]
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_A_inter_Bc_eq_sum_rest :
     (μ (cpt := cpt)) (A ∩ (B : Set ChainBN.JointSpace)ᶜ) =
       ∑ r : Rest,
@@ -452,14 +443,6 @@ private lemma mu_A_inter_Bc_eq_sum_rest :
         (hS := measurable_A.inter measurable_B.compl)]
   rw [sum_piSplitAtC (f := fun ω => (A ∩ (B : Set ChainBN.JointSpace)ᶜ).indicator cpt.jointWeight ω)]
   simp [A, B, eventTrue, Set.indicator]
-  -- Normalize `¬ r idxB = true` into `r idxB = false`.
-  have hnormB (c : Bool) (r : Rest) :
-      (if r idxA = true ∧ ¬r idxB = true then cpt.jointWeight (cfg c r) else 0) =
-        (if r idxA = true ∧ r idxB = false then cpt.jointWeight (cfg c r) else 0) := by
-    by_cases hA : r idxA = true
-    · cases hb : r idxB <;> simp [hA]
-    · simp [hA]
-  simp_rw [hnormB]
   calc
     ((∑ r : Rest, if r idxA = true ∧ r idxB = false then cpt.jointWeight (cfg true r) else 0) +
         ∑ r : Rest, if r idxA = true ∧ r idxB = false then cpt.jointWeight (cfg false r) else 0) =
@@ -479,7 +462,6 @@ private lemma mu_A_inter_Bc_eq_sum_rest :
       refine Fintype.sum_congr (α := Rest) (M := ℝ≥0∞) _ _ (fun r => ?_)
       by_cases h : r idxA = true ∧ r idxB = false <;> simp [h]
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_C_inter_A_inter_Bc_eq_sum_rest :
     (μ (cpt := cpt)) (C ∩ (A ∩ (B : Set ChainBN.JointSpace)ᶜ)) =
       ∑ r : Rest, (if r idxA = true ∧ r idxB = false then cpt.jointWeight (cfg true r) else 0) := by
@@ -488,14 +470,11 @@ private lemma mu_C_inter_A_inter_Bc_eq_sum_rest :
         (hS := measurable_C.inter (measurable_A.inter measurable_B.compl))]
   rw [sum_piSplitAtC (f := fun ω => (C ∩ (A ∩ (B : Set ChainBN.JointSpace)ᶜ)).indicator cpt.jointWeight ω)]
   simp [C, A, B, eventTrue, Set.indicator]
-  refine Fintype.sum_congr (α := Rest) (M := ℝ≥0∞) _ _ (fun r => ?_)
-  cases hA : r idxA <;> cases hb : r idxB <;> simp
 
 /-! ### Screening-off equalities as BN theorems -/
 
 open ScreeningOff
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma nodeProb_C_true_add_false (r : Rest) :
     nodeProb cpt (cfg true r) Three.C + nodeProb cpt (cfg false r) Three.C = 1 := by
   classical
@@ -516,7 +495,6 @@ private lemma nodeProb_C_true_add_false (r : Rest) :
   -- Expand `nodeProb` and rewrite parent assignments to `pa`.
   simpa [DiscreteCPT.nodeProb, cfg_apply_C, pa, hpa] using hsum'
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_B_eq_sum_prodNonC :
     (μ (cpt := cpt)) (B : Set ChainBN.JointSpace) =
       ∑ r : Rest, (if r idxB = true then prodNonC (cpt := cpt) (c := true) r else 0) := by
@@ -578,7 +556,6 @@ private lemma mu_C_inter_B_eq_q_mul_mu_B :
     _ = qC_givenB (cpt := cpt) true * ∑ r : Rest, if r idxB = true then prodNonC (cpt := cpt) (c := true) r else 0 := by
       rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_Bc_eq_sum_prodNonC :
     (μ (cpt := cpt)) ((B : Set ChainBN.JointSpace)ᶜ) =
       ∑ r : Rest, (if r idxB = false then prodNonC (cpt := cpt) (c := true) r else 0) := by
@@ -637,7 +614,6 @@ private lemma mu_C_inter_Bc_eq_q_mul_mu_Bc :
     _ = qC_givenB (cpt := cpt) false * ∑ r : Rest, if r idxB = false then prodNonC (cpt := cpt) (c := true) r else 0 := by
       rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_A_inter_B_eq_sum_prodNonC :
     (μ (cpt := cpt)) (A ∩ (B : Set ChainBN.JointSpace)) =
       ∑ r : Rest,
@@ -706,7 +682,6 @@ private lemma mu_C_inter_A_inter_B_eq_q_mul_mu_A_inter_B :
           ∑ r : Rest, if r idxA = true ∧ r idxB = true then prodNonC (cpt := cpt) (c := true) r else 0 := by
       rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mu_A_inter_Bc_eq_sum_prodNonC :
     (μ (cpt := cpt)) (A ∩ (B : Set ChainBN.JointSpace)ᶜ) =
       ∑ r : Rest,
@@ -902,7 +877,7 @@ theorem chainBN_plnDeductionStrength_exact
     Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation.pln_deduction_from_total_probability
       (μ := (μ (cpt := cpt))) (A := (A : Set ChainBN.JointSpace))
       (B := (B : Set ChainBN.JointSpace)) (C := (C : Set ChainBN.JointSpace))
-      (hA := measurable_A) (hB := measurable_B) (hC := measurable_C)
+      measurable_A measurable_B measurable_C
       hA_pos hB_pos hB_lt1 hAB_pos hABc_pos h_pos_indep h_neg_indep
 
 end Deduction
@@ -969,9 +944,9 @@ instance : IsProbabilityMeasure cpt.jointMeasure :=
   jointMeasure_isProbabilityMeasure (bn := forkBN) cpt
 
 -- Abbreviations for event sets
-private abbrev fA := eventEq (bn := forkBN) Three.A true
-private abbrev fB := eventEq (bn := forkBN) Three.B true
-private abbrev fC := eventEq (bn := forkBN) Three.C true
+abbrev fA := eventEq (bn := forkBN) Three.A true
+abbrev fB := eventEq (bn := forkBN) Three.B true
+abbrev fC := eventEq (bn := forkBN) Three.C true
 
 -- Measurability lemmas
 private lemma measurable_fA : MeasurableSet fA := measurable_eventEq forkBN Three.A true
@@ -1029,7 +1004,7 @@ theorem forkBN_neg_screeningOff
   have hmul := forkBN_screeningOff_mul cpt true false true
   -- Rewrite eventEq B false → (eventEq B true)ᶜ = fBᶜ
   have hBool : eventEq (bn := forkBN) Three.B false = fBᶜ := by
-    ext ω; simp only [eventEq, Set.mem_setOf_eq, Set.mem_compl_iff]
+    ext ω; simp only [eventEq, Set.mem_ofPred_eq, Set.mem_compl_iff]
     show ω Three.B = false ↔ ¬ω Three.B = true
     exact ⟨fun h => h ▸ Bool.false_ne_true, Bool.eq_false_iff.mpr⟩
   simp only [hBool] at hmul

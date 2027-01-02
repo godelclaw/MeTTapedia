@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
+module
+
+public import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
 
 /-!
 # Hatta's AGI-oriented reproducible-build requirements R1--R5
@@ -19,6 +21,8 @@ between an owner's required supply-chain steps and authenticated evidence for
 particular executions.  It abstracts authentication rather than claiming a
 particular cryptographic scheme.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -455,14 +459,12 @@ def environmentLink :
   attestation := environmentAuthenticatedOccurrence
   authorized := trivial
 
-set_option backward.isDefEq.respectTransparency false in
 theorem environmentLayout_covered :
     LayoutCovered environmentAttestation environmentLayout (7 : Nat) := by
   intro step _required
   rcases step with ⟨⟩
   refine ⟨environmentLink, rfl, ?_⟩
-  simp [Attestation.CurrentAt, environmentLink,
-    environmentAuthenticatedOccurrence]
+  rfl
 
 /-- The complete canary inhabits all five requirements simultaneously.  Its
 R5 component is the ordered reset/increment history from the replay canary. -/

@@ -1,4 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 /-!
 # Executable-independent equation-query steps
@@ -18,7 +26,8 @@ here.
 namespace Mettapedia.Languages.MeTTa.HE
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-open LeaTTaBridge (HEBindingSatisfied applyClassSolution)
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory (HEBindingSatisfied applyClassSolution)
+open Spec.Bindings.ScopeObservation
 
 /-- One successful equation-query step from a selected, freshened rule.
 
@@ -31,15 +40,11 @@ def Spec.Eval.EquationQueryStep
     (incoming output : Bindings)
     (freshRhs emitted : Metta.Atom) : Prop :=
   ∃ matched : Bindings,
-    LeaTTaBridge.VarsDisjoint query freshPattern ∧
+    Spec.Match.SolutionTheory.VarsDisjoint query freshPattern ∧
       Spec.Match.Merge.MatchRel
         Spec.Match.Merge.equalityGroundedSemantic
         query freshPattern matched ∧
-      Spec.Match.Merge.MergeRel
-        Spec.Match.Merge.equalityGroundedSemantic
-        incoming matched output ∧
-      (∃ valuation : String → Metta.Atom,
-        HEBindingSatisfied valuation output) ∧
+      LogicalMergeRel incoming matched output ∧
       ∀ valuation : String → Metta.Atom,
         HEBindingSatisfied valuation output →
           applyClassSolution valuation emitted =
@@ -54,15 +59,12 @@ example :
       (.symbol "a") (.symbol "a")
       Bindings.empty Bindings.empty (.sym "result") (.sym "result") := by
   refine ⟨Bindings.empty,
-    (by simp [LeaTTaBridge.VarsDisjoint, LeaTTaBridge.toLeaTTaAtom,
+    (by simp [Spec.Match.SolutionTheory.VarsDisjoint, Spec.Match.SolutionTheory.encodeModelAtom,
       Metta.Atom.vars]),
     Spec.Match.Merge.MatchRel.symSym "a"
-      Spec.Match.Merge.semanticLoopFree_empty, ?_, ?_, ?_⟩
-  · exact Spec.Match.Merge.MergeRel.mk
-      (by simp [Spec.Match.Merge.constraints, Bindings.empty])
-      Spec.Match.Merge.MergeConstraintsRel.nil
-  · exact ⟨fun name => .var name, by
-      simp [HEBindingSatisfied, Bindings.empty]⟩
+      Spec.Match.Merge.semanticLoopFree_empty, ?_, ?_⟩
+  · refine ⟨BindingSourceAgreement.refl _, fun name => .var name, ?_⟩
+    simp [Spec.Type.RuntimeRefinement.TypeBindingSatisfied, Bindings.empty]
   · intro valuation _
     rfl
 
@@ -74,7 +76,7 @@ theorem symbol_mismatch_not_specEquationQueryStep
     ¬Spec.Eval.EquationQueryStep
       (.symbol left) (.symbol right)
       incoming output freshRhs emitted := by
-  rintro ⟨matched, _hygienic, hmatch, _hmerge, _hsatisfiable, _hemitted⟩
+  rintro ⟨matched, _hygienic, hmatch, _hmerge, _hemitted⟩
   exact Spec.Match.Merge.symbol_mismatch_not_match
     hne matched hmatch
 

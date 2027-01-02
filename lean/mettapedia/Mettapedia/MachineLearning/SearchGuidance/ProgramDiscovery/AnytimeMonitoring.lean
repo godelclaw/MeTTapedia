@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PairedDesignEstimands
-import Mettapedia.PLN.Evidence.BinEvNat
-import Mathlib.Probability.Martingale.OptionalStopping
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PairedDesignEstimands
+public import Mettapedia.PLN.Evidence.BinEvNat
+public import Mathlib.Probability.Martingale.OptionalStopping
 
 /-!
 # Anytime-valid monitoring of sequential discovery campaigns
@@ -20,9 +22,11 @@ the existing PLN `(n⁺, n⁻)` register; the real-valued e-value is derived fro
 those counts.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory _root_.Mettapedia.ProbabilityTheory
 open Mettapedia.PLN.Evidence
 open scoped ENNReal NNReal MeasureTheory ProbabilityTheory
 

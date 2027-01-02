@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBridge
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.Regression
+module
+
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBridge
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.Regression
 
 /-!
 # Hierarchical Regression Interface for Probabilistic HOL
@@ -19,6 +21,9 @@ The intended reading follows the Kyburg/Gaifman/Atkinson line:
 The benchmark bridge remains a concrete finite instance of the same semantic
 pattern, not a replacement for the general hierarchy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 
@@ -49,16 +54,15 @@ noncomputable abbrev empiricalPairModelSpace : ModelSpace FixtureBase FixtureCon
 
 noncomputable abbrev empiricalPairMeasure :
     MeasureTheory.Measure empiricalPairModelSpace.Idx :=
-  (PMF.ofMultiset empiricalPair empiricalPair_ne_zero).toMeasure
+  MeasureTheory.Measure.ofMultiset empiricalPair
 
 noncomputable instance : MeasureTheory.IsProbabilityMeasure empiricalPairMeasure := by
   classical
   change @MeasureTheory.IsProbabilityMeasure
     (HenkinModel FixtureBase FixtureConst)
     empiricalPairModelSpace.instMeasurableSpace
-    (PMF.ofMultiset empiricalPair empiricalPair_ne_zero).toMeasure
-  exact PMF.toMeasure.isProbabilityMeasure
-    (PMF.ofMultiset empiricalPair empiricalPair_ne_zero)
+    (MeasureTheory.Measure.ofMultiset empiricalPair)
+  exact isProbabilityMeasure_ofMultiset empiricalPair empiricalPair_ne_zero
 
 /-- Positive infinitary canary: the hierarchical constant-measure special case
 recovers the existing `Nat`-indexed geometric regression exactly. -/
@@ -87,7 +91,7 @@ theorem hierarchical_regression_empirical_probStrength_eq_static :
           empiricalPairModelSpace
           empiricalPairMeasure)
         flagSentence =
-      Mettapedia.PLN.WorldModel.PLNWorldModel.BinaryWorldModel.queryStrength
+      Mettapedia.PLN.WorldModel.BinaryWorldModel.queryStrength
         (State := Multiset (HenkinModel FixtureBase FixtureConst))
         (Query := Mettapedia.Logic.HOL.HOLQuery FixtureConst)
         empiricalPair

@@ -236,8 +236,9 @@ theorem cycle {N : ℕ} [NeZero N] (g : G) {K : C(X × X, ℝ)}
         ∂Measure.pi (fun _ => μ)) = S.twisted K n g := by
   let F : C(X × X, ℝ) :=
     ⟨fun p => K (p.1,S.act g p.2) / K p, by
-      have := S.cont g
-      exact Continuous.div (by fun_prop) K.continuous (fun p => (hp p).ne')⟩
+      have h : Continuous (fun p : X × X => (p.1,S.act g p.2)) :=
+        continuous_fst.prodMk ((S.cont g).comp continuous_snd)
+      exact (K.continuous.comp h).div K.continuous (fun p => (hp p).ne')⟩
   have hc := ProductMeasure.integral_cycle_length μ K 0 (n+n) (show N = 0+1+(n+n+1) by omega) F
   simp only [Nat.cast_zero, zero_add] at hc
   change (∫ U : ZMod N → X, F (U 0,U 1) * ∏ t, K (U t,U (t+1))

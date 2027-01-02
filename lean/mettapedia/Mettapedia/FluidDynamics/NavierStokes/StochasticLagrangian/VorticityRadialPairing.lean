@@ -96,7 +96,7 @@ theorem source_eq_pairedSource (n N : ℕ) (u : FourierVelocity)
   apply integral_congr_ae
   filter_upwards [] with x
   simp only [weightedStretch, integral_const_mul]
-  congr 1
+  refine congrArg (fun r : ℝ ↦ ‖fullVorticity u x‖ ^ n * r) ?_
   unfold VorticityRadialQuadratic.quadraticStretch
   rw [← integral_sub_left_eq_self (fun h : T3 ↦
     ⟪EuclideanCrossProduct.cross (fullVorticity u x) (fullVorticity u (x - h)),

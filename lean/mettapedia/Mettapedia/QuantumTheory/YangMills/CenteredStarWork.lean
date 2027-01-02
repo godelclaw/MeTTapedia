@@ -83,7 +83,7 @@ theorem pair_work (l m w : SU2) :
   have he (h : SU2) : potential (h * l * h⁻¹ * w * (h * m * h⁻¹)⁻¹) =
       potential (h * (m⁻¹*l) * h⁻¹ * w) := by
     rw [← potential_conjugate ((h*m*h⁻¹)⁻¹)]
-    congr 1
+    refine congrArg (fun z : SU2 => potential z) ?_
     group
   simp_rw [he]
   rw [integral_sub (integrable_continuous_fun _ (continuous_test _ _)) (integrable_const _),
@@ -129,8 +129,10 @@ theorem mean_work (q : Letter → SU2) (U : Config n) :
     potential (frame h q (fstDir c) * around U c * (frame h q (sndDir c))⁻¹) -
     potential (around U c)
   have he (h : SU2) : work q U h = ∑ c, f c h := action_diff hn _ _
-  have hf (l : Letter) : Continuous (fun h => frame h q l) :=
-    (continuous_id.mul continuous_const).mul continuous_id.inv
+  have hf (l : Letter) : Continuous (fun h => frame h q l) := by
+    have hc : Continuous (fun _ : SU2 => q l) := continuous_const
+    have h := (continuous_id.mul hc).mul continuous_id.inv
+    exact h
   have hi (c : Corner) : Integrable (f c) volume :=
     integrable_continuous_fun _ ((potential.continuous.comp (((hf (fstDir c)).mul
       continuous_const).mul (hf (sndDir c)).inv)).sub continuous_const)
@@ -174,8 +176,25 @@ theorem continuous_insert (q : Letter → SU2) :
     Continuous (fun z : Config n × SU2 => insertStar (frame z.2 q) z.1) := by
   apply continuous_pi
   intro l
-  simp only [insertStar,frame]
-  split_ifs <;> fun_prop
+  have hc : Continuous (fun z : Config n × SU2 => z.2) := continuous_snd
+  have hf (b : Letter) : Continuous (fun z : Config n × SU2 => frame z.2 q b) := by
+    have hq : Continuous (fun _ : Config n × SU2 => q b) := continuous_const
+    have h := (hc.mul hq).mul hc.inv
+    exact h
+  have hl : Continuous (fun z : Config n × SU2 =>
+      if l.1 = 0 then frame z.2 q (l.2,false) else 1) := by
+    split_ifs
+    · exact hf _
+    · exact continuous_const
+  have hr : Continuous (fun z : Config n × SU2 =>
+      if l.1 + unit n l.2 = 0 then frame z.2 q (l.2,true) else 1) := by
+    split_ifs
+    · exact hf _
+    · exact continuous_const
+  have hv : Continuous (fun z : Config n × SU2 => z.1 l) :=
+    (continuous_apply l).comp continuous_fst
+  have h := (hl.mul hv).mul hr.inv
+  exact h
 
 omit hn in
 theorem continuous_work (q : Letter → SU2) :

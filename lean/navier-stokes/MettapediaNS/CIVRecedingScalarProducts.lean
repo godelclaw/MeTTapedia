@@ -33,13 +33,7 @@ theorem measurable_timeExtension {T : ℝ} (q : C(AncientDomain T, ℝ)) :
   have hs : MeasurableSet {p : ProfilePoint | p.1 ≤ T} :=
     (isClosed_le continuous_fst continuous_const).measurableSet
   change Measurable (fun p : ProfilePoint => if h : p.1 ≤ T then q ⟨p, h⟩ else 0)
-  convert q.continuous.measurable.dite (measurable_const (a := (0 : ℝ))) hs using 1
-  funext p
-  split_ifs with h₁ h₂ h₂
-  · rfl
-  · exact False.elim (h₂ h₁)
-  · exact False.elim (h₁ h₂)
-  · rfl
+  exact q.continuous.measurable.dite (measurable_const (a := (0 : ℝ))) hs
 
 theorem ae_tendsto_timeExtension {T : ℝ} {f : ℕ → Profile}
     {q : C(AncientDomain T, ℝ)} {σ : ℕ → ℕ}
@@ -146,7 +140,7 @@ theorem tendsto_weighted_product {T : ℝ} {f a : ℕ → Profile}
   have hψnorm : ∀ᵐ p ∂ν, ‖ψ p‖ ≤ (L : ℝ) := by
     simpa only [Real.norm_eq_abs] using hψb
   have hwm : MemLp (fun p => timeExtension q p * ψ p) 2 ν := by
-    apply (hmem.norm.const_mul (L : ℝ)).mono' (hmem.1.mul hψ)
+    apply (hmem.norm.const_mul (L : ℝ)).mono' (hmem.aestronglyMeasurable.mul hψ)
     filter_upwards [hψb] with p hp
     simpa only [Pi.mul_apply, norm_mul, Real.norm_eq_abs, mul_comm] using
       mul_le_mul_of_nonneg_left hp (abs_nonneg (timeExtension q p))

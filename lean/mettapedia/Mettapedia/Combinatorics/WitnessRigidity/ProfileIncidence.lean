@@ -101,7 +101,7 @@ theorem degree (m : ℕ) (v : Site R) :
   rw [eq, hits_sum, Fintype.sum_prod_type]
   have c (w : ↥(words m)) : hits (fun x => v ∈ T.walk x w.val) ≤ m+1 := by
     simpa only [(mem_words.mp w.property).1] using T.site_count v w.val
-  change (∑ w : ↥(words m), ∑ x, if v ∈ T.walk x w.val then 1 else 0) ≤ _
+  change (∑ w : ↥(words m), ∑ x, @ite ℕ (v ∈ T.walk x w.val) (Classical.propDecidable _) 1 0) ≤ _
   simp only [← hits_sum]
   apply (sum_le_sum (s := univ) (fun w _ => c w)).trans
   simpa using Nat.mul_le_mul_right (m+1) (words_card m)

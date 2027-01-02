@@ -23,8 +23,12 @@ exists for this meaning" is CLASSICALLY FALSE — `Classical.choice` conjures
 a noncomputable `decide` for any meaning.  The honest separation must be
 stated with `ComputablePred`/`Computable₂`, and that is what is proved.
 -/
-import Mathlib.Computability.Halting
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mathlib.Computability.Halting
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateNecessity
 
@@ -62,7 +66,7 @@ theorem budgetCheck_complete (c : Code) (halts : HaltsAtZero c) :
 theorem haltsAtZero_not_computable : ¬ComputablePred HaltsAtZero :=
   ComputablePred.halting_problem 0
 
-/-- The budget checker packaged in the NIK `Checker` interface. -/
+/-- The budget checker packaged in the SemanticService `Checker` interface. -/
 def budgetChecker : Checker Code ℕ where
   check := budgetCheck
 

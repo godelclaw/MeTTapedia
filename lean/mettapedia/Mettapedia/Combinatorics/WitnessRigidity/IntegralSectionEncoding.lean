@@ -65,12 +65,12 @@ theorem Scaled.add (hp : Scaled F D P) (hq : Scaled F E Q) :
 
 theorem decomposes (w : Law V A) : w = ∑ a, w a • atom a := by
   funext b
-  simp [sum_apply,atom,zsmul_eq_mul]
+  simp [Finset.sum_apply,atom,zsmul_eq_mul]
 
 theorem linear (P : Operator V A) (w : Law V A) (b : V → A) :
     P w b = ∑ a, w a * P (atom a) b := by
   conv => lhs; rw [decomposes w]
-  simp only [map_sum,map_zsmul,sum_apply,Pi.smul_apply]
+  simp only [map_sum,map_zsmul,Finset.sum_apply,Pi.smul_apply]
   simp
 
 end

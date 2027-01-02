@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceGrowthBridge
-import Mettapedia.OSLF.Framework.IndexedModalFunctor
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceGrowthBridge
+public import Mettapedia.OSLF.Framework.IndexedModalFunctor
 
 /-!
 # Indexed OSLF semantics for growing algorithmic-feature evidence
@@ -17,10 +19,13 @@ implication, but it need not cover all implications present at the earlier
 stage and therefore need not commute with diamonds exactly.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
 
-open CategoryTheory
-open scoped CategoryTheory
+open _root_.CategoryTheory
+open scoped _root_.CategoryTheory
 open Mettapedia.GSLT
 open Mettapedia.GSLT.IndexedOperational
 open Mettapedia.GSLT.Ultrainfinite
@@ -180,12 +185,12 @@ commute exactly for every predicate. -/
 theorem growthCanary_diamond_not_exact :
     ¬ ∀ predicate : Set Bool,
       Set.preimage growthCanaryTranslation.mapTerm
-          (gsltDiamond
+          (Set.ofPred (gsltDiamond
             (growthCanaryExperiment.implicationGSLTAt earlyObserved)
-            predicate) =
-        gsltDiamond
+            (· ∈ predicate))) =
+        Set.ofPred (gsltDiamond
           (growthCanaryExperiment.implicationGSLTAt laterObserved)
-          (Set.preimage growthCanaryTranslation.mapTerm predicate) := by
+          (· ∈ Set.preimage growthCanaryTranslation.mapTerm predicate)) := by
   intro commutes
   exact growthCanary_translation_not_covered
     ((Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.OperationalTranslation.diamondCommutation_iff_covered
@@ -193,25 +198,25 @@ theorem growthCanary_diamond_not_exact :
 
 /-- The one-sided diamond law remains valid despite failure of exactness. -/
 theorem growthCanary_diamond_lax (predicate : Set Bool) :
-    gsltDiamond
+    Set.ofPred (gsltDiamond
         (growthCanaryExperiment.implicationGSLTAt laterObserved)
-        (Set.preimage growthCanaryTranslation.mapTerm predicate) ≤
+        (· ∈ Set.preimage growthCanaryTranslation.mapTerm predicate)) ≤
       Set.preimage growthCanaryTranslation.mapTerm
-        (gsltDiamond
+        (Set.ofPred (gsltDiamond
           (growthCanaryExperiment.implicationGSLTAt earlyObserved)
-          predicate) :=
+          (· ∈ predicate))) :=
   Mettapedia.OSLF.Framework.IndexedModalFunctor.OperationalTranslation.preimage_diamond_le
     growthCanaryTranslation predicate
 
 /-- The dual one-sided box law also remains valid. -/
 theorem growthCanary_box_lax (predicate : Set Bool) :
     Set.preimage growthCanaryTranslation.mapTerm
-        (gsltBox
+        (Set.ofPred (gsltBox
           (growthCanaryExperiment.implicationGSLTAt earlyObserved)
-          predicate) ≤
-      gsltBox
+          (· ∈ predicate))) ≤
+      Set.ofPred (gsltBox
         (growthCanaryExperiment.implicationGSLTAt laterObserved)
-        (Set.preimage growthCanaryTranslation.mapTerm predicate) :=
+        (· ∈ Set.preimage growthCanaryTranslation.mapTerm predicate)) :=
   Mettapedia.OSLF.Framework.IndexedModalFunctor.OperationalTranslation.preimage_box_le
     growthCanaryTranslation predicate
 

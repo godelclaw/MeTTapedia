@@ -1,11 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryParallelFrontier
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImageRejection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryParallelFrontier
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+open _root_.Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 namespace ReflectiveContextSupport
 
@@ -85,14 +91,14 @@ theorem restoresTogether_of_left_quote_of_substituteAt_eq
           (.apply quoteConstructor leftArguments) := leftQuote currentDepth
     _ = substituteAt profile support assignment depth
           (.apply quoteConstructor leftArguments) := by
-        simp only [substituteAt, quoteIsQuote, if_true]
+        simp only [substituteAt, quoteIsQuote, ite_true]
     _ = substituteAt profile support assignment depth left :=
       (leftQuote depth).symm
     _ = substituteAt profile support assignment depth
           (.apply quoteConstructor rightArguments) := equalAt
     _ = substituteAt profile support assignment currentDepth
           (.apply quoteConstructor rightArguments) := by
-        simp only [substituteAt, quoteIsQuote, if_true]
+        simp only [substituteAt, quoteIsQuote, ite_true]
 
 /-- Symmetric companion of
 `restoresTogether_of_left_quote_of_substituteAt_eq`. -/
@@ -143,7 +149,7 @@ theorem restoresTogether_of_left_fixedQuote_of_substituteAt_eq
           (.apply quoteConstructor rightArguments) := equalAt
     _ = substituteAt profile support assignment currentDepth
           (.apply quoteConstructor rightArguments) := by
-        simp only [substituteAt, quoteIsQuote, if_true]
+        simp only [substituteAt, quoteIsQuote, ite_true]
 
 /-- Symmetric companion of
 `restoresTogether_of_left_fixedQuote_of_substituteAt_eq`. -/
@@ -287,7 +293,7 @@ theorem exists_right_drop_of_left_drop_of_argumentsApex
           [substituteAt source.costWholeReflectionProfile cospan.commonSupport
             cospan.commonAssignment 0 leftInner] := by
     simpa only [List.map_cons, List.map_nil, List.cons.injEq,
-      and_true, substituteAt, dropIsNotQuote, Bool.false_eq_true, if_false]
+      and_true, substituteAt, dropIsNotQuote, Bool.false_eq_true, ite_false]
       using restored.symm
   obtain ⟨rawArguments, rightHeadShape⟩ :=
     exists_apply_eq_of_substituteAt_eq_apply_of_rigidAtoms
@@ -307,7 +313,7 @@ theorem exists_right_drop_of_left_drop_of_argumentsApex
         Pattern.apply declaration.dropConstructor
           [substituteAt source.costWholeReflectionProfile cospan.commonSupport
             cospan.commonAssignment 0 leftInner] := by
-    simpa only [substituteAt, dropIsNotQuote, Bool.false_eq_true, if_false]
+    simpa only [substituteAt, dropIsNotQuote, Bool.false_eq_true, ite_false]
       using headEqual
   have restoredRawArguments :
       rawArguments.map
@@ -640,19 +646,19 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         name ∈ leftHead.freeFvarNames → atomName name := by
                       intro name membership
                       exact leftAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
                         exact ⟨leftHead, List.mem_cons_self, membership⟩)
                     have rightHeadAtoms : ∀ name,
                         name ∈ rightHead.freeFvarNames → atomName name := by
                       intro name membership
                       exact rightAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
                         exact ⟨rightHead, List.mem_cons_self, membership⟩)
                     have leftTailAtoms : ∀ pattern, pattern ∈ leftTail →
                         ∀ name, name ∈ pattern.freeFvarNames → atomName name := by
                       intro pattern patternMembership name nameMembership
                       exact leftAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
                         exact ⟨pattern,
                           List.mem_cons_of_mem leftHead patternMembership,
                           nameMembership⟩)
@@ -660,7 +666,7 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         ∀ name, name ∈ pattern.freeFvarNames → atomName name := by
                       intro pattern patternMembership name nameMembership
                       exact rightAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
                         exact ⟨pattern,
                           List.mem_cons_of_mem rightHead patternMembership,
                           nameMembership⟩)
@@ -680,7 +686,8 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         name ∈ (Pattern.apply leftConstructor leftTail).freeFvarNames →
                           atomName name := by
                       intro name membership
-                      simp only [Pattern.freeFvarNames, List.mem_flatMap] at membership
+                      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+                        List.mem_flatMap] at membership
                       rcases membership with ⟨pattern, patternMembership,
                         nameMembership⟩
                       exact leftTailAtoms pattern patternMembership name
@@ -689,7 +696,8 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         name ∈ (Pattern.apply leftConstructor rightTail).freeFvarNames →
                           atomName name := by
                       intro name membership
-                      simp only [Pattern.freeFvarNames, List.mem_flatMap] at membership
+                      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+                        List.mem_flatMap] at membership
                       rcases membership with ⟨pattern, patternMembership,
                         nameMembership⟩
                       exact rightTailAtoms pattern patternMembership name
@@ -903,21 +911,21 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         name ∈ leftHead.freeFvarNames → atomName name := by
                       intro name membership
                       exact leftAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_append,
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                           List.mem_flatMap]
                         exact Or.inl ⟨leftHead, List.mem_cons_self, membership⟩)
                     have rightHeadAtoms : ∀ name,
                         name ∈ rightHead.freeFvarNames → atomName name := by
                       intro name membership
                       exact rightAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_append,
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                           List.mem_flatMap]
                         exact Or.inl ⟨rightHead, List.mem_cons_self, membership⟩)
                     have leftTailAtoms : ∀ pattern, pattern ∈ leftTail →
                         ∀ name, name ∈ pattern.freeFvarNames → atomName name := by
                       intro pattern patternMembership name nameMembership
                       exact leftAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_append,
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                           List.mem_flatMap]
                         exact Or.inl ⟨pattern,
                           List.mem_cons_of_mem leftHead patternMembership,
@@ -926,7 +934,7 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         ∀ name, name ∈ pattern.freeFvarNames → atomName name := by
                       intro pattern patternMembership name nameMembership
                       exact rightAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_append,
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                           List.mem_flatMap]
                         exact Or.inl ⟨pattern,
                           List.mem_cons_of_mem rightHead patternMembership,
@@ -945,7 +953,7 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         name ∈ (Pattern.collection leftType leftTail leftRest).freeFvarNames →
                           atomName name := by
                       intro name membership
-                      simp only [Pattern.freeFvarNames, List.mem_append,
+                      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                         List.mem_flatMap] at membership
                       rcases membership with membership | membership
                       · rcases membership with ⟨pattern, patternMembership,
@@ -953,14 +961,14 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         exact leftTailAtoms pattern patternMembership name
                           nameMembership
                       · exact leftAtoms name (by
-                          simp only [Pattern.freeFvarNames, List.mem_append,
+                          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                             List.mem_flatMap]
                           exact Or.inr membership)
                     have rightTailFrameAtoms : ∀ name,
                         name ∈ (Pattern.collection leftType rightTail leftRest).freeFvarNames →
                           atomName name := by
                       intro name membership
-                      simp only [Pattern.freeFvarNames, List.mem_append,
+                      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                         List.mem_flatMap] at membership
                       rcases membership with membership | membership
                       · rcases membership with ⟨pattern, patternMembership,
@@ -968,7 +976,7 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         exact rightTailAtoms pattern patternMembership name
                           nameMembership
                       · exact rightAtoms name (by
-                          simp only [Pattern.freeFvarNames, List.mem_append,
+                          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                             List.mem_flatMap]
                           exact Or.inr membership)
                     have tailEqual :
@@ -1065,7 +1073,7 @@ theorem restoresTogether_finishNormalizeReflectiveApply_quote_of_argumentsApex
             [substituteAt source.costWholeReflectionProfile cospan.commonSupport
               cospan.commonAssignment 0 rightInner]] := by
       simpa only [List.map_cons, List.map_nil, substituteAt, dropIsNotQuote,
-        Bool.false_eq_true, if_false] using restored
+        Bool.false_eq_true, ite_false] using restored
     have restoredDrop :
         Pattern.apply declaration.dropConstructor
             [substituteAt source.costWholeReflectionProfile cospan.commonSupport
@@ -1098,7 +1106,7 @@ theorem restoresTogether_finishNormalizeReflectiveApply_quote_of_argumentsApex
         declaration depth (.apply declaration.quoteConstructor leftArguments)
           (.apply declaration.quoteConstructor rightArguments) := by
       apply CostStaticAtomKeyCospan.CommonRestorationApex.apply
-      simpa only [quoteIsQuote, if_true] using argumentsApex
+      simpa only [quoteIsQuote, ite_true] using argumentsApex
     exact CostStaticAtomKeyCospan.CommonRestorationApex.restored_eq quoted
 
 end ReflectiveContextSupport
@@ -1115,32 +1123,13 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInterac
 
 @[simp]
 theorem decodeCostBaseSortName_wrapped_eq_none :
-    decodeCostBaseSortName costWrappedSortName = none := by
-  cases decoded : decodeCostBaseSortName costWrappedSortName with
-  | none => rfl
-  | some sourceName =>
-      have encoded : costWrappedSortName = costBaseSortTag ++ sourceName :=
-        (decodeTaggedPayload_eq_some_iff costBaseSortTag costWrappedSortName
-          sourceName).mp (by
-            simpa only [decodeCostBaseSortName] using decoded)
-      exact False.elim
-        (costBaseSortName_ne_wrapped sourceName (by
-          simpa only [costBaseSortName] using encoded.symm))
+    decodeCostBaseSortName costWrappedSortName = none :=
+  CostStaticTypeImage.decodeBaseSort_wrapped
 
 @[simp]
 theorem decodeCostBaseSortName_apparatus_eq_none (kind : String) :
-    decodeCostBaseSortName (costApparatusSortName kind) = none := by
-  cases decoded : decodeCostBaseSortName (costApparatusSortName kind) with
-  | none => rfl
-  | some sourceName =>
-      have encoded : costApparatusSortName kind =
-          costBaseSortTag ++ sourceName :=
-        (decodeTaggedPayload_eq_some_iff costBaseSortTag
-          (costApparatusSortName kind) sourceName).mp (by
-            simpa only [decodeCostBaseSortName] using decoded)
-      exact False.elim
-        (costBaseSortName_ne_apparatus sourceName kind (by
-          simpa only [costBaseSortName] using encoded.symm))
+    decodeCostBaseSortName (costApparatusSortName kind) = none :=
+  CostStaticTypeImage.decodeBaseSort_apparatus kind
 
 @[simp]
 theorem costApparatusSortName_ne_wrapped (kind : String) :
@@ -1205,22 +1194,22 @@ theorem boundaryApplication_sourceType_name_or_proc
           category | category
       · left
         have decoded := congrArg
-          (decodeCostStaticTypeExpr rhoCIGSLT color) mappedTypeEq
-        rw [decodeCostStaticTypeExpr_mapTypeExpr] at decoded
+          (CostStaticTypeImage.decode rhoCIGSLT.theory color) mappedTypeEq
+        rw [CostStaticTypeImage.decode_mapTypeExpr] at decoded
         cases color <;>
-          simp [CIGSLT.materializeDeclaredCostConstructor,
-            costBaseConstructor, category, decodeCostStaticTypeExpr,
-            decodeCostBaseSortName_encode, costBaseSortName_ne_wrapped,
+          simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor,
+            costBaseConstructor_def, category, CostStaticTypeImage.decode,
+            costBaseSortName_ne_wrapped,
             interactingSort] at decoded
         all_goals exact decoded
       · right
         have decoded := congrArg
-          (decodeCostStaticTypeExpr rhoCIGSLT color) mappedTypeEq
-        rw [decodeCostStaticTypeExpr_mapTypeExpr] at decoded
+          (CostStaticTypeImage.decode rhoCIGSLT.theory color) mappedTypeEq
+        rw [CostStaticTypeImage.decode_mapTypeExpr] at decoded
         cases color <;>
-          simp [CIGSLT.materializeDeclaredCostConstructor,
-            costBaseConstructor, category, decodeCostStaticTypeExpr,
-            decodeCostBaseSortName_encode, costBaseSortName_ne_wrapped,
+          simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor,
+            costBaseConstructor_def, category, CostStaticTypeImage.decode,
+            costBaseSortName_ne_wrapped,
             interactingSort] at decoded
         all_goals exact decoded
   | wrapped sourceConstructor =>
@@ -1228,32 +1217,34 @@ theorem boundaryApplication_sourceType_name_or_proc
           category | category
       · left
         have decoded := congrArg
-          (decodeCostStaticTypeExpr rhoCIGSLT color) mappedTypeEq
-        rw [decodeCostStaticTypeExpr_mapTypeExpr] at decoded
+          (CostStaticTypeImage.decode rhoCIGSLT.theory color) mappedTypeEq
+        rw [CostStaticTypeImage.decode_mapTypeExpr] at decoded
         cases color <;>
-          simp [CIGSLT.materializeDeclaredCostConstructor,
-            costWrappedConstructor, category, decodeCostStaticTypeExpr,
-            decodeCostBaseSortName_encode, costBaseSortName_ne_wrapped,
+          simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor,
+            costWrappedConstructor, category, CostStaticTypeImage.decode,
+            costBaseSortName_ne_wrapped,
             interactingSort] at decoded
         all_goals exact decoded
       · right
         have decoded := congrArg
-          (decodeCostStaticTypeExpr rhoCIGSLT color) mappedTypeEq
-        rw [decodeCostStaticTypeExpr_mapTypeExpr] at decoded
+          (CostStaticTypeImage.decode rhoCIGSLT.theory color) mappedTypeEq
+        rw [CostStaticTypeImage.decode_mapTypeExpr] at decoded
         cases color <;>
-          simp [CIGSLT.materializeDeclaredCostConstructor,
-            costWrappedConstructor, category, decodeCostStaticTypeExpr,
+          simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor,
+            costWrappedConstructor, category, CostStaticTypeImage.decode,
             interactingSort] at decoded
         all_goals exact decoded
   | apparatus kind =>
       have decoded := congrArg
-        (decodeCostStaticTypeExpr rhoCIGSLT color) mappedTypeEq
-      rw [decodeCostStaticTypeExpr_mapTypeExpr] at decoded
+        (CostStaticTypeImage.decode rhoCIGSLT.theory color) mappedTypeEq
+      rw [CostStaticTypeImage.decode_mapTypeExpr] at decoded
       right
       cases color <;> cases kind <;>
-        simp [CIGSLT.materializeDeclaredCostConstructor,
-          CostApparatusConstructor.grammarRule, decodeCostStaticTypeExpr,
+        simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor,
+          CostApparatusConstructor.grammarRule, CostStaticTypeImage.decode,
           costSignatureSortName,
+          costKeySortName, costKeyLeafConstructor, costKeyBranchConstructor,
+          costSignatureCommitConstructor,
           costTokenStackSortName, costSignatureUnitConstructor,
           costSignatureProductConstructor, costSignedConstructor,
           costTokenStackEmptyConstructor, costTokenStackConsConstructor,

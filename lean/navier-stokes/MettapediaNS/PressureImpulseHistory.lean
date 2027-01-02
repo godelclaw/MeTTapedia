@@ -146,10 +146,11 @@ private theorem energy_balance (A R : Icc (0 : ℝ) T → SmoothL2Field Space)
     have h := (hd s).norm_sq
     simpa only [projIcc_of_mem hT s.property, hi, rate, ContinuousMap.coe_mk,
       mul_neg, neg_mul, ← mul_assoc] using h
+  have hr (s : Icc (0 : ℝ) T) : rate s = -2 * ν * gradientCost (A s) := rfl
   have he := eq_initial_add_integral T hT rate _ hh t
   simp only [projIcc_of_mem hT t.property,
     projIcc_of_mem hT (show (0 : ℝ) ∈ Icc 0 T from ⟨le_rfl, hT⟩),
-    integral_apply, realIntegral, extendPath, rate, ContinuousMap.coe_mk,
+    integral_apply, realIntegral, extendPath, hr,
     intervalIntegral.integral_const_mul] at he
   linarith only [he]
 

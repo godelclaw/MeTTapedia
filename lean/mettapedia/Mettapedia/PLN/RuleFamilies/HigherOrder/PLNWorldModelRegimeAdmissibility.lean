@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
-import Mettapedia.Hyperseed.Ultrainfinitism
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+public import Mettapedia.Hyperseed.Ultrainfinitism
 
 /-!
 # WM Regime Admissibility
@@ -14,10 +16,12 @@ The result is a small, theorem-friendly notion of regime-sensitive admissibility
 for WM queries.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibility
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 open Mettapedia.Hyperseed
 open scoped ENNReal

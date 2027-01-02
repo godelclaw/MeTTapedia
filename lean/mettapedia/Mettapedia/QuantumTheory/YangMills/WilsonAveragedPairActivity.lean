@@ -74,14 +74,26 @@ def mean (r : SU2) (u : Config) : ℍ :=
     (potential.continuous.comp continuous_snd)).add
     (continuous_const.mul (potential.continuous.comp (continuous_snd.mul continuous_const)))).add
     continuous_source
-@[fun_prop] lemma continuous_mean (r : SU2) : Continuous (mean r) := by unfold mean;fun_prop
+@[fun_prop] lemma continuous_mean (r : SU2) : Continuous (mean r) := by
+  have hr : Continuous (fun _ : Config => r) := continuous_const
+  have h₀ : Continuous (fun _ : Config =>
+      (3/8:ℝ) • (1:ℍ)+(3/8:ℝ) • quaternion (r*r)) := continuous_const
+  have h₁ : Continuous (fun u : Config => quaternion u.1) :=
+    continuous_quaternion.comp continuous_fst
+  have h₂ := continuous_quaternion.comp (hr.mul continuous_snd)
+  have h₃ := continuous_quaternion.comp (continuous_snd.mul hr)
+  have h := ((h₀.add (h₁.const_smul (1/8:ℝ))).add (h₂.const_smul (1/16:ℝ))).add
+    (h₃.const_smul (1/16:ℝ))
+  exact h
 
 def cost (β : ℝ) (r : SU2) (u : Config) : ℝ :=
   β*energy r u+relativeKernelCost (4*β) (mean r u) 1
 
 @[fun_prop] lemma continuous_cost (β : ℝ) (r : SU2) : Continuous (cost β r) := by
-  have hc : Continuous (fun u : Config=>rho (4*β) (mean r u) 1) :=
-    continuous_rho.comp ((continuous_const.prodMk (continuous_mean r)).prodMk continuous_const)
+  have hc : Continuous (fun u : Config=>rho (4*β) (mean r u) 1) := by
+    have h := continuous_rho.comp (show Continuous (fun u : Config => ((4*β, mean r u), (1:SU2))) from
+      (continuous_const.prodMk (continuous_mean r)).prodMk continuous_const)
+    exact h
   have hl:=hc.log (fun u=>(rho_pos (4*β) (mean r u) 1).ne')
   exact (continuous_const.mul (continuous_energy r)).add (hl.neg.add continuous_const)
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
 
 /-!
 # MM2 Work-Queue Core
@@ -14,6 +16,13 @@ matching and support-valued updates.
 4. **Match** the pattern against the read copy (all matches simultaneously)
 5. **Apply** template outputs (add/remove) to live space (NOT to read copy)
 6. **Repeat** until no more exec facts or the selected fuel observer stops
+
+The firing in this module is the support model's: patterns are matched one way
+and sinks are finalized in their authored order.  The kernel unifies patterns
+with stored atoms and writes the instances of every `+` sink before it finalizes
+the other sinks (`Mainline.fireDirective`); the two agree on ground stored atoms
+and ground instances when every `+` sink precedes every `-` sink
+(`MM2SupportKernelBridge`).
 
 ## Design decisions
 
@@ -39,6 +48,9 @@ explicit pattern, template, and grounding hypotheses. It does not assert that
 raw MORK assigns phase semantics to those bands.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -57,23 +69,25 @@ structure ExecFact where
   deriving Repr, DecidableEq
 
 /-- Convert a digit character to its numeric value. -/
-private def digitToNat : Char → Nat
+def digitToNat : Char → Nat
   | '0' => 0 | '1' => 1 | '2' => 2 | '3' => 3 | '4' => 4
   | '5' => 5 | '6' => 6 | '7' => 7 | '8' => 8 | '9' => 9
   | _ => 0
 
 /-- Kernel-reducible natural number parser over `List Char`.
     (`String.foldl` is C-backed and does not reduce definitionally.) -/
-private def parseNatAux : List Char → Nat → Nat
+def parseNatAux : List Char → Nat → Nat
   | [], acc => acc
   | c :: cs, acc => parseNatAux cs (acc * 10 + digitToNat c)
 
 /-- Parse a numeric string to ℕ (returns 0 on failure). -/
-private def parseNat (s : String) : Nat := parseNatAux s.toList 0
+def parseNat (s : String) : Nat := parseNatAux s.toList 0
 
 /-- Parse the positive decimal count required by MORK's `head` and `tail`
-sinks.  Their runtime constructors reject zero and non-decimal counts. -/
-private def parsePositiveNat? (s : String) : Option Nat :=
+sinks.  Their runtime constructors reject zero and non-decimal counts.  This
+syntax primitive is public so parser correspondence can include extrema
+validation rather than treating it as an opaque implementation detail. -/
+def parsePositiveNat? (s : String) : Option Nat :=
   if s.isEmpty then none
   else if s.toList.all fun c =>
       c = '0' || c = '1' || c = '2' || c = '3' || c = '4' ||
@@ -82,13 +96,46 @@ private def parsePositiveNat? (s : String) : Option Nat :=
     if count = 0 then none else some count
   else none
 
-/-- Parse a physical two-argument extrema sink. -/
-private def parseExtremaSink (isHead : Bool) (count body : Atom) : Option Sink :=
+/-- Parse a physical two-argument extrema sink.  This parser primitive is
+public so syntax-to-rule correspondence theorems can account for every sink
+form admitted by `parseSupportedSink`. -/
+def parseExtremaSink (isHead : Bool) (count body : Atom) : Option Sink :=
   match count with
   | .symbol digits => do
       let limit ← parsePositiveNat? digits
       if isHead then pure (.head limit body) else pure (.tail limit body)
   | _ => none
+
+/-- Successful extrema parsing preserves its authored body exactly. -/
+theorem parseExtremaSink_atom_eq_body
+    (isHead : Bool) (count body : Atom) (sink : Sink)
+    (parsed : parseExtremaSink isHead count body = some sink) :
+    sink.atom = body := by
+  cases isHead with
+  | false =>
+      cases count with
+      | symbol digits =>
+          cases limit : parsePositiveNat? digits with
+          | none => simp [parseExtremaSink, limit] at parsed
+          | some value =>
+              simp [parseExtremaSink, limit] at parsed
+              subst sink
+              rfl
+      | var name => simp [parseExtremaSink] at parsed
+      | grounded value => simp [parseExtremaSink] at parsed
+      | expression children => simp [parseExtremaSink] at parsed
+  | true =>
+      cases count with
+      | symbol digits =>
+          cases limit : parsePositiveNat? digits with
+          | none => simp [parseExtremaSink, limit] at parsed
+          | some value =>
+              simp [parseExtremaSink, limit] at parsed
+              subst sink
+              rfl
+      | var name => simp [parseExtremaSink] at parsed
+      | grounded value => simp [parseExtremaSink] at parsed
+      | expression children => simp [parseExtremaSink] at parsed
 
 /-- Try to extract an `ExecFact` from an atom.
     Recognises the shape `(exec (priority name) (, p₁ ... pₙ) (O s₁ ... sₙ))`.
@@ -158,6 +205,17 @@ def extractRawExecFact (a : Atom) : Option RawExecFact :=
   | .expression [.symbol "exec", loc, inputExpr, templateExpr] =>
       some ⟨a, loc, inputExpr, templateExpr⟩
   | _ => none
+
+/-- Successful extraction retains the exact scheduler-visible atom. -/
+theorem extractRawExecFact_atom_eq
+    {atom : Atom} {raw : RawExecFact}
+    (extracted : extractRawExecFact atom = some raw) :
+    raw.atom = atom := by
+  unfold extractRawExecFact at extracted
+  split at extracted <;> try contradiction
+  next _ =>
+    injection extracted with rawEqual
+    exact congrArg RawExecFact.atom rawEqual.symm
 
 /-- Parse a list of source factors from `(I src₁ src₂ ...)` body. -/
 def parseSourceFactors (args : List Atom) : List SourceFactor :=
@@ -245,6 +303,31 @@ def parseSupportedTemplate : Atom → Option Template
       pure (mkTemplate (← parseSupportedSinkList sinks))
   | _ => none
 
+/-- Explicit add sinks for an ordinary comma-output template. Only the output
+container is elaborated: atoms inside each output retain their syntax. -/
+def explicitAddOutput (outputs : List Atom) : Atom :=
+  .expression (.symbol "O" :: outputs.map fun body =>
+    .expression [.symbol "+", body])
+
+theorem parseSupportedSinkList_explicitAdd (outputs : List Atom) :
+    parseSupportedSinkList (outputs.map fun body =>
+      .expression [.symbol "+", body]) = some (outputs.map Sink.add) := by
+  induction outputs with
+  | nil => rfl
+  | cons body rest ih =>
+      simp only [List.map_cons, parseSupportedSinkList, parseSupportedSink, ih]
+      rfl
+
+/-- The two concrete output presentations decode to the same sink actions.
+This is a parsing statement, not equivalence under syntax-sensitive reads of
+the surrounding selected directive. -/
+theorem parseSupportedTemplate_explicitAdd (outputs : List Atom) :
+    parseSupportedTemplate (explicitAddOutput outputs) =
+      parseSupportedTemplate (.expression (.symbol "," :: outputs)) := by
+  simp only [explicitAddOutput, parseSupportedTemplate,
+    parseSupportedSinkList_explicitAdd]
+  rfl
+
 /-- Decode a raw scheduler shell only when all of its input and output
 vocabulary has semantics in the current Lean model. -/
 def decodeSupportedSourceExec (raw : RawExecFact) : Option SourceExecFact := do
@@ -297,7 +380,7 @@ def SourceExecFact.toExecFact? (sef : SourceExecFact) : Option ExecFact :=
 /-! ## Abstract scheduler key -/
 
 /-- A scheduler key assigns a lexicographic ordering to exec facts.
-    In the real runtime, this is the serialized PathMap path (shortlex byte order).
+    In the real runtime, this is the serialized PathMap path (byte lexicographic order).
     We abstract it as a `List ℕ` to avoid committing to byte-level details. -/
 class SchedulerKey (α : Type) where
   key : α → List ℕ
@@ -320,8 +403,8 @@ def insertSupport (support : List Atom) (atom : Atom) : List Atom :=
 
 The stage is support-valued, mirroring the private `PathMap<()>` used by MORK
 sinks.  This admitted fragment requires produced insertion/extrema values to be
-ground.  Removing a value retains the historical exact-key behavior of the
-support model. -/
+ground; the kernel also writes instances with variables.  Removing a value
+retains the historical exact-key behavior of the support model. -/
 def stageSupportSink (sink : Sink) (staged : List Atom) (substitution : Subst) :
     List Atom :=
   let instantiated := applySubst substitution sink.atom
@@ -332,7 +415,9 @@ def stageSupportSink (sink : Sink) (staged : List Atom) (substitution : Subst) :
       else staged
 
 /-- Sort staged support by the exact compact-expression key.  `head` keeps the
-least paths and `tail` the greatest paths, matching MORK's extrema sink. -/
+least paths and `tail` the greatest paths, as MORK's extrema sink does on distinct
+instances; the kernel aborts on some repeated instances
+(`Mainline.MainlineFault.extremaDuplicate`). -/
 def compactExtremaList (least : Bool) (count : Nat) (staged : List Atom) :
     List Atom :=
   let ordered := staged.mergeSort fun left right =>
@@ -356,9 +441,12 @@ def finalizeSupportSink (sink : Sink) (staged : List Atom) (space : Space) :
   | .head count _ => space ∪ compactExtrema true count staged
   | .tail count _ => space ∪ compactExtrema false count staged
 
-/-- The exact batched provider for the currently admitted, support-valued MM2
-sink fragment.  Native Rust and C realizations may use different data
-structures; adequacy depends only on these stage/finalize operations. -/
+/-- The support model's batched provider for the admitted, support-valued sink
+fragment.  Native Rust and C realizations may use different data structures;
+adequacy depends only on these stage/finalize operations.  It finalizes sinks in
+their authored order, so it gives the kernel's result only when no `+` sink follows
+a sink that removes the same instance and every instance is ground: the kernel
+writes `+` instances first (`Mainline.applyMainlineSinks`). -/
 def morkSupportSinkProvider : BatchSinkProvider Sink where
   Stage := fun _ => List Atom
   init := fun _ => []
@@ -622,7 +710,9 @@ are not scheduled.  `consume` applies the current upstream boundary shape to
 the selected Lean interpreter: the raw shell is selected and removed before
 interpretation, so failed interpretation does not restore it.  It does not
 assert that source/sink cases absent from the Lean decoder are also absent
-from upstream's larger factory. -/
+from upstream's larger factory.  The kernel consumes a shell whose input or output
+is not a recognized form, but aborts the whole run on an unknown sink or source
+inside a recognized form (`Mainline.MainlineFault`); neither policy aborts. -/
 inductive UnsupportedExecPolicy where
   | leaveInert
   | consume
@@ -688,8 +778,9 @@ theorem sourceWorkQueueStep_consume_supported
   simp [sourceWorkQueueStep, selected, decoded]
 
 /-- A selected unsupported raw shell is consumed and nothing else is
-interpreted.  This is the exact remove-before-interpret behavior of the
-modeled upstream boundary. -/
+interpreted.  This is the kernel's remove-before-interpret behavior for a shell
+whose input or output form it does not recognize; an unknown sink or source inside
+a recognized form aborts the kernel instead. -/
 theorem sourceWorkQueueStep_consume_unsupported
     {s : Space} {raw : RawExecFact}
     (selected : selectNextScheduled (rawExecFactsOfSpace s) = some raw)
@@ -742,8 +833,7 @@ theorem readCopy_mem_other (s : Space) (ef : ExecFact) (a : Atom)
     (Removing then re-inserting = identity on membership.) -/
 theorem readCopy_eq_of_mem (s : Space) (ef : ExecFact) (hm : ef.atom ∈ s) :
     readCopy s ef = s := by
-  simp [readCopy, consumeExec]
-  exact hm
+  simpa [readCopy, consumeExec] using hm
 
 /-- `workQueueStep` returns `none` iff no exec facts are in the space. -/
 theorem workQueueStep_none_iff (s : Space) :
@@ -1598,7 +1688,7 @@ open WQComputable
 An `(exec (0 process) (, (task $x)) (O (+ (done $x)) (- (task $x))))` atom
 is correctly parsed into an `ExecFact`. -/
 
-private def canary1_exec : Atom :=
+def canary1_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "process"],
     .expression [.symbol ",", .expression [.symbol "task", .var "x"]],
@@ -1629,9 +1719,9 @@ One work-queue step should consume the exec fact, match `(task a)`, and produce 
 
 This tests the full pipeline: extraction → selection → read-copy → match → apply. -/
 
-private def canary2_task : Atom := .expression [.symbol "task", .symbol "a"]
+def canary2_task : Atom := .expression [.symbol "task", .symbol "a"]
 
-private def canary2_space : List Atom := [canary2_task, canary1_exec]
+def canary2_space : List Atom := [canary2_task, canary1_exec]
 
 /-- The work-queue scheduler fires the exec rule and produces `(done a)`. -/
 theorem canary2_one_step :
@@ -1653,7 +1743,7 @@ A self-respawning rule pattern-matches its own exec atom via the read copy.
 The rule matches itself because the exec atom is re-inserted into the read copy.
 Without read-copy, the rule would never match (it was removed from live). -/
 
-private def canary3_exec : Atom :=
+def canary3_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "self"],
     .expression [.symbol ",",
@@ -1669,7 +1759,7 @@ private def canary3_exec : Atom :=
       .expression [.symbol "+", .expression [.symbol "fired"]],
       .expression [.symbol "-", .expression [.symbol "trigger"]]]]
 
-private def canary3_space : List Atom :=
+def canary3_space : List Atom :=
   [canary3_exec, .expression [.symbol "trigger"]]
 
 /-- Read copy contains the exec atom after consumption.
@@ -1681,9 +1771,9 @@ theorem canary3_readcopy_has_exec :
 
 /-- The self-referential rule fires and produces `(fired)`, but the respawned exec
     is rejected by `isGroundAtom` because `$ps`/`$cs` substitute to atoms containing
-    `.var` nodes. In MORK's byte representation, captured bytes are always ground.
-    This is a known modeling gap: coreferential byte-capture is not faithfully
-    represented by Lean's `Atom.var` constructor. -/
+    `.var` nodes.  The kernel writes the respawned executable with its variables; it
+    fires once more, finds no `(trigger)` and leaves, so both end at `(fired)`, one
+    firing apart.  The support model drops non-ground instances. -/
 theorem canary3_coreferential_gap :
     cWorkQueueStep canary3_space =
       some [.expression [.symbol "fired"]] := rfl
@@ -1693,7 +1783,7 @@ theorem canary3_coreferential_gap :
 Two exec rules at different priorities. The lower-priority rule fires first.
 After consuming `(ready)`, the higher-priority rule fires but finds no match. -/
 
-private def canary4_rule0 : Atom :=
+def canary4_rule0 : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "first"],
     .expression [.symbol ",", .expression [.symbol "ready"]],
@@ -1701,7 +1791,7 @@ private def canary4_rule0 : Atom :=
       .expression [.symbol "+", .expression [.symbol "result", .symbol "first"]],
       .expression [.symbol "-", .expression [.symbol "ready"]]]]
 
-private def canary4_rule1 : Atom :=
+def canary4_rule1 : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "1", .symbol "second"],
     .expression [.symbol ",", .expression [.symbol "ready"]],
@@ -1709,7 +1799,7 @@ private def canary4_rule1 : Atom :=
       .expression [.symbol "+", .expression [.symbol "result", .symbol "second"]],
       .expression [.symbol "-", .expression [.symbol "ready"]]]]
 
-private def canary4_space : List Atom :=
+def canary4_space : List Atom :=
   [.expression [.symbol "ready"], canary4_rule1, canary4_rule0]
 
 /-- Priority 0 fires first, producing `(result first)` and consuming `(ready)`. -/
@@ -1730,7 +1820,7 @@ An exec rule with a conjunctive pattern `(, (left $x) (right $y))` fires
 against the read copy. Both data atoms are consumed; only the joined result
 remains.  Tests full pipeline: extraction → scheduling → read-copy → match → apply. -/
 
-private def canary5_exec : Atom :=
+def canary5_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "join"],
     .expression [.symbol ",",
@@ -1741,7 +1831,7 @@ private def canary5_exec : Atom :=
       .expression [.symbol "-", .expression [.symbol "left", .var "x"]],
       .expression [.symbol "-", .expression [.symbol "right", .var "y"]]]]
 
-private def canary5_space : List Atom :=
+def canary5_space : List Atom :=
   [canary5_exec,
    .expression [.symbol "left", .symbol "a"],
    .expression [.symbol "right", .symbol "b"]]
@@ -1806,7 +1896,7 @@ captured into the re-add sink).
 
 We approximate with a simpler ground rule where the re-add is the full exec atom. -/
 
-private def canary8_exec : Atom :=
+def canary8_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "persist"],
     .expression [.symbol ",", .expression [.symbol "trigger"]],
@@ -1814,7 +1904,7 @@ private def canary8_exec : Atom :=
       .expression [.symbol "+", .expression [.symbol "fired"]],
       .expression [.symbol "-", .expression [.symbol "trigger"]]]]
 
-private def canary8_exec_with_respawn : Atom :=
+def canary8_exec_with_respawn : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "persist"],
     .expression [.symbol ",", .expression [.symbol "trigger"]],
@@ -1823,7 +1913,7 @@ private def canary8_exec_with_respawn : Atom :=
       .expression [.symbol "-", .expression [.symbol "trigger"]],
       .expression [.symbol "+", canary8_exec]]]
 
-private def canary8_space : List Atom :=
+def canary8_space : List Atom :=
   [canary8_exec_with_respawn, .expression [.symbol "trigger"]]
 
 /-- Ground self-respawn: after one step, `(fired)` is added and the exec atom
@@ -1857,7 +1947,7 @@ theorem canary9_compat_input :
         | .explicit _ => some false) = some true := rfl
 
 /-- Explicit-mode `(I (BTM pat))` exec atom. -/
-private def canary9_explicit_exec : Atom :=
+def canary9_explicit_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "src-test"],
     .expression [.symbol "I",
@@ -1895,7 +1985,7 @@ theorem canary10_source_fire :
     | none => False := rfl
 
 /-- Explicit `(I (BTM ...) (== ...))` exec atom with equality constraint. -/
-private def canary10_eq_exec : Atom :=
+def canary10_eq_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "eq-test"],
     .expression [.symbol "I",
@@ -1944,7 +2034,7 @@ theorem canary10_eq_nomatch :
 Exercise `neqConstraint` through the source-aware firing pipeline. -/
 
 /-- `!=` source exec fact (constructed directly to avoid kernel reduction of parser). -/
-private def canary11_sef : SourceExecFact where
+def canary11_sef : SourceExecFact where
   atom := .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "neq-wq"],
     .symbol "I-body", .symbol "O-body"]  -- placeholder atom

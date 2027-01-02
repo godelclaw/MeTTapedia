@@ -131,11 +131,13 @@ lemma weighted_convolution_bound (a b w : (Fin 4→ℤ)→ℝ)
   have hp := haW.mul_of_nonneg hbW (fun k=>mul_nonneg (abs_nonneg _) (hw k))
     (fun k=>mul_nonneg (abs_nonneg _) (hw k))
   have hs : Summable (fun k : (Fin 4→ℤ)×(Fin 4→ℤ)=>
-      (|a k.2| *w k.2)*(|b (k.1-k.2)| *w (k.1-k.2))) :=
-    hp.comp_injective sumPairEquiv.injective
+      (|a k.2| *w k.2)*(|b (k.1-k.2)| *w (k.1-k.2))) := by
+    have h := hp.comp_injective sumPairEquiv.injective
+    exact h
   have hp0 := ha.mul_of_nonneg hb (fun _=>abs_nonneg _) (fun _=>abs_nonneg _)
-  have hs0 : Summable (fun k : (Fin 4→ℤ)×(Fin 4→ℤ)=>|a k.2| *|b (k.1-k.2)|) :=
-    hp0.comp_injective sumPairEquiv.injective
+  have hs0 : Summable (fun k : (Fin 4→ℤ)×(Fin 4→ℤ)=>|a k.2| *|b (k.1-k.2)|) := by
+    have h := hp0.comp_injective sumPairEquiv.injective
+    exact h
   have he (r : Fin 4→ℤ) : |∑'u,a u*b (r-u)| *w r≤
       ∑'u,(|a u| *w u)*(|b (r-u)| *w (r-u)) := by
     have h := norm_tsum_le_tsum_norm

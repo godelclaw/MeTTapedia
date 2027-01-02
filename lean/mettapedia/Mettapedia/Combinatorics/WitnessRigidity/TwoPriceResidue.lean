@@ -22,8 +22,8 @@ theorem triple (n : ℕ) : H (n+3) = H n * 2 := by simpa using shift n 1
 
 theorem mono (a b : ℕ) (h : a ≤ b) : H a ≤ H b := by
   have step (n : ℕ) : H n ≤ H (n+1) := by
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       by_cases low : n < 3
       · interval_cases n <;> decide
       obtain ⟨k,rfl⟩ : ∃ k, n = k + 3 := ⟨n-3,by omega⟩

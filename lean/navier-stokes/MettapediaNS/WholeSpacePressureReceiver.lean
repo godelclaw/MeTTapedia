@@ -156,7 +156,8 @@ theorem receiverEntry_locallyLipschitz (u : SmoothL2Field Space) (b : ℝ) (hb :
   have hp : ContDiff ℝ 1 (pressureEntry u i j) :=
     (coord ((pressureField u).directionalField (axis j)) i).smooth.of_le (by simp)
   have hm : ContDiff ℝ 1 (fun v : ℝ × ℝ ↦ 2 * v.1 * v.2) := by fun_prop
-  exact hm.locallyLipschitz.comp (hw.prodMk hp.locallyLipschitz)
+  have h := hm.locallyLipschitz.comp (hw.prodMk hp.locallyLipschitz)
+  exact h
 
 /-- The receiver itself belongs to `L²` by bounded selection of the actual
 pressure. Together with the derivative payment this supports its Sobolev

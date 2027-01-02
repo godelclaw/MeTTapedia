@@ -374,7 +374,8 @@ theorem row (h : Agree {0} V 1) (a : Letter) :
       centralMean k (heads V) (slot a) (slot (back a)) := by
   have hs : -sign a = 1 ∨ -sign a = -1 := by rcases sign_cases a with he|he <;> simp [he]
   rw [← central_average k (heads V) _ _ a.1 hs ((back_step a).trans (slot_eq (back a)).symm)]
-  exact congrArg _ (sum_congr rfl fun p hp => value hn h hp a)
+  have hsum := sum_congr (rfl : paths k = paths k) fun p hp => value hn h hp a
+  exact congrArg (fun q : ℍ => (#(paths k) : ℝ)⁻¹ • q) hsum
 
 theorem row_antipodal (h : Agree {0} V 1)
     (hv : ∀ a, heads V (slot (back a)) = -heads V (slot a)) (a : Letter) :

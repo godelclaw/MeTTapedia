@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedSingleton
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedSingleton
 
 /-!
 # Positional occurrences through keyed canonical phases
@@ -15,6 +17,9 @@ The first constructors cover contextual lifting, singleton-parallel collapse,
 and Quote/Drop finishing.  Later flatten/filter/sort constructors can extend the
 same carrier without changing its consumers.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -314,10 +319,10 @@ theorem flatMapOccurrenceSource_name (expand : Pattern → List Pattern)
   | cons head tail inductionHypothesis =>
       rw [flatMapOccurrenceSource]
       by_cases inHead : occurrence.position.val < (expand head).length
-      · rw [dif_pos inHead]
+      · rw [dite_eq_left inHead]
         apply castRoot_name
         exact (List.getElem_append_left inHead).symm
-      · rw [dif_neg inHead]
+      · rw [dite_eq_right inHead]
         let tailPosition : Fin (tail.flatMap expand).length :=
           ⟨occurrence.position.val - (expand head).length, by
             have bound : occurrence.position.val <
@@ -478,7 +483,6 @@ def parallelSpliceOccurrenceSource
   | subst body replacement =>
       exact singletonListOccurrenceRoot occurrence
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem parallelSpliceOccurrenceSource_name
     (declaration : ReflectivePresentationDecl) {pattern : Pattern}
     (occurrence : CostStaticFVarListOccurrence
@@ -507,12 +511,14 @@ theorem parallelSpliceOccurrenceSource_name
                   elements := by
               simp [parallelSplice]
             simp [parallelSpliceOccurrenceSource, parallelSplice]
+            exact CostStaticFVarListOccurrence.castPatterns_name _ occurrence
           · have spliceEquality :
                 parallelSplice declaration
                     (.collection collectionType elements none) =
                   [.collection collectionType elements none] := by
               simp [parallelSplice, parallel]
             simp [parallelSpliceOccurrenceSource, parallelSplice, parallel]
+            exact CostStaticFVarListOccurrence.castPatterns_name _ occurrence
   | bvar index =>
       exact singletonListOccurrenceRoot_name occurrence
   | fvar name =>
@@ -999,7 +1005,7 @@ end KeyedCanonicalFVarTrace
 
 /-! ## Staged Quote/singleton-parallel/Drop exposure -/
 
-private def canonicalTraceFVarPoint (name : String) :
+def canonicalTraceFVarPoint (name : String) :
     CostStaticFVarOccurrence (.fvar name) :=
   ⟨name, .hole, .here⟩
 

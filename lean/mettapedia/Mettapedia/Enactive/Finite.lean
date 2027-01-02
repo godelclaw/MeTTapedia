@@ -1,6 +1,8 @@
-import Mettapedia.Enactive.Basic
-import Mettapedia.Algebra.QuantaleWeakness
-import Mathlib.Data.Finset.Powerset
+module
+
+public import Mettapedia.Enactive.Basic
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mathlib.Data.Finset.Powerset
 
 /-!
 # Finite enactive abstraction layers and Bennett weakness
@@ -14,6 +16,8 @@ The abstract theory remains primary.  Here worlds and facts are finite, the
 realizable statements of a vocabulary can be enumerated, and Bennett weakness
 is computed as the number of completion statements in the principal extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -119,6 +123,25 @@ theorem weakness_antitone {left right : layer.Statement}
   intro target member
   rw [mem_extension] at member ⊢
   exact included.trans member
+
+/-- Principal completion cones reflect the information order. -/
+theorem extension_subset_iff {left right : layer.Statement} :
+    layer.extension right ⊆ layer.extension left ↔ left.val ⊆ right.val := by
+  constructor
+  · intro included
+    exact layer.mem_extension.mp (included (layer.mem_extension.mpr Finset.Subset.rfl))
+  · intro included target member
+    exact layer.mem_extension.mpr (included.trans (layer.mem_extension.mp member))
+
+/-- A proper refinement loses a completion: the original statement itself.
+Finiteness therefore makes the counting inequality strict. -/
+theorem weakness_strictAnti : StrictAnti layer.weakness := by
+  intro left right strict
+  apply Finset.card_lt_card
+  rw [Finset.ssubset_iff_subset_ne]
+  refine ⟨layer.extension_subset_iff.mpr strict.le, ?_⟩
+  intro equal
+  exact strict.not_ge (layer.extension_subset_iff.mp (by rw [equal]))
 
 /-- The corresponding abstract layer contains exactly the set-valued images
 of the finite vocabulary facts. -/

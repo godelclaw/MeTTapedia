@@ -89,7 +89,14 @@ theorem all_hit (hw : ∀ x, 0 < W x) (hi : Integrable W μ)
     have hd : A ∩ (⋂ k ∈ insert j T, E k) = B ∩ E j := by
       ext x
       simp only [B,Set.mem_inter_iff,Set.mem_iInter,mem_insert]
-      grind
+      constructor
+      · rintro ⟨hx,ht⟩
+        exact ⟨⟨hx,fun k hk => ht k (Or.inr hk)⟩,ht j (Or.inl rfl)⟩
+      · rintro ⟨⟨hx,ht⟩,hjx⟩
+        refine ⟨hx,fun k hk => ?_⟩
+        rcases hk with rfl|hk
+        · exact hjx
+        · exact ht k hk
     rw [hd,card_insert_of_notMem hj,pow_succ',mul_assoc]
     refine le_trans (mul_le_mul_of_nonneg_left ih (by positivity))
       (hit hw hi hb (he j) (hf j) (hg j) ?_ (h j))

@@ -41,9 +41,12 @@ The key observation: **Conjugate prior update = additive aggregation of sufficie
 - EvidenceBeta.lean (the k=2 special case)
 
 -/
+module
 
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mathlib.Data.Fintype.BigOperators
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mathlib.Data.Fintype.BigOperators
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
 
@@ -70,7 +73,7 @@ def zero : MultiEvidence k := ⟨fun _ => 0⟩
 /-- Total evidence count: n₁ + n₂ + ... + nₖ -/
 def total (e : MultiEvidence k) : ℕ := ∑ i, e.counts i
 
-/-- Aggregation of independent evidence (hplus): coordinatewise addition -/
+/-- Aggregation of evidence from disjoint observations (hplus): coordinatewise addition -/
 def hplus (e₁ e₂ : MultiEvidence k) : MultiEvidence k :=
   ⟨fun i => e₁.counts i + e₂.counts i⟩
 

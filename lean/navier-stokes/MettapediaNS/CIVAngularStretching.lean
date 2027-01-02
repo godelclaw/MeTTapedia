@@ -65,10 +65,11 @@ private theorem scalarMean_nonneg {f : Space → ℝ} (hf : ∀ y, 0 ≤ f y) (x
 theorem scalarMean_inner_left {E Z : Space → Space} (hZ : Continuous Z)
     (hE : ∀ θ x, E (rot θ x) = rot θ (E x)) (x : Space) :
     scalarMean (fun y => ⟪E y, Z y⟫_ℝ) x = ⟪E x, meanVel Z x⟫_ℝ := by
-  have hi : IntervalIntegrable (fun θ : ℝ => rot (-θ) (Z (rot θ x)))
-      volume 0 (2 * Real.pi) := by
-    apply Continuous.intervalIntegrable
-    fun_prop
+  have hrot : Continuous (fun θ : ℝ => rot θ x) :=
+    continuous_rotCLM.clm_apply continuous_const
+  have horbit : Continuous (fun θ : ℝ => rot (-θ) (Z (rot θ x))) :=
+    (continuous_rotCLM.comp continuous_neg).clm_apply (hZ.comp hrot)
+  have hi := horbit.intervalIntegrable (μ := volume) 0 (2 * Real.pi)
   have he (θ : ℝ) : ⟪E (rot θ x), Z (rot θ x)⟫_ℝ =
       ⟪E x, rot (-θ) (Z (rot θ x))⟫_ℝ := by
     rw [hE]
@@ -77,7 +78,8 @@ theorem scalarMean_inner_left {E Z : Space → Space} (hZ : Continuous Z)
     exact hh
   simp only [scalarMean, circleInt, he, meanVel, inner_smul_right]
   congr 1
-  exact (ContinuousLinearMap.intervalIntegral_comp_comm (innerSL ℝ (E x)) hi)
+  simpa only [coe_innerSL_apply] using
+    (ContinuousLinearMap.intervalIntegral_comp_comm (innerSL ℝ (E x)) hi)
 
 /-- The two linear cross terms use one strain and one vorticity mean. -/
 theorem scalarMean_quadratic_split {V E Z : Space → Space}

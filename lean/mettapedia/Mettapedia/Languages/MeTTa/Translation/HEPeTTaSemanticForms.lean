@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.SemanticForms
-import Mettapedia.Languages.MeTTa.PeTTa.SemanticForms
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslate
+module
+
+public import Mettapedia.Languages.MeTTa.HE.SemanticForms
+public import Mettapedia.Languages.MeTTa.PeTTa.SemanticForms
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslate
+
+@[expose] public section
 
 /-!
 # HE ↔ PeTTa Semantic Forms
@@ -19,11 +23,11 @@ PeTTa together with the translator bridge between them.
    `HEInstructionOperationalSemantics` and
    `PeTTaInstructionOperationalSemantics`
 4. **Executable layers**
-   `HEStableExecutableBoundary`, `HECertifiedTopLevelSemantics`, and
-   `PeTTaExecutableBoundaryBundle`
+   `HEStableExecutableBoundary` and `HECertifiedTopLevelSemantics`
 5. **Translator bridge**
-   `HEPeTTaTranslateCore`, validated roundtrip theorems, and the operational
-   bridge for the currently shared state/space/import fragments
+   `HEPeTTaTranslateCore`, validated roundtrip theorems, the shared
+   atomspace/import fragments, and an explicit empty state-identity boundary
+   for interfaces whose PeTTa and HE operational contracts diverge
 
 Positive example:
 - HE can remain the clearest declarative anchor while PeTTa contributes a
@@ -34,3 +38,5 @@ Negative example:
 - runtime-only host interfaces or backend quirks are not automatically promoted
   into a shared semantic core just because a translator exists.
 -/
+
+end

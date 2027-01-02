@@ -135,7 +135,7 @@ theorem incident_entry (hB : ∀ i ∈ B, i.2 = μ) (hr : 0 ≤ r) (hr' : r ≤ 
   have ht (i) (hi : i ∈ S) : (1-r^2) * (∏ p with i ∈ support p, (1 + face b p U)) ≤ 1 := by
     have hp (p) := face_bounds b p U
     have he : 0 ≤ 1-r^2 := by nlinarith
-    refine (mul_le_mul_of_nonneg_left (prod_le_prod
+    refine (mul_le_mul_of_nonneg_left (prod_le_prod₀
       (fun p _ => add_nonneg zero_le_one (hp p).1) (fun p _ => (hp p).2)) he).trans ?_
     rw [← Real.exp_sum]
     exact (mul_le_mul_of_nonneg_right (hb _ (hS hi)) (Real.exp_pos _).le).trans_eq

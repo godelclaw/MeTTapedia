@@ -73,8 +73,8 @@ theorem finset_switch_atomic (pair : TaitColorPair) : ∀ (s : Finset (I ⊕ P))
       (region : KempeRegion T c pair (fun d => d∈s)),
       AtomicHistory T c (switchRegion T c pair (fun d => d∈s) region) := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       intro s size c region
       by_cases empty : s=∅
       · subst s

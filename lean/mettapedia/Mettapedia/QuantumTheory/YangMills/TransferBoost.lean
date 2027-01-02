@@ -44,8 +44,9 @@ private lemma volume_sum {t : ℝ} (ht : 0 < t) :
   have h0 : 0 ≤ tail t := fun i => by change 0 ≤ tail t i; unfold tail; positivity
   have he := h.hasSum.mul h.hasSum (h.mul_of_nonneg h h0 h0)
   rw [show (∑' i, tail t i)^3 = (∑' i, tail t i) * ((∑' i, tail t i)*(∑' i, tail t i)) by ring]
-  exact h.hasSum.mul he (h.mul_of_nonneg he.summable h0
-    (fun n => mul_nonneg (h0 _) (h0 _)))
+  have hmul := h.mul_of_nonneg he.summable h0 (fun n => mul_nonneg (h0 _) (h0 _))
+  have hsum := h.hasSum.mul he hmul
+  exact hsum
 
 private lemma component_sum (n : Label) :
     (n.1.natAbs : ℝ) + n.2.1.natAbs + n.2.2.natAbs ≤ π * short n := by

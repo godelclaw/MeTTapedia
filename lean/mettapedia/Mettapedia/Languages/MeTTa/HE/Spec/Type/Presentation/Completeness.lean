@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.MatchSolutionTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.MatchSolutionTheory
 
 /-!
 # Completeness of finite type presentations
@@ -9,6 +11,9 @@ well-founded measure is the size of the two atoms after applying a satisfying
 valuation; this measure is invariant under presentation extension and drops
 strictly when an expression is decomposed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Completeness
 
@@ -330,10 +335,12 @@ termination_by 5 *
   (sizeOf (left.map (applyTypeValuation valuation)) +
     sizeOf (right.map (applyTypeValuation valuation))) + 2
 decreasing_by
+  all_goals have headSize := congrArg sizeOf (List.cons.inj equation).1
+  all_goals have tailSize := congrArg sizeOf (List.cons.inj equation).2
   all_goals simp_wf
   all_goals subst_vars
   all_goals dsimp at *
-  all_goals (try simp)
+  all_goals simp_all
   all_goals omega
 
 end

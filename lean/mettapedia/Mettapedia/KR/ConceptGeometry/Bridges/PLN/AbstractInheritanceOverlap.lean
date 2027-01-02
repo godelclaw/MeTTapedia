@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.WorldModel.WorldModelOverlap
+module
+
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.WorldModel.WorldModelOverlap
 
 /-!
 # Overlap Bridge for Stamped Abstract Inheritance
@@ -16,7 +18,9 @@ This is the missing theorem-level bridge between inheritance provenance and the
 generic WM overlap layer.
 -/
 
-namespace Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence
+@[expose] public section
+
+namespace Mettapedia.PLN.Evidence.BinaryEvidence
 
 open scoped ENNReal
 
@@ -32,12 +36,12 @@ noncomputable instance : Sub BinaryEvidence where
   · simp [sub_def]
   · simp [sub_def]
 
-end Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence
+end Mettapedia.PLN.Evidence.BinaryEvidence
 
 namespace Mettapedia.KR.ConceptGeometry.AbstractInheritance
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 open Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 open Mettapedia.PLN.WorldModel.WorldModelOverlap
@@ -294,7 +298,7 @@ theorem correctedMerge_stampSetPacket_evidence_eq_union
       (Finset.sum_union_inter (s₁ := S) (s₂ := T)
         (f := stampContribution))
     simp [stampSetEvidence, stampSetPacket, correctedMerge, overlapEvidence,
-      BinaryEvidence.hplus_def, Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.sub_def] at h ⊢
+      BinaryEvidence.hplus_def, Mettapedia.PLN.Evidence.BinaryEvidence.sub_def] at h ⊢
     rw [← h]
     exact ENNReal.add_sub_cancel_right
       (sum_stampContribution_pos_coord_ne_top (S ∩ T))
@@ -302,7 +306,7 @@ theorem correctedMerge_stampSetPacket_evidence_eq_union
       (Finset.sum_union_inter (s₁ := S) (s₂ := T)
         (f := stampContribution))
     simp [stampSetEvidence, stampSetPacket, correctedMerge, overlapEvidence,
-      BinaryEvidence.hplus_def, Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.sub_def] at h ⊢
+      BinaryEvidence.hplus_def, Mettapedia.PLN.Evidence.BinaryEvidence.sub_def] at h ⊢
     rw [← h]
     exact ENNReal.add_sub_cancel_right
       (sum_stampContribution_neg_coord_ne_top (S ∩ T))
@@ -523,80 +527,80 @@ theorem correctedMerge_eq_of_guardedRevise_eq_some
     simp at h
 
 omit [Fintype Obj] [Fintype Attr] in
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem stampSetEvidence_posExtEmbedding_pos
     (S : Finset Obj) :
     (stampSetEvidence
       (S.map (posExtEmbedding (Obj := Obj) (Attr := Attr)))).pos =
         (S.card : ℝ≥0∞) := by
   rw [stampSetEvidence, sum_stampContribution_pos, Finset.sum_map]
-  simp [stampContribution, posExtEmbedding]
+  change (∑ _ ∈ S, (1 : ℝ≥0∞)) = _
+  simp
 
 omit [Fintype Obj] [Fintype Attr] in
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem stampSetEvidence_posExtEmbedding_neg
     (S : Finset Obj) :
     (stampSetEvidence
       (S.map (posExtEmbedding (Obj := Obj) (Attr := Attr)))).neg = 0 := by
   rw [stampSetEvidence, sum_stampContribution_neg, Finset.sum_map]
-  simp [stampContribution, posExtEmbedding]
+  change (∑ _ ∈ S, (0 : ℝ≥0∞)) = _
+  simp
 
 omit [Fintype Obj] [Fintype Attr] in
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem stampSetEvidence_negExtEmbedding_pos
     (S : Finset Obj) :
     (stampSetEvidence
       (S.map (negExtEmbedding (Obj := Obj) (Attr := Attr)))).pos = 0 := by
   rw [stampSetEvidence, sum_stampContribution_pos, Finset.sum_map]
-  simp [stampContribution, negExtEmbedding]
+  change (∑ _ ∈ S, (0 : ℝ≥0∞)) = _
+  simp
 
 omit [Fintype Obj] [Fintype Attr] in
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem stampSetEvidence_negExtEmbedding_neg
     (S : Finset Obj) :
     (stampSetEvidence
       (S.map (negExtEmbedding (Obj := Obj) (Attr := Attr)))).neg =
         (S.card : ℝ≥0∞) := by
   rw [stampSetEvidence, sum_stampContribution_neg, Finset.sum_map]
-  simp [stampContribution, negExtEmbedding]
+  change (∑ _ ∈ S, (1 : ℝ≥0∞)) = _
+  simp
 
 omit [Fintype Obj] [Fintype Attr] in
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem stampSetEvidence_posIntEmbedding_pos
     (S : Finset Attr) :
     (stampSetEvidence
       (S.map (posIntEmbedding (Obj := Obj) (Attr := Attr)))).pos =
         (S.card : ℝ≥0∞) := by
   rw [stampSetEvidence, sum_stampContribution_pos, Finset.sum_map]
-  simp [stampContribution, posIntEmbedding]
+  change (∑ _ ∈ S, (1 : ℝ≥0∞)) = _
+  simp
 
 omit [Fintype Obj] [Fintype Attr] in
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem stampSetEvidence_posIntEmbedding_neg
     (S : Finset Attr) :
     (stampSetEvidence
       (S.map (posIntEmbedding (Obj := Obj) (Attr := Attr)))).neg = 0 := by
   rw [stampSetEvidence, sum_stampContribution_neg, Finset.sum_map]
-  simp [stampContribution, posIntEmbedding]
+  change (∑ _ ∈ S, (0 : ℝ≥0∞)) = _
+  simp
 
 omit [Fintype Obj] [Fintype Attr] in
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem stampSetEvidence_negIntEmbedding_pos
     (S : Finset Attr) :
     (stampSetEvidence
       (S.map (negIntEmbedding (Obj := Obj) (Attr := Attr)))).pos = 0 := by
   rw [stampSetEvidence, sum_stampContribution_pos, Finset.sum_map]
-  simp [stampContribution, negIntEmbedding]
+  change (∑ _ ∈ S, (0 : ℝ≥0∞)) = _
+  simp
 
 omit [Fintype Obj] [Fintype Attr] in
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem stampSetEvidence_negIntEmbedding_neg
     (S : Finset Attr) :
     (stampSetEvidence
       (S.map (negIntEmbedding (Obj := Obj) (Attr := Attr)))).neg =
         (S.card : ℝ≥0∞) := by
   rw [stampSetEvidence, sum_stampContribution_neg, Finset.sum_map]
-  simp [stampContribution, negIntEmbedding]
+  change (∑ _ ∈ S, (1 : ℝ≥0∞)) = _
+  simp
 
 omit [Fintype Attr] in
 theorem positiveExtensionalStampedEvidence_exact
@@ -895,16 +899,22 @@ These small concrete theorems pin the Revision provenance boundary used by the
 WM-PLN executable witnesses: disjoint stamps reduce to raw additive revision,
 while repeated provenance does not double-count the same witness packet. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive RevisionOverlapCanaryObj where
   | left
   | right
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype RevisionOverlapCanaryObj where
+  elems := {.left, .right}
+  complete x := by cases x <;> simp
+
 inductive RevisionOverlapCanaryAttr where
   | only
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype RevisionOverlapCanaryAttr where
+  elems := {.only}
+  complete x := by cases x <;> simp
 
 /-- One positive extensional witness packet at the left canary object. -/
 noncomputable def revisionOverlapCanaryLeftPacket :
@@ -943,7 +953,7 @@ theorem correctedMerge_selfCanary_evidence_eq_single :
   apply BinaryEvidence.ext' <;>
     simp [correctedMerge, overlapEvidence, revisionOverlapCanaryLeftPacket,
       stampContribution, BinaryEvidence.hplus_def,
-      Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.sub_def]
+      Mettapedia.PLN.Evidence.BinaryEvidence.sub_def]
 
 /-- Raw additive revision is deliberately exposed as over-counting at overlapping
 provenance: the same one-witness packet would count as two positive witnesses. -/
@@ -972,7 +982,7 @@ theorem correctedMerge_selfCanary_evidence_ne_rawAdd :
   simp [correctedMerge, overlapEvidence, revisionOverlapCanaryLeftPacket,
     stampContribution, StampedBinaryEvidence.rawAdd,
     StampedBinaryEvidence.revise, BinaryEvidence.hplus_def,
-    Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.sub_def] at hpos
+    Mettapedia.PLN.Evidence.BinaryEvidence.sub_def] at hpos
   norm_num at hpos
 
 theorem correctedMerge_positive_negative_eq_finiteInheritanceStampedEvidence

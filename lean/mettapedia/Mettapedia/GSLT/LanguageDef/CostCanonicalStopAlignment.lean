@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostFvarAlignedCanonicalization
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalStopAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostFvarAlignedCanonicalization
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalStopAlignment
 
 /-!
 # Keyed canonicalization over collapsing-stop alignment
@@ -14,6 +16,9 @@ Traversing a Quote or bare parallel would be unsound because absorption and
 sorting may observe endpoint-local differences.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -24,7 +29,7 @@ mutual
   /-- Keyed canonicalization preserves stopped structural alignment.  The
   client supplies semantic evidence for exact rigid free variables and for
   the explicitly stopped collapsing pairs. -/
-  def canonicalStopAligned_canonicalizeByDepths
+  theorem canonicalStopAligned_canonicalizeByDepths
       {Key : Type} [LinearOrder Key]
       {stop relation : Pattern → Pattern → Prop}
       (leftKey rightKey : Nat → Nat → Pattern → Key)
@@ -58,7 +63,7 @@ mutual
             (constructor == declaration.quoteConstructor) = false :=
           beq_eq_false_iff_ne.mpr ne
         simp only [canonicalizeByDepths, finishNormalizeReflectiveApply,
-          notQuoteBeq, Bool.false_eq_true, if_false]
+          notQuoteBeq, Bool.false_eq_true, ite_false]
         exact .apply constructor normalizedArguments
     | _, _, .lambda binder body, availableDepth, scopeDepth =>
         .lambda binder
@@ -106,7 +111,7 @@ mutual
 
   /-- Listwise companion of
   `canonicalStopAligned_canonicalizeByDepths`. -/
-  def canonicalStopAlignedList_canonicalizeByDepths
+  theorem canonicalStopAlignedList_canonicalizeByDepths
       {Key : Type} [LinearOrder Key]
       {stop relation : Pattern → Pattern → Prop}
       (leftKey rightKey : Nat → Nat → Pattern → Key)

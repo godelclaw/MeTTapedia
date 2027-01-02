@@ -150,6 +150,9 @@ variable {ι : Type*} (C : ι → Channel n β)
 def loss (i : ι) (V : Field n) :=
   generatedCost n β V + (C i).p - log ((C i).K V)
 
+private lemma loss_eq (i : ι) (V : Field n) :
+    loss C i V = peaks n β - log (coupledDensity n 4 β V) + (C i).p - log ((C i).K V) := rfl
+
 theorem loss_ge (i : ι) (V : Field n) :
     generatedCost n β V ≤ loss C i V := by
   have hh := Real.log_le_log ((C i).pos V) ((C i).peak V)
@@ -162,7 +165,7 @@ theorem loss_change (hβ : 0 ≤ β) (i : ι) (U V : Field n) :
   have h := (C i).sensitivity V U
   have h' := log_coupled_le hβ V U
   rw [chord_symm V U] at h h'
-  simp only [loss,generatedCost,ContinuousMap.coe_mk]
+  rw [loss_eq,loss_eq]
   linarith only [h,h']
 
 /-- The extra cost must be common to all tested channels and every
@@ -232,7 +235,7 @@ lemma log_weight (i : ι) (D : C(Field n,ℝ)) (V : Field n) :
   have hp := coupled_pos β V
   simp only [changed,ContinuousMap.coe_mk,log_mul
     (mul_pos hp (Real.exp_pos (D V))).ne' ((C i).pos V).ne',
-    log_mul hp.ne' (Real.exp_pos _).ne',Real.log_exp,loss,generatedCost]
+    log_mul hp.ne' (Real.exp_pos _).ne',Real.log_exp,loss_eq]
   ring
 
 lemma integral_pos (i : ι) (D : C(Field n,ℝ)) :

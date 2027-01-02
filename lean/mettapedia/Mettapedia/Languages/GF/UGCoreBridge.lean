@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GF.UGCommonViewCore
+module
+
+public import Mettapedia.Languages.GF.UGCommonViewCore
 
 /-!
 # Bridge Between Selected-Core and Common-View UG Cores
@@ -13,6 +15,9 @@ We then instantiate this for the real English/Czech shared views
 (pattern/evidence/strength) extracted from `UGCommonViewCore.lean`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.GF.UGCoreBridge
 
 open Mettapedia.Languages.GF
@@ -24,8 +29,8 @@ open Mettapedia.Languages.GF.UGCommonViewCore
 open Mettapedia.Languages.GF.WorldModelSemantics
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open scoped ENNReal
 
 universe u v

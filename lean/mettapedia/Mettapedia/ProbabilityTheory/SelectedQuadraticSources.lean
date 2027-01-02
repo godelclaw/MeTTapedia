@@ -107,7 +107,7 @@ theorem clipped_square_source {ι Ω : Type*} [DecidableEq ι] [MeasurableSpace 
   have hMb:=integral_mixture_le_one μ T w g hw0 hw1 hgi hgb
   have hpoint (x : Ω) : Real.exp (t*β*∑i∈T,(f i x)^2)≤(1+2*c)^T.card*M x := by
     rw [mul_sum,Real.exp_sum,←prod_const,←prod_mul_distrib]
-    apply prod_le_prod (fun _ _=>(Real.exp_pos _).le)
+    apply prod_le_prod₀ (fun _ _=>(Real.exp_pos _).le)
     intro i _
     have ha : 0≤σ*β*f i x:=by positivity [((hf i x).1)]
     have hu : b*(σ*β*f i x)^2=t*β*(f i x)^2:=by dsimp only [b];field_simp

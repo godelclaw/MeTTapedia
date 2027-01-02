@@ -1,18 +1,19 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateObservableClass
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateTailSensitivityObstruction
-import Mathlib.Analysis.Normed.Group.FunctionSeries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateObservableClass
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateTailSensitivityObstruction
+public import Mathlib.Analysis.Normed.Group.FunctionSeries
 
 /-!
 # Chart Fork on the Shared Mode State
 
-This file forces a concrete chart-style fork on the shared `ModeState`.
-
-* A soft support observable, built from the continuous scalar
-  `|t| / (1 + |t|)` and summable mode weights, lies on the good side: it is
-  continuous and truncation-friendly.
-* A hard support observable, recording whether any coefficient is nonzero, lies
-  on the bad side: it is not continuous at `modeZero`.
+The bounded continuous scalar `|t| / (1 + |t|)` gives summable soft support
+observations. Polynomial amplification can be supplied before that scalar
+without changing the envelope. The hard detector asks whether any coordinate
+is nonzero and is discontinuous at zero in the product topology.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -58,15 +59,58 @@ theorem softSupportScalar_nonneg (t : ℝ) :
   unfold softSupportScalar
   positivity
 
-theorem softSupportScalar_le_one (t : ℝ) :
-    softSupportScalar t ≤ 1 := by
-  have hnonneg : 0 ≤ |t| := abs_nonneg t
-  have hle : |t| ≤ 1 + |t| := by linarith
-  have hden : 0 < 1 + |t| := by positivity
-  have hdiv : |t| / (1 + |t|) ≤ 1 := by
-    rw [_root_.div_le_iff₀ hden]
-    linarith
-  simpa [softSupportScalar] using hdiv
+theorem softSupportScalar_le_one (t : ℝ) : softSupportScalar t ≤ 1 := by
+  exact (div_le_one (by positivity : 0 < 1 + |t|)).mpr (by linarith [abs_nonneg t])
+
+/-- Bounded soft support after an arbitrary coordinate amplification. -/
+def softSupportObservable (W : SummableModeWeights) (amplification : ℕ → ℝ) :
+    SummableCoordinateObservable where
+  envelope := W
+  response n t := softSupportScalar (amplification n * t) * W.weight n
+  continuous_response n := ((continuous_softSupportScalar.comp
+    (continuous_const.mul continuous_id)).mul continuous_const).continuousOn
+  norm_response_le n t _ := by
+    rw [Real.norm_eq_abs, abs_of_nonneg
+      (mul_nonneg (softSupportScalar_nonneg _) (W.weight_nonneg n))]
+    exact mul_le_of_le_one_left (W.weight_nonneg n) (softSupportScalar_le_one _)
+
+theorem continuous_softSupportRadius (W : SummableModeWeights) :
+    Continuous (softSupportRadius W) := by
+  convert (softSupportObservable W (fun _ => 1)).continuous_value using 1
+  ext x
+  simp [SummableCoordinateObservable.value, SummableCoordinateObservable.term,
+    softSupportObservable, softSupportRadius, softSupportTerm]
+
+theorem not_continuousAt_hardSupportRadius_modeZero :
+    ¬ ContinuousAt hardSupportRadius modeZero := by
+  exact not_continuousAt_tailPresenceRadius_modeZero
+
+theorem not_continuousAt_hardSupport_cutoffPotential_modeZero :
+    ¬ ContinuousAt
+      (cutoffPotential (fun r => r) hardSupportRadius unitStatisticMode)
+      modeZero := by
+  exact not_continuousAt_cutoffPotential_of_tailSpikeStableAt
+    tailPresenceRadius_tailSpikeStableAt_one
+    tendsto_unitStatisticMode_tailSpikeMode
+    (by
+      unfold hardSupportRadius cutoffPotential
+      rw [tailPresenceRadius_modeZero]
+      norm_num [unitStatisticMode, modeZero])
+
+theorem not_continuousAt_hardSupport_coleHopfPhi_modeZero :
+    ¬ ContinuousAt
+      (coleHopfPhi 1 (cutoffPotential (fun r => r) hardSupportRadius unitStatisticMode))
+      modeZero := by
+  exact not_continuousAt_coleHopfPhi_of_tailSpikeStableAt
+    tailPresenceRadius_tailSpikeStableAt_one
+    tendsto_unitStatisticMode_tailSpikeMode
+    (by norm_num)
+    (by
+      unfold hardSupportRadius cutoffPotential
+      rw [tailPresenceRadius_modeZero]
+      norm_num [unitStatisticMode, modeZero])
+
+/-! ## Coordinate formulas and truncation limits -/
 
 theorem continuous_softSupportTerm (W : SummableModeWeights) (n : ℕ) :
     Continuous fun x : ModeState => softSupportTerm W x n := by
@@ -84,13 +128,6 @@ theorem norm_softSupportTerm_le (W : SummableModeWeights) (x : ModeState) (n : �
     _ ≤ W.weight n := by
       nlinarith [softSupportScalar_nonneg (x.coeff n), softSupportScalar_le_one (x.coeff n),
         W.weight_nonneg n]
-
-theorem continuous_softSupportRadius (W : SummableModeWeights) :
-    Continuous (softSupportRadius W) := by
-  unfold softSupportRadius
-  refine continuous_tsum (fun n => continuous_softSupportTerm W n) W.summable_weight ?_
-  intro n x
-  exact norm_softSupportTerm_le W x n
 
 theorem continuous_softSupportStatistic (W : SummableModeWeights) :
     Continuous (softSupportStatistic W) := by
@@ -121,35 +158,6 @@ theorem continuous_softSupport_coleHopfPhi
       (cutoffPotential cutoff (softSupportRadius W) (softSupportStatistic W))) := by
   exact continuous_cutoffColeHopfPhi hcutoff
     (continuous_softSupportRadius W) (continuous_softSupportStatistic W)
-
-theorem not_continuousAt_hardSupportRadius_modeZero :
-    ¬ ContinuousAt hardSupportRadius modeZero := by
-  exact not_continuousAt_tailPresenceRadius_modeZero
-
-theorem not_continuousAt_hardSupport_cutoffPotential_modeZero :
-    ¬ ContinuousAt
-      (cutoffPotential (fun r => r) hardSupportRadius unitStatisticMode)
-      modeZero := by
-  exact not_continuousAt_cutoffPotential_of_tailSpikeStableAt
-    tailPresenceRadius_tailSpikeStableAt_one
-    tendsto_unitStatisticMode_tailSpikeMode
-    (by
-      unfold hardSupportRadius cutoffPotential
-      rw [tailPresenceRadius_modeZero]
-      norm_num [unitStatisticMode, modeZero])
-
-theorem not_continuousAt_hardSupport_coleHopfPhi_modeZero :
-    ¬ ContinuousAt
-      (coleHopfPhi 1 (cutoffPotential (fun r => r) hardSupportRadius unitStatisticMode))
-      modeZero := by
-  exact not_continuousAt_coleHopfPhi_of_tailSpikeStableAt
-    tailPresenceRadius_tailSpikeStableAt_one
-    tendsto_unitStatisticMode_tailSpikeMode
-    (by norm_num)
-    (by
-      unfold hardSupportRadius cutoffPotential
-      rw [tailPresenceRadius_modeZero]
-      norm_num [unitStatisticMode, modeZero])
 
 end ModeStateChartFork
 

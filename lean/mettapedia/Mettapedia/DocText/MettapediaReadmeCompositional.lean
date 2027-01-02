@@ -1,8 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.MettapediaReadmeCompositional
 
@@ -12,30 +20,30 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
 private def library_N := regN "library"
 private def dependency_N := regN "dependency"
-private def build_N := regN "build"
-private def completeness_N := regN "completeness"
-private def contribution_N := regN "contribution"
+def build_N := regN "build"
+def completeness_N := regN "completeness"
+def contribution_N := regN "contribution"
 private def command_N := regN "command"
 private def target_N := regN "target"
 private def proof_N := regN "proof"
-private def policy_N := regN "policy"
-private def structure_N := regN "structure"
-private def review_N := regN "review"
-private def subproject_N := regN "subproject"
+def policy_N := regN "policy"
+def structure_N := regN "structure"
+def review_N := regN "review"
+def subproject_N := regN "subproject"
 private def ontology_N := regN "ontology"
 private def theorem_N := regN "theorem"
 private def area_N := regN "area"
 private def row_N := regN "row"
-private def exporter_N := regN "exporter"
+def exporter_N := regN "exporter"
 private def benchmark_N := regN "benchmark"
 private def roundtrip_N := regN "roundtrip"
-private def check_N := regN "check"
+def check_N := regN "check"
 private def source_N := regN "source"
 private def gap_N := regN "gap"
 private def root_N := regN "root"
@@ -72,8 +80,8 @@ inductive MettapediaClaim where
   | contributionKeepProofsExplicit
   | contributionDocumentSources
   | contributionBuildFrequently
-  | policyUsesGodelclawOrigin
-  | policyUsesZariuqUpstream
+  | policyCanonicalRepository
+  | policyNamedCollaborationRemotes
   | policyReferencesExternalRepos
   deriving Repr, DecidableEq, BEq
 
@@ -98,7 +106,7 @@ def renderMettapediaClaim : MettapediaClaim → String
       mkPresPos subj vp
   | .buildRunsFromMettapediaRoot =>
       let subj := linDetCN theDefArt (linUseN build_N)
-      let vp := advVP (predV (regV "run")) (ppAdv from_Prep (properNameNP "lean-projects/mettapedia"))
+      let vp := advVP (predV (regV "run")) (ppAdv from_Prep (properNameNP "lean/mettapedia"))
       mkPresPos subj vp
   | .firstBuildRunsUpdateAndCache =>
       let subj := properNameNP "The first build"
@@ -141,7 +149,7 @@ def renderMettapediaClaim : MettapediaClaim → String
       mkPresPos subj (complV2 (mkV2 (regV "host")) (properNameNP "pi-calculus, rho-calculus, spice calculus, and pi-to-rho encoding"))
   | .subprojectCategoryTheory =>
       let subj := properNameNP "CategoryTheory"
-      mkPresPos subj (complV2 (mkV2 (regV "host")) (properNameNP "NativeTypeTheory, a PLN categorical instance, and de Finetti categorical development"))
+      mkPresPos subj (complV2 (mkV2 (regV "host")) (properNameNP "StagedReflectivePresentation, a PLN categorical instance, and de Finetti categorical development"))
   | .subprojectCognitiveArchitecture =>
       let subj := properNameNP "CognitiveArchitecture"
       mkPresPos subj (complV2 (mkV2 (regV "host")) (properNameNP "MetaMo, OpenPsi, MicroPsi, and value-system models"))
@@ -176,12 +184,12 @@ def renderMettapediaClaim : MettapediaClaim → String
   | .contributionBuildFrequently =>
       let subj := linDetCN theDefArt (linUseN contribution_N)
       mkPresPos subj (complV2 (mkV2 (regV "require")) (properNameNP "frequent lake build checks"))
-  | .policyUsesGodelclawOrigin =>
+  | .policyCanonicalRepository =>
       let subj := linDetCN theDefArt (linUseN policy_N)
-      mkPresPos subj (complV2 (mkV2 (regV "use")) (properNameNP "godelclaw forks as origin remotes"))
-  | .policyUsesZariuqUpstream =>
+      mkPresPos subj (complV2 (mkV2 (regV "use")) (properNameNP "zariuq/MeTTapedia as the canonical public repository"))
+  | .policyNamedCollaborationRemotes =>
       let subj := linDetCN theDefArt (linUseN policy_N)
-      mkPresPos subj (complV2 (mkV2 (regV "use")) (properNameNP "zariuq repos as upstream remotes"))
+      mkPresPos subj (complV2 (mkV2 (regV "use")) (properNameNP "named collaboration remotes with checkout-specific origin configuration"))
   | .policyReferencesExternalRepos =>
       let subj := linDetCN theDefArt (linUseN policy_N)
       mkPresPos subj (complV2 (mkV2 (regV "reference")) (properNameNP "EXTERNAL_REPOS.md for exact commands"))
@@ -219,8 +227,8 @@ def allMettapediaClaims : List MettapediaClaim :=
   , .contributionKeepProofsExplicit
   , .contributionDocumentSources
   , .contributionBuildFrequently
-  , .policyUsesGodelclawOrigin
-  , .policyUsesZariuqUpstream
+  , .policyCanonicalRepository
+  , .policyNamedCollaborationRemotes
   , .policyReferencesExternalRepos
   ]
 
@@ -276,7 +284,7 @@ def allMettapediaHeadings : List MettapediaHeading :=
 def parseMettapediaHeadingLine? (line : String) : Option MettapediaHeading :=
   allMettapediaHeadings.find? (fun h => renderMettapediaHeading h = line)
 
-private def claimBullet (c : MettapediaClaim) : ClaimBullet :=
+def claimBullet (c : MettapediaClaim) : ClaimBullet :=
   { text := renderMettapediaClaim c }
 
 def mettapediaReadmeBlocks : List ReadmeBlock :=
@@ -339,8 +347,8 @@ def mettapediaReadmeBlocks : List ReadmeBlock :=
       ]
   , .heading 2 (renderMettapediaHeading .externalRepoPolicy)
   , .claimBullets
-      [ claimBullet .policyUsesGodelclawOrigin
-      , claimBullet .policyUsesZariuqUpstream
+      [ claimBullet .policyCanonicalRepository
+      , claimBullet .policyNamedCollaborationRemotes
       , claimBullet .policyReferencesExternalRepos
       ]
   ]
@@ -383,14 +391,14 @@ def mettapediaHardAuditPasses : Bool :=
 
 theorem mettapedia_hard_audit :
     mettapediaHardAuditPasses = true := by
-  native_decide
+  decide +kernel
 
 def mettapediaHeadingImageCheck : Bool :=
   headingRenderImageCheck parseMettapediaHeadingLine? renderMettapediaHeading mettapediaReadmeBlocks
 
 theorem mettapedia_heading_images :
     mettapediaHeadingImageCheck = true := by
-  native_decide
+  decide +kernel
 
 theorem mettapedia_heading_image_witness
     {lvl : Nat} {txt : String}
@@ -400,7 +408,7 @@ theorem mettapedia_heading_image_witness
     parseMettapediaHeadingLine? renderMettapediaHeading mettapediaReadmeBlocks
     mettapedia_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List MettapediaClaim)) (rendered : String)
+def insertRenderedBucket (acc : List (String × List MettapediaClaim)) (rendered : String)
     (c : MettapediaClaim) : List (String × List MettapediaClaim) :=
   match acc with
   | [] => [(rendered, [c])]

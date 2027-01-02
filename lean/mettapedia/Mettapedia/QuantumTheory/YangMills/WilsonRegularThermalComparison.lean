@@ -73,7 +73,9 @@ lemma rate_budget : (8*rate)*rowConstant≤centerGap/4 := by
 lemma weightMass_pos : 0<weightMass := by
   unfold weightMass exponentialVolumeBound
   have h : 0<1-Real.exp (-(2*rate/4)):=sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith only [rate_pos]))
-  positivity
+  push_cast
+  exact mul_pos (by norm_num)
+    (mul_pos (by norm_num) (pow_pos (mul_pos (by norm_num) (inv_pos.mpr h)) _))
 
 lemma weights_mass (n : ℕ) (o : RootIndex n) : (∑i,(weights n o i)^2)≤weightMass := by
   have he (i : RootIndex n) : weights n o i^2=Real.exp (-(2*rate)*dist (origin n 0 o) (origin n 0 i)) := by

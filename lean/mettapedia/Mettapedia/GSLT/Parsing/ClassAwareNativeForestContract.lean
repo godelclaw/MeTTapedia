@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
 
 /-!
-# Contract for a native binary packed forest
+# Representation of a native binary packed forest
 
 Native generalized parsers commonly expose a binary shared packed parse
 forest: symbol and intermediate nodes own choices, while every choice points
@@ -11,8 +13,11 @@ flattened class-aware forest.
 
 The view below is not a semantics for a parser backend.  A native backend must
 separately show that its exported arrays satisfy `Represents`.  In particular,
-matching summaries or digests do not establish this contract.
+matching summaries or digests do not establish this relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -312,7 +317,7 @@ inductive Reachable (view : ForestView) : Nat → Prop where
       (owned : OwnedChoice view parentIndex choice) :
       Reachable view choice.childNode
 
-/-- Exact representation contract between a native binary forest view and a
+/-- Exact representation relation between a native binary forest view and a
 flattened class-aware forest. -/
 structure Represents (view : ForestView) (table : IdentityTable)
     (profile : ParserProfileLayer) (input : List Nat)
@@ -462,14 +467,14 @@ noncomputable def nativeDerivationEquiv
 
 /-! ## Positive and negative controls -/
 
-private def canaryProfile : ParserProfileLayer := {
+def canaryProfile : ParserProfileLayer := {
   name := "NativeForestCanary"
   startSort := "Value"
   classes := []
   states := []
 }
 
-private def canarySymbolNode : Node := {
+def canarySymbolNode : Node := {
   kind := .symbol 3
   scalarStart := 0
   scalarStop := 1
@@ -479,7 +484,7 @@ private def canarySymbolNode : Node := {
   choiceCount := 1
 }
 
-private def canaryTerminalNode : Node := {
+def canaryTerminalNode : Node := {
   kind := .terminal 10 (.scalar 65)
   scalarStart := 0
   scalarStop := 1
@@ -489,7 +494,7 @@ private def canaryTerminalNode : Node := {
   choiceCount := 0
 }
 
-private def canaryChoice : Choice := {
+def canaryChoice : Choice := {
   parent := 0
   prefixNode := none
   childNode := 1
@@ -498,7 +503,7 @@ private def canaryChoice : Choice := {
   bytePivot := 0
 }
 
-private def canaryView : ForestView := {
+def canaryView : ForestView := {
   nodes := [canarySymbolNode, canaryTerminalNode]
   choices := [canaryChoice]
   roots := [0]
@@ -506,7 +511,7 @@ private def canaryView : ForestView := {
   byteOffsets := [0, 1]
 }
 
-private def canaryTable : IdentityTable := {
+def canaryTable : IdentityTable := {
   symbolSort? := fun symbolId => if symbolId = 3 then some "Value" else none
   terminalMatcher? := fun terminalId =>
     if terminalId = 10 then some (.char 65) else none
@@ -514,7 +519,7 @@ private def canaryTable : IdentityTable := {
     if production = 7 then some (.structural 2) else none
 }
 
-private def canaryFamily : Family := {
+def canaryFamily : Family := {
   parent := ⟨"Value", 0, 1⟩
   production := .structural 2
   children := [.terminal (.char 65) 0 1]
@@ -526,8 +531,8 @@ theorem canaryRootKeyAt :
   simp [NodeAt, NodeSpanCoherent, canaryView, canaryTable,
     canarySymbolNode]
 
-/-- A nontrivial symbol/choice/terminal forest inhabits the contract's central
-decoding judgment. -/
+/-- The central decoding judgment holds for a forest with symbol,
+choice and terminal nodes. -/
 def canaryFamilyDerivation :
     FamilyDerivation canaryView canaryTable canaryProfile [65]
       0 canaryChoice canaryFamily := by
@@ -586,7 +591,7 @@ theorem production_mutation_changes_family
   exact different (congrArg Family.production equal)
 
 /-- Negative control: a pivot different from the child's left boundary cannot
-satisfy the binary-choice contract. -/
+satisfy the binary-choice condition. -/
 theorem wrong_scalar_pivot_not_coherent
     {view : ForestView} {choice : Choice} {child : Node}
     (wrong : choice.scalarPivot ≠ child.scalarStart)
@@ -598,7 +603,7 @@ theorem wrong_scalar_pivot_not_coherent
   exact wrong scalarEqual
 
 /-- Negative control: a child ending before or after its parent cannot satisfy
-the binary factorization contract. -/
+the binary factorization condition. -/
 theorem wrong_child_stop_not_factorized
     {view : ForestView} {choice : Choice} {parent child : Node}
     (wrong : child.scalarStop ≠ parent.scalarStop)

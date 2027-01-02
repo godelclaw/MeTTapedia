@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
 
 /-!
 # Matrix-valued Gaussian beliefs in natural coordinates
@@ -14,6 +16,8 @@ The operator adapter transports the existing predictive-coding
 re-derived here.  All statements are finite-dimensional linear-Gaussian and
 make no claim about nonlinear learned belief updates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
@@ -263,14 +267,19 @@ theorem fusedInformation_covariance_eq_matrixRiccatiStep
 
 /-! ## Positive and negative fixtures -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Natural parameters and precisions add componentwise on a concrete
 one-dimensional information packet. -/
 theorem gaussianInformation_add_positiveExample :
     ((⟨fun _ : Unit => 2, fun _ _ => 3⟩ : GaussianInformation Unit) +
       ⟨fun _ : Unit => 5, fun _ _ => 7⟩) =
         ⟨fun _ : Unit => 7, fun _ _ => 10⟩ := by
-  apply GaussianInformation.ext' <;> funext <;> norm_num
+  apply GaussianInformation.ext'
+  · funext i
+    change (2 : ℝ) + 5 = 7
+    norm_num
+  · funext i j
+    change (3 : ℝ) + 7 = 10
+    norm_num
 
 /-- Zero information is the additive identity but is not a proper Gaussian
 belief on a nonempty coordinate space. -/

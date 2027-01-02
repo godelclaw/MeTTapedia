@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
-import Mettapedia.PLN.WorldModel.PLNWorldModel
-import Mettapedia.OSLF.Framework.KSUnificationSketch
+module
+
+public import Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.OSLF.Framework.KSUnificationSketch
 
 /-!
 # Dynamic Distinction Graph (World-Model Layer)
@@ -21,14 +23,17 @@ Connects the weighted distinction graph to world-model dynamics:
 - Meredith & Stay, "Operational Semantics in Logical Form"
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.DistinctionGraph.WorldModel
 
 open Mettapedia.OSLF.Framework.DistinctionGraph
 open Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
 open Mettapedia.OSLF.Framework.EvidenceSemantics
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.OSLF.Framework.KSUnificationSketch
 open Mettapedia.OSLF.Formula
 open KnuthSkilling.TotalityImprecision

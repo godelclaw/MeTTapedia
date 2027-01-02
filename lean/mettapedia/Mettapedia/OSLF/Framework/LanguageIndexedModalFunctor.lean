@@ -1,10 +1,15 @@
-import Mathlib.CategoryTheory.EssentialImage
-import Mathlib.Data.List.MinMax
-import Mathlib.Order.Hom.CompleteLattice
-import Mettapedia.GSLT.Core.ProofRelevantPresentation
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.OSLF.Framework.ModeTheory
-import Mettapedia.OSLF.NativeType.Construction
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mathlib.CategoryTheory.EssentialImage
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Order.Hom.CompleteLattice
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.GSLT.Core.StructuralIsomorphism
+public import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.OSLF.Framework.ModeTheory
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
 
 /-!
 # Language-Indexed OSLF Functor and Effective Structure
@@ -31,6 +36,9 @@ Natural transformations compare two such constructions; OSLF itself is the
 functor.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -40,19 +48,26 @@ open Mettapedia.GSLT.Ultrainfinite
 open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.OSLF.Framework.LangMorphism
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-open CategoryTheory
-open scoped CategoryTheory
+open Mettapedia.OSLF.Framework.GSLTQuotientCoherence
+open _root_.CategoryTheory
+open scoped _root_.CategoryTheory
 
 abbrev LanguageEqHom (L₁ L₂ : LanguageDef) := LanguageMorphism L₁ L₂ Eq
 
-/-- Predicate pullback along a language morphism. -/
+/-- Predicate pullback along an equation-preserving language morphism. -/
 def predPullback {L₁ L₂ : LanguageDef}
     (m : LanguageEqHom L₁ L₂) :
-    (Pattern → Prop) → (Pattern → Prop) :=
-  fun ψ p => ψ (m.mapTerm p)
+    EquationPredicate (langGSLT L₂) →
+      EquationPredicate (langGSLT L₁) :=
+  fun ψ =>
+    ⟨fun p => ψ.1 (m.mapTerm p), by
+      intro left right equivalent
+      exact ψ.2 (m.map_equiv equivalent)⟩
 
-@[simp] theorem predPullback_id (L : LanguageDef) (ψ : Pattern → Prop) :
+@[simp] theorem predPullback_id (L : LanguageDef)
+    (ψ : EquationPredicate (langGSLT L)) :
     predPullback (idLanguageMorphism L) ψ = ψ := by
+  apply Subtype.ext
   funext p
   rfl
 
@@ -60,23 +75,26 @@ def predPullback {L₁ L₂ : LanguageDef}
     {L₁ L₂ L₃ : LanguageDef}
     (m₁₂ : LanguageEqHom L₁ L₂)
     (m₂₃ : LanguageEqHom L₂ L₃)
-    (ψ : Pattern → Prop) :
+    (ψ : EquationPredicate (langGSLT L₃)) :
     predPullback (composeLanguageMorphism m₁₂ m₂₃) ψ =
       predPullback m₁₂ (predPullback m₂₃ ψ) := by
+  apply Subtype.ext
   funext p
   rfl
 
 /-- Minimal functor package for language-indexed predicate transport. -/
 structure IndexedPredFunctor where
   mapHom : ∀ {L₁ L₂ : LanguageDef}, LanguageEqHom L₁ L₂ →
-    ((Pattern → Prop) → (Pattern → Prop))
-  map_id : ∀ (L : LanguageDef) (ψ : Pattern → Prop),
+    EquationPredicate (langGSLT L₂) →
+      EquationPredicate (langGSLT L₁)
+  map_id : ∀ (L : LanguageDef)
+    (ψ : EquationPredicate (langGSLT L)),
     mapHom (idLanguageMorphism L) ψ = ψ
   map_comp :
     ∀ {L₁ L₂ L₃ : LanguageDef}
       (m₁₂ : LanguageEqHom L₁ L₂)
       (m₂₃ : LanguageEqHom L₂ L₃)
-      (ψ : Pattern → Prop),
+      (ψ : EquationPredicate (langGSLT L₃)),
       mapHom (composeLanguageMorphism m₁₂ m₂₃) ψ =
         mapHom m₁₂ (mapHom m₂₃ ψ)
 
@@ -90,9 +108,9 @@ def runtimePredicatePullbackFunctor : IndexedPredFunctor where
 theorem diamond_witness_transport
     {L₁ L₂ : LanguageDef}
     (m : LanguageEqHom L₁ L₂)
-    {φ : Pattern → Prop} {p : Pattern}
+    {φ : EquationPredicate (langGSLT L₁)} {p : Pattern}
     (h : langDiamond L₁ φ p) :
-    ∃ q, langReduces L₁ p q ∧ φ q ∧
+    ∃ q, langSemanticReduces L₁ p q ∧ φ q ∧
       ∃ T, LangReducesStar L₂ (m.mapTerm p) T ∧ T = m.mapTerm q := by
   simpa using
     (LanguageMorphism.preserves_diamond (m := m) (φ := φ) (p := p) h)
@@ -102,9 +120,9 @@ theorem diamond_witness_transport_comp
     {L₁ L₂ L₃ : LanguageDef}
     (m₁₂ : LanguageEqHom L₁ L₂)
     (m₂₃ : LanguageEqHom L₂ L₃)
-    {φ : Pattern → Prop} {p : Pattern}
+    {φ : EquationPredicate (langGSLT L₁)} {p : Pattern}
     (h : langDiamond L₁ φ p) :
-    ∃ q, langReduces L₁ p q ∧ φ q ∧
+    ∃ q, langSemanticReduces L₁ p q ∧ φ q ∧
       ∃ T, LangReducesStar L₃
         ((composeLanguageMorphism m₁₂ m₂₃).mapTerm p) T ∧
         T = (composeLanguageMorphism m₁₂ m₂₃).mapTerm q := by
@@ -177,6 +195,63 @@ def comp {first middle last : GSLT.{uTerm}}
       earlier.liftIncoming middleStep
     exact ⟨sourcePredecessor, sourceStep,
       (congrArg later.mapTerm sourceEq).trans middleEq⟩
+
+end ModalTranslation
+
+namespace CoveredTranslation
+
+/-- Exact outgoing coverage descends from authored representatives to the
+semantic equation classes. -/
+def onSemanticTheories {source target : GSLT.{uTerm}}
+    (translation : CoveredTranslation source target) :
+    CoveredTranslation (semanticTheory source) (semanticTheory target) where
+  mapTerm := translation.toOperational.mapSemantic
+  mapEquiv := fun equal => congrArg translation.toOperational.mapSemantic equal
+  cover :=
+    { mapStep := translation.toOperational.mapSemanticStep
+      liftStep := by
+        intro sourceClass targetClass targetStep
+        induction sourceClass using Quotient.inductionOn with
+        | _ sourceTerm =>
+            induction targetClass using Quotient.inductionOn with
+            | _ targetTerm =>
+                have targetStep' :
+                    target.Step (translation.mapTerm sourceTerm) targetTerm :=
+                  (semanticStep_mk_iff_step target
+                    (translation.mapTerm sourceTerm) targetTerm).mp targetStep
+                obtain ⟨sourceTarget, sourceStep, imageEq⟩ :=
+                  translation.cover.liftStep targetStep'
+                refine ⟨Quotient.mk source.equations sourceTarget,
+                  semanticStep_mk sourceStep, ?_⟩
+                exact congrArg (Quotient.mk target.equations) imageEq }
+
+end CoveredTranslation
+
+namespace ModalTranslation
+
+/-- A bounded operational translation descends to a bounded translation of
+semantic equation classes. -/
+def onSemanticTheories {source target : GSLT.{uTerm}}
+    (translation : ModalTranslation source target) :
+    ModalTranslation (semanticTheory source) (semanticTheory target) where
+  toCoveredTranslation :=
+    LanguageIndexedModalFunctor.CoveredTranslation.onSemanticTheories
+      translation.toCoveredTranslation
+  liftIncoming := by
+    intro sourceClass targetClass targetStep
+    induction sourceClass using Quotient.inductionOn with
+    | _ sourceTerm =>
+        induction targetClass using Quotient.inductionOn with
+        | _ targetTerm =>
+            have targetStep' :
+                target.Step targetTerm (translation.mapTerm sourceTerm) :=
+              (semanticStep_mk_iff_step target targetTerm
+                (translation.mapTerm sourceTerm)).mp targetStep
+            obtain ⟨sourcePredecessor, sourceStep, imageEq⟩ :=
+              translation.liftIncoming targetStep'
+            refine ⟨Quotient.mk source.equations sourcePredecessor,
+              semanticStep_mk sourceStep, ?_⟩
+            exact congrArg (Quotient.mk target.equations) imageEq
 
 end ModalTranslation
 
@@ -282,17 +357,25 @@ end ModalPredicateTheory
 
 /-- The operational modal fragment generated by one abstract GSLT. -/
 def oslfModalObject (theory : GSLT.{uTerm}) : ModalPredicateTheory.{uTerm} where
-  State := theory.Term
-  diamond := gsltDiamond theory
-  box := gsltBox theory
-  galois := gsltGalois theory
+  State := SemanticTerm theory
+  diamond p := Set.ofPred (equationQuotientDiamond theory (· ∈ p))
+  box p := Set.ofPred (equationQuotientBox theory (· ∈ p))
+  galois p q := equationQuotientGalois theory (· ∈ p) (· ∈ q)
 
-/-- The categorical modal object is a reduct of the existing `gsltOSLF`
-construction, not a second semantics. -/
+/-- The categorical modal object is the quotient presentation of the sole
+generated `gsltOSLF`: both modalities commute with predicate descent. -/
 theorem oslfModalObject_agrees_gsltOSLF (theory : GSLT.{uTerm}) :
-    (oslfModalObject theory).diamond = (gsltOSLF theory).diamond ∧
-      (oslfModalObject theory).box = (gsltOSLF theory).box :=
-  ⟨rfl, rfl⟩
+    (∀ predicate : EquationPredicate theory,
+      (oslfModalObject theory).diamond (Set.ofPred (descendPredicate theory predicate)) =
+        Set.ofPred (descendPredicate theory ((gsltOSLF theory).diamond predicate))) ∧
+    (∀ predicate : EquationPredicate theory,
+      (oslfModalObject theory).box (Set.ofPred (descendPredicate theory predicate)) =
+        Set.ofPred (descendPredicate theory ((gsltOSLF theory).box predicate))) := by
+  constructor
+  · intro predicate
+    exact congrArg Set.ofPred (descend_semanticDiamond theory predicate).symm
+  · intro predicate
+    exact congrArg Set.ofPred (descend_semanticBox theory predicate).symm
 
 namespace CoveredTranslation
 
@@ -301,30 +384,30 @@ change-of-base. -/
 theorem preimage_diamond {source target : GSLT.{uTerm}}
     (translation : CoveredTranslation source target)
     (predicate : Set target.Term) :
-    Set.preimage translation.mapTerm (gsltDiamond target predicate) =
-      gsltDiamond source (Set.preimage translation.mapTerm predicate) := by
+    Set.preimage translation.mapTerm (Set.ofPred (gsltDiamond target (· ∈ predicate))) =
+      Set.ofPred (gsltDiamond source (· ∈ Set.preimage translation.mapTerm predicate)) := by
   ext sourceTerm
   constructor
   · intro targetDiamond
-    change gsltDiamond target predicate (translation.mapTerm sourceTerm) at targetDiamond
+    change gsltDiamond target (· ∈ predicate) (translation.mapTerm sourceTerm) at targetDiamond
     obtain ⟨targetTerm, targetStep, targetMeaning⟩ :=
-      (gsltDiamond_spec target predicate (translation.mapTerm sourceTerm)).mp
+      (gsltDiamond_spec target (· ∈ predicate) (translation.mapTerm sourceTerm)).mp
         targetDiamond
     obtain ⟨sourceTarget, sourceStep, targetEq⟩ :=
       translation.cover.liftStep targetStep
     apply (gsltDiamond_spec source
-      (Set.preimage translation.mapTerm predicate) sourceTerm).mpr
+      (· ∈ Set.preimage translation.mapTerm predicate) sourceTerm).mpr
     refine ⟨sourceTarget, sourceStep, ?_⟩
-    change predicate (translation.mapTerm sourceTarget)
+    change translation.mapTerm sourceTarget ∈ predicate
     simpa [targetEq] using targetMeaning
   · intro sourceDiamond
-    change gsltDiamond source (Set.preimage translation.mapTerm predicate)
+    change gsltDiamond source (· ∈ Set.preimage translation.mapTerm predicate)
       sourceTerm at sourceDiamond
     obtain ⟨sourceTarget, sourceStep, targetMeaning⟩ :=
       (gsltDiamond_spec source
-        (Set.preimage translation.mapTerm predicate) sourceTerm).mp sourceDiamond
-    change gsltDiamond target predicate (translation.mapTerm sourceTerm)
-    apply (gsltDiamond_spec target predicate
+        (· ∈ Set.preimage translation.mapTerm predicate) sourceTerm).mp sourceDiamond
+    change gsltDiamond target (· ∈ predicate) (translation.mapTerm sourceTerm)
+    apply (gsltDiamond_spec target (· ∈ predicate)
       (translation.mapTerm sourceTerm)).mpr
     exact ⟨translation.mapTerm sourceTarget,
       translation.cover.mapStep sourceStep, targetMeaning⟩
@@ -335,31 +418,34 @@ namespace OperationalTranslation
 
 /-- Exact diamond change-of-base reconstructs the outgoing back condition.
 Thus the target cannot hide an invented successor at an image state. -/
-def coverOfDiamondCommutation {source target : GSLT.{uTerm}}
+theorem coverOfDiamondCommutation {source target : GSLT.{uTerm}}
     (translation : OperationalTranslation source target)
     (commutes : ∀ predicate : Set target.Term,
-      Set.preimage translation.mapTerm (gsltDiamond target predicate) =
-        gsltDiamond source (Set.preimage translation.mapTerm predicate)) :
-    StepCover source target translation.mapTerm where
-  mapStep := translation.mapStep
-  liftStep := by
+      Set.preimage translation.mapTerm (Set.ofPred (gsltDiamond target (· ∈ predicate))) =
+        Set.ofPred (gsltDiamond source (· ∈ Set.preimage translation.mapTerm predicate))) :
+    StepCover source target translation.mapTerm := by
+  constructor
+  · exact translation.mapStep
+  ·
     intro sourceTerm targetTerm targetStep
     let predicate : Set target.Term := Set.singleton targetTerm
     have targetWitness :
         sourceTerm ∈ Set.preimage translation.mapTerm
-          (gsltDiamond target predicate) := by
-      change gsltDiamond target predicate (translation.mapTerm sourceTerm)
-      exact (gsltDiamond_spec target predicate
+          (Set.ofPred (gsltDiamond target (· ∈ predicate))) := by
+      change gsltDiamond target (· ∈ predicate) (translation.mapTerm sourceTerm)
+      exact (gsltDiamond_spec target (· ∈ predicate)
         (translation.mapTerm sourceTerm)).mpr
           ⟨targetTerm, targetStep, Set.mem_singleton targetTerm⟩
     have sourceWitness :
         gsltDiamond source
-          (Set.preimage translation.mapTerm predicate) sourceTerm := by
+          (· ∈ Set.preimage translation.mapTerm predicate) sourceTerm := by
+      change sourceTerm ∈ Set.ofPred (gsltDiamond source
+        (· ∈ Set.preimage translation.mapTerm predicate))
       rw [← commutes predicate]
       exact targetWitness
     obtain ⟨sourceTarget, sourceStep, imageInSingleton⟩ :=
       (gsltDiamond_spec source
-        (Set.preimage translation.mapTerm predicate) sourceTerm).mp
+        (· ∈ Set.preimage translation.mapTerm predicate) sourceTerm).mp
           sourceWitness
     exact ⟨sourceTarget, sourceStep,
       Set.mem_singleton_iff.mp imageInSingleton⟩
@@ -370,8 +456,8 @@ theorem diamondCommutation_iff_covered
     {source target : GSLT.{uTerm}}
     (translation : OperationalTranslation source target) :
     (∀ predicate : Set target.Term,
-      Set.preimage translation.mapTerm (gsltDiamond target predicate) =
-        gsltDiamond source (Set.preimage translation.mapTerm predicate)) ↔
+      Set.preimage translation.mapTerm (Set.ofPred (gsltDiamond target (· ∈ predicate))) =
+        Set.ofPred (gsltDiamond source (· ∈ Set.preimage translation.mapTerm predicate))) ↔
       Nonempty (StepCover source target translation.mapTerm) := by
   constructor
   · intro commutes
@@ -393,31 +479,31 @@ change-of-base. -/
 theorem preimage_box {source target : GSLT.{uTerm}}
     (translation : ModalTranslation source target)
     (predicate : Set target.Term) :
-    Set.preimage translation.mapTerm (gsltBox target predicate) =
-      gsltBox source (Set.preimage translation.mapTerm predicate) := by
+    Set.preimage translation.mapTerm (Set.ofPred (gsltBox target (· ∈ predicate))) =
+      Set.ofPred (gsltBox source (· ∈ Set.preimage translation.mapTerm predicate)) := by
   ext sourceTerm
   constructor
   · intro targetBox
-    change gsltBox target predicate (translation.mapTerm sourceTerm) at targetBox
+    change gsltBox target (· ∈ predicate) (translation.mapTerm sourceTerm) at targetBox
     apply (gsltBox_spec source
-      (Set.preimage translation.mapTerm predicate) sourceTerm).mpr
+      (· ∈ Set.preimage translation.mapTerm predicate) sourceTerm).mpr
     intro sourcePredecessor sourceStep
-    exact (gsltBox_spec target predicate
+    exact (gsltBox_spec target (· ∈ predicate)
       (translation.mapTerm sourceTerm)).mp targetBox
         (translation.mapTerm sourcePredecessor)
         (translation.cover.mapStep sourceStep)
   · intro sourceBox
-    change gsltBox source (Set.preimage translation.mapTerm predicate)
+    change gsltBox source (· ∈ Set.preimage translation.mapTerm predicate)
       sourceTerm at sourceBox
-    apply (gsltBox_spec target predicate
+    apply (gsltBox_spec target (· ∈ predicate)
       (translation.mapTerm sourceTerm)).mpr
     intro targetPredecessor targetStep
     obtain ⟨sourcePredecessor, sourceStep, predecessorEq⟩ :=
       translation.liftIncoming targetStep
     have sourceMeaning :=
-      (gsltBox_spec source (Set.preimage translation.mapTerm predicate)
+      (gsltBox_spec source (· ∈ Set.preimage translation.mapTerm predicate)
         sourceTerm).mp sourceBox sourcePredecessor sourceStep
-    change predicate (translation.mapTerm sourcePredecessor) at sourceMeaning
+    change translation.mapTerm sourcePredecessor ∈ predicate at sourceMeaning
     simpa [predecessorEq] using sourceMeaning
 
 end ModalTranslation
@@ -430,34 +516,34 @@ theorem incomingCoverageOfBoxCommutation
     {source target : GSLT.{uTerm}}
     (translation : CoveredTranslation source target)
     (commutes : ∀ predicate : Set target.Term,
-      Set.preimage translation.mapTerm (gsltBox target predicate) =
-        gsltBox source (Set.preimage translation.mapTerm predicate)) :
+      Set.preimage translation.mapTerm (Set.ofPred (gsltBox target (· ∈ predicate))) =
+        Set.ofPred (gsltBox source (· ∈ Set.preimage translation.mapTerm predicate))) :
     ∀ {sourceTerm targetTerm},
       target.Step targetTerm (translation.mapTerm sourceTerm) →
         ∃ sourcePredecessor,
           source.Step sourcePredecessor sourceTerm ∧
             translation.mapTerm sourcePredecessor = targetTerm := by
   intro sourceTerm targetTerm targetStep
-  let predecessorImage : Set target.Term := fun candidate =>
+  let predecessorImage : Set target.Term := Set.ofPred fun candidate =>
     ∃ sourcePredecessor,
       source.Step sourcePredecessor sourceTerm ∧
         translation.mapTerm sourcePredecessor = candidate
   have sourceBox :
       gsltBox source
-        (Set.preimage translation.mapTerm predecessorImage) sourceTerm := by
+        (· ∈ Set.preimage translation.mapTerm predecessorImage) sourceTerm := by
     apply (gsltBox_spec source
-      (Set.preimage translation.mapTerm predecessorImage) sourceTerm).mpr
+      (· ∈ Set.preimage translation.mapTerm predecessorImage) sourceTerm).mpr
     intro sourcePredecessor sourceStep
     exact ⟨sourcePredecessor, sourceStep, rfl⟩
   have targetBox :
-      gsltBox target predecessorImage
+      gsltBox target (· ∈ predecessorImage)
         (translation.mapTerm sourceTerm) := by
     have sourceMembership :
-        gsltBox source
-          (Set.preimage translation.mapTerm predecessorImage) sourceTerm := sourceBox
+        sourceTerm ∈ Set.ofPred (gsltBox source
+          (· ∈ Set.preimage translation.mapTerm predecessorImage)) := sourceBox
     rw [← commutes predecessorImage] at sourceMembership
     exact sourceMembership
-  exact (gsltBox_spec target predecessorImage
+  exact (gsltBox_spec target (· ∈ predecessorImage)
     (translation.mapTerm sourceTerm)).mp targetBox targetTerm targetStep
 
 /-- An outgoing-covered translation commutes with every box exactly iff it
@@ -466,8 +552,8 @@ theorem boxCommutation_iff_incomingCovered
     {source target : GSLT.{uTerm}}
     (translation : CoveredTranslation source target) :
     (∀ predicate : Set target.Term,
-      Set.preimage translation.mapTerm (gsltBox target predicate) =
-        gsltBox source (Set.preimage translation.mapTerm predicate)) ↔
+      Set.preimage translation.mapTerm (Set.ofPred (gsltBox target (· ∈ predicate))) =
+        Set.ofPred (gsltBox source (· ∈ Set.preimage translation.mapTerm predicate))) ↔
       (∀ {sourceTerm targetTerm},
         target.Step targetTerm (translation.mapTerm sourceTerm) →
           ∃ sourcePredecessor,
@@ -494,11 +580,11 @@ theorem modalCommutation_iff_hasModalExtension
     {source target : GSLT.{uTerm}}
     (translation : OperationalTranslation source target) :
     ((∀ predicate : Set target.Term,
-        Set.preimage translation.mapTerm (gsltDiamond target predicate) =
-          gsltDiamond source (Set.preimage translation.mapTerm predicate)) ∧
+        Set.preimage translation.mapTerm (Set.ofPred (gsltDiamond target (· ∈ predicate))) =
+          Set.ofPred (gsltDiamond source (· ∈ Set.preimage translation.mapTerm predicate))) ∧
       (∀ predicate : Set target.Term,
-        Set.preimage translation.mapTerm (gsltBox target predicate) =
-          gsltBox source (Set.preimage translation.mapTerm predicate))) ↔
+        Set.preimage translation.mapTerm (Set.ofPred (gsltBox target (· ∈ predicate))) =
+          Set.ofPred (gsltBox source (· ∈ Set.preimage translation.mapTerm predicate)))) ↔
       ∃ modal : ModalTranslation source target,
         modal.toCoveredTranslation.toOperational = translation := by
   constructor
@@ -539,10 +625,24 @@ morphism. -/
 def pullback {source target : GSLT.{uTerm}}
     (translation : ModalTranslation source target) :
     ModalPredicateTheory.Hom (oslfModalObject target) (oslfModalObject source) where
-  mapPred := CompleteLatticeHom.setPreimage translation.mapTerm
-  map_diamond := LanguageIndexedModalFunctor.CoveredTranslation.preimage_diamond
-    translation.toCoveredTranslation
-  map_box := LanguageIndexedModalFunctor.ModalTranslation.preimage_box translation
+  mapPred := CompleteLatticeHom.setPreimage
+    translation.onSemanticTheories.mapTerm
+  map_diamond := by
+    intro predicate
+    change Set.preimage translation.onSemanticTheories.mapTerm
+        (Set.ofPred (gsltDiamond (semanticTheory target) (· ∈ predicate))) =
+      Set.ofPred (gsltDiamond (semanticTheory source)
+        (· ∈ Set.preimage translation.onSemanticTheories.mapTerm predicate))
+    exact LanguageIndexedModalFunctor.CoveredTranslation.preimage_diamond
+      translation.onSemanticTheories.toCoveredTranslation predicate
+  map_box := by
+    intro predicate
+    change Set.preimage translation.onSemanticTheories.mapTerm
+        (Set.ofPred (gsltBox (semanticTheory target) (· ∈ predicate))) =
+      Set.ofPred (gsltBox (semanticTheory source)
+        (· ∈ Set.preimage translation.onSemanticTheories.mapTerm predicate))
+    exact LanguageIndexedModalFunctor.ModalTranslation.preimage_box
+      translation.onSemanticTheories predicate
 
 end ModalTranslation
 
@@ -555,10 +655,18 @@ def oslfModalFunctor :
   map translation := translation.unop.pullback
   map_id object := by
     apply ModalPredicateTheory.Hom.ext
-    rfl
+    apply CompleteLatticeHom.ext
+    intro predicate
+    ext term
+    induction term using Quotient.inductionOn with
+    | _ representative => rfl
   map_comp earlier later := by
     apply ModalPredicateTheory.Hom.ext
-    rfl
+    apply CompleteLatticeHom.ext
+    intro predicate
+    ext term
+    induction term using Quotient.inductionOn with
+    | _ representative => rfl
 
 /-! ## Reification and the categorical status of native presentations -/
 
@@ -574,16 +682,16 @@ abbrev ReifiedNativeTheory
 /-- The native-type categories generated by the established NTT functor form
 its essential image in `Cat`; they are not literally a subcategory of GSLTs. -/
 abbrev NativeTypeEssentialImage :=
-  Mettapedia.OSLF.NativeType.nativeTypeFunctor.EssImageSubcategory
+  Mettapedia.OSLF.PresheafNativeType.nativeTypeFunctor.EssImageSubcategory
 
 /-- Every native-type category generated from a lambda theory belongs to the
 actual NTT functor's essential image. -/
 theorem nativeType_obj_mem_essentialImage
     (theory : Mettapedia.CategoryTheory.LambdaTheories.LambdaTheory) :
-    Mettapedia.OSLF.NativeType.nativeTypeFunctor.essImage
-      (Mettapedia.OSLF.NativeType.nativeTypeFunctor.obj theory) :=
+    Mettapedia.OSLF.PresheafNativeType.nativeTypeFunctor.essImage
+      (Mettapedia.OSLF.PresheafNativeType.nativeTypeFunctor.obj theory) :=
   CategoryTheory.Functor.obj_mem_essImage
-    Mettapedia.OSLF.NativeType.nativeTypeFunctor theory
+    Mettapedia.OSLF.PresheafNativeType.nativeTypeFunctor theory
 
 /-- Reifying an OSLF construction is ordinary composition of functors. -/
 def reifiedOSLF
@@ -647,6 +755,20 @@ structure SuccessorEnumeration (theory : GSLT.{uTerm}) where
   mem_iff : ∀ source target,
     target ∈ successors source ↔ theory.Step source target
 
+/-- A finite enumeration of one representative of every reachable equation
+class.  Unlike `SuccessorEnumeration`, this interface remains realizable when
+one semantic successor class has infinitely many authored representatives.
+Every listed representative is a genuine step, and every genuine step is
+covered up to the theory's own equation relation. -/
+structure SuccessorClassEnumeration (theory : GSLT.{uTerm}) where
+  successors : theory.Term → List theory.Term
+  sound : ∀ source target,
+    target ∈ successors source → theory.Step source target
+  complete : ∀ source target,
+    theory.Step source target →
+      ∃ representative ∈ successors source,
+        theory.Equiv target representative
+
 /-- A finite extensional enumeration of all one-step predecessors. -/
 structure PredecessorEnumeration (theory : GSLT.{uTerm}) where
   predecessors : theory.Term → List theory.Term
@@ -660,6 +782,15 @@ structure CanonicalEquationNormalizer (theory : GSLT.{uTerm}) where
   sound : ∀ term, theory.Equiv term (normalize term)
   complete : ∀ left right,
     theory.Equiv left right ↔ normalize left = normalize right
+
+/-- The finite endpoint-level runtime needed to execute the quotient
+transition system without choosing quotient representatives inside the
+kernel.  It deliberately says nothing about derivation evidence: languages
+whose consumers distinguish proofs additionally require an exact
+proof-relevant realization. -/
+structure QuotientEndpointRuntime (theory : GSLT.{uTerm}) where
+  equationNormalizer : CanonicalEquationNormalizer theory
+  successorClasses : SuccessorClassEnumeration theory
 
 /-- An executable normalizer for operational reduction. -/
 structure ReductionNormalizer (theory : GSLT.{uTerm}) where
@@ -704,7 +835,101 @@ def toStepDecision {theory : GSLT.{uTerm}}
 
 end SuccessorEnumeration
 
+namespace SuccessorClassEnumeration
+
+/-- Exact successor-class enumeration transports across a structural GSLT
+isomorphism.  This is the executable counterpart of changing syntax without
+changing either static equations or operational behavior. -/
+def transport {source target : GSLT.{uTerm}}
+    (isomorphism : GSLT.StructuralIsomorphism source target)
+    (enumeration : SuccessorClassEnumeration target) :
+    SuccessorClassEnumeration source where
+  successors sourceTerm :=
+    (enumeration.successors (isomorphism.termEquiv sourceTerm)).map
+      isomorphism.termEquiv.symm
+  sound := by
+    intro sourceTerm targetTerm member
+    obtain ⟨representative, representativeMember, rfl⟩ :=
+      List.mem_map.mp member
+    apply (isomorphism.step_iff _ _).mp
+    simpa using enumeration.sound
+      (isomorphism.termEquiv sourceTerm) representative representativeMember
+  complete := by
+    intro sourceTerm targetTerm step
+    have mappedStep := (isomorphism.step_iff sourceTerm targetTerm).mpr step
+    obtain ⟨representative, representativeMember, equivalent⟩ :=
+      enumeration.complete _ _ mappedStep
+    refine ⟨isomorphism.termEquiv.symm representative, ?_, ?_⟩
+    · exact List.mem_map.mpr ⟨representative, representativeMember, rfl⟩
+    · apply (isomorphism.equiv_iff _ _).mp
+      simpa using equivalent
+
+/-- The finite runtime list, projected to semantic equation classes.  The
+input remains an authored representative so a kernel can compute it without
+choosing a representative from a quotient. -/
+def quotientSuccessorsAt {theory : GSLT.{uTerm}}
+    (enumeration : SuccessorClassEnumeration theory)
+    (source : theory.Term) : List (SemanticTerm theory) :=
+  (enumeration.successors source).map
+    (Quotient.mk theory.equations)
+
+/-- Representative soundness and class coverage are exactly an all-input
+successor enumeration for the quotient semantics. -/
+theorem mem_quotientSuccessorsAt_iff_semanticStep
+    {theory : GSLT.{uTerm}}
+    (enumeration : SuccessorClassEnumeration theory)
+    (source target : theory.Term) :
+    Quotient.mk theory.equations target ∈
+        enumeration.quotientSuccessorsAt source ↔
+      SemanticStep theory
+        (Quotient.mk theory.equations source)
+        (Quotient.mk theory.equations target) := by
+  constructor
+  · intro member
+    obtain ⟨representative, representativeMember, classEquality⟩ :=
+      List.mem_map.mp member
+    have step := semanticStep_mk
+      (enumeration.sound source representative representativeMember)
+    rw [classEquality] at step
+    exact step
+  · intro step
+    have authoredStep :=
+      (semanticStep_mk_iff_step theory source target).mp step
+    obtain ⟨representative, representativeMember, equivalent⟩ :=
+      enumeration.complete source target authoredStep
+    apply List.mem_map.mpr
+    exact ⟨representative, representativeMember,
+      (Quotient.sound equivalent).symm⟩
+
+end SuccessorClassEnumeration
+
 namespace CanonicalEquationNormalizer
+
+/-- Exact equation normalization transports across a structural GSLT
+isomorphism.  The transported algorithm normalizes in the target
+representation and maps the canonical result back. -/
+def transport {source target : GSLT.{uTerm}}
+    (isomorphism : GSLT.StructuralIsomorphism source target)
+    (normalizer : CanonicalEquationNormalizer target) :
+    CanonicalEquationNormalizer source where
+  normalize term :=
+    isomorphism.termEquiv.symm
+      (normalizer.normalize (isomorphism.termEquiv term))
+  sound := by
+    intro term
+    apply (isomorphism.equiv_iff _ _).mp
+    simpa using normalizer.sound (isomorphism.termEquiv term)
+  complete := by
+    intro left right
+    constructor
+    · intro equivalent
+      have mappedEquivalent := (isomorphism.equiv_iff left right).mpr equivalent
+      exact congrArg isomorphism.termEquiv.symm
+        ((normalizer.complete _ _).mp mappedEquivalent)
+    · intro equality
+      apply (isomorphism.equiv_iff left right).mp
+      apply (normalizer.complete _ _).mpr
+      exact isomorphism.termEquiv.symm.injective equality
 
 /-- A canonical equation normalizer yields exact equation decision whenever
 normal-form equality is decidable. -/
@@ -718,11 +943,54 @@ def toEquationDecision {theory : GSLT.{uTerm}}
 
 end CanonicalEquationNormalizer
 
+namespace QuotientEndpointRuntime
+
+/-- Run the successor-class enumerator only after selecting the proved
+canonical representative of the source class. -/
+def normalizedSuccessorClassesAt {theory : GSLT.{uTerm}}
+    (runtime : QuotientEndpointRuntime theory)
+    (source : theory.Term) : List (SemanticTerm theory) :=
+  runtime.successorClasses.quotientSuccessorsAt
+    (runtime.equationNormalizer.normalize source)
+
+/-- Normalizing before enumeration neither loses nor invents a semantic
+edge.  This is the all-input contract an endpoint-level generated runtime
+must preserve and reflect. -/
+theorem mem_normalizedSuccessorClassesAt_iff_semanticStep
+    {theory : GSLT.{uTerm}}
+    (runtime : QuotientEndpointRuntime theory)
+    (source target : theory.Term) :
+    Quotient.mk theory.equations target ∈
+        runtime.normalizedSuccessorClassesAt source ↔
+      SemanticStep theory
+        (Quotient.mk theory.equations source)
+        (Quotient.mk theory.equations target) := by
+  rw [normalizedSuccessorClassesAt,
+    runtime.successorClasses.mem_quotientSuccessorsAt_iff_semanticStep]
+  rw [← Quotient.sound (runtime.equationNormalizer.sound source)]
+
+/-- Endpoint runtimes transport across exact structural isomorphisms of
+GSLTs. -/
+def transport {source target : GSLT.{uTerm}}
+    (isomorphism : GSLT.StructuralIsomorphism source target)
+    (runtime : QuotientEndpointRuntime target) :
+    QuotientEndpointRuntime source where
+  equationNormalizer := runtime.equationNormalizer.transport isomorphism
+  successorClasses := runtime.successorClasses.transport isomorphism
+
+end QuotientEndpointRuntime
+
+#print axioms SuccessorClassEnumeration.transport
+#print axioms SuccessorClassEnumeration.mem_quotientSuccessorsAt_iff_semanticStep
+#print axioms CanonicalEquationNormalizer.transport
+#print axioms QuotientEndpointRuntime.mem_normalizedSuccessorClassesAt_iff_semanticStep
+#print axioms QuotientEndpointRuntime.transport
+
 /-- Exact endpoint semantics and proof-relevant semantics are separate
 requirements.  A proof-relevant native implementation must be compared by an
 `ExactTranslation`, not merely by equality of proposition-valued steps. -/
 abbrev ProofRelevantRequirement :=
-  Mettapedia.GSLT.ProofRelevantPresentation.ExactTranslation
+  Mettapedia.GSLT.ProofRelevant.ExactTranslation
 
 end EffectiveStructure
 
@@ -730,18 +998,10 @@ end EffectiveStructure
 
 namespace Canary
 
-@[reducible] private def discreteUnit : GSLT where
-  Term := Unit
-  equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
-  rewrites := fun _ _ => False
-  rewrites_resp_left := by
-    intro _ _ _ _ impossible
-    exact impossible.elim
-  rewrites_resp_right := by
-    intro _ _ _ impossible _
-    exact impossible.elim
+@[reducible] def discreteUnit : GSLT :=
+  GSLT.stepFree (Unit)
 
-@[reducible] private def outgoingExtra : GSLT where
+@[reducible] def outgoingExtra : GSLT where
   Term := Bool
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun source target => source = false ∧ target = true
@@ -755,7 +1015,7 @@ namespace Canary
     exact step
 
 /-- A forward-only map can ignore an invented outgoing target edge. -/
-private def forwardToOutgoingExtra :
+def forwardToOutgoingExtra :
     OperationalTranslation discreteUnit outgoingExtra where
   mapTerm := fun _ => false
   mapEquiv := by
@@ -770,24 +1030,24 @@ private def forwardToOutgoingExtra :
 /-- Forward preservation alone does not make diamond commute with pullback. -/
 theorem forward_only_does_not_preserve_diamond :
     Set.preimage forwardToOutgoingExtra.mapTerm
-        (gsltDiamond outgoingExtra (Set.singleton true)) ≠
-      gsltDiamond discreteUnit
-        (Set.preimage forwardToOutgoingExtra.mapTerm (Set.singleton true)) := by
+        (Set.ofPred (gsltDiamond outgoingExtra (· ∈ Set.singleton true))) ≠
+      Set.ofPred (gsltDiamond discreteUnit
+        (· ∈ Set.preimage forwardToOutgoingExtra.mapTerm (Set.singleton true))) := by
   intro equalSets
   have observed :
       () ∈ Set.preimage forwardToOutgoingExtra.mapTerm
-        (gsltDiamond outgoingExtra (Set.singleton true)) := by
-    change gsltDiamond outgoingExtra (Set.singleton true) false
-    apply (gsltDiamond_spec outgoingExtra (Set.singleton true) false).mpr
+        (Set.ofPred (gsltDiamond outgoingExtra (· ∈ Set.singleton true))) := by
+    change gsltDiamond outgoingExtra (· ∈ Set.singleton true) false
+    apply (gsltDiamond_spec outgoingExtra (· ∈ Set.singleton true) false).mpr
     exact ⟨true, ⟨rfl, rfl⟩, Set.mem_singleton true⟩
   rw [equalSets] at observed
   change gsltDiamond discreteUnit
-    (Set.preimage forwardToOutgoingExtra.mapTerm (Set.singleton true)) () at observed
+    (· ∈ Set.preimage forwardToOutgoingExtra.mapTerm (Set.singleton true)) () at observed
   obtain ⟨target, impossible, _⟩ :=
     (gsltDiamond_spec discreteUnit _ ()).mp observed
   exact impossible.elim
 
-@[reducible] private def incomingExtra : GSLT where
+@[reducible] def incomingExtra : GSLT where
   Term := Bool
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun source target => source = true ∧ target = false
@@ -801,7 +1061,7 @@ theorem forward_only_does_not_preserve_diamond :
     exact step
 
 /-- Outgoing coverage alone can still miss an incoming target edge. -/
-private def coveredToIncomingExtra :
+def coveredToIncomingExtra :
     CoveredTranslation discreteUnit incomingExtra where
   mapTerm := fun _ => false
   mapEquiv := by
@@ -820,20 +1080,20 @@ private def coveredToIncomingExtra :
 /-- Outgoing coverage is insufficient for exact box transport. -/
 theorem outgoing_coverage_does_not_preserve_box :
     Set.preimage coveredToIncomingExtra.mapTerm
-        (gsltBox incomingExtra (Set.singleton false)) ≠
-      gsltBox discreteUnit
-        (Set.preimage coveredToIncomingExtra.mapTerm (Set.singleton false)) := by
+        (Set.ofPred (gsltBox incomingExtra (· ∈ Set.singleton false))) ≠
+      Set.ofPred (gsltBox discreteUnit
+        (· ∈ Set.preimage coveredToIncomingExtra.mapTerm (Set.singleton false))) := by
   intro equalSets
   have sourceBox :
-      gsltBox discreteUnit
-        (Set.preimage coveredToIncomingExtra.mapTerm (Set.singleton false)) () := by
+      () ∈ Set.ofPred (gsltBox discreteUnit
+        (· ∈ Set.preimage coveredToIncomingExtra.mapTerm (Set.singleton false))) := by
     apply (gsltBox_spec discreteUnit _ ()).mpr
     intro source impossible
     exact impossible.elim
   rw [← equalSets] at sourceBox
-  change gsltBox incomingExtra (Set.singleton false) false at sourceBox
+  change gsltBox incomingExtra (· ∈ Set.singleton false) false at sourceBox
   have trueIsFalse :=
-    (gsltBox_spec incomingExtra (Set.singleton false) false).mp sourceBox
+    (gsltBox_spec incomingExtra (· ∈ Set.singleton false) false).mp sourceBox
       true ⟨rfl, rfl⟩
   exact Bool.false_ne_true (Set.mem_singleton_iff.mp trueIsFalse).symm
 
@@ -851,7 +1111,7 @@ theorem no_modal_extension_of_incoming_gap :
     translation.liftIncoming targetStep
   exact impossible.elim
 
-@[reducible] private def completeNat : GSLT where
+@[reducible] def completeNat : GSLT where
   Term := Nat
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun _ _ => True
@@ -900,6 +1160,7 @@ end Canary
 #print axioms oslfModalObject_agrees_gsltOSLF
 #print axioms nativeType_obj_mem_essentialImage
 #print axioms reifiedOSLF_obj_mem_essentialImage
+#print axioms EffectiveStructure.SuccessorClassEnumeration.mem_quotientSuccessorsAt_iff_semanticStep
 #print axioms Canary.forward_only_does_not_preserve_diamond
 #print axioms Canary.outgoing_coverage_does_not_preserve_box
 #print axioms Canary.completeNat_has_no_finite_successor_enumeration

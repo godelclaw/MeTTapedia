@@ -556,6 +556,9 @@ def generatedCost (n : ℕ) (β : ℝ) : C(Field n, ℝ) where
   continuous_toFun := continuous_const.sub ((coupledDensity n 4 β).continuous.log
     (fun V => (coupled_pos β V).ne'))
 
+private theorem generatedCost_apply (n : ℕ) (β : ℝ) (V : Field n) :
+    generatedCost n β V = peaks n β - Real.log (coupledDensity n 4 β V) := rfl
+
 theorem generatedCost_gauge (β : ℝ) (g : StrongCouplingCrossing.Site 4 n → SU2)
     (V : Field n) : generatedCost n β (WilsonDyadicGeometry.gaugeAct g V) =
       generatedCost n β V := by
@@ -638,7 +641,7 @@ theorem maximalChange_iff (b β : ℝ) (F : C(Field n,ℝ)) (V : Field n) (x : �
   simp only [maximalChange,ContinuousMap.coe_mk,le_min_iff]
   apply and_congr_right
   intro _
-  simp only [generatedCost,ContinuousMap.coe_mk]
+  rw [generatedCost_apply]
   constructor <;> intro hx <;> linarith
 
 theorem maximalChange_bound {b β z L : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) (hβ : 0 ≤ β)
@@ -655,7 +658,7 @@ theorem maximalChange_bound {b β z L : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) (hβ
     (Real.exp_pos _),Real.log_mul (coupled_pos β V).ne' (Real.exp_pos _).ne',
     Real.log_exp,Real.log_exp]
   have hw := mul_le_mul_of_nonneg_left hh (sub_nonneg.mpr hb')
-  simp only [generatedCost,ContinuousMap.coe_mk] at hw he
+  rw [generatedCost_apply] at hw he
   linarith only [hw,he]
 
 
@@ -680,6 +683,7 @@ theorem change_le_maximal {b β : ℝ} (hb : 0 < b) (hβ : 0 ≤ β)
     (localBound : ∀ U, ∀ i ∈ S, R i (β * plaquetteAction i V) ≤
       u i * (β * ∑ q ∈ box i, energy V U q)) :
     change b β S box u R V ≤ maximalChange b β (fullChange β S R) V := by
+  change _ ≤ min (fullChange β S R V) (b * generatedCost n β V)
   apply le_min
   · exact sum_le_sum fun p _ => sub_nonneg.mp
       (retained_nonneg b S box u (fun i => R i (β * plaquetteAction i V)) hb p)
@@ -742,7 +746,7 @@ def retainedChange (b β : ℝ) (F : C(Field n,ℝ)) : C(Field n,ℝ) :=
 
 theorem retainedChange_eq (b β : ℝ) (F : C(Field n,ℝ)) (V : Field n) :
     retainedChange b β F V = max (F V - b * generatedCost n β V) 0 := by
-  change F V - min (F V) _ = _
+  change F V - min (F V) (b * generatedCost n β V) = _
   rcases le_total (F V) (b * generatedCost n β V) with h | h
   · rw [min_eq_left h,max_eq_right (sub_nonpos.mpr h),sub_self]
   rw [min_eq_right h,max_eq_left (sub_nonneg.mpr h)]
@@ -1320,8 +1324,11 @@ theorem continuous_energy (q : Item n) : Continuous (fun x : Field n × Field (d
   | inr l =>
     have hm := (continuous_mean l).comp
       (continuous_snd (X:=Field n) (Y:=Field (doubleIndex n)))
-    exact continuous_const.mul (hm.norm.sub (continuous_pairing.comp
-      (((continuous_apply l).comp continuous_fst).prodMk hm)))
+    have hv := (continuous_apply l).comp
+      (continuous_fst (X:=Field n) (Y:=Field (doubleIndex n)))
+    have hp := continuous_pairing.comp (hv.prodMk hm)
+    have h := (hm.norm.sub hp).const_mul (4:ℝ)
+    exact h
 
 /-- Only the specified terms of the first Wilson and kernel action
 enter the minimization. The other fine variables are redundant. -/
@@ -1394,6 +1401,10 @@ def correction (A : Finset (Plaquette 4 n)) : C(Field n,ℝ) where
     (((value β R (A ∩ P.faces)).continuous.sub
       (continuous_const.mul (liftPrice P.items).continuous)).max continuous_const)
 
+private theorem correction_apply (A : Finset (Plaquette 4 n)) (V : Field n) :
+    correction P β R A V = 21/20 * max (value β R (A ∩ P.faces) V -
+      199997/200000*β*liftPrice P.items V) 0 := rfl
+
 theorem correction_gauge (A : Finset (Plaquette 4 n)) (g : Site 4 n → SU2)
     (V : Field n) : correction P β R A (WilsonDyadicGeometry.gaugeAct g V) =
       correction P β R A V := by
@@ -1409,7 +1420,7 @@ theorem correction_support (A : Finset (Plaquette 4 n)) (V : Field n)
     have hu : insert p B ∩ P.faces = B ∩ P.faces := by
       ext q
       by_cases eq : q = p <;> simp [eq,hn]
-    simp only [correction,ContinuousMap.coe_mk,hu]
+    simp only [correction_apply,hu]
   rw [← insert_erase hp, connected_insert _ (notMem_erase p A)]
   simp [connected, he]
 
@@ -1447,7 +1458,7 @@ theorem correction_le (A : Finset (Plaquette 4 n)) (V : Field n)
     (joint : ∀ U, C + 1/21*(value β R (A ∩ P.faces) V-C) ≤
       224/225*β * ∑ q ∈ P.items, energy V U q) :
     correction P β R A V ≤ value β R (A ∩ P.faces) V-C := by
-  simp only [correction,ContinuousMap.coe_mk]
+  rw [correction_apply]
   rw [← ScoreProfile.correction_factor]
   refine ScoreProfile.shared_retention (by norm_num) hc ?_
   rw [← div_le_iff₀' (by positivity : 0 < 199997/200000*β)]
@@ -1521,7 +1532,7 @@ theorem restored_cover (hβ : 0 ≤ β) (h : Cover I patch w) (A : Finset (Plaqu
       w i * value β R (A ∩ (patch i).faces) V - w i * correction (patch i) β R A V +
       1/21 * (w i * correction (patch i) β R A V) ≤
       199997/200000*β * (w i * liftPrice (patch i).items V) := by
-    simp only [correction,ContinuousMap.coe_mk]
+    rw [correction_apply]
     linarith only [mul_le_mul_of_nonneg_left (le_max_left
       (value β R (A ∩ (patch i).faces) V - 199997/200000*β*liftPrice (patch i).items V) 0)
       (h.nonneg i hi)]

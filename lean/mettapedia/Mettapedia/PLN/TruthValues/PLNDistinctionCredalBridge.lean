@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+public import Mettapedia.Algebra.QuantaleWeakness
 
 /-!
 # Distinctions as a Source of Credal Width
@@ -17,6 +19,8 @@ state has strict credal width; if the observed class is already singleton, the
 same query collapses.  A concrete Bool witness remains below as a sanity check,
 not as the mathematical content of the bridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNDistinctionCredalBridge
 
@@ -104,7 +108,7 @@ theorem setoidDistinctionEnvelopeWidth_eq_zero_of_determines
 `ω₀`: every compatible distribution must put zero mass outside that class, but
 may distribute mass arbitrarily inside it. -/
 def observationCredalSet (r : Setoid Ω) (ω₀ : Ω) : CredalSetFinite Ω :=
-  fun P => ∀ ω, ¬ r.r ω ω₀ → P.prob ω = 0
+  {P | ∀ ω, ¬ r.r ω ω₀ → P.prob ω = 0}
 
 /-- A probability distribution supported at the observed state is always
 compatible with the observation setoid. -/

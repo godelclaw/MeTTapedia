@@ -699,9 +699,10 @@ lemma cartan_commute (u v : ℂ) (hu : ‖u‖=1) (hv : ‖v‖=1) :
 lemma gauge_cartanFamily_flip (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hu : ∀k μ,‖u k μ‖=1) (k : ℕ) :
     WilsonDyadicGeometry.gaugeAct (fun _=>flipElement) (cartanFamily n u hu k)=cartanFamily n u hu k := by
   funext l
-  change flipElement*SU2WilsonAveragedFlat.cartan (u k l.2) (hu k l.2)*flipElement⁻¹=_
-  erw [(cartan_commute Complex.I (u k l.2) (by simp) (hu k l.2)).eq,mul_assoc,mul_inv_cancel,mul_one]
-  rfl
+  have hc : Commute flipElement (cartanFamily n u hu k l) :=
+    cartan_commute Complex.I (u k l.2) (by simp) (hu k l.2)
+  change flipElement * cartanFamily n u hu k l * flipElement⁻¹ = cartanFamily n u hu k l
+  rw [hc.eq, mul_assoc, mul_inv_cancel, mul_one]
 
 lemma adjoint_flipElement (A : Vector) : adjointEquiv flipElement A=flipVector A := by
   have he:=congrArg vectorL (imaginary_adjointEquiv flipElement A)

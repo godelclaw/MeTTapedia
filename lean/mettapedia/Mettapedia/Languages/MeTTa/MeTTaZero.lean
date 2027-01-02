@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
-import Mettapedia.GSLT.LanguageDef.LogicExtension
-import Mettapedia.GSLT.LanguageDef.OracleExtension
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mathlib.Data.Finset.Dedup
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.LogicExtension
+public import Mettapedia.GSLT.LanguageDef.OracleExtension
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # A query-first MeTTa Zero kernel
@@ -43,6 +45,9 @@ The results below establish the MeTTa-family discriminators exercised by this
 kernel.  They do not claim categorical initiality; that requires a chosen
 category of answer algebras and dialect interpretations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZero
 
@@ -459,7 +464,7 @@ def spaceType : TypeDecl := TypeDecl.plain "Space"
 def processType : TypeDecl := TypeDecl.plain "Process"
 def alternativesType : TypeDecl := TypeDecl.plain "Alternatives"
 
-private def constructor (label category : String)
+def constructor (label category : String)
     (parameters : List (String × TypeExpr)) : GrammarRule :=
   { label
     category
@@ -581,40 +586,9 @@ projection from the combined definition. -/
     language.rewrites = [queryRewrite, evaluationRewrite] :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
-private theorem rewrites_validate :
-  ∀ rewrite ∈ language.rewrites,
-      LanguageDef.validateRewrite language rewrite = [] := by
-  intro rewrite rewriteMember
-  change rewrite ∈ [queryRewrite, evaluationRewrite] at rewriteMember
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at rewriteMember
-  rcases rewriteMember with rfl | rfl
-  all_goals
-    simp [LanguageDef.validateRewrite, language, definition, queryRewrite,
-      evaluationRewrite, queryRequestPattern, queryAnswerPattern,
-      evaluationRequestPattern, evaluationAnswerPattern, metavariable,
-      atomType, spaceType, processType, alternativesType,
-      equationConstructor, queryRequestConstructor, queryAnswerConstructor,
-      evaluationRequestConstructor, evaluationAnswerConstructor, constructor,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseForAllParams, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames]
-  all_goals
-    constructor <;>
-      apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames <;>
-      simp [TypeDecl.plain, TypeExpr.baseNames]
-
-/-- The authored root passes the ordinary five-field language validator. -/
+/-- The authored root passes the ordinary five-field language validator, as the kernel evaluates it. -/
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide
-  exact rewrites_validate
+  decide +kernel
 
 def admittedLogic : AdmittedProgram language :=
   ⟨logicDeclarations, by decide⟩
@@ -698,14 +672,14 @@ running Zero without a grounding library. -/
 def logicOnlySource : authoredExtensionGSLT.Term :=
   [Sum.inl (logicAuthoringLayer.quote language logicDeclarations)]
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem logicOnlySource_elaborates :
     authoredExtensionComposition.elaborate language logicOnlySource =
       some (logicDeclarations, []) := by
   unfold authoredExtensionComposition logicOnlySource
-  rw [CompositionalLayer.product_elaborates_left_only,
-    CompositionalLayer.elaborate_quote]
-  rfl
+  rw [CompositionalLayer.product_elaborates_left_only]
+  exact (congrArg (Option.map (fun value =>
+    (value, (oracleAuthoringLayer.system language).emptyPayload)))
+    (CompositionalLayer.elaborate_quote logicAuthoringLayer language logicDeclarations)).trans rfl
 
 /-- Adding the grounding declaration changes the typed oracle payload.  It is
 therefore a genuine composed library, not behavior smuggled into the core or
@@ -723,7 +697,6 @@ theorem grounding_library_changes_extension :
     Option.some.inj equal
   cases impossible
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- End-to-end staging: canonical mixed authoring elaborates and compiles to
 the independently lowered logic and oracle artifacts. -/
 theorem authoredArrayRealization_compile_quote :
@@ -731,8 +704,8 @@ theorem authoredArrayRealization_compile_quote :
         (authoredExtensionComposition.toCoGSLTLayer.quote language
           authoredExtensionDeclarations) =
       some (logicDeclarations.toArray, [groundApplyDeclaration].toArray) := by
-  rw [CoGSLTLayer.Realization.compileTerm_quote]
-  rfl
+  exact (CoGSLTLayer.Realization.compileTerm_quote authoredArrayRealization
+    language authoredExtensionDeclarations).trans rfl
 
 /-! ### One elaborator for the composed authoring language -/
 
@@ -746,7 +719,7 @@ abbrev AuthoredExtensionSource :=
 abbrev AdmittedExtensions (base : LanguageDef) :=
   AdmittedProgram base × AdmittedLibrary base
 
-private def elaborateRawExtensions? (base : LanguageDef)
+def elaborateRawExtensions? (base : LanguageDef)
     (source : AuthoredExtensionSource) :
     Option (LogicProgram × List OracleDecl) :=
   authoredExtensionComposition.elaborate base source
@@ -773,7 +746,7 @@ private theorem elaborateRawExtensions?_rewrite (base : LanguageDef)
   unfold elaborateRawExtensions?
   exact authoredExtensionComposition.elaborate_quote base (program, library)
 
-private def elaborateExtensions? (base : LanguageDef)
+def elaborateExtensions? (base : LanguageDef)
     (source : AuthoredExtensionSource) : Option (AdmittedExtensions base) := do
   let raw ← elaborateRawExtensions? base source
   let program := raw.1
@@ -786,11 +759,11 @@ private def elaborateExtensions? (base : LanguageDef)
   else
     none
 
-private def quoteExtensions (base : LanguageDef)
+def quoteExtensions (base : LanguageDef)
     (extensions : AdmittedExtensions base) : AuthoredExtensionSource :=
   authoredExtensionComposition.quote base (extensions.1.1, extensions.2.1)
 
-@[simp] private theorem elaborateExtensions?_quoteExtensions
+@[simp] theorem elaborateExtensions?_quoteExtensions
     (base : LanguageDef) (extensions : AdmittedExtensions base) :
     elaborateExtensions? base (quoteExtensions base extensions) =
       some extensions := by
@@ -863,7 +836,7 @@ theorem structuralModel_lawful (groundApply : Pattern → Multiset Pattern) :
   intro name atom
   simp [structuralModel, matchPattern]
 
-private def knowledgeAtom : Pattern :=
+def knowledgeAtom : Pattern :=
   .apply "knows" [.apply "alice" [], .apply "bob" []]
 
 private def equationAtom : Pattern :=
@@ -1016,13 +989,13 @@ noncomputable def semanticRelationEnv (model : Model) (space : model.Space)
           []
     | _, _ => []
 
-/-- Compatibility follows from Zero's authored empty equation list for every
-semantic relation environment. -/
+/-- Compatibility follows because Zero's root presentation generates no
+equations: it has neither authored equations nor collection-law declarations. -/
 abbrev reductionRespectsEquations (model : Model) (space : model.Space)
     (spaceTerm : Pattern) :
     ReductionRespectsEquationsUsing
       (semanticRelationEnv model space spaceTerm) language :=
-  ReductionRespectsEquationsUsing.of_no_equations
+  ReductionRespectsEquationsUsing.of_equation_free
     (semanticRelationEnv model space spaceTerm) rfl
 
 /-- **MeTTa Zero as one GSLT.**  Its authored requests reduce directly under
@@ -1044,17 +1017,28 @@ theorem totalTheory_rewrites (model : Model) (space : model.Space)
     (spaceTerm : Pattern) :
     (totalTheory model space spaceTerm).rewrites =
       langReducesUsing (semanticRelationEnv model space spaceTerm) language :=
-  rfl
+  by
+    funext source target
+    apply propext
+    exact languageGSLTUsing_step
+      (semanticRelationEnv model space spaceTerm) language
+      (reductionRespectsEquations model space spaceTerm) source target
 
 /-- The authored root declares no equations. -/
 theorem totalTheory_object_equations_empty : language.equations = [] :=
+  rfl
+
+/-- The root also declares no bag, set, or collection algebra, so its complete
+generated equation theory is empty. -/
+theorem totalTheory_object_equationFree : language.isEquationFree = true :=
   rfl
 
 /-- Consequently the total theory's equivalence is exactly syntactic equality. -/
 theorem totalTheory_equiv (model : Model) (space : model.Space)
     (spaceTerm source target : Pattern) :
     (totalTheory model space spaceTerm).Equiv source target ↔ source = target :=
-  equationEquiv_iff_eq_of_no_generators rfl source target
+  equationEquiv_iff_eq_of_no_generators totalTheory_object_equationFree
+    source target
 
 /-- One-step reduction in the total theory is precisely authored reduction
 under the semantic relation environment. -/
@@ -1063,7 +1047,8 @@ theorem totalTheory_step (model : Model) (space : model.Space)
     (totalTheory model space spaceTerm).Step source target ↔
       langReducesUsing (semanticRelationEnv model space spaceTerm)
         language source target :=
-  Iff.rfl
+  languageGSLTUsing_step (semanticRelationEnv model space spaceTerm) language
+    (reductionRespectsEquations model space spaceTerm) source target
 
 end TotalTheory
 

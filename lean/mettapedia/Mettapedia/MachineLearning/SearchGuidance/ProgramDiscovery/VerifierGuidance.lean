@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.FairSafety
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.RepairEvidence
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.VerifierFlow
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.FairSafety
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.RepairEvidence
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.VerifierFlow
+public import Mathlib.Tactic
 
 /-!
 # A common waist for verifier-guided learning and search
@@ -12,6 +14,9 @@ priority or mass.  They do not own acceptance.  This module places those
 signals in one finite search model whose accepted ledger is filtered by an
 external checker.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
 
@@ -76,7 +81,6 @@ def HasAcceptanceBoundary (model : SearchModel Program Action) : Prop :=
   (∃ accepted, model.checker accepted = true) ∧
     (∃ rejected, model.checker rejected = false)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- On a nontrivial checker, preserving the positive support of exact reward
 is equivalent to the two Boolean endpoint conditions. -/
 theorem transformedExactSupport_eq_iff
@@ -86,6 +90,10 @@ theorem transformedExactSupport_eq_iff
         checkerSet model ↔
       PreservesBooleanPositiveSupport transform := by
   classical
+  have supportMember (score : Program → ℚ) (program : Program) :
+      program ∈ positiveSupport score ↔ 0 < score program :=
+    ⟨fun h => (Finset.mem_filter.mp h).2,
+      fun h => Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩⟩
   constructor
   · intro hequality
     rcases hboundary with ⟨⟨accepted, haccepted⟩, ⟨rejected, hrejected⟩⟩
@@ -93,7 +101,7 @@ theorem transformedExactSupport_eq_iff
     · intro hpositive
       have hmember : rejected ∈
           positiveSupport (fun program ↦ transform (exactReward model program)) := by
-        simp [positiveSupport, exactReward, hrejected, hpositive]
+        simp [supportMember, exactReward, hrejected, hpositive]
       rw [hequality] at hmember
       have htrue := (mem_checkerSet_iff model rejected).1 hmember
       rw [hrejected] at htrue
@@ -101,12 +109,12 @@ theorem transformedExactSupport_eq_iff
     · have hmember : accepted ∈ checkerSet model :=
         (mem_checkerSet_iff model accepted).2 haccepted
       rw [← hequality] at hmember
-      simpa [positiveSupport, exactReward, haccepted] using hmember
+      simpa [supportMember, exactReward, haccepted] using hmember
   · intro hpreserves
     ext program
     cases hchecked : model.checker program
-    · simp [positiveSupport, checkerSet, exactReward, hchecked, hpreserves.1]
-    · simp [positiveSupport, checkerSet, exactReward, hchecked, hpreserves.2]
+    · simp [supportMember, checkerSet, exactReward, hchecked, hpreserves.1]
+    · simp [supportMember, checkerSet, exactReward, hchecked, hpreserves.2]
 
 theorem square_preservesBooleanPositiveSupport :
     PreservesBooleanPositiveSupport fun reward : ℚ ↦ reward ^ 2 := by

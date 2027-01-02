@@ -60,7 +60,7 @@ theorem pressureHessian_tilt_eq_pairConvolution
     (pressureHessianCoeff M u q).trace • complexTiltSymbol e q =
       -pairConvolution e M M (fourierCurl u) (fourierCurl u) q := by
   rw [pressureHessian_trace_eq_pairSum M u hu, neg_smul, Finset.sum_smul]
-  congr 1
+  refine congrArg Neg.neg ?_
   unfold pairConvolution interactionPairs
   apply Finset.sum_congr rfl
   intro kp hkp

@@ -1,5 +1,9 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mathlib.Data.ENNReal.Operations
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Data.ENNReal.Operations
+
+@[expose] public section
 
 open scoped ENNReal
 
@@ -17,7 +21,7 @@ This keeps the tensor-quantale on `BinaryEvidence` unchanged, while giving a cle
 quantale instance for the additive (parallel) combination on a separate type.
 -/
 
-namespace Mettapedia.PLN.Evidence.EvidenceQuantale
+namespace Mettapedia.PLN.Evidence
 
 /-- BinaryEvidence with the **order-dual** lattice. -/
 abbrev EvidenceHplus := OrderDual BinaryEvidence
@@ -28,7 +32,6 @@ namespace EvidenceHplus
 
 @[simp] lemma toDual_ofEvidence (e : BinaryEvidence) : (OrderDual.toDual e : EvidenceHplus) = e := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma pos_image_toDual_preimage (S : Set EvidenceHplus) :
     BinaryEvidence.pos '' (OrderDual.toDual ⁻¹' S)
       = (fun b : EvidenceHplus => (OrderDual.ofDual b).pos) '' S := by
@@ -39,9 +42,8 @@ set_option backward.isDefEq.respectTransparency false in
     simpa using he
   · rintro ⟨b, hb, rfl⟩
     refine ⟨OrderDual.ofDual b, ?_, rfl⟩
-    simpa using hb
+    exact hb
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma neg_image_toDual_preimage (S : Set EvidenceHplus) :
     BinaryEvidence.neg '' (OrderDual.toDual ⁻¹' S)
       = (fun b : EvidenceHplus => (OrderDual.ofDual b).neg) '' S := by
@@ -52,9 +54,8 @@ set_option backward.isDefEq.respectTransparency false in
     simpa using he
   · rintro ⟨b, hb, rfl⟩
     refine ⟨OrderDual.ofDual b, ?_, rfl⟩
-    simpa using hb
+    exact hb
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma image_toDual_preimage {β} (f : BinaryEvidence → β) (S : Set EvidenceHplus) :
     f '' (OrderDual.toDual ⁻¹' S) = (fun b : EvidenceHplus => f (OrderDual.ofDual b)) '' S := by
   ext y
@@ -64,7 +65,7 @@ set_option backward.isDefEq.respectTransparency false in
     simpa using he
   · rintro ⟨b, hb, rfl⟩
     refine ⟨OrderDual.ofDual b, ?_, rfl⟩
-    simpa using hb
+    exact hb
 
 @[simp] lemma pos_sInf_toDual_preimage (S : Set EvidenceHplus) :
     (sInf (OrderDual.toDual ⁻¹' S)).pos =
@@ -222,4 +223,4 @@ instance : Mettapedia.Algebra.QuantaleWeakness.IsCommQuantale EvidenceHplus :=
   Mettapedia.Algebra.QuantaleWeakness.IsCommQuantale.ofCommSemigroup hplus_sSup_right
 
 end EvidenceHplus
-end Mettapedia.PLN.Evidence.EvidenceQuantale
+end Mettapedia.PLN.Evidence

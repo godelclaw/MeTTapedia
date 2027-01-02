@@ -1,11 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.CostInteractive
-import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
-import Mettapedia.GSLT.LanguageDef.CostStaticTyping
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.PatternCode
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryEvidence
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryData
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImage
+public import Mettapedia.GSLT.LanguageDef.CostInteractive
+public import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
+public import Mettapedia.GSLT.LanguageDef.CostStaticTyping
+public import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
+public import Mettapedia.GSLT.LanguageDef.SchemaNamePlaces
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
+public import Std.Data.String.ToNat
 
 /-!
 # Canonical sections for generated Cost presentations
@@ -21,6 +28,9 @@ replace those already-canonical boundaries by rigid, content-keyed variables
 before invoking the source open canonical section.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -35,34 +45,6 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open StructuralMorphism
 open ReflectionExtension
 open ReflectiveEquationSemantics
-
-/-- Remove one exact reserved string prefix. -/
-def decodeTaggedPayload (tag name : String) : Option String :=
-  (dropListPrefix? tag.toList name.toList).map String.ofList
-
-@[simp]
-theorem decodeTaggedPayload_append (tag payload : String) :
-    decodeTaggedPayload tag (tag ++ payload) = some payload := by
-  simp [decodeTaggedPayload, String.toList_append]
-
-/-- Successful prefix decoding reconstructs the original string exactly. -/
-theorem decodeTaggedPayload_eq_some_iff (tag name payload : String) :
-    decodeTaggedPayload tag name = some payload ↔
-      name = tag ++ payload := by
-  constructor
-  · intro decoded
-    unfold decodeTaggedPayload at decoded
-    cases decodedPrefix : dropListPrefix? tag.toList name.toList with
-    | none => simp [decodedPrefix] at decoded
-    | some suffix =>
-        simp only [decodedPrefix, Option.map_some, Option.some.injEq] at decoded
-        have reconstructed : tag ++ String.ofList suffix = name := by
-          apply String.toList_inj.mp
-          simpa [String.toList_append] using
-            append_eq_of_dropListPrefix?_eq_some decodedPrefix
-        simpa [decoded] using reconstructed.symm
-  · rintro rfl
-    exact decodeTaggedPayload_append _ _
 
 /-- Decode the constructor label of one selected static namespace. -/
 def decodeCostStaticConstructor (color : CostStaticColor)
@@ -111,169 +93,19 @@ theorem CostStaticColor.hereditaryConstructorImage_decodes
 
 /-- Decode a sort name in the uniform base fiber. -/
 def decodeCostBaseSortName (name : String) : Option String :=
-  decodeTaggedPayload costBaseSortTag name
+  CostStaticTypeImage.decodeBaseSort name
 
 @[simp]
 theorem decodeCostBaseSortName_encode (name : String) :
     decodeCostBaseSortName (costBaseSortName name) = some name := by
   exact decodeTaggedPayload_append _ _
 
-/-- Decode the type action of one static Cost copy.  In the wrapped copy the
-distinguished interacting sort is represented by the single wrapped carrier;
-every other base sort remains in the tagged base fiber. -/
-def decodeCostStaticTypeExpr (source : CIGSLT)
-    (color : CostStaticColor) : TypeExpr → Option TypeExpr
-  | .base sort =>
-      match color with
-      | .base => (decodeCostBaseSortName sort).map TypeExpr.base
-      | .wrapped =>
-          if sort = costWrappedSortName then
-            some (.base source.theory.presentation.interactingSort.1.name)
-          else do
-            let sourceSort ← decodeCostBaseSortName sort
-            if sourceSort =
-                source.theory.presentation.interactingSort.1.name then
-              none
-            else
-              some (.base sourceSort)
-  | .arrow domain codomain => do
-      let sourceDomain ← decodeCostStaticTypeExpr source color domain
-      let sourceCodomain ← decodeCostStaticTypeExpr source color codomain
-      pure (.arrow sourceDomain sourceCodomain)
-  | .multiBinder body => do
-      let sourceBody ← decodeCostStaticTypeExpr source color body
-      pure (.multiBinder sourceBody)
-  | .collection collectionType element => do
-      let sourceElement ← decodeCostStaticTypeExpr source color element
-      pure (.collection collectionType sourceElement)
-
-/-- Decoding is a computable left inverse of either exact static type action.
-The wrapped interacting sort is separated from every tagged base sort by the
-reserved namespace theorem of the generated signature. -/
-@[simp]
-theorem decodeCostStaticTypeExpr_mapTypeExpr (source : CIGSLT)
-    (color : CostStaticColor) (type : TypeExpr) :
-    decodeCostStaticTypeExpr source color
-        (mapTypeExpr (color.symbols source) type) = some type := by
-  induction type with
-  | base sort =>
-      cases color with
-      | base =>
-          change decodeCostStaticTypeExpr source .base
-              (mapTypeExpr costBaseStaticSymbols (.base sort)) = _
-          rw [mapTypeExpr_costBaseStaticSymbols]
-          simp [decodeCostStaticTypeExpr, costBaseTypeExpr,
-            decodeCostBaseSortName_encode]
-      | wrapped =>
-          change decodeCostStaticTypeExpr source .wrapped
-              (mapTypeExpr (costWrappedStaticSymbols source.theory)
-                (.base sort)) = _
-          rw [mapTypeExpr_costWrappedStaticSymbols]
-          by_cases interacting :
-              sort = source.theory.presentation.interactingSort.1.name
-          · subst sort
-            simp [decodeCostStaticTypeExpr, costWrappedTypeExpr]
-          · simp [decodeCostStaticTypeExpr, costWrappedTypeExpr,
-              interacting, costBaseSortName_ne_wrapped,
-              decodeCostBaseSortName_encode]
-  | arrow domain codomain domainHypothesis codomainHypothesis =>
-      simp [decodeCostStaticTypeExpr, mapTypeExpr,
-        domainHypothesis, codomainHypothesis]
-  | multiBinder body inductionHypothesis =>
-      simp [decodeCostStaticTypeExpr, mapTypeExpr, inductionHypothesis]
-  | collection collectionType element inductionHypothesis =>
-      simp [decodeCostStaticTypeExpr, mapTypeExpr, inductionHypothesis]
-
-/-- A successfully decoded static type lies in the exact image of the
-selected Cost fiber.  In the wrapped fiber the base-tagged interacting sort
-is deliberately rejected: its only image is the distinguished wrapped sort.
-Together with `decodeCostStaticTypeExpr_mapTypeExpr`, this makes decoding a
-partial equivalence rather than a merely one-sided parser. -/
-theorem mapTypeExpr_decodeCostStaticTypeExpr (source : CIGSLT)
-    (color : CostStaticColor) {target sourceType : TypeExpr}
-    (decoded : decodeCostStaticTypeExpr source color target =
-      some sourceType) :
-    mapTypeExpr (color.symbols source) sourceType = target := by
-  induction target generalizing sourceType with
-  | base sort =>
-      cases color with
-      | base =>
-          cases decodedSort : decodeCostBaseSortName sort with
-          | none =>
-              simp [decodeCostStaticTypeExpr, decodedSort] at decoded
-          | some sourceSort =>
-              simp [decodeCostStaticTypeExpr, decodedSort] at decoded
-              subst sourceType
-              have sortEquality : sort = costBaseSortName sourceSort :=
-                (decodeTaggedPayload_eq_some_iff
-                  costBaseSortTag sort sourceSort).mp decodedSort
-              subst sort
-              simp [CostStaticColor.symbols, costBaseStaticSymbols,
-                costBasePresentationSymbols, mapTypeExpr]
-      | wrapped =>
-          by_cases wrapped : sort = costWrappedSortName
-          · subst sort
-            simp [decodeCostStaticTypeExpr] at decoded
-            subst sourceType
-            simp [CostStaticColor.symbols, costWrappedStaticSymbols,
-              mapTypeExpr]
-          · cases decodedSort : decodeCostBaseSortName sort with
-            | none =>
-                simp [decodeCostStaticTypeExpr, wrapped, decodedSort] at decoded
-            | some sourceSort =>
-                by_cases interacting : sourceSort =
-                    source.theory.presentation.interactingSort.1.name
-                · simp [decodeCostStaticTypeExpr, wrapped, decodedSort,
-                    interacting] at decoded
-                · simp [decodeCostStaticTypeExpr, wrapped, decodedSort,
-                    interacting] at decoded
-                  subst sourceType
-                  have sortEquality : sort = costBaseSortName sourceSort :=
-                    (decodeTaggedPayload_eq_some_iff
-                      costBaseSortTag sort sourceSort).mp decodedSort
-                  subst sort
-                  simp [CostStaticColor.symbols, costWrappedStaticSymbols,
-                    mapTypeExpr, interacting]
-  | arrow domain codomain domainHypothesis codomainHypothesis =>
-      cases decodedDomain : decodeCostStaticTypeExpr source color domain with
-      | none =>
-          simp [decodeCostStaticTypeExpr, decodedDomain] at decoded
-      | some sourceDomain =>
-          cases decodedCodomain :
-              decodeCostStaticTypeExpr source color codomain with
-          | none =>
-              simp [decodeCostStaticTypeExpr, decodedDomain,
-                decodedCodomain] at decoded
-          | some sourceCodomain =>
-              simp [decodeCostStaticTypeExpr, decodedDomain,
-                decodedCodomain] at decoded
-              subst sourceType
-              simp [mapTypeExpr,
-                domainHypothesis decodedDomain,
-                codomainHypothesis decodedCodomain]
-  | multiBinder body inductionHypothesis =>
-      cases decodedBody : decodeCostStaticTypeExpr source color body with
-      | none =>
-          simp [decodeCostStaticTypeExpr, decodedBody] at decoded
-      | some sourceBody =>
-          simp [decodeCostStaticTypeExpr, decodedBody] at decoded
-          subst sourceType
-          simp [mapTypeExpr, inductionHypothesis decodedBody]
-  | collection collectionType element inductionHypothesis =>
-      cases decodedElement : decodeCostStaticTypeExpr source color element with
-      | none =>
-          simp [decodeCostStaticTypeExpr, decodedElement] at decoded
-      | some sourceElement =>
-          simp [decodeCostStaticTypeExpr, decodedElement] at decoded
-          subst sourceType
-          simp [mapTypeExpr, inductionHypothesis decodedElement]
-
 /-- Each static type action is injective. -/
 theorem mapTypeExpr_costStatic_injective (source : CIGSLT)
     (color : CostStaticColor) :
     Function.Injective (mapTypeExpr (color.symbols source)) := by
   intro left right equality
-  have decoded := congrArg (decodeCostStaticTypeExpr source color) equality
+  have decoded := congrArg (CostStaticTypeImage.decode source.theory color) equality
   simpa using decoded
 
 mutual
@@ -623,7 +455,7 @@ theorem mergeBindings_mapCostStaticBindings (source : CIGSLT)
           simp only [Option.map_some] at lookup
           by_cases equality : existingValue = value
           · subst existingValue
-            simp only [found, lookup, beq_self_eq_true, if_true]
+            simp only [found, lookup, beq_self_eq_true, ite_true]
             simpa [Mettapedia.OSLF.MeTTaIL.Match.mergeBindings] using
               inductionHypothesis left
           · have mappedInequality :
@@ -636,21 +468,21 @@ theorem mergeBindings_mapCostStaticBindings (source : CIGSLT)
 
 /-- Translate an authored matcher pattern into one static Cost copy.  Schema
 variables and constructor symbols occupy independent injective namespaces. -/
-def mapCostStaticSchemaPattern (source : CIGSLT)
+def mapCostStaticSchemaPattern (source : WrappableIGSLT)
     (color : CostStaticColor) (pattern : Pattern) : Pattern :=
   mapPatternSchemaNames costSourceSchemaName
     (mapPattern (color.symbols source) pattern)
 
 /-- The authored equation declaration selected by one generated static
 fiber. -/
-def costStaticEquationDecl (source : CIGSLT) (color : CostStaticColor)
+def costStaticEquationDecl (source : WrappableIGSLT) (color : CostStaticColor)
     (equation : Equation) : Equation :=
   match color with
   | .base => costBaseEquationDecl equation
   | .wrapped => costWrappedEquationDecl source.theory equation
 
 @[simp]
-theorem costStaticEquationDecl_left (source : CIGSLT)
+theorem costStaticEquationDecl_left (source : WrappableIGSLT)
     (color : CostStaticColor) (equation : Equation) :
     (costStaticEquationDecl source color equation).left =
       mapCostStaticSchemaPattern source color equation.left := by
@@ -658,7 +490,7 @@ theorem costStaticEquationDecl_left (source : CIGSLT)
     rfl
 
 @[simp]
-theorem costStaticEquationDecl_right (source : CIGSLT)
+theorem costStaticEquationDecl_right (source : WrappableIGSLT)
     (color : CostStaticColor) (equation : Equation) :
     (costStaticEquationDecl source color equation).right =
       mapCostStaticSchemaPattern source color equation.right := by
@@ -702,7 +534,7 @@ theorem mem_costStaticEquations_iff_exists_source
         sourceEquation ∈
             source.theory.presentation.presentation.language.equations ∧
           target = costStaticEquationDecl source color sourceEquation := by
-  rw [CIGSLT.costStaticEquations, List.mem_append]
+  rw [WrappableIGSLT.costStaticEquations_def, List.mem_append]
   constructor
   · rintro (baseMembership | wrappedMembership)
     · obtain ⟨sourceEquation, membership, equality⟩ :=
@@ -769,7 +601,7 @@ theorem mem_costStaticReflectivePresentations_iff_exists_source
         sourceDeclaration ∈ source.reflection.1.presentations ∧
           target = costStaticReflectivePresentationDecl source color
             sourceDeclaration := by
-  rw [CIGSLT.costStaticReflectivePresentations, List.mem_append]
+  rw [WrappableIGSLT.costStaticReflectivePresentations_def, List.mem_append]
   constructor
   · rintro (baseMembership | wrappedMembership)
     · obtain ⟨sourceDeclaration, membership, equality⟩ :=
@@ -788,6 +620,26 @@ theorem mem_costStaticReflectivePresentations_iff_exists_source
     | wrapped =>
         exact Or.inr (List.mem_map.mpr
           ⟨sourceDeclaration, membership, rfl⟩)
+
+/-- Both colors keep a closed source presentation closed. -/
+theorem costStaticReflectivePresentationDecl_quoteScope (source : CIGSLT)
+    (color : CostStaticColor) (declaration : ReflectivePresentationDecl)
+    (closed : declaration.quoteScope = .closed) :
+    (costStaticReflectivePresentationDecl source color declaration).quoteScope = .closed := by
+  cases color <;>
+    simp [costStaticReflectivePresentationDecl, costBaseReflectivePresentationDecl,
+      costWrappedReflectivePresentationDecl, mapReflectivePresentation, closed]
+
+/-- The Cost transport of a source profile that keeps quoted code closed keeps
+it closed. -/
+theorem costWholeReflectionProfile_closed (source : CIGSLT)
+    (closed : ReflectiveWellSorted.ClosedProfile source.reflection.1) :
+    ReflectiveWellSorted.ClosedProfile source.costWholeReflectionProfile := by
+  intro target membership
+  obtain ⟨color, sourceDeclaration, sourceMembership, rfl⟩ :=
+    (mem_costStaticReflectivePresentations_iff_exists_source source).1 membership
+  exact costStaticReflectivePresentationDecl_quoteScope source color sourceDeclaration
+    (closed sourceDeclaration sourceMembership)
 
 @[simp]
 theorem mapCostStaticSchemaPattern_bvar (source : CIGSLT)
@@ -899,10 +751,26 @@ mutual
     | multiLambda body =>
         simp only [mapCostStaticSchemaPattern_multiLambda, mapPattern]
         exact .multiLambda (matchRel_mapCostStatic source color body)
-    | collection bag =>
+    | collection notVector bag =>
         simp only [mapCostStaticSchemaPattern_collection, mapPattern,
           mapPatternList_eq_map]
-        exact .collection (matchBagRel_mapCostStatic source color bag)
+        exact .collection notVector (matchBagRel_mapCostStatic source color bag)
+    | vector arguments =>
+        simp only [mapCostStaticSchemaPattern_collection, mapPattern,
+          mapPatternList_eq_map, Option.map_none]
+        exact .vector (matchArgsRel_mapCostStatic source color arguments)
+    | vectorRest prefixMatch mergeEquality =>
+        simp only [mapCostStaticSchemaPattern_collection, mapPattern,
+          mapPatternList_eq_map, Option.map_some]
+        apply Mettapedia.OSLF.MeTTaIL.MatchSpec.MatchRel.vectorRest
+        · simpa only [List.length_map, List.map_take] using
+            matchArgsRel_mapCostStatic source color prefixMatch
+        · have mappedMerge := congrArg
+            (Option.map (mapCostStaticBindings source color)) mergeEquality
+          rw [mergeBindings_mapCostStaticBindings] at mappedMerge
+          simpa only [Option.map_some, mapCostStaticBindings_cons,
+            mapCostStaticBindings_nil, mapPattern, mapPatternList_eq_map,
+            List.length_map, List.map_drop] using mappedMerge
     | subst body replacement mergeEquality =>
         simp only [mapCostStaticSchemaPattern_subst, mapPattern]
         have mappedMerge := congrArg
@@ -1026,9 +894,24 @@ mutual
     | multiLambda body =>
         exact matchRel_coversPattern body name
           (by simpa [Pattern.freeFvarNames] using membership)
-    | collection bag =>
+    | collection _ bag =>
         exact matchBagRel_coversPatterns bag name
           (by simpa [Pattern.freeFvarNames] using membership)
+    | vector arguments =>
+        exact matchArgsRel_coversPatterns arguments name
+          (by simpa [Pattern.freeFvarNames] using membership)
+    | vectorRest prefixMatch mergeEquality =>
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
+          Option.toList_some, List.mem_singleton] at membership
+        rcases membership with prefixMembership | rfl
+        · rcases matchArgsRel_coversPatterns prefixMatch name prefixMembership
+            with ⟨value, found⟩
+          exact ⟨value,
+            Mettapedia.OSLF.MeTTaIL.MatchSpec.mergeBindings_subsumed_left
+              mergeEquality found⟩
+        · exact ⟨_,
+            Mettapedia.OSLF.MeTTaIL.MatchSpec.mergeBindings_subsumed_right
+              mergeEquality (by simp; rfl)⟩
     | subst body replacement mergeEquality =>
         simp only [Pattern.freeFvarNames, List.mem_append] at membership
         rcases membership with bodyMembership | replacementMembership
@@ -1123,7 +1006,7 @@ end
 
 /-- Constructor translation commutes with de Bruijn lifting.  This is the
 binder-sensitive ingredient of explicit-substitution transport. -/
-theorem mapPattern_liftBVars (symbols : PresentationSymbols)
+theorem mapPattern_liftBVars (symbols : LanguageDefSymbolMap)
     (cutoff shift : Nat) (pattern : Pattern) :
     mapPattern symbols (liftBVars cutoff shift pattern) =
       liftBVars cutoff shift (mapPattern symbols pattern) := by
@@ -1133,7 +1016,7 @@ theorem mapPattern_liftBVars (symbols : PresentationSymbols)
         simp [liftBVars, mapPattern, shifted]
   | hfvar name => simp [mapPattern, liftBVars]
   | happly constructor arguments inductionHypothesis =>
-      simp only [mapPattern, mapPatternList_eq_map, liftBVars, List.map_map]
+      simp only [mapPattern, mapPatternList_eq_map, liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map, List.map_map]
       congr 1
       apply List.map_congr_left
       intro argument membership
@@ -1145,7 +1028,7 @@ theorem mapPattern_liftBVars (symbols : PresentationSymbols)
   | hsubst body replacement bodyInduction replacementInduction =>
       simp [mapPattern, liftBVars, bodyInduction, replacementInduction]
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [mapPattern, mapPatternList_eq_map, liftBVars, List.map_map]
+      simp only [mapPattern, mapPatternList_eq_map, liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map, List.map_map]
       congr 1
       apply List.map_congr_left
       intro element membership
@@ -1153,7 +1036,7 @@ theorem mapPattern_liftBVars (symbols : PresentationSymbols)
 
 /-- Constructor translation commutes with elimination of one locally
 nameless binder, including the lift performed beneath nested binders. -/
-theorem mapPattern_instantiateBVarAt (symbols : PresentationSymbols)
+theorem mapPattern_instantiateBVarAt (symbols : LanguageDefSymbolMap)
     (depth : Nat) (replacement body : Pattern) :
     mapPattern symbols (instantiateBVarAt depth replacement body) =
       instantiateBVarAt depth (mapPattern symbols replacement)
@@ -1190,7 +1073,7 @@ theorem mapPattern_instantiateBVarAt (symbols : PresentationSymbols)
       exact inductionHypothesis element membership depth
 
 @[simp]
-theorem mapPattern_instantiateBVar (symbols : PresentationSymbols)
+theorem mapPattern_instantiateBVar (symbols : LanguageDefSymbolMap)
     (replacement body : Pattern) :
     mapPattern symbols (instantiateBVar replacement body) =
       instantiateBVar (mapPattern symbols replacement)
@@ -1231,7 +1114,7 @@ theorem applyBindings_mapCostStatic (source : CIGSLT)
       · exact schemaInstantiationStable_of_mem argumentsStable membership
       · intro name nameMembership
         apply covered name
-        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
         exact ⟨argument, membership, nameMembership⟩
   | hlambda binder body inductionHypothesis =>
       cases binder with
@@ -1300,11 +1183,62 @@ theorem applyBindings_mapCostStatic (source : CIGSLT)
           · exact schemaInstantiationStable_of_mem elementsStable membership
           · intro name nameMembership
             apply covered name
-            simp only [Pattern.freeFvarNames, Option.toList_none,
+            simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
               List.append_nil, List.mem_flatMap]
             exact ⟨element, membership, nameMembership⟩
       | some restName =>
           simp [schemaInstantiationStable, schemaHasNoCollectionRest] at stable
+
+/-- Every generated Cost equation declares no binder dependency, so the
+ordinary matcher reads it. -/
+theorem costWholeLanguage_readsRaw (source : WrappableIGSLT) :
+    ∀ equation ∈ source.costWholeLanguage.equations,
+      EquationSemantics.readsRaw equation = true := by
+  intro generated membership
+  rw [WrappableIGSLT.costWholeLanguage_equations, WrappableIGSLT.costStaticEquations_def,
+    List.mem_append] at membership
+  rcases membership with base | wrapped
+  · obtain ⟨equation, sourceMembership, rfl⟩ := List.mem_map.mp base
+    exact EquationSemantics.readsRaw_of_none (by
+      simp [costBaseEquationDecl, mapEquationSchemaNames, costBaseEquation, mapEquation,
+        (source.equationsRetypable equation sourceMembership).undeclared])
+  · obtain ⟨equation, sourceMembership, rfl⟩ := List.mem_map.mp wrapped
+    exact EquationSemantics.readsRaw_of_none (by
+      simp [costWrappedEquationDecl, mapEquationSchemaNames, costWrappedEquation, mapEquation,
+        (source.equationsRetypable equation sourceMembership).undeclared])
+
+/-- **A generated static Cost equation keeps its places**, as its source does: renaming symbols and schema names moves
+no metavariable and no binder. -/
+theorem keepsPlace_costStaticEquationDecl (source : CIGSLT) (color : CostStaticColor) {equation : Equation}
+    (membership : equation ∈ source.theory.presentation.presentation.language.equations) :
+    EquationSemantics.keepsPlace (costStaticEquationDecl source color equation) = true := by
+  have retypable := source.equationsRetypable equation membership
+  cases color
+  · rw [costStaticEquationDecl, costBaseEquationDecl,
+      SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective, costBaseEquation,
+      SymbolMapPlaces.keepsPlace_mapEquation]
+    exact retypable.keepsPlace
+  · rw [costStaticEquationDecl, costWrappedEquationDecl,
+      SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective, costWrappedEquation,
+      SymbolMapPlaces.keepsPlace_mapEquation]
+    exact retypable.keepsPlace
+
+/-- **Every generated Cost equation keeps its places**, as its source does. -/
+theorem costWholeLanguage_keepsPlace (source : WrappableIGSLT) :
+    ∀ equation ∈ source.costWholeLanguage.equations,
+      EquationSemantics.keepsPlace equation = true := by
+  intro generated membership
+  rw [WrappableIGSLT.costWholeLanguage_equations, WrappableIGSLT.costStaticEquations_def,
+    List.mem_append] at membership
+  rcases membership with base | wrapped
+  · obtain ⟨equation, sourceMembership, rfl⟩ := List.mem_map.mp base
+    rw [costBaseEquationDecl, SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective,
+      costBaseEquation, SymbolMapPlaces.keepsPlace_mapEquation]
+    exact (source.equationsRetypable equation sourceMembership).keepsPlace
+  · obtain ⟨equation, sourceMembership, rfl⟩ := List.mem_map.mp wrapped
+    rw [costWrappedEquationDecl, SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective,
+      costWrappedEquation, SymbolMapPlaces.keepsPlace_mapEquation]
+    exact (source.equationsRetypable equation sourceMembership).keepsPlace
 
 /-- One premise-free source equation instance transports to either generated
 static Cost fiber.  Matching, repeated-variable equality, schema coverage,
@@ -1319,7 +1253,7 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
       (mapPattern (color.symbols source) input)
       (mapPattern (color.symbols source) output) := by
   cases derivation with
-  | @forward equation _ _ initialBindings finalBindings equationMembership
+  | @forward equation _ _ initialBindings finalBindings equationMembership _
       matchMembership premises application =>
       have retypable :=
         source.equationsRetypable equation equationMembership
@@ -1350,10 +1284,16 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
                 mapCostStaticBindings source color initialBindings)
               (finalBindings :=
                 mapCostStaticBindings source color initialBindings)
+              (plain := keepsPlace_costStaticEquationDecl source color equationMembership)
           · change costStaticEquationDecl source color equation ∈
               source.costStaticEquations
             exact costStaticEquationDecl_mem source color equation
               equationMembership
+          · exact EquationSemantics.readsRaw_of_none (by
+              cases color <;>
+                simp [costStaticEquationDecl, costBaseEquationDecl, costWrappedEquationDecl,
+                  mapEquationSchemaNames, costBaseEquation, costWrappedEquation, mapEquation,
+                  retypable.undeclared])
           · simpa only [costStaticEquationDecl_left] using
               mappedMatchMembership
           · rw [costStaticEquationDecl_premises _ _ _
@@ -1372,7 +1312,7 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
               _ = mapPattern (color.symbols source) output :=
                 congrArg (mapPattern (color.symbols source)) application
 
-  | @reverse equation _ _ initialBindings finalBindings equationMembership
+  | @reverse equation _ _ initialBindings finalBindings equationMembership _
       matchMembership premises application =>
       have retypable :=
         source.equationsRetypable equation equationMembership
@@ -1401,10 +1341,16 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
                 mapCostStaticBindings source color initialBindings)
               (finalBindings :=
                 mapCostStaticBindings source color initialBindings)
+              (plain := keepsPlace_costStaticEquationDecl source color equationMembership)
           · change costStaticEquationDecl source color equation ∈
               source.costStaticEquations
             exact costStaticEquationDecl_mem source color equation
               equationMembership
+          · exact EquationSemantics.readsRaw_of_none (by
+              cases color <;>
+                simp [costStaticEquationDecl, costBaseEquationDecl, costWrappedEquationDecl,
+                  mapEquationSchemaNames, costBaseEquation, costWrappedEquation, mapEquation,
+                  retypable.undeclared])
           · simpa only [costStaticEquationDecl_right] using
               mappedMatchMembership
           · rw [costStaticEquationDecl_premises _ _ _
@@ -1421,6 +1367,13 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
                   equation.left retypable.leftInstantiationStable leftCovered
               _ = mapPattern (color.symbols source) output :=
                 congrArg (mapPattern (color.symbols source)) application
+  | @declared equation _ _ _ _ equationMembership notRaw _ =>
+      rw [EquationSemantics.readsRaw_of_none
+        (source.equationsRetypable equation equationMembership).undeclared] at notRaw
+      cases notRaw
+  | moving equationMembership notPlain _ _ _ _ =>
+      rw [(source.equationsRetypable _ equationMembership).keepsPlace] at notPlain
+      cases notPlain
 
 /-- Existential premise depth is preserved by either generated static
 embedding. -/
@@ -1670,14 +1623,13 @@ theorem canonicalize_costStatic_factor (source : CIGSLT)
           simp [mapPattern,
             Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
             Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeList,
-            Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply,
-            CostStaticColor.symbols_constructor, mappedDropNeQuote]
+            Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply, mappedDropNeQuote]
         · have sourceDoesNotCollapse :
               Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply
                   declaration declaration.quoteConstructor normalizedArguments =
                 .apply declaration.quoteConstructor normalizedArguments := by
             unfold Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply
-            simp only [beq_self_eq_true, if_true]
+            simp only [beq_self_eq_true, ite_true]
             cases normalizedArguments with
             | nil => rfl
             | cons first remaining =>
@@ -1767,11 +1719,11 @@ theorem canonicalize_costStatic_factor (source : CIGSLT)
           · subst collectionType
             simp only [mapPattern, mapPatternList_eq_map,
               Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-              beq_self_eq_true, if_true]
+              beq_self_eq_true, ite_true]
             rw [listFactor]
             simp only [costStaticReflectivePresentationDecl_eq_map,
               mapReflectivePresentation]
-            simp only [beq_self_eq_true, if_true]
+            simp only [beq_self_eq_true, ite_true]
             let target :=
               mapReflectivePresentation (color.reflectiveSymbols source)
                 declaration
@@ -1790,7 +1742,7 @@ theorem canonicalize_costStatic_factor (source : CIGSLT)
                   unfold mapReflectivePresentation
                   simp only [
                     Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-                    beq_self_eq_true, if_true]
+                    beq_self_eq_true, ite_true]
               _ = Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize target
                     (.collection target.parallelCollection
                       (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.normalizeParallelElements
@@ -1864,10 +1816,28 @@ theorem canonicalize_eq_mapCostStatic (source : CIGSLT)
     canonicalize_costStatic_factor source color declaration membership right,
     representatives]
 
+/-- Extra meaning formula required for a static Cost colour to transport the
+presentation-derived part of the source equation theory.  Authored equations
+and admitted reflective generators map from the ordinary CIGSLT data; derived
+collection laws need this additional witness because a wrapped raw term need
+not lie in the generated sorted carrier. -/
+def DerivedEquationMapCostStaticStable (source : CIGSLT)
+    (color : CostStaticColor) : Prop :=
+  ∀ {input output : Pattern},
+    EquationSemantics.DerivedInstance
+        source.theory.presentation.presentation.language input output →
+      ReflectiveEquationContextStep source.costWholeReflectionProfile
+        defaultBasePremises source.costWholeLanguage
+        (mapPattern (color.symbols source) input)
+        (mapPattern (color.symbols source) output)
+
 /-- Every source contextual equation generator maps to the corresponding
-generator of the one authored Cost presentation. -/
+generator of the generated Cost presentation, provided the selected colour
+also validates the derived-law meaning formula. -/
 theorem equationContextStep_mapCostStatic (source : CIGSLT)
-    (color : CostStaticColor) {input output : Pattern}
+    (color : CostStaticColor)
+    (derivedStable : DerivedEquationMapCostStaticStable source color)
+    {input output : Pattern}
     (derivation : ReflectiveEquationContextStep source.reflection.1
       defaultBasePremises source.theory.presentation.presentation.language
       input output) :
@@ -1879,11 +1849,20 @@ theorem equationContextStep_mapCostStatic (source : CIGSLT)
   | core coreStep =>
       cases coreStep with
       | inContext context equationWitness =>
-        rw [← CIGSLT.mapOneHoleContext_fill,
-          ← CIGSLT.mapOneHoleContext_fill]
-        exact .core (EquationSemantics.EquationContextStep.inContext
-          (CIGSLT.mapOneHoleContext (color.symbols source) context)
-          (equationInstance_mapCostStatic source color equationWitness))
+        cases equationWitness with
+        | inl authored =>
+            rw [← CIGSLT.mapOneHoleContext_fill,
+              ← CIGSLT.mapOneHoleContext_fill]
+            exact .core (EquationSemantics.EquationContextStep.inContext
+              (CIGSLT.mapOneHoleContext (color.symbols source) context)
+              (.inl (equationInstance_mapCostStatic source color authored)))
+        | inr derived =>
+            rw [← CIGSLT.mapOneHoleContext_fill,
+              ← CIGSLT.mapOneHoleContext_fill]
+            exact EquationSemantics.reflectiveEquationContextStep_fill
+              (profile := source.costWholeReflectionProfile)
+              (CIGSLT.mapOneHoleContext (color.symbols source) context)
+              (derivedStable derived)
   | reflectiveInContext context membership representatives =>
       rw [← CIGSLT.mapOneHoleContext_fill,
         ← CIGSLT.mapOneHoleContext_fill]
@@ -1896,7 +1875,9 @@ theorem equationContextStep_mapCostStatic (source : CIGSLT)
 /-- The entire least contextual equivalence generated by the source static
 theory maps into the generated Cost equivalence. -/
 theorem equationEquiv_mapCostStatic (source : CIGSLT)
-    (color : CostStaticColor) {input output : Pattern}
+    (color : CostStaticColor)
+    (derivedStable : DerivedEquationMapCostStaticStable source color)
+    {input output : Pattern}
     (derivation : ReflectiveEquationEquiv source.reflection.1
       defaultBasePremises source.theory.presentation.presentation.language
       input output) :
@@ -1907,7 +1888,7 @@ theorem equationEquiv_mapCostStatic (source : CIGSLT)
   induction derivation with
   | rel left right step =>
       exact Relation.EqvGen.rel _ _
-        (equationContextStep_mapCostStatic source color step)
+        (equationContextStep_mapCostStatic source color derivedStable step)
   | refl pattern => exact Relation.EqvGen.refl _
   | symm left right relation inductionHypothesis =>
       exact Relation.EqvGen.symm _ _ inductionHypothesis
@@ -1930,9 +1911,11 @@ theorem canonicalize_mapCostStatic_equationEquiv
         (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize
           declaration pattern))
       (mapPattern (color.symbols source) pattern) := by
-  exact equationEquiv_mapCostStatic source color
-    (ReflectiveEquationSemantics.canonicalize_equationEquiv_self
-      membership pattern)
+  apply Relation.EqvGen.rel _ _
+  apply ReflectiveEquationContextStep.reflectiveInContext .hole
+    (costStaticReflectivePresentationDecl_mem source color _ membership)
+  exact (canonicalize_costStatic_factor source color declaration membership
+    pattern).symm
 
 /-! The target Cost canonicalizer also has its ordinary representative
 equivalence on mapped terms.  Keeping this separate from the factorization
@@ -1960,6 +1943,7 @@ a second equation relation. -/
 
 theorem reflectiveOpenEquationSetoid_mapCostStatic (source : CIGSLT)
     (color : CostStaticColor)
+    (derivedStable : DerivedEquationMapCostStaticStable source color)
     {free : WellSorted.FreeTypeContext} {bound : List TypeExpr}
     {sort : LangSort source.theory.presentation.presentation.language}
     {left right : ReflectiveWellSorted.OpenTerm source.reflection.1
@@ -1976,7 +1960,7 @@ theorem reflectiveOpenEquationSetoid_mapCostStatic (source : CIGSLT)
   induction derivation with
   | rel left right step =>
       exact Relation.EqvGen.rel _ _
-        (equationContextStep_mapCostStatic source color step)
+        (equationContextStep_mapCostStatic source color derivedStable step)
   | refl term =>
       exact Relation.EqvGen.refl _
   | symm left right relation inductionHypothesis =>
@@ -1986,53 +1970,17 @@ theorem reflectiveOpenEquationSetoid_mapCostStatic (source : CIGSLT)
 
 /-! ## Stable keys for opaque region boundaries -/
 
-/-- A boundary is identified by its canonical content together with the
-authored result type and the reflective binder support at which it may be
-filled.  Content alone is insufficient: the same raw pattern at two sorts or
-across two quotation supports is not one typed structural parameter. -/
-structure CostRegionBoundary where
-  /-- Type of the rigid placeholder presented to the source canonicalizer. -/
-  type : TypeExpr
-  /-- Binder support of that placeholder in the source open fiber. -/
-  support : List TypeExpr
-  /-- Exact type of the restored content in the generated Cost fiber.  This
-  need not be the uniform static image of `type`: a boundary at a selected
-  continuation is retyped by the authored interaction cut. -/
-  targetType : TypeExpr
-  /-- Exact binder support of the restored content in the Cost fiber. -/
-  targetSupport : List TypeExpr
-  content : Pattern
-deriving Repr, DecidableEq
+/-- Target-content evidence for the existing continued Cost language.
+Source type/support are retained key coordinates; the checked region plan
+separately establishes their source-fibre coherence. -/
+abbrev TypedCostRegionBoundary (source : CIGSLT)
+    (color : CostStaticColor) (targetFree : WellSorted.FreeTypeContext) :=
+  CostRegionBoundaryEvidence.TypedCostRegionBoundary source.costWholeLanguage
+    source.costWholeReflectionProfile color targetFree
 
-/-- A boundary together with the typing evidence needed to restore its
-content in the selected Cost fiber.  The raw record remains the stable,
-serializable key; this dependent layer certifies that its source type and
-support are transported to the exact type and binder context inhabited by
-the Cost term. -/
-structure TypedCostRegionBoundary (source : CIGSLT)
-    (color : CostStaticColor)
-    (targetFree : WellSorted.FreeTypeContext) where
-  boundary : CostRegionBoundary
-  contentTyped : WellSorted.HasType source.costWholeLanguage targetFree
-    boundary.targetSupport boundary.content boundary.targetType
-  contentCanonicalBinderMetadata :
-    boundary.content.hasCanonicalBinderMetadata = true
-  contentObjectPattern :
-    WellSorted.isObjectPattern boundary.content = true
-  contentReflectiveScopeSafe :
-    ReflectiveWellSorted.ReflectiveScopeSafeAt
-      source.costWholeReflectionProfile
-      boundary.targetSupport.length boundary.content
-
-/-- One occurrence of a maximal foreign region in a Cost static stratum.
-`context` is traversal evidence only: filling it with `content` reconstructs
-the surrounding root for occurrences emitted by the certified collector
-below.  It is deliberately absent from `CostRegionBoundary`, whose semantic
-identity remains type, reflective support, and canonical content. -/
-structure CostRegionOccurrence where
-  context : OneHoleContext
-  content : Pattern
-deriving Repr, DecidableEq
+namespace TypedCostRegionBoundary
+export CostRegionBoundaryEvidence.TypedCostRegionBoundary (mk)
+end TypedCostRegionBoundary
 
 /-- Occurrence-sensitive assignment of semantic boundary data.  Different
 occurrences may share a semantic boundary, but an assignment can no longer
@@ -2850,11 +2798,12 @@ def ReflectiveWellSorted.OpenTerm.retagCostRegionFreeVariables
       (retagCostRegionFreeContext sourceFree) bound sort :=
   ⟨term.toCore.retagCostRegionFreeVariables.1,
     term.toCore.retagCostRegionFreeVariables.2, by
-      intro declaration membership
-      change binderSafeAt declaration.quoteConstructor bound.length
-        (Mettapedia.GSLT.LanguageDef.retagCostRegionFreeVariables term.1) = true
-      simpa only [binderSafeAt_retagCostRegionFreeVariables] using
-          term.2.2 declaration membership⟩
+      change ReflectiveWellSorted.ReflectiveScopeSafeAt profile bound.length
+        (Mettapedia.GSLT.LanguageDef.retagCostRegionFreeVariables term.1)
+      exact (ReflectiveWellSorted.ReflectiveScopeSafeAt.congr
+        (fun quoteConstructor => binderSafeAt_retagCostRegionFreeVariables quoteConstructor
+          bound.length term.1)
+        (isWellScopedAt_retagCostRegionFreeVariables bound.length term.1)).mpr term.2.2⟩
 
 @[simp]
 theorem ReflectiveWellSorted.OpenTerm.retagCostRegionFreeVariables_pattern
@@ -3005,17 +2954,13 @@ theorem matchesParameterRepresentation_restoreCostRegionFreeVariables
       | apply constructor arguments =>
           simp [WellSorted.MatchesParameterRepresentation] at representation
       | lambda binderName patternBody =>
-          cases binderName with
-          | some binderName =>
-              simp [WellSorted.MatchesParameterRepresentation] at representation
+          cases bodyResult : restoreCostRegionFreeVariables patternBody with
           | none =>
-              cases bodyResult : restoreCostRegionFreeVariables patternBody with
-              | none =>
-                  simp [restoreCostRegionFreeVariables, bodyResult] at restored
-              | some sourceBody =>
-                  simp [restoreCostRegionFreeVariables, bodyResult] at restored
-                  subst sourcePattern
-                  trivial
+              simp [restoreCostRegionFreeVariables, bodyResult] at restored
+          | some sourceBody =>
+              simp [restoreCostRegionFreeVariables, bodyResult] at restored
+              subst sourcePattern
+              trivial
       | multiLambda arity binders patternBody =>
           simp [WellSorted.MatchesParameterRepresentation] at representation
       | subst body replacement =>
@@ -3033,17 +2978,13 @@ theorem matchesParameterRepresentation_restoreCostRegionFreeVariables
       | lambda binderName patternBody =>
           simp [WellSorted.MatchesParameterRepresentation] at representation
       | multiLambda arity binderNames patternBody =>
-          cases binderNames with
-          | cons binderName binderNames =>
-              simp [WellSorted.MatchesParameterRepresentation] at representation
-          | nil =>
-              cases bodyResult : restoreCostRegionFreeVariables patternBody with
-              | none =>
-                  simp [restoreCostRegionFreeVariables, bodyResult] at restored
-              | some sourceBody =>
-                  simp [restoreCostRegionFreeVariables, bodyResult] at restored
-                  subst sourcePattern
-                  trivial
+          cases bodyResult : restoreCostRegionFreeVariables patternBody with
+          | none =>
+              simp [restoreCostRegionFreeVariables, bodyResult] at restored
+          | some sourceBody =>
+              simp [restoreCostRegionFreeVariables, bodyResult] at restored
+              subst sourcePattern
+              trivial
       | subst body replacement =>
           simp [WellSorted.MatchesParameterRepresentation] at representation
       | collection collectionType elements rest =>
@@ -3298,7 +3239,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_flatMap]
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
               exact ⟨argument, by simp, membership⟩
             rcases inductionHypothesis argument (by simp) argumentDecodes with
               ⟨sourceArgument, argumentResult⟩
@@ -3309,7 +3250,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_flatMap] at membership ⊢
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap] at membership ⊢
               rcases membership with ⟨other, otherMembership, nameMembership⟩
               exact ⟨other, by simp [otherMembership], nameMembership⟩
             rcases listInduction
@@ -3377,7 +3318,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_append,
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                 List.mem_flatMap]
               exact Or.inl ⟨element, by simp, membership⟩
             rcases inductionHypothesis element (by simp) elementDecodes with
@@ -3389,7 +3330,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_append,
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                 List.mem_flatMap] at membership ⊢
               rcases membership with tailMembership | restMembership
               · left
@@ -4079,7 +4020,7 @@ def costStaticAbstractionFreeContext (source : CIGSLT)
   fun name =>
     match decodeCostRegionSourceVariableName name with
     | some sourceName =>
-        (targetFree sourceName).bind (decodeCostStaticTypeExpr source color)
+        (targetFree sourceName).bind (CostStaticTypeImage.decode source.theory color)
     | none =>
         (resolveCostRegionBoundaryData boundary regions name).map (·.type)
 
@@ -4092,7 +4033,7 @@ theorem costStaticAbstractionFreeContext_source
     (sourceName : String) :
     costStaticAbstractionFreeContext source color targetFree boundary regions
         (costRegionSourceVariableName sourceName) =
-      (targetFree sourceName).bind (decodeCostStaticTypeExpr source color) := by
+      (targetFree sourceName).bind (CostStaticTypeImage.decode source.theory color) := by
   simp [costStaticAbstractionFreeContext]
 
 /-- Boundary-variable names are outside the namespace used to preserve
@@ -4144,7 +4085,7 @@ def typedCostStaticAbstractionFreeContext (source : CIGSLT)
   fun name =>
     match decodeCostRegionSourceVariableName name with
     | some sourceName =>
-        (targetFree sourceName).bind (decodeCostStaticTypeExpr source color)
+        (targetFree sourceName).bind (CostStaticTypeImage.decode source.theory color)
     | none =>
         (resolveTypedCostRegionBoundaryData boundary regions name).map
           (fun typedBoundary => typedBoundary.boundary.type)
@@ -4165,7 +4106,7 @@ def mappedCostStaticAbstractionFreeContext (source : CIGSLT)
     match decodeCostRegionSourceVariableName name with
     | some sourceName =>
         ((targetFree sourceName).bind
-          (decodeCostStaticTypeExpr source color)).map
+          (CostStaticTypeImage.decode source.theory color)).map
             (mapTypeExpr (color.symbols source))
     | none =>
         (resolveTypedCostRegionBoundaryData boundary regions name).map
@@ -4192,7 +4133,7 @@ def costStaticRestorationSupport (source : CIGSLT)
 boundary table used to restore its Cost image.  Static regions transport
 types and reflective supports uniformly; interaction-principal boundaries
 may instead use cut-specific retyping and therefore cannot inhabit this
-contract accidentally. -/
+interface accidentally. -/
 structure CostStaticBoundaryTransport (source : CIGSLT)
     (color : CostStaticColor)
     (targetFree sourceFree : WellSorted.FreeTypeContext)
@@ -4222,6 +4163,71 @@ def costStaticRestorationAssignment (source : CIGSLT)
         | some typedBoundary => typedBoundary.boundary.content
         | none => .fvar name
 
+/-- A mapped lookup licenses its exact open value. The resolver chooses the
+boundary and its actual target fiber. An assignment supplies the open value
+in that fiber, for either original or replacement content. -/
+theorem costRestoration_openPatternWellSorted
+    (source : CIGSLT) (color : CostStaticColor)
+    {targetFree : WellSorted.FreeTypeContext}
+    (resolve : String → Option (TypedCostRegionBoundary source color targetFree))
+    {name : String} {type : TypeExpr} {assignment : ContextSupport.Assignment}
+    (lookup : (match decodeCostRegionSourceVariableName name with
+      | some sourceName =>
+          ((targetFree sourceName).bind (CostStaticTypeImage.decode source.theory color)).map
+            (mapTypeExpr (color.symbols source))
+      | none => (resolve name).map (fun boundary => boundary.boundary.targetType)) = some type)
+    (sourceVariable : ∀ {sourceName}, decodeCostRegionSourceVariableName name = some sourceName →
+      assignment name = .fvar sourceName)
+    (stored : ∀ {boundary}, decodeCostRegionSourceVariableName name = none →
+      resolve name = some boundary →
+      ReflectiveWellSorted.OpenPatternWellSorted source.costWholeReflectionProfile
+        source.costWholeLanguage targetFree boundary.boundary.targetSupport
+        boundary.boundary.targetType (assignment name)) :
+    ReflectiveWellSorted.OpenPatternWellSorted source.costWholeReflectionProfile
+      source.costWholeLanguage targetFree
+      (match decodeCostRegionSourceVariableName name with
+        | some _ => []
+        | none => match resolve name with
+          | some boundary => boundary.boundary.targetSupport
+          | none => [])
+      type (assignment name) := by
+  cases decoded : decodeCostRegionSourceVariableName name with
+  | some sourceName =>
+      simp only [decoded, Option.map_eq_some_iff, Option.bind_eq_some_iff] at lookup
+      obtain ⟨sourceType, ⟨targetType, present, recovered⟩, rfl⟩ := lookup
+      have typeRead := CostStaticTypeImage.mapTypeExpr_decode source.theory color recovered
+      rw [sourceVariable decoded, typeRead]
+      have typed : WellSorted.HasType source.costWholeLanguage targetFree []
+          (.fvar sourceName) targetType := .fvar present
+      refine ⟨⟨typed, rfl, rfl, typed.isWellScopedAt⟩, ?_⟩
+      intro presentation membership
+      exact scopeSafeAt_fvar _ _ _ _
+  | none =>
+      simp only [decoded, Option.map_eq_some_iff] at lookup
+      obtain ⟨boundary, observed, rfl⟩ := lookup
+      simpa only [observed] using stored decoded observed
+
+theorem costStaticRestoration_openPatternWellSorted
+    (source : CIGSLT) (color : CostStaticColor)
+    (targetFree : WellSorted.FreeTypeContext)
+    (boundary : TypedCostRegionBoundaryAssignment source color targetFree)
+    (regions : List CostRegionOccurrence)
+    {name : String} {type : TypeExpr}
+    (lookup : mappedCostStaticAbstractionFreeContext source color targetFree boundary
+      regions name = some type) :
+    ReflectiveWellSorted.OpenPatternWellSorted source.costWholeReflectionProfile
+      source.costWholeLanguage targetFree
+      (costStaticRestorationSupport source color targetFree boundary regions name)
+      type (costStaticRestorationAssignment source color targetFree boundary regions name) := by
+  refine costRestoration_openPatternWellSorted source color
+    (resolveTypedCostRegionBoundaryData boundary regions) lookup ?_ ?_
+  · intro sourceName decoded
+    simp [costStaticRestorationAssignment, decoded]
+  · intro observedBoundary decoded observed
+    simpa only [costStaticRestorationAssignment, decoded, observed,
+      CostRegionBoundaryEvidence.TypedCostRegionBoundary.openPattern_pattern] using
+      (CostRegionBoundaryEvidence.TypedCostRegionBoundary.openPattern observedBoundary).2
+
 /-- The complete restoration table is a `SupportedAssignment` in the exact
 generated Cost language.  This is the load-bearing bridge from stable raw
 boundary keys to proof-carrying substitution; no typing fact is recovered
@@ -4239,52 +4245,8 @@ def costStaticSupportedAssignment (source : CIGSLT)
         regions) where
   assignment :=
     costStaticRestorationAssignment source color targetFree boundary regions
-  typed := by
-    intro name type lookup
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        cases targetLookup : targetFree sourceName with
-        | none =>
-            simp [mappedCostStaticAbstractionFreeContext,
-              decodedName, targetLookup]
-              at lookup
-        | some targetType =>
-            cases decodedType :
-                decodeCostStaticTypeExpr source color targetType with
-            | none =>
-                simp [mappedCostStaticAbstractionFreeContext,
-                  decodedName, targetLookup, decodedType] at lookup
-            | some sourceType =>
-                have encodedType :
-                    mapTypeExpr (color.symbols source) sourceType =
-                      targetType :=
-                  mapTypeExpr_decodeCostStaticTypeExpr source color decodedType
-                have mappedType :
-                    mapTypeExpr (color.symbols source) sourceType = type := by
-                  simpa [mappedCostStaticAbstractionFreeContext,
-                    typedCostStaticAbstractionFreeContext,
-                    WellSorted.FreeTypeContext.map, decodedName, targetLookup,
-                    decodedType] using lookup
-                have targetTypeEquality : targetType = type :=
-                  encodedType.symm.trans mappedType
-                have targetLookup' : targetFree sourceName = some type := by
-                  simpa [targetTypeEquality] using targetLookup
-                simpa [costStaticRestorationSupport,
-                  costStaticRestorationAssignment, decodedName] using
-                    (WellSorted.HasType.fvar (bound := []) targetLookup')
-    | none =>
-        cases resolved :
-            resolveTypedCostRegionBoundaryData boundary regions name with
-        | none =>
-            simp [mappedCostStaticAbstractionFreeContext,
-              decodedName, resolved] at lookup
-        | some typedBoundary =>
-            have targetType : typedBoundary.boundary.targetType = type := by
-              simpa [mappedCostStaticAbstractionFreeContext, decodedName,
-                resolved] using lookup
-            simpa [costStaticRestorationSupport,
-              costStaticRestorationAssignment, decodedName, resolved,
-              targetType] using typedBoundary.contentTyped
+  typed lookup :=
+    (costStaticRestoration_openPatternWellSorted source color targetFree boundary regions lookup).1.1
 
 /-- The restoration table consists of genuine open object terms.  Original
 source variables map to themselves; generated boundary variables map to the
@@ -4303,66 +4265,12 @@ def costStaticSupportedOpenAssignment (source : CIGSLT)
         regions) where
   toSupportedAssignment :=
     costStaticSupportedAssignment source color targetFree boundary regions
-  canonicalBinderMetadata := by
-    intro name type lookup
-    change
-      (costStaticRestorationAssignment source color targetFree boundary regions
-        name).hasCanonicalBinderMetadata = true
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        simp only [costStaticRestorationAssignment, decodedName]
-        rfl
-    | none =>
-        cases resolved :
-            resolveTypedCostRegionBoundaryData boundary regions name with
-        | none =>
-            simp [mappedCostStaticAbstractionFreeContext,
-              decodedName, resolved] at lookup
-        | some typedBoundary =>
-            simpa [costStaticRestorationAssignment, decodedName, resolved]
-              using typedBoundary.contentCanonicalBinderMetadata
-  objectPattern := by
-    intro name type lookup
-    change WellSorted.isObjectPattern
-      (costStaticRestorationAssignment source color targetFree boundary regions
-        name) = true
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        simp only [costStaticRestorationAssignment, decodedName]
-        rfl
-    | none =>
-        cases resolved :
-            resolveTypedCostRegionBoundaryData boundary regions name with
-        | none =>
-            simp [mappedCostStaticAbstractionFreeContext,
-              decodedName, resolved] at lookup
-        | some typedBoundary =>
-            simpa [costStaticRestorationAssignment, decodedName, resolved]
-              using typedBoundary.contentObjectPattern
-  reflectiveScopeSafe := by
-    intro name type lookup
-    change ReflectiveWellSorted.ReflectiveScopeSafeAt
-      source.costWholeReflectionProfile
-      (costStaticRestorationSupport source color targetFree boundary regions
-        name).length
-      (costStaticRestorationAssignment source color targetFree boundary regions
-        name)
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        intro presentation membership
-        simp only [costStaticRestorationSupport,
-          costStaticRestorationAssignment, decodedName, List.length_nil]
-        rfl
-    | none =>
-        cases resolved :
-            resolveTypedCostRegionBoundaryData boundary regions name with
-        | none =>
-            simp [mappedCostStaticAbstractionFreeContext,
-              decodedName, resolved] at lookup
-        | some typedBoundary =>
-            simpa [costStaticRestorationSupport,
-              costStaticRestorationAssignment, decodedName, resolved]
-              using typedBoundary.contentReflectiveScopeSafe
+  canonicalBinderMetadata lookup :=
+    (costStaticRestoration_openPatternWellSorted source color targetFree boundary regions lookup).1.2.1
+  objectPattern lookup :=
+    (costStaticRestoration_openPatternWellSorted source color targetFree boundary regions lookup).1.2.2.1
+  reflectiveScopeSafe lookup :=
+    (costStaticRestoration_openPatternWellSorted source color targetFree boundary regions lookup).2
 
 /-- Reflective supported restoration of one already transported Cost
 skeleton.  Unlike raw replacement, this operation weakens each boundary
@@ -5472,6 +5380,7 @@ theorem normalizeCostStaticStratum_eq_of_reflectiveOpenEquationGenerator
 
 theorem normalizeCostStaticStratum_equationEquiv
     (source : CIGSLT) (color : CostStaticColor)
+    (derivedStable : DerivedEquationMapCostStaticStable source color)
     {free : WellSorted.FreeTypeContext} {bound : List TypeExpr}
     {sort : LangSort source.theory.presentation.presentation.language}
     (skeleton : ReflectiveWellSorted.OpenTerm source.reflection.1
@@ -5480,7 +5389,7 @@ theorem normalizeCostStaticStratum_equationEquiv
       defaultBasePremises source.costWholeLanguage
       (normalizeCostStaticStratum source color skeleton)
       (mapPattern (color.symbols source) skeleton.1) := by
-  exact reflectiveOpenEquationSetoid_mapCostStatic source color
+  exact reflectiveOpenEquationSetoid_mapCostStatic source color derivedStable
     (source.openCanonical.equivalent skeleton)
 
 /-- On a certified monochromatic source term, the stratum is exactly the

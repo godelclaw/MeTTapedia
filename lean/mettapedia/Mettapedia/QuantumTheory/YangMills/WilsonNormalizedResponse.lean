@@ -502,8 +502,10 @@ lemma mixture_wordDifferentiable {s : ℝ} (hs : 0<s) (Q : ι→C(X,ℍ)) (A : C
     apply continuous_pi
     intro i
     by_cases hi : i=r.1
-    · simp only [rotateLink,hi,ite_true];fun_prop
-    · simp only [rotateLink,hi,ite_false];fun_prop
+    · simp only [rotateLink,hi,ite_true]
+      exact ((continuous_flow r.2).comp continuous_fst).mul continuous_const
+    · simp only [rotateLink,hi,ite_false]
+      exact continuous_const
   have hA : Continuous (fun z : ℝ×X=>A z.2):=A.continuous.comp continuous_snd
   have hF := (continuous_product_response hs Q w (by omega)).comp hrot
   have hR := (continuous_product_response hs Q (w++[r]) (by simp only [List.length_append,List.length_singleton];omega)).comp hrot

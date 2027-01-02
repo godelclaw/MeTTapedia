@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.GradientProjectionMemory
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.GradientProjectionMemory
 
 /-!
 # Task-specific scaled weight projections
@@ -25,6 +27,8 @@ the source's projected-gradient norm is a reliable task-correlation measure,
 that its top-K trust-region selection is stable, or that a nonlinear network
 retains all old-task predictions after a finite training trajectory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -206,7 +210,6 @@ theorem fourfoldScale_view_separates_from_shared :
     exampleWeight, firstAxisMemory, fourfoldScale,
     Matrix.mul_apply, Fin.sum_univ_two] at firstEntry
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Without orthonormal columns, the nominal scaling matrix does not act as
 the declared coordinate transform on stored-subspace inputs. -/
 theorem nonorthonormal_memory_breaks_scaledCoordinate_action :
@@ -222,6 +225,10 @@ theorem nonorthonormal_memory_breaks_scaledCoordinate_action :
   have entry := congrFun equality ()
   norm_num [effectiveWeight, scaledWeightProjection, projector,
     Matrix.mulVec, Matrix.mul_apply] at entry
+  erw [Matrix.add_apply, Matrix.sub_apply] at entry
+  repeat (erw [Matrix.mul_apply] at entry; norm_num [Matrix.transpose_apply] at entry)
+  erw [Matrix.transpose_apply] at entry
+  norm_num at entry
 
 #print axioms effectiveWeight_identityScale
 #print axioms effectiveWeight_mul_memory

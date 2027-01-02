@@ -595,7 +595,10 @@ lemma exp_neg_kernelCost (n : ℕ) (s : ℝ) (V : Field n) (U : Field (doubleInd
   intro l _
   apply Continuous.neg
   apply Continuous.log
-  · exact continuous_rho.comp ((continuous_const.prodMk (continuous_mean l)).prodMk continuous_const)
+  · have hp : Continuous (fun U : Field (doubleIndex n) => ((s, mean U l), V l)) :=
+      (continuous_const.prodMk (continuous_mean l)).prodMk continuous_const
+    have h := continuous_rho.comp hp
+    exact h
   · intro U
     exact (rho_pos s (mean U l) (V l)).ne'
 

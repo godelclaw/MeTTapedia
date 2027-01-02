@@ -41,6 +41,7 @@ noncomputable section
 open Finset MeasureTheory Set
 open scoped Classical Quaternion Topology
 namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedThermalHistory
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity
 open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot SU2WilsonBlockIntegration
 open SU2WilsonAveragedClassical SU2WilsonAveragedBlock SU2WilsonAveragedLaplace
 open SU2WilsonAveragedRootedHistory SU2WilsonAveragedFixedRoot SU2WilsonAveragedEntropy

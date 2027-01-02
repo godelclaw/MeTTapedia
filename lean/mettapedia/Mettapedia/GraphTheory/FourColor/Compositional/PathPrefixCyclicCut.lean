@@ -78,9 +78,9 @@ theorem getVert_mem_prefixExteriorComponent
     rw [pathPrefixSide_getVert_iff hpath cut coordinate]
     exact not_lt_of_ge horder
   · let inside := interval.induce
-      (fun vertex => ¬pathPrefixSide path cut vertex) hsupport
+      {vertex | ¬pathPrefixSide path cut vertex} hsupport
     have hreach :
-        (G.induce (fun vertex => ¬pathPrefixSide path cut vertex)).Reachable
+        (G.induce {vertex | ¬pathPrefixSide path cut vertex}).Reachable
           ⟨path.getVert cut, not_pathPrefixSide_getVert_cut hpath cut⟩
           ⟨path.getVert coordinate, by
             change ¬pathPrefixSide path cut (path.getVert coordinate)
@@ -139,7 +139,7 @@ theorem hasCycleOnSide_of_connected_cubic_of_boundary_lt_card_add_two
     (hregular : G.IsRegularOfDegree 3)
     (side : V → Prop)
     (hsideNonempty : ∃ vertex, side vertex)
-    (hsideConnected : (G.induce side).Connected)
+    (hsideConnected : (G.induce {v | side v}).Connected)
     (bound : Nat)
     (hboundary : (crossingEdgeFinset G side).card ≤ bound)
     (hlarge : bound < Fintype.card {vertex : V // side vertex} + 2) :
@@ -153,8 +153,8 @@ theorem hasCycleOnSide_of_connected_cubic_of_boundary_lt_card_add_two
         intro dart
         apply (mem_crossingEdgeFinset_iff side _).2
         exact ⟨dart.1.fst, dart.1.snd,
-          (by change dart.1.fst ∈ s(dart.1.fst, dart.1.snd); simp),
-          (by change dart.1.snd ∈ s(dart.1.fst, dart.1.snd); simp),
+          (Sym2.mem_mk_left _ _),
+          (Sym2.mem_mk_right _ _),
           dart.2.1, dart.2.2⟩) with hcycle | hsmall
   · exact hcycle
   · simp only [Finset.filter_false, Finset.card_empty, Nat.mul_zero,
@@ -177,7 +177,7 @@ theorem hasCycleOnSide_prefixExteriorComponent
     (hsuffixLarge : bound < (path.length + 1 - cut.val) + 2) :
     HasCycleOnSide G (prefixExteriorComponent hpath cut) := by
   let exterior := prefixExteriorComponent hpath cut
-  have hexteriorConnected : (G.induce exterior).Connected := by
+  have hexteriorConnected : (G.induce {v | exterior v}).Connected := by
     exact induce_inducedReachableSide_connected
       (fun vertex => ¬pathPrefixSide path cut vertex) (path.getVert cut)
       (not_pathPrefixSide_getVert_cut hpath cut)
@@ -239,7 +239,7 @@ def pathPrefixCyclicEdgeCutRealization
       rw [← Nat.card_eq_fintype_card]
       exact natCard_pathPrefixSide_eq hpath cut hcut
     simpa [hcard] using hprefixLarge
-  have hexteriorConnected : (G.induce exterior).Connected := by
+  have hexteriorConnected : (G.induce {v | exterior v}).Connected := by
     exact induce_inducedReachableSide_connected
       (fun vertex => ¬pathPrefixSide path cut vertex) (path.getVert cut)
       (not_pathPrefixSide_getVert_cut hpath cut)
@@ -300,7 +300,7 @@ theorem exists_connectedAtWidth_pathPrefix
     hboundary hprefixLarge hsuffixLarge
   rcases raw.houtside_cycle with
     ⟨outsideRoot, houtsideRoot, outsideCycle, hcycle, hsupport⟩
-  have hrawConnected : (G.induce raw.side).Connected := by
+  have hrawConnected : (G.induce {vertex | raw.side vertex}).Connected := by
     rw [show raw.side = pathPrefixSide path cut from rfl]
     exact induce_pathPrefixSide_connected hpath cut hcut
   rcases RootedCutSaturation.exists_connectedAtWidth hconnected raw

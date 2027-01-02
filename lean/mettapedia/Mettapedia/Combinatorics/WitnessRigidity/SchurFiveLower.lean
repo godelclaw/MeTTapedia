@@ -20,8 +20,8 @@ fourteen terms if each factor can isolate the target with a cubic. -/
 theorem five_lower (n : ℕ) {J : Type u} [Fintype J] {p : J} {a : J → ℚ}
     {P Q R V W : Code J} (h : Five p a P Q R V W) (count : Fintype.card J = n) :
     15 ≤ n := by
-  induction n using Nat.strong_induction_on generalizing J with
-  | h n ih =>
+  induction n using Nat.strongRecOn generalizing J with
+  | ind n ih =>
     by_contra! small
     by_cases minimal : Dense p
     · have eq := ordinary_size p

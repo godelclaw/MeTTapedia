@@ -1,8 +1,30 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserMMLean4
-import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
-import Mettapedia.Languages.Metamath.ByteSliceForInSupport
+module
 
+public import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+import all Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserMMLean4
+import all Mettapedia.Languages.Metamath.SourceGSLTCompressedParserMMLean4
+public import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
+import all Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
+public import Mettapedia.Languages.Metamath.ByteSliceForInSupport
+import all Mettapedia.Languages.Metamath.ByteSliceForInSupport
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Std.Data.ByteSlice
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Raw compressed payloads through the shipped mm-lean4 parser
 
@@ -18,6 +40,9 @@ Layer 1 (this section): the slice-of-span constructor and the
 loop-free content bridge — `sliceBytes` of a constructed slice is
 exactly the composition's `spanBytes`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -50,7 +75,7 @@ theorem sliceOfSpan_fields {bytes : ByteArray} {span : LocatedByteSpan}
     Nat.add_sub_cancel' h.start_le_stop
   unfold sliceOfSpan ByteSlice.mk ByteArray.toByteSlice
   rw [harith]
-  rw [dif_pos h.stop_le_size, dif_pos h.start_le_stop]
+  rw [dite_eq_left h.stop_le_size, dite_eq_left h.start_le_stop]
   exact ⟨rfl, rfl, rfl⟩
 
 theorem sliceOfSpan_size {bytes : ByteArray} {span : LocatedByteSpan}
@@ -129,42 +154,42 @@ theorem sliceBytes_eq_sliceList (s : ByteSlice) :
 theorem toLabel_eq_fold (bs : ByteSlice) :
     Metamath.Verify.toLabel bs =
       (((sliceBytes bs).foldl
-          (fun (r : MProd Bool String) c =>
+          (fun (r : Prod Bool String) c =>
             ⟨if Metamath.Verify.isLabelChar c then r.fst else false,
               r.snd.push (Metamath.Verify.uint8ToChar c)⟩)
           ⟨true, ""⟩).fst,
         ((sliceBytes bs).foldl
-          (fun (r : MProd Bool String) c =>
+          (fun (r : Prod Bool String) c =>
             ⟨if Metamath.Verify.isLabelChar c then r.fst else false,
               r.snd.push (Metamath.Verify.uint8ToChar c)⟩)
           ⟨true, ""⟩).snd) := by
   have hrun : Metamath.Verify.toLabel bs =
-      (fun (r : MProd Bool String) => (r.fst, r.snd))
-        (ByteSlice.forIn (m := Id) bs (⟨true, ""⟩ : MProd Bool String)
+      (fun (r : Prod Bool String) => (r.fst, r.snd))
+        (ByteSlice.forIn (m := Id) bs (⟨true, ""⟩ : Prod Bool String)
           (fun c r =>
             if Metamath.Verify.isLabelChar c = true then
               pure (ForInStep.yield
                 (⟨r.fst, r.snd.push (Metamath.Verify.uint8ToChar c)⟩ :
-                  MProd Bool String))
+                  Prod Bool String))
             else
               pure (ForInStep.yield
                 (⟨false, r.snd.push (Metamath.Verify.uint8ToChar c)⟩ :
-                  MProd Bool String)))) := rfl
-  rw [hrun, byteSlice_forIn_yield (β := MProd Bool String) bs _
+                  Prod Bool String)))) := rfl
+  rw [hrun, byteSlice_forIn_yield (β := Prod Bool String) bs _
     (fun c r =>
       ⟨if Metamath.Verify.isLabelChar c then r.fst else false,
         r.snd.push (Metamath.Verify.uint8ToChar c)⟩)
     (fun c r => by
       by_cases hcase : Metamath.Verify.isLabelChar c = true
-      · rw [if_pos hcase, if_pos hcase]
-      · rw [if_neg hcase, if_neg (by simpa using hcase)]),
+      · rw [ite_eq_left hcase, ite_eq_left hcase]
+      · rw [ite_eq_right hcase, ite_eq_right (by simpa using hcase)]),
     ← sliceBytes_eq_sliceList]
 
 /-- First component of the label fold: the charset check. -/
 theorem toLabel_fold_fst (bytes : List UInt8) :
     ∀ (ok₀ : Bool) (s₀ : String),
       (bytes.foldl
-          (fun (r : MProd Bool String) c =>
+          (fun (r : Prod Bool String) c =>
             ⟨if Metamath.Verify.isLabelChar c then r.fst else false,
               r.snd.push (Metamath.Verify.uint8ToChar c)⟩)
           ⟨ok₀, s₀⟩).fst =
@@ -182,7 +207,7 @@ theorem toLabel_fold_fst (bytes : List UInt8) :
 theorem toLabel_fold_snd (bytes : List UInt8) :
     ∀ (ok₀ : Bool) (s₀ : String),
       (bytes.foldl
-          (fun (r : MProd Bool String) c =>
+          (fun (r : Prod Bool String) c =>
             ⟨if Metamath.Verify.isLabelChar c then r.fst else false,
               r.snd.push (Metamath.Verify.uint8ToChar c)⟩)
           ⟨ok₀, s₀⟩).snd =
@@ -201,7 +226,7 @@ theorem uint8ToChar_eq (b : UInt8) :
   have h256 : b.toNat < 256 := b.toBitVec.isLt
   have hvalid : Nat.isValidChar b.toNat :=
     Or.inl (Nat.lt_trans h256 (by decide))
-  simp only [Metamath.Verify.uint8ToChar, Char.ofNat, hvalid, dif_pos]
+  simp only [Metamath.Verify.uint8ToChar, Char.ofNat, hvalid, dite_eq_left]
   rfl
 
 /-- The pushed-character fold is the composition's token text. -/
@@ -235,7 +260,7 @@ theorem eqArray_fold_spec (arr : ByteArray) :
     ∀ (bytes : List UInt8) (k : Nat) (ok : Bool),
       k + bytes.length ≤ arr.size →
       ((foldWithExit
-          (fun c (r : MProd Nat Bool) => !(arr[r.fst]! == c))
+          (fun c (r : Prod Nat Bool) => !(arr[r.fst]! == c))
           (fun _ r => ⟨r.fst, false⟩)
           (fun _ r => ⟨r.fst + 1, r.snd⟩) bytes ⟨k, ok⟩).snd = true ↔
         (ok = true ∧
@@ -252,7 +277,7 @@ theorem eqArray_fold_spec (arr : ByteArray) :
       have hhead : arr.data.toList[k]'hkl = arr[k] := rfl
       simp only [foldWithExit]
       by_cases harr : arr[k] = b
-      · rw [if_neg (by simp [hbang, harr])]
+      · rw [ite_eq_right (by simp [hbang, harr])]
         rw [eqArray_fold_spec arr rest (k + 1) ok (by
           have := hle
           simp only [List.length_cons] at this
@@ -266,7 +291,7 @@ theorem eqArray_fold_spec (arr : ByteArray) :
           exact ⟨hok, by
             have := List.cons.inj heq
             exact this.2⟩
-      · rw [if_pos (by simp [hbang, harr])]
+      · rw [ite_eq_left (by simp [hbang, harr])]
         simp only []
         constructor
         · intro hfalse
@@ -282,24 +307,24 @@ theorem eqArray_true_iff (bs : ByteSlice) (arr : ByteArray) :
   have hrun : bs.eqArray arr =
       (if bs.size ≠ arr.size then false
        else
-        (ByteSlice.forIn (m := Id) bs (⟨0, true⟩ : MProd Nat Bool)
+        (ByteSlice.forIn (m := Id) bs (⟨0, true⟩ : Prod Nat Bool)
           (fun b r =>
             if arr[r.fst]! ≠ b then
-              pure (ForInStep.done (⟨r.fst, false⟩ : MProd Nat Bool))
+              pure (ForInStep.done (⟨r.fst, false⟩ : Prod Nat Bool))
             else
               pure (ForInStep.yield
-                (⟨r.fst + 1, r.snd⟩ : MProd Nat Bool)))).snd) := rfl
+                (⟨r.fst + 1, r.snd⟩ : Prod Nat Bool)))).snd) := rfl
   have hlistlen : arr.data.toList.length = arr.size := rfl
   by_cases hsize : bs.size = arr.size
-  · rw [hrun, if_neg (by simp [hsize])]
-    rw [byteSlice_forIn_exit (β := MProd Nat Bool) bs _
-      (fun c (r : MProd Nat Bool) => !(arr[r.fst]! == c))
+  · rw [hrun, ite_eq_right (by simp [hsize])]
+    rw [byteSlice_forIn_exit (β := Prod Nat Bool) bs _
+      (fun c (r : Prod Nat Bool) => !(arr[r.fst]! == c))
       (fun _ r => ⟨r.fst, false⟩)
       (fun _ r => ⟨r.fst + 1, r.snd⟩)
       (fun c r => by
         by_cases harr : arr[r.fst]! = c
-        · rw [if_neg (by simp [harr]), if_neg (by simp [harr])]
-        · rw [if_pos (by simp [harr]), if_pos (by simp [harr])])]
+        · rw [ite_eq_right (by simp [harr]), ite_eq_right (by simp [harr])]
+        · rw [ite_eq_left (by simp [harr]), ite_eq_left (by simp [harr])])]
     rw [← sliceBytes_eq_sliceList]
     rw [eqArray_fold_spec arr (sliceBytes bs) 0 true (by
       rw [sliceBytes_length]
@@ -307,7 +332,7 @@ theorem eqArray_true_iff (bs : ByteSlice) (arr : ByteArray) :
     rw [List.drop_zero, sliceBytes_length, hsize, ← hlistlen,
       List.take_length]
     simp
-  · rw [hrun, if_pos (by simpa using hsize)]
+  · rw [hrun, ite_eq_left (by simpa using hsize)]
     constructor
     · intro hfalse
       exact absurd hfalse (by simp)
@@ -345,7 +370,7 @@ theorem tokenizesFrom_spans_inRange {fileId : String}
       {mode : Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.ScanMode}
       {spans : List LocatedByteSpan},
       Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.TokenizesFrom
-        fileId bytes cursor mode spans →
+        fileId bytes {} cursor mode spans →
       (∀ start, mode = .token start → start ≤ cursor) →
       cursor ≤ bytes.size →
       ∀ s ∈ spans, s.start ≤ s.stop ∧ s.stop ≤ bytes.size := by
@@ -571,20 +596,20 @@ theorem segmentStep_content {tokens₀ : List LocatedToken}
   | provableBody site label acc =>
       simp only [segmentStep] at h
       by_cases hsep : tok.bytes = proofSeparatorBytes
-      · rw [if_pos hsep] at h
+      · rw [ite_eq_left hsep] at h
         cases h
         refine ⟨(fun st hst => nomatch hst), ?_⟩
         show (⟨tok.span, proofSeparatorBytes⟩ : LocatedToken) ∈ tokens₀
         rw [← hsep]
         exact htok
-      · rw [if_neg hsep] at h
+      · rw [ite_eq_right hsep] at h
         repeat' split at h
         all_goals cases h
         all_goals exact ⟨(fun st hst => nomatch hst), trivial⟩
   | proofDecide site label formula separator =>
       simp only [segmentStep] at h
       by_cases hopen : tok.bytes = parenOpenBytes
-      · rw [if_pos hopen] at h
+      · rw [ite_eq_left hopen] at h
         cases h
         refine ⟨(fun st hst => nomatch hst), ?_⟩
         refine ⟨hmode, ?_, ?_⟩
@@ -593,7 +618,7 @@ theorem segmentStep_content {tokens₀ : List LocatedToken}
           exact htok
         · intro n hn
           exact nomatch hn
-      · rw [if_neg hopen] at h
+      · rw [ite_eq_right hopen] at h
         repeat' split at h
         all_goals cases h
         all_goals exact ⟨(fun st hst => nomatch hst), trivial⟩
@@ -611,7 +636,7 @@ theorem segmentStep_content {tokens₀ : List LocatedToken}
       simp only [segmentStep] at h
       obtain ⟨hsep, hopen, hacc⟩ := hmode
       by_cases hclose : tok.bytes = parenCloseBytes
-      · rw [if_pos hclose] at h
+      · rw [ite_eq_left hclose] at h
         cases h
         refine ⟨(fun st hst => nomatch hst), ?_⟩
         refine ⟨hsep, hopen, ?_, ?_, ?_⟩
@@ -622,9 +647,9 @@ theorem segmentStep_content {tokens₀ : List LocatedToken}
           exact hacc n (List.mem_reverse.mp hn)
         · intro w hw
           exact nomatch hw
-      · rw [if_neg hclose] at h
+      · rw [ite_eq_right hclose] at h
         by_cases hlab : labelBytesValid tok.bytes = true
-        · rw [if_pos hlab] at h
+        · rw [ite_eq_left hlab] at h
           cases h
           refine ⟨(fun st hst => nomatch hst), ?_⟩
           refine ⟨hsep, hopen, ?_⟩
@@ -632,7 +657,7 @@ theorem segmentStep_content {tokens₀ : List LocatedToken}
           rcases List.mem_cons.mp hn with rfl | htail
           · exact ⟨tok.bytes, htok, hlab, rfl⟩
           · exact hacc n htail
-        · rw [if_neg hlab] at h
+        · rw [ite_eq_right hlab] at h
           exact nomatch h
   | proofWords site label formula separator openParen closeParen
       header acc =>
@@ -640,11 +665,11 @@ theorem segmentStep_content {tokens₀ : List LocatedToken}
       obtain ⟨hsep, hopen, hclose, hheader, hacc⟩ := hmode
       by_cases hterm : tok.bytes =
           SourceGSLTRawSourceComposition.statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         by_cases haccne : acc.isEmpty
-        · rw [if_pos haccne] at h
+        · rw [ite_eq_left haccne] at h
           exact nomatch h
-        · rw [if_neg haccne] at h
+        · rw [ite_eq_right haccne] at h
           cases hsp : splitFormula site formula with
           | rejected r =>
               simp only [hsp] at h
@@ -664,9 +689,9 @@ theorem segmentStep_content {tokens₀ : List LocatedToken}
                   exact htok),
                 hheader,
                 fun w hw => hacc w (List.mem_reverse.mp hw)⟩
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         by_cases hword : compressedWordValid tok.bytes = true
-        · rw [if_pos hword] at h
+        · rw [ite_eq_left hword] at h
           cases h
           refine ⟨(fun st hst => nomatch hst), ?_⟩
           refine ⟨hsep, hopen, hclose, hheader, ?_⟩
@@ -674,7 +699,7 @@ theorem segmentStep_content {tokens₀ : List LocatedToken}
           rcases List.mem_cons.mp hw with rfl | htail
           · exact ⟨htok, hword⟩
           · exact hacc w htail
-        · rw [if_neg hword] at h
+        · rw [ite_eq_right hword] at h
           exact nomatch h
 
 /-- Run-level content: every statement an accepted run emits carries
@@ -1207,7 +1232,7 @@ theorem runSource_compressedProofLocatedTokens {files : FileMap}
                   simp only [hfold] at h
                   cases hcomplete : sourceStateComplete final with
                   | false =>
-                      rw [if_neg (by simp [hcomplete])] at h
+                      rw [ite_eq_right (by simp [hcomplete])] at h
                       cases hscan : scopeSites statements [] with
                       | nil => simp only [hscan] at h; exact nomatch h
                       | cons site rest =>

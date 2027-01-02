@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.Razor
-import Mettapedia.InformationTheory.CodebookRelativity
+module
+
+public import Mettapedia.Enactive.Razor
+public import Mettapedia.InformationTheory.CodebookRelativity
 
 /-!
 # Ockham profiles and the exact scope of codebook-relativity no-go results
@@ -45,6 +47,8 @@ References:
   complete-proofs appendix (2026).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Enactive.OckhamSteelman
@@ -85,12 +89,15 @@ theorem codeLengthSelector_strictlyPrefersShorter
 
 namespace OntologicalCanary
 
-set_option backward.isDefEq.respectTransparency false in
 inductive Theory where
   | sufficient
   | redundantEntity
   | insufficient
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype Theory where
+  elems := {.sufficient, .redundantEntity, .insufficient}
+  complete := by intro value; cases value <;> simp
 
 /-- Both explanatory theories meet the declared obligation.  The third is not
 eligible merely because it mentions fewer entities. -/

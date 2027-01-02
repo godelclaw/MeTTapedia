@@ -61,7 +61,7 @@ theorem unit_space (v : I → X → K) (A : Finset I) (d : ℕ) :
   · simpa [f,Finsupp.degree_single] using hn
   rw [word_sum]
   funext x
-  simp only [f,word_single,prod_apply,eq]
+  simp only [f,word_single,Finset.prod_apply,eq]
 
 theorem unit_all (v : I → X → K) (d : ℕ) :
     space v Finsupp.degree univ d = power (Set.range v) d := by simp [unit_space]

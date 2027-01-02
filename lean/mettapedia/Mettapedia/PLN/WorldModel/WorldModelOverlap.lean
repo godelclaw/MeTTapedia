@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # Generic WM Overlap Layer
@@ -9,6 +11,8 @@ Non-additive perimeter layer over the existing `WorldModel` interface:
 - add overlap-aware merge semantics as extra structure;
 - recover additive evidence when an explicit independence predicate holds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.WorldModelOverlap
 
@@ -123,7 +127,7 @@ theorem inclusionExclusion
 /-- When overlap is zero, inclusion-exclusion recovers additive extraction. -/
 theorem inclusionExclusion_of_zero_overlap
     (L : SubtractiveOverlapLayer State Query Ev)
-    (W₁ W₂ : State) (q : Query) [AddRightCancelMonoid Ev]
+    (W₁ W₂ : State) (q : Query)
     (hzero : L.overlap W₁ W₂ q = 0) :
     L.independent W₁ W₂ q :=
   L.independent_iff_zero_overlap W₁ W₂ q |>.mpr hzero

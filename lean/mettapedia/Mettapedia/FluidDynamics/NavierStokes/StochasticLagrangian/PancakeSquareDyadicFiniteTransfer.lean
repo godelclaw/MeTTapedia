@@ -315,7 +315,8 @@ theorem unitTorusPeriodizedSquareDyadicNormalizedStretch_action_finiteFourierRec
   intro k hk
   apply Finset.sum_congr rfl
   intro l hl
-  congr 1
+  apply congrArg (fun y : VelocityCoefficient =>
+    (UnitAddTorus.mFourier k x * UnitAddTorus.mFourier l x) • y)
   have hident :=
     apply_localizedStretchTensorSymbol_eq_delta_localizedCoherentProjection
       ((1 : ℝ) / N) (squareDyadicEuclideanFrequencyPair N k l)

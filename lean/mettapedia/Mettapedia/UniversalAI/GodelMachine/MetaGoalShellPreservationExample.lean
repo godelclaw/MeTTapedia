@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
-import Mettapedia.Logic.MarkovLogicTrustTriangleExample
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
+public import Mettapedia.Logic.MarkovLogicTrustTriangleExample
 
 /-!
 # Concrete Example: Proof-Backed Meta-Goal Shell Preservation
@@ -24,6 +26,9 @@ not to overfit a larger self-modifying agent before the surrounding
 Gödel-machine layer is complete.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
 
 open Mettapedia.UniversalAI.BayesianAgents
@@ -41,7 +46,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteUniqueness.ClassicalInfiniteGroundMLNSp
 open Mettapedia.Logic.MarkovLogicInfiniteVariableNeighborhoodWorldOfViews
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicOntologyGrowth
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open Mettapedia.Logic.MarkovLogicTrustTriangleExample
@@ -95,8 +100,9 @@ theorem expectedUtilityFromStart_toyMachine (r : ℝ) :
     expectedUtilityFromStart (toyMachine r) = r := by
   simp [expectedUtilityFromStart, expectedUtility, toyMachine,
     GodelMachineState.toRealisticValueData, vValueRealistic, qValueRealistic,
-    constantPolicy, constantUtility, deterministicEnv, zeroDiscount,
-    History.wellFormed]
+    finiteQ, RealisticValueData.toFinite, branchWeight, constantPolicy,
+    constantUtility, deterministicEnv, zeroDiscount, History.wellFormed,
+    apply_ite, ite_mul]
 
 theorem toyMachine_validModification_of_lt {r s : ℝ} (hrs : r < s) :
     validModification (toyMachine r) (toyMachine s) := by
@@ -276,7 +282,6 @@ theorem trustTriangle_metaGoal_path_example :
       trustTriangleMetaGoalPath.totalErrorBound := hmain.2
   simpa [trustTriangleMetaGoalPath_totalErrorBound] using hbound
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Concrete exact bridge example via dynamic-individuation closure:
 the first proof-backed rewrite improves utility while preserving the protected
 trust-triangle WM goal exactly. -/
@@ -306,8 +311,7 @@ theorem trustTriangle_exact_metaGoal_closure_example
       newMeasure := μ₂
       oldDLR := hμ₁
       newDLR := hμ₂ }
-  let goals : ProtectedWMGoals closure.proto.seed := by
-    simpa [closure, trustTriangleClosure] using trustTriangleProtectedGoals
+  let goals : ProtectedWMGoals closure.proto.seed := trustTriangleProtectedGoals
   have hAgree :
       SpecAgreesOnRegion (triangleChainSpec wt wc₁) (triangleChainSpec wt wc₂)
         ((triangleChainSpec wt wc₁).iterExpandRegion closure.proto.seed closure.closureDepth) := by

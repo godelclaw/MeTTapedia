@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
-import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
+public import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # PeTTa Minimal-Instruction -> WM Obligation Bridge
@@ -14,14 +16,17 @@ PeTTa minimal-instruction step relation:
 
 The goal is modest and explicit: land concrete PeTTa runtime steps on the same
 WM strength/consequence interface already used by other bridges, without touching
-PureKernel `A/B/C1` and without smuggling MM2 execution metadata into the
+TwoSortPiSigmaId `A/B/C1` and without smuggling MM2 execution metadata into the
 logical statement.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeBridge
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 open Mettapedia.Languages.MeTTa.RuntimeSpec
 open Mettapedia.Languages.MeTTa.PeTTa

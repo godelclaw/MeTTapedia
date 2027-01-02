@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Soundness
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Soundness
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -14,7 +18,7 @@ inductive Sign where
   | falseE
   deriving DecidableEq, Repr
 
-def SignedFormula (Const : Ty Base → Type v) (Γ : Ctx Base) := Sign × Formula Const Γ
+abbrev SignedFormula (Const : Ty Base → Type v) (Γ : Ctx Base) := Sign × Formula Const Γ
 
 /-- Staging container for local Hintikka data. -/
 structure HintikkaSet (Const : Ty Base → Type v) (Γ : Ctx Base) where
@@ -43,7 +47,6 @@ namespace SignedFormula
 def flip (sf : SignedFormula Const Γ) : SignedFormula Const Γ :=
   (Sign.flip sf.1, sf.2)
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem flip_flip (sf : SignedFormula Const Γ) : flip (flip sf) = sf := by
   cases sf
   simp [flip]
@@ -136,7 +139,6 @@ def additions (s : DeterministicLocalSaturationStep Const Γ) :
     List (SignedFormula Const Γ) :=
   LocalSaturationStep.additions s.toLocalSaturationStep
 
-set_option backward.isDefEq.respectTransparency false in
 theorem flip_not_mem_additions_of_mem
     {s : DeterministicLocalSaturationStep Const Γ}
     {sf : SignedFormula Const Γ}
@@ -220,7 +222,7 @@ theorem premise_eq_of_mem_ofSignedFormula {sf : SignedFormula Const Γ}
       cases s <;> cases φ <;> cases b <;> simp [ofSignedFormula, premise] at h ⊢
       all_goals
         rcases h with ⟨rfl, rfl⟩
-        rfl
+        exact ⟨rfl, rfl⟩
 
 /-- Any branch target collected from a list of signed formulas points back to one
 of the formulas in that list. -/
@@ -298,7 +300,6 @@ theorem premise_mem_of_mem_localBranchTargets {H : HintikkaSet Const Γ}
     sf ∈ (H.saturateWithStep s).formulas :=
   mem_insertAll_left h
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem mem_close_of_mem {H : HintikkaSet Const Γ}
     {sf : SignedFormula Const Γ}
     (h : sf ∈ H.formulas) :
@@ -315,32 +316,24 @@ set_option backward.isDefEq.respectTransparency false in
   unfold close
   exact List.mem_cons_of_mem _ List.mem_cons_self
 
-set_option backward.isDefEq.respectTransparency false in
 theorem mem_close_insertAll_singleton_iff {H : HintikkaSet Const Γ}
     {added sf : SignedFormula Const Γ} :
     sf ∈ (H.insertAll [added]).close.formulas ↔
       sf = added ∨ sf ∈ H.close.formulas := by
   simp [close, insertAll, or_assoc, or_comm]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem mem_close_insertAll_iff {H : HintikkaSet Const Γ}
     {Δ : List (SignedFormula Const Γ)} {sf : SignedFormula Const Γ} :
     sf ∈ (H.insertAll Δ).close.formulas ↔
       sf ∈ Δ ∨ sf ∈ H.close.formulas := by
   simp [close, insertAll, or_assoc, or_comm]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem premise_mem_of_mem_close {H : HintikkaSet Const Γ}
     {s : LocalSaturationStep Const Γ}
     (h : LocalSaturationStep.premise s ∈ H.close.formulas) :
     LocalSaturationStep.premise s ∈ H.formulas := by
   cases s <;> simp [close, LocalSaturationStep.premise] at h ⊢
-  all_goals
-    rcases h with h | h
-    · cases h
-    · rcases h with h | h
-      · cases h
-      · exact h
+  all_goals exact h
 
 /-- A Hintikka set supports a local saturation step when it contains all formulas
 required by that branch or witness once the triggering premise is present. -/
@@ -444,7 +437,6 @@ theorem exists_resolvingStep_of_mem_localBranchTargets {H : HintikkaSet Const Γ
   exists_resolvingStep_of_branchClosed hH
     (premise_mem_of_mem_localBranchTargets hb)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem trueAnd_mem_of_locallySaturated {H : HintikkaSet Const Γ}
     (hH : H.LocallySaturated)
     {φ ψ : Formula Const Γ}
@@ -462,7 +454,6 @@ theorem trueAnd_mem_of_locallySaturated {H : HintikkaSet Const Γ}
       simp [DeterministicLocalSaturationStep.additions,
         DeterministicLocalSaturationStep.toLocalSaturationStep, LocalSaturationStep.additions])
 
-set_option backward.isDefEq.respectTransparency false in
 theorem falseAnd_mem_of_branchClosed {H : HintikkaSet Const Γ}
     (hH : H.BranchClosed)
     {φ ψ : Formula Const Γ}
@@ -481,7 +472,6 @@ theorem falseAnd_mem_of_branchClosed {H : HintikkaSet Const Γ}
   · right
     exact hsupp _ (by simp [LocalSaturationStep.additions])
 
-set_option backward.isDefEq.respectTransparency false in
 theorem trueOr_mem_of_branchClosed {H : HintikkaSet Const Γ}
     (hH : H.BranchClosed)
     {φ ψ : Formula Const Γ}
@@ -500,7 +490,6 @@ theorem trueOr_mem_of_branchClosed {H : HintikkaSet Const Γ}
   · right
     exact hsupp _ (by simp [LocalSaturationStep.additions])
 
-set_option backward.isDefEq.respectTransparency false in
 theorem falseOr_mem_of_locallySaturated {H : HintikkaSet Const Γ}
     (hH : H.LocallySaturated)
     {φ ψ : Formula Const Γ}
@@ -518,7 +507,6 @@ theorem falseOr_mem_of_locallySaturated {H : HintikkaSet Const Γ}
       simp [DeterministicLocalSaturationStep.additions,
         DeterministicLocalSaturationStep.toLocalSaturationStep, LocalSaturationStep.additions])
 
-set_option backward.isDefEq.respectTransparency false in
 theorem trueAll_mem_of_locallySaturated {H : HintikkaSet Const Γ}
     (hH : H.LocallySaturated)
     {σ : Ty Base} {φ : Formula Const (σ :: Γ)}
@@ -534,7 +522,6 @@ theorem trueAll_mem_of_locallySaturated {H : HintikkaSet Const Γ}
       simp [DeterministicLocalSaturationStep.additions,
         DeterministicLocalSaturationStep.toLocalSaturationStep, LocalSaturationStep.additions])
 
-set_option backward.isDefEq.respectTransparency false in
 theorem falseAll_mem_of_locallySaturated {H : HintikkaSet Const Γ}
     (hH : H.LocallySaturated)
     {σ : Ty Base} {φ : Formula Const (σ :: Γ)}
@@ -550,7 +537,6 @@ theorem falseAll_mem_of_locallySaturated {H : HintikkaSet Const Γ}
       simp [DeterministicLocalSaturationStep.additions,
         DeterministicLocalSaturationStep.toLocalSaturationStep, LocalSaturationStep.additions])
 
-set_option backward.isDefEq.respectTransparency false in
 theorem trueEx_mem_of_locallySaturated {H : HintikkaSet Const Γ}
     (hH : H.LocallySaturated)
     {σ : Ty Base} {φ : Formula Const (σ :: Γ)}
@@ -566,7 +552,6 @@ theorem trueEx_mem_of_locallySaturated {H : HintikkaSet Const Γ}
       simp [DeterministicLocalSaturationStep.additions,
         DeterministicLocalSaturationStep.toLocalSaturationStep, LocalSaturationStep.additions])
 
-set_option backward.isDefEq.respectTransparency false in
 theorem falseEx_mem_of_locallySaturated {H : HintikkaSet Const Γ}
     (hH : H.LocallySaturated)
     {σ : Ty Base} {φ : Formula Const (σ :: Γ)}

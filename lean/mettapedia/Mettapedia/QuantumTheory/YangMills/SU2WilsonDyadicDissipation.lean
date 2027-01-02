@@ -101,6 +101,7 @@ private lemma split_variation {L : Finset (Plaquette 4 n)} (hL : L ⊆ H) :
   unfold variation
   linarith only [ht]
 
+set_option maxRecDepth 4096 in
 /-- At the same noise coefficient as the energy comparison, the block pays
 an input cubic and a gradient of the full masked output, even at large
 output faces. The in-plane axis may be chosen separately in each plane. -/

@@ -59,7 +59,7 @@ theorem summable_combinedMode (u : FourierVelocity) (hu : Summable (fourierMomen
       ∑ r : Fin 3, toTensorL2 (fun j ↦
         realMode (tripleFrequency p) (depletedStretchCoeff u r p j)) := by
     simp only [combinedMode, toTensorL2, ← map_sum]
-    congr 1
+    refine congrArg (fun x => toTensorL2 x) ?_
     funext j
     change realModeCLM (tripleFrequency p) (combinedStretchCoeff u p j) =
       ∑ r, realModeCLM (tripleFrequency p) (depletedStretchCoeff u r p j)
@@ -107,7 +107,8 @@ theorem exchangeCoeff_eq_leray_difference (u : FourierVelocity) (p : TripleIndex
   rw [add_comm p.2.2 p.2.1]
   congr 1
   simp only [smul_add, smul_smul]
-  congr 1 <;> congr 1 <;> ring
+  rw [mul_comm (unitTorusDerivativePhase * modeDot p.2.2 _),
+      mul_comm (unitTorusDerivativePhase * modeDot p.2.1 _)]
 
 /-- Projection onto actual gradient modes is contractive on each rank-one tensor. -/
 theorem sum_norm_projected_rankOne_le (n : Wavevector) (a b : VelocityCoefficient) :

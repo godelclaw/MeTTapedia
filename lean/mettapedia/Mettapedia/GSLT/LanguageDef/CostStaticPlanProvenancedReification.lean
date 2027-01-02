@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanCanonicalReification
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanCanonicalReification
 
 /-!
 # Provenance-bearing reified stops
@@ -31,6 +33,9 @@ Concretely:
   stops and at membership-certified free variables.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -49,7 +54,7 @@ theorem OneHoleContext.mem_freeFvarNames_fill
   | hole => exact membership
   | apply constructor before inner after inductionHypothesis =>
       simp only [Mettapedia.OSLF.MeTTaIL.DerivedContexts.OneHoleContext.fill,
-        Pattern.freeFvarNames, List.mem_flatMap]
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
       exact ⟨inner.fill pattern, by simp, inductionHypothesis⟩
   | lambda binder inner inductionHypothesis =>
       simpa [Mettapedia.OSLF.MeTTaIL.DerivedContexts.OneHoleContext.fill,
@@ -65,7 +70,7 @@ theorem OneHoleContext.mem_freeFvarNames_fill
         Pattern.freeFvarNames] using Or.inr inductionHypothesis
   | collection collectionType before inner after rest inductionHypothesis =>
       simp only [Mettapedia.OSLF.MeTTaIL.DerivedContexts.OneHoleContext.fill,
-        Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
       exact Or.inl ⟨inner.fill pattern, by simp, inductionHypothesis⟩
 
 /-! ## The routed alignment shape -/
@@ -77,7 +82,7 @@ mutual
   inductive CanonicalStopRouted
       (declaration : ReflectivePresentationDecl)
       (stop : Pattern → Pattern → Prop) : Pattern → Pattern → Prop where
-    | leaf {left right : Pattern} (given : stop left right) :
+    | leaf {left right : Pattern} («given» : stop left right) :
         CanonicalStopRouted declaration stop left right
     | bvar (index : Nat) :
         CanonicalStopRouted declaration stop (.bvar index) (.bvar index)
@@ -149,7 +154,7 @@ mutual
   membership-certified leaf.  The inclusions thread structurally: pattern
   binders bind only de Bruijn indices, so each subterm's free variables
   inject into its parent's. -/
-  def CanonicalStopAligned.routeFVars
+  theorem CanonicalStopAligned.routeFVars
       {declaration : ReflectivePresentationDecl}
       {stop : Pattern → Pattern → Prop}
       {leftRootFree rightRootFree : List String} :
@@ -161,7 +166,7 @@ mutual
           (fun a b => stop a b ∨
             MemberFVarPair leftRootFree rightRootFree a b)
           left right
-    | _, _, .leaf given, _, _ => .leaf (Or.inl given)
+    | _, _, .leaf «given», _, _ => .leaf (Or.inl «given»)
     | _, _, .bvar index, _, _ => .bvar index
     | _, _, .fvar name, includeLeft, includeRight =>
         .leaf (Or.inr ⟨name, rfl, rfl,
@@ -214,7 +219,7 @@ mutual
                 exact Or.inl (List.mem_flatMap.mp mem))))
 
   /-- Listwise companion of `CanonicalStopAligned.routeFVars`. -/
-  def CanonicalStopAlignedList.routeFVars
+  theorem CanonicalStopAlignedList.routeFVars
       {declaration : ReflectivePresentationDecl}
       {stop : Pattern → Pattern → Prop}
       {leftRootFree rightRootFree : List String} :
@@ -253,7 +258,7 @@ mutual
   /-- Reify a routed alignment and pass it through two keyed
   canonicalizers.  There is no free-variable callback: every leaf is a
   stop, so the caller is consulted only at stops. -/
-  def CanonicalStopRouted.environmentReifyCanonicalizeByDepths
+  theorem CanonicalStopRouted.environmentReifyCanonicalizeByDepths
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}
@@ -292,8 +297,8 @@ mutual
               scopeDepth (leftEnvironment.reify left))
             (canonicalizeByDepths rightKey declaration availableDepth
               scopeDepth (rightEnvironment.reify right))
-    | _, _, .leaf given, availableDepth, scopeDepth =>
-        mapStop availableDepth scopeDepth given
+    | _, _, .leaf «given», availableDepth, scopeDepth =>
+        mapStop availableDepth scopeDepth «given»
     | _, _, .bvar index, availableDepth, scopeDepth => by
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths]
         exact .bvar index
@@ -308,7 +313,7 @@ mutual
           beq_eq_false_iff_ne.mpr ne
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
           Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply,
-          notQuoteBeq, Bool.false_eq_true, if_false]
+          notQuoteBeq, Bool.false_eq_true, ite_false]
         exact .apply constructor normalizedArguments
     | _, _, .lambda binder body, availableDepth, scopeDepth => by
         simpa only [CostStaticAtomEnvironment.reify,
@@ -364,7 +369,7 @@ mutual
             normalizedElements)
 
   /-- Listwise companion. -/
-  def CanonicalStopRoutedList.environmentReifyCanonicalizeByDepths
+  theorem CanonicalStopRoutedList.environmentReifyCanonicalizeByDepths
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}
@@ -416,7 +421,7 @@ mutual
 end
 
 mutual
-  def CanonicalStopRouted.environmentMapThickenCanonicalizeCommonApexByDepths
+  theorem CanonicalStopRouted.environmentMapThickenCanonicalizeCommonApexByDepths
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}
@@ -467,15 +472,15 @@ mutual
                 (mapPattern (color.symbols source)
                   (canonicalizeByDepths rightKey declaration availableDepth scopeDepth
                     (rightEnvironment.reify right)))))
-    | _, _, .leaf given, availableDepth, scopeDepth, rootDepth =>
-        mapStop availableDepth scopeDepth rootDepth given
+    | _, _, .leaf «given», availableDepth, scopeDepth, rootDepth =>
+        mapStop availableDepth scopeDepth rootDepth «given»
     | _, _, .bvar index, _, scopeDepth, rootDepth => by
         apply CostStaticAtomKeyCospan.CommonRestorationApex.of_eq
           (source := source) (leftEnvironment.semanticKeyCospan rightEnvironment)
           (costStaticReflectivePresentationDecl source color declaration) rootDepth
         simp [Pattern.renameFVars, canonicalizeByDepths, mapPattern,
           CostStaticAtomKeyCospan.reifyLeft, CostStaticAtomKeyCospan.reifyRight,
-          CostStaticBinderThinning.thickenAmbientBVars]
+          CostStaticTypeThinning.thickenAmbientBVars_bvar]
     | _, _, @CanonicalStopRouted.apply _ _ constructor ne _ _ arguments,
         availableDepth, scopeDepth, rootDepth => by
         let mappedConstructor := (color.symbols source).constructor constructor
@@ -490,7 +495,7 @@ mutual
           beq_eq_false_iff_ne.mpr ne
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
           finishNormalizeReflectiveApply, notQuoteBeq, Bool.false_eq_true,
-          if_false, mapPattern, CostStaticBinderThinning.thickenAmbientBVars,
+          ite_false, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
           CostStaticAtomKeyCospan.reifyLeft, CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith]
         apply CostStaticAtomKeyCospan.CommonRestorationApex.apply mappedConstructor
@@ -499,7 +504,7 @@ mutual
           CostStaticAtomKeyCospan.reifyRight] using normalizedArguments
     | _, _, .lambda binder body, availableDepth, scopeDepth, rootDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
-          mapPattern, CostStaticBinderThinning.thickenAmbientBVars,
+          mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft, CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
           (CostStaticAtomKeyCospan.CommonRestorationApex.lambda binder
@@ -509,7 +514,7 @@ mutual
     | _, _, .multiLambda arity binders body, availableDepth, scopeDepth,
         rootDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
-          mapPattern, CostStaticBinderThinning.thickenAmbientBVars,
+          mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft, CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
           (CostStaticAtomKeyCospan.CommonRestorationApex.multiLambda binders
@@ -519,7 +524,7 @@ mutual
                 (rootDepth + arity)))
     | _, _, .subst body replacement, availableDepth, scopeDepth, rootDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
-          mapPattern, CostStaticBinderThinning.thickenAmbientBVars,
+          mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft, CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
           (CostStaticAtomKeyCospan.CommonRestorationApex.subst
@@ -541,7 +546,7 @@ mutual
         simpa [CostStaticAtomEnvironment.reify, Pattern.renameFVars,
           Function.comp_def, canonicalizeByDepths,
           canonicalizeListByDepths_eq_map, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft, CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith, notParallelBeq] using
           (CostStaticAtomKeyCospan.CommonRestorationApex.collection
@@ -555,7 +560,7 @@ mutual
         simpa [CostStaticAtomEnvironment.reify, Pattern.renameFVars,
           Function.comp_def, canonicalizeByDepths,
           canonicalizeListByDepths_eq_map, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft, CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
           (CostStaticAtomKeyCospan.CommonRestorationApex.collection
@@ -563,7 +568,7 @@ mutual
 
   /-- Listwise companion of
   `CanonicalStopRouted.environmentMapThickenCanonicalizeCommonApexByDepths`. -/
-  def CanonicalStopRoutedList.environmentMapThickenCanonicalizeCommonApexByDepths
+  theorem CanonicalStopRoutedList.environmentMapThickenCanonicalizeCommonApexByDepths
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}
@@ -667,7 +672,7 @@ namespace CostStaticRegionNode
 plan descent, membership-certified free-variable routing, semantic-atom
 reification, and keyed canonical congruence.  The declaration governing raw
 collapse may differ from the declaration governing source-frame descent. -/
-noncomputable def reifiedSourceProvenancedAlignment_of_rawAlignment
+theorem reifiedSourceProvenancedAlignment_of_rawAlignment
     {source : CIGSLT} {color : CostStaticColor}
     (collectionDeterministic : CollectionChoiceDeterministic
       source.theory.presentation.presentation.language)
@@ -743,7 +748,7 @@ noncomputable def reifiedSourceProvenancedAlignment_of_rawAlignment
 /-- Route plan stops and membership-certified source variables into one
 target-coloured common-restoration apex. Endpoint thinning equality is
 transported explicitly; it is never treated as definitional equality. -/
-noncomputable def reifiedSourceProvenancedCommonApex_of_rawAlignment
+theorem reifiedSourceProvenancedCommonApex_of_rawAlignment
     {source : CIGSLT} {color : CostStaticColor}
     (collectionDeterministic : CollectionChoiceDeterministic
       source.theory.presentation.presentation.language)
@@ -811,7 +816,7 @@ noncomputable def reifiedSourceProvenancedCommonApex_of_rawAlignment
     simpa only [CostStaticRegionNode.thinning] using
       congrArg
         (fun targetBound =>
-          (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+          (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
             |>.thickenAmbientBVars depth pattern)
         sameBound
   have planAligned := leftNode.sourceCanonicalStopAligned_of_rawAlignment
@@ -884,7 +889,7 @@ noncomputable def reifiedSourceProvenancedCommonApex_of_rawAlignment
 
 /-- Same-declaration specialization obtained from equality of raw canonical
 forms. -/
-noncomputable def reifiedSourceProvenancedAlignment_of_canonicalize_eq
+theorem reifiedSourceProvenancedAlignment_of_canonicalize_eq
     {source : CIGSLT} {color : CostStaticColor}
     (collectionDeterministic : CollectionChoiceDeterministic
       source.theory.presentation.presentation.language)

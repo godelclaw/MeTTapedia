@@ -254,7 +254,7 @@ lemma gaugePrecision_basis (W : Matrix ι ι ℂ) (G : Matrix ι γ ℂ)
   have hi:=inverse_congruence L P hP
   unfold gaugePrecision
   rw [he,Matrix.conjTranspose_mul]
-  congr 1
+  apply congrArg (fun A => W - A)
   calc
     _=W*G*(P*(P.conjTranspose*L*P)⁻¹*P.conjTranspose)*G.conjTranspose*W:=by
       simp only [Matrix.mul_assoc]
@@ -293,7 +293,7 @@ lemma gaugePrecision_rectangular_basis (W : Matrix ι ι ℂ) (G : Matrix ι γ 
     simp only [Matrix.mul_assoc]
   unfold gaugePrecision
   rw [he,Matrix.conjTranspose_mul]
-  congr 1
+  apply congrArg (fun A => W - A)
   calc
     _=W*G*(P*(P.conjTranspose*(G.conjTranspose*W*G)*P)⁻¹*P.conjTranspose)*G.conjTranspose*W:=by
       simp only [Matrix.mul_assoc]

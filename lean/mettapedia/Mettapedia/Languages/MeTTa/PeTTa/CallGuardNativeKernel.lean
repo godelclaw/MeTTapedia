@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NIKMetalogic
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
+meta import Mettapedia.Tools.ExposedRepr
+
+@[expose] public section
 
 /-!
 # Vanilla PeTTa typed calls as a native operational kernel
@@ -18,6 +23,19 @@ The input and output rules follow current mainline PeTTa:
 * `%Undefined%`, `_`, and `Atom` outputs are unchecked; and
 * ordinary outputs use the same soft-cut query order.
 
+The updateable reference baseline is commit
+`91c27146b129f4d54776362ddb58898568f4665f`, retained on the project fork as
+branch `fix/minimal-space-owned-eval-20260827` and published by upstream review
+ref `refs/pull/219/head`.  It contains the late-type coherence repair
+`9c036a506b7c2bf14b26d7034f95add5e371d4ce`.  The complete source coordinate
+is recorded by `MainlineCallGuardReferenceAuthority.clauseTable`; its direct
+guard spans include `src/translator.pl:94-102`, `src/translator.pl:650-717`,
+`src/filereader.pl:13-55`, `src/translator.pl:170-178` and `233-313`, and
+`src/spaces.pl:9-57`.  The Lean revision is an artifact-generation coordinate
+for that coherent program; it is not presented as a literal SWI-Prolog
+revision field.  Advancing the reference requires a clause diff and
+cross-runtime requalification.
+
 Argument evaluation and the called function's own semantics are adjacent
 authorities.  This kernel consumes their values but does not pretend to prove
 how those values were computed.  The optional boundary article near the end
@@ -30,7 +48,7 @@ namespace Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
 open Mettapedia.GSLT
 open Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
 open Mettapedia.GSLT.LanguageDef.KernelAuthority
-open Mettapedia.GSLT.LanguageDef.NIKMetalogic
+open Mettapedia.GSLT.LanguageDef.SemanticEvidence
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 open Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
@@ -48,7 +66,8 @@ structure Call where
   sourceArguments : List Term
   evaluatedArguments : List Term
   result : Term
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel.Call
 
 /-- The ordered vanilla input guard.  The negative first-query premise is the
 logical content of Prolog's `*->` fallback. -/
@@ -80,7 +99,7 @@ def ArgumentsGuard (snapshot : Snapshot) :
         ArgumentsGuard snapshot sources values expectedTypes
   | _, _, _ => False
 
-private def decidableArgumentsGuard (snapshot : Snapshot) :
+def decidableArgumentsGuard (snapshot : Snapshot) :
     (sources values expectedTypes : List Term) →
       Decidable (ArgumentsGuard snapshot sources values expectedTypes)
   | [], [], [] => isTrue trivial
@@ -126,7 +145,8 @@ instance (snapshot : Snapshot) (value expected : Term) :
 structure Claim where
   snapshot : Snapshot
   call : Call
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel.Claim
 
 /-- One exact declaration occurrence natively guards one call occurrence. -/
 def GuardedBy (declaration : ArrowDeclaration) (claim : Claim) : Prop :=
@@ -211,12 +231,14 @@ theorem callDecision_eq_true_iff_successfulDeclarations_ne_nil
 inductive Phase where
   | pending
   | accepted (declaration : ArrowDeclaration)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel.Phase
 
 structure Machine where
   claim : Claim
   phase : Phase
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel.Machine
 
 /-- Each successful successor retains the selected unique type-chain branch
 and its first source occurrence.  Multiple distinct applicable chains remain
@@ -245,21 +267,18 @@ def callGuardGSLT : GSLT where
     subst target'
     exact step
 
-set_option backward.isDefEq.respectTransparency.types false in
 def stepDecision : EffectiveStructure.StepDecision callGuardGSLT where
-  decideStep source target := decide (MachineStep source target)
-  correct := by
-    intro source target
-    exact decide_eq_true_iff
+  decideStep := fun (source target : Machine) => decide (MachineStep source target)
+  correct := fun (_source _target : Machine) => decide_eq_true_iff
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The NTT generated from the call-guard GSLT recognizes exactly the selected
 typed-call successor. -/
 theorem decideStep_iff_ntt (source target : Machine) :
     stepDecision.decideStep source target = true ↔
       (gsltOSLF callGuardGSLT).satisfies source
         (exactTargetNativeType callGuardGSLT target).pred := by
-  rw [stepDecision.correct, satisfies_exactTargetNativeType_iff_step]
+  exact (stepDecision.correct source target).trans
+    (satisfies_exactTargetNativeType_iff_step callGuardGSLT source target).symm
 
 /-- The exact modal type consumed by later native inference composition. -/
 abbrev typedCallNTT (claim : Claim) (declaration : ArrowDeclaration) :
@@ -267,7 +286,6 @@ abbrev typedCallNTT (claim : Claim) (declaration : ArrowDeclaration) :
   exactTargetNativeType callGuardGSLT
     (⟨claim, .accepted declaration⟩ : Machine)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- NTT inhabitation is exactly live guarding by the selected declaration,
 including its membership in the current revision. -/
 theorem satisfies_typedCallNTT_iff
@@ -276,12 +294,23 @@ theorem satisfies_typedCallNTT_iff
         (typedCallNTT claim declaration).pred ↔
       declaration ∈ claim.snapshot.declarations ∧
         GuardedBy declaration claim := by
-  rw [satisfies_exactTargetNativeType_iff_step]
   constructor
-  · rintro ⟨_, candidate, member, guarded, targetEqual⟩
+  · intro inhabits
+    have step : callGuardGSLT.Step
+        (⟨claim, .pending⟩ : Machine)
+        (⟨claim, .accepted declaration⟩ : Machine) :=
+      (satisfies_exactTargetNativeType_iff_step callGuardGSLT
+        (⟨claim, .pending⟩ : Machine)
+        (⟨claim, .accepted declaration⟩ : Machine)).mp inhabits
+    change MachineStep _ _ at step
+    rcases step with ⟨_, candidate, member, guarded, targetEqual⟩
     cases targetEqual
     exact ⟨member, guarded⟩
   · rintro ⟨member, guarded⟩
+    apply (satisfies_exactTargetNativeType_iff_step callGuardGSLT
+      (⟨claim, .pending⟩ : Machine)
+      (⟨claim, .accepted declaration⟩ : Machine)).mpr
+    change MachineStep _ _
     exact ⟨rfl, declaration, member, guarded, rfl⟩
 
 /-- The generated NTT has exactly the ordered list fibre exposed by the native
@@ -300,7 +329,8 @@ theorem satisfies_typedCallNTT_iff_mem_successfulDeclarations
 does not carry asserted type-query answers. -/
 structure BoundaryArticle where
   declaration : ArrowDeclaration
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel.BoundaryArticle
 
 def BoundaryArticle.Valid (article : BoundaryArticle) (claim : Claim) : Prop :=
   article.declaration ∈ claim.snapshot.declarations ∧
@@ -328,12 +358,9 @@ def boundaryProofSystem : NativeProofSystem Claim where
   ProofObject := BoundaryArticle
   Judges := fun article claim => article.Valid claim
 
-set_option backward.isDefEq.respectTransparency.types false in
 def boundaryKernel : NativeProofKernel boundaryProofSystem where
-  decide claim article := decide (article.Valid claim)
-  correct := by
-    intro claim article
-    exact decide_eq_true_iff
+  decide := fun (claim : Claim) (article : BoundaryArticle) => decide (article.Valid claim)
+  correct := fun (_claim : Claim) (_article : BoundaryArticle) => decide_eq_true_iff
 
 def boundaryFamily : AuthorityFamily AuthorityKind where
   Claim := fun _ => Claim
@@ -441,7 +468,6 @@ theorem duplicate_type_chain_rejected :
 def acceptedTarget : Machine :=
   ⟨claim, .accepted declaration⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem accepted_successor_has_generated_ntt :
     (gsltOSLF callGuardGSLT).satisfies ⟨claim, .pending⟩
       (exactTargetNativeType callGuardGSLT acceptedTarget).pred := by

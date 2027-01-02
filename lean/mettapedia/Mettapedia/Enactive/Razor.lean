@@ -1,6 +1,8 @@
-import Mettapedia.Enactive.Finite
-import Mettapedia.Algebra.QuantaleWeakness
-import Mathlib.Tactic.DeriveFintype
+module
+
+public import Mettapedia.Enactive.Finite
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Constrained selection profiles: Bennett, Ockham, and quantale weakness
@@ -39,6 +41,8 @@ the other admits, provided it satisfies the named adequacy obligations.  This
 is Bennett's semantic least-commitment principle at the metatheory level.  A
 finite cardinality is only a lossy readout of that model-class order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -333,18 +337,24 @@ end FiniteReadout
 
 namespace FormalizationCanary
 
-set_option backward.isDefEq.respectTransparency false in
 inductive Candidate where
   | noCommitments
   | adequate
   | wrongOnly
   | inconsistent
-deriving DecidableEq, Fintype
+deriving DecidableEq
 
-set_option backward.isDefEq.respectTransparency false in
+instance : Fintype Candidate where
+  elems := {.noCommitments, .adequate, .wrongOnly, .inconsistent}
+  complete value := by cases value <;> simp
+
 inductive Obligation where
   | rulesOutFalse
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype Obligation where
+  elems := {.rulesOutFalse}
+  complete value := by cases value <;> simp
 
 def models : Candidate → Finset Bool
   | .noCommitments => Finset.univ
@@ -427,11 +437,14 @@ end FormalizationCanary
 
 namespace BennettOckhamCanary
 
-set_option backward.isDefEq.respectTransparency false in
 inductive Candidate where
   | weakLong
   | strongShort
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype Candidate where
+  elems := {.weakLong, .strongShort}
+  complete value := by cases value <;> simp
 
 def completions : Candidate → Finset Bool
   | .weakLong => Finset.univ

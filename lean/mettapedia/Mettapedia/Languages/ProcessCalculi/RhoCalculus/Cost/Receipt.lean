@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.List.Count
-import Mathlib.Logic.Relation
-import Mathlib.Logic.Equiv.Fintype
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.List.Count
+public import Mathlib.Logic.Relation
+public import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Located causal receipts for cost-accounted rho
@@ -18,6 +20,8 @@ linearize this consumption order.
 The raw measure is signature-valued.  More specialized cost algebras are
 interpretations of this free commutative-monoid measure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 
@@ -352,13 +356,14 @@ theorem causalLE_relabel_iff {Other : Type*} [Fintype Other]
       receipt.CausalLE earlier later := by
   constructor
   · intro path
-    simpa [CausalLE, DirectCause, relabel, Function.onFun] using
-      path.lift ids.symm (fun _ _ edge => by
-        simpa [DirectCause, relabel, Function.onFun] using edge)
+    have lifted : Relation.ReflTransGen receipt.DirectCause
+        (ids.symm (ids earlier)) (ids.symm (ids later)) :=
+      path.lift (p := receipt.DirectCause) ids.symm (fun _ _ edge => edge)
+    change Relation.ReflTransGen receipt.DirectCause earlier later
+    simpa only [Equiv.symm_apply_apply] using lifted
   · intro path
-    simpa [CausalLE, DirectCause, relabel, Function.onFun] using
-      path.lift ids (fun _ _ edge => by
-        simpa [DirectCause, relabel, Function.onFun] using edge)
+    simpa [CausalLE, DirectCause, relabel] using
+      path.lift ids (fun _ _ edge => by simpa [DirectCause, relabel] using edge)
 
 /-- Relabeling by any bijection leaves the complete raw measure unchanged. -/
 theorem totalRawMeasure_relabel {Other : Type*}

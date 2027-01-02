@@ -34,7 +34,11 @@ The seam laws proved here:
 Together: **`?Unknown` preserves execution without licensing typed
 optimization** (`unknown_preserves_execution_without_license`).
 -/
-import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Seam
 
@@ -638,7 +642,7 @@ For the MeTTa Native lane: the seam transports verbatim — replace `Ty` by
 the native type syntax and `checkEvidence` by the corresponding boundary
 judgment; laws 1–7 are the coherence obligations of the
 Exact/Gradual/Conflict runtime waist, with `Refines` as the precision
-order and `OptLicense` as the admitted-fact shape NIK records per
+order and `OptLicense` as the admitted-fact shape SemanticService records per
 revision. -/
 
 def seamHandoff : List String :=

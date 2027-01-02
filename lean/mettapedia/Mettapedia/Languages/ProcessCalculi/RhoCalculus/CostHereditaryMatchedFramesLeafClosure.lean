@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesAvailableLeaf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesAvailableLeaf
 
 /-!
 # Recursive closure of matched rho boundary leaves
@@ -10,6 +12,9 @@ sealed endpoint into that support, invokes the well-founded child closure,
 and lifts the resulting semantic atom apex through the exact stopped plan
 contexts.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -26,7 +31,7 @@ This is the local leaf form of the recursive closure theorem.  It derives the
 common active support, recursively closes the two selected child contents, and
 returns only the semantic atom apex.  Structural callers can compose that leaf
 without first rebuilding either complete plan context. -/
-noncomputable def selectedAtoms_commonRestorationApex_of_closeSmaller
+theorem selectedAtoms_commonRestorationApex_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     {leftPayload leftRootAbstract rightPayload rightRootAbstract : Pattern}
@@ -83,22 +88,9 @@ noncomputable def selectedAtoms_commonRestorationApex_of_closeSmaller
           sizeOf right.certified.typed.boundary.content < parentMeasure)
     (rightAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       right.certified.typed.boundary.targetType)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild < parentMeasure →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (parentMeasure))
     (depth : Nat) :
     let cospan := leftEnvironment.semanticKeyCospan rightEnvironment
     CostStaticAtomKeyCospan.CommonRestorationApex rhoCIGSLT cospan
@@ -194,7 +186,7 @@ The child closure uses the declaration that classified the original pair.
 The returned restoration apex uses the intrinsic declaration of the two
 same-colour static frames; these declarations need not be definitionally the
 same in an enclosing bridge case. -/
-noncomputable def selectedRoots_commonRestorationApex_of_closeSmaller
+theorem selectedRoots_commonRestorationApex_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     {leftPayload leftRootAbstract rightPayload rightRootAbstract : Pattern}
@@ -251,22 +243,9 @@ noncomputable def selectedRoots_commonRestorationApex_of_closeSmaller
           sizeOf right.certified.typed.boundary.content < parentMeasure)
     (rightAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       right.certified.typed.boundary.targetType)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild < parentMeasure →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (parentMeasure))
     (depth holeDepth : Nat)
     (contexts :
       let cospan := leftEnvironment.semanticKeyCospan rightEnvironment

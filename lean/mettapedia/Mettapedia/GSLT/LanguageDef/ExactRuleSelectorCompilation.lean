@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
-import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
 
 /-!
 # Exact rule-selector compilation
@@ -14,6 +16,8 @@ The construction is independent of the meaning of keys and rules.  A proof
 label, a state/token parser action, a bytecode opcode, and a singleton equation
 head are all instances of the same optimization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExactRuleSelectorCompilation
 
@@ -112,7 +116,7 @@ theorem sourceCandidates_eq_lookup_toList_of_compile?
                   simp only [Option.toList_none] at tailCandidates
                   rw [List.filter_cons]
                   rw [show (keyOf? rule == some key) = true by simp [keyEq]]
-                  simp only [if_true]
+                  simp only [ite_true]
                   rw [tailCandidates]
                   simp [lookup]
                 · have reverse : key ≠ query := Ne.symm same

@@ -40,7 +40,7 @@ theorem factors (hn : 0 < n) (hb : n ≤ 2^D) : n.primeFactors.card ≤ D := by
   apply (pow_le_pow_iff_right₀ (by decide : 1 < (2:ℕ))).mp
   calc
     _ = ∏ _i ∈ n.primeFactors, 2 := (prod_const _).symm
-    _ ≤ ∏ i ∈ n.primeFactors, i := prod_le_prod' fun i hi => (Nat.prime_of_mem_primeFactors hi).two_le
+    _ ≤ ∏ i ∈ n.primeFactors, i := prod_le_prod fun i hi => (Nat.prime_of_mem_primeFactors hi).two_le
     _ ≤ n := Nat.le_of_dvd hn (Nat.prod_primeFactors_dvd _)
     _ ≤ _ := hb
 

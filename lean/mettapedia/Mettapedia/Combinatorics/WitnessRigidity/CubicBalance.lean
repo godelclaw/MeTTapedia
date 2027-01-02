@@ -59,11 +59,11 @@ theorem neighbours (S : Finset ι) :
     have sc := (Cost.constant (ι := ι) s).mul (LinearForm.bit F i).cost
     refine ⟨fun x => L x + s * bit F i x,b-s,a-s,c.add sc,?_,?_,?_⟩
     · intro x
-      have e : L x = L (x ∩ insert i S) := h.same (by ext; simp; tauto)
+      have e : L x = L (x ∩ insert i S) := h.same (by ext; simp)
       dsimp only
       rw [← e]
       simp [bit]
-    · have e : L (insert i S) = L S := h.same (by ext; simp; tauto)
+    · have e : L (insert i S) = L S := h.same (by ext; simp)
       simpa [e,bit] using d
     have u := countAt_step h hi nz a
     have v := countAt_step h hi nz b

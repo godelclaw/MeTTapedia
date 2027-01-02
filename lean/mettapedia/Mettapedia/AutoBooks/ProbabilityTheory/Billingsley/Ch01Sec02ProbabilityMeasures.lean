@@ -1,20 +1,22 @@
 /-
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.Basic
-import Mathlib.MeasureTheory.Measure.Continuity
-import Mathlib.MeasureTheory.Measure.OuterMeasure
-import Mathlib.MeasureTheory.Measure.Module
-import Mathlib.MeasureTheory.Measure.CompleteLattice
-import Mathlib.MeasureTheory.Measure.Sum
-import Mathlib.MeasureTheory.Measure.Filter
-import Mathlib.MeasureTheory.Measure.Interval
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Topology.MetricSpace.Basic
+module
+
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Topology.MetricSpace.Basic
 
 /-!
 # Billingsley Chapter 1, Section 2: Probability Measures
@@ -40,6 +42,8 @@ pedagogical connections.
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 2][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -100,7 +104,7 @@ theorem probability_axioms (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω)
       (∀ i j, i ≠ j → Disjoint (f i) (f j)) →
       μ (⋃ n, f n) = ∑' n, μ (f n)) := by
   refine ⟨hμ.measure_univ, ?_, ?_⟩
-  · intro s _; exact zero_le _
+  · intro s _; exact zero_le
   · intro f hf_meas hf_disj
     exact measure_iUnion hf_disj hf_meas
 

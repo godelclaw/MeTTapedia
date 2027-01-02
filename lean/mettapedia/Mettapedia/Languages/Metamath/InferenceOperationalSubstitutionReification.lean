@@ -1,8 +1,31 @@
-import Mettapedia.Languages.Metamath.InferenceOperationalExprReification
-import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
-import Mettapedia.Languages.Metamath.InferenceSideConditionsRuntimeBridge
-import Mettapedia.Languages.Metamath.InferenceAssertionResultFrame
+module
 
+public import Mettapedia.Languages.Metamath.InferenceOperationalExprReification
+import all Mettapedia.Languages.Metamath.InferenceOperationalExprReification
+public import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+import all Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+public import Mettapedia.Languages.Metamath.InferenceSideConditionsRuntimeBridge
+import all Mettapedia.Languages.Metamath.InferenceSideConditionsRuntimeBridge
+public import Mettapedia.Languages.Metamath.InferenceAssertionResultFrame
+import all Mettapedia.Languages.Metamath.InferenceAssertionResultFrame
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Mettapedia.Languages.Metamath.InferenceAssertionStepForward
+import all Mettapedia.Languages.Metamath.InferenceOperationalSpecStepSoundness
+import all Mettapedia.Languages.Metamath.InferenceProjection
+import all Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
 /-!
 # Canonical finite substitutions from operational Metamath substitutions
 
@@ -18,6 +41,9 @@ substitution additionally states the precise caller/callee classification
 boundary: source constants must not be reclassified as caller variables;
 source variables are replaced and need no such caller-side condition.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceOperationalSubstitutionReification
 
@@ -49,7 +75,7 @@ def reifyOperationalSubstitution (callerActiveNames : List String)
       reifyOperationalSubstitution callerActiveNames specSubstitution
         hypotheses
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- The finite key list is exactly the floating-hypothesis list, including its
 authored order. -/
 theorem reifyOperationalSubstitution_keys
@@ -222,13 +248,13 @@ theorem operationalSubstitution_reifyOperationalSubstitution_apply
       | floating label typecode variableName =>
           simp only [reifyOperationalSubstitution, operationalSubstitution]
           by_cases hname : variableName = queriedVariable.v
-          · rw [if_pos hname,
+          · rw [ite_eq_left hname,
               operationalExpr_reifyOperationalExpr]
             have hvariable :
                 (Metamath.Spec.Variable.mk variableName) = queriedVariable :=
               Metamath.Spec.Variable.ext _ _ hname
             rw [hvariable]
-          · rw [if_neg hname]
+          · rw [ite_eq_right hname]
             exact ih
 
 /-- Function-level form of exact totalization.  No key-uniqueness premise is

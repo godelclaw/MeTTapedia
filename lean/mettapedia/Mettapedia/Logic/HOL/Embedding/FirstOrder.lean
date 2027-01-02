@@ -1,5 +1,7 @@
-import Foundation.FirstOrder.Basic
-import Mettapedia.Logic.HOL.Semantics.Henkin
+module
+
+public import Foundation.FirstOrder.Basic
+public import Mettapedia.Logic.HOL.Semantics.Henkin
 
 /-!
 # First-Order Embedding into HOL
@@ -9,6 +11,8 @@ layer using one distinguished individual base type. The initial theorem family
 focuses on closed first-order syntax (`Semisentence` / `Sentence`) and semantic
 truth preservation into the induced standard HOL model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Embedding.FirstOrder
 
@@ -98,6 +102,30 @@ def mkApps {τ : Ty BaseTy} :
   | _, k + 1, t, v =>
       mkApps (τ := τ) (Γ := _) (k := k) (.app t (v 0)) (fun i => v i.succ)
 
+/-- Curried application commutes with the shared typed substitution action. -/
+theorem subst_mkApps {Γ Δ : Ctx BaseTy} {τ : Ty BaseTy}
+    (substitution : Subst (Const L) Γ Δ) :
+    ∀ {k : Nat} (head : Term (Const L) Γ (iterArrow k indTy τ))
+      (arguments : Fin k → Term (Const L) Γ indTy),
+      subst substitution (mkApps head arguments) =
+        mkApps (subst substitution head) (fun index => subst substitution (arguments index))
+  | 0, _, _ => rfl
+  | k + 1, head, arguments =>
+      subst_mkApps substitution (k := k) (.app head (arguments 0))
+        (fun index => arguments index.succ)
+
+/-- Mapping an argument list preserves the arity of its curried head. -/
+theorem mkApps_map {α β : Type*} {Γ : Ctx BaseTy} {τ : Ty BaseTy}
+    (head : (arity : Nat) → Term (Const L) Γ (iterArrow arity indTy τ))
+    (arguments : List α) (transform : α → β) (value : β → Term (Const L) Γ indTy) :
+    mkApps (head (arguments.map transform).length)
+        (fun index => value (getElem (arguments.map transform) index.val index.isLt)) =
+      mkApps (head arguments.length) (fun index => value (transform arguments[index.val])) := by
+  induction arguments generalizing head with
+  | nil => rfl
+  | cons argument arguments ih =>
+      exact ih (fun arity => .app (head (arity + 1)) (value (transform argument)))
+
 end Term
 
 section Translation
@@ -183,7 +211,6 @@ theorem envVal_extend {L : Language.{u}} {M : Type w} (s : Structure L M) {n : �
       | vz => rfl
       | vs v => rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem denote_mkApps {L : Language.{u}} {M : Type w} (s : Structure L M)
     {Γ : Ctx BaseTy} {τ : Ty BaseTy}
     (ρ : HenkinModel.Valuation (standardModel s) Γ) :
@@ -196,20 +223,9 @@ theorem denote_mkApps {L : Language.{u}} {M : Type w} (s : Structure L M)
           (fun i => HenkinModel.denote (standardModel s) (v i) ρ)
   | 0, t, v => rfl
   | k + 1, t, v => by
-      calc
-        HenkinModel.denote (standardModel s)
-            (Term.mkApps (τ := τ) (.app t (v 0)) (fun i => v i.succ)) ρ =
-          Const.applyCurried (τ := τ) (k := k)
-            (HenkinModel.denote (standardModel s) (.app t (v 0)) ρ)
-            (fun i => HenkinModel.denote (standardModel s) (v i.succ) ρ) := by
-              exact denote_mkApps s (ρ := ρ) (τ := τ)
-                (t := .app t (v 0)) (v := fun i => v i.succ)
-        _ = Const.applyCurried (τ := τ) (k := k)
-            (HenkinModel.denote (standardModel s) t ρ
-              (HenkinModel.denote (standardModel s) (v 0) ρ))
-            (fun i => HenkinModel.denote (standardModel s) (v i.succ) ρ) := rfl
+      exact denote_mkApps s (ρ := ρ) (τ := τ)
+        (t := .app t (v 0)) (v := fun i => v i.succ)
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem denote_embedSemiterm {L : Language.{u}} {M : Type w} (s : Structure L M)
     {n : ℕ} (t : ClosedSemiterm L n) (e : Fin n → M) :
     HenkinModel.denote (standardModel s) (embedSemiterm t) (envVal s e) =
@@ -217,6 +233,7 @@ theorem denote_embedSemiterm {L : Language.{u}} {M : Type w} (s : Structure L M)
   induction t generalizing e with
   | bvar x =>
       simp [embedSemiterm]
+      rfl
   | fvar x =>
       nomatch x
   | @func k f v ih =>
@@ -228,16 +245,16 @@ theorem denote_embedSemiterm {L : Language.{u}} {M : Type w} (s : Structure L M)
           (fun i =>
             HenkinModel.denote (standardModel s) (embedSemiterm (v i)) (envVal s e)) =
         ULift.up (s.func f fun i => Semiterm.val s e Empty.elim (v i))
-      rw [Const.applyCurried_curryVec]
+      refine (Const.applyCurried_curryVec (τ := indTy)
+        (fun w => ULift.up (s.func f fun i => (w i).down)) _).trans ?_
       have hv :
           (fun i =>
             (HenkinModel.denote (standardModel s) (embedSemiterm (v i)) (envVal s e)).down) =
           (fun i => Semiterm.val s e Empty.elim (v i)) := by
         funext i
         exact congrArg ULift.down (ih i e)
-      rw [hv]
+      exact congrArg (fun values => ULift.up (s.func f values)) hv
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem denote_embedSemiformula_iffAux {L : Language.{u}} {M : Type w} (s : Structure L M) :
     ∀ {n : ℕ} (φ : Semisentence L n) (e : Fin n → M),
       (HenkinModel.denote (standardModel s) (embedSemiformula φ) (envVal s e)).down ↔
@@ -256,7 +273,12 @@ theorem denote_embedSemiformula_iffAux {L : Language.{u}} {M : Type w} (s : Stru
           (Const.curryVec (τ := propTy) (k := _) (fun w => ULift.up (s.rel r fun i => (w i).down)))
           (fun i => HenkinModel.denote (standardModel s) (embedSemiterm (v i)) (envVal s e))).down ↔
         Semiformula.EvalAux s Empty.elim e (Semiformula.rel r v)
-      simp [Const.applyCurried_curryVec, denote_embedSemiterm, Semiformula.EvalAux]
+      have h := Const.applyCurried_curryVec (τ := propTy)
+        (fun w => ULift.up (s.rel r fun i => (w i).down))
+        (fun i => HenkinModel.denote (standardModel s) (embedSemiterm (v i)) (envVal s e))
+      exact Iff.of_eq ((congrArg ULift.down h).trans
+        (congrArg (fun values => s.rel r values)
+          (funext fun i => congrArg ULift.down (denote_embedSemiterm s (v i) e))))
   | _, .nrel r v, e => by
       change
         (HenkinModel.denote (standardModel s)
@@ -274,7 +296,12 @@ theorem denote_embedSemiformula_iffAux {L : Language.{u}} {M : Type w} (s : Stru
             (Const.curryVec (τ := propTy) (k := _) (fun w => ULift.up (s.rel r fun i => (w i).down)))
             (fun i => HenkinModel.denote (standardModel s) (embedSemiterm (v i)) (envVal s e))).down ↔
           Structure.rel r (fun i => Semiterm.val s e Empty.elim (v i))
-        simp [Const.applyCurried_curryVec, denote_embedSemiterm]
+        have h := Const.applyCurried_curryVec (τ := propTy)
+          (fun w => ULift.up (s.rel r fun i => (w i).down))
+          (fun i => HenkinModel.denote (standardModel s) (embedSemiterm (v i)) (envVal s e))
+        exact Iff.of_eq ((congrArg ULift.down h).trans
+          (congrArg (fun values => s.rel r values)
+            (funext fun i => congrArg ULift.down (denote_embedSemiterm s (v i) e))))
   | _, .and φ ψ, e => by
       simpa [embedSemiformula, Semiformula.EvalAux] using
         show
@@ -310,8 +337,13 @@ theorem denote_embedSemiformula_iffAux {L : Language.{u}} {M : Type w} (s : Stru
       constructor
       · rintro ⟨x, -, hx⟩
         refine ⟨x.down, ?_⟩
-        rw [envVal_extend] at hx
-        exact (denote_embedSemiformula_iffAux s (φ := φ) (e := x.down :> e)).mp hx
+        have heq := congrArg
+          (fun ρ : HenkinModel.Valuation (standardModel s) (indTy :: CtxOfArity _) =>
+            (HenkinModel.denote (standardModel s) (embedSemiformula φ) ρ).down)
+          (envVal_extend s e x)
+        exact (denote_embedSemiformula_iffAux s (φ := φ) (e := x.down :> e)).mp
+          (heq.mp hx)
+
       · rintro ⟨x, hx⟩
         refine ⟨ULift.up x, trivial, ?_⟩
         have hx' :

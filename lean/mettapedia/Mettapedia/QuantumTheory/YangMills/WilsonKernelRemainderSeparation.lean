@@ -193,9 +193,10 @@ private lemma actionFunctional_one (n : ℕ) (f : C(Field (doubleIndex n), ℝ))
       4 * softPenalty V 1 - 2 * f V := by
   rw [actionFunctional_apply, totalAction_one, zero_add]
 
+attribute [local irreducible] spike defectSum in
 lemma testAction_witness : testAction (spike, 1) = -4 := by
   calc
-    _ = 4 * softPenalty spike 1 - 2 * defectSum spike := actionFunctional_one 0 _ spike
+    _ = 4 * softPenalty spike 1 - 2 * defectSum spike := actionFunctional_one 0 ⟨defectSum, continuous_defectSum⟩ spike
     _ = -4 := by rw [softPenalty_spike_one, defectSum_spike]; norm_num
 
 private lemma rho_lower {s : ℝ} (hs : 0 ≤ s) (q : ℍ) (v : SU2) :
@@ -213,24 +214,36 @@ lemma density_lower {n : ℕ} {s : ℝ} (hs : 0 ≤ s)
   calc
     _ = ∏ l : Link 4 n, Real.exp (-s * (‖mean U l‖ - pairing (V l) (mean U l))) := by
       rw [← Real.exp_sum]
-      congr 1
+      refine congrArg Real.exp ?_
       simp only [softPenalty, mul_sum]
-    _ ≤ _ := prod_le_prod (fun _ _ => (Real.exp_pos _).le)
+    _ ≤ _ := prod_le_prod₀ (fun _ _ => (Real.exp_pos _).le)
       (fun l _ => rho_lower hs (mean U l) (V l))
 
 private lemma wilsonDensity_exp (n : ℕ) (β : ℝ) (U : Field (doubleIndex n)) :
     SU2WilsonAveragedBlock.wilsonDensity n β U =
       Real.exp (-β * SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U) := by
-  simp only [SU2WilsonAveragedBlock.wilsonDensity, WilsonLocalResponse.realDensity,
-    ContinuousMap.coe_mk, SU2BoundaryResponse.model, InhomogeneousWilsonCrossing.Model.masked,
-    Finset.mem_univ, ite_true, StrongCouplingCrossing.potential, SU2BoundaryResponse.plaquetteEnergy]
+  have he (p : Plaquette 4 (doubleIndex n)) :
+      (SU2BoundaryResponse.model (doubleIndex n) univ).φ p = SU2BoundaryResponse.plaquetteEnergy := by
+    simp only [SU2BoundaryResponse.model, InhomogeneousWilsonCrossing.Model.masked,
+      Finset.mem_univ, ite_true]
+  change (∏ p : Plaquette 4 (doubleIndex n), Real.exp (-β * StrongCouplingCrossing.potential
+    ((SU2BoundaryResponse.model (doubleIndex n) univ).φ p) p U)) = _
   rw [← Real.exp_sum, SU2WilsonAssembly.ScaleTwo.totalAction_apply, mul_sum]
+  refine congrArg Real.exp (sum_congr rfl ?_)
+  intro p _
+  rw [he]
+  rfl
 
 /-- The exponential of the negative remainder on just six fixed links. -/
 def testMark (β : ℝ) : C(Field (doubleIndex 0), ℝ) :=
   ⟨fun V => Real.exp (-(∑ l ∈ transverseLinks, remainder (4 * β) (mean V l))),
-    Real.continuous_exp.comp (Continuous.neg (continuous_finsetSum _ fun l _ =>
-      (contDiff_remainder (4 * β) 0).continuous.comp (continuous_mean l)))⟩
+    by
+      have h : Continuous (fun V : Field (doubleIndex 0) =>
+          ∑ l ∈ transverseLinks, remainder (4 * β) (mean V l)) := by
+        apply continuous_finsetSum
+        intro l _
+        exact (contDiff_remainder (4 * β) 0).continuous.comp (continuous_mean l)
+      exact h.neg.rexp⟩
 
 private lemma testMark_lower {β : ℝ} (hβ : 0 ≤ β) (V : Field (doubleIndex 0)) :
     Real.exp (2 * β * defectSum V - 6 * kernelCorrection (4 * β)) ≤ testMark β V := by
@@ -242,6 +255,7 @@ private lemma testMark_lower {β : ℝ} (hβ : 0 ≤ β) (V : Field (doubleIndex
   change 2 * β * defectSum V - 6 * kernelCorrection (4 * β) ≤ _
   simpa only [show 4 * β / 2 = 2 * β by ring, defectSum] using h
 
+attribute [local irreducible] SU2WilsonAveragedBlock.wilsonDensity density
 private lemma raw_integrand_lower {β : ℝ} (hβ : 0 ≤ β)
     (p : Field (doubleIndex 0) × Field (doubleIndex (doubleIndex 0))) :
     Real.exp (-6 * kernelCorrection (4 * β)) * Real.exp (-β * testAction p) ≤
@@ -253,16 +267,16 @@ private lemma raw_integrand_lower {β : ℝ} (hβ : 0 ≤ β)
     (mul_le_mul_of_nonneg_left hk (Real.exp_pos
       (-β * SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex (doubleIndex 0)) p.2)).le)
     hm (Real.exp_pos _).le
-    (mul_nonneg (Real.exp_pos _).le (density_pos _ _ p).le)
-  simp only [WilsonKernelTransport.joint, WilsonKernelTransport.fineMark,
-    ContinuousMap.mul_apply, ContinuousMap.coe_mk, kernel]
+    (mul_nonneg (Real.exp_pos _).le (density_pos (doubleIndex 0) (4 * β) p).le)
+  change _ ≤ SU2WilsonAveragedBlock.wilsonDensity (doubleIndex 0) β p.2 *
+    density (doubleIndex 0) (4 * β) p * testMark β p.1
   rw [wilsonDensity_exp]
   calc
     _ = Real.exp (-β * SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex (doubleIndex 0)) p.2) *
         Real.exp (-(4 * β) * softPenalty p.1 p.2) *
         Real.exp (2 * β * defectSum p.1 - 6 * kernelCorrection (4 * β)) := by
       rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
-      congr 1
+      refine congrArg Real.exp ?_
       rw [testAction_apply]
       ring
     _ ≤ _ := hmul
@@ -276,14 +290,14 @@ private lemma actual_mean_lower {β : ℝ} (hβ : 0 ≤ β) :
     volume.prod volume
   let W := SU2WilsonAveragedBlock.wilsonDensity (doubleIndex 0) β
   let D := WilsonKernelTransport.joint volume (kernel (doubleIndex 0) (4 * β)) W
-  have hD := WilsonKernelTransport.joint_pos volume (kernel (doubleIndex 0) (4 * β)) W
-    (wilsonDensity_pos (doubleIndex 0) β)
+  have hW := wilsonDensity_pos (doubleIndex 0) β
+  have hD := WilsonKernelTransport.joint_pos volume (kernel (doubleIndex 0) (4 * β)) W hW
   have heq : (∫ V, testMark β V
       ∂fineLaw 0 (WilsonGeneratedSourceEntry.density 0 β (4 * β))) =
       (∫ p, D p * testMark β p.1 ∂μ) / ∫ U, W U := by
     change (∫ V, testMark β V ∂coarseLaw (doubleIndex 0) (4 * β) W) = _
     rw [← integral_joint_coarse (doubleIndex 0) (4 * β) W
-      (wilsonDensity_pos (doubleIndex 0) β) (testMark β)]
+      hW (testMark β)]
     change (∫ p, ((testMark β).comp ⟨Prod.fst, continuous_fst⟩) p
       ∂normalizedLaw μ D) = _
     rw [integral_normalizedLaw μ D hD]
@@ -301,7 +315,7 @@ private lemma actual_mean_lower {β : ℝ} (hβ : 0 ≤ β) :
   rw [integral_const_mul] at hraw
   have hnum : 0 ≤ ∫ p, D p * testMark β p.1 ∂μ :=
     integral_nonneg fun p => mul_nonneg (hD p).le (Real.exp_pos _).le
-  have hden := partition_pos volume W (wilsonDensity_pos (doubleIndex 0) β)
+  have hden := partition_pos volume W hW
   have hden1 : (∫ U, W U) ≤ 1 := by
     have h := integral_mono
       (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume W.continuous)

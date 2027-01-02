@@ -29,7 +29,7 @@ def interval (K : Type*) [Field K] (w n : ℕ) : Table K (Fin (n+1)) where
 
 theorem boolean_reindex (K : Type*) [Field K] (w : ℕ) (e : ι ≃ κ) :
     Equivalent (boolean K ι w) (boolean K κ w) := by
-  apply Equivalent.reindex (Equiv.Finset.congr e)
+  apply Equivalent.reindex (Equiv.finsetCongr e)
   · intro x
     simp [boolean]
   intro x t

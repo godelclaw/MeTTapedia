@@ -78,8 +78,8 @@ theorem no_chord (hinv : Function.Involutive mate)
   have descend : ∀ n : ℕ, ∀ i : Fin k,
       mate (A.port i) ≠ A.port (i + (↑n : Fin k)) := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       intro i hc
       rcases n with _ | _ | n
       · exact hfree _ (by simpa using hc)

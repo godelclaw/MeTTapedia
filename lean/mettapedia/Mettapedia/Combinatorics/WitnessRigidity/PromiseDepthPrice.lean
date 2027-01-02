@@ -67,7 +67,7 @@ theorem Tariff.estimate (h : Tariff α β a c) (t : Pins I) :
     mean (random I (pins α β)) (fun s => price a c s t) ≤ 1 := by
   unfold random price
   rw [product_mean (fun _ : I => pins α β) (fun i => factor a c (t i))]
-  apply prod_le_one
+  apply prod_le_one₀
   · exact fun i _ => sum_nonneg fun u _ =>
       mul_nonneg ((pins_law h.left h.right h.sum).pos u) (factor_nonneg h.pos h.cost _ _)
   exact fun i _ => h.budget _

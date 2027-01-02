@@ -413,8 +413,10 @@ lemma measurePreserving_splitSource (e : κ) :
       (Measure.pi (fun _ : κ=>su2Haar))
       ((Measure.pi (fun _ : {i : κ // i=e}=>su2Haar)).prod
         (Measure.pi (fun _ : {i : κ // i≠e}=>su2Haar))) := by
-    convert! measurePreserving_piEquivPiSubtypeProd (fun _ : κ=>su2Haar) (fun i=>i=e) using 1
-    congr!
+    have h := measurePreserving_piEquivPiSubtypeProd (fun _ : κ=>su2Haar) (fun i=>i=e)
+    rw [Subsingleton.elim (Subtype.fintype (fun i => i=e))
+      (inferInstance : Fintype {i : κ // i=e})] at h
+    exact h
   exact ((measurePreserving_piUnique (fun _ : {i : κ // i=e}=>su2Haar)).prod
     (MeasurePreserving.id (Measure.pi (fun _ : {i : κ // i≠e}=>su2Haar)))).comp hm
 

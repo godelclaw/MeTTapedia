@@ -25,7 +25,8 @@ theorem IsIncidenceCriticalNonColorable.card_edgeFinset_ne_eighteen_of_card_eq_s
     simpa [hedge] using
       (card_edgeFinset_le_eighteen_of_card_eq_seven_of_cliqueFree (G := H) hcard hH)
   have hcmp : G.IsCompleteMultipartite := by
-    intro a b c hab hbc
+    constructor
+    intro _a _b _c hab hbc
     exact hmax.not_adj_trans hab hbc
   have hcol : G.Colorable 4 := by
     simpa using hcmp.colorable_of_cliqueFree hfree

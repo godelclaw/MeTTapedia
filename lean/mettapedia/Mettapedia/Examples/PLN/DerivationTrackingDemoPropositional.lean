@@ -1,8 +1,10 @@
-import Mettapedia.Logic.LP.Provenance
-import Mettapedia.Logic.LP.FunctionFree
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
-import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
-import Provenance.Semirings.Which
+module
+
+public import Mettapedia.Logic.LP.Provenance
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
+public import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
+public import Provenance.Semirings.Which
 
 /-!
 # End-to-End Derivation Tracking Demo
@@ -61,6 +63,8 @@ The uploaded bundle proves the exact inverse theorem for
 Then forgetting that scope is proved to recover the base state exactly.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Examples.PLN.DerivationTrackingDemoPropositional
 
 open Mettapedia.PLN.WorldModel.Provenance
@@ -69,7 +73,6 @@ open Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-! ## 1. The ground Maple Court signature -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The five ground predicates of the single-unit Maple Court chain. -/
 inductive DemoRel
   | pipeLeak₁
@@ -77,14 +80,18 @@ inductive DemoRel
   | wallHumidity₁
   | bathroomHumidity₁
   | moldRisk₁
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype DemoRel where
+  elems := {.pipeLeak₁, .showerRunning₁, .wallHumidity₁, .bathroomHumidity₁, .moldRisk₁}
+  complete := by intro relation; cases relation <;> simp
 
 /-- A function-free propositional LP signature. -/
 abbrev DemoConst : Type := PUnit
 abbrev DemoVar : Type := PEmpty
 abbrev DemoFun : Type := PEmpty
 
-def DemoSig : LPSignature where
+abbrev DemoSig : LPSignature where
   constants := DemoConst
   vars := DemoVar
   relationSymbols := DemoRel
@@ -202,7 +209,6 @@ theorem grounding_univ_singleton :
       gatom₀ r := by
   simpa [atom₀] using groundAtom_atom₀ g r
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- One-step evaluation of the demo rule KB at each named atom. -/
 theorem seededStep_apply_named
     (seed I : DemoKState) (r : DemoRel) :
@@ -239,7 +245,6 @@ def showerClosure : DemoKState :=
 joint state is just the additive merge of the two single-source closures. -/
 def fullClosure : DemoKState := pipeClosure + showerClosure
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Two seeded rounds compute the leak-only closure exactly. -/
 theorem pipeClosure_from_two_steps :
     seededStep pipeSeed (seededStep pipeSeed pipeSeed) = pipeClosure := by
@@ -249,7 +254,6 @@ theorem pipeClosure_from_two_steps :
     simp [pipeClosure, pipeSeed, ev₁, seededStep, T_P_K_LP, ruleKB, wallRule,
       bathroomRule, moldRule, grounding_univ_singleton, atom₀, gatom₀, o₁]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Two seeded rounds compute the shower-only closure exactly. -/
 theorem showerClosure_from_two_steps :
     seededStep showerSeed (seededStep showerSeed showerSeed) = showerClosure := by
@@ -259,7 +263,6 @@ theorem showerClosure_from_two_steps :
     simp [showerClosure, showerSeed, ev₂, seededStep, T_P_K_LP, ruleKB, wallRule,
       bathroomRule, moldRule, grounding_univ_singleton, atom₀, gatom₀, o₂]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Two seeded rounds compute the combined closure exactly. -/
 theorem fullClosure_from_two_steps :
     seededStep bothSeed (seededStep bothSeed bothSeed) = fullClosure := by
@@ -270,7 +273,6 @@ theorem fullClosure_from_two_steps :
       ev₁, ev₂, seededStep, T_P_K_LP, ruleKB, wallRule, bathroomRule, moldRule,
       grounding_univ_singleton, atom₀, gatom₀, o₁, o₂]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The two-round combined closure is already a fixpoint of the seeded operator. -/
 theorem fullClosure_fixpoint :
     seededStep bothSeed fullClosure = fullClosure := by

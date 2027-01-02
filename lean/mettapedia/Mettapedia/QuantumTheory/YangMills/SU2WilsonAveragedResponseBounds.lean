@@ -63,6 +63,16 @@ private lemma mean_re_le {n : ℕ} (U : Field (doubleIndex n)) (l : Link 4 n) :
   rw [SU2WilsonAveragedHessian.inner_right_one,norm_one,mul_one] at h
   exact (le_abs_self _).trans (h.trans (norm_mean_le U l))
 
+private lemma phase_pair_sum {ι : Type*} [Fintype ι] (k t : ℝ) (a r v : ι → ℝ) :
+    k * (∑ l, ((Real.cos (t*a l)-1)*r l + Real.sin (t*a l)*v l)) +
+    k * (∑ l, ((Real.cos (-t*a l)-1)*r l + Real.sin (-t*a l)*v l)) =
+      2*k * ∑ l, (Real.cos (t*a l)-1)*r l := by
+  rw [← mul_add, ← sum_add_distrib, mul_comm 2 k, mul_assoc k 2, mul_sum (a := (2 : ℝ))]
+  refine congrArg (fun z : ℝ => k*z) (sum_congr rfl ?_)
+  intro l _
+  simp only [neg_mul, Real.cos_neg, Real.sin_neg]
+  ring
+
 lemma phaseSource_pair_exp_lower (n j : ℕ) (β α : ℝ) (hs : 0≤α*β)
     (a : Link 4 n → ℝ) (t : ℝ) (h : History n j) :
     2*Real.exp (-(α*β)*∑l : Link 4 n,(1-Real.cos (t*a l)))≤
@@ -70,21 +80,9 @@ lemma phaseSource_pair_exp_lower (n j : ℕ) (β α : ℝ) (hs : 0≤α*β)
   apply exp_pair_lower
   have he : phaseSource n j β α a t h+phaseSource n j β α a (-t) h=
       2*(α*β)*∑l : Link 4 n,(Real.cos (t*a l)-1)*(mean (coarsestField n j h) l).re:=by
-    simp only [phaseSource,ContinuousMap.coe_mk,neg_mul,Real.cos_neg,Real.sin_neg]
-    rw [←mul_add,←sum_add_distrib]
-    have hs : (∑l : Link 4 n,
-        (((Real.cos (t*a l)-1)*(mean (coarsestField n j h) l).re+
-          Real.sin (t*a l)*(mean (coarsestField n j h) l).imI)+
-        ((Real.cos (t*a l)-1)*(mean (coarsestField n j h) l).re+
-          -Real.sin (t*a l)*(mean (coarsestField n j h) l).imI)))=
-      2*∑l : Link 4 n,(Real.cos (t*a l)-1)*(mean (coarsestField n j h) l).re:=by
-      rw [mul_sum]
-      apply sum_congr rfl
-      intro l _
-      ring
-    simp only [neg_mul] at hs
-    rw [hs]
-    ring
+    have hsum := phase_pair_sum (α*β) t a (fun l => (mean (coarsestField n j h) l).re)
+      (fun l => (mean (coarsestField n j h) l).imI)
+    exact hsum
   have hl : (∑l : Link 4 n,(Real.cos (t*a l)-1))≤
       ∑l : Link 4 n,(Real.cos (t*a l)-1)*(mean (coarsestField n j h) l).re:=by
     apply sum_le_sum

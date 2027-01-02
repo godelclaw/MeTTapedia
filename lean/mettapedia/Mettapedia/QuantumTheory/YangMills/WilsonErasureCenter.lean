@@ -411,8 +411,14 @@ theorem even_root_flat_reference_partition (n j k : ℕ) {β b t a : ℝ}
   let F (r : ℝ) (u : D → SU2) := R w * Real.exp (-r * distanceCost u w)
   have hcF (r : ℝ) : Integrable (F r) volume := by
     apply CompactTransferGap.IntegralKernel.integrable_continuous_fun volume
-    unfold F distanceCost
-    fun_prop
+    have hd : Continuous (fun u : D → SU2 => distanceCost u w) := by
+      unfold distanceCost
+      apply continuous_finsetSum
+      intro i _
+      have hp : Continuous (fun u : D → SU2 => u i * (w i)⁻¹) := (continuous_apply i).mul continuous_const
+      exact SU2WilsonBlockIntegration.potential.continuous.comp hp
+    have h := (hd.const_mul (-r)).rexp.const_mul (R w)
+    exact h
   have hR : Integrable (fun u : D → SU2 ↦ R u) volume :=
     CompactTransferGap.IntegralKernel.integrable_continuous_fun volume R.continuous
   have hh (r : ℝ) (u : D → SU2) :

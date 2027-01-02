@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.Conditional
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalChainRule
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Conditional
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalChainRule
 
 /-!
 # Repaired algorithmic containment (Franz Theorem 1, direct orientation)
@@ -34,6 +36,8 @@ This file proves the repaired theorem with fully explicit bookkeeping:
 
 No sorries, no new axioms.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 
@@ -89,10 +93,10 @@ def conditionTransport (U : ConditionalPrefixFreeMachine) (fromCond toCond : Bin
     intro cond p q hpref hpq hp
     by_cases h : cond = fromCond
     · subst h
-      rw [if_pos rfl] at hp
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl] at hp
+      rw [ite_eq_left rfl]
       exact U.prefix_free toCond p q hpref hpq hp
-    · rw [if_neg h] at hp
+    · rw [ite_eq_right h] at hp
       simp at hp
 
 theorem conditionTransport_isProgram_iff
@@ -150,8 +154,8 @@ def applicationMachine (U : ConditionalPrefixFreeMachine) : ConditionalPrefixFre
     by_cases h : p = []
     · subst h
       have hq : q ≠ [] := fun hq => hpq hq.symm
-      rw [if_neg hq]
-    · rw [if_neg h] at hp
+      rw [ite_eq_right hq]
+    · rw [ite_eq_right h] at hp
       simp at hp
 
 /-- The machine delivering data between the complexity-indexed conditional

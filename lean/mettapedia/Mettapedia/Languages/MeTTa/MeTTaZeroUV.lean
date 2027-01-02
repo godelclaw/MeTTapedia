@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.MeTTaZeroQuiescence
-import Mettapedia.Languages.MeTTa.MeTTaZeroWorkClosure
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRecurrentTraceAuthority
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZeroQuiescence
+public import Mettapedia.Languages.MeTTa.MeTTaZeroWorkClosure
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRecurrentTraceAuthority
 
 /-!
 # An experimental inductive/coinductive control layer for MeTTa Zero
@@ -24,6 +26,9 @@ The canaries cover finite chaining, productive looping, duplicate occurrences,
 order-varying controllers with the same completed answer bag, and checked
 Buechi recurrence with a rejecting near miss.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZeroUV
 
@@ -142,7 +147,7 @@ theorem emit_eq_none_of_productive
     (productive : Productive model space subject) :
     (system enumeration).emit subject = none := by
   simp only [system]
-  rw [if_neg]
+  rw [ite_eq_right]
   intro empty
   exact productive <| by
     rw [← enumeration.exact subject, Multiset.coe_eq_zero]

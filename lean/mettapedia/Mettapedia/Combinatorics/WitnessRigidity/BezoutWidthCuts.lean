@@ -20,7 +20,7 @@ theorem through_split (f : Word E (m+q) → R) (h : Realizes f w) :
   refine ⟨Matrix.of fun a r => run (fun t => M (Fin.castAdd q t)) a i r,
     Matrix.of fun r b => run (fun t => M (Fin.natAdd m t)) b r j,?_⟩
   ext a b
-  simp [PrefixRank.split,hM,run_append,mul_apply]
+  simp [PrefixRank.split,hM,run_append,Matrix.mul_apply]
 
 theorem necessary {f : Word E n → R} (h : Realizes f w) : Tests f w := by
   intro m hm
@@ -59,7 +59,7 @@ theorem mix [Fintype A] [Fintype E] {f : A → Word E (n+1) → R} (h : Together
   ext ⟨b,x⟩ y
   have e : (joint (C * front f) m) (b,x) y =
       (C * (joint f (m+1)).submatrix (row x) c) b y := by
-    simp [joint,front,c,row,splice_cons,mul_apply]
+    simp [joint,front,c,row,splice_cons,Matrix.mul_apply]
   have sub : (L * G).submatrix (row x) c = L.submatrix (row x) id * G.submatrix id c := rfl
   rw [e,eq,sub,← Matrix.mul_assoc]
   rfl

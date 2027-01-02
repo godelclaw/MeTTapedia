@@ -1,14 +1,96 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.ConstructorFibration
-import Mettapedia.OSLF.Framework.ModalEquivalence
-import Mettapedia.OSLF.Framework.DerivedTyping
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.ConstructorFibration
+public import Mettapedia.OSLF.Framework.ModalEquivalence
+public import Mettapedia.OSLF.Framework.DerivedTyping
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.OSLF.Formula
+
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.Framework.TypeSynthesis
+import all Mettapedia.OSLF.Framework.ConstructorCategory
+import all Mettapedia.OSLF.Framework.ConstructorFibration
+import all Mettapedia.OSLF.Framework.ModalEquivalence
+import all Mettapedia.OSLF.Framework.DerivedTyping
+import all Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+import all Mettapedia.OSLF.Formula
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+import all Mettapedia.OSLF.Framework.RewriteSystem
+import all Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+import all Mettapedia.GSLT.Core.LambdaTheoryCategory
+import all Mettapedia.GSLT.Core.ChangeOfBase
+import all Mettapedia.OSLF.Framework.ToposReduction
+import all Mettapedia.OSLF.Framework.GeneratedTyping
+import all Mettapedia.OSLF.Framework.CategoryBridge
+import all Mettapedia.GSLT.Topos.PredicateFibration
+import all Mettapedia.OSLF.PresheafNativeType.InternalLanguage
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.OSLF.Syntax.ObservationClosure
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.GSLT.LanguageDef.LogicExtension
+import all Mettapedia.Logic.LP.Core
+import all Mettapedia.Logic.LP.Semantics
+import all Mettapedia.Logic.LP.FunctionFree
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+import all Mettapedia.CategoryTheory.LambdaTheory
+import all Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+import all Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
+import all Mettapedia.CategoryTheory.DeFinettiPermutationCone
+import all Mettapedia.CategoryTheory.DeFinettiKernelInterface
+import all Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
+import all Mettapedia.CategoryTheory.DeFinettiHausdorffBridge
+import all Mettapedia.CategoryTheory.DeFinettiExports
+import all Mettapedia.CategoryTheory.FuzzyFrame
+import all Mettapedia.CategoryTheory.Hypercube
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # TinyML OSLF Instance
@@ -83,6 +165,7 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.Framework.ConstructorFibration
 open Mettapedia.OSLF.Framework.ModalEquivalence
@@ -240,21 +323,21 @@ def thunkMor : tinyExprObj ⟶ tinyValObj :=
 
 /-- Inject's semantic function: wraps a pattern in `Inject(-)`. -/
 theorem inject_sem (p : Pattern) :
-    arrowSem tinyML injectArrow p = .apply "Inject" [p] := rfl
+    arrowSem tinyML injectArrow p = .apply "Inject" [p] := by rfl
 
 /-- Thunk's semantic function: wraps a pattern in `Thunk(-)`. -/
 theorem thunk_sem (p : Pattern) :
-    arrowSem tinyML thunkArrow p = .apply "Thunk" [p] := rfl
+    arrowSem tinyML thunkArrow p = .apply "Thunk" [p] := by rfl
 
 /-- Thunk∘Inject semantic: `Thunk(Inject(-))`. -/
 theorem thunkInject_sem (p : Pattern) :
     pathSem tinyML (SortPath.cons injectMor thunkArrow) p =
-    .apply "Thunk" [.apply "Inject" [p]] := rfl
+    .apply "Thunk" [.apply "Inject" [p]] := by rfl
 
 /-- Inject∘Thunk semantic: `Inject(Thunk(-))`. -/
 theorem injectThunk_sem (p : Pattern) :
     pathSem tinyML (SortPath.cons thunkMor injectArrow) p =
-    .apply "Inject" [.apply "Thunk" [p]] := rfl
+    .apply "Inject" [.apply "Thunk" [p]] := by rfl
 
 /-! ## Change-of-Base -/
 
@@ -262,25 +345,25 @@ theorem injectThunk_sem (p : Pattern) :
     `Inject*(φ)(v) = φ(Inject(v))` -/
 example (φ : Pattern → Prop) (v : Pattern) :
     constructorPullback tinyML injectMor φ v =
-    φ (.apply "Inject" [v]) := rfl
+    φ (.apply "Inject" [v]) := by rfl
 
 /-- Thunk pullback: pull Val predicates back to Expr.
     `Thunk*(α)(e) = α(Thunk(e))` -/
 example (α : Pattern → Prop) (e : Pattern) :
     constructorPullback tinyML thunkMor α e =
-    α (.apply "Thunk" [e]) := rfl
+    α (.apply "Thunk" [e]) := by rfl
 
 /-- Inject direct image: push Val predicates forward to Expr.
     `∃_Inject(α)(q) = ∃ v, Inject(v) = q ∧ α(v)` -/
 example (α : Pattern → Prop) (q : Pattern) :
     constructorDirectImage tinyML injectMor α q =
-    (∃ v, Pattern.apply "Inject" [v] = q ∧ α v) := rfl
+    (∃ v, Pattern.apply "Inject" [v] = q ∧ α v) := by rfl
 
 /-- Thunk direct image: push Expr predicates forward to Val.
     `∃_Thunk(φ)(q) = ∃ e, Thunk(e) = q ∧ φ(e)` -/
 example (φ : Pattern → Prop) (q : Pattern) :
     constructorDirectImage tinyML thunkMor φ q =
-    (∃ e, Pattern.apply "Thunk" [e] = q ∧ φ e) := rfl
+    (∃ e, Pattern.apply "Thunk" [e] = q ∧ φ e) := by rfl
 
 /-- Adjunction: `∃_Inject ⊣ Inject*`. -/
 theorem inject_di_pb_adj :
@@ -311,13 +394,13 @@ theorem inject_is_reflecting :
 
 /-- Thunk typing action = ◇ (diamond).
     When `e : (Expr, φ)`, the typing rule gives `thunk(e) : (Val, ◇φ)`. -/
-theorem thunk_action_eq_diamond (φ : Pattern → Prop) :
+theorem thunk_action_eq_diamond (φ : EquationPredicate (langGSLT tinyML)) :
     typingAction tinyML "Expr" thunkArrow φ = langDiamond tinyML φ := by
   simp [typingAction, thunk_is_quoting, roleAction]
 
 /-- Inject typing action = □ (box).
     When `v : (Val, α)`, the typing rule gives `inject(v) : (Expr, □α)`. -/
-theorem inject_action_eq_box (α : Pattern → Prop) :
+theorem inject_action_eq_box (α : EquationPredicate (langGSLT tinyML)) :
     typingAction tinyML "Expr" injectArrow α = langBox tinyML α := by
   simp [typingAction, inject_is_reflecting, roleAction]
 
@@ -332,19 +415,19 @@ theorem tinyML_typing_action_galois :
 
 /-! ## Helper Constructors -/
 
-private def app (f a : Pattern) : Pattern := .apply "App" [f, a]
-private def ite (c t e : Pattern) : Pattern := .apply "If" [c, t, e]
-private def fst (e : Pattern) : Pattern := .apply "Fst" [e]
-private def snd (e : Pattern) : Pattern := .apply "Snd" [e]
-private def inject (v : Pattern) : Pattern := .apply "Inject" [v]
-private def boolT : Pattern := .apply "BoolT" []
-private def boolF : Pattern := .apply "BoolF" []
-private def lam (body : Pattern) : Pattern := .apply "Lam" [.lambda none body]
-private def pairV (a b : Pattern) : Pattern := .apply "PairV" [a, b]
-private def thunk (e : Pattern) : Pattern := .apply "Thunk" [e]
+def app (f a : Pattern) : Pattern := .apply "App" [f, a]
+def ite (c t e : Pattern) : Pattern := .apply "If" [c, t, e]
+def fst (e : Pattern) : Pattern := .apply "Fst" [e]
+def snd (e : Pattern) : Pattern := .apply "Snd" [e]
+def inject (v : Pattern) : Pattern := .apply "Inject" [v]
+def boolT : Pattern := .apply "BoolT" []
+def boolF : Pattern := .apply "BoolF" []
+def lam (body : Pattern) : Pattern := .apply "Lam" [.lambda none body]
+def pairV (a b : Pattern) : Pattern := .apply "PairV" [a, b]
+def thunk (e : Pattern) : Pattern := .apply "Thunk" [e]
 
 /-- Display for TinyML terms -/
-private partial def exprToString : Pattern → String
+partial def exprToString : Pattern → String
   | .fvar x => x
   | .bvar n => s!"#{n}"
   | .apply "App" [f, a] => "(" ++ exprToString f ++ " " ++ exprToString a ++ ")"
@@ -360,7 +443,7 @@ private partial def exprToString : Pattern → String
   | .apply "Thunk" [e] => "(thunk " ++ exprToString e ++ ")"
   | p => repr p |>.pretty
 
-private instance : ToString Pattern := ⟨exprToString⟩
+instance : ToString Pattern := ⟨exprToString⟩
 
 /-! ## Executable Demos -/
 
@@ -520,7 +603,7 @@ theorem fstPair_fires :
 
 /-! ## End-to-End Bridge (Checker → Fiber → PathSemClosed BC+Graph) -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- End-to-end TinyML bridge:
 
 `checkLangUsing` soundness at a concrete state is lifted to representable-fiber
@@ -530,8 +613,8 @@ lift, using the package form of path-semantics witness transport.
 -/
 theorem tinyML_checker_sat_to_pathSemClosed_commDi_bc_graph
     {relEnv : RelationEnv}
-    {I_check : AtomCheck} {I_sem : AtomSem}
-    (h_atoms : ∀ a p, I_check a p = true → I_sem a p)
+    {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv tinyML}
+    (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φf : OSLFFormula}
     (hSat : checkLangUsing relEnv tinyML I_check fuel p φf = .sat)
     (seed q : Pattern)
@@ -541,7 +624,7 @@ theorem tinyML_checker_sat_to_pathSemClosed_commDi_bc_graph
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
         tinyML tinyExpr seed
-        (sem (langReducesUsing relEnv tinyML) I_sem φf))
+        (langFormulaSemUsing relEnv tinyML I_sem φf).1)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj tinyML)) (Type _)}
     (pi1 : P ⟶
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
@@ -558,92 +641,14 @@ theorem tinyML_checker_sat_to_pathSemClosed_commDi_bc_graph
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
         tinyML tinyExpr).obj X)
     (hp : pathSem tinyML hArrow seed = p) :
-    let ψ := sem (langReducesUsing relEnv tinyML) I_sem φf
-    (langOSLF tinyML "Expr").satisfies (S := "Expr")
-      (pathSem tinyML hArrow seed) ψ
-    ∧ Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ
-        (pathSem tinyML hArrow seed)
-    ∧
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ hPkg)))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ hPkg))))
-    ∧
-      (langDiamondUsing relEnv tinyML
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj tinyML) relEnv tinyML).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj tinyML) relEnv tinyML).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj tinyML) relEnv tinyML).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ u) := by
-  let ψ : Pattern → Prop := sem (langReducesUsing relEnv tinyML) I_sem φf
-  have hSatFiber :
-      (langOSLF tinyML "Expr").satisfies (S := "Expr")
-        (pathSem tinyML hArrow seed) ψ :=
-    checkLangUsing_sat_sound_sort_fiber_mem_iff
-      (relEnv := relEnv) (lang := tinyML) (procSort := "Expr")
-      (I_check := I_check) (I_sem := I_sem)
-      h_atoms hSat tinyExpr seed hNat hArrow hp
-  have hClosedBase :
-      Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ
-        (pathSem tinyML hArrow seed) :=
-    Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred.base hSatFiber
-  have hBCGraph :
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ hPkg)))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ hPkg))))
-      ∧
-      (langDiamondUsing relEnv tinyML
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj tinyML) relEnv tinyML).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj tinyML) relEnv tinyML).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj tinyML) relEnv tinyML).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ u) :=
-    Mettapedia.OSLF.Framework.BeckChevalleyOSLF.representable_commDi_bc_and_graphDiamond_of_pathSemLiftPkg
-      (lang := tinyML) (s := tinyExpr) (seed := seed) (q := q) (φ := ψ)
-      (hPkg := hPkg)
-      (pi1 := pi1) (pi2 := pi2) (f := f) (g := g)
-      (hpb := hpb) (hf := hf) (hpi2 := hpi2)
-      (relEnv := relEnv) (X := X) (p := p)
-  exact ⟨hSatFiber, hClosedBase, hBCGraph.1, hBCGraph.2⟩
+    CheckerPathObservation.Readout relEnv tinyML tinyExpr seed q p
+      (langFormulaSemUsing relEnv tinyML I_sem φf) hPkg
+      (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := tinyML) (by rfl) _)
+      pi1 pi2 f g hf hpi2 hArrow :=
+  CheckerPathObservation.satisfies_readout (lang := tinyML) (p := p) tinyExpr seed q
+    hPkg (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := tinyML) (by rfl) _)
+    pi1 pi2 f g hpb hf hpi2 hArrow
+    (checkLangUsing_sat_sound_sort_fiber_mem_iff tinyExpr.val h_atoms hSat tinyExpr seed hNat hArrow hp)
 
 /-- TinyML concrete package constructor from a named `liftEq` theorem. -/
 theorem tinyML_commDiPathSemLiftPkg_of_liftEq
@@ -661,12 +666,12 @@ theorem tinyML_commDiPathSemLiftPkg_of_liftEq
     Mettapedia.OSLF.Framework.CategoryBridge.commDiPathSemLiftPkg_of_liftEq
       tinyML tinyExpr seed q hLiftEq
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- No-`hPkg` wrapper: consumes a named TinyML `liftEq` law directly. -/
 theorem tinyML_checker_sat_to_pathSemClosed_commDi_bc_graph_of_liftEq
     {relEnv : RelationEnv}
-    {I_check : AtomCheck} {I_sem : AtomSem}
-    (h_atoms : ∀ a p, I_check a p = true → I_sem a p)
+    {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv tinyML}
+    (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φf : OSLFFormula}
     (hSat : checkLangUsing relEnv tinyML I_check fuel p φf = .sat)
     (seed q : Pattern)
@@ -680,7 +685,7 @@ theorem tinyML_checker_sat_to_pathSemClosed_commDi_bc_graph_of_liftEq
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
         tinyML tinyExpr seed
-        (sem (langReducesUsing relEnv tinyML) I_sem φf))
+        (langFormulaSemUsing relEnv tinyML I_sem φf).1)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj tinyML)) (Type _)}
     (pi1 : P ⟶
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
@@ -697,44 +702,10 @@ theorem tinyML_checker_sat_to_pathSemClosed_commDi_bc_graph_of_liftEq
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
         tinyML tinyExpr).obj X)
     (hp : pathSem tinyML hArrow seed = p) :
-    let ψ := sem (langReducesUsing relEnv tinyML) I_sem φf
-    (langOSLF tinyML "Expr").satisfies (S := "Expr")
-      (pathSem tinyML hArrow seed) ψ
-    ∧ Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ
-        (pathSem tinyML hArrow seed)
-    ∧
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ
-                (tinyML_commDiPathSemLiftPkg_of_liftEq seed q hLiftEq))))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ
-                (tinyML_commDiPathSemLiftPkg_of_liftEq seed q hLiftEq)))))
-    ∧
-      (langDiamondUsing relEnv tinyML
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj tinyML) relEnv tinyML).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj tinyML) relEnv tinyML).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj tinyML) relEnv tinyML).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ u) := by
+    CheckerPathObservation.Readout relEnv tinyML tinyExpr seed q p
+      (langFormulaSemUsing relEnv tinyML I_sem φf) (tinyML_commDiPathSemLiftPkg_of_liftEq seed q hLiftEq)
+      (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := tinyML) (by rfl) _)
+      pi1 pi2 f g hf hpi2 hArrow := by
   let hPkg :
       Mettapedia.OSLF.Framework.CategoryBridge.CommDiPathSemLiftPkg
         tinyML tinyExpr seed q :=
@@ -777,3 +748,5 @@ The key structural parallel is:
 -/
 
 end Mettapedia.OSLF.Framework.TinyMLInstance
+
+end

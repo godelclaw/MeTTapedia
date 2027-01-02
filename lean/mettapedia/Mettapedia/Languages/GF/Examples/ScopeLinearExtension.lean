@@ -1,6 +1,8 @@
-import Mettapedia.Languages.GF.Examples.ScopeAmbiguity
-import Mettapedia.Languages.GF.VisibleLayer
-import Mettapedia.Languages.GF.VisibleLayerGFInstance
+module
+
+public import Mettapedia.Languages.GF.ArchivedLegacy.Examples.ScopeAmbiguity
+public import Mettapedia.Languages.GF.VisibleLayer
+public import Mettapedia.Languages.GF.VisibleLayerGFInstance
 
 /-!
 # Scope Ambiguity Completeness via Linear Extensions
@@ -11,6 +13,9 @@ Two-quantifier completeness theorem for the EMLA witness:
   extensions of the (dependency-free) two-handle partial order;
 - concretely, exactly `["q1", "q2"]` and `["q2", "q1"]`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.Examples.ScopeLinearExtension
 
@@ -182,7 +187,7 @@ theorem emlaLinearExtension_iff_dagLinearExtension
         simp [emlaDAG] at he
     · subst h21
       refine ⟨?_, ?_⟩
-      · simpa using (List.Perm.swap "q1" "q2" [])
+      · simpa [emlaDAG] using (List.Perm.swap "q1" "q2" [])
       · intro e he
         simp [emlaDAG] at he
   · intro h

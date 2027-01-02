@@ -117,14 +117,14 @@ theorem integral_triple_le {E F G : Type*} [NormedAddCommGroup E] [NormedAddComm
       ∫ x, ‖f x‖ * ‖g x‖ * ‖h x‖ ≤
         lpNorm f 4 volume * lpNorm g 4 volume * lpNorm h 2 volume := by
   haveI := holderTriple_four_four_two
-  have hfg : MemLp (fun x ↦ ‖f x‖ * ‖g x‖) 2 volume := hg.norm.mul' hf.norm
-  have hfgh : MemLp (fun x ↦ ‖f x‖ * ‖g x‖ * ‖h x‖) 1 volume := hh.norm.mul' hfg
+  have hfg : MemLp (fun x ↦ ‖f x‖ * ‖g x‖) 2 volume := hf.norm.fun_mul hg.norm
+  have hfgh : MemLp (fun x ↦ ‖f x‖ * ‖g x‖ * ‖h x‖) 1 volume := hfg.fun_mul hh.norm
   have h1 := EulerMeanCutoffCurl.lpNorm_norm_mul_le (r := 2) hf hg
   have h2 := EulerMeanCutoffCurl.lpNorm_norm_mul_le (r := 1) hfg hh
   have he : (fun x ↦ ‖‖f x‖ * ‖g x‖‖ * ‖h x‖) = fun x ↦ ‖f x‖ * ‖g x‖ * ‖h x‖ := by
     funext x
     rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
-  rw [he, lpNorm_one_eq_integral_norm hfgh.1] at h2
+  rw [he, lpNorm_one_eq_integral_norm hfgh.aestronglyMeasurable] at h2
   have he2 : (fun x ↦ ‖‖f x‖ * ‖g x‖ * ‖h x‖‖) = fun x ↦ ‖f x‖ * ‖g x‖ * ‖h x‖ := by
     funext x
     exact Real.norm_of_nonneg (by positivity)
@@ -225,7 +225,7 @@ theorem lpNorm_fderiv_sq_le (A : SmoothL2Field Space) :
     lpNorm (fderiv ℝ A.field) 2 volume ^ 2 ≤ 3 * gradEnergy A := by
   have hm : ∀ i : Fin 3, MemLp (A.directionalField (axis i)).field 2 volume :=
     fun i ↦ (A.directionalField (axis i)).memLp
-  have hD : AEStronglyMeasurable (fderiv ℝ A.field) volume := A.derivative.memLp.1
+  have hD : AEStronglyMeasurable (fderiv ℝ A.field) volume := A.derivative.memLp.aestronglyMeasurable
   rw [NavierStokes.R3EnergyNorms.lpNorm_two_sq hD]
   have hpt (x : Space) : ‖fderiv ℝ A.field x‖ ^ 2 ≤
       3 * ∑ i : Fin 3, ‖(A.directionalField (axis i)).field x‖ ^ 2 := by
@@ -236,21 +236,25 @@ theorem lpNorm_fderiv_sq_le (A : SmoothL2Field Space) :
     (hm i).integrable_norm_pow (by norm_num)
   calc ∫ x, ‖fderiv ℝ A.field x‖ ^ 2 ≤
         ∫ x, 3 * ∑ i : Fin 3, ‖(A.directionalField (axis i)).field x‖ ^ 2 :=
-      integral_mono (A.derivative.memLp.integrable_norm_pow (by norm_num))
-        ((integrable_finsetSum _ fun i _ ↦ hint i).const_mul 3) hpt
+      by
+        have hleft := A.derivative.memLp.integrable_norm_pow (by decide : (2 : ℕ) ≠ 0)
+        have hright := (integrable_finsetSum
+          (f := fun i : Fin 3 => fun x => ‖(A.directionalField (axis i)).field x‖ ^ 2)
+          Finset.univ fun i _ ↦ hint i).const_mul (3 : ℝ)
+        have hle := integral_mono hleft hright hpt
+        exact hle
     _ = 3 * gradEnergy A := by
       rw [integral_const_mul, integral_finsetSum _ fun i _ ↦ hint i, gradEnergy]
-      congr 1
+      refine congrArg (fun z : ℝ => 3 * z) ?_
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [← NavierStokes.R3EnergyNorms.lpNorm_two_sq (hm i).1, field_lpNorm]
+      rw [← NavierStokes.R3EnergyNorms.lpNorm_two_sq (hm i).aestronglyMeasurable, field_lpNorm]
 
 /-- **Sobolev.** `‖A‖₆² ≤ 3 S² Σᵢ ‖∂ᵢA‖₂²`. -/
 theorem lpNorm_six_sq_le (A : SmoothL2Field Space) :
     lpNorm A.field 6 volume ^ 2 ≤
       3 * (EulerMeanCutoffCurl.sobolevConstant : ℝ) ^ 2 * gradEnergy A := by
   have h := norm_six_le A.field A.smooth A.memLp A.derivative.memLp
-  have hD : AEStronglyMeasurable (fderiv ℝ A.field) volume := A.derivative.memLp.1
-  rw [toReal_eLpNorm hD, toReal_eLpNorm A.smooth.continuous.aestronglyMeasurable] at h
+  rw [toReal_eLpNorm, toReal_eLpNorm] at h
   have h2 := pow_le_pow_left₀ lpNorm_nonneg h 2
   calc lpNorm A.field 6 volume ^ 2 ≤
         ((EulerMeanCutoffCurl.sobolevConstant : ℝ) * lpNorm (fderiv ℝ A.field) 2 volume) ^ 2 := h2
@@ -268,9 +272,9 @@ theorem lpNorm_four_pow_le (A : SmoothL2Field Space) :
   have h3 := cube_memLp h6
   have hcs := NavierStokes.R3EnergyNorms.integral_mul_le A.memLp.norm h3
     (fun x ↦ norm_nonneg _) (fun x ↦ by positivity)
-  rw [lpNorm_norm A.memLp.1, cube_norm h6, field_lpNorm] at hcs
+  rw [lpNorm_norm A.memLp.aestronglyMeasurable, cube_norm h6, field_lpNorm] at hcs
   have hsq2 : lpNorm (fun x ↦ ‖A.field x‖ ^ 2) 2 volume ^ 2 = ∫ x, ‖A.field x‖ * ‖A.field x‖ ^ 3 := by
-    rw [NavierStokes.R3EnergyNorms.lpNorm_two_sq (square_memLp A.memLp h6).1]
+    rw [NavierStokes.R3EnergyNorms.lpNorm_two_sq (square_memLp A.memLp h6).aestronglyMeasurable]
     congr 1
     funext x
     rw [Real.norm_of_nonneg (sq_nonneg _)]

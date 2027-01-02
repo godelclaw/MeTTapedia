@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
-import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
+public import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
 
 /-!
 # Observation sufficiency for scheduler policies
@@ -15,6 +17,9 @@ still be sufficient for one policy, while being insufficient for another.
 Consequently, scheduler sufficiency is a relation between a declared readout
 and a declared policy; it is not a property of the value carrier in isolation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 
@@ -108,21 +113,19 @@ theorem workOnly_retains_container :
     workOnly.collection = full.collection :=
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The full work/span readout supports a span-maximizing policy. -/
 theorem full_supports_spanSelection :
     full.SupportsMaxSelection WorkSpan.span := by
-  rw [ObservationDiscipline.supportsMaxSelection_iff]
+  apply (ObservationDiscipline.supportsMaxSelection_iff _ _).2
   intro first second sameReadout
   change first = second at sameReadout
   exact congrArg WorkSpan.span sameReadout
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A work-only readout contains exactly the information required by a
 work-maximizing policy. -/
 theorem workOnly_supports_workSelection :
     workOnly.SupportsMaxSelection WorkSpan.work := by
-  rw [ObservationDiscipline.supportsMaxSelection_iff]
+  apply (ObservationDiscipline.supportsMaxSelection_iff _ _).2
   intro first second sameReadout
   exact sameReadout
 

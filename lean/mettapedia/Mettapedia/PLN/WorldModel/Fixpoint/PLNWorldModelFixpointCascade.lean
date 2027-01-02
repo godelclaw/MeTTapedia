@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 
 /-!
 # WM Fixpoint Cascade and Discovery Theorems
@@ -15,9 +17,11 @@ Conceptual note:
   bounded-cascade/detection theorem family.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 open scoped ENNReal

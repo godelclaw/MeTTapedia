@@ -249,7 +249,7 @@ lemma contDiff_historyCost_chart (n j : ℕ) (β α : ℝ) (V : Field n) :
     (fun _ : HistoryTangent n j=>V) (fun A i=>expChart (A i)) (fun _=>contDiff_const)
   intro i
   simp only [quaternion_expChart]
-  exact (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp (contDiff_apply ℝ Vector i)
+  exact (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp (contDiff_apply ℝ (fun _ => Vector) i)
 
 lemma contDiff_historyCost_chart_line (n j : ℕ) (β α : ℝ) (V : Field n)
     (A B : HistoryTangent n j) :
@@ -320,7 +320,7 @@ lemma integral_historyCoordinateWeight (n j : ℕ) (β α : ℝ) (V : Field n) :
   · apply contDiff_prod
     intro i _
     exact (((contDiff_sinc_norm.pow 2).div_const _).of_le (by simp : (2:ℕ∞ω)≤ω)).comp
-      (contDiff_apply ℝ Vector i)
+      (contDiff_apply ℝ (fun _ => Vector) i)
 
 /-- A full-history Haar chart slice with no small-field or nonzero-center premise. -/
 lemma history_slice_second_stein (n j : ℕ) (β α : ℝ) (V : Field n)
@@ -373,7 +373,7 @@ lemma productHaar_boundary (F : (ι → Vector) → ℝ) (hF : ContDiff ℝ 1 F)
     ((contDiff_sinc_norm.pow 2).div_const _).of_le (by simp)
   let R : (ι→Vector) → ℝ:=fun B=>F B*∏j∈Finset.univ.erase i,haarJacobian (B j)
   have hR : ContDiff ℝ 1 R := hF.mul (contDiff_prod
-    (fun j _=>hJ.comp (contDiff_apply ℝ Vector j)))
+    (fun j _=>hJ.comp (contDiff_apply ℝ (fun _ => Vector) j)))
   have he : (fun B=>F B*productJacobian B)=(fun B=>R B*haarJacobian (B i)) := by
     funext B
     dsimp only [R,productJacobian]
@@ -415,7 +415,7 @@ private lemma contDiff_one_cutHaar (F : (ι→Vector) → ℝ) (hF : ContDiff �
     apply contDiff_prod
     intro i _
     exact (((contDiff_sinc_norm.pow 2).div_const _).of_le (by simp : (1:ℕ∞ω)≤ω)).comp
-      (contDiff_apply ℝ Vector i)
+      (contDiff_apply ℝ (fun _ => Vector) i)
   apply contDiff_one_indicator_of_frontier _ (by rw [logDomain_eq_ball];exact Metric.isOpen_ball)
     _ (hF.mul hJ)
   intro A hA
@@ -441,7 +441,7 @@ lemma productHaar_ibp (F g : (ι→Vector) → ℝ) (hF : ContDiff ℝ 1 F) (hg 
     apply contDiff_prod
     intro i _
     exact (((contDiff_sinc_norm.pow 2).div_const _).of_le (by simp : (1:ℕ∞ω)≤ω)).comp
-      (contDiff_apply ℝ Vector i)
+      (contDiff_apply ℝ (fun _ => Vector) i)
   have hW : ContDiff ℝ 1 W:=hF.mul hJ
   have hD : ContDiff ℝ 1 D:=contDiff_one_cutHaar F hF
   have hbd (A : ι→Vector) (hA : A∈frontier (logDomain ι)) : W A=0 ∧ fderiv ℝ W A=0 := by

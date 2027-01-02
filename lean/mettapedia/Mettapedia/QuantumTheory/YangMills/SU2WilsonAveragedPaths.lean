@@ -117,7 +117,13 @@ def mean (U : Link 4 (doubleIndex n) → SU2) (l : Link 4 n) : ℍ :=
 @[fun_prop] theorem continuous_mean (l : Link 4 n) :
     Continuous (fun U : Link 4 (doubleIndex n) → SU2 => mean U l) := by
   unfold mean
-  fun_prop
+  have hc (ε : Cell 4) : Continuous (fun U : Link 4 (doubleIndex n) → SU2 =>
+      quaternion (path U l ε)) := by
+    have h := continuous_quaternion.comp (continuous_path l ε)
+    exact h
+  have hs := continuous_finsetSum (Finset.univ : Finset (Cell 4)) fun ε _ => hc ε
+  have h := hs.const_smul (1/16 : ℝ)
+  exact h
 
 theorem norm_mean_le (U : Link 4 (doubleIndex n) → SU2) (l : Link 4 n) : ‖mean U l‖ ≤ 1 := by
   calc

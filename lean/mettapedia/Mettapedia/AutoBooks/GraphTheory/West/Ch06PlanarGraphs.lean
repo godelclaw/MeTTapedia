@@ -13,7 +13,7 @@ Formalization of definitions and results from Chapter 6 of:
 
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mettapedia.AutoBooks.GraphTheory.Diestel.Ch04PlanarGraphs
 
 set_option linter.unusedSectionVars false

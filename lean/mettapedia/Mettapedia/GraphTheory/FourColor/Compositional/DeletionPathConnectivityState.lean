@@ -92,7 +92,10 @@ theorem pathBoundaryVertex_mem
     (slot : PathBoundarySlot) :
     pathBoundaryVertex family slot ∈ pathBoundaryVertices family := by
   rcases slot with ⟨index, endpointSlot⟩
-  apply (SimpleGraph.mem_edgeBoundaryVertices _ _).2
+  unfold pathBoundaryVertices
+  with_reducible_and_instances
+    refine (SimpleGraph.mem_edgeBoundaryVertices (pathFootprintValues family)
+      (pathBoundaryVertex family (index, endpointSlot))).2 ?_
   rcases endpointSlot with side | ⟨port, side⟩
   · refine ⟨centralEdgeValue (family.data index), ?_, ?_⟩
     · exact Finset.mem_image.2
@@ -121,7 +124,11 @@ theorem exists_pathBoundarySlot
     (family : PairDeletionColoringFamily (G := G) (Fin 9))
     {vertex : V} (hvertex : vertex ∈ pathBoundaryVertices family) :
     ∃ slot : PathBoundarySlot, pathBoundaryVertex family slot = vertex := by
-  rcases (SimpleGraph.mem_edgeBoundaryVertices _ _).1 hvertex with
+  unfold pathBoundaryVertices at hvertex
+  have hex : ∃ edge ∈ pathFootprintValues family, vertex ∈ edge := by
+    with_reducible_and_instances
+      exact (SimpleGraph.mem_edgeBoundaryVertices (pathFootprintValues family) vertex).1 hvertex
+  rcases hex with
     ⟨edgeValue, hedgeValue, hvertexEdge⟩
   rcases Finset.mem_image.1 hedgeValue with
     ⟨edge, hedgePath, hedgeValueEq⟩

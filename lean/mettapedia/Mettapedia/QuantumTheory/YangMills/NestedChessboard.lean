@@ -175,7 +175,7 @@ theorem Partition.bound {f : Test d Ω} {γ : ℝ} (t : Partition P n L f γ)
   | @leaf n L f γ test =>
     obtain ⟨hg,hf,S,hc,hs⟩ := test
     have hh : joint L (fun _ : Site d n => f) ≤ (fun ω => ∏ x ∈ S, f (tile L x) ω) :=
-      fun ω => prod_le_prod_of_subset_of_le_one (subset_univ _)
+      fun ω => prod_le_prod_of_subset_of_le_one₀ (subset_univ _)
         (fun i _ => (hf i ω).1) (fun i _ _ => (hf i ω).2)
     apply (hP hh).trans
     apply hs.trans

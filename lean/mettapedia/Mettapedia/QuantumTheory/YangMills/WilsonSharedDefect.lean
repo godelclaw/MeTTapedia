@@ -194,7 +194,8 @@ theorem tuned_cost (f : First n) (hf : 0 ≤ f.β)
   have hp (x) (hx : x ∈ I) : c x ≤ 39/100000*f.β := by
     have hb := mul_le_mul_of_nonneg_left (hc x hx) hf
     have hm := mul_le_mul_of_nonneg_left hy hf
-    simp only [c,correction,ContinuousMap.coe_mk]
+    change 21/20 * max (value f.β f.incoming (f.marked ∩ (f.box x).faces) V -
+      199997/200000*f.β*liftPrice (f.box x).items V) 0 ≤ _
     rcases le_total (value f.β f.incoming (f.marked ∩ (f.box x).faces) V -
         199997/200000*f.β*liftPrice (f.box x).items V) 0 with h|h
     · rw [max_eq_right h]; linarith only [hf]

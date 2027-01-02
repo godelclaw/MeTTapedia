@@ -610,8 +610,10 @@ theorem coefficient_weighted_rows_sq {α : ℝ} (hα : 0 < α) (n j : ℕ)
   have hL : 0≤L := (sum_nonneg (fun _ _=>(Real.exp_pos _).le)).trans
     (sum_exp_origins hη n j ((0,0) : StrongCouplingCrossing.Link 4 n))
   have hK (i p : Complement n j S) : 0≤K i p := (Real.exp_pos _).le
-  have hkrow (i : Complement n j S) : (∑p,K i p)≤L :=
-    (free_sum_le S _ (fun _=>(Real.exp_pos _).le)).trans (sum_exp_origins hη n j (origin n j i.val))
+  have hkrow (i : Complement n j S) : (∑p,K i p)≤L := by
+    have h := (free_sum_le S (fun p => Real.exp (-η*dist (origin n j i.val) (origin n j p)))
+      (fun _ => (Real.exp_pos _).le)).trans (sum_exp_origins hη n j (origin n j i.val))
+    exact h
   have hkcol (p : Complement n j S) : (∑i,K i p)≤L := by
     simpa only [K,dist_comm] using hkrow p
   have hrow (i : Complement n j S) : coefficientRow n j α η S A i≤rowFactor α j*∑p,K i p*x p := by

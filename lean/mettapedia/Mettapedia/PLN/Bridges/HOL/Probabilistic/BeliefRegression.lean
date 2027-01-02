@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.BeliefBridge
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalRegression
+module
+
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.BeliefBridge
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalRegression
 
 /-!
 # Regression Interface for the Semantic-vs-Belief ProbHOL Bridge
@@ -16,6 +18,9 @@ belief dynamics and semantic truth distinct while proving exact agreement on
 selected examples.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 
 open Mettapedia.Logic.HOL.Probabilistic
@@ -26,8 +31,8 @@ open Mettapedia.PLN.Bridges.HOL.LogicalInduction
 open Mettapedia.PLN.Bridges.HOL.ProbHOLWorldModelBridge
 open Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
 open Mettapedia.Logic.HOL.LogicalInduction
-open Mettapedia.PLN.WorldModel.PLNWorldModel
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 local instance instBeliefRegressionEmpiricalMeasurableSpace :
@@ -38,7 +43,7 @@ private theorem empiricalPair_ne_zero : empiricalPair ≠ 0 := by
 
 noncomputable abbrev bridgeEmpiricalPairMeasure :
     MeasureTheory.Measure (HenkinModel FixtureBase FixtureConst) :=
-  (PMF.ofMultiset empiricalPair empiricalPair_ne_zero).toMeasure
+  MeasureTheory.Measure.ofMultiset empiricalPair
 
 /-- Finite sample used to compare the empirical belief day against semantic
 probability on both a nontrivial query and the always-true query. -/
@@ -126,7 +131,6 @@ theorem regression_empiricalBeliefDay_tracks_empiricalPair_sample :
       (hμ := by infer_instance)]
     exact empiricalPair_day_strength_top_one
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Positive bridge canary: the same empirical belief day also tracks the
 hierarchical constant-measure lift of that semantic sample. -/
 theorem regression_empiricalBeliefDay_tracks_empiricalHierarchicalSample :

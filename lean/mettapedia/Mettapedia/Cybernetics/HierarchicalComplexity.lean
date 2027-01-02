@@ -1,13 +1,16 @@
-import Mettapedia.Cybernetics.HierarchicalComplexity.Basic
-import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
-import Mettapedia.Cybernetics.HierarchicalComplexity.Examples
-import Mettapedia.Cybernetics.HierarchicalComplexity.Composition
-import Mettapedia.Cybernetics.HierarchicalComplexity.Infinite
-import Mettapedia.Cybernetics.HierarchicalComplexity.Atomlessness
+module
+
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Basic
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Examples
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Composition
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Infinite
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Atomlessness
+public import Mettapedia.Cybernetics.HierarchicalComplexity.ObserverTransport
 
 /-!
 # Hierarchical complexity
 
 The schedule-sensitive ordinal core, Commons--Pekker finite specialization,
-source examples, and explicit infinite and atomless boundary controls.
+observer transport, source examples, and infinite and atomless boundary controls.
 -/

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeProperties
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeProperties
 
 /-!
 # Raw wrapping preservation
@@ -8,6 +10,9 @@ grammar.  Lifting, COMM substitution, structural normalization, and component
 reassembly preserve that grammar.  In particular, substitution opens only a
 matched bound `drop`; quoted and free drops remain wrapped syntax.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 
@@ -626,7 +631,10 @@ theorem RawCostSig.append_valid_left {left right : RawCostSig}
   have append_nonempty : left ++ right ≠ [] := by
     intro empty
     exact left_nonempty (List.append_eq_nil_iff.mp empty).1
-  simpa [RawCostSig.valid] using append_nonempty
+  unfold RawCostSig.valid
+  cases empty : (left ++ right).isEmpty
+  · rfl
+  · exact absurd (List.isEmpty_iff.mp empty) append_nonempty
 
 private theorem wholeCandidates_wellWrapped
     {config : RawCostConfig}

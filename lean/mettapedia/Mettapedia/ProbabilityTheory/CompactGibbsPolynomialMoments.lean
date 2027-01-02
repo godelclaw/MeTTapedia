@@ -48,13 +48,13 @@ lemma square_eq_mass (s : ι→ℝ) (b A : ι→EuclideanSpace ℝ δ) :
 lemma contDiff_square (s : ι→ℝ) (b : ι→EuclideanSpace ℝ δ) :
     ContDiff ℝ ∞ (square s b) := by
   unfold square
-  exact ContDiff.sum (fun i _=>contDiff_const.mul (((contDiff_apply ℝ (EuclideanSpace ℝ δ) i).sub contDiff_const).norm_sq ℝ))
+  exact ContDiff.sum (fun i _=>contDiff_const.mul (((contDiff_apply ℝ (fun _ : ι => EuclideanSpace ℝ δ) i).sub contDiff_const).norm_sq ℝ))
 
 lemma square_radial_derivative (s : ι→ℝ) (b A : ι→EuclideanSpace ℝ δ) :
     fderiv ℝ (square s b) A (scale (fun i=>(s i)^2) (A-b))=
       2*∑i,(s i)^4*‖A i-b i‖^2 := by
   have hd (i : ι) : DifferentiableAt ℝ (fun X : ι→EuclideanSpace ℝ δ=>‖X i-b i‖^2) A:=by
-    exact ((((contDiff_apply ℝ (EuclideanSpace ℝ δ) i).sub contDiff_const).norm_sq ℝ : ContDiff ℝ 1 _).differentiable (by norm_num) A)
+    exact ((((contDiff_apply ℝ (fun _ : ι => EuclideanSpace ℝ δ) i).sub contDiff_const).norm_sq ℝ : ContDiff ℝ 1 _).differentiable (by norm_num) A)
   unfold square
   rw [fderiv_fun_sum (fun i _=>(hd i).const_mul ((s i)^2))]
   simp only [_root_.sum_apply]
@@ -352,7 +352,7 @@ theorem coordinate_power_moment_at_min {r R κ : ℝ} (hr : 0<r) (hrR : r<R) (h�
 
 lemma budget_mono {D D' : ℝ} (hD : 0≤D) (hDD' : D≤D') (k : ℕ) :
     budget D k≤budget D' k := by
-  exact prod_le_prod (fun j _=>by positivity) (fun j _=>by linarith)
+  exact prod_le_prod₀ (fun j _=>by positivity) (fun j _=>by linarith)
 
 lemma budget_three (D : ℝ) : budget D 3=(D+1)*(D+3)*(D+5) := by
   simp only [budget,prod_range_succ,prod_range_zero,Nat.cast_zero,Nat.cast_one,Nat.cast_ofNat]

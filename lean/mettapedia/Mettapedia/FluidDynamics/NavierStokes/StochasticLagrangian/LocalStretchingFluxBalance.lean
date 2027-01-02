@@ -97,7 +97,7 @@ theorem continuousOn_stretchingField :
     ContinuousOn (fun t ↦ stretchingField (s.coefficients t)) (Set.Icc (0 : ℝ) T) := by
   apply continuousOn_finsetSum
   intro j _
-  exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
+  exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
     ((componentField j).continuous.comp_continuousOn
       (continuousOn_vorticityField s g hSum hu))).clm_apply
         (continuousOn_velocityDerivativeField s g hSum hu j)
@@ -106,7 +106,7 @@ omit hB hg in
 theorem continuousOn_fluxField (j : Fin 3) :
     ContinuousOn (fun t ↦ fluxField 0 (s.coefficients t) j) (Set.Icc (0 : ℝ) T) := by
   simp only [fluxField_zero_eq]
-  have hh := (((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
+  have hh := (((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
     ((componentField j).continuous.comp_continuousOn
       (continuousOn_vorticityField s g hSum hu))).clm_apply
         (continuousOn_stretchingField s g hSum hu)).neg
@@ -132,10 +132,10 @@ theorem continuousOn_stretchingRateField :
   apply continuousOn_finsetSum
   intro j _
   apply ContinuousOn.add
-  · exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
+  · exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
       ((componentField j).continuous.comp_continuousOn
         (continuousOn_vorticityField s g hSum hu))).clm_apply (ha j)
-  · exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
+  · exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
       ((componentField j).continuous.comp_continuousOn hw)).clm_apply
         (continuousOn_velocityDerivativeField s g hSum hu j)
 
@@ -148,11 +148,11 @@ theorem continuousOn_fluxRateField (j : Fin 3) :
   have ha := continuousOn_stretchingField s g hSum hu
   apply ContinuousOn.neg
   apply ContinuousOn.add
-  · exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
+  · exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
       ((componentField j).continuous.comp_continuousOn
         (continuousOn_vorticityField s g hSum hu))).clm_apply
           (continuousOn_stretchingRateField s hB g hg hSum hu)
-  · exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
+  · exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
       ((componentField j).continuous.comp_continuousOn hw)).clm_apply ha
 
 theorem continuousOn_eulerianWork :

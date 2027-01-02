@@ -618,11 +618,17 @@ theorem cellGram_posDef {α : ℝ} (hα : 0<α) (n : ℕ)
   have hz : cellRowL ψ (fun μ=>(b 1 μ:ℂ)^2) α (a-c)=0 := by rw [map_sub,hac,sub_self]
   exact sub_eq_zero.mp ((cellRowL_eq_zero_iff hα n b hb ψ (a-c)).mp hz)
 
+private lemma det_re_pos_of_posDef {ι : Type} [Fintype ι] [DecidableEq ι]
+    {M : Matrix ι ι ℂ} (h : M.PosDef) : 0 < M.det.re :=
+  (Complex.pos_iff.mp h.det_pos).1
+
+set_option backward.isDefEq.respectTransparency true in
+attribute [local irreducible] Matrix.det in
 lemma cellGram_det_re_pos {α : ℝ} (hα : 0<α) (n : ℕ)
     (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
     (ψ : AddChar (Site 4 n) ℂ) :
     0<(cellGram ψ (fun μ=>(b 1 μ:ℂ)^2) α).det.re :=
-  (Complex.pos_iff.mp (cellGram_posDef hα n b hb ψ).det_pos).1
+  det_re_pos_of_posDef (cellGram_posDef hα n b hb ψ)
 
 /-- Synthesis acts on all momentum profiles; its volume factor is common to backgrounds. -/
 def synthesisEquiv (n : ℕ) :
@@ -696,7 +702,7 @@ lemma cellIntegral_eq_matrix {α : ℝ} (hα : 0≤α) {n : ℕ} (ψ : AddChar (
   filter_upwards [] with a
   rw [cellAction_eq_gram hα,Mettapedia.ProbabilityTheory.GaussianMatrixIntegral.density,
     Matrix.smul_mulVec,dotProduct_smul,Complex.smul_re,smul_eq_mul]
-  congr 1
+  refine congrArg Real.exp ?_
   ring
 
 /-- The actual one-step Haar tangent ratio is the complete finite product of 49-dimensional determinants. -/

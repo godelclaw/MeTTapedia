@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
 
 /-!
 # Supplied MM2 target presentation
@@ -10,11 +12,25 @@ The Metamath transformations consume an operational MM2 presentation through
 this behavioral capability.  The target is not selected by a name, digest,
 or equality with one privileged object.  OSLF is applied to the actual
 supplied target GSLT before its native transition types are used.
+
+The targets supplied in this tree are the support model's executors
+(`ReflectiveExecution`, `MM2RuleScopedExecution`), so "ordinary MM2", "the MM2
+scheduler" and "actual MORK" in the Metamath modules name that model: one-way
+matching and sinks finalized in authored order.  The kernel (`Mainline`) fires as the
+rule-scoped executor does on ground stored atoms when every `+` sink precedes every
+`-` sink (`MM2SupportKernelBridge.fireDirective_eq_ruleScoped_ground`); no theorem yet
+relates the reflective executor to the kernel.  The exported
+verifier also runs on the kernel binary itself: the unit fixtures `test_stack_simple`,
+`test_stack_fhyps` and `test_dv_yz_required` are accepted and `test22`, `test24`,
+`test26` and `test27` are rejected for the stated reasons.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MM2Transformation
 
-open Mettapedia.GSLT.ProofRelevantPresentation
+open Mettapedia.GSLT.ProofRelevant
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.ProcessCalculi.MORK
 open Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
@@ -22,7 +38,7 @@ open Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
 /-- An operational MM2 target supplied to a transformation.  The embedding
 and two-sided step law are the target capability boundary. -/
 structure MM2Target where
-  operational : PresentedGSLT
+  operational : ProofRelevantGSLT
   embedSpace : Space → operational.theory.Term
   embedSpace_injective : Function.Injective embedSpace
   step_iff : ∀ source target,
@@ -39,7 +55,7 @@ noncomputable def ordinaryMM2Target : MM2Target where
   render := renderProgram?
   render_eq_canonical := fun _ => rfl
 
-/-- A supplied operational embedding cannot smuggle an unrelated surface
+/-- A supplied operational embedding cannot smuggle an unrelated syntax
 artifact through a constant or otherwise lawless renderer.  Text parsing and
 MORK execution adequacy are deliberately separate obligations. -/
 @[simp] theorem MM2Target.render_eq_renderProgram (target : MM2Target)
@@ -52,9 +68,7 @@ renderer that the former lawless field permitted. -/
 theorem MM2Target.renderer_not_constant_empty (target : MM2Target) :
     target.render [.symbol "ok"] ≠ some "" := by
   rw [target.render_eq_renderProgram]
-  simp [renderProgram?, renderAtom?, atomSafe, bareSymbolSafe,
-    hasNoBareDelimiters, isBareSymbolDelimiter, isWhitespace,
-    morkUtf8Bytes, Char.utf8Size]
+  decide +kernel
 
 /-- OSLF is run over the actual target GSLT supplied to the compiler.  On the
 embedded MM2 image, its exact-target native type is equivalent to one ordinary

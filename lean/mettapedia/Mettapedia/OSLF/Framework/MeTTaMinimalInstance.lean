@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.OSLF.Formula
 
 /-!
 # MeTTa Minimal State Client (OSLF)
@@ -23,12 +25,16 @@ This is intentionally minimal and executable in the current `LanguageDef`
 pipeline, so it can serve as the starting point for fuller MeTTa/OSLF lifting.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.MeTTaMinimalInstance
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.Formula
 
@@ -257,7 +263,7 @@ theorem mettaMinimal_pathOrder
 
 /-! ## End-to-End Bridge (Checker → Fiber → PathSemClosed BC+Graph) -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- End-to-end MeTTaMinimal bridge, parallel to TinyML:
 
 `checkLangUsing` soundness at a concrete `State` is lifted to representable-fiber
@@ -266,8 +272,8 @@ substitution/rewrite BC + graph-`◇` square through the package path.
 -/
 theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph
     {relEnv : RelationEnv}
-    {I_check : AtomCheck} {I_sem : AtomSem}
-    (h_atoms : ∀ a p, I_check a p = true → I_sem a p)
+    {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv mettaMinimal}
+    (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φf : OSLFFormula}
     (hSat : checkLangUsing relEnv mettaMinimal I_check fuel p φf = .sat)
     (seed q : Pattern)
@@ -277,7 +283,7 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
         mettaMinimal mettaState seed
-        (sem (langReducesUsing relEnv mettaMinimal) I_sem φf))
+        (langFormulaSemUsing relEnv mettaMinimal I_sem φf).1)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj mettaMinimal)) (Type _)}
     (pi1 : P ⟶
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
@@ -294,92 +300,14 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
         mettaMinimal mettaState).obj X)
     (hp : pathSem mettaMinimal hArrow seed = p) :
-    let ψ := sem (langReducesUsing relEnv mettaMinimal) I_sem φf
-    (langOSLF mettaMinimal "State").satisfies (S := "State")
-      (pathSem mettaMinimal hArrow seed) ψ
-    ∧ Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ
-        (pathSem mettaMinimal hArrow seed)
-    ∧
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              mettaMinimal mettaState seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                mettaMinimal mettaState seed q ψ hPkg)))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              mettaMinimal mettaState seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                mettaMinimal mettaState seed q ψ hPkg))))
-    ∧
-      (langDiamondUsing relEnv mettaMinimal
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ u) := by
-  let ψ : Pattern → Prop := sem (langReducesUsing relEnv mettaMinimal) I_sem φf
-  have hSatFiber :
-      (langOSLF mettaMinimal "State").satisfies (S := "State")
-        (pathSem mettaMinimal hArrow seed) ψ :=
-    checkLangUsing_sat_sound_sort_fiber_mem_iff
-      (relEnv := relEnv) (lang := mettaMinimal) (procSort := "State")
-      (I_check := I_check) (I_sem := I_sem)
-      h_atoms hSat mettaState seed hNat hArrow hp
-  have hClosedBase :
-      Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ
-        (pathSem mettaMinimal hArrow seed) :=
-    Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred.base hSatFiber
-  have hBCGraph :
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              mettaMinimal mettaState seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                mettaMinimal mettaState seed q ψ hPkg)))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              mettaMinimal mettaState seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                mettaMinimal mettaState seed q ψ hPkg))))
-      ∧
-      (langDiamondUsing relEnv mettaMinimal
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ u) :=
-    Mettapedia.OSLF.Framework.BeckChevalleyOSLF.representable_commDi_bc_and_graphDiamond_of_pathSemLiftPkg
-      (lang := mettaMinimal) (s := mettaState) (seed := seed) (q := q) (φ := ψ)
-      (hPkg := hPkg)
-      (pi1 := pi1) (pi2 := pi2) (f := f) (g := g)
-      (hpb := hpb) (hf := hf) (hpi2 := hpi2)
-      (relEnv := relEnv) (X := X) (p := p)
-  exact ⟨hSatFiber, hClosedBase, hBCGraph.1, hBCGraph.2⟩
+    CheckerPathObservation.Readout relEnv mettaMinimal mettaState seed q p
+      (langFormulaSemUsing relEnv mettaMinimal I_sem φf) hPkg
+      (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := mettaMinimal) (by rfl) _)
+      pi1 pi2 f g hf hpi2 hArrow :=
+  CheckerPathObservation.satisfies_readout (lang := mettaMinimal) (p := p) mettaState seed q
+    hPkg (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := mettaMinimal) (by rfl) _)
+    pi1 pi2 f g hpb hf hpi2 hArrow
+    (checkLangUsing_sat_sound_sort_fiber_mem_iff mettaState.val h_atoms hSat mettaState seed hNat hArrow hp)
 
 /-- MeTTaMinimal concrete package constructor from a named `liftEq` theorem. -/
 theorem mettaMinimal_commDiPathSemLiftPkg_of_liftEq
@@ -397,12 +325,12 @@ theorem mettaMinimal_commDiPathSemLiftPkg_of_liftEq
     Mettapedia.OSLF.Framework.CategoryBridge.commDiPathSemLiftPkg_of_liftEq
       mettaMinimal mettaState seed q hLiftEq
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- No-`hPkg` wrapper: consumes a named MeTTaMinimal `liftEq` law directly. -/
 theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_of_liftEq
     {relEnv : RelationEnv}
-    {I_check : AtomCheck} {I_sem : AtomSem}
-    (h_atoms : ∀ a p, I_check a p = true → I_sem a p)
+    {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv mettaMinimal}
+    (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φf : OSLFFormula}
     (hSat : checkLangUsing relEnv mettaMinimal I_check fuel p φf = .sat)
     (seed q : Pattern)
@@ -416,7 +344,7 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_of_liftEq
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
         mettaMinimal mettaState seed
-        (sem (langReducesUsing relEnv mettaMinimal) I_sem φf))
+        (langFormulaSemUsing relEnv mettaMinimal I_sem φf).1)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj mettaMinimal)) (Type _)}
     (pi1 : P ⟶
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
@@ -433,44 +361,10 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_of_liftEq
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
         mettaMinimal mettaState).obj X)
     (hp : pathSem mettaMinimal hArrow seed = p) :
-    let ψ := sem (langReducesUsing relEnv mettaMinimal) I_sem φf
-    (langOSLF mettaMinimal "State").satisfies (S := "State")
-      (pathSem mettaMinimal hArrow seed) ψ
-    ∧ Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ
-        (pathSem mettaMinimal hArrow seed)
-    ∧
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              mettaMinimal mettaState seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                mettaMinimal mettaState seed q ψ
-                (mettaMinimal_commDiPathSemLiftPkg_of_liftEq seed q hLiftEq))))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              mettaMinimal mettaState seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                mettaMinimal mettaState seed q ψ
-                (mettaMinimal_commDiPathSemLiftPkg_of_liftEq seed q hLiftEq)))))
-    ∧
-      (langDiamondUsing relEnv mettaMinimal
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ u) := by
+    CheckerPathObservation.Readout relEnv mettaMinimal mettaState seed q p
+      (langFormulaSemUsing relEnv mettaMinimal I_sem φf) (mettaMinimal_commDiPathSemLiftPkg_of_liftEq seed q hLiftEq)
+      (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := mettaMinimal) (by rfl) _)
+      pi1 pi2 f g hf hpi2 hArrow := by
   let hPkg :
       Mettapedia.OSLF.Framework.CategoryBridge.CommDiPathSemLiftPkg
         mettaMinimal mettaState seed q :=
@@ -482,15 +376,15 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_of_liftEq
     (hpb := hpb) (hf := hf) (hpi2 := hpi2)
     (X := X) (hArrow := hArrow) (hp := hp)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Internal helper theorem (retained for compatibility):
 checker soundness + package instantiation from an explicit `hPathOrder`
 law + BC/graph square. Prefer
 `mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_auto` for public use. -/
 theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_autoPkg
     {relEnv : RelationEnv}
-    {I_check : AtomCheck} {I_sem : AtomSem}
-    (h_atoms : ∀ a p, I_check a p = true → I_sem a p)
+    {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv mettaMinimal}
+    (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φf : OSLFFormula}
     (hSat : checkLangUsing relEnv mettaMinimal I_check fuel p φf = .sat)
     (seed q : Pattern)
@@ -502,7 +396,7 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_autoPkg
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
         mettaMinimal mettaState seed
-        (sem (langReducesUsing relEnv mettaMinimal) I_sem φf))
+        (langFormulaSemUsing relEnv mettaMinimal I_sem φf).1)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj mettaMinimal)) (Type _)}
     (pi1 : P ⟶
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
@@ -519,46 +413,11 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_autoPkg
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
         mettaMinimal mettaState).obj X)
     (hp : pathSem mettaMinimal hArrow seed = p) :
-    let ψ := sem (langReducesUsing relEnv mettaMinimal) I_sem φf
-    (langOSLF mettaMinimal "State").satisfies (S := "State")
-      (pathSem mettaMinimal hArrow seed) ψ
-    ∧ Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ
-        (pathSem mettaMinimal hArrow seed)
-    ∧
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              mettaMinimal mettaState seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                mettaMinimal mettaState seed q ψ
-                (Mettapedia.OSLF.Framework.CategoryBridge.commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                  mettaMinimal mettaState seed q hPathOrder))))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              mettaMinimal mettaState seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                mettaMinimal mettaState seed q ψ
-                (Mettapedia.OSLF.Framework.CategoryBridge.commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                  mettaMinimal mettaState seed q hPathOrder)))))
-    ∧
-      (langDiamondUsing relEnv mettaMinimal
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ u) := by
+    CheckerPathObservation.Readout relEnv mettaMinimal mettaState seed q p
+      (langFormulaSemUsing relEnv mettaMinimal I_sem φf) (Mettapedia.OSLF.Framework.CategoryBridge.commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
+          mettaMinimal mettaState seed q hPathOrder)
+      (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := mettaMinimal) (by rfl) _)
+      pi1 pi2 f g hf hpi2 hArrow := by
   let hPkg :
       Mettapedia.OSLF.Framework.CategoryBridge.CommDiPathSemLiftPkg
         mettaMinimal mettaState seed q :=
@@ -571,20 +430,20 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_autoPkg
     (hpb := hpb) (hf := hf) (hpi2 := hpi2)
     (X := X) (hArrow := hArrow) (hp := hp)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Public no-`hPathOrder` wrapper: `mettaMinimal` discharges package
 instantiation through the concrete path-order law `mettaMinimal_pathOrder`. -/
 theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_auto
     {relEnv : RelationEnv}
-    {I_check : AtomCheck} {I_sem : AtomSem}
-    (h_atoms : ∀ a p, I_check a p = true → I_sem a p)
+    {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv mettaMinimal}
+    (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φf : OSLFFormula}
     (hSat : checkLangUsing relEnv mettaMinimal I_check fuel p φf = .sat)
     (seed q : Pattern)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
         mettaMinimal mettaState seed
-        (sem (langReducesUsing relEnv mettaMinimal) I_sem φf))
+        (langFormulaSemUsing relEnv mettaMinimal I_sem φf).1)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj mettaMinimal)) (Type _)}
     (pi1 : P ⟶
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
@@ -601,46 +460,11 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_auto
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
         mettaMinimal mettaState).obj X)
     (hp : pathSem mettaMinimal hArrow seed = p) :
-    let ψ := sem (langReducesUsing relEnv mettaMinimal) I_sem φf
-    (langOSLF mettaMinimal "State").satisfies (S := "State")
-      (pathSem mettaMinimal hArrow seed) ψ
-    ∧ Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ
-        (pathSem mettaMinimal hArrow seed)
-    ∧
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              mettaMinimal mettaState seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                mettaMinimal mettaState seed q ψ
-                (Mettapedia.OSLF.Framework.CategoryBridge.commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                  mettaMinimal mettaState seed q (mettaMinimal_pathOrder seed)))))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              mettaMinimal mettaState seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                mettaMinimal mettaState seed q ψ
-                (Mettapedia.OSLF.Framework.CategoryBridge.commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                  mettaMinimal mettaState seed q (mettaMinimal_pathOrder seed))))))
-    ∧
-      (langDiamondUsing relEnv mettaMinimal
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj mettaMinimal) relEnv mettaMinimal).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred mettaMinimal ψ u) := by
+    CheckerPathObservation.Readout relEnv mettaMinimal mettaState seed q p
+      (langFormulaSemUsing relEnv mettaMinimal I_sem φf) (CategoryBridge.commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
+        mettaMinimal mettaState seed q (mettaMinimal_pathOrder seed))
+      (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := mettaMinimal) (by rfl) _)
+      pi1 pi2 f g hf hpi2 hArrow := by
   exact mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_autoPkg
     (relEnv := relEnv) (I_check := I_check) (I_sem := I_sem)
     h_atoms hSat seed q (mettaMinimal_pathOrder seed) hNat
@@ -662,15 +486,26 @@ def mettaSpecAtomCheck : AtomCheck
   | "isDoneState", .apply "State" [.apply "Done" [], _, _] => true
   | _, _ => false
 
-/-- Semantics for spec-facing state atoms (decidable/classifier-aligned). -/
-def mettaSpecAtomSem : AtomSem :=
+/-- Raw classifier meaning used to construct the equation-respecting atomic
+semantics. -/
+def mettaSpecAtomRawSem : AtomSem :=
   fun a p => mettaSpecAtomCheck a p = true
 
+/-- Equation-respecting semantics for spec-facing state atoms.  Since this
+presentation is certified equation-free, it uses the equation-free
+specialization of the canonical predicate carrier. -/
+def mettaSpecAtomSem (relEnv : RelationEnv) :
+    EquationAtomSemUsing relEnv mettaMinimal :=
+  equationAtomSemUsingOfEquationFree relEnv (by rfl) mettaSpecAtomRawSem
+
 /-- Soundness of the spec-facing atom checker by construction. -/
-theorem mettaSpecAtomCheck_sound :
-    ∀ a p, mettaSpecAtomCheck a p = true → mettaSpecAtomSem a p := by
+theorem mettaSpecAtomCheck_sound (relEnv : RelationEnv) :
+    ∀ a p, mettaSpecAtomCheck a p = true →
+      (mettaSpecAtomSem relEnv a).1 p := by
   intro a p h
-  simpa [mettaSpecAtomSem] using h
+  simpa [mettaSpecAtomSem, mettaSpecAtomRawSem,
+    equationAtomSemUsingOfEquationFree, equationPredicateUsingOfEquationFree,
+    invariantPredicate] using h
 
 /-- Public API theorem for spec-facing MeTTa atoms:
 `checkLangUsing ... = sat` implies denotational formula semantics. -/
@@ -678,21 +513,22 @@ theorem mettaMinimal_checkLangUsing_sat_sound_specAtoms
     {relEnv : RelationEnv}
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (hSat : checkLangUsing relEnv mettaMinimal mettaSpecAtomCheck fuel p φ = .sat) :
-    sem (langReducesUsing relEnv mettaMinimal) mettaSpecAtomSem φ p := by
+    langFormulaSemUsing relEnv mettaMinimal (mettaSpecAtomSem relEnv) φ p := by
   exact checkLangUsing_sat_sound
     (relEnv := relEnv) (lang := mettaMinimal)
-    (I_check := mettaSpecAtomCheck) (I_sem := mettaSpecAtomSem)
-    mettaSpecAtomCheck_sound hSat
+    (I_check := mettaSpecAtomCheck) (I_sem := mettaSpecAtomSem relEnv)
+    (mettaSpecAtomCheck_sound relEnv) hSat
 
 /-- Default-environment specialization of spec-facing checker soundness. -/
 theorem mettaMinimal_checkLang_sat_sound_specAtoms
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (hSat : checkLang mettaMinimal mettaSpecAtomCheck fuel p φ = .sat) :
-    sem (langReduces mettaMinimal) mettaSpecAtomSem φ p := by
-  change sem (langReducesUsing RelationEnv.empty mettaMinimal) mettaSpecAtomSem φ p
-  simpa [checkLang] using
-    (mettaMinimal_checkLangUsing_sat_sound_specAtoms
-      (relEnv := RelationEnv.empty) (fuel := fuel) (p := p) (φ := φ) hSat)
+    langFormulaSem mettaMinimal (mettaSpecAtomSem RelationEnv.empty) φ p := by
+  change langFormulaSemUsing RelationEnv.empty mettaMinimal
+    (mettaSpecAtomSem RelationEnv.empty) φ p
+  exact mettaMinimal_checkLangUsing_sat_sound_specAtoms
+    (relEnv := RelationEnv.empty) (fuel := fuel) (p := p) (φ := φ)
+    (by simpa [checkLang] using hSat)
 
 #check mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph
 #check mettaMinimal_commDiPathSemLiftPkg_of_liftEq

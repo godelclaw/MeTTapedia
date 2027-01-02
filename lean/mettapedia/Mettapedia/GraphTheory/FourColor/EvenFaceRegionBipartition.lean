@@ -106,7 +106,7 @@ theorem all_closed_walks_even (u : V) (walk : H.Walk u u) : Even walk.length := 
   exact ZMod.natCast_eq_zero_iff_even.mp lengthZero
 
 theorem colorable : H.Colorable 2 := by
-  rw [SimpleGraph.two_colorable_iff_forall_loop_even]
+  apply SimpleGraph.isBipartite_iff_forall_walk_even_length.mpr
   exact all_closed_walks_even data dual connected euler A outside evenFaces incl carrier
 
 end

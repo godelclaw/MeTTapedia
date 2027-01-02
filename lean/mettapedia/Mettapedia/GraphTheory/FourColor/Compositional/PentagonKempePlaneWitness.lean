@@ -151,8 +151,8 @@ theorem root_reachable (d : Dart) :
       WordReachable [embedding.edge, embedding.node, embedding.face] (0, 0) d from
     h (rank d) d rfl
   intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     intro d hn
     by_cases hd : d = (0, 0)
     · subst d

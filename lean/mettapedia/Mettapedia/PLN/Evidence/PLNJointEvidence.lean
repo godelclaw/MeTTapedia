@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Core.CompletePLN
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.WorldModel.PLNWorldModel
+module
+
+public import Mettapedia.PLN.Core.CompletePLN
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # PLN Joint BinaryEvidence Semantics (Dirichlet over Worlds)
@@ -25,14 +27,16 @@ This file is intentionally small: it provides the core extraction operations and
 calculus whose judgments carry joint evidence.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence.PLNJointEvidence
 
 open scoped ENNReal
 
 open Mettapedia.PLN.Core.CompletePLN
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 
 /-! ## Joint evidence over `n` binary propositions -/
 
@@ -44,7 +48,7 @@ namespace JointEvidence
 
 variable {n : ℕ}
 
-/-! ### Revision (independent evidence addition)
+/-! ### Revision (adding evidence from disjoint observations)
 
 `JointEvidence n` is a function type, so it inherits the standard pointwise additive structure.
 Revision is `+` (adding Dirichlet pseudo-counts worldwise). -/

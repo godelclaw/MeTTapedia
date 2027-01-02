@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.CapabilityGeneratedObservationDomain
+module
+
+public import Mettapedia.GSLT.Dynamics.CapabilityGeneratedObservationDomain
 
 /-!
 # Universal property of capability-generated observation domains
@@ -13,6 +15,9 @@ The authorization carried by a parallel node remains load-bearing.  Closure
 under a commutative container operation alone cannot manufacture an
 independence witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -214,7 +219,7 @@ theorem refusal_does_not_mint_parallel_true :
         false false true) :=
   ⟨fun combination => Empty.elim combination.authorization⟩
 
-private def refusingConstructionResultFalse {result : Bool} :
+private theorem refusingConstructionResultFalse {result : Bool} :
     WitnessCollector.CapabilityCollection collector chronological parallel
       refuseAll result → result = false
   | .history events collected => by

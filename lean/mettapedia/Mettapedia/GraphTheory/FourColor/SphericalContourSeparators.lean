@@ -48,7 +48,7 @@ theorem card_boundaryDart_le_edgeBoundary (data : Data G) (S : Set V) :
     ⟨d.1.1.edge, by
       apply Finset.mem_filter.mpr
       refine ⟨G.mem_edgeFinset.mpr d.1.1.edge_mem, d.1.1.fst, ?_, d.1.2,
-        d.1.1.snd, ?_, d.2⟩ <;> simp [SimpleGraph.Dart.edge]⟩
+        d.1.1.snd, ?_, d.2⟩ <;> simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]⟩
   have hf : Function.Injective f := by
     intro d e h
     apply boundaryDart_eq_of_edgeOf_eq data.toRotationSystem (· ∈ S) d e

@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.MatrixBridge
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.GraphTheory.Representation.MatrixBridge
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Operational contracts between graph lookup representations
@@ -9,7 +11,17 @@ translation. In contrast, linear scanning and one-cell lookup do not admit
 a translation sending every scan step to one lookup step. Their proved
 agreement on complete query answers remains valid; their primitive execution
 granularities differ.
+
+## Main statements
+
+* `embedding`: graph-matrix lookup is hosted by the raw Boolean matrix GSLT as
+  a `CoveredTranslation`; target steps leaving an encoded state lift back.
+* `no_scan_to_matrix_step_translation`: no `OperationalTranslation` maps the
+  linear probe over three-vertex edge lists step for step into
+  adjacency-matrix lookup.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.MatrixOperationalTranslation
 
@@ -35,6 +47,8 @@ def embedding (n : Nat) :
           (matrix_step_from_encoded_iff source target).mp step
         exact ⟨represented, original, same.symm⟩ }
 
+/-- Adjacency-matrix lookup answers in one step: every step ends in a normal
+form. -/
 theorem matrix_one_step_terminal (n : Nat) : OneStepTerminal (AdjacencyMatrix.theory n) where
   target_normal := by
     intro source target step
@@ -53,7 +67,7 @@ def scan_has_two_steps :
 
 /-- A change from scanning to one-cell lookup must use a weaker execution
 contract than preserving every primitive step. This does not obstruct the
-verified representation conversions or their colouring transport. -/
+verified representation conversions or their coloring transport. -/
 theorem no_scan_to_matrix_step_translation (n : Nat) :
     ¬ Nonempty (OperationalTranslation
       (LinearProbe.theory (@EdgeList.accepts 3)) (AdjacencyMatrix.theory n)) :=

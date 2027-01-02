@@ -252,6 +252,7 @@ open WilsonKineticResponse (sourceRate sourceRate_pos)
 open SU2WilsonCoordinates (norm_quaternion)
 
 set_option maxHeartbeats 4000000 in
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 /-- The unsourced regional bad integral retains a same-trial excess.
 The current and reference log oscillations charge only the varied roots,
 and the integral of the actual bad mask is against their product Haar law. -/
@@ -378,7 +379,9 @@ private lemma logPartitionShift {ι : Type*} [Fintype ι]
       ∫u,(f (u*ξ)-g u) ∂(normalizedLaw volume C) := by
   intro C
   let μ := normalizedLaw volume C
-  let G : C(ι → SU2,ℝ) := ⟨fun u=>g u-f (u*ξ),by fun_prop⟩
+  have hξ : Continuous (fun u : ι → SU2 => u*ξ) := continuous_id.mul_const ξ
+  have hsub := g.continuous.sub (f.continuous.comp hξ)
+  let G : C(ι → SU2,ℝ) := ⟨fun u=>g u-f (u*ξ),hsub⟩
   let F : C(ι → SU2,ℝ) := ⟨fun u=>Real.exp (G u),G.continuous.rexp⟩
   have hC (u : ι → SU2) : 0<C u := Real.exp_pos _
   let _ : IsProbabilityMeasure μ := WilsonBlockElimination.isProbabilityMeasure_normalizedLaw volume C hC
@@ -393,7 +396,7 @@ private lemma logPartitionShift {ι : Type*} [Fintype ι]
         filter_upwards [] with u
         change Real.exp (-g u)*Real.exp (g u-f (u*ξ))=Real.exp (-f (u*ξ))
         rw [←Real.exp_add]
-        congr 1
+        refine congrArg Real.exp ?_
         ring
       _ = _ := integral_root_translate (ι:=ι) ξ (fun u=>Real.exp (-f u))
   have hratio : (∫u,F u ∂μ)=(∫u,Real.exp (-f u))/(∫u,C u) := by

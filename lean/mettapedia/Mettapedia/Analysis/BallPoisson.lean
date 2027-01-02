@@ -305,10 +305,11 @@ theorem continuous_average [FiniteDimensional ℝ E] {r : ℝ} (hr : r < 1) :
   have h (z : Metric.closedBall (0:E) r × Ω) : ‖z.1.val‖ < 1 := by
     refine lt_of_le_of_lt ?_ hr
     simpa only [dist_zero_right] using Metric.mem_closedBall.mp z.1.property
-  refine Continuous.mul ?_ (cf.comp continuous_snd)
-  unfold density
-  apply Continuous.div _ _ (fun z => pow_ne_zero 2 (away (h z) (hu z.2)))
-  all_goals fun_prop
+  have hd : Continuous (fun z : Metric.closedBall (0:E) r × Ω => density z.1.val (u z.2)) := by
+    unfold density
+    apply Continuous.div _ _ (fun z => pow_ne_zero 2 (away (h z) (hu z.2)))
+    all_goals fun_prop
+  exact hd.mul (cf.comp continuous_snd)
 
 end Integrate
 

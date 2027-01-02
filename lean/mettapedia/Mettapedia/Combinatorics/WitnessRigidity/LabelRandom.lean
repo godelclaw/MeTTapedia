@@ -20,7 +20,7 @@ theorem restricted_product (S : Finset B) (U : B → Finset A) {u v : ℕ}
     split
     · exact hu i ‹_›
     · exact hv i ‹_›
-  apply (prod_le_prod (fun _ _ => Nat.zero_le _) h).trans
+  apply (prod_le_prod₀ (fun _ _ => Nat.zero_le _) h).trans
   rw [prod_ite,prod_const,prod_const]
   have h₁ : univ.filter (fun i => i ∈ S) = S := by ext; simp
   have h₂ : univ.filter (fun i => i ∉ S) = univ \ S := by ext; simp
@@ -72,7 +72,7 @@ theorem matrix_count {S : Finset B} {n : ℕ} (hs : S.card = n+1) :
     · simpa only [U,h,ite_true,card_erase_of_mem h,hs,Nat.add_sub_cancel] using
         (deficient_count (L := L) (S.erase i))
     · simp [U,h,w]
-  have hp := prod_le_prod (fun _ _ => Nat.zero_le _) hu
+  have hp := prod_le_prod₀ (fun _ _ => Nat.zero_le _) hu
   rw [prod_mul_distrib,prod_mul_distrib,prod_const,card_univ,← prod_filter,← prod_filter,
     prod_const,prod_const] at hp
   have he : univ.filter (fun i => i ∈ S) = S := by ext; simp

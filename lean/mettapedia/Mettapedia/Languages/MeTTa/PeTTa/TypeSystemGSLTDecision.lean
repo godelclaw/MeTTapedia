@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
 
 /-!
 # Decision semantics for the PeTTa guard system (four-valued,
@@ -28,6 +30,9 @@ completeness direction — `undetermined` implies genuine underivability —
 is the named next obligation of the correspondence arc, not claimed
 here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDecision
 
@@ -664,10 +669,11 @@ AGREEMENT — never deleted. -/
 section Canary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
+open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
 
-private def canaryUnionProof : RawProof :=
+def canaryUnionProof : RawProof :=
   .node
     { ruleId := TypeSystemGSLT.ruleId "has-type-union"
       arguments := [vNum, tNum, tCons tNum tNil] }
@@ -691,7 +697,7 @@ theorem union_disagreement_canary :
       unionMemberHere, unionMemberThere, hasTypeNum, hasTypeStr,
       hasTypeTrue, hasTypeFalse, hasTypeWildcard, hasTypeUnion,
       hasTypeBrand, hasTypeNilList, hasTypeConsList, guardPassesRule,
-      instantiateRule?, Presentation.lookupRule?, argumentsValidAt,
+      instantiateRule?, CalculusLanguageDef.lookupRule?, argumentsValidAt,
       argumentValidAt, RuleSchema.sideConditionsHold,
       instantiateSchema?, instantiateSchemaAt?, instantiateSchemas?,
       instantiateSchemasAt?, lookupArgumentAt?, valueHasType,

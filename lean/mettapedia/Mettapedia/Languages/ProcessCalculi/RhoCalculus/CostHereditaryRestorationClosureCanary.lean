@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRestorationClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanPairCanary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRestorationClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanPairCanary
 
 /-!
 # Canary for restoration-level foreign-boundary closure
@@ -12,6 +14,9 @@ This module rebuilds the exact parent bridge through the generic
 restoration-level congruence rather than the fixture's direct depth-zero
 calculation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -31,7 +36,7 @@ def rhoBreadthFvarAStructuralTree :
       (.base (costBaseSortName "Name")) :=
   .fvar (by rfl)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- The exact child selected by the stopped context view aligns with the
 direct structural variable through the retained Quote/Drop semantic atom. -/
 noncomputable def rhoBreadthStoppedChildToFvarAlignment :
@@ -54,7 +59,7 @@ noncomputable def rhoBreadthStoppedChildToFvarAlignment :
         .fvar "a"
       simp [rhoBreadthFvarAStructuralTree, CostRegionTree.normalize])
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- The breadth fixture inhabits the reusable stopped-boundary/source-variable
 root certificate with a genuine recursive child alignment. -/
 noncomputable def rhoBreadthStoppedToSourceVariableCertificate :

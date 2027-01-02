@@ -73,8 +73,8 @@ theorem exists_connectedCut_at_commonRoot
     hboundary hprefixLarge hsuffixLarge
   have hrootCut := prefixExteriorComponent_mono hpath hcutAnchor outsideRoot
     hrootAnchor
-  have hsideConnected : (G.induce raw.side).Connected := by
-    change (G.induce (pathPrefixSide path cut)).Connected
+  have hsideConnected : (G.induce {vertex | raw.side vertex}).Connected := by
+    change (G.induce {vertex | pathPrefixSide path cut vertex}).Connected
     exact induce_pathPrefixSide_connected hpath cut hcut
   have hsupportCut : ∀ vertex, vertex ∈ outsideCycle.support →
       ¬raw.side vertex := by

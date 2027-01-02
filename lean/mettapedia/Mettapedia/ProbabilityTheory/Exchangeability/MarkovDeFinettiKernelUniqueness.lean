@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
-import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
+public import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
 
 /-!
 # Counterexample: Moment Equality Does NOT Imply A.E. Equality
@@ -15,6 +17,9 @@ All moments agree (both equal 1/2), but f ≠ g everywhere.
 This refutes the "L2 trick" approach to kernel uniqueness that was
 attempted in an earlier version of this file.
 -/
+
+
+@[expose] public section
 
 open MeasureTheory
 
@@ -50,8 +55,8 @@ theorem moment_uniqueness_is_false :
         (∀ m : ℕ, m ≥ 1 → ∫⁻ ω, (f ω) ^ m ∂μ_arg = ∫⁻ ω, (g ω) ^ m ∂μ_arg) →
         f =ᵐ[μ_arg] g) := by
   intro h
-  haveI : IsFiniteMeasure μ := by
-    constructor; simp only [μ, Measure.coe_add, Pi.add_apply, Measure.smul_apply,
+  have : IsFiniteMeasure μ := by
+    constructor; simp only [μ, FunLike.coe_add, Pi.add_apply, smul_apply,
       smul_eq_mul, Measure.dirac_apply_of_mem (Set.mem_univ _)]; norm_num
   have hae := h μ f g (measurable_of_finite _) (measurable_of_finite _)
     f_le g_le lintegral_pow_eq
@@ -64,7 +69,7 @@ theorem moment_uniqueness_is_false :
     ext ω; simp [f_ne_g_everywhere ω]] at hzero
   -- But μ is nonzero: contradiction
   have hpos : μ Set.univ > 0 := by
-    simp only [μ, Measure.coe_add, Pi.add_apply, Measure.smul_apply,
+    simp only [μ, FunLike.coe_add, Pi.add_apply, smul_apply,
       smul_eq_mul, Measure.dirac_apply_of_mem (Set.mem_univ _)]
     norm_num
   exact absurd hzero (ne_of_gt hpos)
@@ -91,7 +96,7 @@ the bind identity alone.
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.BindKernelCounterexample
 
-open MeasureTheory Exchangeability
+open MeasureTheory _root_.Mettapedia.ProbabilityTheory.Exchangeability
 
 noncomputable section
 
@@ -100,8 +105,8 @@ private def μ_B : Measure Bool :=
 
 private def X_const : ℕ → Bool → Bool := fun _ ω => ω
 
-private def ν₁ : Bool → Measure Bool := fun ω => Measure.dirac ω
-private def ν₂ : Bool → Measure Bool := fun ω => Measure.dirac (!ω)
+def ν₁ : Bool → Measure Bool := fun ω => Measure.dirac ω
+def ν₂ : Bool → Measure Bool := fun ω => Measure.dirac (!ω)
 
 /-- ν₁ and ν₂ differ at every point. -/
 theorem ν_ne_everywhere : ∀ ω : Bool, ν₁ ω ≠ ν₂ ω := by
@@ -163,7 +168,7 @@ This bypasses the difficult disintegration/tail-measurability approach entirely.
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.CondExpBridge
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory _root_.Mettapedia.ProbabilityTheory
 
 /-! ### General conditional expectation lemma -/
 
@@ -231,7 +236,7 @@ By triangle inequality: ∫ |K_μ - K_ν| dν = 0, whence K_μ = K_ν a.e. ν.
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.DirectingMeasureUniqueness
 
-open MeasureTheory ProbabilityTheory Filter
+open MeasureTheory _root_.Mettapedia.ProbabilityTheory Filter
 open scoped BigOperators
 
 /-! ### L¹ limit uniqueness -/
@@ -282,7 +287,7 @@ theorem ae_eq_of_L1_limits
   have hint_zero : ∫ ω, |f ω - g ω| ∂ν = 0 := by
     apply le_antisymm
     · by_contra h
-      push_neg at h
+      push Not at h
       exact absurd (h_le_eps _ h) (lt_irrefl _)
     · exact integral_nonneg_of_ae (ae_of_all ν (fun _ => abs_nonneg _))
   -- |f - g| = 0 a.e. ν ⟹ f - g = 0 a.e. ν ⟹ f = g a.e. ν
@@ -304,7 +309,7 @@ L¹ Cesaro convergence from the exchangeability library.
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.DirectingMeasureL1Transfer
 
-open MeasureTheory ProbabilityTheory Filter
+open MeasureTheory _root_.Mettapedia.ProbabilityTheory Filter
 open _root_.Exchangeability _root_.Exchangeability.DeFinetti.ViaMartingale
 open scoped BigOperators
 
@@ -349,7 +354,7 @@ lemma contractable_indicatorProcess
   -- g : (Fin m → α) → (Fin m → ℝ) is the pointwise indicator
   let g : (Fin m → α) → (Fin m → ℝ) := fun f i => if f i = b then (1 : ℝ) else 0
   have hg_meas : Measurable g := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro i
     apply Measurable.ite _ measurable_const measurable_const
     -- Need: MeasurableSet {f : Fin m → α | f i = b}
@@ -360,9 +365,9 @@ lemma contractable_indicatorProcess
     exact (measurable_pi_apply i) hb
   -- Measurability of the projection maps
   have h_meas_k : Measurable (fun ω => (fun (i : Fin m) => X (k i) ω)) :=
-    measurable_pi_lambda _ (fun i => hX_meas (k i))
+    Measurable.of_eval (fun i => hX_meas (k i))
   have h_meas_id : Measurable (fun ω => (fun (i : Fin m) => X i.val ω)) :=
-    measurable_pi_lambda _ (fun i => hX_meas i.val)
+    Measurable.of_eval (fun i => hX_meas i.val)
   -- indicatorProcess at subsequence = g ∘ (X at subsequence)
   have h_eq_k : (fun ω (i : Fin m) => indicatorProcess X b (k i) ω) =
       g ∘ (fun ω (i : Fin m) => X (k i) ω) := by
@@ -472,7 +477,7 @@ lemma pair_product_integral
   -- LHS side: μ.map(proj){c} = μ(proj⁻¹'{c}) = μ{X₀=b ∧ X₁=b}
   have hLHS : (Measure.map (fun ω i => X (Fin.val i) ω) μ) {c} =
       μ {ω | X 0 ω = b ∧ X 1 ω = b} := by
-    rw [Measure.map_apply (measurable_pi_lambda _ (fun i => hX_meas i.val))
+    rw [Measure.map_apply (Measurable.of_eval (fun i => hX_meas i.val))
         (measurableSet_singleton c)]
     congr 1; ext ω; simp [c, Set.mem_preimage, funext_iff]
   -- RHS side: μ.bind(pi(K)){c} = ∫⁻ pi(K ω){c} dμ = ∫⁻ K(ω){b}² dμ
@@ -483,7 +488,7 @@ lemma pair_product_integral
         (fun s hs => directingMeasure_measurable_eval X hX_meas s hs)
     rw [Measure.bind_apply (measurableSet_singleton c) hK_meas_pi.aemeasurable]
     congr 1; ext ω
-    haveI : IsProbabilityMeasure (K ω) := directingMeasure_isProb X hX_meas ω
+    have : IsProbabilityMeasure (K ω) := directingMeasure_isProb X hX_meas ω
     rw [Measure.pi_singleton]
     simp [c, Finset.prod_const, sq]
   -- Chain: LHS = RHS by hprod, then use hLHS and hRHS
@@ -549,11 +554,11 @@ lemma contractable_comp_measurable
   have hcontract := hX_contract m k hk
   let g : (Fin m → α) → (Fin m → β) := fun v i => f (v i)
   have hg_meas : Measurable g :=
-    measurable_pi_lambda _ (fun i => hf_meas.comp (measurable_pi_apply i))
+    Measurable.of_eval (fun i => hf_meas.comp (measurable_pi_apply i))
   have h_meas_k : Measurable (fun ω => (fun i : Fin m => X (k i) ω)) :=
-    measurable_pi_lambda _ (fun i => hX_meas (k i))
+    Measurable.of_eval (fun i => hX_meas (k i))
   have h_meas_id : Measurable (fun ω => (fun i : Fin m => X i.val ω)) :=
-    measurable_pi_lambda _ (fun i => hX_meas i.val)
+    Measurable.of_eval (fun i => hX_meas i.val)
   have h_eq_k : (fun ω (i : Fin m) => f (X (k i) ω)) =
       g ∘ (fun ω (i : Fin m) => X (k i) ω) := by ext ω i; simp [g]
   have h_eq_id : (fun ω (i : Fin m) => f (X i.val ω)) =
@@ -698,7 +703,7 @@ theorem directingMeasure_singleton_ae_eq_of_le
     have hces_int : ∀ (π : Measure Ω) [IsProbabilityMeasure π] (m : ℕ),
         Integrable (cesaro m) π := by
       intro π _ m; show Integrable (fun ω => 1 / (m:ℝ) * ∑ i : Fin m, fb (Y ↑i ω)) π
-      exact (integrable_finset_sum (Finset.univ : Finset (Fin m))
+      exact (integrable_finsetSum (Finset.univ : Finset (Fin m))
         (f := fun i ω => fb (Y (↑i) ω))
         (fun i _ => hfbY_int π ↑i)).const_mul _
     -- |Cesaro - condExp| integrable (sub of integrables)
@@ -784,7 +789,7 @@ theorem directingMeasure_singleton_ae_eq_of_smul_le
     have hces_int : ∀ (π : Measure Ω) [IsProbabilityMeasure π] (m : ℕ),
         Integrable (cesaro m) π := by
       intro π _ m; show Integrable (fun ω => 1 / (m:ℝ) * ∑ i : Fin m, fb (Y ↑i ω)) π
-      exact (integrable_finset_sum (Finset.univ : Finset (Fin m))
+      exact (integrable_finsetSum (Finset.univ : Finset (Fin m))
         (f := fun i ω => fb (Y (↑i) ω))
         (fun i _ => hfbY_int π ↑i)).const_mul _
     have habs_int : ∀ m : ℕ,
@@ -840,9 +845,9 @@ theorem directingMeasure_condExp_law_of_smul_le
         directingMeasure (μ := μ) X hX_meas ω {b} =
         directingMeasure (μ := ν) X hX_meas ω {b} := by
       intro b
-      haveI : IsProbabilityMeasure (directingMeasure (μ := μ) X hX_meas ω) :=
+      have : IsProbabilityMeasure (directingMeasure (μ := μ) X hX_meas ω) :=
         directingMeasure_isProb (μ := μ) X hX_meas ω
-      haveI : IsProbabilityMeasure (directingMeasure (μ := ν) X hX_meas ω) :=
+      have : IsProbabilityMeasure (directingMeasure (μ := ν) X hX_meas ω) :=
         directingMeasure_isProb (μ := ν) X hX_meas ω
       exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp (hω b)
     -- From singleton ENNReal equality → measure equality (Countable α)
@@ -900,10 +905,11 @@ lemma ae_limit_eq_L1_limit_of_ae_tendsto_and_L1_tendsto
     use M
     intro m hm
     calc MeasureTheory.eLpNorm (f m - g) 1 μ
-        = ∫⁻ ω, ‖(f m - g) ω‖ₑ ∂μ := MeasureTheory.eLpNorm_one_eq_lintegral_enorm
+        = ∫⁻ ω, ‖(f m - g) ω‖ₑ ∂μ :=
+          MeasureTheory.eLpNorm_one_eq_lintegral_eNorm ((hf_meas m).sub hg_meas).aestronglyMeasurable
       _ = ∫⁻ ω, ENNReal.ofReal |f m ω - g ω| ∂μ := by
           congr 1; ext ω
-          simp only [Pi.sub_apply, Real.enorm_eq_ofReal_abs]
+          simp only [Pi.sub_apply, Real.eNorm_eq_ofReal_abs]
       _ = ENNReal.ofReal (∫ ω, |f m ω - g ω| ∂μ) :=
           (MeasureTheory.ofReal_integral_eq_lintegral_ofReal
             ((hf_int m).sub hg_int).abs (ae_of_all μ (fun ω => abs_nonneg _))).symm
@@ -913,9 +919,8 @@ lemma ae_limit_eq_L1_limit_of_ae_tendsto_and_L1_tendsto
       _ = ε := ENNReal.ofReal_toReal hε_top
   -- eLpNorm convergence → convergence in measure
   have h_in_measure : MeasureTheory.TendstoInMeasure μ f Filter.atTop g :=
-    MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm_of_ne_top
-      (by norm_num : (1 : ENNReal) ≠ 0) (by norm_num : (1 : ENNReal) ≠ ⊤)
-      (fun n => (hf_meas n).aestronglyMeasurable) hg_meas.aestronglyMeasurable h_snorm
+    MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm
+      (by norm_num : (1 : ENNReal) ≠ 0) h_snorm
   -- Convergence in measure → a.e. convergence along a subsequence
   obtain ⟨ns, hns_mono, hns_ae⟩ := h_in_measure.exists_seq_tendsto_ae
   -- For a.e. ω: full sequence converges to q(ω), subsequence converges to g(ω)

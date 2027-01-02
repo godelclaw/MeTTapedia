@@ -87,16 +87,11 @@ theorem exists_weighted_patch_energy_bound {ι : Type*} [Fintype ι]
         (HasCompactSupport.of_compactSpace _)
     have hH := integrable_pressure_norm_sq chi outputs u
     have h := integral_mono heI
-      (((integrable_finsetSum Finset.univ (fun i _ ↦ hi i)).const_mul 2).add
+      (((integrable_finsetSum Finset.univ (fun i _ ↦ hi i)).const_mul 2).fun_add
         (hH.const_mul (32 * rho ^ 2 + 2 * delta)))
       (fun x ↦ weighted_transverse_le_approximation (filteredPressureOperator chi outputs u x)
         (e x) f (he x) hf (fun i ↦ b i x) (fun i ↦ quadraticWeight (c i) x)
           (fun i ↦ hb i x) (a x) (rho ^ 2) delta (hsum x).ge (hframe x) (hc x))
-    change (∫ x : T3, a x *
-      ‖lineRemainder (e x) (filteredPressureOperator chi outputs u x (e x))‖ ^ 2) ≤
-      ∫ x : T3, 2 * (∑ i, quadraticWeight (c i) x *
-        ‖lineRemainder (f i) (filteredPressureOperator chi outputs u x (f i))‖ ^ 2) +
-          (32 * rho ^ 2 + 2 * delta) * ‖filteredPressureOperator chi outputs u x‖ ^ 2 at h
     rw [integral_add ((integrable_finsetSum Finset.univ (fun i _ ↦ hi i)).const_mul 2)
       (hH.const_mul (32 * rho ^ 2 + 2 * delta)), integral_const_mul, integral_const_mul,
       integral_finsetSum _ (fun i _ ↦ hi i)] at h

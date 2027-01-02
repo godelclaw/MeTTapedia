@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.TruthValues.PLNWeightTV
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.TruthValues.PLNWeightTV
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 
 /-!
 # PLN Link Calculus (Weight-First)
@@ -22,6 +24,9 @@ Important design choice:
   We do *not* encode them as `True` placeholders.
 - This file focuses on the *calculus objects*; semantic soundness lemmas live elsewhere.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
 
@@ -45,24 +50,25 @@ namespace Truth
 
 open WTV
 
-private noncomputable def minW₂ (x y : WTV) : ℝ :=
+noncomputable def minW₂ (x y : WTV) : ℝ :=
   min x.weight y.weight
 
-private noncomputable def minW₅ (a b c d e : WTV) : ℝ :=
+noncomputable def minW₅ (a b c d e : WTV) : ℝ :=
   min a.weight (min b.weight (min c.weight (min d.weight e.weight)))
 
-private lemma minW₂_nonneg (x y : WTV) : 0 ≤ minW₂ x y := by
+lemma minW₂_nonneg (x y : WTV) : 0 ≤ minW₂ x y := by
   unfold minW₂
   exact le_min x.weight_nonneg y.weight_nonneg
 
-private lemma minW₅_nonneg (a b c d e : WTV) : 0 ≤ minW₅ a b c d e := by
+lemma minW₅_nonneg (a b c d e : WTV) : 0 ≤ minW₅ a b c d e := by
   unfold minW₅
   refine le_min a.weight_nonneg ?_
   refine le_min b.weight_nonneg ?_
   refine le_min c.weight_nonneg ?_
   exact le_min d.weight_nonneg e.weight_nonneg
 
-/-- Revision (independent evidence): add weights, weighted-average strengths. -/
+/-- Revision (evidence from disjoint observations): add weights, weighted-average
+strengths. -/
 noncomputable def revision (t₁ t₂ : WTV) : WTV :=
   revisionWTV t₁ t₂
 
@@ -85,7 +91,7 @@ Weight follows the PeTTa/MeTTa convention: min of the *link* weights only.
 -/
 noncomputable def sourceRule (tA tB tC tBA tBC : WTV) : WTV where
   strength :=
-    clamp01 (plnSourceRuleStrength tBA.strength tBC.strength tA.strength tB.strength tC.strength)
+    clamp01 (plnInductionStrength tBA.strength tBC.strength tA.strength tB.strength tC.strength)
   weight := minW₂ tBA tBC
   strength_nonneg := clamp01_nonneg _
   strength_le_one := clamp01_le_one _

@@ -84,7 +84,7 @@ theorem wienerHigh_eq_shellMass_add (Q : ℕ) (u : FourierVelocity)
   unfold wienerHigh shellMass
   rw [hs.tsum_eq_zero_add]
   simp only [Nat.add_zero]
-  congr 1
+  refine congrArg (fun r : ℝ ↦ shellMass Q u + r) ?_
   exact tsum_congr fun n ↦ by rw [show Q + (n + 1) = Q + 1 + n from by omega]
 
 /-- The indicator sum above `2^Q` is at most the shell sum. -/

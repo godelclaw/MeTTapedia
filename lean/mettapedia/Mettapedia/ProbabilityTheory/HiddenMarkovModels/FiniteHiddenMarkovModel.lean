@@ -1,10 +1,12 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Probability.Kernel.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.ProbabilityMassFunction.Monad
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
+module
+
+public import Mathlib.Basic.ENNReal.BigOperators
+public import Mathlib.Probability.Kernel.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProbabilityMassFunction.Monad
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
 
 /-!
 # Finite Hidden Markov Models
@@ -16,6 +18,8 @@ This file gives a clean finite-state/finitely-emitting HMM interface:
 
 We deliberately stop before Baum-Welch or continuous-state infrastructure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -103,13 +107,12 @@ noncomputable def observedSequenceMeasure (θ : FiniteHMMParam latent obs) :
 instance observedSequenceMeasure_isProbability (θ : FiniteHMMParam latent obs) :
     IsProbabilityMeasure (observedSequenceMeasure (latent := latent) (obs := obs) θ) := by
   unfold observedSequenceMeasure
-  haveI :
+  have :
       IsProbabilityMeasure (pairedSequenceMeasure (latent := latent) (obs := obs) θ) :=
     Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel.markovSequenceMeasure_isProbability
       (k := Fintype.card (PairState latent obs))
       (θ := pairedMarkovParam (latent := latent) (obs := obs) θ)
-  exact Measure.isProbabilityMeasure_map
-    (measurable_observationSequenceOfPairedTrajectory (latent := latent) (obs := obs)).aemeasurable
+  infer_instance
 
 @[simp] theorem emissionPMF_apply_eq
     (θ : FiniteHMMParam latent obs) (x : Fin latent) (y : Fin obs) :
@@ -160,7 +163,7 @@ instance observedSequenceMeasure_isProbability (θ : FiniteHMMParam latent obs) 
       · intro hy0
         cases hy0
     rw [hpre]
-    simp [if_neg hxx']
+    simp [ite_eq_right hxx']
 
 @[simp] theorem pairedInitPMF_apply
     (θ : FiniteHMMParam latent obs) (x : Fin latent) (y : Fin obs) :
@@ -172,7 +175,7 @@ instance observedSequenceMeasure_isProbability (θ : FiniteHMMParam latent obs) 
     simp [Measure.toPMF_apply]
   · intro a ha
     rw [mappedEmissionPMF_apply (θ := θ) (x := x) (x' := a) (y := y)]
-    simp [if_neg (Ne.symm ha), Measure.toPMF_apply]
+    simp [ite_eq_right (Ne.symm ha), Measure.toPMF_apply]
 
 @[simp] theorem pairedStepPMF_apply
     (θ : FiniteHMMParam latent obs)
@@ -185,7 +188,7 @@ instance observedSequenceMeasure_isProbability (θ : FiniteHMMParam latent obs) 
     simp [Measure.toPMF_apply]
   · intro a ha
     rw [mappedEmissionPMF_apply (θ := θ) (x := x') (x' := a) (y := y')]
-    simp [if_neg (Ne.symm ha), Measure.toPMF_apply]
+    simp [ite_eq_right (Ne.symm ha), Measure.toPMF_apply]
 
 @[simp] theorem pairedInitProb_eq
     (θ : FiniteHMMParam latent obs) (x : Fin latent) (y : Fin obs) :
@@ -499,7 +502,7 @@ theorem pairedWordProbAux_eq
       rw [hpair, hxs, hys]
       simp [Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHard.wordProbAux, observationWeight_cons,
         pairedWordProbAux_eq (θ := θ) n x₀ y₀ xsTail ysTail,
-        x₀, y₀, xsTail, ysTail, mul_assoc, mul_left_comm, mul_comm]
+        x₀, y₀, xsTail, ysTail, mul_assoc, mul_left_comm]
 
 theorem pairedWordProb_eq
     (θ : FiniteHMMParam latent obs) :
@@ -572,7 +575,7 @@ theorem pairedWordProb_eq
       simp [Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHard.wordProb,
         Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHard.wordProbNN,
         observationWeight_cons, pairedWordProbAux_eq (θ := θ) n x₀ y₀ xsTail ysTail,
-        x₀, y₀, xsTail, ysTail, mul_assoc, mul_left_comm, mul_comm]
+        x₀, y₀, xsTail, ysTail, mul_assoc, mul_left_comm]
 
 theorem observedSequenceMeasure_cylinder_eq_observedWordProb
     (θ : FiniteHMMParam latent obs) :

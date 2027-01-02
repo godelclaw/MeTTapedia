@@ -493,11 +493,11 @@ lemma around_rotate (U : Field) (x : Site) (i : Fin 4) (g : SU2) :
   have hji := (mem_erase.mp hj).1
   have ha : x+e j ≠ x := by simp [step_ne_zero]
   have hb : x-e j ≠ x := by simp [step_ne_zero]
-  congr 1
-  · congr 1
+  refine congrArg₂ (fun x y : ℝ => x + y) ?_ ?_
+  · refine congrArg potential ?_
     simp [face,rotate,ha,hji,mul_assoc]
   · rw [← potential_inverse (g * _),← potential_conjugate (U (x-e j) j) ((g * _)⁻¹)]
-    congr 1
+    refine congrArg potential ?_
     simp only [face,rotate,carry,sub_add_cancel,hji,hb,and_false,false_and,and_self,
       ite_false,ite_true]
     group

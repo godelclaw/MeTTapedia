@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DeepLineRestriction
-import Mathlib.Analysis.Calculus.Gradient.Basic
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.LinearAlgebra.QuadraticForm.Signature
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DeepLineRestriction
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 
 /-!
 # General chart transport for Euclidean gradient flow
@@ -17,6 +19,8 @@ The result is pointwise and applies at every point of a smooth chart by
 instantiating its Fréchet derivative there.  No global linearity of the chart
 is assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 
@@ -160,13 +164,13 @@ end HessianIndex
 
 /-! ## Positive and negative fixtures -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The identity chart has no metric distortion. -/
 theorem identityChart_JJt_positiveExample :
     (((ContinuousLinearEquiv.refl ℝ ℝ : ℝ ≃L[ℝ] ℝ) : ℝ →L[ℝ] ℝ) ∘L
         (((ContinuousLinearEquiv.refl ℝ ℝ : ℝ ≃L[ℝ] ℝ) : ℝ →L[ℝ] ℝ)†)) =
       ContinuousLinearMap.id ℝ ℝ := by
   simp
+  exact ContinuousLinearMap.adjoint_id
 
 /-- The previously checked shear is the concrete negative fixture for the
 general theorem: its non-orthogonal chart does not conjugate raw flows. -/

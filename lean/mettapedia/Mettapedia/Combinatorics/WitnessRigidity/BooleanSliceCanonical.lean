@@ -34,7 +34,7 @@ theorem term_univ (d : V →₀ ℕ) (a : R) :
 
 theorem canonical_sum (f : MvPolynomial V R) :
     canonical f = ∑ s : Finset V, C (aggregate f s) * ∏ i ∈ s, X i := by
-  have he : canonical f = ∑ d ∈ f.support, term univ d (coeff d f) := by
+  have he : canonical f = ∑ d ∈ f.support, term univ d (f.coeff d) := by
     conv => lhs; rw [as_sum f]
     simp only [canonical,map_sum,reduce_term]
   rw [he,← sum_fiberwise f.support (fun d => d.support)]

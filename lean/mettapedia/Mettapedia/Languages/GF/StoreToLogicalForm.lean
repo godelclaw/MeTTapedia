@@ -1,6 +1,9 @@
-import Mettapedia.Languages.GF.VisibleLayer
-import Mettapedia.Languages.GF.VisibleLayerGFInstance
-import Mettapedia.OSLF.QuantifiedFormula2
+module
+
+public import Mettapedia.Languages.GF.VisibleLayer
+public import Mettapedia.Languages.GF.VisibleLayerGFInstance
+public import Mettapedia.OSLF.QuantifiedFormula2
+import all Mathlib.Data.List.Sort
 
 /-!
 # Store → Logical Form: Assembling QFormula2 from Grammar State
@@ -26,6 +29,9 @@ This module reads both to assemble the quantified logical form.
 4. `wrapQuantifier`: Wraps body in ∀q. restr(q) → body or ∃q. restr(q) ∧ body
 5. `storeToQFormula2`: Full assembly given scope-ordered quantifier list
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.StoreToLogicalForm
 
@@ -367,11 +373,11 @@ theorem scopeOrderedQuants_two_source_order_spec
     subst h1; subst h2
     unfold List.insertionSort
     simp only [List.foldr_cons, List.foldr_nil, List.orderedInsert]
-    rw [if_pos (show scopeRel store (q1, d1, r1) (q2, d2, r2) from hscope)]
+    rw [ite_eq_left (show scopeRel store (q1, d1, r1) (q2, d2, r2) from hscope)]
   · -- e1 = (q2,...), e2 = (q1,...): ¬scope q2 q1 ∈ store → swap
     subst h1; subst h2
     unfold List.insertionSort
     simp only [List.foldr_cons, List.foldr_nil, List.orderedInsert]
-    rw [if_neg (show ¬ scopeRel store (q2, d2, r2) (q1, d1, r1) from hno_rev)]
+    rw [ite_eq_right (show ¬ scopeRel store (q2, d2, r2) (q1, d1, r1) from hno_rev)]
 
 end Mettapedia.Languages.GF.StoreToLogicalForm

@@ -81,7 +81,7 @@ theorem detect (hf : f ∈ power (raw B L) d)
   intro g hg
   have hz := orth g (Submodule.subset_span (ht hg))
   rw [← eq] at hz
-  simp only [sum_apply,Pi.smul_apply,smul_eq_mul,sum_mul,mul_assoc] at hz
+  simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,sum_mul,mul_assoc] at hz
   rw [sum_comm] at hz
   simp_rw [← mul_sum] at hz
   rw [sum_eq_single_of_mem g hg] at hz

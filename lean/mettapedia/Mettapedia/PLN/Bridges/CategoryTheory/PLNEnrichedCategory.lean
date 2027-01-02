@@ -1,9 +1,11 @@
-import Mathlib.Algebra.Order.Quantale
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Operations
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mathlib.Algebra.Order.Quantale
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.Algebra.QuantaleWeakness
 
 /-!
 # PLN as an Enriched Category over the Lawvere Quantale
@@ -37,6 +39,8 @@ The unit interval `[0,1]` with multiplication doesn't form a complete lattice
 - Baez & Stay, "Physics, Topology, Logic and Computation: A Rosetta Stone"
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.CategoryTheory.PLNEnrichedCategory
 
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
@@ -61,15 +65,15 @@ theorem truncToUnit_of_le_one {x : ℝ≥0∞} (h : x ≤ 1) : truncToUnit x = x
 def UnitENNReal : Set ℝ≥0∞ := {x | x ≤ 1}
 
 theorem one_mem_UnitENNReal : (1 : ℝ≥0∞) ∈ UnitENNReal := by
-  simp only [UnitENNReal, Set.mem_setOf_eq, le_refl]
+  simp only [UnitENNReal, Set.mem_ofPred_eq, le_refl]
 
 theorem zero_mem_UnitENNReal : (0 : ℝ≥0∞) ∈ UnitENNReal := by
-  simp only [UnitENNReal, Set.mem_setOf_eq]
+  simp only [UnitENNReal, Set.mem_ofPred_eq]
   exact zero_le
 
 theorem mul_mem_UnitENNReal {x y : ℝ≥0∞} (hx : x ∈ UnitENNReal) (hy : y ∈ UnitENNReal) :
     x * y ∈ UnitENNReal := by
-  simp only [UnitENNReal, Set.mem_setOf_eq] at *
+  simp only [UnitENNReal, Set.mem_ofPred_eq] at *
   calc x * y ≤ 1 * 1 := mul_le_mul' hx hy
        _ = 1 := one_mul 1
 

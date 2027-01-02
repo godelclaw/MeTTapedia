@@ -1,12 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Conservation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.NormalizationErasure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawConfig
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawScope
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
-import Mathlib.Data.List.Sigma
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Conservation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.NormalizationErasure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawConfig
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawScope
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
+public import Mathlib.Data.List.Sigma
+public import Mathlib.Tactic
 
 /-!
 # Declarative/executable cost-step bridge
@@ -15,6 +17,9 @@ The executable side remains the independent raw traversal from `Runtime`.
 This module relates its occurrence indices and exact covers to the typed
 `CostStep` relation, modulo the declared structural normalization boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 
@@ -194,7 +199,6 @@ def RawCostTerm.isActivePurse : RawCostTerm → Bool
   | .purse _ (_ :: _) => true
   | _ => false
 
-set_option backward.isDefEq.respectTransparency false in
 theorem collectPursesAux_map_toTerm :
     ∀ (config : RawCostConfig) (start : Nat),
       (collectPursesAux config start).map RawIndexedPurse.toTerm =
@@ -207,7 +211,7 @@ theorem collectPursesAux_map_toTerm :
           cases stack with
           | nil => simpa [collectPursesAux, RawCostTerm.isActivePurse] using tail
           | cons head stackTail =>
-              simp [collectPursesAux, RawIndexedPurse.toTerm,
+              simp [List.filter_cons, collectPursesAux, RawIndexedPurse.toTerm,
                 RawCostTerm.isActivePurse, tail]
       | nil => simpa [collectPursesAux, RawCostTerm.isActivePurse] using tail
       | signed proc sig =>
@@ -217,7 +221,6 @@ theorem collectPursesAux_map_toTerm :
       | drop name =>
           simpa [collectPursesAux, RawCostTerm.isActivePurse] using tail
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The raw collector is exactly the active-purse projection of the decoded
 configuration.  This is the occurrence-preserving bridge used by completeness. -/
 theorem collectPursesAux_map_toLocated :
@@ -232,7 +235,7 @@ theorem collectPursesAux_map_toLocated :
       | purse location stack =>
           cases stack with
           | nil =>
-              simpa [collectPursesAux, decodeRawConfig, decodeCostTerm,
+              simpa [List.filterMap_cons, collectPursesAux, decodeRawConfig, decodeCostTerm,
                 decodeCostStack, CostTerm.activeLocatedPurse?] using tail
           | cons head stackTail =>
               have prefixed := congrArg
@@ -240,20 +243,20 @@ theorem collectPursesAux_map_toLocated :
                   RawIndexedPurse.toLocated
                     ⟨start, location, head, stackTail⟩ ::ₘ purses)
                 tail
-              simpa [collectPursesAux, decodeRawConfig, decodeCostTerm,
+              simpa [List.filterMap_cons, collectPursesAux, decodeRawConfig, decodeCostTerm,
                 decodeCostStack, CostTerm.activeLocatedPurse?,
                 RawIndexedPurse.toLocated] using prefixed
       | nil =>
-          simpa [collectPursesAux, decodeRawConfig, decodeCostTerm,
+          simpa [List.filterMap_cons, collectPursesAux, decodeRawConfig, decodeCostTerm,
             CostTerm.activeLocatedPurse?] using tail
       | signed proc sig =>
-          simpa [collectPursesAux, decodeRawConfig, decodeCostTerm,
+          simpa [List.filterMap_cons, collectPursesAux, decodeRawConfig, decodeCostTerm,
             CostTerm.activeLocatedPurse?] using tail
       | par left right =>
-          simpa [collectPursesAux, decodeRawConfig, decodeCostTerm,
+          simpa [List.filterMap_cons, collectPursesAux, decodeRawConfig, decodeCostTerm,
             CostTerm.activeLocatedPurse?] using tail
       | drop name =>
-          simpa [collectPursesAux, decodeRawConfig, decodeCostTerm,
+          simpa [List.filterMap_cons, collectPursesAux, decodeRawConfig, decodeCostTerm,
             CostTerm.activeLocatedPurse?] using tail
 
 @[simp]
@@ -859,8 +862,8 @@ theorem decodedSelectedAvailable_components :
         exact located candidate (by simp [member])
       rw [show valid = (List.forall_cons RawIndexedPurse.WellFormed purse rest).mpr
         valid' by rfl]
-      change ({CostTerm.purse (decodeCostName location)
-            (.cons (decodeCostSig purse.head) (decodeCostStack purse.tail))} :
+      change ({(CostTerm.purse (decodeCostName location)
+            (.cons (decodeCostSig purse.head) (decodeCostStack purse.tail)))} :
           Multiset (CostTerm String)) +
           LocatedPurse.configComponents
             (decodedSelectedAvailable location rest valid'.2) =
@@ -891,8 +894,8 @@ theorem decodedSelectedResidual_components :
         exact located candidate (by simp [member])
       rw [show valid = (List.forall_cons RawIndexedPurse.WellFormed purse rest).mpr
         valid' by rfl]
-      change ({CostTerm.purse (decodeCostName location)
-            (decodeCostStack purse.tail)} : Multiset (CostTerm String)) +
+      change ({(CostTerm.purse (decodeCostName location)
+            (decodeCostStack purse.tail))} : Multiset (CostTerm String)) +
           LocatedPurse.configComponents
             (decodedSelectedResidual location rest valid'.2) =
         {decodeCostTerm purse.toTailTerm} +
@@ -2523,8 +2526,7 @@ theorem CostStep.exists_shape
         outerSig.RuntimeValid ∧
         Nonempty (LocatedTokenCover channel outerSig available residual) ∧
         source = context +
-          ({.signed (.par (.recv channel body) (.send channel payload))
-            outerSig} : CostConfig String) +
+          ({CostTerm.signed (.par (.recv channel body) (.send channel payload)) outerSig} : CostConfig String) +
           LocatedPurse.configComponents available ∧
         observed = channel ∧ spent = outerSig ∧
         target = context + (body.commSubst payload).components +
@@ -2533,8 +2535,7 @@ theorem CostStep.exists_shape
         outerSig.RuntimeValid ∧
         Nonempty (LocatedTokenCover channel outerSig available residual) ∧
         source = context +
-          ({.signed (.par (.send channel payload) (.recv channel body))
-            outerSig} : CostConfig String) +
+          ({CostTerm.signed (.par (.send channel payload) (.recv channel body)) outerSig} : CostConfig String) +
           LocatedPurse.configComponents available ∧
         observed = channel ∧ spent = outerSig ∧
         target = context + (body.commSubst payload).components +
@@ -2544,8 +2545,8 @@ theorem CostStep.exists_shape
         Nonempty (LocatedTokenCover channel (recvSeal + sendSeal)
           available residual) ∧
         source = context +
-          ({.signed (.recv channel body) recvSeal} : CostConfig String) +
-          ({.signed (.send channel payload) sendSeal} : CostConfig String) +
+          ({CostTerm.signed (.recv channel body) recvSeal} : CostConfig String) +
+          ({CostTerm.signed (.send channel payload) sendSeal} : CostConfig String) +
           LocatedPurse.configComponents available ∧
         observed = channel ∧ spent = recvSeal + sendSeal ∧
         target = context + (body.commSubst payload).components +
@@ -2571,8 +2572,7 @@ private theorem wholeRecvSend_complete
     {outerSig : CostSig String}
     (cover : LocatedTokenCover channel outerSig available residual)
     (source_eq : decodeRawConfig config = context +
-      ({.signed (.par (.recv channel body) (.send channel payload))
-        outerSig} : CostConfig String) +
+      ({CostTerm.signed (.par (.recv channel body) (.send channel payload)) outerSig} : CostConfig String) +
       LocatedPurse.configComponents available)
     {target : CostConfig String}
     (target_eq : target = context + (body.commSubst payload).components +
@@ -2689,8 +2689,7 @@ private theorem wholeSendRecv_complete
     {outerSig : CostSig String}
     (cover : LocatedTokenCover channel outerSig available residual)
     (source_eq : decodeRawConfig config = context +
-      ({.signed (.par (.send channel payload) (.recv channel body))
-        outerSig} : CostConfig String) +
+      ({CostTerm.signed (.par (.send channel payload) (.recv channel body)) outerSig} : CostConfig String) +
       LocatedPurse.configComponents available)
     {target : CostConfig String}
     (target_eq : target = context + (body.commSubst payload).components +

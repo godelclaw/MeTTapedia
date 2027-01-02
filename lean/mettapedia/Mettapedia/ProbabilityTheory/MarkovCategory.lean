@@ -1,4 +1,6 @@
-import Mathlib.MeasureTheory.Category.MeasCat
+module
+
+public import Mathlib.MeasureTheory.Category.MeasCat
 
 /-!
 # Markov Category Core Interface
@@ -8,12 +10,16 @@ This is intentionally lightweight: it packages the operations and composition
 laws needed by the current de Finetti bridge files.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.ProbabilityTheory
 
 universe u v
 
+-- Object and morphism universes are independent, as for Category itself.
+set_option linter.checkUnivs false in
 /-- Core Markov-category style interface used by bridge layers.
 
 `comp f g` is "first `f`, then `g`" (category-style order). -/

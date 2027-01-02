@@ -169,9 +169,9 @@ theorem split_integral (n : ℕ) (s : Finset ι) :
     have hn : 0 ≤ B := le_trans (norm_nonneg _) (bg p.1)
     gcongr
     · exact bg p.1
-    · simpa only [prod_const] using prod_le_prod (s := s \ u)
+    · simpa only [prod_const] using prod_le_prod₀ (s := s \ u)
         (f := fun i => ‖f i p.1‖) (fun _ _ => norm_nonneg _) (fun i _ => bf i p.1)
-    · simpa only [prod_const] using prod_le_prod (s := u)
+    · simpa only [prod_const] using prod_le_prod₀ (s := u)
         (f := fun i => ‖rest (f i) p.2‖) (fun _ _ => norm_nonneg _) (fun i _ => hr i p.2)
   rw [copies, ← (measurePreserving_piFinSuccAbove (fun _ : Fin (n+1) => μ) 0).symm.integral_comp']
   simp_rw [hh]
@@ -282,7 +282,7 @@ theorem norm_le_residual {s : Finset ι} (hs : s.card ≤ n)
     unfold F
     rw [norm_mul, norm_prod]
     refine (mul_le_of_le_one_left (by positivity) (hv _)).trans ?_
-    simpa only [prod_const] using prod_le_prod (s := s)
+    simpa only [prod_const] using prod_le_prod₀ (s := s)
       (f := fun i => ‖mode (f i) (Z x)‖) (fun _ _ => norm_nonneg _)
       (fun i _ => norm_mode (f i) (hu i) (Z x))
   have hiF : Integrable (fun x => F (Z x)) ν :=

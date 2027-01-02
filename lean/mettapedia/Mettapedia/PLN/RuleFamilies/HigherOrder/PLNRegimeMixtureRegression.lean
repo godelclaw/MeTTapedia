@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureBenchmarkBridge
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibilityRegression
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridgeRegression
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureBenchmarkBridge
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibilityRegression
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridgeRegression
 
 /-!
 # Regime-Mixture Regression
@@ -13,6 +15,9 @@ This file keeps the Chapter 11 strengthening honest by bundling:
 - negative reveal-cost witnesses,
 - and compatibility with the WM-side regime-sensitive admissibility layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 
@@ -134,7 +139,7 @@ theorem regimeMixture_regression_sameWM_differentRegimes_differentAdmissibleDisc
 /-- Chapter-11-facing compatibility package: the concrete higher-order leaky
 mixture theorem and the WM-side regime-sensitive admissibility witness can be
 quoted together without changing either layer's semantics. -/
-theorem regimeMixture_regression_chapter11_semantic_and_wm_split
+theorem regimeMixture_regression_semantic_and_wm_split
     {σ : Multiset AgentObservation}
     (hσ : σ ≠ 0) :
     mixtureVariance

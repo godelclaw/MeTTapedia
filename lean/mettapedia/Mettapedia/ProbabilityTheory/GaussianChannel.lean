@@ -36,7 +36,8 @@ lemma shift_pos (x y : E) : 0 < shift x y := exp_pos _
 
 lemma shift_mass (x : E) : ∫ y, shift x y ∂stdGaussian E = 1 := by
   let L : StrongDual ℝ E := InnerProductSpace.toDual ℝ E x
-  have hm := mgf_gaussianReal (IsGaussian.map_eq_gaussianReal (μ := stdGaussian E) L) 1
+  have hm := mgf_gaussianReal (X := L) (p := stdGaussian E)
+    ⟨L.continuous.aemeasurable, IsGaussian.map_eq_gaussianReal L⟩ 1
   have hl : ‖L‖ = ‖x‖ := (InnerProductSpace.toDual ℝ E).norm_map _
   simp [mgf, variance_dual_stdGaussian, hl] at hm
   simp only [shift, exp_sub, integral_div]
@@ -159,8 +160,10 @@ private lemma moment {ν : Measure E} [IsProbabilityMeasure ν] {a z : E}
     have hzi : (∫ y, y - a ∂ν) = 0 := by simp [integral_sub (hi hy) (integrable_const a), hn]
     have he (x : E) : ∫ y, c (x,y) ∂ν = ⟪z-a,x-a⟫ := by
       simp only [c, cost, inner_add_right]
-      rw [integral_add ((integrable_const _).add (hi'.const_inner _)) (hi'.const_inner _),
-          integral_add (integrable_const _) (hi'.const_inner _)]
+      have h₁ := hi'.const_inner (𝕜 := ℝ) (z-a)
+      have h₂ := hi'.const_inner (𝕜 := ℝ) (x-a)
+      have h₀ : Integrable (fun _ : E => ⟪z-a,x-a⟫) ν := integrable_const _
+      rw [integral_add (h₀.fun_add h₁) h₂, integral_add h₀ h₁]
       simp [integral_inner (𝕜 := ℝ) hi', hzi]
     simp only [he]
     have hi'' : Integrable (fun x => x-a) μ := (hi hx).sub (integrable_const a)
@@ -358,9 +361,9 @@ theorem step {ν : Measure E} [IsProbabilityMeasure ν]
     |1 - affinity (scaled h μ) (scaled h ν) -
       h * (‖(∫ x, x ∂μ) - ∫ y, y ∂ν‖^2/8)| ≤ 289 * h^2 * R^4 := by
   have : IsProbabilityMeasure (scaled h μ) :=
-    Measure.isProbabilityMeasure_map (by fun_prop)
+    (Measure.isProbabilityMeasure_map_iff (by fun_prop)).mpr inferInstance
   have : IsProbabilityMeasure (scaled h ν) :=
-    Measure.isProbabilityMeasure_map (by fun_prop)
+    (Measure.isProbabilityMeasure_map_iff (by fun_prop)).mpr inferInstance
   have he : 12 * (√h * R)^2 ≤ 1 := by rw [mul_pow, sq_sqrt hh, ← mul_assoc]; exact hR
   have ht := deficit he (scaled_radius hx) (scaled_radius hy)
   rw [scaled_mean, scaled_mean, ← smul_sub, norm_smul, Real.norm_eq_abs,
@@ -442,9 +445,9 @@ theorem observation {ρ : Measure Ω} [IsFiniteMeasure ρ]
     refine (integrable_const 1).mono' (overlap_measurable κ η h).aestronglyMeasurable ?_
     filter_upwards with x
     have : IsProbabilityMeasure (scaled h (κ x)) :=
-      Measure.isProbabilityMeasure_map (by fun_prop)
+      (Measure.isProbabilityMeasure_map_iff (by fun_prop)).mpr inferInstance
     have : IsProbabilityMeasure (scaled h (η x)) :=
-      Measure.isProbabilityMeasure_map (by fun_prop)
+      (Measure.isProbabilityMeasure_map_iff (by fun_prop)).mpr inferInstance
     have hb : overlap κ η h x ∈ Set.Icc (0:ℝ) 1 := affinity_mem _ _
     rw [Real.norm_of_nonneg hb.1]
     exact hb.2

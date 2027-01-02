@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.Regime
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.Regime
 
 /-!
 # Concrete outcome semantics for the utilization atlas
@@ -17,6 +19,8 @@ here is a finite deterministic trace with real-valued losses and natural-number
 resource accounting; later files instantiate it with linear, quadratic,
 linear-Gaussian, and finite-mixture models.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 
@@ -131,7 +135,6 @@ noncomputable def evaluate
     legalityQualification :=
       problem.legalAction finalState (policy.selectAction finalState) }
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Coordinates used by the scalar-free comparison. -/
 inductive OutcomeMetric where
   | targetRisk
@@ -141,7 +144,12 @@ inductive OutcomeMetric where
   | communicationCost
   | stateDimension
   | stateCost
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype OutcomeMetric where
+  elems := {.targetRisk, .sourceForgetting, .inferenceRounds, .serialWork,
+    .communicationCost, .stateDimension, .stateCost}
+  complete metric := by cases metric <;> simp
 
 /-- Embed each outcome coordinate into the reals solely for a uniform order;
 the natural-number coordinates remain exact natural-number counts. -/

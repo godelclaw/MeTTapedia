@@ -47,7 +47,7 @@ theorem column_sum (c : (I → E) → K) (v : Part I E) (x : Part I E → K) :
 theorem factor (c : (I → E) → K) (x : A → I → E → K) (y : B → I → E → K) :
     evaluate c x y = values x * coeff c * (values y)ᵀ := by
   ext a b
-  simp only [evaluate, values, of_apply, mul_apply, transpose_apply, column_sum, sum_mul]
+  simp only [evaluate, values, of_apply, Matrix.mul_apply, transpose_apply, column_sum, sum_mul]
   simp only [Fintype.prod_add, mul_sum]
   rw [sum_comm]
   conv_rhs => rw [sum_comm]

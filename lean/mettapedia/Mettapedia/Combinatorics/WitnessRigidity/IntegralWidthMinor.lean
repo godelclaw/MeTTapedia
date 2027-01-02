@@ -25,7 +25,7 @@ theorem inner_det (L : Matrix (Fin d) (Fin w) S) (B : Matrix (Fin w) (Fin d) S)
     Matrix.of (Function.extend e B (fun _ => 0))
   have eq : L * B = A * C := by
     ext i j
-    rw [mul_apply,mul_apply]
+    rw [Matrix.mul_apply,Matrix.mul_apply]
     refine Fintype.sum_of_injective e e.injective _ _ ?_ ?_
     · intro t out
       have z : A i t = 0 := Function.extend_apply' (L i) (fun _ => 0) t out
@@ -52,7 +52,7 @@ theorem minor_bound {m q : ℕ} {E : Type*} {f : Word E (m+q) → S}
     Matrix.of fun t j => run (fun p => M (Fin.natAdd m p)) (b j) t v
   have e : (Matrix.of fun i j => f (Fin.append (a i) (b j))) = L * B := by
     ext i j
-    simp [eq,run_append,L,B,mul_apply]
+    simp [eq,run_append,L,B,Matrix.mul_apply]
   rw [e] at nz
   exact le_of_not_gt fun lt => nz (inner_det L B lt)
 

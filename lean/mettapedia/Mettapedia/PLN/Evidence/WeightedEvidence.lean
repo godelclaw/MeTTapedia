@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.EvidentialLedger
+module
+
+public import Mettapedia.PLN.Evidence.EvidentialLedger
 
 /-!
 # Weighted binary evidence and fractional fading
@@ -16,9 +18,11 @@ weight.  A theorem below states that distinction exactly, with a concrete
 noncommuting fixture.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence
 
-open EvidenceQuantale
+open BinaryEvidence
 open EvidentialLedger
 open scoped ENNReal
 

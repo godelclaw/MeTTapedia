@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomPatternLeafReification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesAvailableLeaf
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomPatternLeafReification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesAvailableLeaf
 
 /-!
 # Matched rho apex from endpoint restoration alignment
@@ -9,6 +11,9 @@ environments are reified into their common cospan.  Reifying its complete
 structural certificate and then applying canonicalization naturality produces
 the parent-level common restoration apex used by the static-pair provider.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -29,7 +34,7 @@ The source leaf premise is indexed by the local binder depth.  Constructor
 mapping preserves that certificate structurally, and the two static views'
 common target context makes ambient-binder reinsertion the same operation on
 both endpoints. -/
-noncomputable def ofSourceCanonicalAlignment
+theorem ofSourceCanonicalAlignment
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -138,7 +143,7 @@ noncomputable def ofSourceCanonicalAlignment
     simpa only [CostStaticRegionNode.thinning] using
       congrArg
         (fun targetBound =>
-          (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT color
+          (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory color
             targetBound).thickenAmbientBVars depth pattern)
         sameBound
   have targetAligned : PatternLeafAligned
@@ -193,7 +198,7 @@ namespace RhoMatchedStaticFramesApex
 /-- Endpoint-frame restoration alignment supplies the exact common semantic
 apex.  The only index transport is the established naturality of keyed
 canonicalization under each leg of the semantic-key cospan. -/
-noncomputable def ofRestorationAligned
+theorem ofRestorationAligned
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern

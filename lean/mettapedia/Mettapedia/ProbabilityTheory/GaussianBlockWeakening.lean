@@ -348,7 +348,7 @@ private theorem sum_product_le_product_tsum (f : J → ℕ → ℝ)
       sum_le_sum_of_subset_of_nonneg hsub (fun a _ _ => prod_nonneg (fun j _ => hn j (a j)))
     _ = ∏ j, ∑ n ∈ range bound, f j n := by
       rw [prod_univ_sum]
-    _ ≤ _ := prod_le_prod (fun j _ => sum_nonneg (fun n _ => hn j n))
+    _ ≤ _ := prod_le_prod₀ (fun j _ => sum_nonneg (fun n _ => hn j n))
       (fun j _ => (hs j).sum_le_tsum _ (fun n _ => hn j n))
 
 private theorem inverse_one_sub_le_exp {x : ℝ} (hx : 0 ≤ x) (hhalf : x ≤ 1 / 2) :
@@ -369,7 +369,7 @@ private theorem geom_prod_le_exp (r : J → ℝ) (hr : ∀ j, 0 ≤ r j)
     (hhalf : ∀ j, r j ≤ 1 / 2) :
     (∏ j, (1 - r j)⁻¹) ≤ Real.exp (2 * ∑ j, r j) := by
   rw [mul_sum, Real.exp_sum]
-  exact prod_le_prod (fun j _ => inv_nonneg.mpr (by linarith [hhalf j]))
+  exact prod_le_prod₀ (fun j _ => inv_nonneg.mpr (by linarith [hhalf j]))
     (fun j _ => inverse_one_sub_le_exp (hr j) (hhalf j))
 
 /-- Entrywise Cauchy ratios cost the sum of those ratios across the

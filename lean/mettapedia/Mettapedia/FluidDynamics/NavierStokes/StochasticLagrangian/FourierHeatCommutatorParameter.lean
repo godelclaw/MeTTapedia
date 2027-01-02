@@ -33,8 +33,11 @@ theorem continuous_parameter_commutator {ν : ℝ} (hν : 0 ≤ ν)
         outputFiber q u k i) ?_
       ((summable_pairEnvelope (fourierMoment 2 u) (fourierMoment_nonneg _ _) hu).prod_factor q) ?_
     · intro k
-      unfold multiplier
-      fun_prop
+      have hm (r : Wavevector) : Continuous (fun σ : Set.Ici (0 : ℝ) ↦
+          (multiplier ν σ r : ℂ)) := by
+        unfold multiplier
+        fun_prop
+      exact ((hm q).sub ((hm k).mul (hm (q-k)))).mul continuous_const
     · intro k σ
       rw [norm_mul]
       have hm : ‖(multiplier ν σ q : ℂ) - (multiplier ν σ k : ℂ) *

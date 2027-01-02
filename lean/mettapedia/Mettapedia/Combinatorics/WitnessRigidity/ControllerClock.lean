@@ -102,8 +102,8 @@ def loop (word : ℕ → A) (pos : 0 < P) (bound : P ≤ p*r) (div : p ∣ P) :
 theorem loop_agrees {word : ℕ → A} (pos : 0 < P) (bound : P ≤ p*r) (div : p ∣ P)
     {n : ℕ} (same : ∀ i, p*r ≤ i → i < n → word i = word (i-P)) (i : ℕ) (lt : i < n) :
     (loop word pos bound div).emit i = word i := by
-  induction i using Nat.strong_induction_on with
-  | h i ih =>
+  induction i using Nat.strongRecOn with
+  | ind i ih =>
     by_cases small : i < p*r
     · simp only [emit,loop,jump_first pos bound small]
     have big := le_of_not_gt small

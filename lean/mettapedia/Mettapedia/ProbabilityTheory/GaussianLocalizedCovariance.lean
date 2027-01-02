@@ -506,11 +506,13 @@ theorem hasDerivAt_deriv_covariance_comp {Y Z : Type*}
         covariance (fun x=>f t (π₁ x)) (fun x=>g₂ (π₂ x)) μ) t:=by
   let P₁:=BoundedContinuousFunction.compContinuousCLM ℝ ℝ π₁
   let P₂:=BoundedContinuousFunction.compContinuousCLM ℝ ℝ π₂
-  exact hasDerivAt_deriv_covariance μ
+  have h := hasDerivAt_deriv_covariance μ (f := P₁ ∘ f) (g := P₂ ∘ g)
+    (f₁ := P₁ ∘ f₁) (g₁ := P₂ ∘ g₁) (f₂ := P₁ f₂) (g₂ := P₂ g₂)
     (fun u=>P₁.hasFDerivAt.comp_hasDerivAt u (hf u))
     (fun u=>P₂.hasFDerivAt.comp_hasDerivAt u (hg u))
     (P₁.hasFDerivAt.comp_hasDerivAt t hf₁)
     (P₂.hasFDerivAt.comp_hasDerivAt t hg₁)
+  exact h
 
 /-- A two-region normalized correction with explicit lower bounds on both
 partition factors. Small covariance alone does not remove these denominators. -/

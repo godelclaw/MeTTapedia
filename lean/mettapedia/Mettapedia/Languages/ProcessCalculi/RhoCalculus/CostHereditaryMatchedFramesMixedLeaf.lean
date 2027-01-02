@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesSourceVariableLeaf
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesLeafClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesSourceVariableLeaf
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesLeafClosure
 
 /-!
 # Positional mixed leaves of matched rho frames
@@ -15,6 +17,9 @@ It does not identify the endpoint semantic keys: a stopped boundary may carry
 a different support stamp from the authored variable even when both normalize
 to the same free leaf.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -45,7 +50,7 @@ raw child pair closes recursively.
 The child canonical equality and strict size decrease are explicit inputs.
 Equality of the two parent semantic values would be too weak: it loses both
 the retained occurrence and the support component used by restoration. -/
-noncomputable def boundarySourceCanonicalOccurrences_commonRestorationApex_of_closeSmaller
+theorem boundarySourceCanonicalOccurrences_commonRestorationApex_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -105,22 +110,9 @@ noncomputable def boundarySourceCanonicalOccurrences_commonRestorationApex_of_cl
           sizeOf (Pattern.fvar rightName) < parentMeasure)
     (admissible : rhoCanonicalRecursiveTypeDomain.Admissible
       leftStopped.certified.typed.boundary.targetType)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild < parentMeasure →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (parentMeasure))
     (depth : Nat) :
     let cospan := leftEnvironment.semanticKeyCospan rightEnvironment
     CostStaticAtomKeyCospan.CommonRestorationApex rhoCIGSLT cospan
@@ -190,7 +182,7 @@ noncomputable def boundarySourceCanonicalOccurrences_commonRestorationApex_of_cl
         rfl, rfl, rfl⟩,
       by
         intro presentation membership
-        rfl⟩
+        simp⟩
   let pair := Classical.choice
     (closeSmaller (childOuter := []) leftWellSorted rightWellSorted
       (by simpa [leftAtRoot] using canonical)
@@ -275,7 +267,7 @@ noncomputable def boundarySourceCanonicalOccurrences_commonRestorationApex_of_cl
 /-- Symmetric positional mixed leaf: an authored source variable on the left
 and an exact stopped boundary on the right share a common-restoration apex
 once their raw child pair closes recursively. -/
-noncomputable def sourceBoundaryCanonicalOccurrences_commonRestorationApex_of_closeSmaller
+theorem sourceBoundaryCanonicalOccurrences_commonRestorationApex_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -335,22 +327,9 @@ noncomputable def sourceBoundaryCanonicalOccurrences_commonRestorationApex_of_cl
           sizeOf rightStopped.certified.typed.boundary.content < parentMeasure)
     (admissible : rhoCanonicalRecursiveTypeDomain.Admissible
       rightStopped.certified.typed.boundary.targetType)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild < parentMeasure →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (parentMeasure))
     (depth : Nat) :
     let cospan := leftEnvironment.semanticKeyCospan rightEnvironment
     CostStaticAtomKeyCospan.CommonRestorationApex rhoCIGSLT cospan
@@ -410,7 +389,7 @@ noncomputable def sourceBoundaryCanonicalOccurrences_commonRestorationApex_of_cl
         rfl, rfl, rfl⟩,
       by
         intro presentation membership
-        rfl⟩
+        simp⟩
   have rightWellSorted : ReflectiveWellSorted.OpenPatternWellSorted
       rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
       targetFree rightAtRoot.certified.typed.boundary.targetSupport

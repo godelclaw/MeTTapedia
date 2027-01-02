@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
 
 /-!
 # Gaussian belief-propagation cavities and scalar Schur elimination
@@ -23,6 +25,8 @@ with Gaussian Belief Propagation* (ICML 2024).  They do not assert convergence
 of loopy Gaussian belief propagation or correctness of nonlinear
 relinearization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
@@ -122,7 +126,6 @@ theorem variableToFactor_insert_proper
   rw [variableToFactor_insert others incoming destination hfresh]
   exact hremaining
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Subtracting an arbitrary packet can create negative precision, so a raw
 cavity is not automatically a proper Gaussian belief. -/
 theorem cavity_not_automatically_proper :
@@ -132,9 +135,9 @@ theorem cavity_not_automatically_proper :
         ⟨fun _ : Unit => 0, fun _ _ => 2⟩).Proper := by
   intro hproper
   have hdiag := hproper.diag_pos (i := ())
-  norm_num [Proper, cavity] at hdiag
+  change (0 : ℝ) < 1 - 2 at hdiag
+  norm_num at hdiag
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Returning the destination message instead of removing it doubles that
 edge's information.  This concrete fixture separates a cavity update from
 naive reuse of the total belief. -/
@@ -149,7 +152,13 @@ theorem naive_return_edge_double_counts :
   dsimp
   constructor
   · exact cavity_add_left _ _
-  · apply GaussianInformation.ext' <;> funext <;> norm_num
+  · apply GaussianInformation.ext'
+    · funext _
+      change (2 : ℝ) + 5 + 2 = 9
+      norm_num
+    · funext _ _
+      change (3 : ℝ) + 7 + 3 = 13
+      norm_num
 
 end GaussianInformation
 

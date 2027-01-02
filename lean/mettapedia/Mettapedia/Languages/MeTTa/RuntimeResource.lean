@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.RuntimeKernel
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeKernel
 
 /-!
 # Runtime-Resource Layer
@@ -24,9 +26,13 @@ Negative example:
 - Does not claim ACT has any proved seam (not yet formalized).
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.RuntimeResource
 
 open Mettapedia.Languages.MeTTa.ElaboratedCore
+
 open Mettapedia.Languages.MeTTa.RuntimeExec
 open Mettapedia.Languages.MeTTa.RuntimeKernel
 open MeTTailCore.MeTTaIL.EffectSafety

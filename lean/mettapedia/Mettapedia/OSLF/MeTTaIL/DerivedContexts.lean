@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # One-hole contexts derived from language declarations
@@ -15,6 +17,8 @@ The shared `Pattern` carrier contains more shapes than any particular
 No collection representation is intrinsically reduction-active.  Contextual
 closure is authority carried by rewrite rules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
@@ -83,6 +87,14 @@ def comp : OneHoleContext → OneHoleContext → OneHoleContext
   | substBody outer replacement ih => simp [comp, fill, ih]
   | substReplacement body outer ih => simp [comp, fill, ih]
   | collection collectionType before outer after rest ih => simp [comp, fill, ih]
+
+@[simp] theorem comp_hole (context : OneHoleContext) :
+    context.comp .hole = context := by
+  induction context <;> simp_all [comp]
+
+theorem comp_assoc (outer middle inner : OneHoleContext) :
+    (outer.comp middle).comp inner = outer.comp (middle.comp inner) := by
+  induction outer <;> simp_all [comp]
 
 end OneHoleContext
 
@@ -512,6 +524,18 @@ inductive AdmissibleContext (lang : LanguageDef) :
       AuthoredContextFrame lang middle target outer →
       AdmissibleContext lang source middle inner →
       AdmissibleContext lang source target (outer.comp inner)
+
+/-- Composing two licensed paths preserves the authored reduction authority. -/
+theorem AdmissibleContext.compose {lang : LanguageDef} {source middle target : String}
+    {outer inner : OneHoleContext}
+    (outside : AdmissibleContext lang middle target outer)
+    (inside : AdmissibleContext lang source middle inner) :
+    AdmissibleContext lang source target (outer.comp inner) := by
+  induction outside generalizing source inner with
+  | hole => exact inside
+  | comp licensed rest ih =>
+      simpa only [OneHoleContext.comp_assoc] using
+        (AdmissibleContext.comp licensed (ih inside))
 
 /-! ## Executable extraction from authored rules -/
 

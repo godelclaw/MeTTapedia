@@ -221,7 +221,8 @@ private lemma boundary (hk : ‖w‖ < k) (hk' : k < 1) (hz : ‖z‖ = 1)
 private lemma open_tubes {A : Type*} [TopologicalSpace A] {f : A → ℝ} {g : A → ℂ × ℂ}
     (hf : Continuous f) (hg : Continuous g) :
     IsOpen {a | g a ∈ tubes (f a)} := by
-  simp only [tubes, ofPred_or, ofPred_and]
+  simp only [tubes, Set.mem_setOf_eq]
+  simp only [ofPred_or, ofPred_and]
   refine IsOpen.union ?_ ?_
   · apply isOpen_lt <;> fun_prop
   apply IsOpen.union <;> apply IsOpen.inter <;> apply isOpen_lt <;> fun_prop

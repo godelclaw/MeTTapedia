@@ -2,6 +2,11 @@ import Mathlib.Combinatorics.SimpleGraph.Maps
 import FourColor.Curriculum.Actual.CriticalSynthesis
 import FourColor.Curriculum.Actual.SixVertexExclusion
 
+-- Preserve the established finite-graph interface and normalize concrete
+-- subtype embeddings during proof elaboration.
+set_option linter.unusedSectionVars false
+set_option backward.isDefEq.respectTransparency false
+
 namespace FourColor.Curriculum.Actual
 
 namespace SimpleGraph
@@ -16,8 +21,9 @@ graph, because isolated vertices contribute no edges.
 
 Source: new support-reduction lemma via edge-finset extensionality. -/
 theorem map_induce_support_eq_self (G : SimpleGraph V) [DecidableRel G.Adj] :
-    (G.induce G.support).map (Function.Embedding.subtype G.support) = G := by
+    (G.induce G.support).map (Function.Embedding.subtype (· ∈ G.support)) = G := by
   ext v w
+  rw [SimpleGraph.map_adj (Function.Embedding.subtype (· ∈ G.support))]
   constructor
   · rintro ⟨v', w', hvw, rfl, rfl⟩
     exact hvw
@@ -37,15 +43,15 @@ Source: new support-reduction theorem combining the induced-subgraph pullback wi
 theorem colorable_iff_colorable_induce_support {n : ℕ} [NeZero n] :
     G.Colorable n ↔ (G.induce G.support).Colorable n := by
   classical
-  letI : Fintype G.support := Fintype.ofFinite G.support
+  let : Fintype G.support := Fintype.ofFinite G.support
   constructor
   · intro hG
     exact SimpleGraph.Colorable.of_hom (f := (SimpleGraph.Embedding.induce (G := G) G.support).toHom) hG
   · intro hS
     have hmap :
-        ((G.induce G.support).map (Function.Embedding.subtype G.support)).Colorable n :=
-      SimpleGraph.Colorable.map (f := Function.Embedding.subtype G.support) hS
-    simpa [map_induce_support_eq_self (G := G)] using hmap
+        ((G.induce G.support).map (Function.Embedding.subtype (· ∈ G.support))).Colorable n :=
+      SimpleGraph.Colorable.map (f := Function.Embedding.subtype (· ∈ G.support)) hS
+    simpa only [map_induce_support_eq_self (G := G)] using hmap
 
 end FiniteSupport
 
@@ -107,25 +113,26 @@ graph back to strict subgraphs of the ambient graph. -/
 theorem induce_support (h : IsMinimalNonColorable G n) :
     IsMinimalNonColorable (G.induce G.support) n := by
   classical
-  letI : Fintype G.support := Fintype.ofFinite G.support
+  let : Fintype G.support := Fintype.ofFinite G.support
   refine ⟨?_, ?_⟩
   · intro hcol
     exact h.not_colorable ((SimpleGraph.colorable_iff_colorable_induce_support (G := G)).2 hcol)
   · intro H hH
-    let f : G.support ↪ V := Function.Embedding.subtype G.support
+    let f : G.support ↪ V := Function.Embedding.subtype (· ∈ G.support)
     let H' : SimpleGraph V := H.spanningCoe
     have hH'lt : H' < G := by
       have hmaple : H' ≤ (G.induce G.support).spanningCoe := by
-        simpa [H', SimpleGraph.spanningCoe] using
-          (SimpleGraph.map_monotone f) (le_of_lt hH)
+        intro u v adjacent
+        exact (SimpleGraph.map_monotone (Subtype.val : G.support → V))
+          (le_of_lt hH) adjacent
       have hmapne : H' ≠ (G.induce G.support).spanningCoe := by
         intro hEq
         apply hH.ne
-        exact (SimpleGraph.map_injective f) (by simpa [H', SimpleGraph.spanningCoe] using hEq)
+        apply SimpleGraph.map_injective (Function.Embedding.subtype (· ∈ G.support))
+        exact hEq
       have hlt : H' < (G.induce G.support).spanningCoe := lt_of_le_of_ne hmaple hmapne
-      have hEq : (G.induce G.support).spanningCoe = G := by
-        simpa [SimpleGraph.spanningCoe] using
-          (SimpleGraph.map_induce_support_eq_self (G := G))
+      have hEq : (G.induce G.support).spanningCoe = G :=
+        SimpleGraph.map_induce_support_eq_self (G := G)
       exact hEq ▸ hlt
     have hcolH' : H'.Colorable n := h.colorable_of_lt hH'lt
     exact SimpleGraph.Colorable.of_hom (SimpleGraph.Embedding.spanningCoe H).toHom hcolH'
@@ -148,7 +155,7 @@ theorem colorable_four_of_cliqueFree_and_card_support_le_six
   by_contra hnot
   let S : SimpleGraph G.support := G.induce G.support
   have hfreeS : S.CliqueFree 5 := by
-    exact SimpleGraph.CliqueFree.comap (SimpleGraph.Embedding.induce (G := G) G.support) hfree
+    exact SimpleGraph.CliqueFree.comap (SimpleGraph.Embedding.induce (G := G) G.support).isContained hfree
   have hnotS : ¬ S.Colorable 4 := by
     rw [← SimpleGraph.colorable_iff_colorable_induce_support (G := G)]
     exact hnot
@@ -161,14 +168,14 @@ theorem colorable_four_of_cliqueFree_and_card_support_le_six
     exact le_trans (Fintype.card_le_of_injective finj finj.injective) hsupp
   have hfreeH : H.CliqueFree 5 := SimpleGraph.CliqueFree.anti hHS hfreeS
   have hfreeK : K.CliqueFree 5 := by
-    exact SimpleGraph.CliqueFree.comap (SimpleGraph.Embedding.induce (G := H) H.support) hfreeH
+    exact SimpleGraph.CliqueFree.comap (SimpleGraph.Embedding.induce (G := H) H.support).isContained hfreeH
   have hadjK : ∀ v : H.support, ∃ w, K.Adj v w :=
     SimpleGraph.induce_support_forall_exists_adj H
   have hnonemptyK : Nonempty H.support := by
     by_contra hempty
-    haveI : IsEmpty H.support := not_nonempty_iff.mp hempty
-    exact hminK.not_colorable (SimpleGraph.colorable_of_isEmpty K 4)
-  letI : Nonempty H.support := hnonemptyK
+    have : IsEmpty H.support := not_nonempty_iff.mp hempty
+    exact hminK.not_colorable (SimpleGraph.Colorable.of_isEmpty (G := K) 4)
+  let : Nonempty H.support := hnonemptyK
   have hge5 : 5 ≤ Fintype.card H.support := by
     exact hminK.card_verts_ge_five_of_forall_exists_adj hadjK
   have hcardK_cases : Fintype.card H.support = 5 ∨ Fintype.card H.support = 6 := by

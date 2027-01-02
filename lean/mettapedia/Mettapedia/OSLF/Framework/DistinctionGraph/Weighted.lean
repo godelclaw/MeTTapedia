@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.DistinctionGraph
-import Mettapedia.OSLF.Framework.EvidenceSemantics
-import Mettapedia.PLN.Evidence.EvidenceKSBridge
-import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
+module
+
+public import Mettapedia.OSLF.Framework.DistinctionGraph
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
+public import Mettapedia.PLN.Evidence.EvidenceKSBridge
+public import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
 
 /-!
 # Weighted Distinction Graph + Projection Separation
@@ -29,11 +31,14 @@ one-way scalar fidelity.
 - Goertzel, "Graph Probability" (2026)
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
 
 open Mettapedia.OSLF.Framework.DistinctionGraph
 open Mettapedia.OSLF.Framework.EvidenceSemantics
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.EvidenceKSBridge
 open Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
 open Mettapedia.OSLF.Formula
@@ -68,7 +73,8 @@ Uses `himp_self : a ⇨ a = ⊤`. -/
 theorem indistWeightE_self_top (R : Pat → Pat → Prop) (I : EvidenceAtomSem)
     (p : Pat) : indistWeightE R I p p = ⊤ := by
   simp only [indistWeightE, himp_self]
-  exact @iInf_const _ _ _ ⊤ ⟨.top⟩
+  have : Nonempty OSLFFormula := ⟨.top⟩
+  exact iInf_const
 
 /-- Edge weight is bounded above by ⊤. -/
 theorem indistWeightE_le_top (R : Pat → Pat → Prop) (I : EvidenceAtomSem)

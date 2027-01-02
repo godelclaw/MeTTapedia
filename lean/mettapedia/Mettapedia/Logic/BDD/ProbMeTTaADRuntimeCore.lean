@@ -1,4 +1,6 @@
-import Mettapedia.Logic.BDD.ProbMeTTaSourceSyntax
+module
+
+public import Mettapedia.Logic.BDD.ProbMeTTaSourceSyntax
 
 /-!
 # ProbMeTTa AD Runtime Core
@@ -29,6 +31,8 @@ Negative example:
   definitionally equal to `expandAD`; instead it provides a clean bridge back to
   the normalized AD source language already formalized in Lean.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 
@@ -390,7 +394,10 @@ theorem probADRRules_heads_eq_alts {σ : LPSignature}
       (List.finRange (alts.map Prod.snd).length).map (fun i => alts[↑i].2) =
         alts.map Prod.snd := by
     intro alts
-    apply List.ext_getElem <;> simp
+    apply List.ext_getElem
+    · simp
+    · intro i hi hj
+      simp
   simpa [probADRRules, expandAD, probADR,
       WeightedAnnotatedDisjunction.toAnnotatedDisjunction, Function.comp_def] using
     hheads alts

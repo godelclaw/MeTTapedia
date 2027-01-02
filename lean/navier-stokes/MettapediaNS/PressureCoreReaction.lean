@@ -30,6 +30,7 @@ def reaction (η θ W V n a b : ℝ) : ℝ :=
   -(10 * V / (W + η) * n) -
     (1 - θ) * ((8/7) * a + (20/21) * W * b)
 
+set_option maxHeartbeats 800000 in
 /-- Exact strain-slot differentiation with vorticity and the observed
 pressure held fixed. A tensor increment `dS=-F` has precisely these
 three moment derivatives. This is a partial differential of the reserve,

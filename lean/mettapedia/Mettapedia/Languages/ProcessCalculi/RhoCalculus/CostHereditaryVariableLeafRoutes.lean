@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryDescent
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalScopeCollapse
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryDescent
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalScopeCollapse
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.StructuralMorphism
@@ -76,16 +81,16 @@ theorem rho_costWhole_rule_category_of_unitWire
             ⟨CostConstructor.base ⟨rhoCalc.terms[0],
                 List.getElem_mem (by simp [rhoCalc])⟩, True.intro⟩).label =
             (CostStaticColor.symbols rhoCIGSLT .base).constructor "PZero" := by
-        simp [CIGSLT.materializeDeclaredCostConstructor, costBaseConstructor,
-          rhoCalc, CostStaticColor.symbols, costBaseStaticSymbols,
-          costBasePresentationSymbols]
+        simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costBaseConstructor_def,
+          rhoCalc, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+          costBaseLanguageDefSymbolMap]
       have materialized :=
         CIGSLT.materializeDeclaredCostConstructor_eq_of_mem_of_label rhoCIGSLT
           rule membership _ (labelRendered.trans labelEq.symm)
       subst rule
-      simp [CIGSLT.materializeDeclaredCostConstructor, costBaseConstructor,
-        rhoCalc, mapTypeExpr, CostStaticColor.symbols, costBaseStaticSymbols,
-        costBasePresentationSymbols]
+      simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costBaseConstructor_def,
+        rhoCalc, mapTypeExpr, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+        costBaseLanguageDefSymbolMap]
   | wrapped =>
       have labelRendered :
           (rhoCIGSLT.materializeDeclaredCostConstructor
@@ -93,14 +98,14 @@ theorem rho_costWhole_rule_category_of_unitWire
                 List.getElem_mem (by simp [rhoCalc])⟩,
               rhoZero_mem_wrappedConstructors⟩).label =
             (CostStaticColor.symbols rhoCIGSLT .wrapped).constructor "PZero" := by
-        simp [CIGSLT.materializeDeclaredCostConstructor, costWrappedConstructor,
-          rhoCalc, CostStaticColor.symbols, costWrappedStaticSymbols]
+        simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costWrappedConstructor,
+          rhoCalc, CostStaticColor.symbols, CostStaticColor.symbolsOf, costWrappedStaticSymbols]
       have materialized :=
         CIGSLT.materializeDeclaredCostConstructor_eq_of_mem_of_label rhoCIGSLT
           rule membership _ (labelRendered.trans labelEq.symm)
       subst rule
-      simp [CIGSLT.materializeDeclaredCostConstructor, costWrappedConstructor,
-        rhoCalc, mapTypeExpr, CostStaticColor.symbols,
+      simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costWrappedConstructor,
+        rhoCalc, mapTypeExpr, CostStaticColor.symbols, CostStaticColor.symbolsOf,
         costWrappedStaticSymbols, rho_interactingSort_name]
 
 theorem rho_process_collection_choice_sourceElementType
@@ -112,7 +117,7 @@ theorem rho_process_collection_choice_sourceElementType
       (mapTypeExpr (color.symbols rhoCIGSLT) (.base "Proc"))) :
     choice.sourceElementType = .base "Proc" := by
   unfold costStaticCollectionTypingChoices at selected
-  rw [decodeCostStaticTypeExpr_mapTypeExpr] at selected
+  rw [CostStaticTypeImage.decode_mapTypeExpr] at selected
   dsimp only at selected
   rw [mem_bareCostStaticCollectionTypingChoices_iff] at selected
   obtain ⟨rule, sourceElementType, choiceEq, membership, _wrapped,
@@ -164,12 +169,12 @@ theorem rhoBVarTowerSource_sameColor
               simp only [canonicalize, iterDrop_zero, Pattern.bvar.injEq]
                 at canonical
               have embedded :=
-                thinning.toTargetIndex_of_toSourceIndex?_eq_some correspondence
+                thinning.toTargetIndex_toSourceIndex? correspondence
               exact ⟨
                 { sourceIndex := sourceIndex
                   index_eq := by
                     rw [← canonical]
-                    simpa [CostStaticBinderThinning.embedIndexAt] using embedded
+                    simpa [CostStaticTypeThinning.embedIndexAt] using embedded
                   abstractCanonical := by
                     simp [CostStaticRegionPlan.abstractPattern, iterDrop,
                       canonicalize] }⟩
@@ -410,7 +415,6 @@ theorem rhoBVarTowerSource_sameColor
                   have spineBound : sizeOf elements < sizeOf
                       (Pattern.collection collectionType elements none) := by
                     simp_wf
-                    omega
                   omega
                 obtain ⟨child⟩ := inductionHypothesis active.head level index
                   measureChild elementCanonical
@@ -421,7 +425,6 @@ theorem rhoBVarTowerSource_sameColor
                 have spineBound : sizeOf elements < sizeOf
                     (Pattern.collection collectionType elements none) := by
                   simp_wf
-                  omega
                 have beforeUnits : ∀ b ∈ active.beforeAbstracts,
                     canonicalize rhoReflectivePresentation.toReflectivePresentationDecl b =
                       .apply rhoReflectivePresentation.toReflectivePresentationDecl.parallelUnitConstructor
@@ -826,7 +829,6 @@ theorem rhoFVarTowerSource_sameColor
                   have spineBound : sizeOf elements < sizeOf
                       (Pattern.collection collectionType elements none) := by
                     simp_wf
-                    omega
                   omega
                 obtain ⟨child⟩ := inductionHypothesis active.head level name
                   measureChild elementCanonical
@@ -837,7 +839,6 @@ theorem rhoFVarTowerSource_sameColor
                 have spineBound : sizeOf elements < sizeOf
                     (Pattern.collection collectionType elements none) := by
                   simp_wf
-                  omega
                 have beforeUnits : ∀ b ∈ active.beforeAbstracts,
                     canonicalize rhoReflectivePresentation.toReflectivePresentationDecl b =
                       .apply rhoReflectivePresentation.toReflectivePresentationDecl.parallelUnitConstructor
@@ -1200,7 +1201,6 @@ theorem rhoProc_flipTarget_transfer
                         have spineBound : sizeOf elements < sizeOf
                             (Pattern.collection collectionType elements none) := by
                           simp_wf
-                          omega
                         omega
                       exact inductionHypothesis elementPlanProc .unit measureElement
                         (flipUnits element membership)
@@ -1232,7 +1232,6 @@ theorem rhoProc_flipTarget_transfer
                     have spineBound : sizeOf elements < sizeOf
                         (Pattern.collection collectionType elements none) := by
                       simp_wf
-                      omega
                     have contributorMem : contributor ∈ elements := by
                       rw [elementsEq]
                       exact List.mem_append_right _ (List.mem_cons_self)
@@ -1322,7 +1321,6 @@ theorem rhoProc_flipTarget_transfer
                     have spineBound : sizeOf elements < sizeOf
                         (Pattern.collection collectionType elements none) := by
                       simp_wf
-                      omega
                     have contributorMem : contributor ∈ elements := by
                       rw [elementsEq]
                       exact List.mem_append_right _ (List.mem_cons_self)
@@ -1535,7 +1533,11 @@ theorem rho_boundaryPlan_canonicalize_ne_bvar
           simpa only [declaration] using
             CostHereditaryForeignBoundaryWitness.rhoDecl_mem_profile
               declarationColor)
-      rw [quoteHead] at safe canonical
+      rw [quoteHead, Mettapedia.OSLF.MeTTaIL.ScopedPattern.scopeSafeAt_of_closed (CostCanonicalLaws.rho_costWholeReflectionProfile_closed
+        declaration (by
+          simpa only [declaration] using
+            CostHereditaryForeignBoundaryWitness.rhoDecl_mem_profile declarationColor))] at safe
+      rw [quoteHead] at canonical
       exact (canonicalize_quote_ne_bvar_of_binderSafeAt declaration
         (Ne.symm
           (CostHereditaryForeignBoundaryWitness.rhoDecl_drop_ne_quote
@@ -1714,7 +1716,6 @@ theorem rhoProc_applyBoundaryDescent
                 have spineBound : sizeOf elements < sizeOf
                     (Pattern.collection collectionType elements none) := by
                   simp_wf
-                  omega
                 have measureContributor : sizeOf contributor ≤ fuel := by
                   have contributorBound :=
                     List.sizeOf_lt_of_mem contributorMem

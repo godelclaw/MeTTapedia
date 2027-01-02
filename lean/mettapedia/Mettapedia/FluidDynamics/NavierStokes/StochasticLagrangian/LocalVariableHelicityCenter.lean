@@ -127,10 +127,11 @@ theorem contDiff_regularized_pair (δ : ℝ) (hδ : 0 < δ) :
     (contDiff_const.add (contDiff_fst.norm_sq ℝ)) (fun p ↦ by positivity)
 
 theorem continuous_regularizedCenter (δ : ℝ) (hδ : 0 < δ) (u : FourierVelocity)
-    (hu : Summable (fourierMoment 2 u)) : Continuous (regularizedCenter δ u) :=
-  (contDiff_regularized_pair δ hδ).continuous.comp
+    (hu : Summable (fourierMoment 2 u)) : Continuous (regularizedCenter δ u) := by
+  have h := (contDiff_regularized_pair δ hδ).continuous.comp
     ((continuous_fullVorticity u (summable_firstMoment_of_second _ hu)).prodMk
       (continuous_fullVorticity _ (summable_fourierMoment_curl 1 u hu)))
+  simpa only [Function.comp_def, regularizedCenter] using! h
 
 theorem locallyLipschitz_regularizedCenter (δ : ℝ) (hδ : 0 < δ) (u : FourierVelocity)
     (hu : Summable (fourierMoment 3 u)) :

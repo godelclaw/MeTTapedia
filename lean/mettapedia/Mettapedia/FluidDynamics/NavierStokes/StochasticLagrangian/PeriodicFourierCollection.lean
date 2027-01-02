@@ -99,8 +99,8 @@ theorem collect_reality [AddCommGroup ι] (freq : ι → Wavevector)
     exact Subtype.ext (neg_injective h)
   have hn := (ha.comp_injective hinj).of_norm
   ext i
-  rw [tsum_apply hn]
+  rw [Pi.tsum_apply hn]
   simp only [hr, coefficientConjugate_apply, collect]
-  rw [tsum_apply (ha.subtype _).of_norm, Complex.conj_tsum]
+  rw [Pi.tsum_apply (ha.subtype _).of_norm, Complex.conj_tsum]
 
 end Mettapedia.FluidDynamics.NavierStokes.PeriodicFourierCollection

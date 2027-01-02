@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Sharp boundaries for supported equation substitution
@@ -12,6 +14,9 @@ support-suffix judgment on both sides of a reflective Quote/Drop equation
 while selecting different de Bruijn levels after substitution.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.EquationSubstitutionCounterexamples
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -20,28 +25,29 @@ open Mettapedia.OSLF.MeTTaIL.MatchSpec
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.Reflection
 open Mettapedia.OSLF.MeTTaIL.Substitution
+open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def zeroRule : GrammarRule where
+def zeroRule : GrammarRule where
   label := "PZero"
   category := "Proc"
   params := []
   syntaxPattern := []
 
-private def dropRule : GrammarRule where
+def dropRule : GrammarRule where
   label := "PDrop"
   category := "Proc"
   params := [.simple "name" TypeExpr.name]
   syntaxPattern := []
 
-private def quoteRule : GrammarRule where
+def quoteRule : GrammarRule where
   label := "NQuote"
   category := "Name"
   params := [.simple "process" TypeExpr.proc]
   syntaxPattern := []
 
-private def parallelRule : GrammarRule where
+def parallelRule : GrammarRule where
   label := "PPar"
   category := "Proc"
   params := [.simple "processes" (TypeExpr.bag TypeExpr.proc)]
@@ -50,20 +56,20 @@ private def parallelRule : GrammarRule where
 /-- A name constructor whose body binds another name.  This is legal in a
 generic validated `LanguageDef`, but it makes binder occurrence identity
 observable at the reflective Quote/Drop boundary. -/
-private def nameBinderRule : GrammarRule where
+def nameBinderRule : GrammarRule where
   label := "NBind"
   category := "Name"
   params := [.abstraction "body" (TypeExpr.funType TypeExpr.name TypeExpr.name)]
   syntaxPattern := []
 
-private def quoteDropEquation : Equation where
+def quoteDropEquation : Equation where
   name := "QuoteDrop"
   typeContext := [("N", TypeExpr.name)]
   premises := []
   left := .apply "NQuote" [.apply "PDrop" [.fvar "N"]]
   right := .fvar "N"
 
-private def presentation : ReflectivePresentationDecl where
+def presentation : ReflectivePresentationDecl where
   name := "BinderOccurrenceCollision"
   processSort := "Proc"
   nameSort := "Name"
@@ -72,8 +78,10 @@ private def presentation : ReflectivePresentationDecl where
   parallelCollection := .hashBag
   parallelUnitConstructor := "PZero"
   quoteDropEquation := "QuoteDrop"
+  -- Closed, as rho, whose binder-occurrence collision this reproduces.
+  quoteScope := .closed
 
-private def binderOccurrenceProfile : ReflectionProfile where
+def binderOccurrenceProfile : ReflectionProfile where
   presentations := [presentation]
 
 /-- A fully validated reflective presentation with an additional
@@ -85,7 +93,6 @@ def binderOccurrenceLanguage : LanguageDef where
   equations := [quoteDropEquation]
   rewrites := []
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem binderOccurrenceLanguage_valid :
     binderOccurrenceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
@@ -94,7 +101,8 @@ theorem binderOccurrenceLanguage_valid :
       parallelRule, nameBinderRule, quoteDropEquation,
       LanguageDef.typeNames, TypeDecl.plain, TypeExpr.name, TypeExpr.proc,
       TypeExpr.baseType,
-      LanguageDef.validateEquation, LanguageDef.validatePatternConstructors,
+      LanguageDef.validateEquation, LanguageDef.validateTypeExpr_eq_nil_iff,
+      LanguageDef.validatePatternConstructors,
       LanguageDef.validateRulePatterns,
       LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
@@ -125,23 +133,23 @@ private theorem binderOccurrenceProfile_valid :
   simp [Mettapedia.OSLF.MeTTaIL.Reflection.validate,
     binderOccurrenceProfile, presentation_valid]
 
-private def support : ContextSupport.Support
+def support : ContextSupport.Support
   | "M" => [TypeExpr.name]
   | _ => []
 
-private def assignment : ContextSupport.Assignment
+def assignment : ContextSupport.Assignment
   | "M" => .bvar 0
   | name => .fvar name
 
-private def bound : List TypeExpr := [TypeExpr.name]
+def bound : List TypeExpr := [TypeExpr.name]
 
-private def free : FreeTypeContext := fun name =>
+def free : FreeTypeContext := fun name =>
   if name = "M" then some TypeExpr.name else none
 
-private def bareName : Pattern :=
+def bareName : Pattern :=
   .apply "NBind" [.lambda none (.fvar "M")]
 
-private def quotedName : Pattern :=
+def quotedName : Pattern :=
   .apply "NQuote" [.apply "PDrop" [bareName]]
 
 /-- The unquoted endpoint is a name even under the additional ambient name
@@ -423,7 +431,7 @@ private theorem equationInstanceAt_canonicalize_eq
     canonicalize presentation source = canonicalize presentation target := by
   cases witness with
   | @forward equation source target initialBindings finalBindings
-      membership matched premises targetEquality =>
+      membership _ matched premises targetEquality =>
       have equationEquality : equation = quoteDropEquation := by
         change List.Mem equation [quoteDropEquation] at membership
         cases membership with
@@ -448,7 +456,7 @@ private theorem equationInstanceAt_canonicalize_eq
       simp [applyBindings, canonicalize, canonicalizeList, presentation,
         Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply]
   | @reverse equation source target initialBindings finalBindings
-      membership matched premises targetEquality =>
+      membership _ matched premises targetEquality =>
       have equationEquality : equation = quoteDropEquation := by
         change List.Mem equation [quoteDropEquation] at membership
         cases membership with
@@ -472,6 +480,51 @@ private theorem equationInstanceAt_canonicalize_eq
       rw [← sourceEquality, ← targetEquality]
       simp [applyBindings, canonicalize, canonicalizeList, presentation,
         Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply]
+  | @declared equation _ _ _ _ membership notRaw _ =>
+      have equationEquality : equation = quoteDropEquation := by
+        change List.Mem equation [quoteDropEquation] at membership
+        cases membership with
+        | head => rfl
+        | tail _ impossible => cases impossible
+      rw [equationEquality, EquationSemantics.readsRaw_of_none rfl] at notRaw
+      cases notRaw
+  | moving membership notPlain _ _ _ _ =>
+      change List.Mem _ [quoteDropEquation] at membership
+      cases membership with
+      | head => exact absurd notPlain (by decide +kernel)
+      | tail _ impossible => cases impossible
+
+private theorem derivedInstance_canonicalize_eq
+    {left right : Pattern}
+    (derived : DerivedInstance binderOccurrenceLanguage left right) :
+    canonicalize presentation left = canonicalize presentation right := by
+  have noSets : binderOccurrenceLanguage.usesCollection .hashSet = false := by decide
+  have noAlgebra {rule : GrammarRule} {kind : CollType}
+      {algebra : CollectionAlgebra}
+      (declaration : AlgebraRule binderOccurrenceLanguage rule kind algebra) :
+      False := by
+    have authored := declaration.authored
+    have declared := declaration.declared
+    simp only [binderOccurrenceLanguage, List.mem_cons, List.not_mem_nil,
+      or_false] at authored
+    rcases authored with rfl | rfl | rfl | rfl | rfl <;>
+      simp [zeroRule, dropRule, quoteRule, parallelRule, nameBinderRule]
+        at declared
+  cases derived with
+  | bagPerm _ _ permutation =>
+      exact canonicalize_parallel_permutation presentation permutation
+  | setPerm declaration typed _ =>
+      have usesSets := usesCollection_eq_true_of_collectionTypedAt declaration typed
+      rw [noSets] at usesSets
+      cases usesSets
+  | setDedup declaration typed =>
+      have usesSets := usesCollection_eq_true_of_collectionTypedAt declaration typed
+      rw [noSets] at usesSets
+      cases usesSets
+  | flatten declaration _ _ => exact (noAlgebra declaration).elim
+  | singleton declaration _ _ => exact (noAlgebra declaration).elim
+  | unitElim declaration _ _ => exact (noAlgebra declaration).elim
+  | emptyUnit declaration _ _ => exact (noAlgebra declaration).elim
 
 private theorem equationContextStep_canonicalize_eq
     {left right : Pattern}
@@ -482,9 +535,11 @@ private theorem equationContextStep_canonicalize_eq
   | core coreStep =>
       cases coreStep with
       | @inContext context redex contractum equationInstance =>
-          obtain ⟨fuel, bounded⟩ := equationInstance
-          exact canonicalize_fill_congr presentation context
-            (equationInstanceAt_canonicalize_eq bounded)
+          apply canonicalize_fill_congr presentation context
+          rcases equationInstance with authored | derived
+          · obtain ⟨fuel, bounded⟩ := authored
+            exact equationInstanceAt_canonicalize_eq bounded
+          · exact derivedInstance_canonicalize_eq derived
   | @reflectiveInContext context declaration reflectedLeft reflectedRight
       membership representatives =>
       have declarationEquality : declaration = presentation := by
@@ -591,7 +646,7 @@ private theorem malformedQuoteDrop_not_typed :
     exact .head _
   obtain ⟨dropPattern, dropTyped, dropShape, dropSafe⟩ :=
     typed.selectedQuoteArgument binderOccurrenceLanguage_valid
-      binderOccurrenceProfile_valid declarationMembership safe
+      binderOccurrenceProfile_valid declarationMembership rfl safe
   have dropPatternEq : dropPattern = .apply "PDrop" [zeroProcess] := by
     simpa using (congrArg List.head? dropShape).symm
   subst dropPattern

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlap
+module
+
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlap
 
 /-!
 # Weighted Overlap Regression Fixtures
@@ -9,15 +11,14 @@ Concrete positive/negative fixtures for provenance-overlap behavior:
 * negative: overlapping sources reject merge and fallback to left state.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlapRegression
 
 open Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeighted
+open Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripke (PointedKripke)
 open Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlap
 
-abbrev PointedKripke := Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeighted.PointedKripke
-abbrev WeightedSourcePointedKripke :=
-  Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeighted.WeightedSourcePointedKripke
-abbrev WeightedState := Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeighted.WeightedState
 
 def wpLeft (pk : PointedKripke) : WeightedSourcePointedKripke :=
   { source := "srcA", weight := 2, point := pk }

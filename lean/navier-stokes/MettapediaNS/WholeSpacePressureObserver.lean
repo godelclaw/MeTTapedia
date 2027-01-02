@@ -129,15 +129,15 @@ theorem log_reserve_pressure_path_hasDerivAt (η δ Q W V Z N d r : ℝ)
       (5 * V ^ 2 / (W + η) + (63/95) * W ^ 2)).sub_const
         (PressureCoreEnvelope.core η Q W V Z)
     convert h using 1
-    · rfl
-    · rfl
     · funext a
       dsimp [PressureCoreEnvelope.pressure]
       ring
     · ring
   have hs := (PressureCoreEnvelope.smoothPositive_hasDerivAt δ
     (PressureCoreEnvelope.pressure η W V (N - r * d) -
-      PressureCoreEnvelope.core η Q W V Z) hδ).comp r hp
+      PressureCoreEnvelope.core η Q W V Z) hδ).comp r (h := fun a ↦
+        PressureCoreEnvelope.pressure η W V (N - a * d) -
+          PressureCoreEnvelope.core η Q W V Z) hp
   have hr : HasDerivAt
       (fun a ↦ PressureCoreEnvelope.reserve η δ Q W V Z (N - a * d))
       (PressureCoreEnvelope.weight δ

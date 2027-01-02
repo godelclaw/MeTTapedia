@@ -70,12 +70,10 @@ private lemma integral_cutoff {X : Type} [MeasurableSpace X] [TopologicalSpace X
 lemma cutoff_periods {s : ℝ} (hs : 0 ≤ s) :
     Toron.partition s ≤ 2 * ∫ h, cutoff (s * Toron.action h) := by
   have he (h) : Real.exp (-(s * Toron.action h)) = Toron.weight s h := by
-    simp [Toron.weight]
+    exact congrArg Real.exp (neg_mul s (Toron.action h)).symm
   have hi (h) : Real.exp (-(s * Toron.action h / 4)) = Toron.weight (s/4) h := by
-    simp only [Toron.weight,ContinuousMap.coe_mk]
-    congr 1
-    ring
-  have hh := integral_cutoff volume (a := fun h => s * Toron.action h) (by fun_prop)
+    exact congrArg Real.exp (show -(s * Toron.action h / 4) = -(s/4) * Toron.action h by ring)
+  have hh := integral_cutoff volume (a := fun h => s * Toron.action h) (Toron.continuous_action.const_mul s)
   simp_rw [he,hi] at hh
   exact hh (Toron.partition_quarter_compare hs)
 
@@ -188,7 +186,7 @@ private theorem cut_minor {s a : ℝ} (hs : 0 ≤ s) (ha : 0 ≤ a)
   by_cases hx : 0 < cutLinks n s X
   · by_cases hh : 0 < cutEnds s (ends X)
     · have h₁ : cutLinks n s X ≤ 1 :=
-        prod_le_one (fun _ _ => cutoff_nonneg _) (fun _ _ =>
+        prod_le_one₀ (fun _ _ => cutoff_nonneg _) (fun _ _ =>
           cutoff_le (mul_nonneg hs (potential_bounds _).1))
       have h₂ : cutEnds s (ends X) ≤ 1 :=
         cutoff_le (mul_nonneg hs (Toron.action_nonneg _))

@@ -66,7 +66,7 @@ private theorem Grid.denominator (g : Grid x n R δ) {i : ℕ} (hi : i ≤ n) :
   have hc : #((range (n+1)).erase i) = n := by
     rw [card_erase_of_mem (by simp [hi]), card_range, Nat.add_sub_cancel]
   rw [norm_prod]
-  refine le_trans (prod_le_prod (g := fun _ => δ⁻¹) (fun _ _ => norm_nonneg _)
+  refine le_trans (prod_le_prod₀ (g := fun _ => δ⁻¹) (fun _ _ => norm_nonneg _)
     (fun j hj => ?_)) (by rw [prod_const, hc])
   have hj' := Nat.le_of_lt_succ (mem_range.mp (mem_of_mem_erase hj))
   rw [norm_inv]
@@ -132,7 +132,7 @@ theorem Grid.value (g : Grid x n R δ) {p : 𝕜[X]} (hp : p.natDegree ≤ n)
     eval_C, eval_prod, eval_sub, eval_X, norm_mul]
   rw [norm_prod _ (fun j => z - x j), div_eq_inv_mul, mul_pow]
   refine mul_le_mul (g.denominator hi') ?_ (by positivity) (by have := g.pos; positivity)
-  refine le_trans (prod_le_prod (g := fun _ => T+R) (fun _ _ => norm_nonneg _)
+  refine le_trans (prod_le_prod₀ (g := fun _ => T+R) (fun _ _ => norm_nonneg _)
     (fun j hj => ?_)) (by rw [prod_const, hc])
   exact norm_sub_le_of_le hz (g.radius j (Nat.le_of_lt_succ
     (mem_range.mp (mem_of_mem_erase hj))))

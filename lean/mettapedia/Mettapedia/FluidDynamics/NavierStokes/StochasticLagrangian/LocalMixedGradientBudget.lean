@@ -39,7 +39,7 @@ theorem continuous_weightedFlux (u : FourierVelocity) (hu : Summable (fourierMom
   have hw := continuous_fullVorticity u hu
   apply continuous_const.mul
   apply (hw.norm.pow 2).mul
-  exact continuous_finsetSum _ (fun j _ ↦
+  exact continuous_finsetSum Finset.univ (fun j _ ↦
     (hw.inner (LocalSquaredGapGradient.continuous_fullCurlGradient u j)).mul
       ((PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) j).comp (continuous_advection u)))
 

@@ -1,0 +1,27 @@
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Authoring
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Semantics
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Controls
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluing
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluingControls
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PresentationTransport
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PresentationTransportControls
+public import Mettapedia.GSLT.Parsing.EquationAuthoringPilot
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SignatureGluing
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SignatureGluingControls
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.ClosedTermGluing
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.DeduktiModuleInterpretations
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotationControls
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SortedFirstOrderAuthoring
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.BindingDeclarationElaboration
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NamedTokenProjection
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SingleBinderRewrite
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.DerivedLayerTransport
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OrderedRealizations
+
+@[expose] public section

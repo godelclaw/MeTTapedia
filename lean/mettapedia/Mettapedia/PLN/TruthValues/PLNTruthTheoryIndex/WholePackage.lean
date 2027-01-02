@@ -1,14 +1,19 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceCharacterization
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.DefinableCuts
-import Mettapedia.PLN.Bridges.KR.ConceptFormationControlCanary
-import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
-import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
-import Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionBayesianGrounding
-import Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionCredalEnvelope
-import Mettapedia.PLN.Bridges.Languages.PLNContextGuardOSLFDescentBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevisionProfile
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionProfile
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceCharacterization
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.DefinableCuts
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationControlCanary
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionBayesianGrounding
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionCredalEnvelope
+public import Mettapedia.PLN.Bridges.Languages.PLNContextGuardOSLFDescentBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevisionProfile
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionProfile
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 
@@ -54,7 +59,7 @@ structure TruthTheoryPackage where
     Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionCredalEnvelope.RevisionCredalEnvelopeProfile
   inductionAbductionRuleFamily :
     Mettapedia.PLN.RuleFamilies.FirstOrder.InductionAbductionRuleFamilyProfile
-  assocPatChapter12Consumer : AssocPatChapter12ConsumerProfile
+  assocPatConsumer : AssocPatConsumerProfile
   meanConcentration : MeanConcentrationProfile
   informationGeometry : InformationGeometryLiftProfile
   amplitudePhase : AmplitudePhasePLNProfile
@@ -109,7 +114,7 @@ noncomputable def plnTruthTheoryPackage : TruthTheoryPackage where
     Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionCredalEnvelope.revisionCredalEnvelopeProfile
   inductionAbductionRuleFamily :=
     Mettapedia.PLN.RuleFamilies.FirstOrder.inductionAbductionRuleFamilyProfile
-  assocPatChapter12Consumer := assocPatChapter12ConsumerProfile
+  assocPatConsumer := assocPatConsumerProfile
   meanConcentration := meanConcentrationProfile
   informationGeometry := informationGeometryLiftProfile
   amplitudePhase := amplitudePhasePLNProfile

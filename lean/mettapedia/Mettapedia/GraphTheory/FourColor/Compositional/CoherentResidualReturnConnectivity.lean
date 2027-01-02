@@ -474,21 +474,22 @@ theorem ConnectivityTransitionWitness.boundaryClosureDiffers
           (pathBoundaryStep rotation minimal family pair.pathSection minimizer
             pair.second) left right) := by
   dsimp only
-  let firstGraph := pathAlternatingGraph rotation minimal family
-    pair.pathSection minimizer pair.first
-  let secondGraph := pathAlternatingGraph rotation minimal family
-    pair.pathSection minimizer pair.second
-  have hfirst := pathAlternatingGraph_reachable_iff_boundaryClosure
-    rotation minimal family pair.pathSection minimizer pair.first
-      (pathBoundaryVertex_mem family witness.left)
-      (pathBoundaryVertex_mem family witness.right)
-  have hsecond := pathAlternatingGraph_reachable_iff_boundaryClosure
-    rotation minimal family pair.pathSection minimizer pair.second
-      (pathBoundaryVertex_mem family witness.left)
-      (pathBoundaryVertex_mem family witness.right)
   intro hclosure
   apply witness.reachabilityDiffers
-  exact hfirst.trans (hclosure.trans hsecond.symm)
+  with_reducible_and_instances
+    have hfirst := pathAlternatingGraph_reachable_iff_boundaryClosure
+      rotation minimal family pair.pathSection minimizer pair.first
+      (left := pathBoundaryVertex family witness.left)
+      (right := pathBoundaryVertex family witness.right)
+      (pathBoundaryVertex_mem family witness.left)
+      (pathBoundaryVertex_mem family witness.right)
+    have hsecond := pathAlternatingGraph_reachable_iff_boundaryClosure
+      rotation minimal family pair.pathSection minimizer pair.second
+      (left := pathBoundaryVertex family witness.left)
+      (right := pathBoundaryVertex family witness.right)
+      (pathBoundaryVertex_mem family witness.left)
+      (pathBoundaryVertex_mem family witness.right)
+    exact hfirst.trans (hclosure.trans hsecond.symm)
 
 /-- In the nonsynchronized case, one endpoint graph has a connecting walk
 which necessarily traverses a named edge of the finite path footprint. -/

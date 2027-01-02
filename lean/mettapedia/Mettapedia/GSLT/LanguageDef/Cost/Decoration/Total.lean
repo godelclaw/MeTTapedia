@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.EqToHom
-import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.Total
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.EqToHom
+public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.Total
 
 /-!
 # The complete-decoration waist for lawful one-step Cost elaborations
@@ -19,10 +21,13 @@ erasing the dependent fibre indices, typing witnesses, and proof tree while
 retaining the complete computational decoration.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
-open CategoryTheory
-open scoped CategoryTheory
+open _root_.Mettapedia.CategoryTheory
+open scoped _root_.Mettapedia.CategoryTheory
 
 namespace CostElaborationBase
 
@@ -55,27 +60,27 @@ namespace Cost.Decoration.Total
 /-- Forget a complete decoration while retaining its lawful Cost base. -/
 def projection :
     CategoryTheory.Functor Cost.Decoration.Total CostElaborationBase :=
-  CategoryTheory.CategoryOfElements.π CostElaborationBase.decorationFunctor
+  CategoryTheory.Functor.Elements.π CostElaborationBase.decorationFunctor
 
 /-- Package a lawful base and one complete decoration as an object of the
 decoration total category. -/
 def ofDecoration (base : CostElaborationBase)
     (decoration : CostTreeDecoration base.toLayer.source.toCIGSLT) :
     Cost.Decoration.Total :=
-  ⟨base, decoration⟩
+  { obj := base, val := decoration }
 
 /-- Push a complete decoration forward along a conservative lawful Cost
 arrow. -/
 def pushforwardObject (object : Cost.Decoration.Total)
     {target : CostElaborationBase} (morphism : object.1 ⟶ target) :
     Cost.Decoration.Total :=
-  ⟨target, CostElaborationBase.decorationFunctor.map morphism object.2⟩
+  { obj := target, val := CostElaborationBase.decorationFunctor.map morphism object.2 }
 
 /-- The canonical arrow from a decoration to its strict push-forward. -/
 def pushforwardLift (object : Cost.Decoration.Total)
     {target : CostElaborationBase} (morphism : object.1 ⟶ target) :
     object ⟶ pushforwardObject object morphism :=
-  CategoryTheory.CategoryOfElements.homMk _ _ morphism rfl
+  CategoryTheory.Functor.Elements.homMk morphism rfl
 
 @[simp]
 theorem projection_map_pushforwardLift (object : Cost.Decoration.Total)
@@ -83,7 +88,6 @@ theorem projection_map_pushforwardLift (object : Cost.Decoration.Total)
     projection.map (pushforwardLift object morphism) = morphism :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Strict decoration transport is the strongly cocartesian lift supplied by
 the category of elements. -/
 instance pushforwardLift_isStronglyCocartesian
@@ -98,48 +102,36 @@ instance pushforwardLift_isStronglyCocartesian
     infer_instance
   universal_property' := by
     intro destination next composite compositeLift
-    letI : projection.IsHomLift
-        (CategoryTheory.CategoryStruct.comp morphism next) composite :=
-      compositeLift
     have baseEquality :
-        CategoryTheory.CategoryStruct.comp morphism next = composite.val :=
+        CategoryTheory.CategoryStruct.comp morphism next = composite.hom :=
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
         projection object destination
         (CategoryTheory.CategoryStruct.comp morphism next) composite
         compositeLift
     let factor : pushforwardObject object morphism ⟶ destination :=
-      CategoryTheory.CategoryOfElements.homMk _ _ next (by
+      CategoryTheory.Functor.Elements.homMk next (by
         change CostElaborationBase.decorationFunctor.map next
             (CostElaborationBase.decorationFunctor.map morphism object.2) =
           destination.2
-        calc
-          _ = CostElaborationBase.decorationFunctor.map
-                (CategoryTheory.CategoryStruct.comp morphism next) object.2 :=
-              (CategoryTheory.Functor.map_comp_apply
-                CostElaborationBase.decorationFunctor morphism next
-                object.2).symm
-          _ = CostElaborationBase.decorationFunctor.map composite.val
-                object.2 := by
-              exact congrArg
-                (fun arrow =>
-                  CostElaborationBase.decorationFunctor.map arrow object.2)
-                baseEquality
-          _ = destination.2 := composite.property)
+        exact ((CategoryTheory.Functor.map_comp_apply
+          CostElaborationBase.decorationFunctor morphism next object.2).symm.trans
+            (congrArg (fun arrow =>
+              CostElaborationBase.decorationFunctor.map arrow object.2) baseEquality)).trans
+          composite.map_val)
     have factorLift : projection.IsHomLift next factor := by
       change projection.IsHomLift (projection.map factor) factor
       infer_instance
     have factorization : CategoryTheory.CategoryStruct.comp
         (pushforwardLift object morphism) factor = composite := by
-      apply CategoryTheory.CategoryOfElements.ext
+      apply CategoryTheory.Functor.Elements.hom_ext
       exact baseEquality
     refine ⟨factor, ⟨factorLift, factorization⟩, ?_⟩
     intro other properties
-    letI : projection.IsHomLift next other := properties.1
     have otherBase : next = projection.map other :=
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
         projection (pushforwardObject object morphism) destination next other
         properties.1
-    apply CategoryTheory.CategoryOfElements.ext
+    apply CategoryTheory.Functor.Elements.hom_ext
     exact otherBase.symm
 
 /-- Negative canary: an identity base arrow cannot connect unequal complete
@@ -148,9 +140,9 @@ theorem noIdentityArrowOfDecorationNe (base : CostElaborationBase)
     (source target : CostTreeDecoration base.toLayer.source.toCIGSLT)
     (different : source ≠ target) :
     ¬ ∃ arrow : (ofDecoration base source) ⟶ (ofDecoration base target),
-      arrow.val = CostElaborationBase.Morphism.id base := by
+      arrow.hom = CostElaborationBase.Morphism.id base := by
   rintro ⟨arrow, baseIdentity⟩
-  have natural := arrow.property
+  have natural := arrow.map_val
   rw [baseIdentity] at natural
   change source.map
       (CIGSLT.Morphism.id base.toLayer.source.toCIGSLT) = target at natural
@@ -163,7 +155,7 @@ def identityArrowOfDecorationEq (base : CostElaborationBase)
     (source target : CostTreeDecoration base.toLayer.source.toCIGSLT)
     (equal : source = target) :
     (ofDecoration base source) ⟶ (ofDecoration base target) :=
-  CategoryTheory.CategoryOfElements.homMk _ _
+  CategoryTheory.Functor.Elements.homMk
     (CostElaborationBase.Morphism.id base)
     ((CostTreeDecoration.map_id _ source).trans equal)
 
@@ -171,7 +163,7 @@ def identityArrowOfDecorationEq (base : CostElaborationBase)
 theorem identityArrowOfDecorationEq_val (base : CostElaborationBase)
     (source target : CostTreeDecoration base.toLayer.source.toCIGSLT)
     (equal : source = target) :
-    (identityArrowOfDecorationEq base source target equal).val =
+    (identityArrowOfDecorationEq base source target equal).hom =
       CostElaborationBase.Morphism.id base :=
   rfl
 
@@ -183,15 +175,15 @@ namespace Cost.Elaboration.Total
 computational decoration. -/
 def forgetToDecoration :
     CategoryTheory.Functor Cost.Elaboration.Total Cost.Decoration.Total where
-  obj object := ⟨object.base, object.decoration⟩
+  obj object := { obj := object.base, val := object.decoration }
   map morphism :=
-    CategoryTheory.CategoryOfElements.homMk _ _ morphism.base
+    CategoryTheory.Functor.Elements.homMk morphism.base
       morphism.decoration_natural
   map_id _ := by
-    apply CategoryTheory.CategoryOfElements.ext
+    apply CategoryTheory.Functor.Elements.hom_ext
     rfl
   map_comp _ _ := by
-    apply CategoryTheory.CategoryOfElements.ext
+    apply CategoryTheory.Functor.Elements.hom_ext
     rfl
 
 @[simp]
@@ -220,13 +212,11 @@ theorem forgetToDecoration_obj_transportObject
       Cost.Decoration.Total.pushforwardObject
         (forgetToDecoration.obj (⟨source, fiber⟩ : Cost.Elaboration.Total))
         morphism := by
-  apply Sigma.ext
-  · rfl
-  · exact heq_of_eq (mapCostElaborationFiber_decoration
-        morphism.underlying.underlying.underlying
-        (Cost.Layer.Hom.CompactMapLaws.preservesGeneratedReflectiveScope
-          morphism.underlying.compactMapLaws)
-        morphism.reindexLaws fiber)
+  exact congrArg (fun value => ({ obj := target, val := value } : Cost.Decoration.Total))
+    (mapCostElaborationFiber_decoration
+      morphism.underlying.underlying.underlying
+      morphism.underlying.compactMapLaws.preservesGeneratedReflectiveScope
+      morphism.reindexLaws fiber)
 
 /-- The chosen checked-tree lift maps to the canonical decoration lift, up
 to the object equality supplied by exact decoration transport. -/
@@ -240,7 +230,7 @@ theorem forgetToDecoration_map_transportLift
       Cost.Decoration.Total.pushforwardLift
         (forgetToDecoration.obj (⟨source, fiber⟩ : Cost.Elaboration.Total))
         morphism := by
-  apply CategoryTheory.CategoryOfElements.ext
+  apply CategoryTheory.Functor.Elements.hom_ext
   let objectEquality := forgetToDecoration_obj_transportObject morphism fiber
   have projectedEqToHom :
       Cost.Decoration.Total.projection.map
@@ -260,7 +250,7 @@ instance forgetToDecoration_faithful : forgetToDecoration.Faithful where
   map_injective := by
     intro source target first second equality
     apply Morphism.ext
-    have baseEquality := congrArg (fun arrow => arrow.val) equality
+    have baseEquality := congrArg (fun arrow => arrow.hom) equality
     exact baseEquality
 
 /-- Between two realized decorations, every decoration arrow lifts to an
@@ -271,10 +261,10 @@ instance forgetToDecoration_full : forgetToDecoration.Full where
   map_surjective := by
     intro source target arrow
     let lifted : source ⟶ target :=
-      { base := arrow.val
-        decoration_natural := arrow.property }
+      { base := arrow.hom
+        decoration_natural := arrow.map_val }
     refine ⟨lifted, ?_⟩
-    apply CategoryTheory.CategoryOfElements.ext
+    apply CategoryTheory.Functor.Elements.hom_ext
     rfl
 
 /-- Explicit fully faithful structure for the checked-tree refinement.  This

@@ -273,11 +273,12 @@ section Flags
 variable (W : Finset X → ℝ) (hw : ∀ U, 1 ≤ W U)
     (hu : ∀ U T, ¬Disjoint U T → W (U ∪ T) ≤ W U * W T)
 
+-- The primary labels depend on the support geometry alone, so the weights can vary independently.
 omit [Fintype X] in
-private theorem preserve (G : CoverGas A X V) {P : Finset A → ℝ}
+private theorem preserve (G : CoverGas A X V) (w : V → ℝ) {P : Finset A → ℝ}
     (h0 : P ∅ = 1) (hp : ∀ D, 1 ≤ P D) (hm : ∀ D E, P (D ∪ E) ≤ P D * P E)
-    {c : V → ℝ} (hc : ∀ i, P (G.tags i) * |G.weight i| ≤ c i) (U : Finset V) :
-    P (G.dress.tags U) * |G.dress.weight U| ≤ ∏ i ∈ U, c i := by
+    {c : V → ℝ} (hc : ∀ i, P (G.tags i) * |w i| ≤ c i) (U : Finset V) :
+    P (G.dress.tags U) * |∏ i ∈ U, w i| ≤ ∏ i ∈ U, c i := by
   have hn D := zero_le_one.trans (hp D)
   have he (T : Finset V) : P (T.biUnion G.tags) ≤ ∏ i ∈ T, P (G.tags i) := by
     induction T using Finset.induction_on with
@@ -286,13 +287,13 @@ private theorem preserve (G : CoverGas A X V) {P : Finset A → ℝ}
       rw [biUnion_insert, prod_insert hi]
       exact (hm _ _).trans (mul_le_mul_of_nonneg_left ih (hn _))
   have hsub : P (G.marks U) ≤ ∏ i ∈ U, P (G.tags i) :=
-    (he (G.primary U)).trans (prod_le_prod_of_subset_of_one_le inter_subset_left (fun _ _ => hn _)
+    (he (G.primary U)).trans (prod_le_prod_of_subset_of_one_le₀ inter_subset_left (fun _ _ => hn _)
       (fun i _ _ => hp _))
-  change P (G.marks U) * |∏ i ∈ U, G.weight i| ≤ _
+  change P (G.marks U) * |∏ i ∈ U, w i| ≤ _
   rw [abs_prod]
-  apply (mul_le_mul_of_nonneg_right hsub (prod_nonneg fun i _ => abs_nonneg (G.weight i))).trans
+  apply (mul_le_mul_of_nonneg_right hsub (prod_nonneg fun i _ => abs_nonneg (w i))).trans
   rw [← prod_mul_distrib]
-  exact prod_le_prod (fun i _ => mul_nonneg (hn _) (abs_nonneg _)) fun i _ => hc i
+  exact prod_le_prod₀ (fun i _ => mul_nonneg (hn _) (abs_nonneg _)) fun i _ => hc i
 
 include hw hu in
 omit [Fintype X] in
@@ -340,16 +341,18 @@ private theorem mixed_nonneg {C : Type*} (G : CoverGas A X C)
   | inr T => exact mul_nonneg (by norm_num) (abs_nonneg _)
 
 omit [Fintype X] in
-private theorem pay {C : Type*} (G : CoverGas A X C) {v ρ : V → ℝ} {b : C → ℝ}
+private theorem pay {C : Type*} (G : CoverGas A X C) (u : C → ℝ) {v ρ : V → ℝ} {b : C → ℝ}
     {P : Finset A → ℝ} (h0 : P ∅ = 1) (hp : ∀ D, 1 ≤ P D)
     (hm : ∀ D E, P (D ∪ E) ≤ P D * P E)
-    (hb : ∀ i ∈ G.pool, P (G.tags i) * |G.weight i| ≤ b i)
+    (hb : ∀ i ∈ G.pool, P (G.tags i) * |u i| ≤ b i)
     (hr : ∀ T ∈ connectedPlaquettes read, |logCorrection read v T| ≤
       2 * |regularLog read (-ρ) T|)
     (U : Finset (CoverGas.Mixed read G)) :
-    P ((attached G read v).tags U) * |(attached G read v).weight U| ≤
+    P ((attached G read 0).tags U) * |(attached (G.reweight u) read v).weight U| ≤
       CoverGas.componentBound read G b ρ U := by
-  apply preserve _ h0 hp hm (c := CoverGas.mixedBound read G b ρ) _ U
+  refine preserve (CoverGas.withRegular read 0 G)
+    (CoverGas.withRegular read v (G.reweight u)).weight h0 hp hm
+    (c := CoverGas.mixedBound read G b ρ) ?_ U
   intro i
   cases i with
   | inl i => exact hb _ i.property
@@ -446,7 +449,7 @@ theorem update {a : V → ℝ} (ha : ∀ i, 0 ≤ a i)
     exact hh
   obtain ⟨hpos,hlog,hc⟩ := hm _ hg
   refine ⟨hlog, ?_, reconstruct read write w hne hpos⟩
-  exact pay (support read write) (forced read write w) (b := price a)
+  exact pay (support read write) (forced read write 0) w (v := signed read write w) (b := price a)
     (ρ := signed read write (price a)) h0 hp he
     (fun C hC => hb C (mem_filter.mp hC).1) hc
 

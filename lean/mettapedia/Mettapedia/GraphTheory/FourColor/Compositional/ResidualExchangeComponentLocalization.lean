@@ -116,7 +116,7 @@ def oldResidualComponentIsoNewResidual_of_avoids_carrier
       ((residualGraph G
         (sigma.exchange site.tau site.carrier
           site.sigma_closed site.tau_closed)).connectedComponentMk root).toSimpleGraph where
-  toEquiv := Equiv.setCongr
+  toEquiv := Set.equivOfEq
     (oldResidual_connectedComponent_supp_eq_newResidual_of_avoids_carrier
       sigma hSigma site root havoid)
   map_rel_iff' := by

@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Megalodon Mathdata proof kernel
 
@@ -7,9 +10,12 @@ document parsing and hash computation: theory primitives, signature terms,
 definitions, and known propositions enter through an explicit finite
 environment.
 
-Normalization is fuel-bounded.  Exhausting fuel is rejection, matching the
-fail-closed role of Megalodon's beta and term resource limits.
+Normalization is fuel-bounded. Exhausting fuel produces no accepted result;
+it does not establish nonderivability. Native adapters must distinguish a
+resource stop from a completed logical refusal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +30,8 @@ inductive Tp where
   | base : Nat → Tp
   | arr : Tp → Tp → Tp
   | all : Tp → Tp
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.Tp
 
 /-- Megalodon's typed terms and propositions. -/
 inductive Tm where
@@ -38,7 +45,8 @@ inductive Tm where
   | typeApp : Tm → Tp → Tm
   | typeLam : Tm → Tm
   | typeAll : Tm → Tm
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.Tm
 
 /-- Megalodon's proof terms.  `gpa` is retained in the exact syntax but is not
 accepted by the ordinary `extr_propofpf` kernel. -/
@@ -52,27 +60,31 @@ inductive Pf where
   | termLam : Tp → Pf → Pf
   | typeApp : Pf → Tp → Pf
   | typeLam : Pf → Pf
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.Pf
 
 /-- One named term in a checked Megalodon signature. -/
 structure TermDecl where
   name : Name
   type : Tp
   definition : Option Tm := none
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.TermDecl
 
 /-- One named proposition in a checked Megalodon signature. -/
 structure KnownDecl where
   name : Name
   proposition : Tm
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.KnownDecl
 
 /-- The finite authority needed by the Mathdata proof kernel. -/
 structure Environment where
   primitives : List Tp := []
   terms : List TermDecl := []
   known : List KnownDecl := []
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.Environment
 
 def lookupTermList? : List TermDecl → Name → Option TermDecl
   | [], _ => none
@@ -93,6 +105,17 @@ def Environment.lookupTerm? (environment : Environment) (name : Name) :
 def Environment.lookupKnown? (environment : Environment) (name : Name) :
     Option Tm :=
   lookupKnownList? environment.known name
+
+/-- A term found by name in a declaration list belongs to it. -/
+theorem lookupTermList?_mem {declaration : TermDecl} :
+    (declarations : List TermDecl) → (name : Name) →
+      lookupTermList? declarations name = some declaration → declaration ∈ declarations
+  | [], _, found => by simp [lookupTermList?] at found
+  | head :: rest, name, found => by
+      simp only [lookupTermList?] at found
+      split at found
+      · exact (Option.some.inj found) ▸ List.mem_cons_self
+      · exact List.mem_cons_of_mem _ (lookupTermList?_mem rest name found)
 
 namespace Tp
 
@@ -217,7 +240,16 @@ def typeInstantiateAt (depth : Nat) (replacement : Tp) : Tm → Tm
 def typeInstantiate (replacement : Tp) (body : Tm) : Tm :=
   typeInstantiateAt 0 replacement body
 
-/-- Instantiate one term-variable level, removing it from the result. -/
+/-- Instantiate one term-variable level, removing it from the result. The
+replacement is carried below term binders and below type binders. Below a term
+binder its free term variables are shifted, and below a type binder its free
+type variables, so that no binder of the term captures a variable of the
+replacement.
+
+The substitution of the OCaml kernel (`tmsubst`) leaves type applications and
+type abstractions as they are and does not look inside them. The two agree on
+terms whose type applications and type abstractions contain no free term
+variable. Megalodon writes only such terms. -/
 def instantiateAt (depth : Nat) (replacement : Tm) : Tm → Tm
   | .db index =>
       if index < depth then .db index
@@ -235,11 +267,21 @@ def instantiateAt (depth : Nat) (replacement : Tm) : Tm → Tm
   | .all type body => .all type (instantiateAt (depth + 1) replacement body)
   | .typeApp function type =>
       .typeApp (instantiateAt depth replacement function) type
-  | .typeLam body => .typeLam (instantiateAt depth replacement body)
-  | .typeAll body => .typeAll (instantiateAt depth replacement body)
+  | .typeLam body => .typeLam (instantiateAt depth (typeShift 0 1 replacement) body)
+  | .typeAll body => .typeAll (instantiateAt depth (typeShift 0 1 replacement) body)
 
 def instantiate (replacement body : Tm) : Tm :=
   instantiateAt 0 replacement body
+
+/-- Shifts of term variables and shifts of type variables commute. -/
+theorem typeShift_shift (typeCutoff typeAmount cutoff amount : Nat) (term : Tm) :
+    typeShift typeCutoff typeAmount (shift cutoff amount term) =
+      shift cutoff amount (typeShift typeCutoff typeAmount term) := by
+  induction term generalizing typeCutoff cutoff with
+  | db index => simp only [shift, typeShift]; split <;> rfl
+  | named | prim => rfl
+  | app _ _ one two | imp _ _ one two => simp only [shift, typeShift, one, two]
+  | lam _ _ ih | all _ _ ih | typeApp _ _ ih | typeLam _ ih | typeAll _ ih => simp only [shift, typeShift, ih]
 
 /-- Remove one unused term-variable level. -/
 def dropAt? (cutoff : Nat) : Tm → Option Tm
@@ -370,6 +412,45 @@ def normalize (environment : Environment) (fuel : Nat) (term : Tm) :
     Option Tm := do
   Tm.normalize fuel (← deltaNormalize environment fuel term)
 
+/-- In an environment of primitives, delta-normalization is the identity at
+every fuel.  The kernel's delta-normalizer is defined by well-founded
+recursion, so this is what lets its verdicts be computed symbolically. -/
+theorem deltaNormalize_of_primitive (primitives : Environment)
+    (primitive : ∀ name declaration,
+      primitives.lookupTerm? name = some declaration → declaration.definition = none) :
+    ∀ fuel term, deltaNormalize primitives fuel term = some term := by
+  intro fuel term
+  induction term generalizing fuel with
+  | named name =>
+      have lookup : ∀ declaration, primitives.lookupTerm? name = some declaration →
+          declaration.definition = none :=
+        primitive name
+      cases fuel with
+      | zero =>
+          simp only [deltaNormalize]
+          split
+          · rename_i declaration found
+            exact absurd (lookup _ found) (by simp)
+          · rfl
+      | succ fuel =>
+          simp only [deltaNormalize]
+          split
+          · rename_i declaration found
+            exact absurd (lookup _ found) (by simp)
+          · rfl
+  | app function argument functionIdentity argumentIdentity =>
+      cases fuel <;> simp [deltaNormalize, functionIdentity, argumentIdentity]
+  | lam type body bodyIdentity => cases fuel <;> simp [deltaNormalize, bodyIdentity]
+  | imp domain codomain domainIdentity codomainIdentity =>
+      cases fuel <;> simp [deltaNormalize, domainIdentity, codomainIdentity]
+  | all type body bodyIdentity => cases fuel <;> simp [deltaNormalize, bodyIdentity]
+  | typeApp function type functionIdentity =>
+      cases fuel <;> simp [deltaNormalize, functionIdentity]
+  | typeLam body bodyIdentity => cases fuel <;> simp [deltaNormalize, bodyIdentity]
+  | typeAll body bodyIdentity => cases fuel <;> simp [deltaNormalize, bodyIdentity]
+  | db _ => cases fuel <;> simp [deltaNormalize]
+  | prim _ => cases fuel <;> simp [deltaNormalize]
+
 /-- Synthesize the type of one term, corresponding to Megalodon's
 `extr_tpoftm`. -/
 def inferTerm (environment : Environment) :
@@ -440,7 +521,7 @@ def inferProof (environment : Environment) (fuel : Nat) :
         (← inferProof environment fuel typeDepth (type :: termContext)
           shiftedProofContext body)
   | typeDepth, termContext, proofContext, .proofLam proposition body => do
-      if !checkProposition environment typeDepth termContext proposition then none
+      if (← inferTerm environment typeDepth termContext proposition) != .prop then none
       let normalized ← normalize environment fuel proposition
       return .imp normalized
         (← inferProof environment fuel typeDepth termContext
@@ -501,7 +582,7 @@ example :
       some forallIdentityGoal := by
   simp [inferProof, forallIdentityEnvironment, forallIdentityProof,
     forallIdentityGoal, forallIdentityDomain, forallIdentityBody,
-    checkProposition, inferTerm, normalize, deltaNormalize, Tm.normalize,
+    inferTerm, normalize, deltaNormalize, Tm.normalize,
     Tm.normalizeOne, Environment.lookupTerm?, lookupTermList?, Tm.shift,
     Tm.instantiate, Tm.instantiateAt, Tp.plainWellFormed]
 
@@ -514,7 +595,7 @@ example :
     inferProof forallIdentityEnvironment 16 0 [] [] wrongTermApplication =
       none := by
   simp [inferProof, forallIdentityEnvironment, wrongTermApplication,
-    forallIdentityDomain, forallIdentityBody, checkProposition, inferTerm,
+    forallIdentityDomain, forallIdentityBody, inferTerm,
     normalize, deltaNormalize, Tm.normalize, Tm.normalizeOne,
     Environment.lookupTerm?, lookupTermList?, Tp.plainWellFormed]
 
@@ -530,7 +611,7 @@ example :
     inferProof polymorphicEnvironment 16 0 [] [] polymorphicIdentityProof =
       some (.typeAll (.imp (.named "q") (.named "q"))) := by
   simp [inferProof, polymorphicEnvironment, polymorphicIdentityProof,
-    checkProposition, inferTerm, normalize, deltaNormalize, Tm.normalize,
+    inferTerm, normalize, deltaNormalize, Tm.normalize,
     Tm.normalizeOne, Environment.lookupTerm?, lookupTermList?]
 
 example :
@@ -618,7 +699,7 @@ theorem definition_conversion_accepted :
       definitionConversionProof definitionConversionGoal = true := by
   simp [checkProof, checkNormalizedProof, definitionConversionEnvironment,
     definitionConversionProof, definitionConversionGoal,
-    definitionConversionDomain, inferProof, checkProposition, inferTerm,
+    definitionConversionDomain, inferProof, inferTerm,
     normalize, deltaNormalize, Tm.normalize, Tm.normalizeOne,
     Environment.lookupTerm?, lookupTermList?, Tm.instantiate,
     Tm.instantiateAt, Tm.shift]
@@ -636,7 +717,7 @@ theorem opaque_identity_rejected :
       definitionConversionProof definitionConversionGoal = false := by
   simp [checkProof, checkNormalizedProof, opaqueIdentityEnvironment,
     definitionConversionProof, definitionConversionGoal,
-    definitionConversionDomain, inferProof, checkProposition, inferTerm,
+    definitionConversionDomain, inferProof, inferTerm,
     normalize, deltaNormalize, Tm.normalize, Tm.normalizeOne,
     Environment.lookupTerm?, lookupTermList?]
 

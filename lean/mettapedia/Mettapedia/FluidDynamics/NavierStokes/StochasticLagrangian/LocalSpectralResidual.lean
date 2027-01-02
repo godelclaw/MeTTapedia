@@ -122,7 +122,6 @@ theorem ae_hasDerivAt_residualAlong
     ((orderedEigenframe (S t).1 (S t).2).apply_eigenbasis 0)] at hl
   have h := hasDerivAt_spectralResidual (fun τ ↦ (S τ).1) (fun τ ↦ topEigenvalue (S τ))
     (vorticityAlong s X) (strainRemainderAlong s X t) _ (diffusionAlong s X t) t hdS hl hdw
-  simp only [add_assoc] at h
-  convert! h using 1
+  simpa only [add_assoc, residualAlong, sourceAlong, S, symmetricStrainAlong] using! h
 
 end Mettapedia.FluidDynamics.NavierStokes.LocalSpectralResidual

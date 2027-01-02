@@ -97,7 +97,7 @@ lemma prior_entry_multiCoefficient (n j : ℕ) (x y : Site 4 n) (e f : FreeCell)
   unfold multiCoefficient
   rw [hc,Nat.cast_pow]
   rw [←Equiv.sum_comp (momentumEquiv n)]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   apply sum_congr rfl
   intro p _
   change momentumChar n p x*star (momentumChar n p y)*

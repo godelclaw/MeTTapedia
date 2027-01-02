@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Union
-import Mettapedia.Languages.OpenTheory.Syntax
+module
+
+public import Mathlib.Data.Finset.Union
+public import Mettapedia.Languages.OpenTheory.Syntax
 
 /-!
 # OpenTheory sequents and theorem carriers
@@ -18,6 +20,8 @@ Boolean current-sequent invariant used by the verified profile.
 Primitive Boolean and equality heads include their undefined provenance.
 Matching only the printed names `bool` or `=` is deliberately insufficient.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 
@@ -175,7 +179,7 @@ theorem ofObjectTerms?_eq_some_iff
       exact ⟨hnodup, rfl, rfl⟩
     · simp [ofObjectTerms?, hnodup] at hresult
   · rintro ⟨hnodup, hhyp, hconcl⟩
-    simp only [ofObjectTerms?, if_pos hnodup, Option.some.injEq]
+    simp only [ofObjectTerms?, ite_eq_left hnodup, Option.some.injEq]
     cases sequent
     simp_all
 

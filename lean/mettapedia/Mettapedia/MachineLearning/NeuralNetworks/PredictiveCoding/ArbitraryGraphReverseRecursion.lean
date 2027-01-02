@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGLevelization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGLevelization
 
 /-!
 # Reverse-error uniqueness on arbitrary computation DAGs
@@ -21,6 +23,8 @@ the terminal error identity.  It does not claim that an arbitrary discretized
 settling loop converges, nor that a free-equilibrium parameter gradient uses
 the forward-pass activation required by ordinary backpropagation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 
@@ -78,7 +82,7 @@ theorem satisfiesDAGReverseRecursion_unique
         dagMaxRank G - G.rank u = measure → error₁ u = error₂ u := by
     intro measure
     induction measure using Nat.strong_induction_on with
-    | h measure ih =>
+    | ind measure ih =>
         intro u hmeasure
         by_cases hut : u ∈ terminal
         · rw [h₁.1 u hut, h₂.1 u hut]
@@ -87,7 +91,7 @@ theorem satisfiesDAGReverseRecursion_unique
           apply Finset.sum_congr rfl
           intro edge _hedge
           by_cases hs : G.source edge = u
-          · simp only [hs, if_true]
+          · simp only [hs, ite_true]
             congr 1
             apply ih (dagMaxRank G - G.rank (G.target edge))
             · rw [← hmeasure]

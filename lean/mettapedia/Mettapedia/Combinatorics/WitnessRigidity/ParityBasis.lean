@@ -69,8 +69,8 @@ theorem Dense.greedy {a : I → V} (hi : Dense K a allow t) (pos : 0 < t)
       ∃ S : Finset I, allow S ∧ (∀ i ∈ S, a i ≠ 0) ∧
         (t : ℝ) * (∑ i ∈ B, w i) ≤ ∑ i ∈ S, w i := by
   classical
-  induction hn : finrank K V using Nat.strong_induction_on generalizing V w with
-  | h n ih =>
+  induction hn : finrank K V using Nat.strongRecOn generalizing V w with
+  | ind n ih =>
     by_cases zero : n = 0
     · refine ⟨∅,by simp [zero],Submodule.eq_top_of_finrank_eq ?_,?_⟩
       · simp [hn,zero]

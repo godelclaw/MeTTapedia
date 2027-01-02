@@ -159,7 +159,7 @@ theorem Represents.ordered_mul (ha : Represents U a V) (hb : Represents U b W) :
   intro i
   fin_cases i <;>
     simp [ordered, List.append_eq, ha _, hb _, coord, SU2WilsonCoordinates.quaternion_mul,
-      Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul, Quaternion.imK_mul, add_assoc]
+      Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul, Quaternion.imK_mul, sub_eq_add_neg, add_assoc]
 
 theorem Represents.conjugate_inv (ha : Represents U a V) :
     Represents U (conjugate a) V⁻¹ := by

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
-import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
+public import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
 
 /-!
 # Higher-Order HOL Predicate Similarity Bridge
@@ -10,6 +12,8 @@ similarity formula interface. Predicate-level similarity is not a new relation:
 it is mutual abstract inheritance, with `twoInh2Sim` consuming the two directed
 crisp inheritance strengths in the collapsed 0/1 case.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
 
@@ -120,11 +124,11 @@ theorem predicateSimilarityStrength_eq_one_of_mutualInherits
   have hpqStrength :
       predicateInheritanceStrength (Base := Base) (Const := Const) M σ p q = 1 := by
     unfold predicateInheritanceStrength
-    exact if_pos hpq
+    exact ite_eq_left hpq
   have hqpStrength :
       predicateInheritanceStrength (Base := Base) (Const := Const) M σ q p = 1 := by
     unfold predicateInheritanceStrength
-    exact if_pos hqp
+    exact ite_eq_left hqp
   unfold predicateSimilarityStrength
   rw [hpqStrength, hqpStrength]
   norm_num [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules.twoInh2Sim]
@@ -143,7 +147,7 @@ theorem predicateSimilarityStrength_eq_zero_of_not_inherits_left
   have hpqStrength :
       predicateInheritanceStrength (Base := Base) (Const := Const) M σ p q = 0 := by
     unfold predicateInheritanceStrength
-    exact if_neg h
+    exact ite_eq_right h
   unfold predicateSimilarityStrength
   rw [hpqStrength]
   simp [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules.twoInh2Sim]

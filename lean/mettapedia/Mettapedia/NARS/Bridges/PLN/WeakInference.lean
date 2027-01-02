@@ -18,11 +18,14 @@ how well the intermediate term M covers the inference path.
 - Goertzel, "Weakness and Its Quantale"
 - Wang, "Non-Axiomatic Logic" (2013)
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.NARS.TruthFunctions
-import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
-import Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
+public import Mathlib.Tactic
+public import Mettapedia.NARS.TruthFunctions
+public import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
+public import Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Bridges.PLN.WeakInference
 
@@ -164,7 +167,7 @@ theorem abduction_conf_le_half (t1 t2 : TV)
 
 The NARS induction/abduction confidence formulas arise from:
 
-1. **BinaryEvidence Quantale Foundation** (EvidenceQuantale.lean):
+1. **BinaryEvidence Quantale Foundation** (BinaryEvidence.lean):
    - BinaryEvidence = (n⁺, n⁻) with tensor product for composition
    - Confidence c = total/(total + k) represents evidence weight
 

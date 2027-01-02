@@ -592,6 +592,8 @@ private lemma coarsest_curvature_le_action (n j : ℕ) (V : Field n) (h : Histor
 and for its flat Gaussian comparison. -/
 def olderCurvatureSourceRate : ℝ := min (1/576) (curvatureRate 4/64)
 
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity
+
 theorem olderCurvatureSourceRate_pos : 0 < olderCurvatureSourceRate :=
   lt_min (by norm_num) (div_pos (curvatureRate_pos (by norm_num)) (by norm_num))
 

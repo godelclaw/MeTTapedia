@@ -1,10 +1,12 @@
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.List.Chain
-import Mathlib.Algebra.Ring.Parity
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Data.Set.Finite.Basic
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.List.Chain
+public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Data.Set.Finite.Basic
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # Alternating parity certificates for CertificateGSLT
@@ -26,6 +28,9 @@ condition and therefore generates an accepted rank certificate.  Adequacy of
 a modal mu-calculus evaluation-game translation remains a separate obligation.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.Parity
 
 open Mettapedia.GSLT.LanguageDef.KernelAuthority
@@ -38,7 +43,7 @@ inductive Player where
   | falsifier
 deriving Repr, DecidableEq
 
-/-- A finite-state parity-game presentation.  The carrier is made finite by
+/-- A finite-state parity-game definition.  The carrier is made finite by
 the instances used by checking; the semantic definitions remain relational. -/
 structure Game (State : Type uState) where
   edge : State -> State -> Bool
@@ -255,7 +260,7 @@ def Valid (game : Game State) (strategy : Strategy State)
   strategy.LocallyValid game root /\
     measure.GloballyValid game strategy
 
-private def validDecidable [DecidableEq State]
+def validDecidable [DecidableEq State]
     (game : Game State) (strategy : Strategy State)
     (measure : ProgressMeasure game) (root : State) :
     Decidable (measure.Valid game strategy root) := by
@@ -510,7 +515,7 @@ theorem legalSuccessor_controlled
     (active : strategy.active source = true) :
     strategy.ControlledEdge game source
       (legalSuccessor localValidity source) := by
-  rw [legalSuccessor, dif_pos active]
+  rw [legalSuccessor, dite_eq_left active]
   exact Classical.choose_spec (localValidity.2 source active).1
 
 theorem legalSuccessor_active

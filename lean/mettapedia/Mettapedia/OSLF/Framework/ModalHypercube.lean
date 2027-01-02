@@ -7,10 +7,12 @@
 -- PROOF NOTE: all proofs use `decide` (kernel-checked). No `native_decide`.
 -- Function-valued fields in inductive types prevent kernel reduction;
 -- we use named constructors with a separate interpretation function instead.
+module
 
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.BigOperators
-import Mettapedia.OSLF.MeTTaIL.Syntax
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.BigOperators
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Modal Hypercube: Sort Assignments and the Equational Center
@@ -24,6 +26,8 @@ Formalization of Def 5.1 and §5.6 from Stay, Meredith & Wells (2026).
 - `weakMonoid_mixed_not_mem` — asymmetric assignments are excluded
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.ModalHypercube
 
 /-! ## §1: The Two-Element Sort Universe -/
@@ -33,7 +37,9 @@ namespace Mettapedia.OSLF.Framework.ModalHypercube
 inductive HSort where
   | star : HSort
   | box  : HSort
-deriving DecidableEq, Repr, Inhabited, BEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ModalHypercube.HSort
+deriving instance Inhabited, BEq for _root_.Mettapedia.OSLF.Framework.ModalHypercube.HSort
 
 instance : Fintype HSort where
   elems := {.star, .box}
@@ -278,11 +284,12 @@ theorem wmFull_product : 24 * 128 = 3072 := by decide
 
 PeTTa programs produce a concrete `LanguageDef` via the artifact bridge:
 - Runtime: `Algorithms.MeTTa.PeTTa.toLanguageDef : FrozenPeTTaConfig → LanguageDef`
-  (`lean-projects/algorithms/Algorithms/MeTTa/PeTTa/Lowering.lean:79`)
+  (`Mettapedia/lean/algorithms/Algorithms/MeTTa/PeTTa/Lowering.lean:79`)
 - Formal: `pettaSpaceToLangDef : PeTTaSpace → LanguageDef`
-  (`lean-projects/mettapedia/Mettapedia/Languages/MeTTa/PeTTa/LPSoundness.lean:71`)
-- Bridge: `frozenConfigToPeTTaSpace` proves behavioral identity
-  (`Mettapedia/Conformance/PeTTaArtifactBridge.lean:42`)
+  (`Mettapedia/lean/mettapedia/Mettapedia/Languages/MeTTa/PeTTa/LPSoundness.lean:71`)
+- The retired artifact bridge (`_archive/petta-retirement-2026-10-05`) showed that
+  `frozenConfigToPeTTaSpace` produces the same rewrite rules; it did not prove
+  behavioral identity.
 
 **Key fact**: Both paths set `equations := []`. PeTTa LanguageDefs have
 no equational constraints, so every modality gets its full naive cube.
@@ -379,7 +386,8 @@ structure RuleSlotInfo where
   numRelyVars : Nat     -- |V_j|: free vars in the LHS context
   numSlots : Nat        -- |V_j| + 1 (including s_out)
   naiveCubeSize : Nat   -- 2^numSlots
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ModalHypercube.RuleSlotInfo
+deriving instance DecidableEq for _root_.Mettapedia.OSLF.Framework.ModalHypercube.RuleSlotInfo
 
 /-- Modal profile for a LanguageDef: the complete sort-assignment analysis. -/
 structure ModalProfile where
@@ -389,7 +397,7 @@ structure ModalProfile where
   ruleSlots : List RuleSlotInfo
   naiveProduct : Nat      -- ∏ᵢ 2^(nᵢ + 1) — without equational collapse
   hasEquations : Bool     -- whether any equations could cause collapse
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ModalHypercube.ModalProfile
 
 namespace ModalProfile
 

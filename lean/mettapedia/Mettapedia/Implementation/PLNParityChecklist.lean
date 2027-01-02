@@ -1,14 +1,16 @@
-import Mettapedia.Implementation.MettaVerification
-import Mettapedia.NARS.TruthFunctions
-import Mettapedia.PLN.Evidence.PLN_KS_Bridge
-import Mettapedia.PLN.Evidence.PLNDerivedFromEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
-import Mettapedia.PLN.TruthValues.WMPLNDistributionalTruthFunctions
-import Mettapedia.Examples.PLN.WMPLNDistributionalExamples
-import Mettapedia.PLN.Comparisons.PeTTa.PeTTaLibPLNFormalAnalysis
+module
+
+public import Mettapedia.Implementation.MettaVerification
+public import Mettapedia.NARS.TruthFunctions
+public import Mettapedia.PLN.Evidence.PLN_KS_Bridge
+public import Mettapedia.PLN.Evidence.PLNDerivedFromEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
+public import Mettapedia.PLN.TruthValues.WMPLNDistributionalTruthFunctions
+public import Mettapedia.Examples.PLN.WMPLNDistributionalExamples
+public import Mettapedia.PLN.Comparisons.PeTTa.PeTTaLibPLNFormalAnalysis
 
 /-!
 # PLN Parity Checklist (MeTTa / PLN Book / Lean)
@@ -34,10 +36,10 @@ It is intentionally *not* a prose paper section (no `.md`), just a compiler-chec
 
 ## BinaryEvidence Semantics (Quantale/Heyting layer)
 
-- BinaryEvidence carrier and operations: `Mettapedia.PLN.Evidence.EvidenceQuantale`
+- BinaryEvidence carrier and operations: `Mettapedia.PLN.Evidence.BinaryEvidence`
   - `BinaryEvidence` (counts `(nPlus, nMinus)`), `toStrength`, `toConfidence`
-  - revision-style aggregation lemma: `Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.toStrength_hplus`
-  - polarity-swap negation rule: `Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.toStrength_flip`
+  - revision-style aggregation lemma: `Mettapedia.PLN.Evidence.BinaryEvidence.toStrength_hplus`
+  - polarity-swap negation rule: `Mettapedia.PLN.Evidence.BinaryEvidence.toStrength_flip`
     (defined in `Mettapedia.PLN.Evidence.PLNDerivedFromEvidence`)
 
 - BinaryEvidence scalar order-reflection gate
@@ -189,6 +191,9 @@ Worked examples:
     `hypergeometric_20_10_10_cdf95_width_nonneg`,
     `hypergeometric_20_10_10_cdf95_bounds_in_unit`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Implementation.PLNParityChecklist
 end Mettapedia.Implementation.PLNParityChecklist

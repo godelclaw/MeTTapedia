@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornCategoryTable
+module
+
+public import Mettapedia.GSLT.Parsing.HornCategoryTable
 
 /-!
 # Fail-closed finite root universes for Horn parser compilation
@@ -13,6 +15,8 @@ The child extractor remains a parameter here.  Its correspondence with body
 specialization is the next layer; this module does not assume that arbitrary
 children are source-derived.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornRootUniverse
 
@@ -82,7 +86,7 @@ theorem buildRootCategoryTable_valid {root : Term}
     subst table
     exact buildCategoryTable_valid
       (grammars := domain) (table := makeCategoryTable domain)
-      (by unfold buildCategoryTable; rw [if_pos admissible])
+      (by unfold buildCategoryTable; rw [ite_eq_left admissible])
   next invalid => simp at accepted
 
 theorem reachable_mem_of_valid {root grammar : Term}
@@ -112,7 +116,7 @@ theorem buildRootCategoryTable_covers_reachable {root grammar : Term}
     subst table
     exact buildCategoryTable_covers
       (grammars := domain) (table := makeCategoryTable domain)
-      (by unfold buildCategoryTable; rw [if_pos admissible])
+      (by unfold buildCategoryTable; rw [ite_eq_left admissible])
       (reachable_mem_of_valid valid reachable)
   next invalid => simp at accepted
 
@@ -134,7 +138,7 @@ theorem buildRootCategoryTable_lookup_is_in_universe {root grammar : Term}
     subst table
     exact buildCategoryTable_lookup_source
       (grammars := domain) (table := makeCategoryTable domain)
-      (by unfold buildCategoryTable; rw [if_pos admissible]) found
+      (by unfold buildCategoryTable; rw [ite_eq_left admissible]) found
   next invalid => simp at accepted
 
 /-! ## Executable positive and negative controls -/

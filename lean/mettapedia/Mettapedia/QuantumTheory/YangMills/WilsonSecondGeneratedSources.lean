@@ -115,6 +115,7 @@ theorem fractional_wilson_source (n : ℕ) {β s u : ℝ} (hβ : 0 < β)
     exact sum_congr rfl (fun p _ => mul_comm _ _)
   simpa only [μ, he, hf] using h.2
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 /-- The retained integer-path insertion and a fractional physical source
 share the same second-law budget, even on overlapping plaquettes. -/
 theorem integer_add_fractional_source (n j : ℕ) {β s u : ℝ} (hβ : 0 < β)

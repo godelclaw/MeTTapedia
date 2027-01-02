@@ -117,7 +117,7 @@ theorem commonCore_isCycle_length_ge_five
     (hcycle : commonCycle.IsCycle) :
     5 ≤ commonCycle.length := by
   let embedding : collar.commonCore ↪g G :=
-    SimpleGraph.Embedding.induce (G := G) collar.commonCorePredicate
+    SimpleGraph.Embedding.induce (G := G) {v | collar.commonCorePredicate v}
   let ambientCycle : G.Walk root.1 root.1 :=
     commonCycle.map embedding.toHom
   have hambientCycle : ambientCycle.IsCycle :=

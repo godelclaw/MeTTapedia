@@ -1,6 +1,8 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PriorNB
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PriorNB
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Selector-Spec Theorems for Normalization and Gating Defaults
@@ -14,10 +16,12 @@ It is intentionally lightweight and theorem-facing, so implementation code can
 reference a precise, stable contract.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
 
 /-- Proof-facing default parameter bundle for a premise selector. -/

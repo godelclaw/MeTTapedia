@@ -70,7 +70,9 @@ theorem drops :
     have hj (de : DecidableEq Row) : letI := de; row false ∩ row true = ∅ := by
       ext ⟨a,b⟩; cases a <;> cases b <;> simp [row]
     simp only [plan,excess,hits,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil]
-    rw [hj]
+    have hi (de : DecidableEq Row) : letI := de; row false ∩ row false = row false := by
+      ext; simp
+    rw [hj,hi]
     simp [row]
 
 end Square

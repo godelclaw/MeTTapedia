@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConceptFormationBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConceptFormationBridge
 
 /-!
 # A strict finite hierarchy of algorithmic concepts
@@ -18,7 +20,9 @@ The general closure, order-equivalence, and additive-slack boundary remain in
 the imported concept-formation and inheritance bridges.
 -/
 
-namespace Mettapedia.Logic.WorldModel.AlgorithmicConceptFormationExamples
+@[expose] public section
+
+namespace Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
 
 open KolmogorovComplexity
 open Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureInheritance
@@ -140,4 +144,4 @@ section AxiomAudit
 
 end AxiomAudit
 
-end Mettapedia.Logic.WorldModel.AlgorithmicConceptFormationExamples
+end Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation

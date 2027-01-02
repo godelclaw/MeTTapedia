@@ -56,7 +56,6 @@ theorem Trial.bound (hx : w x ≠ 0) :
   refine after_bounds tr.group (T := T) (by rw [tr.same _ hx]) he.1 (tr.stats x hx).overlap ?_
   rw [Nat.le_div_iff_mul_le (by decide : 0 < 50),Nat.mul_comm]
   convert he.2.trans (tr.stats x hx).active using 1
-  · rfl
   · apply congrArg (50 * ·)
     apply congrArg Finset.card
     ext p

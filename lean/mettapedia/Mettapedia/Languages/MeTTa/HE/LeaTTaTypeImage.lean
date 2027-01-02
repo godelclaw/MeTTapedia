@@ -1,3 +1,10 @@
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
+@[expose] public section
+
 /-
 Exact HE-image provenance for the repaired type-matching pipeline.
 
@@ -17,7 +24,11 @@ Two closure facts drive everything:
 No HE-executable matcher/merge and no `DeclMatchSpec` enter any proof; the
 structural inductions are over repaired LeaTTa's own functions only.
 -/
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
+
+attribute [simp] Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory.encodeModelAtoms_eq_map
 
 namespace Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
 
@@ -25,11 +36,11 @@ namespace Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
 
 /-- An atom in the exact structural image of the HE translation. -/
 def LeaAtomHEImage (a : Metta.Atom) : Prop :=
-  ∃ native : OSLFCore.Atom, toLeaTTaAtom native = a
+  ∃ native : OSLFCore.Atom, encodeModelAtom native = a
 
 /-- A list of atoms pointwise in the exact translation image. -/
 def LeaAtomsHEImage (atoms : List Metta.Atom) : Prop :=
-  ∃ natives : List OSLFCore.Atom, toLeaTTaAtoms natives = atoms
+  ∃ natives : List OSLFCore.Atom, encodeModelAtoms natives = atoms
 
 /-- A substitution whose stored values are all in the translation image. -/
 def MettaSubstHEImage (subst : Metta.Subst) : Prop :=
@@ -41,8 +52,8 @@ def LeaBindingsHEImage (lb : Metta.Bindings) : Prop :=
 
 /-! ## Basic image facts and the two closure lemmas -/
 
-theorem leaAtomHEImage_toLeaTTaAtom (a : OSLFCore.Atom) :
-    LeaAtomHEImage (toLeaTTaAtom a) := ⟨a, rfl⟩
+theorem leaAtomHEImage_encodeModelAtom (a : OSLFCore.Atom) :
+    LeaAtomHEImage (encodeModelAtom a) := ⟨a, rfl⟩
 
 theorem leaAtomHEImage_sym (s : String) :
     LeaAtomHEImage (Metta.Atom.sym s) := ⟨.symbol s, rfl⟩
@@ -57,16 +68,16 @@ theorem leaAtomsHEImage_cons {x : Metta.Atom} {xs : List Metta.Atom}
     LeaAtomsHEImage (x :: xs) := by
   obtain ⟨n, hn⟩ := hx
   obtain ⟨ns, hns⟩ := hxs
-  exact ⟨n :: ns, by simp [toLeaTTaAtoms, hn, hns]⟩
+  exact ⟨n :: ns, congrArg₂ List.cons hn hns⟩
 
 theorem leaAtomsHEImage_cons_iff {x : Metta.Atom} {xs : List Metta.Atom} :
     LeaAtomsHEImage (x :: xs) ↔ LeaAtomHEImage x ∧ LeaAtomsHEImage xs := by
   constructor
   · rintro ⟨ns, hns⟩
     cases ns with
-    | nil => simp [toLeaTTaAtoms] at hns
+    | nil => simp [encodeModelAtoms] at hns
     | cons n ntail =>
-      simp only [toLeaTTaAtoms, List.cons.injEq] at hns
+      simp only [encodeModelAtoms, List.cons.injEq] at hns
       exact ⟨⟨n, hns.1⟩, ⟨ntail, hns.2⟩⟩
   · rintro ⟨hx, hxs⟩
     exact leaAtomsHEImage_cons hx hxs
@@ -76,14 +87,14 @@ theorem leaAtomHEImage_expr_iff {xs : List Metta.Atom} :
   constructor
   · rintro ⟨native, hnative⟩
     cases native with
-    | symbol s => simp [toLeaTTaAtom] at hnative
-    | var v => simp [toLeaTTaAtom] at hnative
-    | grounded g => simp [toLeaTTaAtom] at hnative
+    | symbol s => simp [encodeModelAtom] at hnative
+    | var v => simp [encodeModelAtom] at hnative
+    | grounded g => simp [encodeModelAtom] at hnative
     | expression es =>
-      simp only [toLeaTTaAtom, Metta.Atom.expr.injEq] at hnative
+      simp only [encodeModelAtom, Metta.Atom.expr.injEq] at hnative
       exact ⟨es, hnative⟩
   · rintro ⟨ns, hns⟩
-    exact ⟨.expression ns, by simp [toLeaTTaAtom, hns]⟩
+    exact ⟨.expression ns, congrArg Metta.Atom.expr hns⟩
 
 theorem leaAtomsHEImage_of_mem {xs : List Metta.Atom}
     (h : LeaAtomsHEImage xs) : ∀ x ∈ xs, LeaAtomHEImage x := by
@@ -568,12 +579,8 @@ private theorem addEqRaw_image {lb : Metta.Bindings}
     (himage : LeaBindingsHEImage lb) (x y : String) :
     LeaBindingsHEImage (Metta.Bindings.addEqRaw lb x y) := by
   intro z v hv
-  unfold Metta.Bindings.addEqRaw at hv
-  split at hv
-  · exact himage z v hv
-  · rcases List.mem_cons.mp hv with heq | hmem
-    · cases heq
-    · exact himage z v hmem
+  exact himage z v
+    ((Metta.Bindings.val_mem_addEqRaw_iff lb x y z v).mp hv)
 
 private theorem addValRaw_image {lb : Metta.Bindings}
     (himage : LeaBindingsHEImage lb) {x : String} {value : Metta.Atom}
@@ -1463,3 +1470,209 @@ theorem instantiate_heImage
       exact ihn z (by omega) (leaAtomHEImage_children ha z hz)
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
+
+open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
+open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+open Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+/-! ## The Lea-side bridge -/
+
+/-- Translate a spec finite type substitution to a Lea substitution. -/
+def toLeaTTaTypeSubst (σ : TypeSubst) : Metta.Subst :=
+  σ.map fun entry => (entry.1, encodeModelAtom entry.2)
+
+private theorem lookup_comm (σ : TypeSubst) (name : String) :
+    Metta.Subst.lookup (toLeaTTaTypeSubst σ) name =
+      (σ.lookup name).map encodeModelAtom := by
+  induction σ with
+  | nil => simp [toLeaTTaTypeSubst, Metta.Subst.lookup, TypeSubst.lookup]
+  | cons entry rest ih =>
+    simp only [toLeaTTaTypeSubst, List.map_cons, Metta.Subst.lookup,
+      TypeSubst.lookup]
+    by_cases hname : name = entry.1
+    · subst hname
+      simp
+    · have hbeq : (name == entry.1) = false := by
+        simpa using hname
+      simp only [hbeq, if_neg hname]
+      simp only [Bool.false_eq_true, if_false]
+      exact ih
+
+private theorem encodeModelAtoms_map_comm {σ : TypeSubst} :
+    ∀ {atoms : List Atom},
+      (∀ x ∈ atoms, encodeModelAtom (σ.apply x) =
+        Metta.Subst.apply (toLeaTTaTypeSubst σ) (encodeModelAtom x)) →
+      encodeModelAtoms (atoms.map σ.apply) =
+        (encodeModelAtoms atoms).map
+          (Metta.Subst.apply (toLeaTTaTypeSubst σ)) := by
+  intro atoms
+  induction atoms with
+  | nil => intro _; rfl
+  | cons x xtail ih =>
+    intro hpt
+    simp only [List.map_cons, encodeModelAtoms, List.cons.injEq]
+    exact ⟨hpt x List.mem_cons_self,
+      ih fun z hz => hpt z (List.mem_cons_of_mem _ hz)⟩
+
+/-- **The commuting square.**  specification one-pass application translates to
+Lea-side substitution application. -/
+theorem encodeModelAtom_apply_comm (σ : TypeSubst) :
+    ∀ a : Atom,
+      encodeModelAtom (σ.apply a) =
+        Metta.Subst.apply (toLeaTTaTypeSubst σ) (encodeModelAtom a) := by
+  suffices key : ∀ (n : Nat) (a : Atom), sizeOf a ≤ n →
+      encodeModelAtom (σ.apply a) =
+        Metta.Subst.apply (toLeaTTaTypeSubst σ) (encodeModelAtom a) by
+    intro a
+    exact key (sizeOf a) a le_rfl
+  intro n
+  induction n with
+  | zero =>
+    intro a hsize
+    have positive : 0 < sizeOf a := by cases a <;> simp
+    omega
+  | succ n ihn =>
+    intro a hsize
+    cases a with
+    | symbol name =>
+      simp [TypeSubst.apply, encodeModelAtom, Metta.Subst.apply]
+    | grounded value =>
+      simp [TypeSubst.apply, encodeModelAtom, Metta.Subst.apply]
+    | var name =>
+      simp only [TypeSubst.apply, encodeModelAtom, Metta.Subst.apply,
+        lookup_comm]
+      cases hlookup : σ.lookup name with
+      | none => simp [encodeModelAtom]
+      | some value => simp
+    | expression atoms =>
+      simp only [TypeSubst.apply, encodeModelAtom, Metta.Subst.apply,
+        Metta.Atom.expr.injEq]
+      have hatoms : sizeOf atoms ≤ n := by
+        simp at hsize
+        omega
+      apply encodeModelAtoms_map_comm
+      intro x hx
+      have hxsize : sizeOf x ≤ n := by
+        have := List.sizeOf_lt_of_mem hx
+        omega
+      exact ihn x hxsize
+
+/-- Relation-level bridge: every derivation translates to a Lea-side
+substitution-application equation — the form the fold-to-runtime
+correspondence consumes. -/
+theorem rel_toLeaTTa_bridge {σ : TypeSubst} {a b : Atom}
+    (h : TypeInstantiatePresentationRel σ a b) :
+    Metta.Subst.apply (toLeaTTaTypeSubst σ) (encodeModelAtom a) =
+      encodeModelAtom b := by
+  rw [agreement h]
+  exact (encodeModelAtom_apply_comm σ a).symm
+
+/-- Instantiation outputs of translated inputs are in the HE image. -/
+theorem rel_output_heImage {σ : TypeSubst} {a b : Atom}
+    (h : TypeInstantiatePresentationRel σ a b) :
+    LeaAtomHEImage (Metta.Subst.apply (toLeaTTaTypeSubst σ)
+      (encodeModelAtom a)) := by
+  rw [rel_toLeaTTa_bridge h]
+  exact leaAtomHEImage_encodeModelAtom b
+
+end Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
+
+namespace Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+
+open Mettapedia.Languages.MeTTa.HE
+open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
+open LeaTTaBridge
+open Spec.Type
+open Spec.Type.RuntimeRefinement
+
+/-! ## Native/LeaTTa model-language bridge -/
+
+mutual
+
+/-- Structural Boolean equality is exact on the native translation image.
+Translated grounded payloads contain no host floats, so the non-reflexive NaN
+corner of LeaTTa's larger runtime atom domain is absent. -/
+theorem encodeModelAtom_beq_eq_true_iff (left right : Atom) :
+    Metta.Atom.beq (encodeModelAtom left) (encodeModelAtom right) = true ↔
+      left = right := by
+  cases left with
+  | symbol leftName =>
+      cases right <;>
+        simp [encodeModelAtom, Metta.Atom.beq]
+  | var leftName =>
+      cases right <;>
+        simp [encodeModelAtom, Metta.Atom.beq]
+  | grounded leftValue =>
+      cases right with
+      | symbol | var | expression =>
+          simp [encodeModelAtom, Metta.Atom.beq]
+      | grounded rightValue =>
+          simp only [encodeModelAtom, Metta.Atom.beq,
+            Atom.grounded.injEq]
+          cases leftValue <;> cases rightValue <;>
+            simp [encodeModelGround, Metta.Ground.beq]
+  | expression leftAtoms =>
+      cases right with
+      | symbol | var | grounded =>
+          simp [encodeModelAtom, Metta.Atom.beq]
+      | expression rightAtoms =>
+          simpa [encodeModelAtom, Metta.Atom.beq] using
+            (encodeModelAtoms_beqList_eq_true_iff leftAtoms rightAtoms)
+termination_by 2 * (sizeOf left + sizeOf right)
+
+/-- List companion of `encodeModelAtom_beq_eq_true_iff`. -/
+theorem encodeModelAtoms_beqList_eq_true_iff
+    (left right : List Atom) :
+    Metta.Atom.beqList (encodeModelAtoms left) (encodeModelAtoms right) = true ↔
+      left = right := by
+  cases left with
+  | nil =>
+      cases right <;> simp [encodeModelAtoms, Metta.Atom.beqList]
+  | cons leftHead leftTail =>
+      cases right with
+      | nil => simp [encodeModelAtoms, Metta.Atom.beqList]
+      | cons rightHead rightTail =>
+          simp only [encodeModelAtoms, Metta.Atom.beqList,
+            Bool.and_eq_true, List.cons.injEq]
+          rw [encodeModelAtom_beq_eq_true_iff,
+            encodeModelAtoms_beqList_eq_true_iff]
+termination_by 2 * (sizeOf left + sizeOf right) + 1
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
+
+end
+
+/-- Exact image provenance supplies the inverse round trip needed at the
+native/runtime representation boundary. -/
+theorem encodeModelAtom_decodeModelAtom_of_heImage
+    {leaAtom : Metta.Atom} (image : LeaAtomHEImage leaAtom) :
+    encodeModelAtom (decodeModelAtom leaAtom) = leaAtom := by
+  obtain ⟨atom, rfl⟩ := image
+  simp
+
+/-- List companion of `encodeModelAtom_decodeModelAtom_of_heImage`. -/
+theorem encodeModelAtoms_decodeModelAtoms_of_heImage
+    {leaAtoms : List Metta.Atom} (image : LeaAtomsHEImage leaAtoms) :
+    encodeModelAtoms (decodeModelAtoms leaAtoms) = leaAtoms := by
+  obtain ⟨atoms, rfl⟩ := image
+  simp
+
+/-- Image provenance for a nonempty expression exposes exact round trips for
+its head and tail independently. -/
+theorem heImage_expression_roundtrip_parts
+    {head : Metta.Atom} {tail : List Metta.Atom}
+    (image : LeaAtomHEImage (.expr (head :: tail))) :
+    encodeModelAtom (decodeModelAtom head) = head ∧
+      encodeModelAtoms (decodeModelAtoms tail) = tail := by
+  have roundtrip := encodeModelAtom_decodeModelAtom_of_heImage image
+  simpa [decodeModelAtom, encodeModelAtom,
+    decodeModelAtoms, encodeModelAtoms] using
+      Metta.Atom.expr.inj roundtrip
+
+
+end Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+
+end

@@ -78,21 +78,13 @@ private theorem edgeCrosses_toRotationSystem_edgeOf_iff_transition
         intro hsecond
         apply hsides
         exact propext ⟨fun _ => hsecond, fun _ => hfirst⟩
-      exact ⟨dart.fst, dart.snd, by
-        change dart.fst ∈ s(dart.fst, dart.snd)
-        simp, by
-        change dart.snd ∈ s(dart.fst, dart.snd)
-        simp, hfirst, hsecond⟩
+      exact ⟨dart.fst, dart.snd, Sym2.mem_mk_left dart.fst dart.snd, Sym2.mem_mk_right dart.fst dart.snd, hfirst, hsecond⟩
     · have hsecond : side dart.snd := by
         by_contra hsecond
         apply hsides
         exact propext ⟨fun h => (hfirst h).elim,
           fun h => (hsecond h).elim⟩
-      exact ⟨dart.snd, dart.fst, by
-        change dart.snd ∈ s(dart.fst, dart.snd)
-        simp, by
-        change dart.fst ∈ s(dart.fst, dart.snd)
-        simp, hsecond, hfirst⟩
+      exact ⟨dart.snd, dart.fst, Sym2.mem_mk_right dart.fst dart.snd, Sym2.mem_mk_left dart.fst dart.snd, hsecond, hfirst⟩
 
 /-- The edge image of the side-transition darts on a quotient face is the
 intersection of that face boundary with the exact side-crossing edge set. -/

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.GSLT.WMQueryProofAuthority
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.WMQueryProofAuthority
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
 
 /-!
 # Posterior-valued WM query authority
@@ -17,6 +19,9 @@ certificates.  No extensional equality decision for arbitrary measures is
 assumed here.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.GSLT.WMPosteriorProofAuthority
 
 open Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
@@ -24,7 +29,7 @@ open Mettapedia.GSLT.LanguageDef.KernelAuthority
 open Mettapedia.PLN.Bridges.GSLT.WMQueryProofAuthority
 open Mettapedia.PLN.Evidence.EvidenceClass
 open Mettapedia.PLN.WorldModel
-open Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
+open Mettapedia.PLN.WorldModel.WorldModelAdditive
 open Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
 
 set_option autoImplicit false
@@ -34,17 +39,13 @@ universe uObs uQuery uEvidence uPrior uCertificate uView
 variable {Obs : Type uObs} {Query : Type uQuery} {Ev : Type uEvidence}
 variable {Prior : Type uPrior} [AddCommMonoid Ev]
 
-local instance multisetStateEvidenceType {α : Type uObs} :
-    EvidenceType (Multiset α) :=
-  multisetEvidenceType α
-
 /-- Query extraction whose observation is the complete posterior state. -/
 def posteriorObserve
     (model : ConjugatePosteriorModel Obs Query Ev Prior)
     (prior : Prior) : Multiset Obs → Query → Prior :=
   model.posterior prior
 
-/-- NIK family for posterior-valued queries.  The checker for the posterior
+/-- SemanticService family for posterior-valued queries.  The checker for the posterior
 component is supplied independently, so this construction does not require
 decidable extensional equality on the posterior carrier. -/
 def posteriorFamily

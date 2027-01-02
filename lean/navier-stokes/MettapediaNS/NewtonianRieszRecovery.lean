@@ -43,9 +43,8 @@ theorem memLp_hessian_diagonal_sub {f : Space → ℝ} (hf : ContDiff ℝ ∞ f)
   obtain ⟨C, _, hb⟩ := exists_eLpNorm_newtonianHessian_sub_le i j 2 (by norm_num)
   have h := hb f hf hc
   norm_num only [ENNReal.ofReal_ofNat] at h
-  exact ⟨((contDiff_hessian hf hc i i).sub (contDiff_hessian hf hc j j)).continuous.aestronglyMeasurable,
-    h.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      (hf.continuous.memLp_of_hasCompactSupport hc).eLpNorm_lt_top)⟩
+  exact h.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+      (hf.continuous.memLp_of_hasCompactSupport hc).eLpNorm_lt_top)
 
 /-- The trace is the source, so the trace-free kernel bounds also give
 the complete diagonal Hessian in L2, including its local term. -/
@@ -74,9 +73,8 @@ theorem memLp_hessian {f : Space → ℝ} (hf : ContDiff ℝ ∞ f)
   · obtain ⟨C, _, hb⟩ := exists_eLpNorm_newtonianHessian_le i j hij 2 (by norm_num)
     have h := hb f hf hc
     norm_num only [ENNReal.ofReal_ofNat] at h
-    exact ⟨(contDiff_hessian hf hc i j).continuous.aestronglyMeasurable,
-      h.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-        (hf.continuous.memLp_of_hasCompactSupport hc).eLpNorm_lt_top)⟩
+    exact h.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+        (hf.continuous.memLp_of_hasCompactSupport hc).eLpNorm_lt_top)
 
 /-- The weak Poisson identity for the actual Hessian. Compact support
 belongs to the source and test at this stage; no kernel identity is assumed. -/

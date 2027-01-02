@@ -1,5 +1,11 @@
-import Mettapedia.Languages.Megalodon.EnvironmentKernel
-import Mettapedia.GSLT.LanguageDef.InferenceRuntimeAdequacy
+module
+
+public import Mettapedia.Languages.Megalodon.EnvironmentKernel
+public import Mettapedia.Languages.Megalodon.SortedABTRefinement
+public import Mettapedia.GSLT.LanguageDef.InferenceRuntimeAdequacy
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Megalodon definition and conversion kernel
@@ -12,13 +18,19 @@ the exact type signature used by the existing checked-environment kernel and
 requires the synthesized and declared propositions to have a witnessed common
 reduct.
 
-The conversion presentation covers the beta, delta, and eta steps needed by
-real Megalodon definition-bearing documents.  Eta reuses the already-admitted
-term-shift judgment: shifting the proposed reduct by one reconstructs the
-function beneath the lambda, which is proof-relevant evidence that the bound
-variable is unused.  A general normalization-completeness theorem remains a
-separate obligation.
+The conversion definition covers the beta, delta, and eta steps of
+Megalodon's normalizer, at the term and at the type level.  Eta reuses the
+already-admitted term-shift judgment: shifting the proposed reduct by one
+reconstructs the function beneath the lambda, which is proof-relevant evidence
+that the bound variable is unused.  Type-level eta does the same with a shift
+of the type variables of a term (`shiftTypeInTerm`), whose checked compiler is
+`EnvironmentKernel.compileTypeShiftTerm`.  `ConversionElaboration` proves the normalization
+completeness: every run of the Mathdata normalizer writes an article of this
+calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,6 +48,7 @@ attribute [local simp]
   EnvironmentKernel.plainType EnvironmentKernel.baseHasType
   EnvironmentKernel.baseProves EnvironmentKernel.proves
   EnvironmentKernel.knownMember EnvironmentKernel.shiftType
+  EnvironmentKernel.shiftTypeInTerm
   EnvironmentKernel.substituteType EnvironmentKernel.substituteTypeInTerm
   EnvironmentKernel.shiftProofContext EnvironmentKernel.substituteTerm
   EnvironmentKernel.checksDocument EnvironmentKernel.a EnvironmentKernel.m
@@ -44,6 +57,16 @@ attribute [local simp]
   EnvironmentKernel.shiftTypeVarSuccRule
   EnvironmentKernel.shiftTypePropRule EnvironmentKernel.shiftTypeBaseRule
   EnvironmentKernel.shiftTypeArrRule EnvironmentKernel.shiftTypeAllRule
+  EnvironmentKernel.shiftTypeTermVarRule
+  EnvironmentKernel.shiftTypeTermNamedRule
+  EnvironmentKernel.shiftTypeTermPrimRule
+  EnvironmentKernel.shiftTypeTermAppRule
+  EnvironmentKernel.shiftTypeTermLamRule
+  EnvironmentKernel.shiftTypeTermImpRule
+  EnvironmentKernel.shiftTypeTermAllRule
+  EnvironmentKernel.shiftTypeTermTypeAppRule
+  EnvironmentKernel.shiftTypeTermTypeLamRule
+  EnvironmentKernel.shiftTypeTermTypeAllRule
   EnvironmentKernel.substituteTypeVarEqualRule
   EnvironmentKernel.substituteTypeVarBelowRule
   EnvironmentKernel.substituteTypeVarAboveRule
@@ -112,21 +135,25 @@ def shiftTypeContext
     (amount cutoff source target : Pattern) : Pattern :=
   a "MShiftTypeContext" [amount, cutoff, source, target]
 
-private def definitionMember
+def definitionMember
     (declarations name type body : Pattern) : Pattern :=
   a "MDefinitionMember" [declarations, name, type, body]
 
-private def substituteTerm
+def substituteTerm
     (index replacement body result : Pattern) : Pattern :=
   a "MSubstituteTerm" [index, replacement, body, result]
 
-private def substituteTypeInTerm
+def substituteTypeInTerm
     (index replacement body result : Pattern) : Pattern :=
   a "MSubstituteTypeInTerm" [index, replacement, body, result]
 
-private def shiftTerm
+def shiftTerm
     (amount cutoff source target : Pattern) : Pattern :=
   a "MShiftTerm" [amount, cutoff, source, target]
+
+def shiftTypeInTerm
+    (amount cutoff source target : Pattern) : Pattern :=
+  a "MShiftTypeInTerm" [amount, cutoff, source, target]
 
 def reduces
     (declarations source target : Pattern) : Pattern :=
@@ -172,7 +199,7 @@ def projectNilRule : RuleSchema :=
   rule "megalodon-def-project-nil" [] []
     (projectSignature (a "MDeclNil") (a "MSigNil"))
 
-private def projectParameterRule : RuleSchema :=
+def projectParameterRule : RuleSchema :=
   rule "megalodon-def-project-parameter"
     ["name", "type", "tail", "tailSignature"]
     [projectSignature (m "tail") (m "tailSignature")]
@@ -196,16 +223,16 @@ def polyTypePlainRule : RuleSchema :=
     [EnvironmentKernel.plainType (m "depth") (m "type")]
     (polyType (m "depth") (m "type"))
 
-private def polyTypeAllRule : RuleSchema :=
+def polyTypeAllRule : RuleSchema :=
   rule "megalodon-def-poly-type-all" ["depth", "body"]
     [polyType (a "MNSucc" [m "depth"]) (m "body")]
     (polyType (m "depth") (a "MTpAll" [m "body"]))
 
-private def declarationsValidNilRule : RuleSchema :=
+def declarationsValidNilRule : RuleSchema :=
   rule "megalodon-def-declarations-valid-nil" [] []
     (declarationsValid (a "MDeclNil") (a "MSigNil"))
 
-private def declarationsValidParameterRule : RuleSchema :=
+def declarationsValidParameterRule : RuleSchema :=
   rule "megalodon-def-declarations-valid-parameter"
     ["name", "type", "tail", "tailSignature"]
     [ polyType (a "MNZero") (m "type"),
@@ -214,7 +241,7 @@ private def declarationsValidParameterRule : RuleSchema :=
       (a "MDeclParameter" [m "name", m "type", m "tail"])
       (a "MSigCons" [m "name", m "type", m "tailSignature"]))
 
-private def declarationsValidDefinitionRule : RuleSchema :=
+def declarationsValidDefinitionRule : RuleSchema :=
   rule "megalodon-def-declarations-valid-definition"
     ["name", "type", "body", "tail", "tailSignature"]
     [ polyType (a "MNZero") (m "type"),
@@ -229,13 +256,13 @@ private def declarationsValidDefinitionRule : RuleSchema :=
 
 /-! ## Term-level type abstraction and application -/
 
-private def shiftTypeContextNilRule : RuleSchema :=
+def shiftTypeContextNilRule : RuleSchema :=
   rule "megalodon-def-shift-type-context-nil"
     ["amount", "cutoff"] []
     (shiftTypeContext (m "amount") (m "cutoff")
       (a "MTyCtxNil") (a "MTyCtxNil"))
 
-private def shiftTypeContextConsRule : RuleSchema :=
+def shiftTypeContextConsRule : RuleSchema :=
   rule "megalodon-def-shift-type-context-cons"
     ["amount", "cutoff", "head", "headResult", "tail", "tailResult"]
     [ EnvironmentKernel.shiftType
@@ -246,7 +273,7 @@ private def shiftTypeContextConsRule : RuleSchema :=
       (a "MTyCtxCons" [m "head", m "tail"])
       (a "MTyCtxCons" [m "headResult", m "tailResult"]))
 
-private def termTypeAppRule : RuleSchema :=
+def termTypeAppRule : RuleSchema :=
   rule "megalodon-def-term-type-app"
     ["signature", "typeDepth", "context", "function", "body", "type",
       "result"]
@@ -260,7 +287,7 @@ private def termTypeAppRule : RuleSchema :=
       (m "signature") (m "typeDepth") (m "context")
       (a "MTmTypeApp" [m "function", m "type"]) (m "result"))
 
-private def termTypeLamRule : RuleSchema :=
+def termTypeLamRule : RuleSchema :=
   rule "megalodon-def-term-type-lam"
     ["signature", "typeDepth", "context", "shiftedContext", "body",
       "bodyType"]
@@ -273,7 +300,7 @@ private def termTypeLamRule : RuleSchema :=
       (m "signature") (m "typeDepth") (m "context")
       (a "MTmTypeLam" [m "body"]) (a "MTpAll" [m "bodyType"]))
 
-private def definitionHereRule : RuleSchema :=
+def definitionHereRule : RuleSchema :=
   rule "megalodon-def-member-here"
     ["name", "type", "body", "tail"] []
     (definitionMember
@@ -281,7 +308,7 @@ private def definitionHereRule : RuleSchema :=
         [m "name", m "type", m "body", m "tail"])
       (m "name") (m "type") (m "body"))
 
-private def definitionThereParameterRule : RuleSchema :=
+def definitionThereParameterRule : RuleSchema :=
   rule "megalodon-def-member-there-parameter"
     ["headName", "headType", "tail", "name", "type", "body"]
     [definitionMember (m "tail") (m "name") (m "type") (m "body")]
@@ -289,7 +316,7 @@ private def definitionThereParameterRule : RuleSchema :=
       (a "MDeclParameter" [m "headName", m "headType", m "tail"])
       (m "name") (m "type") (m "body"))
 
-private def definitionThereDefinitionRule : RuleSchema :=
+def definitionThereDefinitionRule : RuleSchema :=
   rule "megalodon-def-member-there-definition"
     ["headName", "headType", "headBody", "tail", "name", "type", "body"]
     [definitionMember (m "tail") (m "name") (m "type") (m "body")]
@@ -300,14 +327,14 @@ private def definitionThereDefinitionRule : RuleSchema :=
 
 /-! ## One beta-delta reduction, closed under every term constructor -/
 
-private def reduceDeltaRule : RuleSchema :=
+def reduceDeltaRule : RuleSchema :=
   rule "megalodon-def-reduce-delta"
     ["declarations", "name", "type", "body"]
     [definitionMember (m "declarations") (m "name") (m "type") (m "body")]
     (reduces (m "declarations")
       (a "MTmNamed" [m "name"]) (m "body"))
 
-private def reduceBetaRule : RuleSchema :=
+def reduceBetaRule : RuleSchema :=
   rule "megalodon-def-reduce-beta"
     ["declarations", "type", "body", "argument", "result"]
     [substituteTerm (a "MNZero") (m "argument") (m "body") (m "result")]
@@ -316,7 +343,7 @@ private def reduceBetaRule : RuleSchema :=
         [a "MTmLam" [m "type", m "body"], m "argument"])
       (m "result"))
 
-private def reduceTypeBetaRule : RuleSchema :=
+def reduceTypeBetaRule : RuleSchema :=
   rule "megalodon-def-reduce-type-beta"
     ["declarations", "body", "type", "result"]
     [substituteTypeInTerm (a "MNZero") (m "type") (m "body") (m "result")]
@@ -326,7 +353,7 @@ private def reduceTypeBetaRule : RuleSchema :=
 
 /-- Eta contraction uses the inherited proof-relevant shift relation as the
 unused-binder witness: lifting `result` by one must reconstruct `function`. -/
-private def reduceEtaRule : RuleSchema :=
+def reduceEtaRule : RuleSchema :=
   rule "megalodon-def-reduce-eta"
     ["declarations", "type", "function", "result"]
     [shiftTerm (a "MNSucc" [a "MNZero"]) (a "MNZero")
@@ -337,7 +364,20 @@ private def reduceEtaRule : RuleSchema :=
           [m "function", a "MTmVar" [a "MNZero"]]])
       (m "result"))
 
-private def reduceAppFunctionRule : RuleSchema :=
+/-- Type-level eta contraction uses the type shift as the unused-binder
+witness: lifting the type variables of `result` by one must reconstruct
+`function`. -/
+def reduceTypeEtaRule : RuleSchema :=
+  rule "megalodon-def-reduce-type-eta"
+    ["declarations", "function", "result"]
+    [shiftTypeInTerm (a "MNSucc" [a "MNZero"]) (a "MNZero")
+      (m "result") (m "function")]
+    (reduces (m "declarations")
+      (a "MTmTypeLam"
+        [a "MTmTypeApp" [m "function", a "MTpVar" [a "MNZero"]]])
+      (m "result"))
+
+def reduceAppFunctionRule : RuleSchema :=
   rule "megalodon-def-reduce-app-function"
     ["declarations", "function", "functionResult", "argument"]
     [reduces (m "declarations") (m "function") (m "functionResult")]
@@ -353,7 +393,7 @@ def reduceAppArgumentRule : RuleSchema :=
       (a "MTmApp" [m "function", m "argument"])
       (a "MTmApp" [m "function", m "argumentResult"]))
 
-private def reduceLamBodyRule : RuleSchema :=
+def reduceLamBodyRule : RuleSchema :=
   rule "megalodon-def-reduce-lam-body"
     ["declarations", "type", "body", "bodyResult"]
     [reduces (m "declarations") (m "body") (m "bodyResult")]
@@ -361,7 +401,7 @@ private def reduceLamBodyRule : RuleSchema :=
       (a "MTmLam" [m "type", m "body"])
       (a "MTmLam" [m "type", m "bodyResult"]))
 
-private def reduceImpDomainRule : RuleSchema :=
+def reduceImpDomainRule : RuleSchema :=
   rule "megalodon-def-reduce-imp-domain"
     ["declarations", "domain", "domainResult", "codomain"]
     [reduces (m "declarations") (m "domain") (m "domainResult")]
@@ -377,7 +417,7 @@ def reduceImpCodomainRule : RuleSchema :=
       (a "MTmImp" [m "domain", m "codomain"])
       (a "MTmImp" [m "domain", m "codomainResult"]))
 
-private def reduceAllBodyRule : RuleSchema :=
+def reduceAllBodyRule : RuleSchema :=
   rule "megalodon-def-reduce-all-body"
     ["declarations", "type", "body", "bodyResult"]
     [reduces (m "declarations") (m "body") (m "bodyResult")]
@@ -385,7 +425,7 @@ private def reduceAllBodyRule : RuleSchema :=
       (a "MTmAll" [m "type", m "body"])
       (a "MTmAll" [m "type", m "bodyResult"]))
 
-private def reduceTypeAppFunctionRule : RuleSchema :=
+def reduceTypeAppFunctionRule : RuleSchema :=
   rule "megalodon-def-reduce-type-app-function"
     ["declarations", "function", "functionResult", "type"]
     [reduces (m "declarations") (m "function") (m "functionResult")]
@@ -393,7 +433,7 @@ private def reduceTypeAppFunctionRule : RuleSchema :=
       (a "MTmTypeApp" [m "function", m "type"])
       (a "MTmTypeApp" [m "functionResult", m "type"]))
 
-private def reduceTypeLamBodyRule : RuleSchema :=
+def reduceTypeLamBodyRule : RuleSchema :=
   rule "megalodon-def-reduce-type-lam-body"
     ["declarations", "body", "bodyResult"]
     [reduces (m "declarations") (m "body") (m "bodyResult")]
@@ -401,7 +441,7 @@ private def reduceTypeLamBodyRule : RuleSchema :=
       (a "MTmTypeLam" [m "body"])
       (a "MTmTypeLam" [m "bodyResult"]))
 
-private def reduceTypeAllBodyRule : RuleSchema :=
+def reduceTypeAllBodyRule : RuleSchema :=
   rule "megalodon-def-reduce-type-all-body"
     ["declarations", "body", "bodyResult"]
     [reduces (m "declarations") (m "body") (m "bodyResult")]
@@ -453,7 +493,7 @@ the authored domain but places its reduced representative in the proof
 context.  The rules below expose each such choice as replayable evidence.
 -/
 
-private def propositionPlainRule : RuleSchema :=
+def propositionPlainRule : RuleSchema :=
   rule "megalodon-def-proposition-plain"
     ["declarations", "signature", "typeDepth", "termContext", "source",
       "target"]
@@ -466,7 +506,7 @@ private def propositionPlainRule : RuleSchema :=
       (m "declarations") (m "signature") (m "typeDepth")
       (m "termContext") (m "source") (m "target"))
 
-private def propositionTypeAllRule : RuleSchema :=
+def propositionTypeAllRule : RuleSchema :=
   rule "megalodon-def-proposition-type-all"
     ["declarations", "signature", "typeDepth", "termContext", "sourceBody",
       "targetBody"]
@@ -479,7 +519,7 @@ private def propositionTypeAllRule : RuleSchema :=
       (m "termContext") (a "MTmTypeAll" [m "sourceBody"])
       (a "MTmTypeAll" [m "targetBody"]))
 
-private def fullConvertRule : RuleSchema :=
+def fullConvertRule : RuleSchema :=
   rule "megalodon-def-proof-convert"
     ["primitives", "declarations", "known", "typeDepth", "termContext",
       "proofContext", "source", "target"]
@@ -493,11 +533,17 @@ private def fullConvertRule : RuleSchema :=
         [m "primitives", m "declarations", m "known"])
       (m "typeDepth") (m "termContext") (m "proofContext") (m "target"))
 
-private def fullImpIntroRule : RuleSchema :=
+/-- A proof-lambda hypothesis has ordinary type `Prop`, even though the
+general proposition representative also supports prefix type quantification.
+The extra typing premise matches the native `PLam` check. -/
+def fullImpIntroRule : RuleSchema :=
   rule "megalodon-def-proof-imp-intro"
     ["primitives", "declarations", "signature", "known", "typeDepth",
       "termContext", "proofContext", "sourceDomain", "domain", "codomain"]
-    [ propositionRepresentative
+    [ EnvironmentKernel.baseHasType
+        (m "signature") (m "typeDepth") (m "termContext")
+        (m "sourceDomain") (a "MTpProp"),
+      propositionRepresentative
         (m "declarations") (m "signature") (m "typeDepth")
         (m "termContext") (m "sourceDomain") (m "domain"),
       fullProves
@@ -512,7 +558,7 @@ private def fullImpIntroRule : RuleSchema :=
       (m "typeDepth") (m "termContext") (m "proofContext")
       (a "MTmImp" [m "domain", m "codomain"]))
 
-private def fullImpElimRule : RuleSchema :=
+def fullImpElimRule : RuleSchema :=
   rule "megalodon-def-proof-imp-elim"
     ["environment", "typeDepth", "termContext", "proofContext", "domain",
       "codomain"]
@@ -523,7 +569,7 @@ private def fullImpElimRule : RuleSchema :=
     (fullProves (m "environment") (m "typeDepth") (m "termContext")
       (m "proofContext") (m "codomain"))
 
-private def fullAllIntroRule : RuleSchema :=
+def fullAllIntroRule : RuleSchema :=
   rule "megalodon-def-proof-all-intro"
     ["environment", "typeDepth", "termContext", "proofContext",
       "shiftedProofContext", "type", "body"]
@@ -537,7 +583,7 @@ private def fullAllIntroRule : RuleSchema :=
     (fullProves (m "environment") (m "typeDepth") (m "termContext")
       (m "proofContext") (a "MTmAll" [m "type", m "body"]))
 
-private def fullAllElimRule : RuleSchema :=
+def fullAllElimRule : RuleSchema :=
   rule "megalodon-def-proof-all-elim"
     ["primitives", "declarations", "signature", "known", "typeDepth",
       "termContext", "proofContext", "type", "body", "argument",
@@ -561,7 +607,7 @@ private def fullAllElimRule : RuleSchema :=
         [m "primitives", m "declarations", m "known"])
       (m "typeDepth") (m "termContext") (m "proofContext") (m "result"))
 
-private def fullTypeElimRule : RuleSchema :=
+def fullTypeElimRule : RuleSchema :=
   rule "megalodon-def-proof-type-elim"
     ["environment", "typeDepth", "termContext", "proofContext", "body",
       "type", "result"]
@@ -573,7 +619,7 @@ private def fullTypeElimRule : RuleSchema :=
     (fullProves (m "environment") (m "typeDepth") (m "termContext")
       (m "proofContext") (m "result"))
 
-private def fullTypeIntroRule : RuleSchema :=
+def fullTypeIntroRule : RuleSchema :=
   rule "megalodon-def-proof-type-intro"
     ["environment", "typeDepth", "body"]
     [ fullProves (m "environment") (a "MNSucc" [m "typeDepth"])
@@ -592,7 +638,7 @@ def additionalConstructors : List (String × Nat) :=
     ("MFullEnvironment", 3), ("MScopedTerm", 2),
     (definitionParameterName, 0), (identityDefinitionName, 0) ]
 
-private def additionalJudgments : List JudgmentDecl :=
+def additionalJudgments : List JudgmentDecl :=
   [ { head := "MProjectSignature", arity := 2 },
     { head := "MPolyType", arity := 2 },
     { head := "MTermDeclarationsValid", arity := 2 },
@@ -604,7 +650,7 @@ private def additionalJudgments : List JudgmentDecl :=
     { head := "MDefinitionPropositionRepresentative", arity := 6 },
     { head := "MDefinitionProves", arity := 5 } ]
 
-private def additionalRules : List RuleSchema :=
+def additionalRules : List RuleSchema :=
   [ projectNilRule, projectParameterRule, projectDefinitionRule,
     polyTypePlainRule, polyTypeAllRule,
     declarationsValidNilRule, declarationsValidParameterRule,
@@ -622,7 +668,7 @@ private def additionalRules : List RuleSchema :=
     propositionPlainRule, propositionTypeAllRule,
     fullConvertRule, fullImpIntroRule, fullImpElimRule,
     fullAllIntroRule, fullAllElimRule,
-    fullTypeElimRule, fullTypeIntroRule ]
+    fullTypeElimRule, fullTypeIntroRule, reduceTypeEtaRule ]
 
 def definition : CalculusLanguageDef :=
   { EnvironmentKernel.definition with
@@ -637,242 +683,177 @@ def definition : CalculusLanguageDef :=
       { judgmentHead := "MDefinitionConverts"
         version := "megalodon-beta-delta-eta-v1" } }
 
-def presentation : Presentation := definition.toNested
-
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
-theorem presentation_valid : presentation.isValidV2 = true := by
-  have hvalidate : presentation.language.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [presentation, definition, additionalConstructors,
-        definitionParameterName, identityDefinitionName,
-        EnvironmentKernel.definition, EnvironmentKernel.additionalConstructors,
-        MathdataKernel.polymorphicReuseName,
-        EnvironmentKernel.implicationReuseTermName,
-        EnvironmentKernel.implicationReuseKnownName,
-        PolymorphicKernel.definition, TermQuantifiedKernel.definition,
-        TermQuantifiedKernel.constructors,
-        TermQuantifiedKernel.expressionType,
-        TermQuantifiedKernel.expressionConstructor,
-        LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
-        TypeExpr.baseNames]
-  unfold Presentation.isValidV2 Presentation.isValidV1
-  rw [hvalidate]
-  simp (config := { maxSteps := 5000000, decide := true })
-    [ presentation, definition, additionalConstructors,
-      definitionParameterName, identityDefinitionName,
-      additionalJudgments, additionalRules,
-      Presentation.ruleIds, Presentation.judgmentSignatureValid,
-      Presentation.judgmentHeads, Presentation.conversionDeclarationValid,
-      Presentation.lookupJudgment?, RuleSchema.isValidIn,
-      RuleSchema.isValidV1, RuleSchema.metavariableNames,
-      RuleSchema.occurrences, RuleSchema.patterns,
-      patternMetavariableOccurrencesAt, patternsMetavariableOccurrencesAt,
-      patternHasNoCollectionRest, patternsHaveNoCollectionRest,
-      Presentation.judgmentSchemaValid, fixedConstructorsValid,
-      fixedConstructorListsValid, languageHasConstructorArity,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, Pattern.hasCanonicalBinderMetadata,
-      Pattern.hasCanonicalBinderMetadataList, Pattern.zipHead,
-      Pattern.mapHead, Pattern.evalHead,
-      projectNilRule, projectParameterRule, projectDefinitionRule,
-      polyTypePlainRule, polyTypeAllRule,
-      declarationsValidNilRule, declarationsValidParameterRule,
-      declarationsValidDefinitionRule,
-      shiftTypeContextNilRule, shiftTypeContextConsRule,
-      termTypeAppRule, termTypeLamRule,
-      definitionHereRule, definitionThereParameterRule,
-      definitionThereDefinitionRule,
-      reduceDeltaRule, reduceBetaRule, reduceTypeBetaRule, reduceEtaRule,
-      reduceAppFunctionRule, reduceAppArgumentRule, reduceLamBodyRule,
-      reduceImpDomainRule, reduceImpCodomainRule, reduceAllBodyRule,
-      reduceTypeAppFunctionRule, reduceTypeLamBodyRule,
-      reduceTypeAllBodyRule, pathReflRule, pathStepRule,
-      conversionCommonRule, fullProofRule,
-      propositionPlainRule, propositionTypeAllRule,
-      fullConvertRule, fullImpIntroRule, fullImpElimRule,
-      fullAllIntroRule, fullAllElimRule,
-      fullTypeElimRule, fullTypeIntroRule,
-      rule, ruleId, projectSignature, polyType, declarationsValid,
-      shiftTypeContext,
-      definitionMember, substituteTerm,
-      substituteTypeInTerm, shiftTerm, reduces, reductionPath, converts,
-      scopedTerm, propositionRepresentative,
-      baseProves, fullProves, a, m,
-      EnvironmentKernel.definition, EnvironmentKernel.additionalConstructors,
-      EnvironmentKernel.additionalJudgments, EnvironmentKernel.additionalRules,
-      MathdataKernel.polymorphicReuseName,
-      EnvironmentKernel.implicationReuseTermName,
-      EnvironmentKernel.implicationReuseKnownName,
-      PolymorphicKernel.definition, PolymorphicKernel.additionalJudgments,
-      PolymorphicKernel.additionalRules, PolymorphicKernel.rule,
-      PolymorphicKernel.ruleId, PolymorphicKernel.plainVarRule,
-      PolymorphicKernel.plainPropRule, PolymorphicKernel.plainBaseRule,
-      PolymorphicKernel.plainArrRule, PolymorphicKernel.typeVarZeroRule,
-      PolymorphicKernel.typeVarSuccRule, PolymorphicKernel.typeNamedZeroRule,
-      PolymorphicKernel.typeNamedSuccRule, PolymorphicKernel.typeAppRule,
-      PolymorphicKernel.typeLamRule, PolymorphicKernel.typeImpRule,
-      PolymorphicKernel.typeAllRule, PolymorphicKernel.proofHypZeroRule,
-      PolymorphicKernel.proofHypSuccRule,
-      PolymorphicKernel.proofImpIntroRule,
-      PolymorphicKernel.proofImpElimRule,
-      PolymorphicKernel.proofAllIntroRule,
-      PolymorphicKernel.proofAllElimRule,
-      PolymorphicKernel.proofTypeIntroRule,
-      PolymorphicKernel.plainType, PolymorphicKernel.hasType,
-      PolymorphicKernel.proves, PolymorphicKernel.lessThan,
-      PolymorphicKernel.shiftProofContext,
-      PolymorphicKernel.substituteTerm, PolymorphicKernel.a,
-      PolymorphicKernel.m,
-      TermQuantifiedKernel.definition, TermQuantifiedKernel.constructors,
-      TermQuantifiedKernel.rules, TermQuantifiedKernel.expressionType,
-      TermQuantifiedKernel.expressionConstructor,
-      TermQuantifiedKernel.rule, TermQuantifiedKernel.ruleId,
-      TermQuantifiedKernel.addZeroRule, TermQuantifiedKernel.addSuccRule,
-      TermQuantifiedKernel.lessZeroRule, TermQuantifiedKernel.lessSuccRule,
-      TermQuantifiedKernel.shiftVarAtZeroRule,
-      TermQuantifiedKernel.shiftVarBelowRule,
-      TermQuantifiedKernel.shiftVarSuccRule,
-      TermQuantifiedKernel.shiftNamedRule, TermQuantifiedKernel.shiftAppRule,
-      TermQuantifiedKernel.shiftImpRule, TermQuantifiedKernel.shiftAllRule,
-      TermQuantifiedKernel.shiftProofNilRule,
-      TermQuantifiedKernel.shiftProofConsRule,
-      TermQuantifiedKernel.substVarEqualRule,
-      TermQuantifiedKernel.substVarBelowRule,
-      TermQuantifiedKernel.substVarAboveRule,
-      TermQuantifiedKernel.substNamedRule,
-      TermQuantifiedKernel.substAppRule, TermQuantifiedKernel.substImpRule,
-      TermQuantifiedKernel.substAllRule,
-      TermQuantifiedKernel.typeVarZeroRule,
-      TermQuantifiedKernel.typeVarSuccRule,
-      TermQuantifiedKernel.typeNamedZeroRule,
-      TermQuantifiedKernel.typeNamedSuccRule,
-      TermQuantifiedKernel.typeAppRule, TermQuantifiedKernel.typeImpRule,
-      TermQuantifiedKernel.typeAllRule,
-      TermQuantifiedKernel.proofHypZeroRule,
-      TermQuantifiedKernel.proofHypSuccRule,
-      TermQuantifiedKernel.proofImpIntroRule,
-      TermQuantifiedKernel.proofImpElimRule,
-      TermQuantifiedKernel.proofAllIntroRule,
-      TermQuantifiedKernel.proofAllElimRule,
-      TermQuantifiedKernel.addNat, TermQuantifiedKernel.lessThan,
-      TermQuantifiedKernel.shiftTerm,
-      TermQuantifiedKernel.shiftProofContext,
-      TermQuantifiedKernel.substituteTerm, TermQuantifiedKernel.hasType,
-      TermQuantifiedKernel.proves, TermQuantifiedKernel.a,
-      TermQuantifiedKernel.m, List.eraseDups, List.eraseDupsBy]
+theorem definition_valid : definition.isValid = true := by
+  decide +kernel
 
-def validated : ValidatedPresentation := ⟨presentation, presentation_valid⟩
+def validated : ValidatedCalculusLanguageDef := ⟨definition, definition_valid⟩
 
-@[simp] private theorem lookup_projectNilRule :
-    presentation.lookupRule? (ruleId "megalodon-def-project-nil") =
+@[simp] theorem lookup_projectNilRule :
+    definition.lookupRule? (ruleId "megalodon-def-project-nil") =
       some projectNilRule := by
   rfl
 
-@[simp] private theorem lookup_projectParameterRule :
-    presentation.lookupRule? (ruleId "megalodon-def-project-parameter") =
+@[simp] theorem lookup_projectParameterRule :
+    definition.lookupRule? (ruleId "megalodon-def-project-parameter") =
       some projectParameterRule := by
   rfl
 
-@[simp] private theorem lookup_projectDefinitionRule :
-    presentation.lookupRule? (ruleId "megalodon-def-project-definition") =
+@[simp] theorem lookup_projectDefinitionRule :
+    definition.lookupRule? (ruleId "megalodon-def-project-definition") =
       some projectDefinitionRule := by
   rfl
 
-@[simp] private theorem lookup_definitionHereRule :
-    presentation.lookupRule? (ruleId "megalodon-def-member-here") =
+@[simp] theorem lookup_definitionHereRule :
+    definition.lookupRule? (ruleId "megalodon-def-member-here") =
       some definitionHereRule := by
   rfl
 
-@[simp] private theorem lookup_reduceDeltaRule :
-    presentation.lookupRule? (ruleId "megalodon-def-reduce-delta") =
+@[simp] theorem lookup_reduceDeltaRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-delta") =
       some reduceDeltaRule := by
   rfl
 
-@[simp] private theorem lookup_reduceBetaRule :
-    presentation.lookupRule? (ruleId "megalodon-def-reduce-beta") =
+@[simp] theorem lookup_reduceBetaRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-beta") =
       some reduceBetaRule := by
   rfl
 
-@[simp] private theorem lookup_reduceEtaRule :
-    presentation.lookupRule? (ruleId "megalodon-def-reduce-eta") =
+@[simp] theorem lookup_reduceEtaRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-eta") =
       some reduceEtaRule := by
   rfl
 
-@[simp] private theorem lookup_reduceAppFunctionRule :
-    presentation.lookupRule? (ruleId "megalodon-def-reduce-app-function") =
+@[simp] theorem lookup_reduceAppFunctionRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-app-function") =
       some reduceAppFunctionRule := by
   rfl
 
-@[simp] private theorem lookup_reduceImpDomainRule :
-    presentation.lookupRule? (ruleId "megalodon-def-reduce-imp-domain") =
+@[simp] theorem lookup_reduceImpDomainRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-imp-domain") =
       some reduceImpDomainRule := by
   rfl
 
-@[simp] private theorem lookup_reduceImpCodomainRule :
-    presentation.lookupRule? (ruleId "megalodon-def-reduce-imp-codomain") =
+@[simp] theorem lookup_reduceImpCodomainRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-imp-codomain") =
       some reduceImpCodomainRule := by
   rfl
 
-@[simp] private theorem lookup_pathReflRule :
-    presentation.lookupRule? (ruleId "megalodon-def-path-refl") =
+@[simp] theorem lookup_pathReflRule :
+    definition.lookupRule? (ruleId "megalodon-def-path-refl") =
       some pathReflRule := by
   rfl
 
-@[simp] private theorem lookup_pathStepRule :
-    presentation.lookupRule? (ruleId "megalodon-def-path-step") =
+@[simp] theorem lookup_pathStepRule :
+    definition.lookupRule? (ruleId "megalodon-def-path-step") =
       some pathStepRule := by
   rfl
 
-@[simp] private theorem lookup_conversionCommonRule :
-    presentation.lookupRule? (ruleId "megalodon-def-conversion-common") =
+@[simp] theorem lookup_conversionCommonRule :
+    definition.lookupRule? (ruleId "megalodon-def-conversion-common") =
       some conversionCommonRule := by
   rfl
 
-@[simp] private theorem lookup_fullProofRule :
-    presentation.lookupRule? (ruleId "megalodon-def-proof") =
+@[simp] theorem lookup_fullProofRule :
+    definition.lookupRule? (ruleId "megalodon-def-proof") =
       some fullProofRule := by
   rfl
 
-@[simp] private theorem lookup_environmentProofBaseRule :
-    presentation.lookupRule? (ruleId "megalodon-env-proof-base") =
+@[simp] theorem lookup_environmentProofBaseRule :
+    definition.lookupRule? (ruleId "megalodon-env-proof-base") =
       some EnvironmentKernel.proofBaseRule := by
   rfl
 
-@[simp] private theorem lookup_typeNamedZeroRule :
-    presentation.lookupRule? (ruleId "megalodon-poly-term-named-zero") =
+@[simp] theorem lookup_typeNamedZeroRule :
+    definition.lookupRule? (ruleId "megalodon-poly-term-named-zero") =
       some PolymorphicKernel.typeNamedZeroRule := by
   rfl
 
-@[simp] private theorem lookup_typeNamedSuccRule :
-    presentation.lookupRule? (ruleId "megalodon-poly-term-named-succ") =
+@[simp] theorem lookup_typeNamedSuccRule :
+    definition.lookupRule? (ruleId "megalodon-poly-term-named-succ") =
       some PolymorphicKernel.typeNamedSuccRule := by
   rfl
 
-@[simp] private theorem lookup_typeAppRule :
-    presentation.lookupRule? (ruleId "megalodon-poly-term-app") =
+@[simp] theorem lookup_typeAppRule :
+    definition.lookupRule? (ruleId "megalodon-poly-term-app") =
       some PolymorphicKernel.typeAppRule := by
   rfl
 
-@[simp] private theorem lookup_proofHypZeroRule :
-    presentation.lookupRule? (ruleId "megalodon-poly-proof-hyp-zero") =
+@[simp] theorem lookup_proofHypZeroRule :
+    definition.lookupRule? (ruleId "megalodon-poly-proof-hyp-zero") =
       some PolymorphicKernel.proofHypZeroRule := by
   rfl
 
-@[simp] private theorem lookup_proofImpIntroRule :
-    presentation.lookupRule? (ruleId "megalodon-poly-proof-imp-intro") =
+@[simp] theorem lookup_proofImpIntroRule :
+    definition.lookupRule? (ruleId "megalodon-poly-proof-imp-intro") =
       some PolymorphicKernel.proofImpIntroRule := by
   rfl
 
-@[simp] private theorem lookup_shiftNamedRule :
-    presentation.lookupRule? (ruleId "megalodon-term-shift-named") =
+@[simp] theorem lookup_shiftNamedRule :
+    definition.lookupRule? (ruleId "megalodon-term-shift-named") =
       some TermQuantifiedKernel.shiftNamedRule := by
   rfl
 
-@[simp] private theorem lookup_substVarEqualRule :
-    presentation.lookupRule? (ruleId "megalodon-term-subst-var-equal") =
+@[simp] theorem lookup_substVarEqualRule :
+    definition.lookupRule? (ruleId "megalodon-term-subst-var-equal") =
       some TermQuantifiedKernel.substVarEqualRule := by
   rfl
+
+section Lookups
+
+set_option maxRecDepth 100000
+
+@[simp] theorem lookup_definitionThereParameterRule :
+    definition.lookupRule? (ruleId "megalodon-def-member-there-parameter") =
+      some definitionThereParameterRule := by
+  rfl
+
+@[simp] theorem lookup_definitionThereDefinitionRule :
+    definition.lookupRule? (ruleId "megalodon-def-member-there-definition") =
+      some definitionThereDefinitionRule := by
+  rfl
+
+@[simp] theorem lookup_reduceTypeBetaRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-type-beta") =
+      some reduceTypeBetaRule := by
+  rfl
+
+@[simp] theorem lookup_reduceTypeEtaRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-type-eta") =
+      some reduceTypeEtaRule := by
+  rfl
+
+@[simp] theorem lookup_reduceAppArgumentRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-app-argument") =
+      some reduceAppArgumentRule := by
+  rfl
+
+@[simp] theorem lookup_reduceLamBodyRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-lam-body") =
+      some reduceLamBodyRule := by
+  rfl
+
+@[simp] theorem lookup_reduceAllBodyRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-all-body") =
+      some reduceAllBodyRule := by
+  rfl
+
+@[simp] theorem lookup_reduceTypeAppFunctionRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-type-app-function") =
+      some reduceTypeAppFunctionRule := by
+  rfl
+
+@[simp] theorem lookup_reduceTypeLamBodyRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-type-lam-body") =
+      some reduceTypeLamBodyRule := by
+  rfl
+
+@[simp] theorem lookup_reduceTypeAllBodyRule :
+    definition.lookupRule? (ruleId "megalodon-def-reduce-type-all-body") =
+      some reduceTypeAllBodyRule := by
+  rfl
+
+end Lookups
 
 def coGSLTDefinition : ExtendedLanguageDef calculusLayer :=
   definition.toExtended
@@ -969,16 +950,16 @@ def encodeFullEnvironment (environment : MathdataKernel.Environment) : Pattern :
       encodeTermDeclarations environment.terms,
       EnvironmentKernel.encodeKnown environment.known ]
 
-private def node (id : String) (arguments : List Pattern)
+def node (id : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node { ruleId := ruleId id, arguments } children
 
-private abbrev ENat := TermQuantifiedKernel.encodeNat
-private abbrev ETp := TermQuantifiedKernel.encodeTp
-private abbrev ETm := TermQuantifiedKernel.encodeTm
-private abbrev ETyCtx := TermQuantifiedKernel.encodeTypeContext
-private abbrev EPfCtx := TermQuantifiedKernel.encodeProofContext
-private abbrev ESig := TermQuantifiedKernel.encodeSignature
+abbrev ENat := TermQuantifiedKernel.encodeNat
+abbrev ETp := TermQuantifiedKernel.encodeTp
+abbrev ETm := TermQuantifiedKernel.encodeTm
+abbrev ETyCtx := TermQuantifiedKernel.encodeTypeContext
+abbrev EPfCtx := TermQuantifiedKernel.encodeProofContext
+abbrev ESig := TermQuantifiedKernel.encodeSignature
 
 def compileProjection : List MathdataKernel.TermDecl → RawProof
   | [] => node "megalodon-def-project-nil" []
@@ -1086,6 +1067,79 @@ theorem compileProjection_checked (declarations : List MathdataKernel.TermDecl) 
             a, m]
           simpa [validated, projectSignature, a] using inductionHypothesis
 
+/-! ## Checked type shifts and type-level eta
+
+Type-level eta removes an unused type binder. Its evidence is the checked shift of the type
+variables of the reduct (`EnvironmentKernel.compileTypeShiftTerm`): lifting them by one must reconstruct the
+function beneath the type binder. -/
+
+section TypeEta
+
+private theorem checkRaw_node_eq {ruleInstance : RuleInstance} {premises : List Pattern}
+    {conclusion : Pattern} (children : List RawProof)
+    (instantiated : instantiateRule? validated ruleInstance =
+      some (premises, conclusion)) :
+    checkRaw validated conclusion (.node ruleInstance children) =
+      checkRawChildren validated premises children := by
+  rw [checkRaw, instantiated]
+  simp
+
+private theorem checkRawChildren_single (premise : Pattern) (child : RawProof) :
+    checkRawChildren validated [premise] [child] =
+      checkRaw validated premise child := by
+  simp [checkRawChildren]
+
+set_option maxRecDepth 100000
+
+private theorem instantiate_typeEta (declarations : Pattern) (function result : MathdataKernel.Tm)
+    (declarationsGround : declarations.isGroundAt 0 = true)
+    (declarationsCanonical : declarations.hasCanonicalBinderMetadata = true) :
+    instantiateRule? validated
+        { ruleId := ruleId "megalodon-def-reduce-type-eta",
+          arguments := [declarations, ETm function, ETm result] } =
+      some ([shiftTypeInTerm (ENat 1) (ENat 0) (ETm result) (ETm function)],
+        reduces declarations
+          (ETm (.typeLam (.typeApp function (.var 0)))) (ETm result)) := by
+  simp only [instantiateRule?, validated,
+    lookup_reduceTypeEtaRule]
+  simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
+    instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
+    RuleSchema.sideConditionsHold, rule, a, m, reduces, reduceTypeEtaRule,
+    shiftTypeInTerm, ruleId, declarationsGround, declarationsCanonical,
+    TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.encodeTp,
+    TermQuantifiedKernel.encodeNat, TermQuantifiedKernel.a]
+
+/-- Compile a successful Mathdata removal of an unused type binder into the type shift
+witness and the single type-level eta node. -/
+def compileTypeEtaReduction (declarations : Pattern) (function result : MathdataKernel.Tm)
+    (_ : MathdataKernel.Tm.typeDropAt? 0 function = some result) : RawProof :=
+  node "megalodon-def-reduce-type-eta" [declarations, ETm function, ETm result]
+    [(EnvironmentKernel.compileTypeShiftTerm 1 0 result).2]
+
+/-- The type-level eta compiler is sound: Mathdata's removal of an unused type binder
+becomes one accepted reduction step with the same endpoints. -/
+theorem compileTypeEtaReduction_checked (declarations : Pattern)
+    (function result : MathdataKernel.Tm)
+    (drop : MathdataKernel.Tm.typeDropAt? 0 function = some result)
+    (declarationsGround : declarations.isGroundAt 0 = true)
+    (declarationsCanonical : declarations.hasCanonicalBinderMetadata = true) :
+    checkRaw validated
+      (reduces declarations
+        (ETm (.typeLam (.typeApp function (.var 0)))) (ETm result))
+      (compileTypeEtaReduction declarations function result drop) = true := by
+  rw [compileTypeEtaReduction, node,
+    checkRaw_node_eq _ (instantiate_typeEta declarations function result declarationsGround
+      declarationsCanonical), checkRawChildren_single]
+  have shifted : (EnvironmentKernel.compileTypeShiftTerm 1 0 result).1 = function := by
+    rw [EnvironmentKernel.compileTypeShiftTerm_result]
+    exact SortedABTRefinement.typeShift_of_typeDropAt?_eq_some 0 drop
+  have checked := checkRaw_true_of_ruleLookupRefines environment_ruleLookupRefines
+    (EnvironmentKernel.compileTypeShiftTerm_checked 1 0 result)
+  rw [shifted] at checked
+  exact checked
+
+end TypeEta
+
 def parameterDeclaration : MathdataKernel.TermDecl :=
   { name := definitionParameterName, type := .prop }
 
@@ -1119,43 +1173,43 @@ theorem mathdata_accepts_definition_identity :
     MathdataKernel.inferProof, definitionEnvironment, identityProof,
     definitionGoal, definitionDomain, identityDeclaration,
     parameterDeclaration, definitionParameterName, identityDefinitionName,
-    MathdataKernel.checkProposition, MathdataKernel.inferTerm,
+    MathdataKernel.inferTerm,
     MathdataKernel.normalize, MathdataKernel.deltaNormalize,
     MathdataKernel.Tm.normalize, MathdataKernel.Tm.normalizeOne,
     MathdataKernel.Environment.lookupTerm?, MathdataKernel.lookupTermList?,
     MathdataKernel.Tm.instantiate, MathdataKernel.Tm.instantiateAt,
     MathdataKernel.Tm.shift]
 
-private def identityTypeArticle : RawProof :=
+def identityTypeArticle : RawProof :=
   node "megalodon-poly-term-named-zero"
     [a identityDefinitionName, ETp (.arr .prop .prop),
       ESig [parameterDeclaration], ENat 0, ETyCtx []]
 
-private def parameterTailTypeArticle : RawProof :=
+def parameterTailTypeArticle : RawProof :=
   node "megalodon-poly-term-named-zero"
     [a definitionParameterName, ETp .prop, ESig [], ENat 0, ETyCtx []]
 
-private def parameterTypeArticle : RawProof :=
+def parameterTypeArticle : RawProof :=
   node "megalodon-poly-term-named-succ"
     [ a identityDefinitionName, ETp (.arr .prop .prop),
       ESig [parameterDeclaration], ENat 0, ETyCtx [],
       a definitionParameterName, ETp .prop ]
     [parameterTailTypeArticle]
 
-private def domainTypeArticle : RawProof :=
+def domainTypeArticle : RawProof :=
   node "megalodon-poly-term-app"
     [ ESig [identityDeclaration, parameterDeclaration], ENat 0, ETyCtx [],
       ETm (.named identityDefinitionName),
       ETm (.named definitionParameterName), ETp .prop, ETp .prop ]
     [identityTypeArticle, parameterTypeArticle]
 
-private def baseHypArticle : RawProof :=
+def baseHypArticle : RawProof :=
   node "megalodon-poly-proof-hyp-zero"
     [ ESig [identityDeclaration, parameterDeclaration], ENat 0, ETyCtx [],
       EPfCtx [], ETm definitionDomain ]
     [domainTypeArticle]
 
-private def baseIdentityArticle : RawProof :=
+def baseIdentityArticle : RawProof :=
   node "megalodon-poly-proof-imp-intro"
     [ ESig [identityDeclaration, parameterDeclaration], ENat 0, ETyCtx [],
       EPfCtx [], ETm definitionDomain, ETm definitionDomain ]
@@ -1188,7 +1242,7 @@ private theorem base_identity_article_accepted :
       identityDeclaration, parameterDeclaration, synthesizedIdentityGoal,
       definitionDomain, definitionParameterName, identityDefinitionName, a]
 
-private def environmentIdentityArticle : RawProof :=
+def environmentIdentityArticle : RawProof :=
   node "megalodon-env-proof-base"
     [ EnvironmentKernel.encodePrimitiveTypes [],
       ESig [identityDeclaration, parameterDeclaration],
@@ -1226,7 +1280,7 @@ private theorem environment_identity_article_accepted :
     TermQuantifiedKernel.encodeProofContext, TermQuantifiedKernel.a] using
     base_identity_article_accepted
 
-private def definitionHereArticle : RawProof :=
+def definitionHereArticle : RawProof :=
   node "megalodon-def-member-here"
     [ a identityDefinitionName, ETp (.arr .prop .prop),
       ETm (.lam .prop (.db 0)),
@@ -1253,7 +1307,7 @@ private theorem definition_here_article_accepted :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList, a, m]
 
-private def deltaIdentityArticle : RawProof :=
+def deltaIdentityArticle : RawProof :=
   node "megalodon-def-reduce-delta"
     [ encodeTermDeclarations [identityDeclaration, parameterDeclaration],
       a identityDefinitionName, ETp (.arr .prop .prop),
@@ -1287,7 +1341,7 @@ private theorem delta_identity_article_accepted :
     TermQuantifiedKernel.a, a] using
     definition_here_article_accepted
 
-private def reduceDefinitionDomainDeltaArticle : RawProof :=
+def reduceDefinitionDomainDeltaArticle : RawProof :=
   node "megalodon-def-reduce-app-function"
     [ encodeTermDeclarations [identityDeclaration, parameterDeclaration],
       ETm (.named identityDefinitionName),
@@ -1322,7 +1376,7 @@ private theorem reduce_definition_domain_delta_article_accepted :
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a, a] using
     delta_identity_article_accepted
 
-private def betaShiftArticle : RawProof :=
+def betaShiftArticle : RawProof :=
   node "megalodon-term-shift-named"
     [ENat 0, ENat 0, a definitionParameterName]
 
@@ -1345,7 +1399,7 @@ private theorem beta_shift_article_accepted :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList, checkRawChildren, a]
 
-private def betaSubstitutionArticle : RawProof :=
+def betaSubstitutionArticle : RawProof :=
   node "megalodon-term-subst-var-equal"
     [ ENat 0, ETm (.named definitionParameterName),
       ETm (.named definitionParameterName) ]
@@ -1375,7 +1429,7 @@ theorem beta_substitution_article_accepted :
     TermQuantifiedKernel.a, definitionParameterName, a] using
     beta_shift_article_accepted
 
-private def reduceDefinitionDomainBetaArticle : RawProof :=
+def reduceDefinitionDomainBetaArticle : RawProof :=
   node "megalodon-def-reduce-beta"
     [ encodeTermDeclarations [identityDeclaration, parameterDeclaration],
       ETp .prop, ETm (.db 0), ETm (.named definitionParameterName),
@@ -1409,12 +1463,12 @@ private theorem reduce_definition_domain_beta_article_accepted :
     definitionParameterName, a] using
     beta_substitution_article_accepted
 
-private def pathReflArticle (term : MathdataKernel.Tm) : RawProof :=
+def pathReflArticle (term : MathdataKernel.Tm) : RawProof :=
   node "megalodon-def-path-refl"
     [encodeTermDeclarations [identityDeclaration, parameterDeclaration],
       ETm term]
 
-private def pathStepArticle (source middle target : MathdataKernel.Tm)
+def pathStepArticle (source middle target : MathdataKernel.Tm)
     (step rest : RawProof) : RawProof :=
   node "megalodon-def-path-step"
     [ encodeTermDeclarations [identityDeclaration, parameterDeclaration],
@@ -1503,7 +1557,7 @@ private theorem path_step_article_accepted
     checkRawChildren, a, m]
   exact ⟨stepAccepted, restAccepted⟩
 
-private def synthesizedPathArticle : RawProof :=
+def synthesizedPathArticle : RawProof :=
   let leftDelta :=
     node "megalodon-def-reduce-imp-domain"
       [ encodeTermDeclarations [identityDeclaration, parameterDeclaration],
@@ -1548,7 +1602,7 @@ private def synthesizedPathArticle : RawProof :=
           normalizedIdentityGoal rightBeta
           (pathReflArticle normalizedIdentityGoal))))
 
-private def declaredPathArticle : RawProof :=
+def declaredPathArticle : RawProof :=
   let leftDelta :=
     node "megalodon-def-reduce-imp-domain"
       [ encodeTermDeclarations [identityDeclaration, parameterDeclaration],
@@ -1606,7 +1660,7 @@ private theorem declared_path_article_accepted :
         reduce_definition_domain_beta_article_accepted
     · exact path_refl_article_accepted _
 
-private def conversionArticle : RawProof :=
+def conversionArticle : RawProof :=
   node "megalodon-def-conversion-common"
     [ encodeTermDeclarations [identityDeclaration, parameterDeclaration],
       ETm synthesizedIdentityGoal, ETm definitionGoal,
@@ -1695,21 +1749,21 @@ theorem definition_identity_wrong_goal_rejected :
     TermQuantifiedKernel.a, fullProves, a]
     at goalsEqual
 
-open Mettapedia.GSLT.LanguageDef.InferencePresentationWire
+open Mettapedia.GSLT.LanguageDef.InferenceLanguageWire
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 5000000 in
 /-- Every fixed constructor occurrence in the exact definition article is
 declared by the checker-facing runtime projection. -/
 theorem definition_identity_closed_payload :
-    (RuntimePresentation.ofPresentation presentation).proofPayloadsValid
+    (RuntimeInferenceLanguage.ofDefinition definition).proofPayloadsValid
         definitionIdentityArticle = true := by
   simp (config := { maxSteps := 5000000, decide := true })
-    [ RuntimePresentation.ofPresentation,
-      RuntimePresentation.proofPayloadsValid,
-      RuntimePresentation.proofPayloadListsValid,
-      RuntimePresentation.fixedConstructorListsValid,
-      RuntimePresentation.fixedConstructorsValid,
+    [ RuntimeInferenceLanguage.ofDefinition,
+      RuntimeInferenceLanguage.proofPayloadsValid,
+      RuntimeInferenceLanguage.proofPayloadListsValid,
+      RuntimeInferenceLanguage.fixedConstructorListsValid,
+      RuntimeInferenceLanguage.fixedConstructorsValid,
       definitionIdentityArticle, node, compileProjection,
       environmentIdentityArticle, baseIdentityArticle, baseHypArticle,
       domainTypeArticle, identityTypeArticle, parameterTypeArticle,
@@ -1718,7 +1772,7 @@ theorem definition_identity_closed_payload :
       reduceDefinitionDomainDeltaArticle, deltaIdentityArticle,
       definitionHereArticle, reduceDefinitionDomainBetaArticle,
       betaSubstitutionArticle, betaShiftArticle,
-      presentation, definition, additionalConstructors,
+      definition, definition, additionalConstructors,
       EnvironmentKernel.definition, EnvironmentKernel.additionalConstructors,
       PolymorphicKernel.definition, TermQuantifiedKernel.definition,
       TermQuantifiedKernel.constructors,
@@ -1742,5 +1796,103 @@ theorem definition_identity_direct_and_cogslt :
         identityProof definitionGoal = true ∧
       checkRaw validated definitionIdentityGoal definitionIdentityArticle = true :=
   ⟨mathdata_accepts_definition_identity, definition_identity_article_accepted⟩
+
+/-! ## Prefix formation is not ordinary hypothesis formation -/
+
+namespace FormationBoundary
+
+def zero : Pattern := a "MNZero"
+def one : Pattern := a "MNSucc" [zero]
+def propType : Pattern := a "MTpProp"
+def emptyTypes : Pattern := a "MTyCtxNil"
+def emptyProofs : Pattern := a "MPfCtxNil"
+def emptySignature : Pattern := a "MSigNil"
+def emptyDeclarations : Pattern := a "MDeclNil"
+def emptyPrimitives : Pattern := a "MPrimNil"
+def emptyKnown : Pattern := a "MKnownNil"
+def emptyEnvironment : Pattern :=
+  a "MFullEnvironment" [emptyPrimitives, emptyDeclarations, emptyKnown]
+
+def body : Pattern := a "MTmAll" [propType, a "MTmVar" [zero]]
+def prefixProposition : Pattern := a "MTmTypeAll" [body]
+
+def bodyTypeArticle : RawProof :=
+  node "megalodon-poly-term-all"
+    [emptySignature, one, emptyTypes, propType, a "MTmVar" [zero]]
+    [ node "megalodon-poly-type-prop" [one],
+      node "megalodon-poly-term-var-zero" [emptySignature, one, emptyTypes, propType] ]
+
+def prefixFormationArticle : RawProof :=
+  node "megalodon-def-proposition-type-all"
+    [emptyDeclarations, emptySignature, zero, emptyTypes, body, body]
+    [ node "megalodon-def-proposition-plain"
+        [emptyDeclarations, emptySignature, one, emptyTypes, body, body]
+        [ node "megalodon-def-project-nil" [], bodyTypeArticle,
+          node "megalodon-def-path-refl" [emptyDeclarations, body] ] ]
+
+def prefixHypothesisArticle (continuation : RawProof) : RawProof :=
+  node "megalodon-def-proof-imp-intro"
+    [emptyPrimitives, emptyDeclarations, emptySignature, emptyKnown, zero,
+      emptyTypes, emptyProofs, prefixProposition, prefixProposition, prefixProposition]
+    [prefixFormationArticle, prefixFormationArticle, continuation]
+
+@[simp] theorem lookup_typeAllRule :
+    definition.lookupRule? (ruleId "megalodon-poly-term-all") =
+      some PolymorphicKernel.typeAllRule := by rfl
+
+@[simp] theorem lookup_typeVarZeroRule :
+    definition.lookupRule? (ruleId "megalodon-poly-term-var-zero") =
+      some PolymorphicKernel.typeVarZeroRule := by rfl
+
+@[simp] theorem lookup_plainPropRule :
+    definition.lookupRule? (ruleId "megalodon-poly-type-prop") =
+      some PolymorphicKernel.plainPropRule := by rfl
+
+@[simp] theorem lookup_propositionPlainRule :
+    definition.lookupRule? (ruleId "megalodon-def-proposition-plain") =
+      some propositionPlainRule := by rfl
+
+@[simp] theorem lookup_propositionTypeAllRule :
+    definition.lookupRule? (ruleId "megalodon-def-proposition-type-all") =
+      some propositionTypeAllRule := by rfl
+
+@[simp] theorem lookup_fullImpIntroRule :
+    definition.lookupRule? (ruleId "megalodon-def-proof-imp-intro") =
+      some fullImpIntroRule := by rfl
+
+attribute [local simp] zero one propType emptyTypes emptyProofs emptySignature
+  emptyDeclarations emptyPrimitives emptyKnown emptyEnvironment body prefixProposition
+  bodyTypeArticle prefixFormationArticle prefixHypothesisArticle node
+  propositionPlainRule propositionTypeAllRule fullImpIntroRule
+  PolymorphicKernel.typeAllRule PolymorphicKernel.typeVarZeroRule
+  PolymorphicKernel.plainPropRule projectNilRule pathReflRule
+  projectSignature reductionPath fullProves propositionRepresentative
+  EnvironmentKernel.baseHasType EnvironmentKernel.plainType
+  PolymorphicKernel.plainType PolymorphicKernel.hasType
+  PolymorphicKernel.rule PolymorphicKernel.ruleId PolymorphicKernel.a PolymorphicKernel.m
+  EnvironmentKernel.a rule a m
+  checkRaw checkRawChildren instantiateRule? instantiateSchemas? instantiateSchema?
+  instantiateSchemasAt? instantiateSchemaAt? lookupArgumentAt? validated
+
+/-- The general proposition relation retains legitimate prefix quantification. -/
+theorem prefix_formation_accepted :
+    checkRaw validated
+      (propositionRepresentative emptyDeclarations emptySignature zero emptyTypes
+        prefixProposition prefixProposition) prefixFormationArticle = true := by
+  simp (config := { decide := true })
+
+/-- An accepted prefix-formation proof cannot discharge ordinary hypothesis
+typing, independently of the continuation supplied to implication introduction. -/
+theorem prefix_hypothesis_rejected (continuation : RawProof) :
+    checkRaw validated
+      (fullProves emptyEnvironment zero emptyTypes emptyProofs
+        (a "MTmImp" [prefixProposition, prefixProposition]))
+      (prefixHypothesisArticle continuation) = false := by
+  simp (config := { decide := true })
+
+#print axioms prefix_formation_accepted
+#print axioms prefix_hypothesis_rejected
+
+end FormationBoundary
 
 end Mettapedia.Languages.Megalodon.DefinitionConversionKernel

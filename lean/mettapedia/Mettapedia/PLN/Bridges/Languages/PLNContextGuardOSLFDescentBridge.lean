@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
 
 /-!
 # PLN Context Guards ↔ OSLF Context-Descent Policy
@@ -16,11 +18,14 @@ existing OSLF canonical-vs-extension witness; it does not claim that provenance
 guarding itself performs syntactic context descent.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.Languages.PLNContextGuardOSLFDescentBridge
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 
 /-- Proof-carrying profile for the honest boundary between WM-PLN context
@@ -51,10 +56,10 @@ structure ContextGuardOSLFDescentBridgeProfile where
     (⊢q[{demoEvidence}] demoEvidence ⇓ observed ↦ demoEvidence) ∧
       BinaryWorldModel.WMITVJudgmentCtx
         (State := BinaryEvidence) (Query := ContextDemoQuery)
-        ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+        ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
         {demoEvidence} demoEvidence observed
         (ITVSemantics.walleyIDMPredictive.eval
-          IDMPredictiveContext.default demoEvidence) ∧
+          Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default demoEvidence) ∧
       (∀ q : Pattern,
         ¬ Mettapedia.OSLF.Framework.TypeSynthesis.langReduces
           Mettapedia.OSLF.MeTTaIL.Syntax.rhoCalc
@@ -85,10 +90,10 @@ theorem contextCompleteWM_coexistsWithOSLFSetDescentPolicyBoundary :
     (⊢q[{demoEvidence}] demoEvidence ⇓ observed ↦ demoEvidence) ∧
       BinaryWorldModel.WMITVJudgmentCtx
         (State := BinaryEvidence) (Query := ContextDemoQuery)
-        ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+        ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
         {demoEvidence} demoEvidence observed
         (ITVSemantics.walleyIDMPredictive.eval
-          IDMPredictiveContext.default demoEvidence) ∧
+          Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default demoEvidence) ∧
       (∀ q : Pattern,
         ¬ Mettapedia.OSLF.Framework.TypeSynthesis.langReduces
           Mettapedia.OSLF.MeTTaIL.Syntax.rhoCalc
@@ -105,7 +110,7 @@ theorem contextCompleteWM_coexistsWithOSLFSetDescentPolicyBoundary :
 
 /-- Public bridge profile: WM-PLN context provenance plus the OSLF
 canonical-vs-extension set-context descent comparison. -/
-def contextGuardOSLFDescentBridgeProfile :
+theorem contextGuardOSLFDescentBridgeProfile :
     ContextGuardOSLFDescentBridgeProfile where
   contextGuard := contextGuardBridgeProfile
   canonicalBlocksSetContextDescent :=

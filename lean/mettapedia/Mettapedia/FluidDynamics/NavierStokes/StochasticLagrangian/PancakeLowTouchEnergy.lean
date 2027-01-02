@@ -67,7 +67,7 @@ theorem curlEnergyRate_swap (sources receivers outputs : Finset Wavevector)
       -curlEnergyRate receivers sources outputs v u eta := by
   unfold curlEnergyRate
   rw [← mul_neg, ← Finset.sum_neg_distrib]
-  congr 1
+  refine congrArg (fun x : ℝ => 2 * x) ?_
   apply Finset.sum_congr rfl
   intro q hq
   rw [curlConvolutionCoeff_swap sources receivers u v q]

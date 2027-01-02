@@ -62,7 +62,7 @@ theorem vertOf_mem_interiorVertices
       incidentEdgeFinset G (formation.annular.RS.vertOf dart) := by
     change (⟨dart.edge, dart.edge_mem⟩ : G.edgeSet) ∈
       incidentEdgeFinset G dart.fst
-    simp [incidentEdgeFinset, SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, incidentEdgeFinset, SimpleGraph.Dart.edge]
   rcases hboundary with hinner | houter
   · rcases (mem_innerStubVertices_iff data _).1 hinner with ⟨inner, hstub⟩
     have hincidentInner : formation.annular.RS.edgeOf dart ∈
@@ -280,7 +280,7 @@ theorem vertOf_mem_interiorVertices
       incidentEdgeFinset G (web.annular.RS.vertOf dart) := by
     change (⟨dart.edge, dart.edge_mem⟩ : G.edgeSet) ∈
       incidentEdgeFinset G dart.fst
-    simp [incidentEdgeFinset, SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, incidentEdgeFinset, SimpleGraph.Dart.edge]
   rcases hboundary with hinner | houter
   · rcases (mem_innerStubVertices_iff data _).1 hinner with ⟨inner, hstub⟩
     have hincidentInner : web.annular.RS.edgeOf dart ∈

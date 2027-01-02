@@ -67,7 +67,7 @@ theorem IsMinimalNonColorable.exists_k5_embedding_of_card_eq_five_and_forall_exi
     Nonempty (SimpleGraph.completeGraph (Fin 5) ↪g G) := by
   have hnotfree : ¬ G.CliqueFree 5 :=
     h.not_cliqueFree_five_of_card_eq_five_and_forall_exists_adj hadj hcard
-  exact (SimpleGraph.not_cliqueFree_iff (G := G) 5).1 hnotfree
+  exact ⟨G.topEmbeddingOfNotCliqueFree hnotfree⟩
 
 end MinimalBridge
 
@@ -96,7 +96,7 @@ theorem IsVertexCriticalNonColorable.exists_k5_embedding_of_card_eq_five
     (h : IsVertexCriticalNonColorable G 4) (hcard : Fintype.card V = 5) :
     Nonempty (SimpleGraph.completeGraph (Fin 5) ↪g G) := by
   have hnotfree : ¬ G.CliqueFree 5 := h.not_cliqueFree_five_of_card_eq_five hcard
-  exact (SimpleGraph.not_cliqueFree_iff (G := G) 5).1 hnotfree
+  exact ⟨G.topEmbeddingOfNotCliqueFree hnotfree⟩
 
 end VertexBridge
 

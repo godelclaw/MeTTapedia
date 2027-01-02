@@ -48,7 +48,7 @@ theorem headers {n : ℕ} (hn : 4 ≤ n) :
 theorem four_height {n : ℕ} (hn : 1 < n) :
     4 ^ height n ≤ 4 * n^2 := by
   have h : 2 ^ height n ≤ 2*n := by
-    have hu := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) hn
+    have hu := Nat.pow_pred_clog_lt_self 2 hn
     have hp := Nat.clog_pos (by decide : 1 < 2) hn
     unfold height
     calc

@@ -88,7 +88,7 @@ theorem one_count (K : Type*) [Field K] (w : ℕ) :
   by_cases h : t ⊆ x <;> simp [eq,monomial,h]
 
 def join (a b : ℕ) : Finset (Fin a) × Finset (Fin b) ≃ Finset (Fin (a+b)) :=
-  Finset.sumEquiv.symm.toEquiv.trans (Equiv.Finset.congr finSumFinEquiv)
+  Finset.sumEquiv.symm.toEquiv.trans (Equiv.finsetCongr finSumFinEquiv)
 
 theorem join_weight (K : Type*) [Field K] (w a b : ℕ) (x : Finset (Fin a) × Finset (Fin b)) :
     (cube K w (a+b)).wt (join a b x) = (cube K w a ×ᵂ cube K w b).wt x := by

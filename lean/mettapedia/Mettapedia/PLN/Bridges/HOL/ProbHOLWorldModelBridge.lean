@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Probabilistic.Semantics
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.WorldModel.PLNWorldModel
+module
+
+public import Mettapedia.Logic.HOL.Probabilistic.Semantics
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # Thin WM-Facing Bridge for Probabilistic HOL Semantics
@@ -19,12 +21,14 @@ Garrabrant, Benson-Tilsen, Critch, Soares, and Taylor, *Logical Induction*,
 arXiv:1609.03543v5 (2020).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.HOL.ProbHOLWorldModelBridge
 
 open Mettapedia.Logic.HOL
 open Mettapedia.Logic.HOL.Probabilistic
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open MeasureTheory
 open scoped ENNReal
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
 
 /-!
 # Canonical alignment with explicit collapsing stops
@@ -12,6 +14,8 @@ clients must handle the remaining pair explicitly.
 semantics at stopped pairs.  Its producer is entirely syntax-generic.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -23,7 +27,7 @@ mutual
   inductive CanonicalStopAligned
       (declaration : ReflectivePresentationDecl)
       (stop : Pattern → Pattern → Prop) : Pattern → Pattern → Prop where
-    | leaf {left right : Pattern} (given : stop left right) :
+    | leaf {left right : Pattern} («given» : stop left right) :
         CanonicalStopAligned declaration stop left right
     | bvar (index : Nat) :
         CanonicalStopAligned declaration stop (.bvar index) (.bvar index)
@@ -98,7 +102,7 @@ theorem canonicalStopAligned_of_canonicalize_eq
       left right := by
   generalize measureEq : sizeOf left + sizeOf right = measure
   induction measure using Nat.strong_induction_on generalizing left right with
-  | h measure smaller =>
+  | ind measure smaller =>
       subst measure
       rcases canonicalize_eq_root_cases declaration equal with
           leftCollapsing | rightCollapsing | aligned
@@ -223,7 +227,7 @@ theorem canonicalStopAligned_of_canonicalize_eq_below
       left right := by
   generalize measureEq : sizeOf left + sizeOf right = measure
   induction measure using Nat.strong_induction_on generalizing left right with
-  | h measure smaller =>
+  | ind measure smaller =>
       subst measure
       rcases canonicalize_eq_root_cases declaration equal with
           leftCollapsing | rightCollapsing | aligned
@@ -444,7 +448,7 @@ mutual
   /-- A stopped structural alignment preserves ordinary canonical form when
   every delegated stop does.  This is the eliminator clients use to recover
   the canonical equality carried through a provenance-preserving descent. -/
-  def CanonicalStopAligned.canonicalize_eq
+  theorem CanonicalStopAligned.canonicalize_eq
       (declaration : ReflectivePresentationDecl)
       {stop : Pattern → Pattern → Prop}
       (stopCanonical : ∀ {left right}, stop left right →
@@ -484,7 +488,7 @@ mutual
           (elements.canonicalizeList_eq declaration stopCanonical)
 
   /-- Listwise companion of `CanonicalStopAligned.canonicalize_eq`. -/
-  def CanonicalStopAlignedList.canonicalizeList_eq
+  theorem CanonicalStopAlignedList.canonicalizeList_eq
       (declaration : ReflectivePresentationDecl)
       {stop : Pattern → Pattern → Prop}
       (stopCanonical : ∀ {left right}, stop left right →

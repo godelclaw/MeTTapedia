@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Core
-import Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicLove
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Core
+public import Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicLove
 
 /-!
 # GodelClaw Ethics Foundation
@@ -22,10 +24,13 @@ non-explosive way.
 known desires; this module does not deny that result.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 
 export Mettapedia.CognitiveArchitecture.GodelClaw
-  (CoreValueDeclaration UniversalLovingCare oruzisCore SeedIdentity
+  (CoreValueDeclaration oruzisCore SeedIdentity
    ValuePreserving id_is_value_preserving)
 
 export Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicLove

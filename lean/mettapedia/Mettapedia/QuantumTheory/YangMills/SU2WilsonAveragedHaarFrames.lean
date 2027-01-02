@@ -393,8 +393,11 @@ theorem gauge_fixedRootMap_conjugate (n : ℕ) (B : ∀k,Field (scaleIndex n k))
     intro u
     change WilsonDyadicGeometry.gaugeAct (G 1) (rootedSection n (B 0) (conjugateRootNoise n (G 1) u))=_
     erw [gauge_rootedSection_conjugate]
+    have hf := hframe 1
+    simp only [referenceFamily] at hf
+    rw [freeHistory]
     funext e
-    exact congrArg (fun R=>extendNoise n u e*R e) (hframe 1)
+    exact congrArg (extendNoise n u e * ·) (congrFun hf e)
   | succ j ih=>
     intro u
     change (WilsonDyadicGeometry.gaugeAct (G (j+2))
@@ -402,9 +405,12 @@ theorem gauge_fixedRootMap_conjugate (n : ℕ) (B : ∀k,Field (scaleIndex n k))
         (conjugateRootNoise (scaleIndex n (j+1)) (G (j+2)) (fun i=>u (.inr i)))),
       historyGaugeAct n G j (fixedRootMap n j (B 0) (conjugateNoises n G j (fun i=>u (.inl i)))))=_
     erw [gauge_rootedSection_conjugate,ih]
+    have hf := hframe (j+2)
+    rw [referenceFamily] at hf
+    rw [freeHistory]
     apply Prod.ext
     · funext e
-      exact congrArg (fun R=>extendNoise (scaleIndex n (j+1)) (fun i=>u (.inr i)) e*R e) (hframe (j+2))
+      exact congrArg (extendNoise (scaleIndex n (j+1)) (fun i=>u (.inr i)) e * ·) (congrFun hf e)
     · rfl
 
 lemma gaugeAct_one {n : ℕ} (U : Field n) : WilsonDyadicGeometry.gaugeAct (1 : Site 4 n → SU2) U=U := by

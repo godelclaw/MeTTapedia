@@ -1,5 +1,7 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PriorNB
-import Mettapedia.PLN.InferenceControl.PremiseSelection.LocalMixtureBridge
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PriorNB
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.LocalMixtureBridge
 
 /-!
 # Partitioned Normalized Prior-NB (Proof-Driven Composition)
@@ -14,11 +16,14 @@ It also records theorem-level ranking and TV-bound composition bridges used by t
 proof-driven selector architecture.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 
 open scoped Classical ENNReal BigOperators
 open Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 variable {Goal Fact Bin : Type*}
 variable {TS : OperatorRoleTheoryScaled Goal Fact}

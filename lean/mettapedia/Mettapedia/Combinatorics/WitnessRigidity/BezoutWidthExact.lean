@@ -40,7 +40,7 @@ theorem Together.program (j : Fin w) {f : Fin w → Word E (n+1) → R}
     have first := eq i (x 0) (Fin.tail x)
     rw [PrefixRank.cons,Fin.cons_self_tail] at first
     rw [first]
-    simp only [hB,run,List.ofFn_succ,List.prod_cons,Fin.cons_zero,Fin.cons_succ,mul_apply,
+    simp only [hB,run,List.ofFn_succ,List.prod_cons,Fin.cons_zero,Fin.cons_succ,Matrix.mul_apply,
       Fin.tail]
 
 theorem realizes (len : 0 < n) (pos : 0 < w) (f : Word E n → R) :

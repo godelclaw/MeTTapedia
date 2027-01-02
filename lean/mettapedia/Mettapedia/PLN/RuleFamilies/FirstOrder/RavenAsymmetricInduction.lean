@@ -1,6 +1,9 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mathlib.Data.List.Count
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mathlib.Data.List.Count
 
 /-!
 # RavenAsymmetricInduction — learning "ravens are black", *not* "black things are ravens"
@@ -36,13 +39,15 @@ This file gives both:
 `sorry`-free, `axiom`-free.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAsymmetricInduction
 
 open scoped ENNReal
 open scoped Topology
 open Filter
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.Evidence.BinaryEvidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 
 /-- Coordinatewise `pos` of a revision step (`+` is coordinatewise). -/
@@ -56,7 +61,8 @@ private theorem add_neg' (x y : BinaryEvidence) : (x + y).neg = x.neg + y.neg :=
 inductive Observation where
   | blackRaven
   | blackNonRaven
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAsymmetricInduction.Observation
 
 /-- One observed raven, which is black: positive evidence for *both*
 `raven → black` and `black → raven`. -/
@@ -102,7 +108,7 @@ noncomputable def aggregateStep (contribution : Observation → BinaryEvidence)
 /-- Aggregate evidence by iterated revision over a finite observation list. -/
 noncomputable def aggregateEvidence (contribution : Observation → BinaryEvidence)
     (obs : List Observation) : BinaryEvidence :=
-  obs.foldl (aggregateStep contribution) Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.zero
+  obs.foldl (aggregateStep contribution) Mettapedia.PLN.Evidence.BinaryEvidence.zero
 
 /-- Canonical dataset with `R` black ravens and `M` black non-ravens. -/
 def ravenObservationDataset (R M : ℕ) : List Observation :=
@@ -150,7 +156,7 @@ private theorem aggregate_ravenBlack_aux (obs : List Observation) (R : ℕ) :
 theorem aggregate_ravenBlack_eq_count (obs : List Observation) :
     aggregateEvidence ravenBlackContribution obs = ravenBlackEvidence (ravenCount obs) := by
   unfold aggregateEvidence
-  simpa [ravenBlackEvidence, Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.zero]
+  simpa [ravenBlackEvidence, Mettapedia.PLN.Evidence.BinaryEvidence.zero]
     using aggregate_ravenBlack_aux obs 0
 
 private theorem aggregate_blackRaven_aux (obs : List Observation) (R M : ℕ) :
@@ -177,7 +183,7 @@ theorem aggregate_blackRaven_eq_counts (obs : List Observation) :
     aggregateEvidence blackRavenContribution obs =
       blackRavenEvidence (ravenCount obs) (blackNonRavenCount obs) := by
   unfold aggregateEvidence
-  simpa [blackRavenEvidence, Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.zero]
+  simpa [blackRavenEvidence, Mettapedia.PLN.Evidence.BinaryEvidence.zero]
     using aggregate_blackRaven_aux obs 0 0
 
 /-- The total number of black observations is exactly the dataset length. -/
@@ -294,7 +300,7 @@ theorem strength_ravenBlack (R : ℕ) (hR : 0 < R) :
     toStrength (ravenBlackEvidence R) = 1 := by
   have hR0 : (R : ℝ≥0∞) ≠ 0 := by exact_mod_cast hR.ne'
   unfold toStrength
-  rw [total_ravenBlack, if_neg hR0]
+  rw [total_ravenBlack, ite_eq_right hR0]
   show (ravenBlackEvidence R).pos / (R : ℝ≥0∞) = 1
   simp only [ravenBlackEvidence]
   exact ENNReal.div_self hR0 (ENNReal.natCast_ne_top R)
@@ -307,7 +313,7 @@ theorem strength_blackRaven (R M : ℕ) (h : 0 < R + M) :
     have : (0 : ℝ≥0∞) < (R : ℝ≥0∞) + (M : ℝ≥0∞) := by exact_mod_cast h
     exact this.ne'
   unfold toStrength
-  rw [total_blackRaven, if_neg hne]
+  rw [total_blackRaven, ite_eq_right hne]
   simp only [blackRavenEvidence]
 
 /-- Dataset-level forward strength: every observed raven supports `raven → black`. -/

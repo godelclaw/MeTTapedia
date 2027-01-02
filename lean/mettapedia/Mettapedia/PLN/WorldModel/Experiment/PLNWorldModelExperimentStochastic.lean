@@ -1,6 +1,8 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mettapedia.PLN.WorldModel.PLNWorldModelCalculus
-import Mettapedia.ProbabilityTheory.MarkovCategory
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.ProbabilityTheory.MarkovCategory
 
 /-!
 # WM Experiment Layer (Stochastic Channels)
@@ -14,11 +16,13 @@ Finite stochastic extension of the experiment WM layer:
 - bridge to existing `MarkovCategoryCore` abstraction
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 universe u v w

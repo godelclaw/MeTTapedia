@@ -102,7 +102,7 @@ lemma frozen_rate_hessian_nanobudget : sourceRate*referenceHessianBudget ≤ (1:
   have hh := mul_le_mul hcoef hsk (mul_nonneg hσ (sq_nonneg _)) (by norm_num)
   have hh' : sourceRate*(54*pairResponseBudget 3) ≤
       ((54*12:ℝ)*3*(32*(10:ℝ)^38)^3)*(localHistoryCoercivity 4/16) := by
-    convert! hh using 1
+    refine le_trans (le_of_eq ?_) hh
     rw [hpair]
     ring
   have hw := mul_le_mul_of_nonneg_left hsw (by norm_num : (0:ℝ) ≤ 9648)
@@ -341,8 +341,7 @@ lemma flat_thermal_source_bad (n j : ℕ) {β α p : ℝ} (hβ : 0<β) (hα : 4�
     Continuous (interiorCost n β s V) := by
   unfold interiorCost
   apply Continuous.add
-  · apply continuous_const.mul
-    unfold interiorAction
+  · refine Continuous.const_mul ?_ β
     apply continuous_finsetSum
     intro p _
     by_cases hp : IsInterior p
@@ -354,8 +353,9 @@ lemma flat_thermal_source_bad (n j : ℕ) {β α p : ℝ} (hβ : 0<β) (hα : 4�
   · apply continuous_finsetSum
     intro l _
     unfold relativeKernelCost
-    have hc : Continuous (fun u : RootConfig n=>rho s (mean (rootedSection n V u) l) (V l)) :=
-      continuous_rho.comp ((continuous_const.prodMk (by fun_prop)).prodMk continuous_const)
+    have hp : Continuous (fun u : RootConfig n => ((s,mean (rootedSection n V u) l),V l)) := by fun_prop
+    have h := continuous_rho.comp hp
+    have hc : Continuous (fun u : RootConfig n=>rho s (mean (rootedSection n V u) l) (V l)) := h
     exact (hc.log (fun u=>(rho_pos _ _ _).ne')).neg.add continuous_const
 
 lemma interior_source_debit (n j : ℕ) {β s θ : ℝ} (hβ : 0≤β) (hs : 4*β≤s) (hθ : 0≤θ)

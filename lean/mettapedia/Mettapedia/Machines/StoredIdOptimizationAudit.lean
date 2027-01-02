@@ -1,0 +1,25 @@
+module
+
+public import Mettapedia.Machines.StoredIdFrameConditions
+public import Mettapedia.Machines.StoredIdAlignment
+public import Mettapedia.Machines.ShapeObserverPrograms
+public import Mettapedia.Machines.CapturedRowReaders
+public import Mettapedia.Machines.PureGuardNormalForms
+public import Mettapedia.Machines.PairedArrayAdmission
+public import Mettapedia.Machines.ContextualAlphaNumbering
+public import Mettapedia.Logic.KernelFoundationManifest
+
+/-! Exact module-owned audit, including private helpers. Compiler-only
+counterparts are inventoried separately from checked mathematical bodies. -/
+
+@[expose] public section
+
+#foundation_manifest_module Mettapedia.Machines.StoredIdViews
+#foundation_manifest_module Mettapedia.Machines.StoredIdUnification
+#foundation_manifest_module Mettapedia.Machines.StoredIdFrameConditions
+#foundation_manifest_module Mettapedia.Machines.StoredIdAlignment
+#foundation_manifest_module Mettapedia.Machines.ShapeObserverPrograms
+#foundation_manifest_module Mettapedia.Machines.CapturedRowReaders
+#foundation_manifest_module Mettapedia.Machines.PureGuardNormalForms
+#foundation_manifest_module Mettapedia.Machines.PairedArrayAdmission
+#foundation_manifest_module Mettapedia.Machines.ContextualAlphaNumbering

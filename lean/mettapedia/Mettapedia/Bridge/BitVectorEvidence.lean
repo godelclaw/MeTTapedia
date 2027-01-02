@@ -18,13 +18,13 @@ combinatorial interpretation of uncertainty in PLN.
 
 1. `completions_card`: |completions(v)| = 2^(countUnknown v)
 2. `completions_mean_weight`: Average Hamming weight equals (pos + unknown/2) / n
-3. `toEvidence_strength`: BinaryEvidence.strength = expected fraction of 1s
+3. `toEvidence_strength`: the Beta mean = expected fraction of 1s
 
 ## Connection to PLNDistributional
 
-The BinaryEvidence structure from PLNDistributional is the continuous generalization:
+The Beta parameters of PLNDistributional (`BetaParams`) are the continuous generalization:
 - Discrete: countPositive, countNegative are natural numbers
-- Continuous: BinaryEvidence.positive, BinaryEvidence.negative are reals (virtual evidence)
+- Continuous: `BetaParams.alpha`, `BetaParams.betaParam` are reals (virtual evidence)
 
 The Beta distribution emerges as the limit distribution when N → ∞.
 
@@ -33,12 +33,15 @@ The Beta distribution emerges as the limit distribution when N → ∞.
 - Goertzel et al., "Probabilistic Logic Networks", Chapter 6
 - Mathlib `Mathlib.InformationTheory.Hamming`
 -/
+module
 
-import Mathlib.InformationTheory.Hamming
-import Mathlib.Data.Finset.Card
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Rat.Cast.CharZero
-import Mettapedia.PLN.TruthValues.PLNDistributional
+public import Mathlib.InformationTheory.Hamming
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Rat.Cast.CharZero
+public import Mettapedia.PLN.TruthValues.PLNDistributional
+
+@[expose] public section
 
 
 namespace Mettapedia.Bridge.BitVectorEvidence
@@ -186,7 +189,6 @@ theorem fillUnknown_extractUnknown (v : PartialVector n) (u : BitVector n)
     simp only [hb, beq_iff_eq] at hu
     simp [hb, hu]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The number of completions is 2^(number of unknowns).
 
 This is a fundamental combinatorial fact: each unknown bit can be filled
@@ -205,7 +207,7 @@ theorem completions_card (v : PartialVector n) :
     left_inv := fun ⟨u, hu⟩ => by
       simp only [completions, mem_filter, mem_univ, true_and] at hu
       simp only [toFun, invFun, Subtype.mk.injEq]
-      exact fillUnknown_extractUnknown v u hu
+      exact Subtype.ext (fillUnknown_extractUnknown v u hu)
     right_inv := fun f => by
       simp only [toFun, invFun]
       exact extractUnknown_fillUnknown v f
@@ -519,35 +521,35 @@ theorem completions_mean_weight (v : PartialVector n) (h : 0 < countUnknown v) :
 
 /-! ## Connection to PLN BinaryEvidence
 
-The BinaryEvidence structure from PLNDistributional is the "continuous" version of
+The Beta parameters of PLNDistributional are the "continuous" version of
 our discrete counts. The key insight is that the discrete combinatorics
-(completions, Hamming weights) give an exact semantics for BinaryEvidence.
+(completions, Hamming weights) give an exact semantics for Beta parameters.
 -/
 
-open Mettapedia.PLN.TruthValues.Distributional
+open Mettapedia.PLN.TruthValues.PLNDistributional
 
 /-- Convert a partial vector to discrete evidence.
 
 Note: We add 1 to get proper Beta distribution parameters (Laplace smoothing).
 Without the +1, a vector with all bits known would have degenerate evidence.
 -/
-def toDiscreteEvidence (v : PartialVector n) : BinaryEvidence where
-  positive := countPositive v + 1
-  negative := countNegative v + 1
-  positive_pos := by
+def toDiscreteEvidence (v : PartialVector n) : BetaParams where
+  alpha := countPositive v + 1
+  betaParam := countNegative v + 1
+  alpha_pos := by
     have : (0 : ℝ) < 1 := one_pos
     have h : (countPositive v : ℝ) ≥ 0 := Nat.cast_nonneg _
     linarith
-  negative_pos := by
+  beta_pos := by
     have : (0 : ℝ) < 1 := one_pos
     have h : (countNegative v : ℝ) ≥ 0 := Nat.cast_nonneg _
     linarith
 
 /-- The evidence strength equals the Laplace-smoothed proportion. -/
 theorem toDiscreteEvidence_strength (v : PartialVector n) :
-    (toDiscreteEvidence v).strength =
+    (toDiscreteEvidence v).expectedValue =
     (countPositive v + 1 : ℝ) / (countPositive v + countNegative v + 2) := by
-  simp only [toDiscreteEvidence, BinaryEvidence.strength, BinaryEvidence.total]
+  simp only [toDiscreteEvidence, BetaParams.expectedValue, BetaParams.n]
   ring_nf
 
 /-! ## Bennett Weakness Connection

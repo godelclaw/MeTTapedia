@@ -1,4 +1,7 @@
-import Mettapedia.Logic.GovernanceReasoning.Bridge
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.GovernanceReasoning.Bridge
 
 /-!
 # Governance Reasoning: Three-Level Judgment System
@@ -15,11 +18,13 @@ Formalizes the 3-level inference architecture from the governance-reasoning-engi
 - governance-reasoning-engine/reason/judgement_level.metta
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.GovernanceReasoning.Judgments
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.GovernanceReasoning.Core
 open Mettapedia.Logic.GovernanceReasoning.Bridge
 
@@ -187,7 +192,8 @@ inductive GovernanceVerdict where
   | necessaryViolation
   /-- Contradictory factual assertions (e.g., both Rexist(e) and Rexist(¬e)). -/
   | contradiction
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Judgments.GovernanceVerdict
 
 section Detection
 

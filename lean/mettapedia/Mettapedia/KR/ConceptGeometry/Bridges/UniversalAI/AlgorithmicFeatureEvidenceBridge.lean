@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.InheritanceIntegration
-import Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.InheritanceIntegration
+public import Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
 
 /-!
 # Finite evidence for algorithmic feature inheritance
@@ -22,13 +24,15 @@ No compression score is identified with truth: PLN evidence is computed only
 after strict feature witnesses have been checked.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
 
 open KolmogorovComplexity
 open Mettapedia.KR.ConceptGeometry.AbstractInheritance
 open Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
 open Mettapedia.Logic.WorldModel.Algorithmic
-open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormationExamples
+open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
 
 universe u v
 

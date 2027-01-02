@@ -38,7 +38,7 @@ theorem one_target (c : ι → V) (Y : Finset ι) (v : V) :
   intro x
   have eq (j) : ∑ i ∈ x, a j i = e (total c (x ∩ Y)) j := by
     unfold a total
-    rw [sum_ite_mem,map_sum,sum_apply]
+    rw [sum_ite_mem, map_sum, Finset.sum_apply]
   simp only [system,eq]
   split
   · rename_i h

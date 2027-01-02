@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import FourColor.Curriculum.Actual.SevenVertexConnectedColoring
 
 namespace FourColor.Curriculum.Actual

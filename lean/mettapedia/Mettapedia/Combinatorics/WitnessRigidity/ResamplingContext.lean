@@ -22,9 +22,10 @@ theorem state_code (h : Regular f H) (s : GroupSet S) :
   have cond (x : X) (hx : x ∈ S) : Code (cell S f (f x)) (m x) := by
     have a : 0 < load H S f x :=
       volume_pos (w := degree H S) (fun i _ => (h.space s i).pos) f (mem_image_of_mem f hx)
-    exact Code.ratio a (fun z _ => (h.space s z).pos) le_rfl
+    exact Code.ratio (w := degree H S) (S := cell S f (f x)) a (fun z _ => (h.space s z).pos) le_rfl
   exact Code.sections (R := same S f) (K := fun x => cell S f (f x))
-    (Code.ratio (h.mass_pos s) (fun i _ => (h.space s i).pos) le_rfl)
+    (S := S) (l := fun x => log (mass H S) - log #(ker H S x)) (m := m)
+    (Code.ratio (w := degree H S) (h.mass_pos s) (fun i _ => (h.space s i).pos) le_rfl)
     (fun p hp => by
       obtain ⟨i,e⟩ := mem_filter.mp hp
       exact ⟨(mem_product.mp i).1,mem_filter.mpr ⟨(mem_product.mp i).2,e.symm⟩⟩) cond

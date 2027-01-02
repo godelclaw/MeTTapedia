@@ -50,6 +50,7 @@ noncomputable section
 open Finset MeasureTheory Set
 open scoped Classical Quaternion Topology InnerProductSpace ContDiff
 namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedRegionalResponse
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity
 open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot SU2WilsonCoordinates
 open SU2WilsonAveragedClassical SU2WilsonAveragedBlock SU2WilsonAveragedLaplace
 open SU2WilsonAveragedRooted SU2WilsonAveragedRootedHistory SU2WilsonAveragedFixedRoot

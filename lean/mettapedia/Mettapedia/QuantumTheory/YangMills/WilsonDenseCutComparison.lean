@@ -85,7 +85,7 @@ theorem integral_cond_sub_eq_cap_covariance {X : Type*} [MeasurableSpace X]
       -_root_.ProbabilityTheory.covariance F (Gᶜ.indicator fun _ => (1 : ℝ)) μ / μ.real G := by
   classical
   let bad : X → ℝ := Gᶜ.indicator fun _ => 1
-  have hb : MemLp bad 2 μ := (memLp_const (1 : ℝ)).indicator hG.compl
+  have hb : MemLp bad 2 μ := (memLp_const (1 : ℝ)).indicator hG.compl.nullMeasurableSet
   have hmean : (∫ x, bad x ∂μ) = μ.real Gᶜ := by
     rw [show bad = Gᶜ.indicator (fun _ => (1 : ℝ)) from rfl, integral_indicator hG.compl]
     simp
@@ -487,8 +487,8 @@ private theorem memLp_mark (F : C((ι → E), ℝ)) (p : ℝ≥0∞) : MemLp F p
 private theorem lpNorm_le_eight (F : C((ι → E), ℝ)) {p : ℝ≥0∞} (hp : p ≤ 8) :
     lpNorm F p μ ≤ lpNorm F 8 μ := by
   have hF := (memLp_mark μ F 8)
-  rw [← toReal_eLpNorm hF.1, ← toReal_eLpNorm hF.1]
-  exact ENNReal.toReal_mono hF.eLpNorm_ne_top (eLpNorm_le_eLpNorm_of_exponent_le hp hF.1)
+  rw [← toReal_eLpNorm, ← toReal_eLpNorm]
+  exact ENNReal.toReal_mono hF.eLpNorm_ne_top (eLpNorm_le_eLpNorm_of_exponent_le hp)
 
 private theorem lpNorm_centered_le (F : C((ι → E), ℝ)) :
     lpNorm (centered μ 1 F) 8 μ ≤ 2 * lpNorm F 8 μ := by
@@ -497,7 +497,7 @@ private theorem lpNorm_centered_le (F : C((ι → E), ℝ)) :
     have hprob : c = ∫ x, F x ∂μ := by simp [c, expectation, integral_const]
     rw [hprob, ← Real.norm_eq_abs]
     exact (norm_integral_le_integral_norm F).trans
-      ((lpNorm_one_eq_integral_norm (memLp_mark μ F 8).1).ge.trans
+      ((lpNorm_one_eq_integral_norm (memLp_mark μ F 8).aestronglyMeasurable).ge.trans
         (lpNorm_le_eight μ F (by norm_num)))
   calc
     lpNorm (centered μ 1 F) 8 μ ≤ lpNorm F 8 μ + |c| := by
@@ -528,11 +528,11 @@ private theorem lpNorm_mul_centered_le (F G : C((ι → E), ℝ)) :
     rw [← ENNReal.coe_inv h₈, ← ENNReal.coe_inv h₄, ← ENNReal.coe_add, h]⟩
   have hmul : eLpNorm (f * g : C((ι → E), ℝ)) 4 μ ≤ eLpNorm f 8 μ * eLpNorm g 8 μ := by
     simpa only [ContinuousMap.coe_mul, smul_eq_mul] using
-      (eLpNorm_smul_le_mul_eLpNorm (p := 8) (q := 8) (r := 4) hg.1 hf.1)
+      (eLpNorm_smul_le_mul_eLpNorm (p := 8) (q := 8) (r := 4) hf.aestronglyMeasurable hg.aestronglyMeasurable)
   calc
     lpNorm (f * g : C((ι → E), ℝ)) 4 μ ≤ lpNorm f 8 μ * lpNorm g 8 μ := by
-      rw [← toReal_eLpNorm (memLp_mark μ (f * g) 4).1, ← toReal_eLpNorm hf.1,
-        ← toReal_eLpNorm hg.1, ← ENNReal.toReal_mul]
+      rw [← toReal_eLpNorm, ← toReal_eLpNorm,
+        ← toReal_eLpNorm, ← ENNReal.toReal_mul]
       exact ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) hmul
     _ ≤ (2 * lpNorm F 8 μ) * (2 * lpNorm G 8 μ) :=
       mul_le_mul (lpNorm_centered_le μ F) (lpNorm_centered_le μ G)

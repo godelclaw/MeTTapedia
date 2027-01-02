@@ -226,7 +226,7 @@ theorem Powers.near (hu : ∀ i, 0 ≤ u i) (hv : ∀ j, v j ∈ Set.Icc (0:ℝ)
   have he := ht.le_tsum i (fun j _ => mul_nonneg (hu j) (vanish_nonneg _ _ _))
   apply (not_le_of_gt hs) ((le_trans ?_ he).trans hc)
   have hl : ∏ _j : J, r^2 ≤ vanish v univ (u i) := by
-    refine prod_le_prod (fun _ _ => sq_nonneg _) (fun j _ => ?_)
+    refine prod_le_prod₀ (fun _ _ => sq_nonneg _) (fun j _ => ?_)
     exact sq_le_sq.mpr (by rw [abs_of_pos hr]; exact (hfar.2 j).le)
   rw [prod_const,card_univ, ← pow_mul] at hl
   rw [pow_succ, mul_comm]
@@ -246,7 +246,7 @@ theorem Powers.count (hu : ∀ i, 0 ≤ u i) (hv : ∀ j, v j ∈ Set.Icc (0:ℝ
   let C := vanish w univ 0
   have hc : (r/2)^(2*Fintype.card J) ≤ C := by
     rw [pow_mul, ← card_univ, ← prod_const]
-    refine prod_le_prod (fun _ _ => sq_nonneg _) (fun j _ => ?_)
+    refine prod_le_prod₀ (fun _ _ => sq_nonneg _) (fun j _ => ?_)
     rw [zero_sub, neg_sq]
     exact pow_le_pow_left₀ (by positivity) (le_max_right _ _) _
   have hn : 0 ≤ C := vanish_nonneg _ _ _
@@ -255,13 +255,13 @@ theorem Powers.count (hu : ∀ i, 0 ≤ u i) (hv : ∀ j, v j ∈ Set.Icc (0:ℝ
   rw [card_univ] at he
   let f (z : ℝ) := vanish w univ z - C
   have hl (z : ℝ) (hz : 0 ≤ z) (hz' : z ≤ r) : f z ≤ 0 := by
-    refine sub_nonpos.mpr (prod_le_prod (fun _ _ => sq_nonneg _) fun j _ => ?_)
+    refine sub_nonpos.mpr (prod_le_prod₀ (fun _ _ => sq_nonneg _) fun j _ => ?_)
     rw [sq_le_sq,zero_sub,abs_neg,abs_of_nonneg (hw j).1]
     have := show r/2 ≤ w j from le_max_right _ _
     exact abs_le.mpr ⟨by linarith, by linarith⟩
   have hb (z : ℝ) (hz : r < z) : r * vanish w univ z ≤ z * vanish v univ z := by
     refine mul_le_mul hz.le ?_ (vanish_nonneg _ _ _) (hr.trans hz).le
-    apply prod_le_prod (fun _ _ => sq_nonneg _)
+    apply prod_le_prod₀ (fun _ _ => sq_nonneg _)
     intro j _
     by_cases hj : r/2 ≤ v j
     · simp [w,max_eq_left hj]
@@ -320,7 +320,7 @@ theorem Powers.leading (hu : ∀ i, 0 ≤ u i) (hv : ∀ j, v j ∈ Set.Icc (0:�
     refine le_trans (pow_le_pow_of_le_one hr.le hr'
       (show 2*I.card ≤ 2*Fintype.card J by omega)) ?_
     rw [pow_mul, ← prod_const]
-    apply prod_le_prod (fun _ _ => sq_nonneg _)
+    apply prod_le_prod₀ (fun _ _ => sq_nonneg _)
     intro i _
     exact pow_le_pow_left₀ hr.le (by linarith [hsmall i]) _
   have hb (i) : (u i)^(k+1) * vanish u I (u i) ≤ u i * r^k := by
@@ -330,7 +330,7 @@ theorem Powers.leading (hu : ∀ i, 0 ≤ u i) (hv : ∀ j, v j ∈ Set.Icc (0:�
       exact mul_nonneg (hu i) (pow_nonneg hr.le _)
     have hlt : u i ≤ r := le_of_not_gt (fun h => hmem (hi i h))
     have hz : vanish u I (u i) ≤ 1 := by
-      apply prod_le_one (fun _ _ => sq_nonneg _)
+      apply prod_le_one₀ (fun _ _ => sq_nonneg _)
       intro l _
       have ha : |u i - u l| ≤ 1 := abs_le.mpr
         ⟨by linarith [(hw i).1,(hw l).2], by linarith [(hw i).2,(hw l).1]⟩

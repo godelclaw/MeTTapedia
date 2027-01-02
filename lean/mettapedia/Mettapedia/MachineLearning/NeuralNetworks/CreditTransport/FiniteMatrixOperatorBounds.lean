@@ -1,4 +1,6 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Auditable finite-matrix operator bounds
@@ -10,6 +12,8 @@ bounded by the sum of the absolute values of all entries.  The bound is not
 tight, but every premise is reducible to finite arithmetic and therefore
 suited to independently checked checkpoint certificates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -85,7 +89,6 @@ theorem singleton_entrywiseL1Bound
     entrywiseL1Bound (fun _ : Unit ↦ fun _ : Unit ↦ weight) = weight := by
   simp [entrywiseL1Bound, abs_of_nonneg hweight]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Taking only the largest entry is unsound even for a `2 × 2` layer: the
 all-ones matrix has operator norm two while every entry has magnitude one. -/
 theorem maximumEntry_alone_fails :
@@ -110,6 +113,8 @@ theorem maximumEntry_alone_fails :
   have hsquare := (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).2 hbound
   norm_num [vector, Matrix.toEuclideanCLM_toLp, Matrix.mulVec, dotProduct,
     EuclideanSpace.real_norm_sq_eq] at hsquare
+  erw [Matrix.toEuclideanCLM_toLp] at hsquare
+  norm_num [Matrix.mulVec, dotProduct] at hsquare
 
 #print axioms l2OperatorNorm_le_entrywiseL1
 #print axioms maximumEntry_alone_fails

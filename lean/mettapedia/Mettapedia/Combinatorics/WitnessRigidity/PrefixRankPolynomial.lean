@@ -17,10 +17,10 @@ open MvPolynomial
 variable {K : Type*} [CommRing K] {n D w : ℕ}
 
 noncomputable def table (D : ℕ) (f : MvPolynomial (Fin n) K)
-    (x : Word (Powers D) n) := coeff (exponent x) f
+    (x : Word (Powers D) n) := f.coeff (exponent x)
 
 def InBox (D : ℕ) (f : MvPolynomial (Fin n) K) : Prop :=
-  ∀ t, coeff t f ≠ 0 → ∀ i, t i ≤ D
+  ∀ t, f.coeff t ≠ 0 → ∀ i, t i ≤ D
 
 theorem table_encode (a : Word (Powers D) n → K) : table D (encode a) = a := by
   funext x
@@ -38,13 +38,14 @@ theorem encode_box (a : Word (Powers D) n → K) : InBox D (encode a) := by
 
 theorem InBox.encode_table {f : MvPolynomial (Fin n) K} (h : InBox D f) :
     encode (table D f) = f := by
-  ext t
+  apply MvPolynomial.ext
+  intro t
   by_cases small : ∀ i, t i ≤ D
   · let x : Word (Powers D) n := fun i => ⟨t i,Nat.lt_succ_of_le (small i)⟩
     have e : exponent x = t := by ext i; rfl
     rw [← e]
     exact congrFun (table_encode (table D f)) x
-  · have zero (p : MvPolynomial (Fin n) K) (hp : InBox D p) : coeff t p = 0 :=
+  · have zero (p : MvPolynomial (Fin n) K) (hp : InBox D p) : p.coeff t = 0 :=
       by_contra fun ne => small (hp t ne)
     exact (zero _ (encode_box _)).trans (zero f h).symm
 

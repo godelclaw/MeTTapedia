@@ -27,7 +27,7 @@ private theorem squeeze (u : ℝ) (hu : 0 < u) :
   have hz : z^2 = y^2 + 4*u := sq_sqrt (by positivity)
   have hz0 : 0 ≤ z := Real.sqrt_nonneg _
   have hx : 0 < (y + z) / 2 := by nlinarith
-  refine ⟨_, hx, ?_⟩
+  refine ⟨(y + z) / 2, hx, ?_⟩
   dsimp only
   have : 0 < y + z := by linarith
   field_simp

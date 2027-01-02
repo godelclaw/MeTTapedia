@@ -100,7 +100,7 @@ theorem materialRate_eq_eulerian_add_transport (ν : ℝ) (u : FourierVelocity)
   rw [vorticity_materialRate_eq_eulerian_add_transport ν u hu hd hr x]
   simp_rw [gradientMaterialRate_eq_eulerian_add_transport ν u hu]
   rw [LongitudinalJetEvolution.rate_add]
-  congr 1
+  refine congrArg (fun r : R3 ↦ eulerianRate ν u x + r) ?_
   simp only [LongitudinalJetEvolution.rate, longitudinalGradient,
     Fin.sum_univ_three, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   module
@@ -142,7 +142,7 @@ theorem eulerianWork_eq_materialWork (ν : ℝ) (u : FourierVelocity)
   have he : Continuous (eulerianRate ν u) := by
     exact (eulerianRateField ν u).continuous.congr (eulerianRateField_apply ν u hu1)
   have ht : Continuous (fun x ↦ ∑ j, realFullField u x j • longitudinalGradient u j x) :=
-    continuous_finsetSum _ (fun j _ ↦ ((EuclideanSpace.proj j).continuous.comp
+    continuous_finsetSum Finset.univ (fun j _ ↦ ((EuclideanSpace.proj j).continuous.comp
       (continuous_realFullField u)).smul
       (continuous_longitudinalGradient u hu1 j))
   simp_rw [materialRate_eq_eulerian_add_transport ν u hu hd hr, inner_add_right]

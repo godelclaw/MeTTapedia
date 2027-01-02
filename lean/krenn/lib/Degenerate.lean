@@ -181,7 +181,7 @@ theorem amplitude_of_inert (W W' : Sym2 (V × Fin 3) → ℂ) {u v : V} (hvu : v
     refine Finset.sum_congr rfl fun y _ => ?_
     first
       | rfl
-      | (congr 1; simp [Sym2.map_pair_eq, paint])
+      | (congr 1; simp [Sym2.map_mk, paint])
   rw [hexp W', hexp W]
   refine Finset.sum_congr rfl fun y hy => ?_
   have hyu : y ≠ u := (Finset.mem_erase.mp hy).1
@@ -234,11 +234,11 @@ theorem fan_relation (W : Sym2 (V × Fin 3) → ℂ)
   rw [← Finset.sum_subset hsub]
   · rw [hT, Finset.sum_insert hvimg,
       Finset.sum_image (fun j _ k _ h => hwinj h)]
-    congr 1
+    refine congrArg₂ (· + ·) ?_ ?_
     · rw [pairK_pin_indep W hvu α α 0 0 ψ]
     · refine Finset.sum_congr rfl fun j _ => ?_
       rw [pairK_pin_indep W (hwu j) α α 0 0 ψ]
-      congr 1
+      refine congrArg (fun z : ℂ => z * pairK W u (wn j) 0 0 ψ) ?_
       rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ j)
         (fun b _ hb => by rw [hcol j α b hb, mul_zero])]
       ring
@@ -537,7 +537,7 @@ theorem amplitude_split (W : Sym2 (V × Fin 3) → ℂ) {u v : V} (hvu : v ≠ u
     refine Finset.sum_congr rfl fun y _ => ?_
     first
       | rfl
-      | (congr 1; simp [Sym2.map_pair_eq, paint])
+      | (congr 1; simp [Sym2.map_mk, paint])
   rw [hexp, hcu]
   have hsub : ({wn α, v} : Finset V) ⊆ Finset.univ.erase u := by
     intro z hz
@@ -641,7 +641,7 @@ theorem row_eq_zero_of_certificate (W : Sym2 (V × Fin 3) → ℂ)
     refine Finset.sum_congr rfl fun y _ => ?_
     first
       | rfl
-      | (congr 1; simp [Sym2.map_pair_eq, paint])
+      | (congr 1; simp [Sym2.map_mk, paint])
   have hsub : ({v} : Finset V) ⊆ Finset.univ.erase u := by
     intro z hz
     rw [Finset.mem_singleton] at hz
@@ -800,7 +800,7 @@ theorem named_offcolour_pinned (W : Sym2 (V × Fin 3) → ℂ)
     refine Finset.sum_congr rfl fun z _ => ?_
     first
       | rfl
-      | (congr 1; simp [Sym2.map_pair_eq, paint])
+      | (congr 1; simp [Sym2.map_mk, paint])
   have hmem : wn m ∈ Finset.univ.erase u :=
     Finset.mem_erase.mpr ⟨hwu m, Finset.mem_univ _⟩
   have hsingle : ∑ z ∈ Finset.univ.erase u,

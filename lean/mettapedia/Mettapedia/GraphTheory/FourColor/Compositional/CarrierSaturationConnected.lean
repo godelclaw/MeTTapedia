@@ -94,9 +94,9 @@ theorem induce_carrierPrefixBoundarySide_connected
     {sigma : Pairing V} {first second : V}
     (site : ProperAlternatingSiteWitness G sigma first second)
     (cut : CyclePosition sigma site) (hcut : 0 < cut.val) :
-    (G.induce (fun vertex => ∃ position : CyclePosition sigma site,
+    (G.induce {vertex | ∃ position : CyclePosition sigma site,
       carrierPrefixSelected cut position ∧
-        (cycleVertexOrder sigma site position).1 = vertex)).Connected := by
+        (cycleVertexOrder sigma site position).1 = vertex}).Connected := by
   rw [carrierPrefixBoundarySide_eq_pathPrefixSide site cut]
   exact induce_pathPrefixSide_connected site.cycle_isCycle.isPath_tail
     (carrierPrefixPathCut site cut) hcut
@@ -110,7 +110,7 @@ theorem induce_carrierPrefixReturnSaturation_connected
     (site : ProperAlternatingSiteWitness G sigma first second)
     (cut : CyclePosition sigma site) (hcut : 0 < cut.val) :
     (G.induce
-      (carrierPrefixReturnSaturation hG sigma hSigma site cut)).Connected := by
+      {v | carrierPrefixReturnSaturation hG sigma hSigma site cut v}).Connected := by
   apply induce_pairingBoundarySaturation_connected
     (H := commonResidualGraph G sigma site)
     (fun position => (cycleVertexOrder sigma site position).1)

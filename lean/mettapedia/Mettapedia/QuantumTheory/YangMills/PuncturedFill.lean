@@ -80,8 +80,8 @@ theorem tree_compare (hd : Invariant d) (hr : Surrounds a b R)
     (hg : Aligned d U (outside a b R) g ε) (hb : g b = 1)
     (hx : x ∈ outside a b R) :
     d (tree (outside a b R) b U x) (g x) ≤ height x b * ε := by
-  induction hnx : height x b using Nat.strong_induction_on generalizing x with
-  | h n ih =>
+  induction hnx : height x b using Nat.strongRecOn generalizing x with
+  | ind n ih =>
     by_cases h : x = b
     · subst x
       simp [height] at hnx

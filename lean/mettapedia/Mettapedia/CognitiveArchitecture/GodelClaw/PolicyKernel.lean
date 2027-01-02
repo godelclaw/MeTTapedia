@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # GodelClaw Policy Kernel
@@ -7,16 +10,21 @@ Abstract Lean formalization of VeriCore's dual-lattice information flow model.
 Mirrors `tiers.rs` and `channels.rs` Verus specs.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
 
 /-! ## Secrecy (Context) Tier -/
 
-set_option backward.isDefEq.respectTransparency false in
 inductive ContextTier where
   | pub     -- Public
   | fam     -- Family
   | priv    -- Private
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel.ContextTier
+
+instance : Fintype ContextTier :=
+  ⟨{.pub, .fam, .priv}, by intro x; cases x <;> simp⟩
 
 def ContextTier.rank : ContextTier → ℕ
   | .pub => 0
@@ -41,14 +49,21 @@ theorem ContextTier.secMax_comm (a b : ContextTier) :
 theorem ContextTier.secMax_idem (a : ContextTier) :
     a.secMax a = a := by simp [secMax]
 
+theorem ContextTier.secMax_assoc (a b c : ContextTier) :
+    (a.secMax b).secMax c = a.secMax (b.secMax c) := by
+  cases a <;> cases b <;> cases c <;> decide
+
 /-! ## Integrity Tier -/
 
-set_option backward.isDefEq.respectTransparency false in
 inductive IntegrityTier where
   | untrusted
   | reviewed
   | trusted
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel.IntegrityTier
+
+instance : Fintype IntegrityTier :=
+  ⟨{.untrusted, .reviewed, .trusted}, by intro x; cases x <;> simp⟩
 
 def IntegrityTier.rank : IntegrityTier → ℕ
   | .untrusted => 0
@@ -66,6 +81,10 @@ theorem IntegrityTier.intMin_comm (a b : IntegrityTier) :
 
 theorem IntegrityTier.intMin_idem (a : IntegrityTier) :
     a.intMin a = a := by simp [intMin]
+
+theorem IntegrityTier.intMin_assoc (a b c : IntegrityTier) :
+    (a.intMin b).intMin c = a.intMin (b.intMin c) := by
+  cases a <;> cases b <;> cases c <;> decide
 
 /-! ## Flow Label -/
 
@@ -87,17 +106,14 @@ theorem FlowLabel.join_idem (a : FlowLabel) :
     a.join a = a := by
   simp [join, ContextTier.secMax_idem, IntegrityTier.intMin_idem]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem FlowLabel.join_assoc (a b c : FlowLabel) :
     (a.join b).join c = a.join (b.join c) := by
-  simp only [join, ContextTier.secMax, IntegrityTier.intMin]
-  cases a.secrecy <;> cases b.secrecy <;> cases c.secrecy <;>
-    cases a.integrity <;> cases b.integrity <;> cases c.integrity <;>
-    simp [ContextTier.rank, IntegrityTier.rank] <;> omega
+  exact congrArg₂ FlowLabel.mk
+    (ContextTier.secMax_assoc a.secrecy b.secrecy c.secrecy)
+    (IntegrityTier.intMin_assoc a.integrity b.integrity c.integrity)
 
 /-! ## Channel Mapping -/
 
-set_option backward.isDefEq.respectTransparency false in
 inductive Channel where
   | telegramPublic
   | telegramFamily
@@ -106,7 +122,10 @@ inductive Channel where
   | internal
   | api
   | moltbook
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype Channel :=
+  ⟨{.telegramPublic, .telegramFamily, .telegramDm, .terminal, .internal, .api, .moltbook}, by intro x; cases x <;> simp⟩
 
 def Channel.defaultContext : Channel → ContextTier
   | .telegramPublic | .api | .moltbook => .pub
@@ -124,7 +143,7 @@ theorem IntegrityTier.fromContext_rank_mono {a b : ContextTier}
     (h : a.rank ≤ b.rank) :
     (fromContext a).rank ≤ (fromContext b).rank := by
   cases a <;> cases b <;>
-    simp [fromContext, IntegrityTier.rank, ContextTier.rank] at * <;> omega
+    simp [fromContext, IntegrityTier.rank, ContextTier.rank] at *
 
 /-- Context-to-integrity is injective. -/
 theorem IntegrityTier.fromContext_injective :

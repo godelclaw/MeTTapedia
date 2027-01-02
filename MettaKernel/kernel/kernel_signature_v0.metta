@@ -9,8 +9,13 @@
 ; theorem handles, definitions checked against declared types, duplicate names
 ; rejected, forward references rejected, and axioms tracked as provenance.
 ;
+; Source anchors: HHP-style finite signatures and LCF/HOL certificate discipline
+; for primitive proof rules and axiom provenance.  DIVERGES: this is a simple
+; GSLT sequent seed, not the dependent lambda-Pi kernel; explicit axioms are
+; tracked rather than consistency-checked.
+;
 ; Run:
-;   lean/externals/CeTTa/cetta kernel_signature_v0.metta
+;   cetta kernel_signature_v0.metta
 ; =============================================================================
 
 ; ---------- booleans and error discipline -----------------------------------

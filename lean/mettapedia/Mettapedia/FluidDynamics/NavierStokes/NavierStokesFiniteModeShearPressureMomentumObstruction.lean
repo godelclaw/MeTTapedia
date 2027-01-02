@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePressureClosureBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePressureClosureBridge
 
 /-!
 # Shear finite-mode pressure-momentum obstruction.
@@ -7,6 +9,9 @@ This module records the negative result that a projected one-mode shear
 coefficient solution does not force a closing polynomial pressure for the
 reconstructed pointwise Navier-Stokes momentum equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -73,8 +78,8 @@ theorem finiteModeShearAcceleration_solution_no_polynomialPressureMomentumOn
               finiteModeNonPressureMomentumDefect (0 : ℝ) finiteModeShearAccelerationMode
                 finiteModeUnitForcingCoefficients finiteModeIdentityCoefficientCurve 0 x =
             0 := by
-        simpa [finiteModeNonPressureMomentumDefect, sub_eq_add_neg,
-          add_assoc, add_left_comm, add_comm] using hres
+        rw [finiteModeNonPressureMomentumDefect, add_comm, sub_add_eq_add_sub]
+        exact hres
       have hgrad :
           spatialPressureGradient (fun s y => MvPolynomial.eval y (P s)) 0 x =
             -finiteModeNonPressureMomentumDefect (0 : ℝ) finiteModeShearAccelerationMode

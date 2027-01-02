@@ -64,7 +64,7 @@ theorem cyclicBlockProduct_even_norm_mono {m p : Type*} [Fintype m] [Fintype p] 
   rw [cyclicBlockProduct_eigenvalues N C hunit hC V t 1,
     cyclicBlockProduct_eigenvalues N C hunit hC V t z,norm_mul,norm_mul,norm_prod,norm_prod]
   apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-  apply Finset.prod_le_prod
+  apply Finset.prod_le_prod₀
   · intro _ _;exact norm_nonneg _
   · intro i _;exact cyclicRootProduct_even_mono N hN _ (hgap i) z hz
 end Mettapedia.ProbabilityTheory.GaussianCyclicEven

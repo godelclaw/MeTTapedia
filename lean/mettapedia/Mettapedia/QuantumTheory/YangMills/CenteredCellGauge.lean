@@ -49,8 +49,8 @@ theorem travel (r : Rank) (J : Axis → Prop) (P : Site → Prop)
   have hn (w : Site) : 0 ≤ shell w := sum_nonneg fun _ _ => abs_nonneg _
   have aux (m : ℕ) (w : Site) (hm : shell w ≤ m) (hw : w ∈ tile k) (ht : P w) :
       gap (F w) u ≤ m * d := by
-    induction m using Nat.strong_induction_on generalizing w with
-    | h m ih =>
+    induction m using Nat.strongRecOn generalizing w with
+    | ind m ih =>
       by_cases h : ∀ j, J j → w j = 0
       · rw [start w hw ht h]
         simpa [gap] using (show 0 ≤ (m : ℝ) * d by positivity)

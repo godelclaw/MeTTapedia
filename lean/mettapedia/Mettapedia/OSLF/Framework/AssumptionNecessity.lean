@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.PiRhoCanonicalBridge
-import Mettapedia.OSLF.NativeType.Construction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.PiRhoCanonicalBridge
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 
 /-!
 # Assumption-Necessity Counterexamples
@@ -9,6 +11,9 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 Counterexamples and non-finiteness witnesses used to justify why selected
 global assumptions in endpoint wrappers remain explicit.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.AssumptionNecessity
 
@@ -267,8 +272,8 @@ theorem commPredSourceGeneric_rhoStep (channel : Pattern) :
       Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy.rhoComm_substitutionPresentation_selected]
     simp [rhoCommRewrite, commPredTarget, zeroPat, applyBindingsReflective,
       applyBindingsReflectiveList, normalizeReflectiveReplacement,
-      substituteReflective, normalizeReflective, normalizeReflectiveList,
-      finishNormalizeReflectiveApply, rhoReflectivePresentation]
+      substituteReflective, resolveQuotes, substituteResolved, normalizeReflective,
+      normalizeReflectiveList, finishNormalizeReflectiveApply, rhoReflectivePresentation]
 
 theorem commPredSource_rhoStep (n : Nat) :
     RhoStep (commPredSource n) commPredTarget :=
@@ -318,7 +323,7 @@ theorem counterexample_hAtomAll_for_global_diaBox_transfer :
   · intro hall
     have hAt : Mettapedia.OSLF.Formula.sem relAll atomNone (.atom "a") witnessPat :=
       hall witnessPat
-    simp [Mettapedia.OSLF.Formula.sem, atomNone] at hAt
+    simp [Mettapedia.OSLF.Formula.sem, Mettapedia.OSLF.Formula.semEnv, atomNone] at hAt
 
 /-- Counterexample pattern: dropping global `◇⊤` (`hDiaTopAll`) from the same
 global transfer shape is unsound even when atoms are universally true. -/
@@ -409,10 +414,10 @@ theorem types_nonempty_necessary_for_piSigma :
 /-- Two distinct `ScopedConstructorPred`s witnessing that not all fragments are
 closed under `ScopedReachable`. -/
 theorem hClosed_necessary_for_fragment :
-    ∃ (Frag : Mettapedia.OSLF.NativeType.ScopedConstructorPred rhoCalc → Prop),
-      ∃ (A B : Mettapedia.OSLF.NativeType.ScopedConstructorPred rhoCalc),
+    ∃ (Frag : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred rhoCalc → Prop),
+      ∃ (A B : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred rhoCalc),
         Frag A ∧
-        Mettapedia.OSLF.NativeType.ScopedReachable A B ∧
+        Mettapedia.OSLF.PresheafNativeType.ScopedReachable A B ∧
         ¬ Frag B := by
   -- Define Frag that accepts only predicates with seed = basePat
   refine ⟨fun X => X.seed = basePat, ?_⟩
@@ -422,9 +427,9 @@ theorem hClosed_necessary_for_fragment :
   have hNat : ∀ seed, Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
       rhoCalc rhoProc seed (fun _ => True) := by
     intro seed _ _ g h _; trivial
-  let A : Mettapedia.OSLF.NativeType.ScopedConstructorPred rhoCalc :=
+  let A : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred rhoCalc :=
     ⟨rhoProc, basePat, fun _ => True, hNat basePat⟩
-  let B : Mettapedia.OSLF.NativeType.ScopedConstructorPred rhoCalc :=
+  let B : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred rhoCalc :=
     ⟨rhoProc, zeroPat, fun _ => True, hNat zeroPat⟩
   refine ⟨A, B, rfl, ?_, ?_⟩
   · -- ScopedReachable A B: need Nonempty (ScopedConstructorPredHom rhoCalc A B)
@@ -432,7 +437,7 @@ theorem hClosed_necessary_for_fragment :
       base := CategoryTheory.CategoryStruct.id _
       fiberLe := by
         intro U x _
-        simp [Mettapedia.OSLF.NativeType.ScopedConstructorPred.toFullGrothObj,
+        simp [Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred.toFullGrothObj,
               CategoryTheory.Subfunctor.preimage]
         trivial
     }⟩

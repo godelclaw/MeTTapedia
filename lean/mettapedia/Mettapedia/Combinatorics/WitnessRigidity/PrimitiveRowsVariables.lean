@@ -58,7 +58,7 @@ theorem fixed_zero {e : σ} {g p : Poly σ K} (mem : e ∈ g.vars)
 theorem uses_variable {g : Poly σ K} (ne : g ≠ 0) (nu : ¬ IsUnit g) : ∃ e, e ∈ g.vars := by
   by_contra! h
   have eq := vars_eq_empty_iff_eq_C.mp (eq_empty_of_forall_notMem h)
-  have nz : coeff 0 g ≠ 0 := fun z => ne (by rw [eq,z,map_zero])
+  have nz : g.coeff 0 ≠ 0 := fun z => ne (by rw [eq,z,map_zero])
   exact nu (eq.symm ▸ (isUnit_iff_ne_zero.mpr nz).map (C : K →+* Poly σ K))
 
 end Mettapedia.Combinatorics.WitnessRigidity.PrimitiveRows

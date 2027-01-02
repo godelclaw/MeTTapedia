@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.JudgmentalEquality
+module
+
+public import Mettapedia.TypeTheory.JudgmentalEquality
 
 /-!
 # Free raw whiskered cells
@@ -18,6 +20,8 @@ cell.  Coherence equations or higher witnesses are additional structure on a
 target algebra; they are not silently imposed by this free syntax.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory
@@ -27,6 +31,9 @@ universe uObject uHom uGenerator uTarget uOtherGenerator
 
 /-! ## The raw one-dimensional boundary -/
 
+-- Bundling joins the levels only in this record's sort. Objects and arrows
+-- retain their separate universe parameters in the fields and cell syntax.
+set_option linter.checkUnivs false in
 /-- Objects and composable one-cells before any unit or associativity laws are
 imposed.  Identities already retained inside a particular one-cell syntax do
 not need to be selected again at this common boundary. -/

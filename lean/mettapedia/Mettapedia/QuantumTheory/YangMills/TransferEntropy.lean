@@ -144,7 +144,7 @@ theorem cubeEntropy_double (hx : 0 < x) :
     cubeEntropy Z (2*x) ≤ 2*log (Z x (2*x) (2*x) (2*x)) - log (diagonal Z (2*x)) := by
   have hx' : 0 < 2*x := by positivity
   have hh := (h.convex_log.cut _ _ _ hx' hx' hx').2 (show x ∈ Ioi (0:ℝ) from hx)
-    (show 2*(2*x) ∈ Ioi (0:ℝ) from by exact mul_pos (by norm_num) hx')
+    (show 2*(2*x) ∈ Ioi (0:ℝ) from mul_pos (by norm_num : (0 : ℝ) < 2) hx')
     (show (0:ℝ) ≤ 2/3 by norm_num) (show (0:ℝ) ≤ 1/3 by norm_num) (by norm_num)
   simp only [smul_eq_mul, logBox, show 2/3*x+1/3*(2*(2*x))=2*x by ring] at hh
   unfold cubeEntropy diagonal

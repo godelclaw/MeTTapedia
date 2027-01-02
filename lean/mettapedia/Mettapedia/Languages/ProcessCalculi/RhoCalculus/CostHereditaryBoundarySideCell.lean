@@ -1,7 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNonBoundaryPlanStop
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesMixedLeaf
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryVariableLeafRoutes
-import Mettapedia.GSLT.LanguageDef.CostRestorationLeafDichotomy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNonBoundaryPlanStop
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesMixedLeaf
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryVariableLeafRoutes
+public import Mettapedia.GSLT.LanguageDef.CostRestorationLeafDichotomy
 
 /-!
 # The certified-boundary side of the non-boundary plan-stop residual
@@ -48,6 +51,9 @@ form, to a restored `canonicalizeByDepths` frame.  The bridge must use the
 reached-plan provenance; the unrestricted pointwise commutation statement is
 false.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -166,7 +172,7 @@ theorem not_restoresTogether_transported_fvar_bvar
       (cospan.reifyWith rightResolve rightLeg
         (rightThinning.thickenAmbientBVars sourceDepth
           (mapPattern (color.symbols source) (.bvar index)))) := by
-  simp only [mapPattern, CostStaticBinderThinning.thickenAmbientBVars]
+  simp only [mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar]
   exact cospan.not_restoresTogether_reifyWith_fvar_bvar profile leftResolve
     leftLeg rightResolve rightLeg name _
 
@@ -197,7 +203,7 @@ theorem not_restoresTogether_transported_bvar_fvar
       (cospan.reifyWith rightResolve rightLeg
         (rightThinning.thickenAmbientBVars sourceDepth
           (mapPattern (color.symbols source) (.fvar name)))) := by
-  simp only [mapPattern, CostStaticBinderThinning.thickenAmbientBVars]
+  simp only [mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar]
   exact cospan.not_restoresTogether_reifyWith_bvar_fvar profile leftResolve
     leftLeg rightResolve rightLeg _ name
 
@@ -632,7 +638,7 @@ theorem CostStaticRegionNode.canonicalizeByDepths_sourceSemanticPatternKeyAt_eq_
         (by
           intro name nameMembership slot selected
           apply supportNil name
-          · simp only [Pattern.freeFvarNames, List.mem_flatMap]
+          · simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
             exact ⟨argument, membership, nameMembership⟩
           · exact selected)
         ((binderSafeListAt_eq_true_iff _ _ _).mp argumentsSafe argument
@@ -701,7 +707,7 @@ theorem CostStaticRegionNode.canonicalizeByDepths_sourceSemanticPatternKeyAt_eq_
           (by
             intro name nameMembership slot selected
             apply supportNil name
-            · simp only [Pattern.freeFvarNames, List.mem_append,
+            · simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                 List.mem_flatMap]
               exact Or.inl ⟨element, membership, nameMembership⟩
             · exact selected)
@@ -741,7 +747,7 @@ theorem CostStaticRegionNode.canonicalizeByDepths_sourceSemanticPatternKeyAt_eq_
           by_cases parallel :
               collectionType = rhoReflectivePresentation.parallelCollection
           · subst collectionType
-            simp only [canonicalizeByDepths, beq_self_eq_true, if_true]
+            simp only [canonicalizeByDepths, beq_self_eq_true, ite_true]
             rw [normalizedElementsEq]
             apply congrArg (collapseParallel rhoReflectivePresentation)
             unfold normalizeParallelElementsBy
@@ -767,7 +773,7 @@ theorem CostStaticRegionNode.canonicalizeByDepths_sourceSemanticPatternKeyAt_eq_
                   (environment.atomValue slot).key.targetSupport = [] := by
               intro name nameMembership slot selected
               apply supportNil name
-              · simp only [Pattern.freeFvarNames, Option.toList_none,
+              · simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
                   List.append_nil, List.mem_flatMap]
                 have spliceMembership : name ∈
                     (parallelSplice rhoReflectivePresentation sourcePattern
@@ -1520,7 +1526,7 @@ supports are equal or either occurrence is quote-sealed.
 The three support cases are exactly the interface of the existing recursive
 leaf closure.  This adapter only transfers the two ordinary source-context
 collapses through endpoint reification and keyed canonicalization. -/
-noncomputable def stoppedPair_sourcePatternLeafAligned_of_closeSmaller
+theorem stoppedPair_sourcePatternLeafAligned_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -1584,22 +1590,9 @@ noncomputable def stoppedPair_sourcePatternLeafAligned_of_closeSmaller
           sizeOf rightStopped.certified.typed.boundary.content < parentMeasure)
     (rightAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       rightStopped.certified.typed.boundary.targetType)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild < parentMeasure →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (parentMeasure))
     {Key : Type} [LinearOrder Key]
     (leftKey rightKey : Nat → Nat → Pattern → Key)
     (availableDepth scopeDepth : Nat) :
@@ -1700,7 +1693,7 @@ noncomputable def stoppedPair_sourcePatternLeafAligned_of_closeSmaller
             simpa [leftAtRoot, rightAtRoot] using smaller) (by
             simpa [rightAtRoot] using rightAdmissible) closeSmaller depth)
   simpa [relation, cospan, mapPattern,
-    CostStaticBinderThinning.thickenAmbientBVars] using restores
+    CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection] using restores
 
 /-! ## A certified boundary facing an escaped process frame -/
 
@@ -1809,10 +1802,10 @@ theorem CostStaticPlanReached.exists_staticRootPlanSealedAlignment_of_quoteRoot
       rhoReflectivePresentation.quoteConstructor) :
     ∃ (sealed : List TypeExpr)
         (rootPlan : CostStaticRegionPlan rhoCIGSLT color targetFree
-          (CostStaticBinderThinning.sourceContextOfTarget rhoCIGSLT color
+          (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory color
             reached.sourceAvailable)
           reached.sourceAvailable
-          (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT color
+          (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory color
             reached.sourceAvailable)
           reached.sourceAvailable .hole payload reached.sourceType),
       reached.targetBound = reached.sourceAvailable ++ sealed ∧
@@ -1829,10 +1822,10 @@ theorem CostStaticPlanReached.exists_staticRootPlanSealedAlignment_of_quoteRoot
       quoteRoot
   let planFamily := fun pattern =>
     CostStaticRegionPlan rhoCIGSLT color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget rhoCIGSLT color
+      (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory color
         reached.sourceAvailable)
       reached.sourceAvailable
-      (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT color
+      (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory color
         reached.sourceAvailable)
       reached.sourceAvailable .hole pattern reached.sourceType
   let applicationPlan : planFamily (.apply wireName arguments) :=
@@ -2131,7 +2124,7 @@ target both expose stopped contributors in their reached subplans.  Their
 supports and target types agree by the reached-pair telescope, so the
 stopped-pair leaf closure applies after replaying both contributors into the
 parent semantic forests. -/
-noncomputable def boundaryProcEscapePlanStops_sourcePatternLeafAligned_of_closeSmaller
+theorem boundaryProcEscapePlanStops_sourcePatternLeafAligned_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -2198,27 +2191,8 @@ noncomputable def boundaryProcEscapePlanStops_sourcePatternLeafAligned_of_closeS
       .apply
         (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
           rhoReflectivePresentation).parallelUnitConstructor [])
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftNode.term.1 + sizeOf rightNode.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftNode.term.1 + sizeOf rightNode.term.1))
     {Key : Type} [LinearOrder Key]
     (leftKey rightKey : Nat → Nat → Pattern → Key)
     (availableDepth scopeDepth : Nat) :
@@ -2356,7 +2330,7 @@ noncomputable def boundaryProcEscapePlanStops_sourcePatternLeafAligned_of_closeS
 `boundaryProcEscapePlanStops_sourcePatternLeafAligned_of_closeSmaller`.
 The process contributor is descended on the left while the endpoint cospan
 retains its original left-to-right ordering. -/
-noncomputable def procEscapeBoundaryPlanStops_sourcePatternLeafAligned_of_closeSmaller
+theorem procEscapeBoundaryPlanStops_sourcePatternLeafAligned_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -2423,27 +2397,8 @@ noncomputable def procEscapeBoundaryPlanStops_sourcePatternLeafAligned_of_closeS
       .apply
         (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
           rhoReflectivePresentation).parallelUnitConstructor [])
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftNode.term.1 + sizeOf rightNode.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftNode.term.1 + sizeOf rightNode.term.1))
     {Key : Type} [LinearOrder Key]
     (leftKey rightKey : Nat → Nat → Pattern → Key)
     (availableDepth scopeDepth : Nat) :
@@ -2576,7 +2531,7 @@ noncomputable def procEscapeBoundaryPlanStops_sourcePatternLeafAligned_of_closeS
 /-- Residual-telescope wrapper for the left-boundary/right-process escape
 cell.  All semantic environments are the endpoint environments selected by
 the terminal callback; no auxiliary atom carrier is introduced. -/
-noncomputable def rhoPlanStopBoundarySide_procEscapePartner_sourceAligned
+theorem rhoPlanStopBoundarySide_procEscapePartner_sourceAligned
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -2599,27 +2554,8 @@ noncomputable def rhoPlanStopBoundarySide_procEscapePartner_sourceAligned
         canonicalize
           (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
             rhoReflectivePresentation) right)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1))
     (callbackAvailable callbackScope : Nat)
     {leftPayload rightPayload : Pattern}
     (leftReached : CostStaticPlanReached rhoCIGSLT color targetFree leftPayload
@@ -2699,7 +2635,7 @@ boundary endpoint itself proves that the common raw-stop target is an escaped,
 non-unit application; canonical equality transports those two facts to the
 partner, where the production process descent exposes its stopped
 contributor. -/
-noncomputable def rhoPlanStopBoundarySide_processPartner_sourceAligned
+theorem rhoPlanStopBoundarySide_processPartner_sourceAligned
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -2722,27 +2658,8 @@ noncomputable def rhoPlanStopBoundarySide_processPartner_sourceAligned
         canonicalize
           (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
             rhoReflectivePresentation) right)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1))
     (callbackAvailable callbackScope : Nat)
     {leftPayload rightPayload : Pattern}
     (leftReached : CostStaticPlanReached rhoCIGSLT color targetFree leftPayload
@@ -2822,7 +2739,7 @@ noncomputable def rhoPlanStopBoundarySide_processPartner_sourceAligned
 facing a certified boundary on the right.  The right boundary supplies the
 escaped, non-unit raw target; canonical equality transports that gate to the
 left process descent. -/
-noncomputable def rhoPlanStopProcessPartner_boundarySide_sourceAligned
+theorem rhoPlanStopProcessPartner_boundarySide_sourceAligned
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -2845,27 +2762,8 @@ noncomputable def rhoPlanStopProcessPartner_boundarySide_sourceAligned
         canonicalize
           (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
             rhoReflectivePresentation) right)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1))
     (callbackAvailable callbackScope : Nat)
     {leftPayload rightPayload : Pattern}
     (leftReached : CostStaticPlanReached rhoCIGSLT color targetFree leftPayload
@@ -2962,7 +2860,7 @@ private theorem normalize_fvar_tree'
   cases view with
   | fvar lookup => simp [CostRegionTree.normalize]
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Family 1 closes whenever the non-boundary endpoint is an authored source
 variable.**
 
@@ -2971,7 +2869,7 @@ hereditary normal form of its content; the source variable contributes one
 semantic atom whose value is that variable.  Recursive closure of the strictly
 smaller payload pair identifies the two, and the resulting value is closed, so
 the unequal target-support stamps are inert. -/
-noncomputable def boundarySourceVariablePlanStops_sourcePatternLeafAligned_of_closeSmaller
+theorem boundarySourceVariablePlanStops_sourcePatternLeafAligned_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -3018,23 +2916,9 @@ noncomputable def boundarySourceVariablePlanStops_sourcePatternLeafAligned_of_cl
     (stopCanonical : ∀ {left right}, rawStop left right →
       canonicalize childDeclaration left = canonicalize childDeclaration right)
     (rightPayloadSizeLe : sizeOf rightPayload ≤ sizeOf rightNode.term.1)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftNode.term.1 + sizeOf rightNode.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (sizeOf leftNode.term.1 + sizeOf rightNode.term.1))
     {Key : Type} [LinearOrder Key]
     (leftKey rightKey : Nat → Nat → Pattern → Key)
     (availableDepth scopeDepth : Nat) :
@@ -3155,7 +3039,7 @@ noncomputable def boundarySourceVariablePlanStops_sourcePatternLeafAligned_of_cl
       leftAtRoot.certified.typed.boundary.targetType (.fvar rightName) :=
     ⟨⟨WellSorted.HasType.fvar (by rw [targetTypeEq]; exact rightLookup),
         rfl, rfl, rfl⟩,
-      by intro presentation membership; rfl⟩
+      by intro presentation membership; simp⟩
   let pair := Classical.choice
     (closeSmaller (childOuter := []) leftWellSorted rightWellSorted canonical
       smaller admissible)
@@ -3213,17 +3097,17 @@ noncomputable def boundarySourceVariablePlanStops_sourcePatternLeafAligned_of_cl
       rightEnvironment leftSlot rightSlot (leftNormal.trans rightNormal.symm)
       (by rw [leftNormal]; rfl) depth
   simpa [relation, cospan, mapPattern,
-    CostStaticBinderThinning.thickenAmbientBVars,
+    CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
     CostStaticAtomEnvironment.reifyName, leftSelectedBoundary,
     rightSelectedSource] using restores
 
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Mirror of
 `boundarySourceVariablePlanStops_sourcePatternLeafAligned_of_closeSmaller`**:
 the authored source variable on the left, the certified boundary on the
 right. -/
-noncomputable def sourceVariableBoundaryPlanStops_sourcePatternLeafAligned_of_closeSmaller
+theorem sourceVariableBoundaryPlanStops_sourcePatternLeafAligned_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -3270,23 +3154,9 @@ noncomputable def sourceVariableBoundaryPlanStops_sourcePatternLeafAligned_of_cl
     (stopCanonical : ∀ {left right}, rawStop left right →
       canonicalize childDeclaration left = canonicalize childDeclaration right)
     (leftPayloadSizeLe : sizeOf leftPayload ≤ sizeOf leftNode.term.1)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftNode.term.1 + sizeOf rightNode.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (sizeOf leftNode.term.1 + sizeOf rightNode.term.1))
     {Key : Type} [LinearOrder Key]
     (leftKey rightKey : Nat → Nat → Pattern → Key)
     (availableDepth scopeDepth : Nat) :
@@ -3409,7 +3279,7 @@ noncomputable def sourceVariableBoundaryPlanStops_sourcePatternLeafAligned_of_cl
     ⟨⟨WellSorted.HasType.fvar
         (by rw [targetTypeEq, ← sourceTypeEq]; exact leftLookup),
         rfl, rfl, rfl⟩,
-      by intro presentation membership; rfl⟩
+      by intro presentation membership; simp⟩
   let pair := Classical.choice
     (closeSmaller (childOuter := []) leftWellSorted rightWellSorted canonical
       smaller admissible)
@@ -3467,7 +3337,7 @@ noncomputable def sourceVariableBoundaryPlanStops_sourcePatternLeafAligned_of_cl
       rightEnvironment leftSlot rightSlot (leftNormal.trans rightNormal.symm)
       (by rw [leftNormal]; rfl) depth
   simpa [relation, cospan, mapPattern,
-    CostStaticBinderThinning.thickenAmbientBVars,
+    CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
     CostStaticAtomEnvironment.reifyName, leftSelectedSource,
     rightSelectedBoundary] using restores
 
@@ -3483,7 +3353,7 @@ Only the sub-family hypotheses `leftBoundaryClass`, `rightRigid` and
 recursion callback is the provider's, taken at the endpoint pair size, which
 is exactly the budget `rho_planStop_boundarySide_size_lt` certifies for this
 family at both measures. -/
-noncomputable def rhoPlanStopBoundarySide_sourceVariablePartner_sourceAligned
+theorem rhoPlanStopBoundarySide_sourceVariablePartner_sourceAligned
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -3506,27 +3376,8 @@ noncomputable def rhoPlanStopBoundarySide_sourceVariablePartner_sourceAligned
         canonicalize
           (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
             rhoReflectivePresentation) right)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1))
     (callbackAvailable callbackScope : Nat)
     {leftPayload rightPayload : Pattern}
     (leftReached : CostStaticPlanReached rhoCIGSLT color targetFree leftPayload
@@ -3599,7 +3450,7 @@ noncomputable def rhoPlanStopBoundarySide_sourceVariablePartner_sourceAligned
     exact absurd rightAbstractNameEq (by simp)
 
 /-- Mirror of `rhoPlanStopBoundarySide_sourceVariablePartner_sourceAligned`. -/
-noncomputable def rhoPlanStopSourceVariablePartner_boundarySide_sourceAligned
+theorem rhoPlanStopSourceVariablePartner_boundarySide_sourceAligned
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -3622,27 +3473,8 @@ noncomputable def rhoPlanStopSourceVariablePartner_boundarySide_sourceAligned
         canonicalize
           (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
             rhoReflectivePresentation) right)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1))
     (callbackAvailable callbackScope : Nat)
     {leftPayload rightPayload : Pattern}
     (leftReached : CostStaticPlanReached rhoCIGSLT color targetFree leftPayload
@@ -3725,7 +3557,7 @@ def RhoPlanStopBoundaryRigidCell (leftClass rightClass :
 closed.  The raw stop excludes bound variables, common typing excludes both
 binder plans, and the remaining source-variable case is the semantic atom
 alignment proved above. -/
-noncomputable def rhoPlanStopBoundaryRigid_sourceAligned
+theorem rhoPlanStopBoundaryRigid_sourceAligned
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -3741,27 +3573,8 @@ noncomputable def rhoPlanStopBoundaryRigid_sourceAligned
     (rightRootAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       (mapTypeExpr (color.symbols rhoCIGSLT)
         (.base rightView.node.sourceSort.1)))
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType)) :
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1)) :
     RhoStaticNonBoundaryPlanStopSourceAlignedOn leftView rightView
       declarationColor (RhoCanonicalRawStop declarationColor parentMeasure)
       RhoPlanStopBoundaryRigidCell := by
@@ -3808,7 +3621,7 @@ def RhoPlanStopBoundaryNonQuoteCell (leftClass rightClass :
 /-- Every certified-boundary residual whose partner is not an authored quote
 is source aligned.  Rigid partners reduce to source variables, while ordinary
 applications and admissible collections lie in rho's process fibre. -/
-noncomputable def rhoPlanStopBoundaryNonQuote_sourceAligned
+theorem rhoPlanStopBoundaryNonQuote_sourceAligned
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -3824,27 +3637,8 @@ noncomputable def rhoPlanStopBoundaryNonQuote_sourceAligned
     (rightRootAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       (mapTypeExpr (color.symbols rhoCIGSLT)
         (.base rightView.node.sourceSort.1)))
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType)) :
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1)) :
     RhoStaticNonBoundaryPlanStopSourceAlignedOn leftView rightView
       declarationColor (RhoCanonicalRawStop declarationColor parentMeasure)
       RhoPlanStopBoundaryNonQuoteCell := by

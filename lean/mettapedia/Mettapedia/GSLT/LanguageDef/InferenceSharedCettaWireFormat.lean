@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.InferencePatternSharing
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferencePatternSharing
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 
 /-!
-# Exact shared-Pattern carrier for NIK proof DAGs
+# Exact shared-Pattern carrier for SemanticService proof DAGs
 
 Version 2 of the physical `GProofDAG` carrier factors repeated Pattern
 subtrees into one chronological table.  Rule arguments and the submitted
@@ -10,6 +12,9 @@ target refer to that table; proof nodes retain the version-1 chronological
 edge discipline.  Materialization is an untrusted transport step: the
 ordinary admitted CertificateGSLT checker still decides acceptance.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceSharedCettaWire
 
@@ -285,7 +290,7 @@ def materializeSharedArticle? (article : SharedWireArticle) :
 
 /-- Decode and materialize the physical article, then invoke the existing
 admitted checker.  Sharing never becomes semantic authority. -/
-def checkSharedPacket (presentation : ValidatedPresentation)
+def checkSharedPacket (definition : ValidatedCalculusLanguageDef)
     (goal : Pattern) (term : CettaTerm) : Bool :=
   match decodeSharedWireArticle term with
   | none => false
@@ -293,13 +298,13 @@ def checkSharedPacket (presentation : ValidatedPresentation)
       match materializeSharedArticle? shared with
       | none => false
       | some article =>
-          if article.target = goal then checkWireArticle presentation article
+          if article.target = goal then checkWireArticle definition article
           else false
 
-theorem checkSharedPacket_sound (presentation : ValidatedPresentation)
+theorem checkSharedPacket_sound (definition : ValidatedCalculusLanguageDef)
     (goal : Pattern) (term : CettaTerm)
-    (accepted : checkSharedPacket presentation goal term = true) :
-    Nonempty (Derivation presentation goal) := by
+    (accepted : checkSharedPacket definition goal term = true) :
+    Nonempty (Derivation definition goal) := by
   simp only [checkSharedPacket] at accepted
   split at accepted <;> rename_i decoded
   · contradiction

@@ -71,7 +71,8 @@ theorem padded_card (s b h c e : ℕ) :
 
 theorem padded_iff {B : Finset (Site s b h c e)} :
     DNF (padded s b h c e) B ↔ ∃ p : Pick s b h, B ⊆ frame c e p := by
-  simp [padded,terms_iff,frames]
+  have hB {X : Type} [Fintype X] (S : Finset X) : S ∩ univ = S := by ext; simp
+  simp [padded,terms_iff,frames,hB]
 
 theorem both_sites (hh : ({i,j} : Finset I) ⊆ T) : i ∈ T ∧ j ∈ T :=
   ⟨hh (mem_insert_self ..),hh (mem_insert_of_mem (mem_singleton_self _))⟩

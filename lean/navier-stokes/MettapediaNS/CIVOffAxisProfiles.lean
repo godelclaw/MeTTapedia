@@ -98,7 +98,8 @@ theorem plane_energyExtension_eventuallyEq {a : ℝ} (ha : 0 < a) (f : Profile)
     {p : ProfilePoint} (hR : 0 < p.2.1) (hs : a < p.2.1 ^ 2 / 2) :
     uncurry (planeLift (energyExtension a f)) =ᶠ[𝓝 p] f := by
   have hnR : ∀ᶠ q : ProfilePoint in 𝓝 p, 0 < q.2.1 :=
-    continuous_snd.fst.continuousAt.preimage_mem_nhds (isOpen_Ioi.mem_nhds hR)
+    (show Continuous (fun q : ProfilePoint => q.2.1) from continuous_snd.fst).continuousAt.preimage_mem_nhds
+      (Ioi_mem_nhds hR)
   have hcont : Continuous (fun q : ProfilePoint => q.2.1 ^ 2 / 2) :=
     (continuous_snd.fst.pow 2).div_const 2
   have hns : ∀ᶠ q : ProfilePoint in 𝓝 p, a < q.2.1 ^ 2 / 2 :=

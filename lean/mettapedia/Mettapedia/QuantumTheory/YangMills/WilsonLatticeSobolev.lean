@@ -148,7 +148,7 @@ theorem sobolev_one {n : ℕ} (f : Site 4 n → ℝ) (hf : ∀x,0≤f x) :
         convert! Real.rpow_mul_natCast (hf x) (1/3) 4 using 1 <;> norm_num
       _=∏_μ : Fin 4,(f x)^(1/3:ℝ) := by simp only [prod_const,card_univ,Fintype.card_fin]
       _≤_ := by
-        apply prod_le_prod
+        apply prod_le_prod₀
         · intro μ _;exact Real.rpow_nonneg (hf x) _
         · intro μ _
           exact Real.rpow_le_rpow (hf x) (value_le_line_majorant f x μ) (by norm_num : (0:ℝ)≤1/3)

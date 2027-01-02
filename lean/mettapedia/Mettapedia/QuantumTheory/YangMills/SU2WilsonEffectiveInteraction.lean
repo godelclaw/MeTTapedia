@@ -580,11 +580,13 @@ theorem integral_fiberDensity (β : ℝ) (c : CoarseConfig n) :
 
 theorem fiberDensity_eq_pinned (β : ℝ) (c : CoarseConfig n) (f : Fluctuation n) :
     fiberDensity β c f = boundaryDensity β univ univ (chart n (c, f)) (fun _ ↦ 1) := by
-  simp only [fiberDensity, configuration, ContinuousMap.comp_apply, ContinuousMap.coe_mk,
-    fineDensity, boundaryDensity, WilsonLocalResponse.realDensity,
-    StrongCouplingCrossing.potential, InhomogeneousWilsonCrossing.Model.pinned,
-    Finset.mem_univ, ↓reduceIte]
-  rfl
+  have hp : WilsonPinnedIntegral.pin univ (chart n (c, f)) (fun _ ↦ 1) = chart n (c, f) := by
+    funext l
+    exact if_pos (Finset.mem_univ _)
+  have hd := realDensity_pinned_apply (SU2BoundaryResponse.model (doubleIndex n) univ)
+    (model_continuous _ _) β univ (chart n (c, f)) (fun _ ↦ 1)
+  rw [hp] at hd
+  exact hd.symm
 
 def blockScore (S : Finset (Link 4 n)) (q c : CoarseConfig n) (t : ℝ) :
     C(Fluctuation n, ℝ) :=

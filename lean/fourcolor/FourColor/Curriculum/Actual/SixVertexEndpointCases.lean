@@ -73,7 +73,7 @@ theorem exists_distinct_component_card_three_or_four_of_card_eq_six_of_distinct_
     calc
       d.supp.ncard ≤ ((Set.univ : Set W) \ c.supp).ncard := Set.ncard_le_ncard hdsubset
       _ = 6 - c.supp.ncard := by
-        rw [Set.ncard_diff (show c.supp ⊆ (Set.univ : Set W) by
+        rw [Set.ncard_sdiff (show c.supp ⊆ (Set.univ : Set W) by
           intro x hx
           simp)]
         simp [Set.ncard_univ, Nat.card_eq_fintype_card, hcard]
@@ -129,7 +129,7 @@ theorem exists_distinct_component_card_three_or_four_of_card_eq_six_of_distinct_
       calc
         e.supp.ncard ≤ ((Set.univ : Set W) \ (c.supp ∪ d.supp)).ncard := Set.ncard_le_ncard hesubset
         _ = 6 - (c.supp ∪ d.supp).ncard := by
-          rw [Set.ncard_diff (show c.supp ∪ d.supp ⊆ (Set.univ : Set W) by
+          rw [Set.ncard_sdiff (show c.supp ∪ d.supp ⊆ (Set.univ : Set W) by
             intro x hx
             simp)]
           simp [Set.ncard_univ, Nat.card_eq_fintype_card, hcard]

@@ -366,7 +366,7 @@ private theorem contDiffAt_fixedLogHamiltonian {n j : ℕ} (α β : ℝ) (V : Fi
   apply ContDiffAt.sum
   intro i _
   have ha : ContDiffAt ℝ ω (fun X : HistoryTangent n j => X i) B :=
-    (contDiff_apply ℝ SU2WilsonCoordinates.Vector i).contDiffAt
+    (contDiff_apply ℝ (fun _ => SU2WilsonCoordinates.Vector) i).contDiffAt
   exact ContDiffAt.comp (g:=haarPotential) B (contDiffAt_haarPotential (hB i)) ha
 
 private theorem component_smooth (k : κ) (B : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r) :

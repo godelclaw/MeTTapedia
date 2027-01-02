@@ -35,7 +35,11 @@ structure Profile where
 
 def radial (s : ℝ) : Profile where
   kernel := ⟨fun p => rho s p.1 p.2,
-    continuous_rho.comp ((continuous_const.prodMk continuous_fst).prodMk continuous_snd)⟩
+    by
+      have h : Continuous (fun p : ℍ × SU2 => ((s, p.1), p.2)) :=
+        (continuous_const.prodMk continuous_fst).prodMk continuous_snd
+      have hr := continuous_rho.comp h
+      exact hr⟩
   nonneg _ := (rho_pos s _ _).le
   one := integral_rho s
   rotate := rho_frame s

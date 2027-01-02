@@ -115,8 +115,10 @@ def symbol (a : A) (w v : R3) (i : Fin 3) : 𝓢(E6, ℂ) :=
         (isClosed_tsupport _) (tsupport_entry_subset a.1 a.2 w v i)
     exact (hreal.comp_homeomorph pairEquiv.toHomeomorph).comp_left Complex.ofReal_zero
   have hcont : ContDiff ℝ ∞ f := by
-    exact Complex.ofRealCLM.contDiff.comp
-      ((contDiff_entry w v i).comp (contDiff_const.prodMk pairEquiv.contDiff))
+    have ha : ContDiff ℝ ∞ (fun _ : E6 ↦ a) := contDiff_const
+    have hc := Complex.ofRealCLM.contDiff.comp
+      ((contDiff_entry w v i).comp (ha.prodMk pairEquiv.contDiff))
+    exact hc
   hcompact.toSchwartzMap hcont
 
 @[simp] theorem symbol_apply (a : A) (w v : R3) (i : Fin 3) (x : E6) :
@@ -124,8 +126,11 @@ def symbol (a : A) (w v : R3) (i : Fin 3) : 𝓢(E6, ℂ) :=
 
 theorem contDiff_symbol (w v : R3) (i : Fin 3) :
     ContDiff ℝ ∞ (fun z : A × E6 ↦ symbol z.1 w v i z.2) := by
-  exact Complex.ofRealCLM.contDiff.comp
-    ((contDiff_entry w v i).comp (contDiff_fst.prodMk (pairEquiv.contDiff.comp contDiff_snd)))
+  have ha : ContDiff ℝ ∞ (fun z : A × E6 ↦ z.1) := contDiff_fst
+  have hb : ContDiff ℝ ∞ (fun z : A × E6 ↦ z.2) := contDiff_snd
+  have hc := Complex.ofRealCLM.contDiff.comp
+    ((contDiff_entry w v i).comp (ha.prodMk (pairEquiv.contDiff.comp hb)))
+  exact hc
 
 def commonSupport : Set E6 :=
   pairEquiv ⁻¹' (Metric.closedBall (0 : R3) 4 ×ˢ Metric.closedBall (0 : R3) 4)

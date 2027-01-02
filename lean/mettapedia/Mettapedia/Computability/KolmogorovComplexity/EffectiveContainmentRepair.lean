@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.ContainmentRepair
-import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalChainRule
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ContainmentRepair
+public import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalChainRule
 
 /-!
 # Effective realization of repaired algorithmic containment
@@ -18,6 +20,8 @@ The resulting corollaries retain only the semantic hypotheses of the repaired
 containment statement.  In particular, no unrestricted universal-machine
 assumption is introduced.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 
@@ -61,7 +65,7 @@ theorem applicationMachine_effective
   exact (hArguments.bind hRun).of_eq fun input => by
     unfold applicationMachineArguments
     by_cases hProgram : input.1 = []
-    · rw [if_pos hProgram]
+    · rw [ite_eq_left hProgram]
       cases hFields : unpairCondition input.2 with
       | none => simp [applicationMachine, hProgram, hFields, Part.ofOption]
       | some fields =>

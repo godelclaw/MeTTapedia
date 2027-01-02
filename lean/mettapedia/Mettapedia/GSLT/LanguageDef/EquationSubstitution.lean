@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-!
 # Supported substitution for authored contextual equations
@@ -10,6 +13,9 @@ provides every variable lookup, while the pointwise hypothesis is stable under
 the exact de Bruijn weakening performed when an assigned value crosses
 additional binders.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -159,14 +165,16 @@ private theorem equationContextStep_fillDirect
 
 /-- If both root generator families survive support-aware substitution as
 single generators, then every contextual generator survives as one generator.
+The core family is the whole equation generator: authored instances and the
+laws the presentation derives.
 The transported context retains the exact quote-aware depth at its hole. -/
 theorem equationContextStep_substituteAt_of_generatorRoots
     {base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePremiseEvaluator}
     {language : LanguageDef}
     {support : ContextSupport.Support}
     {assignment : ContextSupport.Assignment}
-    (equationInstancePreserves : ∀ availableDepth {left right},
-      EquationInstance base language left right →
+    (generatorPreserves : ∀ availableDepth {left right},
+      EquationGenerator base language left right →
         ReflectiveEquationContextStep profile base language
           (ReflectiveContextSupport.substituteAt profile support assignment
             availableDepth left)
@@ -197,7 +205,7 @@ theorem equationContextStep_substituteAt_of_generatorRoots
       | @inContext context redex contractum equationWitness =>
           let transported := ReflectiveContextSupport.substituteContextAt
             profile support assignment availableDepth context
-          have root := equationInstancePreserves transported.2 equationWitness
+          have root := generatorPreserves transported.2 equationWitness
           have filled := equationContextStep_fillDirect transported.1 root
           simpa only [ReflectiveContextSupport.substituteAt_fill] using filled
   | @reflectiveInContext context declaration left right membership representatives =>
@@ -207,9 +215,9 @@ theorem equationContextStep_substituteAt_of_generatorRoots
       have filled := equationContextStep_fillDirect transported.1 root
       simpa only [ReflectiveContextSupport.substituteAt_fill] using filled
 
-/-- Once root equation instances and reflective representative equalities are
-known to survive substitution at every quotation-aware depth, contextual
-closure survives automatically.  The structural context is transported by
+/-- Once root equation generators (authored instances and derived laws) and
+reflective representative equalities are known to survive substitution at
+every quotation-aware depth, contextual closure survives automatically.  The structural context is transported by
 `ReflectiveContextSupport.substituteContextAt`; no extra congruence policy is
 assumed. -/
 theorem equationContextStep_substituteAt_of_root
@@ -217,8 +225,8 @@ theorem equationContextStep_substituteAt_of_root
     {language : LanguageDef}
     {support : ContextSupport.Support}
     {assignment : ContextSupport.Assignment}
-    (equationInstancePreserves : ∀ availableDepth {left right},
-      EquationInstance base language left right →
+    (generatorPreserves : ∀ availableDepth {left right},
+      EquationGenerator base language left right →
         ReflectiveEquationEquiv profile base language
           (ReflectiveContextSupport.substituteAt profile support assignment
             availableDepth left)
@@ -249,7 +257,7 @@ theorem equationContextStep_substituteAt_of_root
       | @inContext context redex contractum equationWitness =>
           let transported := ReflectiveContextSupport.substituteContextAt
             profile support assignment availableDepth context
-          have root := equationInstancePreserves transported.2 equationWitness
+          have root := generatorPreserves transported.2 equationWitness
           have filled := ReflectiveEquationSemantics.equationEquiv_fill
             transported.1 root
           simpa only [ReflectiveContextSupport.substituteAt_fill] using filled
@@ -268,8 +276,8 @@ theorem equationEquiv_substituteAt_of_root
     {language : LanguageDef}
     {support : ContextSupport.Support}
     {assignment : ContextSupport.Assignment}
-    (equationInstancePreserves : ∀ availableDepth {left right},
-      EquationInstance base language left right →
+    (generatorPreserves : ∀ availableDepth {left right},
+      EquationGenerator base language left right →
         ReflectiveEquationEquiv profile base language
           (ReflectiveContextSupport.substituteAt profile support assignment
             availableDepth left)
@@ -297,7 +305,7 @@ theorem equationEquiv_substituteAt_of_root
   exact ReflectiveEquationSemantics.equationEquiv_map_of_contextStep
     (ReflectiveContextSupport.substituteAt profile support assignment
       availableDepth)
-    (equationContextStep_substituteAt_of_root equationInstancePreserves
+    (equationContextStep_substituteAt_of_root generatorPreserves
       reflectivePreserves availableDepth)
     equivalent
 
@@ -474,6 +482,28 @@ def ReflectiveNameResultsQuoted (language : LanguageDef) : Prop :=
               true ∧
             ¬ UsesBareCollection rule
 
+/-- Over a valid profile, when every name-result constructor is a quotation
+boundary, each selected presentation's own quotation constructor is one. -/
+theorem ReflectiveNameResultsQuoted.quoteBoundary {language : LanguageDef}
+    (quotedResults : ReflectiveNameResultsQuoted (profile := profile) language)
+    (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate language profile = [])
+    {declaration : ReflectivePresentationDecl}
+    (declarationMembership : declaration ∈ profile.presentations) :
+    ReflectiveContextSupport.isQuoteConstructor profile declaration.quoteConstructor = true := by
+  have declarationValid :=
+    presentation_validate_eq_nil_of_validate_eq_nil profileValid declarationMembership
+  obtain ⟨witness⟩ :=
+    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil language declaration
+      declarationValid
+  have filtered : witness.quote ∈ language.terms.filter
+      (fun candidate => candidate.label == declaration.quoteConstructor) := by
+    rw [witness.quoteUnique]
+    simp
+  obtain ⟨quoteMembership, quoteLabel⟩ := List.mem_filter.mp filtered
+  have boundary := (quotedResults declaration declarationMembership witness.quote
+    quoteMembership witness.quoteCategory).1
+  rwa [beq_iff_eq.mp quoteLabel] at boundary
+
 /-- Canonicalization of a well-sorted process may expose the selected Drop
 constructor only with a name argument that remains in the same exact typing
 and reflective-support fiber.  This is the weakest support-preservation fact
@@ -496,17 +526,21 @@ def ReflectiveDropCanonicalSupportStable (language : LanguageDef) : Prop :=
             nameTyped.ReflectiveSupportSafeAt profile support available binderImage ∧
               isObjectPattern name = true
 
-/-- The single-declaration sealing condition implies the language-wide quote
-boundary condition. -/
+/-- Over a profile that keeps quoted code closed, the single-declaration
+sealing condition implies the language-wide quote boundary condition.  A
+reaching presentation's quotation is no boundary
+(`QuoteBoundaryDivergence`), so the closed profile is needed. -/
 theorem ReflectiveNameResultSealed.resultsQuoted
-    {language : LanguageDef} (sealed : ReflectiveNameResultSealed (profile := profile) language) :
+    {language : LanguageDef} (closed : ReflectiveWellSorted.ClosedProfile profile)
+    (sealed : ReflectiveNameResultSealed (profile := profile) language) :
     ReflectiveNameResultsQuoted (profile := profile) language := by
   intro declaration declarationMembership rule ruleMembership categoryEquality
   have sealedRule := sealed declaration declarationMembership rule
     ruleMembership categoryEquality
   refine ⟨?_, sealedRule.2⟩
-  simp only [ReflectiveContextSupport.isQuoteConstructor, List.any_eq_true]
-  exact ⟨declaration, declarationMembership, by simp [sealedRule.1]⟩
+  rw [sealedRule.1]
+  exact ReflectiveContextSupport.isQuoteConstructor_of_mem declarationMembership
+    (closed declaration declarationMembership)
 
 /-- A well-sorted object in a reflective name fibre that is support-safe at
 the empty quote-visible context remains support-safe at every ambient
@@ -689,10 +723,11 @@ theorem ArgumentsHaveTypes.selectedQuoteArgument
           (argumentTyped := argumentTyped) (argumentsTyped := emptyTyped)
           exactSpineSafe⟩
 
-/-- Invert a support-safe application of one selected quote constructor
-without performing dependent elimination on its typing derivation.  The
-argument is checked beneath the quotation reset, so its support witness is
-returned at the empty available context. -/
+/-- Invert a support-safe application of the quote constructor of one
+selected presentation that keeps quoted code closed, without performing
+dependent elimination on its typing derivation.  The argument is checked
+beneath the quotation reset, so its support witness is returned at the empty
+available context. -/
 theorem HasType.selectedQuoteArgument
     {language : LanguageDef} (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
@@ -701,6 +736,7 @@ theorem HasType.selectedQuoteArgument
     {bound available : List TypeExpr} {binderImage : TypeExpr → TypeExpr}
     {declaration : ReflectivePresentationDecl}
     (declarationMembership : declaration ∈ profile.presentations)
+    (closed : declaration.quoteScope = .closed)
     {arguments : List Pattern} {type : TypeExpr}
     (typed : HasType language free bound
       (.apply declaration.quoteConstructor arguments) type)
@@ -747,10 +783,8 @@ theorem HasType.selectedQuoteArgument
       injection patternEquality with labelEquality argumentsEquality
       have quoted : ReflectiveContextSupport.isQuoteConstructor profile
           rule.label = true := by
-        simp only [ReflectiveContextSupport.isQuoteConstructor,
-          List.any_eq_true]
-        exact ⟨declaration, declarationMembership,
-          by simpa using labelEquality.symm⟩
+        rw [labelEquality]
+        exact ReflectiveContextSupport.isQuoteConstructor_of_mem declarationMembership closed
       rw [quoted] at ordinary
       contradiction)
     (by
@@ -1021,13 +1055,16 @@ quotation boundary is insensitive to the ambient substitution depth.
 The free-variable case uses support safety at the empty context to show that
 the assigned value is closed with respect to de Bruijn indices.  Bound
 variables are excluded by quote-aware scope safety.  Every remaining name
-constructor is a quotation boundary by `ReflectiveNameResultSealed`, so both
-substitutions recurse at depth zero. -/
+constructor is a quotation boundary by `ReflectiveNameResultSealed` over a
+closed profile, so both substitutions recurse at depth zero.  Below a reaching
+quotation the support is not reset, and a parameter supported by binders of
+the quoted code is lifted by the ambient depth. -/
 theorem nameResult_substituteAt_eq_of_safeAt_zero
     {language : LanguageDef} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {resultType : TypeExpr}
     {binderImage : TypeExpr → TypeExpr}
+    (closed : ReflectiveWellSorted.ClosedProfile profile)
     (sealed : ReflectiveNameResultSealed (profile := profile) language)
     (assignment : SupportedOpenAssignment profile language source target support)
     (declaration : ReflectivePresentationDecl)
@@ -1042,12 +1079,13 @@ theorem nameResult_substituteAt_eq_of_safeAt_zero
       ReflectiveContextSupport.substituteAt profile support
         assignment.assignment availableDepth pattern := by
   exact nameResult_substituteAt_eq_of_safeAt_zero_of_resultsQuoted
-    sealed.resultsQuoted assignment declaration declarationMembership typed
+    (sealed.resultsQuoted closed) assignment declaration declarationMembership typed
       resultType_eq safeAtZero object availableDepth
 
 /-- Supported substitution preserves the selected declaration's exact
 Quote/Drop representative at every ambient depth when every constructor
-returning its name sort is an authored quote boundary.  This is the
+returning its name sort is an authored quote boundary, whether or not the
+declaration's own quotation resets the support.  This is the
 proof-relevant leaf behind the direct generator theorem below: the declaration
 identity remains explicit rather than being reconstructed from an erased
 contextual-equivalence proof. -/
@@ -1075,14 +1113,12 @@ theorem quoteDrop_substituteAt_canonicalize_eq_of_resultsQuoted
       Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize declaration
         (ReflectiveContextSupport.substituteAt profile support
           assignment.assignment availableDepth name) := by
-  have depthIndependent :=
-    nameResult_substituteAt_eq_of_safeAt_zero_of_resultsQuoted quotedResults
+  have depthFree : ∀ depth, ReflectiveContextSupport.substituteAt profile support
+      assignment.assignment depth name =
+        ReflectiveContextSupport.substituteAt profile support assignment.assignment 0 name :=
+    fun depth => (nameResult_substituteAt_eq_of_safeAt_zero_of_resultsQuoted quotedResults
       assignment declaration declarationMembership typed resultType_eq
-      safeAtZero object availableDepth
-  have quoteStatus : ReflectiveContextSupport.isQuoteConstructor profile
-      declaration.quoteConstructor = true := by
-    simp only [ReflectiveContextSupport.isQuoteConstructor, List.any_eq_true]
-    exact ⟨declaration, declarationMembership, by simp⟩
+      safeAtZero object depth).symm
   have leftSubstitution :
       ReflectiveContextSupport.substituteAt profile support
           assignment.assignment availableDepth
@@ -1092,15 +1128,13 @@ theorem quoteDrop_substituteAt_canonicalize_eq_of_resultsQuoted
           [.apply declaration.dropConstructor
             [ReflectiveContextSupport.substituteAt profile support
               assignment.assignment 0 name]] := by
-    simp [ReflectiveContextSupport.substituteAt, quoteStatus]
-  rw [leftSubstitution]
-  simpa [Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
+    simp only [ReflectiveContextSupport.substituteAt, List.map_cons, List.map_nil]
+    rw [depthFree]
+  rw [leftSubstitution, depthFree availableDepth]
+  simp [Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
     Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeList,
     Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply,
-    quote_ne_drop, Ne.symm quote_ne_drop]
-    using congrArg
-      (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize declaration)
-      depthIndependent
+    Ne.symm quote_ne_drop]
 
 /-- The declaration-authored Quote/Drop generator remains one generator after
 supported substitution at every ambient depth when every constructor returning
@@ -1811,7 +1845,7 @@ private theorem finishNormalizeReflectiveApply_quote_eq_of_not_drop
         declaration declaration.quoteConstructor [argument] =
       .apply declaration.quoteConstructor [argument] := by
   unfold Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply
-  simp only [beq_self_eq_true, if_true]
+  simp only [beq_self_eq_true, ite_true]
   cases argument with
   | apply constructor arguments =>
       cases arguments with
@@ -1864,9 +1898,8 @@ theorem substituteAt_canonicalize_equationEquiv_of_resultsQuoted
     Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.quoteConstructor_ne_dropConstructor_of_validate
       language declaration declarationValid
   have chosenQuote : ReflectiveContextSupport.isQuoteConstructor profile
-      declaration.quoteConstructor = true := by
-    simp only [ReflectiveContextSupport.isQuoteConstructor, List.any_eq_true]
-    exact ⟨declaration, declarationMembership, by simp⟩
+      declaration.quoteConstructor = true :=
+    quotedResults.quoteBoundary profileValid declarationMembership
   exact HasType.ReflectiveSupportSafeAt.rec
     (motive_1 := fun {bound pattern type}
       (typed : HasType language source bound pattern type)
@@ -1975,7 +2008,7 @@ theorem substituteAt_canonicalize_equationEquiv_of_resultsQuoted
                           assignment.assignment 0
                           (.apply declaration.dropConstructor [name])] := by
                   simp only [ReflectiveContextSupport.substituteAt, chosenQuote,
-                    if_true, List.map_cons, List.map_nil]
+                    ite_true, List.map_cons, List.map_nil]
                 rw [leftSubstitution] at cancellation
                 exact cancellation
               simpa [ReflectiveContextSupport.substituteAt,
@@ -2009,11 +2042,6 @@ theorem substituteAt_canonicalize_equationEquiv_of_resultsQuoted
       have lifted := equationEquiv_apply_of_forall₂ rule.label pointwise
       have selected : rule.label ≠ declaration.quoteConstructor := by
         intro equality
-        have chosenQuote : ReflectiveContextSupport.isQuoteConstructor profile
-            declaration.quoteConstructor = true := by
-          simp only [ReflectiveContextSupport.isQuoteConstructor,
-            List.any_eq_true]
-          exact ⟨declaration, declarationMembership, by simp⟩
         rw [equality] at ordinary
         exact Bool.noConfusion (ordinary.symm.trans chosenQuote)
       have selectedFalse : (rule.label == declaration.quoteConstructor) = false := by
@@ -2327,7 +2355,7 @@ structural one-hole context.  Premise-freeness, exact matcher reconstruction,
 and schema-instantiation stability are sufficient data from which concrete
 Cost presentations prove this property; none of them is silently built into
 the definition. -/
-def AuthoredEquationSubstitutionStable (language : LanguageDef) : Prop :=
+def DeclaredEquationSubstitutionStable (language : LanguageDef) : Prop :=
   ∀ {source target : FreeTypeContext} {support : ContextSupport.Support}
     {bound : List TypeExpr} {type : TypeExpr}
     (assignment : SupportedOpenAssignment profile language source target support)
@@ -2339,11 +2367,30 @@ def AuthoredEquationSubstitutionStable (language : LanguageDef) : Prop :=
       ReflectiveEquationEquiv profile defaultBasePremises language
         (left.substitute assignment).1 (right.substitute assignment).1
 
+/-- Every presentation-derived collection law remains valid after one
+support-certified substitution.  This is a separate obligation from authored
+schema stability: a derived generator contains a sorting witness rather than
+matcher bindings. -/
+def DerivedEquationSubstitutionStable (language : LanguageDef) : Prop :=
+  ∀ {source target : FreeTypeContext} {support : ContextSupport.Support}
+    {bound : List TypeExpr} {type : TypeExpr}
+    (assignment : SupportedOpenAssignment profile language source target support)
+    (left right : SupportSafeOpenPattern profile language source support bound type),
+    (∃ (context : OneHoleContext) (redex contractum : Pattern),
+      DerivedInstance language redex contractum ∧
+        left.term.1 = context.fill redex ∧
+        right.term.1 = context.fill contractum) →
+      ReflectiveEquationEquiv profile defaultBasePremises language
+        (left.substitute assignment).1 (right.substitute assignment).1
+
 /-- Exact language-level boundary needed to transport every generator of the
-support-safe contextual equation relation. -/
-def SupportedEquationSubstitutionStable (language : LanguageDef) : Prop :=
-  AuthoredEquationSubstitutionStable (profile := profile) language ∧
-    ReflectiveEquationSubstitutionStable (profile := profile) language
+support-safe contextual equation relation.  The three fields correspond
+exactly to its authored, presentation-derived, and reflective generator
+families. -/
+structure SupportedEquationSubstitutionStable (language : LanguageDef) : Prop where
+  authored : DeclaredEquationSubstitutionStable (profile := profile) language
+  derived : DerivedEquationSubstitutionStable (profile := profile) language
+  reflective : ReflectiveEquationSubstitutionStable (profile := profile) language
 
 /-! ## Naturality under ambient binder embeddings
 
@@ -2778,7 +2825,7 @@ theorem canonicalize_renameAmbientBVarsAt_factor
           · subst collectionType
             simp only [ContextSubstitution.renameAmbientBVarsAt,
               Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-              beq_self_eq_true, if_true]
+              beq_self_eq_true, ite_true]
             rw [listFactor]
             let sourceCanonical :=
               Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeList
@@ -2795,7 +2842,7 @@ theorem canonicalize_renameAmbientBVarsAt_factor
                       none) := by
                   dsimp [sourceCanonical]
                   simp only [Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-                    beq_self_eq_true, if_true]
+                    beq_self_eq_true, ite_true]
               _ = Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize
                     declaration
                     (.collection declaration.parallelCollection
@@ -2849,10 +2896,22 @@ theorem canonicalize_renameAmbientBVarsAt_factor
 /-- Ordinary authored equation instances remain valid, up to the authored
 contextual equation relation, after any order-preserving embedding of the
 ambient binder context. -/
-def AuthoredEquationAmbientRenamingStable (language : LanguageDef) : Prop :=
+def DeclaredEquationAmbientRenamingStable (language : LanguageDef) : Prop :=
   ∀ (rename : Nat → Nat), StrictMono rename → ∀ (depth : Nat)
     (context : OneHoleContext) {redex contractum : Pattern},
     EquationInstance defaultBasePremises language redex contractum →
+      ReflectiveEquationEquiv profile defaultBasePremises language
+        (ContextSubstitution.renameAmbientBVarsAt rename depth
+          (context.fill redex))
+        (ContextSubstitution.renameAmbientBVarsAt rename depth
+          (context.fill contractum))
+
+/-- Presentation-derived collection laws remain valid after an
+order-preserving embedding of the ambient binder context. -/
+def DerivedEquationAmbientRenamingStable (language : LanguageDef) : Prop :=
+  ∀ (rename : Nat → Nat), StrictMono rename → ∀ (depth : Nat)
+    (context : OneHoleContext) {redex contractum : Pattern},
+    DerivedInstance language redex contractum →
       ReflectiveEquationEquiv profile defaultBasePremises language
         (ContextSubstitution.renameAmbientBVarsAt rename depth
           (context.fill redex))
@@ -2951,11 +3010,12 @@ theorem reflectiveEquationAmbientRenamingStable_of_validate_eq_nil
     (reflectiveEquationContextStep_renameAmbientBVarsAt_of_validate_eq_nil
       language valid profileValid rename depth context membership representatives)
 
-/-- Exact pair of generator obligations making the authored contextual
-equation setoid natural under ambient binder embeddings. -/
-def SupportedEquationAmbientRenamingStable (language : LanguageDef) : Prop :=
-  AuthoredEquationAmbientRenamingStable (profile := profile) language ∧
-    ReflectiveEquationAmbientRenamingStable (profile := profile) language
+/-- Exact generator obligations making the contextual equation setoid natural
+under ambient binder embeddings. -/
+structure SupportedEquationAmbientRenamingStable (language : LanguageDef) : Prop where
+  authored : DeclaredEquationAmbientRenamingStable (profile := profile) language
+  derived : DerivedEquationAmbientRenamingStable (profile := profile) language
+  reflective : ReflectiveEquationAmbientRenamingStable (profile := profile) language
 
 /-- The two ambient-renaming obligations cover exactly the constructors of
 one authored contextual equation generator. -/
@@ -2972,9 +3032,13 @@ theorem equationContextStep_renameAmbientBVarsAt
   | core coreStep =>
       cases coreStep with
       | inContext context equationWitness =>
-          exact stable.1 rename strict depth context equationWitness
+          cases equationWitness with
+          | inl authored =>
+              exact stable.authored rename strict depth context authored
+          | inr derived =>
+              exact stable.derived rename strict depth context derived
   | reflectiveInContext context membership representatives =>
-      exact stable.2 rename strict depth context membership representatives
+      exact stable.reflective rename strict depth context membership representatives
 
 /-- The full least authored equation equivalence is natural under every
 certified ambient binder embedding. -/
@@ -3335,8 +3399,7 @@ def toReflectiveOpenPattern
       pattern.objectPattern, pattern.typed.isWellScopedAt⟩,
     by
       intro presentation membership
-      exact binderSafeAt_mono presentation.quoteConstructor
-        (pattern.reflectiveScope presentation membership) (by simp)⟩
+      exact scopeSafeAt_mono (pattern.reflectiveScope presentation membership) (by simp)⟩
 
 @[simp]
 theorem toReflectiveOpenPattern_pattern
@@ -3630,7 +3693,7 @@ def substitute
   objectPattern := safe.substituteObjectPattern assignment pattern.objectPattern
   reflectiveScope := by
     intro presentation membership
-    exact safe.substituteBinderSafeAt assignment presentation membership
+    exact safe.substituteScopeSafeAt assignment presentation membership
       (Nat.le_refl available.length)
       (pattern.reflectiveScope presentation membership)
 
@@ -3874,7 +3937,7 @@ structure AvailableOpenArguments (profile : ReflectionProfile) (language : Langu
     Pattern.hasCanonicalBinderMetadataList patterns = true
   objectPatterns : isObjectPatternList patterns = true
   reflectiveScope : ∀ presentation ∈ profile.presentations,
-    binderSafeListAt presentation.quoteConstructor available.length
+    scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
       patterns = true
 
 namespace AvailableOpenArguments
@@ -3890,7 +3953,7 @@ def ofCertificates
     (canonical : Pattern.hasCanonicalBinderMetadataList patterns = true)
     (objects : isObjectPatternList patterns = true)
     (scope : ∀ presentation ∈ profile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         patterns = true) :
     AvailableOpenArguments profile language free available outer parameters :=
   ⟨patterns, typed, canonical, objects, scope⟩
@@ -3905,7 +3968,7 @@ theorem ofCertificates_patterns
     (canonical : Pattern.hasCanonicalBinderMetadataList patterns = true)
     (objects : isObjectPatternList patterns = true)
     (scope : ∀ presentation ∈ profile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         patterns = true) :
     (ofCertificates typed canonical objects scope).patterns = patterns :=
   rfl
@@ -3929,7 +3992,7 @@ def nil (language : LanguageDef) (free : FreeTypeContext)
   typed := .nil
   canonicalBinderMetadata := by simp [Pattern.hasCanonicalBinderMetadataList]
   objectPatterns := by simp [isObjectPatternList]
-  reflectiveScope := by simp [binderSafeListAt]
+  reflectiveScope := by simp
 
 @[simp]
 theorem nil_patterns (language : LanguageDef) (free : FreeTypeContext)
@@ -3957,7 +4020,7 @@ def cons
     simp [isObjectPatternList, head.term.objectPattern, tail.objectPatterns]
   reflectiveScope := by
     intro presentation membership
-    simp [binderSafeListAt, head.term.reflectiveScope presentation membership,
+    simp [head.term.reflectiveScope presentation membership,
       tail.reflectiveScope presentation membership]
 
 @[simp]
@@ -4000,16 +4063,11 @@ theorem object_append_true
       exact ⟨leftObject.1, inductionHypothesis leftObject.2⟩
 
 theorem scope_append_true
-    (quote : String) (depth : Nat) (left right : List Pattern)
-    (leftScope : binderSafeListAt quote depth left = true)
-    (rightScope : binderSafeListAt quote depth right = true) :
-    binderSafeListAt quote depth (left ++ right) = true := by
-  induction left with
-  | nil => simpa using rightScope
-  | cons head tail inductionHypothesis =>
-      rw [binderSafeListAt, Bool.and_eq_true] at leftScope
-      rw [List.cons_append, binderSafeListAt, Bool.and_eq_true]
-      exact ⟨leftScope.1, inductionHypothesis leftScope.2⟩
+    (scope : QuoteScope) (quote : String) (depth : Nat) (left right : List Pattern)
+    (leftScope : scopeSafeListAt scope quote depth left = true)
+    (rightScope : scopeSafeListAt scope quote depth right = true) :
+    scopeSafeListAt scope quote depth (left ++ right) = true := by
+  simp [leftScope, rightScope]
 
 /-- Concatenate certified argument spines without rechecking their syntax. -/
 def append
@@ -4029,7 +4087,7 @@ def append
     right.objectPatterns
   reflectiveScope := by
     intro presentation membership
-    exact scope_append_true presentation.quoteConstructor available.length
+    exact scope_append_true presentation.quoteScope presentation.quoteConstructor available.length
       _ _ (left.reflectiveScope presentation membership)
       (right.reflectiveScope presentation membership)
 
@@ -4181,36 +4239,6 @@ theorem EquationForall₂.assembleWithPrefix
       rw [finalEquality] at tailStep
       exact Relation.EqvGen.trans _ _ _ headStep tailStep
 
-private theorem scope_mono (quote : String) {small large : Nat}
-    (patterns : List Pattern)
-    (safe : binderSafeListAt quote small patterns = true)
-    (order : small ≤ large) :
-    binderSafeListAt quote large patterns = true := by
-  induction patterns with
-  | nil => simp [binderSafeListAt]
-  | cons head tail inductionHypothesis =>
-      simp only [binderSafeListAt, Bool.and_eq_true] at safe ⊢
-      exact ⟨binderSafeAt_mono quote safe.1 order,
-        inductionHypothesis safe.2⟩
-
-private theorem application_scope (quote constructor : String) (depth : Nat)
-    (arguments : List Pattern)
-    (resetSafe : constructor = quote →
-      binderSafeListAt quote 0 arguments = true)
-    (ordinarySafe : binderSafeListAt quote depth arguments = true) :
-    binderSafeAt quote depth (.apply constructor arguments) = true := by
-  cases arguments with
-  | nil => simp [binderSafeAt, binderSafeListAt]
-  | cons argument arguments =>
-      cases arguments with
-      | nil =>
-          by_cases quoted : constructor = quote
-          · simpa [binderSafeAt, binderSafeListAt, quoted] using
-              resetSafe quoted
-          · simpa [binderSafeAt, binderSafeListAt, quoted] using ordinarySafe
-      | cons second remainder =>
-          simpa [binderSafeAt] using ordinarySafe
-
 /-- Assemble an ordinary authored application from a spine whose visible
 binder prefix is the application's visible prefix. -/
 def applyOrdinary
@@ -4233,19 +4261,14 @@ def applyOrdinary
     simpa [isObjectPattern] using arguments.objectPatterns
   reflectiveScope := by
     intro presentation presentationMembership
-    have notThisQuote : rule.label ≠ presentation.quoteConstructor := by
-      intro equality
-      have detected : ReflectiveContextSupport.isQuoteConstructor profile
-          rule.label = true := by
-        unfold ReflectiveContextSupport.isQuoteConstructor
-        rw [List.any_eq_true]
-        exact ⟨presentation, presentationMembership, by simp [equality]⟩
-      rw [detected] at ordinary
-      contradiction
-    exact application_scope presentation.quoteConstructor rule.label
-      available.length arguments.patterns
-      (fun equality => (notThisQuote equality).elim)
+    refine scopeSafeAt_apply_of_arguments (fun closed equality => ?_)
       (arguments.reflectiveScope presentation presentationMembership)
+    have detected : ReflectiveContextSupport.isQuoteConstructor profile
+        rule.label = true := by
+      rw [equality]
+      exact ReflectiveContextSupport.isQuoteConstructor_of_mem presentationMembership closed
+    rw [detected] at ordinary
+    contradiction
 
 @[simp]
 theorem applyOrdinary_pattern
@@ -4286,10 +4309,8 @@ def applyQuote
   reflectiveScope := by
     intro presentation presentationMembership
     have reset := arguments.reflectiveScope presentation presentationMembership
-    exact application_scope presentation.quoteConstructor rule.label
-      available.length arguments.patterns (fun _ => reset)
-      (scope_mono presentation.quoteConstructor arguments.patterns reset
-        (Nat.zero_le available.length))
+    exact scopeSafeAt_apply_of_arguments (fun _ _ => reset)
+      (scopeSafeListAt_mono reset (Nat.zero_le available.length))
 
 @[simp]
 theorem applyQuote_pattern
@@ -4374,7 +4395,7 @@ def substitute
     arguments.objectPatterns
   reflectiveScope := by
     intro presentation membership
-    exact safe.substituteBinderSafeListAt assignment presentation membership
+    exact safe.substituteScopeSafeListAt assignment presentation membership
       (Nat.le_refl available.length)
       (arguments.reflectiveScope presentation membership)
 
@@ -4395,19 +4416,6 @@ theorem substitute_patterns
 
 end AvailableOpenArguments
 
-/-- Concatenation preserves homogeneous element typing. -/
-theorem ElementsHaveType.append
-    {language : LanguageDef} {free : FreeTypeContext}
-    {bound : List TypeExpr} {elementType : TypeExpr}
-    {left right : List Pattern}
-    (leftTyped : ElementsHaveType language free bound left elementType)
-    (rightTyped : ElementsHaveType language free bound right elementType) :
-    ElementsHaveType language free bound (left ++ right) elementType :=
-  match leftTyped with
-  | .nil _ _ => rightTyped
-  | .cons headTyped tailTyped =>
-      .cons headTyped (tailTyped.append rightTyped)
-
 /-- A homogeneous bare-collection spine whose typing and quote-visible scope
 certificates travel with its raw elements. -/
 structure AvailableOpenElements (profile : ReflectionProfile) (language : LanguageDef)
@@ -4420,7 +4428,7 @@ structure AvailableOpenElements (profile : ReflectionProfile) (language : Langua
     Pattern.hasCanonicalBinderMetadataList patterns = true
   objectPatterns : isObjectPatternList patterns = true
   reflectiveScope : ∀ presentation ∈ profile.presentations,
-    binderSafeListAt presentation.quoteConstructor available.length patterns =
+    scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length patterns =
       true
 
 namespace AvailableOpenElements
@@ -4435,7 +4443,7 @@ def ofCertificates
     (canonical : Pattern.hasCanonicalBinderMetadataList patterns = true)
     (objects : isObjectPatternList patterns = true)
     (scope : ∀ presentation ∈ profile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         patterns = true) :
     AvailableOpenElements profile language free available outer elementType :=
   ⟨patterns, typed, canonical, objects, scope⟩
@@ -4450,7 +4458,7 @@ theorem ofCertificates_patterns
     (canonical : Pattern.hasCanonicalBinderMetadataList patterns = true)
     (objects : isObjectPatternList patterns = true)
     (scope : ∀ presentation ∈ profile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         patterns = true) :
     (ofCertificates typed canonical objects scope).patterns = patterns :=
   rfl
@@ -4474,7 +4482,7 @@ def nil (language : LanguageDef) (free : FreeTypeContext)
   typed := .nil _ _
   canonicalBinderMetadata := by simp [Pattern.hasCanonicalBinderMetadataList]
   objectPatterns := by simp [isObjectPatternList]
-  reflectiveScope := by simp [binderSafeListAt]
+  reflectiveScope := by simp
 
 @[simp]
 theorem nil_patterns (language : LanguageDef) (free : FreeTypeContext)
@@ -4497,7 +4505,7 @@ def cons
     simp [isObjectPatternList, head.objectPattern, tail.objectPatterns]
   reflectiveScope := by
     intro presentation membership
-    simp [binderSafeListAt, head.reflectiveScope presentation membership,
+    simp [head.reflectiveScope presentation membership,
       tail.reflectiveScope presentation membership]
 
 @[simp]
@@ -4525,7 +4533,7 @@ def append
     left.objectPatterns right.objectPatterns
   reflectiveScope := by
     intro presentation membership
-    exact AvailableOpenArguments.scope_append_true
+    exact AvailableOpenArguments.scope_append_true presentation.quoteScope
       presentation.quoteConstructor available.length _ _
       (left.reflectiveScope presentation membership)
       (right.reflectiveScope presentation membership)
@@ -4590,7 +4598,7 @@ def collectionConstructor
     {rule : GrammarRule} {parameterName : String}
     {collectionType : CollType}
     (membership : rule ∈ language.terms)
-    (parameterShape : rule.params =
+    (parameterShape : rule.bareParams =
       [.simple parameterName (.collection collectionType elementType)])
     (elements : AvailableOpenElements profile language free available outer
       elementType) :
@@ -4615,7 +4623,7 @@ theorem collectionConstructor_pattern
     {rule : GrammarRule} {parameterName : String}
     {collectionType : CollType}
     (membership : rule ∈ language.terms)
-    (parameterShape : rule.params =
+    (parameterShape : rule.bareParams =
       [.simple parameterName (.collection collectionType elementType)])
     (elements : AvailableOpenElements profile language free available outer
       elementType) :
@@ -4744,7 +4752,7 @@ theorem EquationForall₂.assembleConstructor
     (equivalent : EquationForall₂ profile language free available outer elementType
       left right)
     (membership : rule ∈ language.terms)
-    (parameterShape : rule.params =
+    (parameterShape : rule.bareParams =
       [.simple parameterName (.collection collectionType elementType)]) :
     (AvailableOpenPattern.equationSetoid language free available outer
       (.base rule.category)).r
@@ -4776,7 +4784,7 @@ def substitute
     elements.objectPatterns
   reflectiveScope := by
     intro presentation membership
-    exact safe.substituteBinderSafeListAt assignment presentation membership
+    exact safe.substituteScopeSafeListAt assignment presentation membership
       (Nat.le_refl available.length)
       (elements.reflectiveScope presentation membership)
 
@@ -4860,13 +4868,15 @@ def SupportedOpenAssignment.weakenedValue
   · simpa using assignment.objectPattern lookup
   · exact (assignment.typed lookup).liftBVars_insert
       (inner := []) (outer := support name) (inserted := inner) |>.isWellScopedAt
-  · intro presentation membership
-    have lifted := ContextSubstitution.binderSafeAt_liftBVars
-      presentation.quoteConstructor
-      (ambient := (support name).length) (cutoff := 0)
-      (shift := inner.length)
-      (assignment.reflectiveScopeSafe lookup presentation membership)
-    simpa only [List.length_append, Nat.add_zero, Nat.add_comm] using lifted
+  · refine (assignment.reflectiveScopeSafe lookup).map (fun quoteConstructor sealed => ?_)
+      (fun inScope => ?_)
+    · have lifted := ContextSubstitution.binderSafeAt_liftBVars
+        quoteConstructor (ambient := (support name).length) (cutoff := 0)
+        (shift := inner.length) sealed
+      simpa only [List.length_append, Nat.add_zero, Nat.add_comm] using lifted
+    · have lifted := liftBVars_isWellScopedAt (ambient := (support name).length) (cutoff := 0)
+        (shift := inner.length) inScope
+      simpa only [List.length_append, Nat.add_zero, Nat.add_comm] using lifted
 
 @[simp]
 theorem SupportedOpenAssignment.weakenedValue_pattern
@@ -5026,7 +5036,6 @@ mutual
           substitutionPatternListMeasure patterns
 end
 
-set_option backward.isDefEq.respectTransparency false in
 mutual
   theorem HasType.ReflectiveSupportSafeAt.availableEquationSetoid_substitute_pointwise
       {language : LanguageDef} (valid : language.validate = [])
@@ -5056,7 +5065,8 @@ mutual
         have endpoints : sourceTerm.substitute first sourceSafe =
             sourceTerm.substitute second sourceSafe := by
           apply AvailableOpenPattern.ext
-          simp [sourceTerm, ReflectiveContextSupport.substituteAt]
+          simp [sourceTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+            ReflectiveContextSupport.substituteAt]
         rw [endpoints]
         exact Relation.EqvGen.refl _
     | @fvar bound name type lookup available binderImage shape =>
@@ -5069,8 +5079,8 @@ mutual
             AvailableOpenPattern.ofOpenPatternWithOuter
               (first.weakenedValue lookup inner) outer := by
           apply AvailableOpenPattern.ext
-          simp only [sourceTerm, AvailableOpenPattern.substitute_pattern,
-            AvailableOpenPattern.ofCertificates_pattern,
+          simp only [sourceTerm, AvailableOpenPattern.substitute,
+            AvailableOpenPattern.ofCertificates,
             AvailableOpenPattern.ofOpenPatternWithOuter_pattern,
             SupportedOpenAssignment.weakenedValue_pattern,
             ReflectiveContextSupport.substituteAt, List.length_append]
@@ -5080,8 +5090,8 @@ mutual
             AvailableOpenPattern.ofOpenPatternWithOuter
               (second.weakenedValue lookup inner) outer := by
           apply AvailableOpenPattern.ext
-          simp only [sourceTerm, AvailableOpenPattern.substitute_pattern,
-            AvailableOpenPattern.ofCertificates_pattern,
+          simp only [sourceTerm, AvailableOpenPattern.substitute,
+            AvailableOpenPattern.ofCertificates,
             AvailableOpenPattern.ofOpenPatternWithOuter_pattern,
             SupportedOpenAssignment.weakenedValue_pattern,
             ReflectiveContextSupport.substituteAt, List.length_append]
@@ -5099,8 +5109,7 @@ mutual
         have fullScope : ReflectiveWellSorted.ReflectiveScopeSafeAt profile
             (available ++ outer).length (.apply rule.label arguments) := by
           intro presentation presentationMembership
-          exact binderSafeAt_mono presentation.quoteConstructor
-            (scope presentation presentationMembership) (by simp)
+          exact scopeSafeAt_mono (scope presentation presentationMembership) (by simp)
         have resetScope := reflectiveScopeSafeListAt_zero_of_typed_quote
           valid profileValid membership argumentsTyped quoted fullScope
         let argumentsTerm : AvailableOpenArguments profile language source []
@@ -5122,14 +5131,16 @@ mutual
                 membership notBare quoted =
               sourceTerm.substitute first sourceSafe := by
           apply AvailableOpenPattern.ext
-          simp [argumentsTerm, sourceTerm,
+          simp [argumentsTerm, sourceTerm, AvailableOpenPattern.substitute,
+            AvailableOpenPattern.ofCertificates,
             ReflectiveContextSupport.substituteAt, quoted]
         have rightEndpoint :
             (argumentsTerm.substitute second argumentsSafe').applyQuote
                 membership notBare quoted =
               sourceTerm.substitute second sourceSafe := by
           apply AvailableOpenPattern.ext
-          simp [argumentsTerm, sourceTerm,
+          simp [argumentsTerm, sourceTerm, AvailableOpenPattern.substitute,
+            AvailableOpenPattern.ofCertificates,
             ReflectiveContextSupport.substituteAt, quoted]
         rw [← leftEndpoint, ← rightEndpoint]
         exact assembled
@@ -5160,14 +5171,16 @@ mutual
                 membership notBare ordinary =
               sourceTerm.substitute first sourceSafe := by
           apply AvailableOpenPattern.ext
-          simp [argumentsTerm, sourceTerm,
+          simp [argumentsTerm, sourceTerm, AvailableOpenPattern.substitute,
+            AvailableOpenPattern.ofCertificates,
             ReflectiveContextSupport.substituteAt, ordinary]
         have rightEndpoint :
             (argumentsTerm.substitute second argumentsSafe').applyOrdinary
                 membership notBare ordinary =
               sourceTerm.substitute second sourceSafe := by
           apply AvailableOpenPattern.ext
-          simp [argumentsTerm, sourceTerm,
+          simp [argumentsTerm, sourceTerm, AvailableOpenPattern.substitute,
+            AvailableOpenPattern.ofCertificates,
             ReflectiveContextSupport.substituteAt, ordinary]
         rw [← leftEndpoint, ← rightEndpoint]
         exact assembled
@@ -5199,12 +5212,14 @@ mutual
             (bodyTerm.substitute first bodySafe').lambda binder
                 canonicalParts.1 = sourceTerm.substitute first sourceSafe := by
           apply AvailableOpenPattern.ext
-          simp [bodyTerm, sourceTerm, ReflectiveContextSupport.substituteAt]
+          simp [bodyTerm, sourceTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                ReflectiveContextSupport.substituteAt]
         have rightEndpoint :
             (bodyTerm.substitute second bodySafe').lambda binder
                 canonicalParts.1 = sourceTerm.substitute second sourceSafe := by
           apply AvailableOpenPattern.ext
-          simp [bodyTerm, sourceTerm, ReflectiveContextSupport.substituteAt]
+          simp [bodyTerm, sourceTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                ReflectiveContextSupport.substituteAt]
         rw [← leftEndpoint, ← rightEndpoint]
         exact assembled
     | @multiLambda bound arity binders body domain codomain bodyTyped available
@@ -5238,13 +5253,15 @@ mutual
             (bodyTerm.substitute first bodySafe').multiLambda arity binders
                 canonicalParts.1 = sourceTerm.substitute first sourceSafe := by
           apply AvailableOpenPattern.ext
-          simp [bodyTerm, sourceTerm, ReflectiveContextSupport.substituteAt,
+          simp [bodyTerm, sourceTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                ReflectiveContextSupport.substituteAt,
             Nat.add_comm]
         have rightEndpoint :
             (bodyTerm.substitute second bodySafe').multiLambda arity binders
                 canonicalParts.1 = sourceTerm.substitute second sourceSafe := by
           apply AvailableOpenPattern.ext
-          simp [bodyTerm, sourceTerm, ReflectiveContextSupport.substituteAt,
+          simp [bodyTerm, sourceTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                ReflectiveContextSupport.substituteAt,
             Nat.add_comm]
         rw [← leftEndpoint, ← rightEndpoint]
         exact assembled
@@ -5263,7 +5280,7 @@ mutual
               simpa [isObjectPattern] using objectPattern
             have elementScope : ∀ presentation ∈
                 profile.presentations,
-                binderSafeListAt presentation.quoteConstructor
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                   available.length elements = true := by
               intro presentation presentationMembership
               simpa [binderSafeAt] using
@@ -5293,13 +5310,15 @@ mutual
                 (elementsTerm.substitute first elementsSafe').collection
                     collectionType = sourceTerm.substitute first sourceSafe := by
               apply AvailableOpenPattern.ext
-              simp [elementsTerm, sourceTerm,
+              simp [elementsTerm, sourceTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                AvailableOpenElements.substitute,
                 ReflectiveContextSupport.substituteAt]
             have rightEndpoint :
                 (elementsTerm.substitute second elementsSafe').collection
                     collectionType = sourceTerm.substitute second sourceSafe := by
               apply AvailableOpenPattern.ext
-              simp [elementsTerm, sourceTerm,
+              simp [elementsTerm, sourceTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                AvailableOpenElements.substitute,
                 ReflectiveContextSupport.substituteAt]
             rw [← leftEndpoint, ← rightEndpoint]
             exact assembled
@@ -5316,7 +5335,7 @@ mutual
               simpa [isObjectPattern] using objectPattern
             have elementScope : ∀ presentation ∈
                 profile.presentations,
-                binderSafeListAt presentation.quoteConstructor
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                   available.length elements = true := by
               intro presentation presentationMembership
               simpa [binderSafeAt] using
@@ -5348,22 +5367,24 @@ mutual
                     elementsSafe').collectionConstructor membership
                       parameterShape = sourceTerm.substitute first sourceSafe := by
               apply AvailableOpenPattern.ext
-              simp [elementsTerm, sourceTerm,
+              simp [elementsTerm, sourceTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                AvailableOpenElements.substitute,
                 ReflectiveContextSupport.substituteAt]
             have rightEndpoint :
                 (elementsTerm.substitute second
                     elementsSafe').collectionConstructor membership
                       parameterShape = sourceTerm.substitute second sourceSafe := by
               apply AvailableOpenPattern.ext
-              simp [elementsTerm, sourceTerm,
+              simp [elementsTerm, sourceTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                AvailableOpenElements.substitute,
                 ReflectiveContextSupport.substituteAt]
             rw [← leftEndpoint, ← rightEndpoint]
             exact assembled
   termination_by 4 * substitutionPatternMeasure pattern
   decreasing_by
     all_goals try simp_wf
-    all_goals try subst pattern
-    all_goals try simp only [substitutionPatternMeasure]
+    all_goals subst pattern
+    all_goals simp only [substitutionPatternMeasure]
     all_goals omega
 
   theorem AvailableOpenArgument.equationSetoid_substitute_pointwise
@@ -5436,11 +5457,12 @@ mutual
                 rw [leftEndpoint, rightEndpoint] at packed
                 exact packed
             | abstractionNamed binderName bodyName parameterTypeExpression =>
-                obtain ⟨body, patternShape⟩ :=
+                obtain ⟨label, body, patternShape⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff
                     binderName bodyName parameterTypeExpression pattern).mp
                       representation
                 subst pattern
+                obtain ⟨rfl, -⟩ := lambda_canonical_iff.mp canonical
                 let originalSafe := safe
                 cases safe with
                 | @lambda bound binder body domain codomain bodyTyped
@@ -5497,23 +5519,26 @@ mutual
                           pack (bodyTerm.substitute first bodySafe') =
                             sourceArgument.substitute first sourceSafe := by
                         apply AvailableOpenArgument.ext
-                        simp [pack, sourceArgument, bodyTerm,
+                        simp [pack, sourceArgument, bodyTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                AvailableOpenArgument.substitute,
                           ReflectiveContextSupport.substituteAt]
                       have rightEndpoint :
                           pack (bodyTerm.substitute second bodySafe') =
                             sourceArgument.substitute second sourceSafe := by
                         apply AvailableOpenArgument.ext
-                        simp [pack, sourceArgument, bodyTerm,
+                        simp [pack, sourceArgument, bodyTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                AvailableOpenArgument.substitute,
                           ReflectiveContextSupport.substituteAt]
                       rw [leftEndpoint, rightEndpoint] at packed
                       exact packed
             | multiAbstractionNamed binderNames bodyName
                 parameterTypeExpression =>
-                obtain ⟨arity, body, patternShape⟩ :=
+                obtain ⟨arity, labels, body, patternShape⟩ :=
                   (matchesParameterRepresentation_multiAbstractionNamed_iff
                     binderNames bodyName parameterTypeExpression pattern).mp
                       representation
                 subst pattern
+                obtain ⟨rfl, -⟩ := multiLambda_canonical_iff.mp canonical
                 let originalSafe := safe
                 cases safe with
                 | @multiLambda bound arity binders body domain codomain
@@ -5577,22 +5602,24 @@ mutual
                           pack (bodyTerm.substitute first bodySafe') =
                             sourceArgument.substitute first sourceSafe := by
                         apply AvailableOpenArgument.ext
-                        simp [pack, sourceArgument, bodyTerm,
+                        simp [pack, sourceArgument, bodyTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                AvailableOpenArgument.substitute,
                           ReflectiveContextSupport.substituteAt, Nat.add_comm]
                       have rightEndpoint :
                           pack (bodyTerm.substitute second bodySafe') =
                             sourceArgument.substitute second sourceSafe := by
                         apply AvailableOpenArgument.ext
-                        simp [pack, sourceArgument, bodyTerm,
+                        simp [pack, sourceArgument, bodyTerm, AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates,
+                AvailableOpenArgument.substitute,
                           ReflectiveContextSupport.substituteAt, Nat.add_comm]
                       rw [leftEndpoint, rightEndpoint] at packed
                       exact packed
   termination_by 4 * substitutionPatternMeasure argument.term.pattern + 2
   decreasing_by
-    all_goals try subst argument
-    all_goals try subst term
+    all_goals subst argument
+    all_goals subst term
     all_goals try subst pattern
-    all_goals try simp only [substitutionPatternMeasure]
+    all_goals simp only [substitutionPatternMeasure]
     all_goals omega
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.availableEquationForall₂_substitute_pointwise
@@ -5609,7 +5636,7 @@ mutual
         Pattern.hasCanonicalBinderMetadataList sourceArguments = true)
       (objects : isObjectPatternList sourceArguments = true)
       (scope : ∀ presentation ∈ profile.presentations,
-        binderSafeListAt presentation.quoteConstructor available.length
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
           sourceArguments = true)
       (first second : SupportedOpenAssignment profile language source target support)
       (equivalent : first.FiberEquivalent second) :
@@ -5649,21 +5676,21 @@ mutual
           intro presentation presentationMembership
           have full := scope presentation presentationMembership
           have parts :
-              binderSafeAt presentation.quoteConstructor available.length
+              scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
                     argument = true ∧
-                binderSafeListAt presentation.quoteConstructor
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                     available.length arguments = true := by
             simpa [binderSafeListAt] using full
           exact parts.1
         have tailScope : ∀ presentation ∈ profile.presentations,
-            binderSafeListAt presentation.quoteConstructor available.length
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               arguments = true := by
           intro presentation presentationMembership
           have full := scope presentation presentationMembership
           have parts :
-              binderSafeAt presentation.quoteConstructor available.length
+              scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
                     argument = true ∧
-                binderSafeListAt presentation.quoteConstructor
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                     available.length arguments = true := by
             simpa [binderSafeListAt] using full
           exact parts.2
@@ -5702,20 +5729,22 @@ mutual
                 (tailTerm.substitute first argumentsSafe) =
               sourceSpine.substitute first sourceSafe := by
           apply AvailableOpenArguments.ext
-          simp [leftHead, sourceArgument, argumentTerm, tailTerm, sourceSpine]
+          simp [leftHead, sourceArgument, argumentTerm, tailTerm, sourceSpine,
+            AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates, AvailableOpenArgument.substitute, AvailableOpenArguments.substitute, AvailableOpenArguments.ofCertificates]
         have rightEndpoint :
             AvailableOpenArguments.cons rightHead
                 (tailTerm.substitute second argumentsSafe) =
               sourceSpine.substitute second sourceSafe := by
           apply AvailableOpenArguments.ext
-          simp [rightHead, sourceArgument, argumentTerm, tailTerm, sourceSpine]
+          simp [rightHead, sourceArgument, argumentTerm, tailTerm, sourceSpine,
+            AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates, AvailableOpenArgument.substitute, AvailableOpenArguments.substitute, AvailableOpenArguments.ofCertificates]
         rw [← leftEndpoint, ← rightEndpoint]
         exact combined
   termination_by 4 * substitutionPatternListMeasure sourceArguments + 3
   decreasing_by
-    all_goals try simp_wf
-    all_goals try subst sourceArguments
-    all_goals try simp only [substitutionPatternListMeasure]
+    all_goals simp_wf
+    all_goals subst sourceArguments
+    all_goals simp only [substitutionPatternListMeasure]
     all_goals omega
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.availableEquationForall₂_substitute_pointwise
@@ -5732,7 +5761,7 @@ mutual
         Pattern.hasCanonicalBinderMetadataList sourceElements = true)
       (objects : isObjectPatternList sourceElements = true)
       (scope : ∀ presentation ∈ profile.presentations,
-        binderSafeListAt presentation.quoteConstructor available.length
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
           sourceElements = true)
       (first second : SupportedOpenAssignment profile language source target support)
       (equivalent : first.FiberEquivalent second) :
@@ -5774,21 +5803,21 @@ mutual
           intro presentation presentationMembership
           have full := scope presentation presentationMembership
           have parts :
-              binderSafeAt presentation.quoteConstructor available.length
+              scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
                     element = true ∧
-                binderSafeListAt presentation.quoteConstructor
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                     available.length elements = true := by
             simpa [binderSafeListAt] using full
           exact parts.1
         have tailScope : ∀ presentation ∈ profile.presentations,
-            binderSafeListAt presentation.quoteConstructor available.length
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               elements = true := by
           intro presentation presentationMembership
           have full := scope presentation presentationMembership
           have parts :
-              binderSafeAt presentation.quoteConstructor available.length
+              scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
                     element = true ∧
-                binderSafeListAt presentation.quoteConstructor
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                     available.length elements = true := by
             simpa [binderSafeListAt] using full
           exact parts.2
@@ -5811,21 +5840,23 @@ mutual
                 (tailTerm.substitute first elementsSafe) =
               sourceSpine.substitute first sourceSafe := by
           apply AvailableOpenElements.ext
-          simp [elementTerm, tailTerm, sourceSpine]
+          simp [elementTerm, tailTerm, sourceSpine,
+            AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates, AvailableOpenElements.substitute, AvailableOpenElements.ofCertificates]
         have rightEndpoint :
             AvailableOpenElements.cons
                 (elementTerm.substitute second elementSafe)
                 (tailTerm.substitute second elementsSafe) =
               sourceSpine.substitute second sourceSafe := by
           apply AvailableOpenElements.ext
-          simp [elementTerm, tailTerm, sourceSpine]
+          simp [elementTerm, tailTerm, sourceSpine,
+            AvailableOpenPattern.substitute, AvailableOpenPattern.ofCertificates, AvailableOpenElements.substitute, AvailableOpenElements.ofCertificates]
         rw [← leftEndpoint, ← rightEndpoint]
         exact combined
   termination_by 4 * substitutionPatternListMeasure sourceElements + 3
   decreasing_by
     all_goals try simp_wf
-    all_goals try subst sourceElements
-    all_goals try simp only [substitutionPatternListMeasure]
+    all_goals subst sourceElements
+    all_goals simp only [substitutionPatternListMeasure]
     all_goals omega
 end
 
@@ -6059,12 +6090,18 @@ private theorem equationContextStep_substitute_of_eq
   | core coreStep =>
       cases coreStep with
       | @inContext context redex contractum equationWitness =>
-          apply stable.1 assignment left right
-          exact ⟨context, redex, contractum, equationWitness,
-            leftEquality, rightEquality⟩
+          cases equationWitness with
+          | inl authored =>
+              apply stable.authored assignment left right
+              exact ⟨context, redex, contractum, authored,
+                leftEquality, rightEquality⟩
+          | inr derived =>
+              apply stable.derived assignment left right
+              exact ⟨context, redex, contractum, derived,
+                leftEquality, rightEquality⟩
   | @reflectiveInContext context declaration reflectedLeft reflectedRight
       membership representatives =>
-      apply stable.2 assignment membership left right
+      apply stable.reflective assignment membership left right
       rw [leftEquality, rightEquality]
       exact canonicalize_fill_congr declaration context representatives
 

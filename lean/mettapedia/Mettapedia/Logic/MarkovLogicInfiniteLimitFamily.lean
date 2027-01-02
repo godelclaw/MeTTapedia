@@ -1,6 +1,8 @@
-import Mettapedia.Logic.MarkovLogicInfiniteClusterFrontend
-import Mettapedia.Logic.MarkovLogicCountableProjectiveLimit
-import Mettapedia.Logic.MarkovLogicAbstract
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteClusterFrontend
+public import Mettapedia.Logic.MarkovLogicCountableProjectiveLimit
+public import Mettapedia.Logic.MarkovLogicAbstract
 
 /-!
 # Infinite MLN Limiting Projective Families
@@ -13,6 +15,9 @@ It does not yet prove existence of a global Gibbs measure.  Instead it provides
 the exact "limit family" object that a later cluster-point/existence theorem
 should target.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteLimitFamily
 
@@ -50,7 +55,7 @@ instance limitMarginal_isProbability
     (I : Finset Atom) :
     IsProbabilityMeasure (limitMarginal (Atom := Atom) μ I) := by
   dsimp [limitMarginal]
-  exact Measure.isProbabilityMeasure_map (Finset.measurable_restrict I).aemeasurable
+  infer_instance
 
 /-- For a countable atom type, a projective family of finite-dimensional
 marginals induces a canonical candidate global measure via the generic
@@ -69,20 +74,19 @@ instance projectiveLimitMeasure_isProbability
     [∀ I, IsProbabilityMeasure (P I)]
     (hP : MeasureTheory.IsProjectiveMeasureFamily P) :
     IsProbabilityMeasure (projectiveLimitMeasure (Atom := Atom) e P hP) := by
-  letI : ∀ n, IsProbabilityMeasure
+  let : ∀ n, IsProbabilityMeasure
       (Mettapedia.Logic.MarkovLogicCountableProjectiveExtension.prefixFamily e P n) :=
     fun n =>
       Mettapedia.Logic.MarkovLogicCountableProjectiveExtension.prefixFamily_isProbability
         e P n
-  letI : IsProbabilityMeasure
+  let : IsProbabilityMeasure
       (natProjectiveLimit
         (μ := Mettapedia.Logic.MarkovLogicCountableProjectiveExtension.prefixFamily e P)) := by
     delta natProjectiveLimit
     infer_instance
   unfold projectiveLimitMeasure countableProjectiveLimit
   unfold Mettapedia.Logic.MarkovLogicCountableProjectiveExtension.transportMeasure
-  exact Measure.isProbabilityMeasure_map
-    ((MeasurableEquiv.piCongrLeft (fun _ : Atom => Bool) e).measurable.aemeasurable)
+  infer_instance
 
 /-- The candidate global measure constructed from a countable projective family
 is its projective limit. -/
@@ -185,18 +189,18 @@ theorem projectiveLimitMeasure_localQueryEvent
     (limitMarginal_projectiveLimitMeasure (Atom := Atom) e P hP Λ)
 
 /-- Any probability measure on infinite Boolean worlds induces the same
-local-query `MassSemantics` interface used by the finite-volume DLR layer. -/
+local-query `Mettapedia.ProbabilityTheory.MassSemantics` interface used by the finite-volume DLR layer. -/
 noncomputable def globalMeasureMassSemantics
     [DecidableEq Atom]
     (μ : Measure (InfiniteWorld Atom))
     [IsProbabilityMeasure μ]
     (Λ : Region Atom) :
-    MassSemantics (LocalConstraintQuery Atom Λ) where
+    Mettapedia.ProbabilityTheory.MassSemantics (LocalConstraintQuery Atom Λ) where
   queryMass := fun q => μ (localQueryEvent Λ q)
   totalMass := 1
   queryMass_le_total := by
     intro q
-    letI := ‹IsProbabilityMeasure μ›
+    let := ‹IsProbabilityMeasure μ›
     have hmono :
         μ (localQueryEvent (Atom := Atom) Λ q) ≤ μ Set.univ :=
       measure_mono (Set.subset_univ (localQueryEvent (Atom := Atom) Λ q))
@@ -213,7 +217,7 @@ theorem globalMeasureMassSemantics_queryProb
     (Λ : Region Atom) (q : LocalConstraintQuery Atom Λ) :
     (globalMeasureMassSemantics (Atom := Atom) μ Λ).queryProb q =
       μ (localQueryEvent Λ q) := by
-  simp [globalMeasureMassSemantics, MassSemantics.queryProb]
+  simp [globalMeasureMassSemantics, Mettapedia.ProbabilityTheory.MassSemantics.queryProb]
 
 /-- The candidate global measure obtained from a countable projective family
 therefore has the expected local-query probabilities. -/
@@ -240,9 +244,9 @@ theorem projectiveLimitMeasure_queryStrength_eq_family
     [∀ I, IsProbabilityMeasure (P I)]
     (hP : MeasureTheory.IsProjectiveMeasureFamily P)
     (Λ : Region Atom) (q : LocalConstraintQuery Atom Λ) :
-    Mettapedia.PLN.WorldModel.PLNWorldModel.BinaryWorldModel.queryStrength
-      ({globalMeasureMassSemantics (Atom := Atom)
-        (projectiveLimitMeasure (Atom := Atom) e P hP) Λ} :
+    Mettapedia.PLN.WorldModel.BinaryWorldModel.queryStrength
+      ({(globalMeasureMassSemantics (Atom := Atom)
+        (projectiveLimitMeasure (Atom := Atom) e P hP) Λ)} :
           MassState (LocalConstraintQuery Atom Λ)) q =
         P Λ (localConstraintSet Λ q) := by
   rw [MassState.queryStrength_singleton_eq_queryProb]

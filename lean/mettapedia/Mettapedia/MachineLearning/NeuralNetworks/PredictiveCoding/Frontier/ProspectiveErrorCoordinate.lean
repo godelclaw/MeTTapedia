@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.CoordinateRescue
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ProspectiveInterference
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.HybridRefinement
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.CoordinateRescue
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ProspectiveInterference
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.HybridRefinement
 
 /-!
 # Prospective error-coordinate predictive coding
@@ -22,6 +24,9 @@ The scope is finite-dimensional linear/quadratic real arithmetic.  The file
 does not claim that the nonlinear trained network follows these exact
 dynamics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 
@@ -491,7 +496,7 @@ theorem prospectiveEPC_quarterStep_positiveFixture :
           (zeroHiddenErrors 1, 0) =
         prospectiveEPCJointProposal prospectiveEPCUnitFixture (1 / 4)
           (zeroHiddenErrors 1, 0) := by
-    rw [prospectiveEPCSafeJointRefine, if_pos haccept]
+    rw [prospectiveEPCSafeJointRefine, ite_eq_left haccept]
   rw [hrefine, hproposal]
   refine ⟨rfl, ?_⟩
   rw [prospectiveEPCUnitFixture_zeroErrors_energy,
@@ -522,7 +527,7 @@ theorem prospectiveEPC_overshoot_rejected_negativeFixture :
   have hrefine :
       prospectiveEPCSafeJointRefine prospectiveEPCUnitFixture 2
           (zeroHiddenErrors 1, 0) = (zeroHiddenErrors 1, 0) := by
-    rw [prospectiveEPCSafeJointRefine, if_neg hrejected]
+    rw [prospectiveEPCSafeJointRefine, ite_eq_right hrejected]
   rw [hrefine]
   exact ⟨rfl, rfl⟩
 

@@ -85,8 +85,8 @@ theorem decomposition (hp : 0 < p) (h : p-1+p ≤ n) :
 
 theorem compress_spec (K : Type*) [Field K] (p : ℕ) [hp : Fact p.Prime] [CharP K p]
     (w n : ℕ) : Equivalent (cube K w n) ((compress p w n).table K) := by
-  induction n using Nat.strong_induction_on generalizing w with
-  | h n ih =>
+  induction n using Nat.strongRecOn generalizing w with
+  | ind n ih =>
     rw [compress]
     by_cases h : 1 < p ∧ p-1+p ≤ n
     · rw [dite_eq_left h]
@@ -99,8 +99,8 @@ theorem compress_spec (K : Type*) [Field K] (p : ℕ) [hp : Fact p.Prime] [CharP
       exact low_spec K p w (by have := hp.out.one_lt; omega)
 
 theorem compress_bound (p w n : ℕ) : (compress p w n).size ≤ (n+1)^2 := by
-  induction n using Nat.strong_induction_on generalizing w with
-  | h n ih =>
+  induction n using Nat.strongRecOn generalizing w with
+  | ind n ih =>
     rw [compress]
     split
     · rename_i h

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Data.Set.Finite.Lattice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Spice Calculus: n-Step Lookahead for ρ-Calculus
@@ -40,6 +42,8 @@ When n>0: agents get precognitive ability
 - Meredith, L.G. (2026): "How the Agents Got Their Present Moment"
 - Meredith & Radestock (2005): "A Reflective Higher-Order Calculus"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Spice
 
@@ -81,7 +85,7 @@ theorem presentMoment_eq_future_one (p : Pattern) :
 theorem futureStates_zero (p : Pattern) :
     futureStates p 0 = {p} := by
   ext q
-  simp only [futureStates, Set.mem_setOf_eq, Set.mem_singleton_iff]
+  simp only [futureStates, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   exact (ReducesN.zero_iff_eq p q).trans eq_comm
 
 /-- Present moment is non-empty only if p can reduce -/
@@ -112,7 +116,7 @@ theorem value_iff_presentMoment_empty (p : Pattern) :
 theorem reachableStates_zero (p : Pattern) :
     reachableStates p 0 = {p} := by
   ext q
-  simp only [reachableStates, Set.mem_setOf_eq, Set.mem_singleton_iff]
+  simp only [reachableStates, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · intro ⟨k, hk, h⟩
     have : k = 0 := Nat.le_zero.mp hk
@@ -174,7 +178,7 @@ theorem star_to_reducesN {p q : Pattern} (h : p ⇝* q) : ∃ n, Nonempty (p ⇝
 theorem star_eq_union_future (p : Pattern) :
     reachableViaStarClosure p = ⋃ n, futureStates p n := by
   ext q
-  simp only [reachableViaStarClosure, futureStates, Set.mem_setOf_eq, Set.mem_iUnion]
+  simp only [reachableViaStarClosure, futureStates, Set.mem_ofPred_eq, Set.mem_iUnion]
   constructor
   · intro ⟨h⟩
     obtain ⟨n, hn⟩ := star_to_reducesN h
@@ -264,12 +268,11 @@ theorem spice_mono {p : Pattern} {n m : ℕ} (h : n ≤ m) :
     This is the base case for finiteness and is unconditionally true:
     `spiceEval q 0 = {q}` is a singleton, hence finite.
 
-    General finiteness for n>0 requires finite branching (each pattern has
-    finitely many 1-step successors up to structural congruence). This is
-    standard in process calculus but not provable here because `Reduces.equiv`
-    combined with `AlphaEquiv.lambda_rename` produces infinitely many
-    syntactically distinct alpha-variants. A quotient by `StructuralCongruence`
-    would make general finiteness provable.
+    General finiteness for n>0 requires finite branching on equation classes.
+    It is not a property of the raw presentation relation: unit insertion and
+    reassociation alone can produce infinitely many syntactically distinct
+    representatives of one structural-congruence class.  The quotient GSLT is
+    therefore the proper carrier for an image-finiteness theorem.
 -/
 theorem spiceEval_zero_finite (q : Pattern) : (spiceEval q 0).Finite := by
   simp only [spiceEval, reachableStates_zero]
@@ -329,7 +332,7 @@ def predecessors (p : Pattern) : Set Pattern :=
 theorem pastStates_zero (p : Pattern) :
     pastStates p 0 = {p} := by
   ext q
-  simp only [pastStates, Set.mem_setOf_eq, Set.mem_singleton_iff]
+  simp only [pastStates, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   exact ReducesN.zero_iff_eq q p
 
 /-- **Past-Future Duality**: q is in the past of p ↔ p is in the future of q.
@@ -370,7 +373,7 @@ theorem pastStates_subset_predecessors (p : Pattern) (n : ℕ) :
 theorem predecessors_eq_union_past (p : Pattern) :
     predecessors p = ⋃ n, pastStates p n := by
   ext q
-  simp only [predecessors, pastStates, Set.mem_setOf_eq, Set.mem_iUnion]
+  simp only [predecessors, pastStates, Set.mem_ofPred_eq, Set.mem_iUnion]
   constructor
   · intro ⟨h⟩
     obtain ⟨n, hn⟩ := star_to_reducesN h

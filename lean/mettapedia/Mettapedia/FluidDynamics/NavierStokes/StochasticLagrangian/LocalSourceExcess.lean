@@ -106,10 +106,11 @@ theorem measurable_forcingEnvelope (chi : Wavevector → ℂ) (modes outputs : F
     (u : FourierVelocity) (hu : Summable (fourierMoment 1 u)) (delta : ℝ) :
     Measurable (forcingEnvelope chi modes outputs u delta) := by
   have hw := continuous_fullVorticity u hu
+  have hstretchingContinuous := hw.inner (𝕜 := ℝ) ((continuous_fullStrainOperator u hu).clm_apply hw)
   exact ((measurable_sourceExcess chi modes outputs u hu).add
     (continuous_const.mul ((continuous_residual chi modes u hu).inner
       (continuous_strainMismatch chi modes u hu))).measurable).add
-    (continuous_const.mul (hw.inner ((continuous_fullStrainOperator u hu).clm_apply hw))).measurable
+    (continuous_const.mul hstretchingContinuous).measurable
 
 theorem integrable_forcingEnvelope (chi : Wavevector → ℂ) (modes outputs : Finset Wavevector)
     (u : FourierVelocity) (hu : Summable (fourierMoment 1 u)) (delta : ℝ) :
@@ -137,9 +138,10 @@ theorem measurable_forcingEnvelope_spaceTime {nu T B : ℝ} {u₀ : FourierVeloc
       (fun q _ i ↦ hc q i))
     (continuous_nonviscousRemainder_parametric _ hc g hg hSum (fun t ↦ hu t t.2)
       chi C hchi modes outputs) hw
+  have hstretchingContinuous := hw.inner (𝕜 := ℝ) (hS.clm_apply hw)
   exact (he.add (continuous_const.mul ((continuous_residual_spaceTime s g hSum hu chi modes).inner
     (continuous_strainMismatch_spaceTime s g hSum hu chi modes))).measurable).add
-    (continuous_const.mul (hw.inner (hS.clm_apply hw))).measurable
+    (continuous_const.mul hstretchingContinuous).measurable
 
 theorem intervalIntegrable_forcingEnvelope {nu T B : ℝ} {u₀ : FourierVelocity}
     (s : LocalInfiniteVelocitySolution nu u₀ T B)
@@ -182,11 +184,9 @@ theorem integral_previous_le_quarter_residual_add_forcingEnvelope
       (HasCompactSupport.of_compactSpace _)
   have he := integrable_forcingEnvelope chi modes outputs u hu delta
   have h := integral_mono (integrable_limitingForcingEnvelope chi modes outputs u hu delta)
-    ((hr.const_mul (1 / 4 : ℝ)).add he) (fun x ↦ by
-      simpa only [Pi.add_apply, div_eq_mul_inv, one_div, one_mul, mul_comm] using
+    ((hr.const_mul (1 / 4 : ℝ)).fun_add he) (fun x ↦ by
+      simpa only [div_eq_mul_inv, one_div, one_mul, mul_comm] using!
         previous_le_quarter_residual_add_forcingEnvelope chi modes outputs u delta x)
-  change (∫ x : T3, limitingForcingEnvelope chi modes outputs u delta x) ≤
-    ∫ x : T3, (1 / 4 : ℝ) * ‖residual chi modes u x‖ ^ 2 + forcingEnvelope chi modes outputs u delta x at h
   rw [integral_add (hr.const_mul (1 / 4 : ℝ)) he, integral_const_mul] at h
   exact h
 

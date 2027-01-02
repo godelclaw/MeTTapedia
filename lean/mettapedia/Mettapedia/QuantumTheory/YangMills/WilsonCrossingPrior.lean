@@ -250,8 +250,9 @@ private theorem measurable_previousKernelScore {Z : Type*} [MeasurableSpace Z]
   refine Finset.measurable_sum _ fun e _ => ?_
   have hc : Continuous (fun q : ℍ × ℍ => ⟪q.1,q.2⟫_ℝ) :=
     continuous_fst.inner continuous_snd
-  exact hc.measurable.comp
+  have h := hc.measurable.comp
     (((measurable_correctionTangent a e).comp hX).prodMk ((continuous_mean e).measurable.comp hY))
+  exact h
 
 private lemma previousKernelScore_uniform {s : ℝ} (hs : 0 ≤ s) (a : Link 4 n → Vector)
     (X : Field (doubleIndex n)) (Y : Field (doubleIndex (doubleIndex n))) :

@@ -1,4 +1,17 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+import all Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+import all MettaHyperonFull.Core.Substitution
+
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
 
 /-!
 # Operational completion of the HE matcher/merge kernel
@@ -14,6 +27,7 @@ namespace Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
 
 open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge (AtomOccurs SemanticLoopFree)
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
 /-! ## Embedding expression-frontier certificates -/
@@ -198,13 +212,15 @@ theorem matchEqualityClosureBoundSound_of_outputBound
     (fun first second hbound =>
       MatchEqualityClosureBoundSound.varVar
         (hbound.edge (by simp)))
-    (fun hnonvar _hbound =>
-      MatchEqualityClosureBoundSound.varNonVar (hnonvar := hnonvar))
-    (fun hnonvar _hbound =>
-      MatchEqualityClosureBoundSound.nonVarVar (hnonvar := hnonvar))
+    (fun hnonvar hoccurs _hbound =>
+      MatchEqualityClosureBoundSound.varNonVar
+        (hnonvar := hnonvar) (hoccurs := hoccurs))
+    (fun hnonvar hoccurs _hbound =>
+      MatchEqualityClosureBoundSound.nonVarVar
+        (hnonvar := hnonvar) (hoccurs := hoccurs))
     (fun value _hbound => MatchEqualityClosureBoundSound.grounded)
-    (fun hlist ih hbound =>
-      MatchEqualityClosureBoundSound.expr (ih hbound))
+    (fun hlist hloop ih hbound =>
+      MatchEqualityClosureBoundSound.expr (hloop := hloop) (ih hbound))
     (by
       intro _seed _hbound
       exact MatchListEqualityClosureBoundSound.nil)
@@ -249,13 +265,15 @@ theorem matchListEqualityClosureBoundSound_of_outputBound
     (fun first second hbound =>
       MatchEqualityClosureBoundSound.varVar
         (hbound.edge (by simp)))
-    (fun hnonvar _hbound =>
-      MatchEqualityClosureBoundSound.varNonVar (hnonvar := hnonvar))
-    (fun hnonvar _hbound =>
-      MatchEqualityClosureBoundSound.nonVarVar (hnonvar := hnonvar))
+    (fun hnonvar hoccurs _hbound =>
+      MatchEqualityClosureBoundSound.varNonVar
+        (hnonvar := hnonvar) (hoccurs := hoccurs))
+    (fun hnonvar hoccurs _hbound =>
+      MatchEqualityClosureBoundSound.nonVarVar
+        (hnonvar := hnonvar) (hoccurs := hoccurs))
     (fun value _hbound => MatchEqualityClosureBoundSound.grounded)
-    (fun hlist ih hbound =>
-      MatchEqualityClosureBoundSound.expr (ih hbound))
+    (fun hlist hloop ih hbound =>
+      MatchEqualityClosureBoundSound.expr (hloop := hloop) (ih hbound))
     (by
       intro _seed _hbound
       exact MatchListEqualityClosureBoundSound.nil)
@@ -458,7 +476,7 @@ noncomputable def
           HEBindingSatisfied valuation matched) ↔
         (HEBindingSatisfied valuation seed ∧
           MettaEquationSatisfied valuation
-            (toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight))) :
+            (encodeModelAtom nextLeft, encodeModelAtom p.nextRight))) :
     HELiveMergeSolutionCertified trace allowed liveSeed matched p.nextSubst := by
   have hheadWorkImage : LeaEquationsInHEImage p.headWork := by
     intro equation hmem
@@ -496,7 +514,7 @@ noncomputable def
       mergeBindings_solution_iff hlive.merge_mem valuation
     _ ↔ HEBindingSatisfied valuation seed ∧
           MettaEquationSatisfied valuation
-            (toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight) :=
+            (encodeModelAtom nextLeft, encodeModelAtom p.nextRight) :=
       hmatchedTheory valuation
     _ ↔ MettaEquationsSatisfied valuation p.headWork ∧
           HEBindingSatisfied valuation seed :=
@@ -580,7 +598,7 @@ noncomputable def
     have hinner := (matchAtoms_solution_iff hmatchMem valuation).mp hmatched
     refine ⟨hseed, ?_⟩
     rw [hright]
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution] using hstored.trans hinner
   · rintro ⟨hseed, hhead⟩
     have hfirstMem : first ∈ seed.classValues key := by
@@ -590,12 +608,12 @@ noncomputable def
       hseed.eq_applyClassSolution_of_mem_classValues hfirstMem
     rw [hright] at hhead
     have hheadEq : valuation key =
-        applyClassSolution valuation (toLeaTTaAtom value) := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
+        applyClassSolution valuation (encodeModelAtom value) := by
+      simpa [MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution] using hhead
     have hinner : MettaEquationSatisfied valuation
-        (toLeaTTaAtom first, toLeaTTaAtom value) := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
+        (encodeModelAtom first, encodeModelAtom value) := by
+      simpa [MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution] using hstored.symm.trans hheadEq
     exact ⟨hseed, (matchAtoms_solution_iff hmatchMem valuation).mpr hinner⟩
 
@@ -640,12 +658,12 @@ noncomputable def
         valuation seed left right).mp hcandidate
     refine ⟨hseed, ?_⟩
     rw [hright]
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution] using hequality
   · rintro ⟨hseed, hhead⟩
     rw [hright] at hhead
     have hequality : valuation left = valuation right := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
+      simpa [MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution] using hhead
     have hcandidate : HEBindingSatisfied valuation
         (seed.addEquality left right) :=
@@ -703,7 +721,7 @@ noncomputable def
     have hinner := (matchAtoms_solution_iff hmatchMem valuation).mp hmatched
     refine ⟨hseed, ?_⟩
     rw [hright]
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution] using hinner.symm.trans hstored.symm
   · rintro ⟨hseed, hhead⟩
     have hfirstMem : first ∈ seed.classValues key := by
@@ -713,13 +731,13 @@ noncomputable def
       hseed.eq_applyClassSolution_of_mem_classValues hfirstMem
     rw [hright] at hhead
     have hheadEq :
-        applyClassSolution valuation (toLeaTTaAtom value) =
+        applyClassSolution valuation (encodeModelAtom value) =
           valuation key := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
+      simpa [MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution] using hhead
     have hinner : MettaEquationSatisfied valuation
-        (toLeaTTaAtom first, toLeaTTaAtom value) := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
+        (encodeModelAtom first, encodeModelAtom value) := by
+      simpa [MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution] using hstored.symm.trans hheadEq.symm
     exact ⟨hseed, (matchAtoms_solution_iff hmatchMem valuation).mpr hinner⟩
 
@@ -730,20 +748,20 @@ theorem reconcileList_satisfied_implies_last
     (valuation : String → Metta.Atom)
     (first value : Atom) (rest : List Atom)
     (h : MettaAtomListsSatisfied valuation
-      (toLeaTTaAtoms (List.replicate (rest.length + 1) first))
-      (toLeaTTaAtoms (rest ++ [value]))) :
-    applyClassSolution valuation (toLeaTTaAtom first) =
-      applyClassSolution valuation (toLeaTTaAtom value) := by
+      (encodeModelAtoms (List.replicate (rest.length + 1) first))
+      (encodeModelAtoms (rest ++ [value]))) :
+    applyClassSolution valuation (encodeModelAtom first) =
+      applyClassSolution valuation (encodeModelAtom value) := by
   have hreplicate : ∀ n,
-      toLeaTTaAtoms (List.replicate n first) =
-        List.replicate n (toLeaTTaAtom first) := by
+      encodeModelAtoms (List.replicate n first) =
+        List.replicate n (encodeModelAtom first) := by
     intro n
     induction n with
     | zero => rfl
     | succ n ih => simp [List.replicate_succ, ih]
   unfold MettaAtomListsSatisfied at h
-  rw [hreplicate, toLeaTTaAtoms_append] at h
-  simp only [toLeaTTaAtoms_cons, toLeaTTaAtoms_nil,
+  rw [hreplicate, encodeModelAtoms_append] at h
+  simp only [encodeModelAtoms_cons, encodeModelAtoms_nil,
     List.map_replicate, List.map_append, List.map_cons,
     List.map_nil] at h
   have hlast := congrArg List.getLast? h
@@ -774,27 +792,24 @@ noncomputable def
       Bindings.empty matched)
     (hlive : HELiveMergeCertified trace allowed seed matched) :
     HELiveMergeSolutionCertified trace allowed seed matched p.nextSubst := by
-  let hexpr : DeclMatchSpec.MatchRel
-      (.expression (List.replicate (rest.length + 1) first))
-      (.expression (rest ++ [value])) matched := .expr hmatch
-  let hexec := DeclMatchSpec.matchAtoms_complete hexpr
+  let hexec := DeclMatchSpec.matchAtomsList_complete hmatch
   let matchFuel := Classical.choose hexec
   have hmatchMem : matched ∈
-      matchAtoms
-        (.expression (List.replicate (rest.length + 1) first))
-        (.expression (rest ++ [value])) matchFuel :=
+      matchAtomsList (List.replicate (rest.length + 1) first)
+        (rest ++ [value]) [Bindings.empty] matchFuel :=
     Classical.choose_spec hexec
+  have hlistTheory : ∀ valuation,
+      HEBindingSatisfied valuation matched ↔
+        MettaAtomListsSatisfied valuation
+          (encodeModelAtoms (List.replicate (rest.length + 1) first))
+          (encodeModelAtoms (rest ++ [value])) := by
+    intro valuation
+    simpa using matchAtomsList_singleton_solution_iff hmatchMem valuation
   apply p.liveMergeWithHeadTheory hlive
   intro valuation
   constructor
   · rintro ⟨hseed, hmatched⟩
-    have hmatchedEquation :=
-      (matchAtoms_solution_iff hmatchMem valuation).mp hmatched
-    have hlists : MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms (List.replicate (rest.length + 1) first))
-        (toLeaTTaAtoms (rest ++ [value])) := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
-        applyClassSolution, MettaAtomListsSatisfied] using hmatchedEquation
+    have hlists := (hlistTheory valuation).mp hmatched
     have hlast :=
       reconcileList_satisfied_implies_last valuation first value rest hlists
     have hfirstMem : first ∈ seed.classValues key := by
@@ -804,24 +819,17 @@ noncomputable def
       hseed.eq_applyClassSolution_of_mem_classValues hfirstMem
     refine ⟨hseed, ?_⟩
     rw [hright]
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution] using hstored.trans hlast
   · rintro ⟨hseed, hhead⟩
     rw [hright] at hhead
     have hheadEq : valuation key =
-        applyClassSolution valuation (toLeaTTaAtom value) := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
+        applyClassSolution valuation (encodeModelAtom value) := by
+      simpa [MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution] using hhead
     have hlists :=
       classValues_reconcileList_satisfied hseed hclass hheadEq
-    have hmatchedEquation : MettaEquationSatisfied valuation
-        (toLeaTTaAtom
-            (.expression (List.replicate (rest.length + 1) first)),
-          toLeaTTaAtom (.expression (rest ++ [value]))) := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
-        applyClassSolution, MettaAtomListsSatisfied] using hlists
-    exact ⟨hseed,
-      (matchAtoms_solution_iff hmatchMem valuation).mpr hmatchedEquation⟩
+    exact ⟨hseed, (hlistTheory valuation).mpr hlists⟩
 
 /-- Symmetric class-wide non-variable/variable reconciliation.  The hidden
 runtime matcher keeps HE's stored-value/proposed-value orientation; equality
@@ -848,27 +856,24 @@ noncomputable def
       Bindings.empty matched)
     (hlive : HELiveMergeCertified trace allowed seed matched) :
     HELiveMergeSolutionCertified trace allowed seed matched p.nextSubst := by
-  let hexpr : DeclMatchSpec.MatchRel
-      (.expression (List.replicate (rest.length + 1) first))
-      (.expression (rest ++ [value])) matched := .expr hmatch
-  let hexec := DeclMatchSpec.matchAtoms_complete hexpr
+  let hexec := DeclMatchSpec.matchAtomsList_complete hmatch
   let matchFuel := Classical.choose hexec
   have hmatchMem : matched ∈
-      matchAtoms
-        (.expression (List.replicate (rest.length + 1) first))
-        (.expression (rest ++ [value])) matchFuel :=
+      matchAtomsList (List.replicate (rest.length + 1) first)
+        (rest ++ [value]) [Bindings.empty] matchFuel :=
     Classical.choose_spec hexec
+  have hlistTheory : ∀ valuation,
+      HEBindingSatisfied valuation matched ↔
+        MettaAtomListsSatisfied valuation
+          (encodeModelAtoms (List.replicate (rest.length + 1) first))
+          (encodeModelAtoms (rest ++ [value])) := by
+    intro valuation
+    simpa using matchAtomsList_singleton_solution_iff hmatchMem valuation
   apply p.liveMergeWithHeadTheory hlive
   intro valuation
   constructor
   · rintro ⟨hseed, hmatched⟩
-    have hmatchedEquation :=
-      (matchAtoms_solution_iff hmatchMem valuation).mp hmatched
-    have hlists : MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms (List.replicate (rest.length + 1) first))
-        (toLeaTTaAtoms (rest ++ [value])) := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
-        applyClassSolution, MettaAtomListsSatisfied] using hmatchedEquation
+    have hlists := (hlistTheory valuation).mp hmatched
     have hlast :=
       reconcileList_satisfied_implies_last valuation first value rest hlists
     have hfirstMem : first ∈ seed.classValues key := by
@@ -878,25 +883,18 @@ noncomputable def
       hseed.eq_applyClassSolution_of_mem_classValues hfirstMem
     refine ⟨hseed, ?_⟩
     rw [hright]
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution] using hlast.symm.trans hstored.symm
   · rintro ⟨hseed, hhead⟩
     rw [hright] at hhead
     have hheadEq :
-        applyClassSolution valuation (toLeaTTaAtom value) =
+        applyClassSolution valuation (encodeModelAtom value) =
           valuation key := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
+      simpa [MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution] using hhead
     have hlists :=
       classValues_reconcileList_satisfied hseed hclass hheadEq.symm
-    have hmatchedEquation : MettaEquationSatisfied valuation
-        (toLeaTTaAtom
-            (.expression (List.replicate (rest.length + 1) first)),
-          toLeaTTaAtom (.expression (rest ++ [value]))) := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
-        applyClassSolution, MettaAtomListsSatisfied] using hlists
-    exact ⟨hseed,
-      (matchAtoms_solution_iff hmatchMem valuation).mpr hmatchedEquation⟩
+    exact ⟨hseed, (hlistTheory valuation).mpr hlists⟩
 
 /-- Whole joined-class equality reconciliation adds no solutions beyond the
 candidate equality edge.  A satisfying candidate makes every stored class
@@ -929,16 +927,19 @@ noncomputable def
       (seed.addEquality left right) matched) :
     HELiveMergeSolutionCertified trace allowed
       (seed.addEquality left right) matched p.nextSubst := by
-  let hexpr : DeclMatchSpec.MatchRel
-      (.expression (List.replicate (rest.length + 2) first))
-      (.expression (second :: third :: rest)) matched := .expr hmatch
-  let hexec := DeclMatchSpec.matchAtoms_complete hexpr
+  let hexec := DeclMatchSpec.matchAtomsList_complete hmatch
   let matchFuel := Classical.choose hexec
   have hmatchMem : matched ∈
-      matchAtoms
-        (.expression (List.replicate (rest.length + 2) first))
-        (.expression (second :: third :: rest)) matchFuel :=
+      matchAtomsList (List.replicate (rest.length + 2) first)
+        (second :: third :: rest) [Bindings.empty] matchFuel :=
     Classical.choose_spec hexec
+  have hlistTheory : ∀ valuation,
+      HEBindingSatisfied valuation matched ↔
+        MettaAtomListsSatisfied valuation
+          (encodeModelAtoms (List.replicate (rest.length + 2) first))
+          (encodeModelAtoms (second :: third :: rest)) := by
+    intro valuation
+    simpa using matchAtomsList_singleton_solution_iff hmatchMem valuation
   apply p.liveMergeWithHeadTheory hlive
   intro valuation
   constructor
@@ -948,27 +949,20 @@ noncomputable def
         valuation seed left right).mp hcandidate
     refine ⟨hseed, ?_⟩
     rw [hright]
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution] using hequality
   · rintro ⟨hseed, hhead⟩
     rw [hright] at hhead
     have hequality : valuation left = valuation right := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
+      simpa [MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution] using hhead
     have hcandidate : HEBindingSatisfied valuation
         (seed.addEquality left right) :=
       (heBindingSatisfied_addEquality_iff
         valuation seed left right).mpr ⟨hseed, hequality⟩
     have hlists := classValues_replicateTail_satisfied hcandidate hvalues
-    have hmatchedEquation : MettaEquationSatisfied valuation
-        (toLeaTTaAtom
-            (.expression (List.replicate (rest.length + 2) first)),
-          toLeaTTaAtom (.expression (second :: third :: rest))) := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom, applyClassSolution,
-        MettaAtomListsSatisfied, Nat.add_assoc, Nat.add_comm,
-        Nat.add_left_comm] using hlists
-    exact ⟨hcandidate,
-      (matchAtoms_solution_iff hmatchMem valuation).mpr hmatchedEquation⟩
+    refine ⟨hcandidate, (hlistTheory valuation).mpr ?_⟩
+    simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hlists
 
 /-- Equality insertion changes no direct HE value.  Consequently the
 class-indexed value relation is monotone under an added HE edge even when that
@@ -1037,13 +1031,13 @@ theorem LeaSubstClassValueRel.traceEntryRealized_of_nonvar
 
 /-- Translation preserves the variable/non-variable distinction used by the
 HE matcher. -/
-theorem toLeaTTaAtom_ne_var_of_isVarB_false
+theorem encodeModelAtom_ne_var_of_isVarB_false
     {value : Atom}
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
     (target : String) :
-    toLeaTTaAtom value ≠ .var target := by
+    encodeModelAtom value ≠ .var target := by
   cases value <;>
-    simp [DeclMatchSpec.Atom.isVarB, toLeaTTaAtom] at hnonvar ⊢
+    simp [DeclMatchSpec.Atom.isVarB, encodeModelAtom] at hnonvar ⊢
 
 /-- Successful association-list lookup exposes the corresponding stored
 assignment. -/
@@ -1450,7 +1444,7 @@ def HEExpressionResidualFrontier.embedHiddenListStructural_of_covered
 
 /-- The semantic field of a hidden atom post-state is independent of its
 structural certificate. -/
-def HELiveHiddenMatchStructuralCertified.congruence
+theorem HELiveHiddenMatchStructuralCertified.congruence
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)} {left right : Atom}
     {seed : Bindings} {subst : Metta.Subst}
@@ -1461,7 +1455,7 @@ def HELiveHiddenMatchStructuralCertified.congruence
   h.structural.withSolutions h.operational.liveMerge.solutions
 
 /-- List form of `HELiveHiddenMatchStructuralCertified.congruence`. -/
-def HELiveHiddenListMatchStructuralCertified.congruence
+theorem HELiveHiddenListMatchStructuralCertified.congruence
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)} {left right : List Atom}
     {seed : Bindings} {subst : Metta.Subst}
@@ -1542,6 +1536,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveVarNonVar_same_congrue
     {value first : Atom} {rest : List Atom}
     (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
     (hsame : first = value)
@@ -1557,7 +1552,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveVarNonVar_same_congrue
       (.var key) value seed p.nextSubst := {
     toHELiveMatchMergeCoreCertified :=
       hmerge.toSolutionCertified.toHELiveMergeCertified
-        |>.withCoreVarNonVarMatch hnonvar
+        |>.withCoreVarNonVarMatch hnonvar hoccurs
     congruence := hmerge.congruence
   }
   exact ⟨by simpa only [hright] using hcore⟩
@@ -1578,6 +1573,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveNonVarVar_same_congrue
     {key : String} {first : Atom} {rest : List Atom}
     (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
     (hsame : first = value)
@@ -1593,7 +1589,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveNonVarVar_same_congrue
       value (.var key) seed p.nextSubst := {
     toHELiveMatchMergeCoreCertified :=
       hmerge.toSolutionCertified.toHELiveMergeCertified
-        |>.withCoreNonVarVarMatch hnonvar
+        |>.withCoreNonVarVarMatch hnonvar hoccurs
     congruence := hmerge.congruence
   }
   exact ⟨by simpa only [hright] using hcore⟩
@@ -1632,7 +1628,7 @@ The incoming projected state needs only solution equivalence; exact
 post-merge congruence for that head supplies the stronger seed presentation
 required by the existing sibling fold.  All trace and equality certificates
 are inherited from the concrete weak tail handoff. -/
-def HEProjectedTailHeadResidualSolutionPackage.toCertifiedStrongTailStateCore
+theorem HEProjectedTailHeadResidualSolutionPackage.toCertifiedStrongTailStateCore
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -1669,7 +1665,7 @@ def HEProjectedTailHeadResidualSolutionPackage.toCertifiedStrongTailStateCore
 /-- Projected form of the first-head bootstrap.  It preserves the exact
 original-prefix split while upgrading only the reached seed from solution
 equivalence to full binding congruence. -/
-def HEProjectedTailHeadResidualSolutionPackage.toProjectedStrongTailStateCore
+theorem HEProjectedTailHeadResidualSolutionPackage.toProjectedStrongTailStateCore
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -1684,8 +1680,8 @@ def HEProjectedTailHeadResidualSolutionPackage.toProjectedStrongTailStateCore
     (hhead : HELiveMatchMergeCoreCongruentCertified trace allowed
       nextLeft p.nextRight seed p.nextSubst) :
     HEProjectedCertifiedListResidualState trace allowed outerFuel
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) outerSubst
+      (front ++ [(encodeModelAtom nextLeft,
+        encodeModelAtom p.nextRight)]) outerSubst
       p.nextRemainingFuel p.nextTailWork p.nextSubst result
       leftRest p.rightRest hhead.liveMerge.after := by
   let hresidual := p.coreResidualOfCoreCongruent hhead
@@ -1945,7 +1941,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveHead_of_strongCallback
       nextLeft p.nextRight seed p.nextSubst) := by
   let weak := p.toSolutionPackage
   have hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight) := by
+      (encodeModelAtom nextLeft, encodeModelAtom p.nextRight) := by
     simpa [weak, HEProjectedTailHeadResidualPackage.toSolutionPackage] using
       (weak.headSatisfied_of_trace valuation htrace).2
   cases nextLeft with
@@ -1954,7 +1950,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveHead_of_strongCallback
       | symbol rightName =>
           rw [hright] at hequation
           have hname : leftName = rightName := by
-            simpa [MettaEquationSatisfied, toLeaTTaAtom,
+            simpa [MettaEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation
           subst rightName
           simpa only [hright] using p.exists_coreLiveSymbol_congruent hright
@@ -1962,10 +1958,10 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveHead_of_strongCallback
           simpa only [hright] using
             callbacks.nonVarVar state coverage p hright rfl
       | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
       | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
   | var leftName =>
       cases hright : p.nextRight with
@@ -1986,7 +1982,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveHead_of_strongCallback
   | grounded leftGround =>
       cases hright : p.nextRight with
       | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
       | var rightName =>
           simpa only [hright] using
@@ -1994,28 +1990,28 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveHead_of_strongCallback
       | grounded rightGround =>
           rw [hright] at hequation
           have hatom :
-              toLeaTTaAtom (.grounded leftGround) =
-                toLeaTTaAtom (.grounded rightGround) := by
-            simpa [MettaEquationSatisfied, toLeaTTaAtom,
+              encodeModelAtom (.grounded leftGround) =
+                encodeModelAtom (.grounded rightGround) := by
+            simpa [MettaEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation
           have hground : leftGround = rightGround := by
-            have heq := toLeaTTaAtom_injective hatom
+            have heq := encodeModelAtom_injective hatom
             injection heq
           subst rightGround
           simpa only [hright] using p.exists_coreLiveGrounded_congruent hright
       | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
   | expression leftAtoms =>
       cases hright : p.nextRight with
       | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
       | var rightName =>
           simpa only [hright] using
             callbacks.nonVarVar state coverage p hright rfl
       | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
       | expression rightAtoms =>
           simpa only [hright] using
@@ -2430,17 +2426,18 @@ theorem
     {allowed : List (String × String)} {seed : Bindings}
     {key : String} {value first : Atom} {rest : List Atom}
     (h : HELiveHiddenMatchValueProgressCertified trace allowed
-      first value seed (key, toLeaTTaAtom value))
+      first value seed (key, encodeModelAtom value))
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
     (hdifferent : first ≠ value)
-    (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
+    (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key) :
     Nonempty (HELiveMatchMergeSolutionProgressCertified trace allowed
-      (.var key) value seed (key, toLeaTTaAtom value)) := by
+      (.var key) value seed (key, encodeModelAtom value)) := by
   obtain ⟨hmerge, hafter⟩ :=
     h.live.operational.toAssignmentConflictMergeLive
       hclass hconsistent hdifferent
-  let houter := hmerge.withVarNonVarMatch hnonvar
+  let houter := hmerge.withVarNonVarMatch hnonvar hoccurs
     (h.subst_subset_trace _ h.entry_mem)
   exact ⟨{
     subst := h.subst
@@ -2449,10 +2446,10 @@ theorem
     subst_subset_trace := h.subst_subset_trace
     realized_after := by
       change LeaEliminationTraceEntryRealized hmerge.after
-        (key, toLeaTTaAtom value)
+        (key, encodeModelAtom value)
       rw [hafter]
       exact h.realized_of_nonvar
-        (toLeaTTaAtom_ne_var_of_isVarB_false hnonvar)
+        (encodeModelAtom_ne_var_of_isVarB_false hnonvar)
     assignmentsSound := by
       change LeaEliminationTraceAssignmentsSound hmerge.after trace
       rw [hafter]
@@ -2468,16 +2465,17 @@ theorem
     {key : String} {value first : Atom} {rest : List Atom}
     (h : HELiveHiddenListMatchValueProgressCertified trace allowed
       (List.replicate (rest.length + 1) first) (rest ++ [value])
-      seed (key, toLeaTTaAtom value))
+      seed (key, encodeModelAtom value))
     (hclass : seed.classValues key = first :: rest)
     (hinconsistent : Bindings.valuesConsistent (first :: rest) = false)
-    (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
+    (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key) :
     Nonempty (HELiveMatchMergeSolutionProgressCertified trace allowed
-      (.var key) value seed (key, toLeaTTaAtom value)) := by
+      (.var key) value seed (key, encodeModelAtom value)) := by
   obtain ⟨hmerge, hafter⟩ :=
     h.live.operational.toAssignmentReconcileMergeLive
       hclass hinconsistent
-  let houter := hmerge.withVarNonVarMatch hnonvar
+  let houter := hmerge.withVarNonVarMatch hnonvar hoccurs
     (h.subst_subset_trace _ h.entry_mem)
   exact ⟨{
     subst := h.subst
@@ -2486,10 +2484,10 @@ theorem
     subst_subset_trace := h.subst_subset_trace
     realized_after := by
       change LeaEliminationTraceEntryRealized hmerge.after
-        (key, toLeaTTaAtom value)
+        (key, encodeModelAtom value)
       rw [hafter]
       exact h.realized_of_nonvar
-        (toLeaTTaAtom_ne_var_of_isVarB_false hnonvar)
+        (encodeModelAtom_ne_var_of_isVarB_false hnonvar)
     assignmentsSound := by
       change LeaEliminationTraceAssignmentsSound hmerge.after trace
       rw [hafter]
@@ -2603,8 +2601,9 @@ theorem certifiedValueConflictProgress_of_hidden_value_inner
     {trace : List (String × Metta.Atom)} {before : Bindings}
     {key : String} {value first : Atom} {leaValue : Metta.Atom}
     {rest : List Atom}
-    (hvalue : toLeaTTaAtom value = leaValue)
+    (hvalue : encodeModelAtom value = leaValue)
     (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hclass : before.classValues key = first :: rest)
     (hentry : (key, leaValue) ∈ trace)
     (hpending : ¬ LeaEliminationTraceEntryRealized before
@@ -2625,7 +2624,7 @@ theorem certifiedValueConflictProgress_of_hidden_value_inner
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom (.var key), toLeaTTaAtom value) := by
+        (encodeModelAtom (.var key), encodeModelAtom value) := by
     intro valuation _hbefore htrace
     have hconstraint := htrace (key, leaValue) hentry
     simpa [hvalue, MettaEquationSatisfied, applyClassSolution] using
@@ -2636,11 +2635,11 @@ theorem certifiedValueConflictProgress_of_hidden_value_inner
       have hinner' : HELiveHiddenListMatchValueProgressCertified trace
           (eliminationTraceAliases trace)
           (List.replicate (rest.length + 1) first) (rest ++ [value])
-          before (key, toLeaTTaAtom value) := by
+          before (key, encodeModelAtom value) := by
         simpa only [hvalue] using hinner
       obtain ⟨hprogress⟩ :=
         hinner'.toAssignmentReconcileSolutionProgress
-          hclass hconsistent hvalueNonvar
+          hclass hconsistent hvalueNonvar hoccurs
       have hprogress' : HELiveMatchMergeSolutionProgressCertified trace
           (eliminationTraceAliases trace) (.var key) value before
           (key, leaValue) := by
@@ -2677,11 +2676,11 @@ theorem certifiedValueConflictProgress_of_hidden_value_inner
       obtain ⟨hinner⟩ := hatom hconsistent hdifferent
       have hinner' : HELiveHiddenMatchValueProgressCertified trace
           (eliminationTraceAliases trace) first value before
-          (key, toLeaTTaAtom value) := by
+          (key, encodeModelAtom value) := by
         simpa only [hvalue] using hinner
       obtain ⟨hprogress⟩ :=
         hinner'.toAssignmentConflictSolutionProgress
-          hclass hconsistent hdifferent hvalueNonvar
+          hclass hconsistent hdifferent hvalueNonvar hoccurs
       have hprogress' : HELiveMatchMergeSolutionProgressCertified trace
           (eliminationTraceAliases trace) (.var key) value before
           (key, leaValue) := by
@@ -2731,7 +2730,7 @@ theorem certifiedAliasConflictProgress_of_hidden_value_inner
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom (.var left), toLeaTTaAtom (.var right)) := by
+        (encodeModelAtom (.var left), encodeModelAtom (.var right)) := by
     intro valuation _hbefore htrace
     have hconstraint := htrace (left, .var right) hentry
     simpa [MettaEquationSatisfied, applyClassSolution] using hconstraint
@@ -2781,7 +2780,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_hidden_value_inner
     {trace : List (String × Metta.Atom)}
     {valuation : String → Metta.Atom}
     (himage : ∀ key term, (key, term) ∈ trace →
-      ∃ atom : Atom, toLeaTTaAtom atom = term)
+      ∃ atom : Atom, encodeModelAtom atom = term)
     (htraceSatisfied : MettaConstraintsSatisfied valuation trace)
     (hvalueInner : ∀
       (before : Bindings) (key : String) (value : Atom)
@@ -2790,7 +2789,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_hidden_value_inner
       LeaEliminationTraceAssignmentsSound before trace →
       HEEqualityClosureBound before (eliminationTraceAliases trace) →
       HEBindingSatisfied valuation before →
-      toLeaTTaAtom value = leaValue →
+      encodeModelAtom value = leaValue →
       DeclMatchSpec.Atom.isVarB value = false →
       before.classValues key = first :: rest →
       (key, leaValue) ∈ trace →
@@ -2855,7 +2854,10 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_hidden_value_inner
         hnonvar hsound hbound hbefore hvalue hvalueNonvar hclass hentry
         hpending hexpressions hallExpressions
     exact certifiedValueConflictProgress_of_hidden_value_inner hvalue
-      hvalueNonvar hclass hentry hpending hatom hlist
+      hvalueNonvar
+      (HEEliminationTraceOccursSafe.of_satisfied htraceSatisfied key value
+        (by simpa only [hvalue] using hentry) hvalueNonvar)
+      hclass hentry hpending hatom hlist
   · intro before left right hnonvar hsound hbound hbefore hinconsistent
       hentry hpending hallExpressions
     obtain ⟨hatom, hlist⟩ :=
@@ -2878,13 +2880,14 @@ theorem HELiveHiddenMatchStructuralCertified.toAssignmentConflictCoreCongruent
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
     (hdifferent : first ≠ value)
-    (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
+    (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key) :
     Nonempty (HELiveMatchMergeCoreCongruentCertified trace allowed
       (.var key) value seed subst) := by
   obtain ⟨hmerge, hafter⟩ :=
     h.operational.toAssignmentConflictMergeLive
       hclass hconsistent hdifferent
-  let hcore := hmerge.toHELiveMergeCertified.withCoreVarNonVarMatch hnonvar
+  let hcore := hmerge.toHELiveMergeCertified.withCoreVarNonVarMatch hnonvar hoccurs
   exact ⟨{
     toHELiveMatchMergeCoreCertified := hcore
     congruence := by
@@ -2906,12 +2909,13 @@ theorem HELiveHiddenListMatchStructuralCertified.toAssignmentReconcileCoreCongru
       seed subst)
     (hclass : seed.classValues key = first :: rest)
     (hinconsistent : Bindings.valuesConsistent (first :: rest) = false)
-    (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
+    (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key) :
     Nonempty (HELiveMatchMergeCoreCongruentCertified trace allowed
       (.var key) value seed subst) := by
   obtain ⟨hmerge, hafter⟩ :=
     h.operational.toAssignmentReconcileMergeLive hclass hinconsistent
-  let hcore := hmerge.toHELiveMergeCertified.withCoreVarNonVarMatch hnonvar
+  let hcore := hmerge.toHELiveMergeCertified.withCoreVarNonVarMatch hnonvar hoccurs
   exact ⟨{
     toHELiveMatchMergeCoreCertified := hcore
     congruence := by
@@ -2932,13 +2936,14 @@ theorem HELiveHiddenMatchStructuralCertified.toNonVarVarConflictCoreCongruent
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
     (hdifferent : first ≠ value)
-    (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
+    (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key) :
     Nonempty (HELiveMatchMergeCoreCongruentCertified trace allowed
       value (.var key) seed subst) := by
   obtain ⟨hmerge, hafter⟩ :=
     h.operational.toAssignmentConflictMergeLive
       hclass hconsistent hdifferent
-  let hcore := hmerge.toHELiveMergeCertified.withCoreNonVarVarMatch hnonvar
+  let hcore := hmerge.toHELiveMergeCertified.withCoreNonVarVarMatch hnonvar hoccurs
   exact ⟨{
     toHELiveMatchMergeCoreCertified := hcore
     congruence := by
@@ -2959,12 +2964,13 @@ theorem HELiveHiddenListMatchStructuralCertified.toNonVarVarReconcileCoreCongrue
       seed subst)
     (hclass : seed.classValues key = first :: rest)
     (hinconsistent : Bindings.valuesConsistent (first :: rest) = false)
-    (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
+    (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key) :
     Nonempty (HELiveMatchMergeCoreCongruentCertified trace allowed
       value (.var key) seed subst) := by
   obtain ⟨hmerge, hafter⟩ :=
     h.operational.toAssignmentReconcileMergeLive hclass hinconsistent
-  let hcore := hmerge.toHELiveMergeCertified.withCoreNonVarVarMatch hnonvar
+  let hcore := hmerge.toHELiveMergeCertified.withCoreNonVarVarMatch hnonvar hoccurs
   exact ⟨{
     toHELiveMatchMergeCoreCertified := hcore
     congruence := by
@@ -3051,6 +3057,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveVarNonVar_congruent_of
     (p : HEProjectedTailHeadResidualPackage state (.var key) leftRest)
     {value : Atom} (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hstrict : p.nextRemainingFuel < fuel →
       Nonempty (HELiveMatchMergeCoreCongruentCertified trace allowed
         (.var key) p.nextRight seed p.nextSubst))
@@ -3080,15 +3087,15 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveVarNonVar_congruent_of
         | false =>
             obtain ⟨inner⟩ := hreconcile hclass hconsistent
             exact (inner.toAssignmentReconcileCoreCongruent
-              hclass hconsistent hnonvar).map
+              hclass hconsistent hnonvar hoccurs).map
                 (fun h => h.reindexRight hright.symm)
         | true =>
             by_cases hsame : first = value
-            · exact p.exists_coreLiveVarNonVar_same_congruent hright hnonvar
+            · exact p.exists_coreLiveVarNonVar_same_congruent hright hnonvar hoccurs
                 hclass hconsistent hsame hsolved.1
             · obtain ⟨inner⟩ := hconflict hclass hconsistent hsame
               exact (inner.toAssignmentConflictCoreCongruent
-                hclass hconsistent hsame hnonvar).map
+                hclass hconsistent hsame hnonvar hoccurs).map
                   (fun h => h.reindexRight hright.symm)
   · exact hstrict hlt
 
@@ -3107,6 +3114,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveNonVarVar_congruent_of
     (p : HEProjectedTailHeadResidualPackage state value leftRest)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hstrict : p.nextRemainingFuel < fuel →
       Nonempty (HELiveMatchMergeCoreCongruentCertified trace allowed
         value p.nextRight seed p.nextSubst))
@@ -3136,15 +3144,15 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveNonVarVar_congruent_of
         | false =>
             obtain ⟨inner⟩ := hreconcile hclass hconsistent
             exact (inner.toNonVarVarReconcileCoreCongruent
-              hclass hconsistent hnonvar).map
+              hclass hconsistent hnonvar hoccurs).map
                 (fun h => h.reindexRight hright.symm)
         | true =>
             by_cases hsame : first = value
-            · exact p.exists_coreLiveNonVarVar_same_congruent hright hnonvar
+            · exact p.exists_coreLiveNonVarVar_same_congruent hright hnonvar hoccurs
                 hclass hconsistent hsame hsolved.1
             · obtain ⟨inner⟩ := hconflict hclass hconsistent hsame
               exact (inner.toNonVarVarConflictCoreCongruent
-                hclass hconsistent hsame hnonvar).map
+                hclass hconsistent hsame hnonvar hoccurs).map
                   (fun h => h.reindexRight hright.symm)
   · exact hstrict hlt
 
@@ -3337,6 +3345,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
       covered.state (.var key) leftRest)
     {value : Atom} (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hconflict : ∀ {first : Atom} {rest : List Atom},
       seed.classValues key = first :: rest →
       Bindings.valuesConsistent (first :: rest) = true →
@@ -3353,7 +3362,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
       (.var key) p.nextRight seed p.nextSubst) := by
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_coreResidualVarNonVar_fresh hright hnonvar
+      exact p.exists_coreResidualVarNonVar_fresh hright hnonvar hoccurs
         (p.freshAssignmentEntry_of_originalCoverage
           covered.originalCoverage hright hnonvar) hclass
   | cons first rest =>
@@ -3364,7 +3373,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
             inner.toAssignmentReconcileMergeLive hclass hconsistent
           let hcore : HELiveMatchMergeCoreCertified trace allowed
               (.var key) p.nextRight seed :=
-            (hmerge.withCoreVarNonVarMatch hnonvar).reindexRight hright.symm
+            (hmerge.withCoreVarNonVarMatch hnonvar hoccurs).reindexRight hright.symm
           exact ⟨{
             toHELiveMatchMergeCoreSolutionCertified :=
               hcore.withProjectedHeadSolutions p
@@ -3373,13 +3382,13 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
                 hcore.liveMerge.after trace
               have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
                 HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreVarNonVarMatch hnonvar) hright.symm
+                  (hmerge.withCoreVarNonVarMatch hnonvar hoccurs) hright.symm
               rw [hcoreAfter, hafter]
               exact inner.afterAssignmentsSound
           }⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_coreResidualVarNonVar_same hright hnonvar
+          · exact p.exists_coreResidualVarNonVar_same hright hnonvar hoccurs
               hclass hconsistent hsame
           · obtain ⟨inner⟩ := hconflict hclass hconsistent hsame
             obtain ⟨hmerge, hafter⟩ :=
@@ -3387,7 +3396,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
                 hclass hconsistent hsame
             let hcore : HELiveMatchMergeCoreCertified trace allowed
                 (.var key) p.nextRight seed :=
-              (hmerge.withCoreVarNonVarMatch hnonvar).reindexRight
+              (hmerge.withCoreVarNonVarMatch hnonvar hoccurs).reindexRight
                 hright.symm
             exact ⟨{
               toHELiveMatchMergeCoreSolutionCertified :=
@@ -3397,7 +3406,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
                   hcore.liveMerge.after trace
                 have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
                   HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreVarNonVarMatch hnonvar) hright.symm
+                    (hmerge.withCoreVarNonVarMatch hnonvar hoccurs) hright.symm
                 rw [hcoreAfter, hafter]
                 exact inner.afterAssignmentsSound
             }⟩
@@ -3418,6 +3427,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
       covered.state value leftRest)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hconflict : ∀ {first : Atom} {rest : List Atom},
       seed.classValues key = first :: rest →
       Bindings.valuesConsistent (first :: rest) = true →
@@ -3434,7 +3444,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
       value p.nextRight seed p.nextSubst) := by
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_coreResidualNonVarVar_fresh hright hnonvar
+      exact p.exists_coreResidualNonVarVar_fresh hright hnonvar hoccurs
         (p.freshNonVarVarEntry_of_originalCoverage
           covered.originalCoverage hright hnonvar) hclass
   | cons first rest =>
@@ -3445,7 +3455,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
             inner.toAssignmentReconcileMergeLive hclass hconsistent
           let hcore : HELiveMatchMergeCoreCertified trace allowed
               value p.nextRight seed :=
-            (hmerge.withCoreNonVarVarMatch hnonvar).reindexRight hright.symm
+            (hmerge.withCoreNonVarVarMatch hnonvar hoccurs).reindexRight hright.symm
           exact ⟨{
             toHELiveMatchMergeCoreSolutionCertified :=
               hcore.withProjectedHeadSolutions p
@@ -3454,13 +3464,13 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
                 hcore.liveMerge.after trace
               have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
                 HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreNonVarVarMatch hnonvar) hright.symm
+                  (hmerge.withCoreNonVarVarMatch hnonvar hoccurs) hright.symm
               rw [hcoreAfter, hafter]
               exact inner.afterAssignmentsSound
           }⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_coreResidualNonVarVar_same hright hnonvar
+          · exact p.exists_coreResidualNonVarVar_same hright hnonvar hoccurs
               hclass hconsistent hsame
           · obtain ⟨inner⟩ := hconflict hclass hconsistent hsame
             obtain ⟨hmerge, hafter⟩ :=
@@ -3468,7 +3478,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
                 hclass hconsistent hsame
             let hcore : HELiveMatchMergeCoreCertified trace allowed
                 value p.nextRight seed :=
-              (hmerge.withCoreNonVarVarMatch hnonvar).reindexRight
+              (hmerge.withCoreNonVarVarMatch hnonvar hoccurs).reindexRight
                 hright.symm
             exact ⟨{
               toHELiveMatchMergeCoreSolutionCertified :=
@@ -3478,7 +3488,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
                   hcore.liveMerge.after trace
                 have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
                   HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreNonVarVarMatch hnonvar) hright.symm
+                    (hmerge.withCoreNonVarVarMatch hnonvar hoccurs) hright.symm
                 rw [hcoreAfter, hafter]
                 exact inner.afterAssignmentsSound
             }⟩
@@ -3667,7 +3677,7 @@ theorem exists_satisfiedMergeCertified_of_adds
       HEAssignmentsNonVariable seed →
       HEEqualityClosureBound seed allowed →
       DeclMatchSpec.Atom.isVarB value = false →
-      valuation key = applyClassSolution valuation (toLeaTTaAtom value) →
+      valuation key = applyClassSolution valuation (encodeModelAtom value) →
       (valuation key).size < bound →
       HESolutionAtomSize valuation value < bound →
       Nonempty (HESatisfiedAddBindingCertified
@@ -3701,7 +3711,7 @@ theorem exists_satisfiedMergeCertified_of_adds
       HEEqualityClosureBound before allowed →
       (∀ key value, (key, value) ∈ assignments →
         valuation key =
-          applyClassSolution valuation (toLeaTTaAtom value)) →
+          applyClassSolution valuation (encodeModelAtom value)) →
       (∀ key value, (key, value) ∈ assignments →
         DeclMatchSpec.Atom.isVarB value = false) →
       (∀ key value, (key, value) ∈ assignments →
@@ -3730,7 +3740,7 @@ theorem exists_satisfiedMergeCertified_of_adds
         have hrestSat : ∀ restKey restValue,
             (restKey, restValue) ∈ rest →
             valuation restKey = applyClassSolution valuation
-              (toLeaTTaAtom restValue) := by
+              (encodeModelAtom restValue) := by
           intro restKey restValue hmem
           exact hsat restKey restValue (by simp [hmem])
         have hrestValues : ∀ restKey restValue,
@@ -3841,257 +3851,6 @@ theorem exists_satisfiedMergeCertified_of_adds
     equalityBound := hafterBound
   }⟩
 
-/-- Completeness of merging one semantically bounded right record into an
-arbitrary satisfying live seed.  Only the right record is bounded: unrelated
-payloads already present in the seed cannot participate in a conflict unless
-they lie in the class of a bounded right-hand key. -/
-def HESatisfiedMergeRelCompleteBelow
-    (valuation : String → Metta.Atom) (bound : Nat) : Prop :=
-  ∀ {seed right : Bindings},
-    HEBindingSatisfied valuation seed →
-    HEAssignmentsNonVariable seed →
-    HEBindingSatisfied valuation right →
-    HEAssignmentsNonVariable right →
-    HEBindingSolutionSizeBound valuation right bound →
-    ∃ out, MergeRel seed right out ∧
-      HEBindingSatisfied valuation out ∧
-        HEAssignmentsNonVariable out
-
-private theorem matchRel_satisfied_of_equation
-    {valuation : String → Metta.Atom} {left right : Atom} {out : Bindings}
-    (hmatch : DeclMatchSpec.MatchRel left right out)
-    (hequation : HEAtomEquationSatisfied valuation left right) :
-    HEBindingSatisfied valuation out := by
-  obtain ⟨fuel, hmem⟩ := DeclMatchSpec.matchAtoms_complete hmatch
-  apply (matchAtoms_solution_iff hmem valuation).mpr
-  simpa [HEAtomEquationSatisfied, MettaEquationSatisfied] using hequation
-
-/-- Bounded matcher/list-matcher completeness, assuming only bounded merge
-completeness at the same ceiling.  The simultaneous structural recursion is
-the exact shape of `MatchRel.expr` and `MatchListAccRel.cons`: every child is
-matched from empty and merged separately into the live accumulator. -/
-private theorem boundedMatcherPack
-    {valuation : String → Metta.Atom} {bound : Nat}
-    (hmerge : HESatisfiedMergeRelCompleteBelow valuation bound) :
-    (∀ {left right : Atom},
-      HEAtomEquationSatisfied valuation left right →
-      HESolutionAtomSize valuation left < bound →
-      HESolutionAtomSize valuation right < bound →
-      ∃ out, DeclMatchSpec.MatchRel left right out ∧
-        HEBindingSatisfied valuation out ∧
-          HEAssignmentsNonVariable out ∧
-            HEBindingSolutionSizeBound valuation out bound) ∧
-    (∀ {lefts rights : List Atom} {seed : Bindings},
-      HEBindingSatisfied valuation seed →
-      HEAssignmentsNonVariable seed →
-      HEBindingSolutionSizeBound valuation seed bound →
-      MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) →
-      HESolutionAtomsSizeBound valuation lefts bound →
-      HESolutionAtomsSizeBound valuation rights bound →
-      ∃ out, DeclMatchSpec.MatchListAccRel lefts rights seed out ∧
-        HEBindingSatisfied valuation out ∧
-          HEAssignmentsNonVariable out ∧
-            HEBindingSolutionSizeBound valuation out bound) := by
-  let AtomGoal : Atom → Prop := fun left =>
-    ∀ {right : Atom},
-      HEAtomEquationSatisfied valuation left right →
-      HESolutionAtomSize valuation left < bound →
-      HESolutionAtomSize valuation right < bound →
-      ∃ out, DeclMatchSpec.MatchRel left right out ∧
-        HEBindingSatisfied valuation out ∧
-          HEAssignmentsNonVariable out ∧
-            HEBindingSolutionSizeBound valuation out bound
-  let ListGoal : List Atom → Prop := fun lefts =>
-    ∀ {rights : List Atom} {seed : Bindings},
-      HEBindingSatisfied valuation seed →
-      HEAssignmentsNonVariable seed →
-      HEBindingSolutionSizeBound valuation seed bound →
-      MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) →
-      HESolutionAtomsSizeBound valuation lefts bound →
-      HESolutionAtomsSizeBound valuation rights bound →
-      ∃ out, DeclMatchSpec.MatchListAccRel lefts rights seed out ∧
-        HEBindingSatisfied valuation out ∧
-          HEAssignmentsNonVariable out ∧
-            HEBindingSolutionSizeBound valuation out bound
-  have leaf : ∀ {left right : Atom},
-      HEAtomEquationSatisfied valuation left right →
-      ¬ BothExpressions left right →
-      HESolutionAtomSize valuation left < bound →
-      HESolutionAtomSize valuation right < bound →
-      ∃ out, DeclMatchSpec.MatchRel left right out ∧
-        HEBindingSatisfied valuation out ∧
-          HEAssignmentsNonVariable out ∧
-            HEBindingSolutionSizeBound valuation out bound := by
-    intro left right hequation hleaf hleft hright
-    obtain ⟨out, hmatch⟩ :=
-      exists_matchRel_of_solution_leaf ⟨valuation, hequation⟩ hleaf
-    exact ⟨out, hmatch,
-      matchRel_satisfied_of_equation hmatch hequation,
-      heAssignmentsNonVariable_of_matchRel hmatch,
-      matchRel_solutionSizeBound hmatch hleft hright⟩
-  have hrec : ∀ left, AtomGoal left := by
-    apply Atom.rec (motive_1 := AtomGoal) (motive_2 := ListGoal)
-    · intro symbol right hequation hleft hright
-      exact leaf hequation (by simp [BothExpressions]) hleft hright
-    · intro name right hequation hleft hright
-      exact leaf hequation (by simp [BothExpressions]) hleft hright
-    · intro ground right hequation hleft hright
-      exact leaf hequation (by simp [BothExpressions]) hleft hright
-    · intro lefts hlefts right hequation hleft hright
-      cases right with
-      | symbol symbol =>
-          exact leaf hequation (by simp [BothExpressions]) hleft hright
-      | var name =>
-          exact leaf hequation (by simp [BothExpressions]) hleft hright
-      | grounded ground =>
-          exact leaf hequation (by simp [BothExpressions]) hleft hright
-      | expression rights =>
-          have hlists : MettaAtomListsSatisfied valuation
-              (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
-            simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-              toLeaTTaAtom, applyClassSolution] using hequation
-          obtain ⟨out, hlist, houtSat, houtNonvar, houtBound⟩ :=
-            hlefts (seed := Bindings.empty)
-              ((hesat_empty_iff valuation).mpr trivial)
-              (by simp [HEAssignmentsNonVariable, Bindings.empty])
-              (heBindingSolutionSizeBound_empty valuation bound)
-              hlists
-              (heSolutionAtomsSizeBound_of_expression_lt valuation hleft)
-              (heSolutionAtomsSizeBound_of_expression_lt valuation hright)
-          exact ⟨out, .expr hlist, houtSat, houtNonvar, houtBound⟩
-    · intro rights seed hseed hseedNonvar hseedBound hlists
-        hleftsBound hrightsBound
-      cases rights with
-      | nil =>
-          exact ⟨seed, .nil, hseed, hseedNonvar, hseedBound⟩
-      | cons right rights =>
-          simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
-    · intro left lefts hleft hlefts rights seed hseed hseedNonvar
-        hseedBound hlists hleftsBound hrightsBound
-      cases rights with
-      | nil =>
-          simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
-      | cons right rights =>
-          have hequations :
-              HEAtomEquationSatisfied valuation left right ∧
-                MettaAtomListsSatisfied valuation
-                  (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
-            simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-              toLeaTTaAtoms] using hlists
-          obtain ⟨matched, hmatched, hmatchedSat, hmatchedNonvar,
-              hmatchedBound⟩ :=
-            hleft hequations.1 hleftsBound.head hrightsBound.head
-          obtain ⟨next, hmergeRel, hnextSat, hnextNonvar⟩ :=
-            hmerge hseed hseedNonvar hmatchedSat hmatchedNonvar
-              hmatchedBound
-          obtain ⟨mergeFuel, hmergeMem⟩ :=
-            mergeBindings_complete hmergeRel
-          have hnextBound :
-              HEBindingSolutionSizeBound valuation next bound :=
-            mergeRel_solutionSizeBound hmergeRel hseedBound hmatchedBound
-          obtain ⟨out, htail, houtSat, houtNonvar, houtBound⟩ :=
-            hlefts hnextSat hnextNonvar hnextBound hequations.2
-              hleftsBound.tail hrightsBound.tail
-          exact ⟨out, .cons hmatched hmergeMem htail,
-            houtSat, houtNonvar, houtBound⟩
-  refine ⟨?_, ?_⟩
-  · intro left right hequation hleft hright
-    exact hrec left hequation hleft hright
-  · intro lefts rights seed hseed hseedNonvar hseedBound hlists
-      hleftsBound hrightsBound
-    induction lefts generalizing rights seed with
-    | nil =>
-        cases rights with
-        | nil => exact ⟨seed, .nil, hseed, hseedNonvar, hseedBound⟩
-        | cons right rights =>
-            simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
-    | cons left lefts ih =>
-        cases rights with
-        | nil =>
-            simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
-        | cons right rights =>
-            have hequations :
-                HEAtomEquationSatisfied valuation left right ∧
-                  MettaAtomListsSatisfied valuation
-                    (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
-              simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-                toLeaTTaAtoms] using hlists
-            obtain ⟨matched, hmatched, hmatchedSat, hmatchedNonvar,
-                hmatchedBound⟩ :=
-              hrec left hequations.1 hleftsBound.head hrightsBound.head
-            obtain ⟨next, hmergeRel, hnextSat, hnextNonvar⟩ :=
-              hmerge hseed hseedNonvar hmatchedSat hmatchedNonvar
-                hmatchedBound
-            obtain ⟨mergeFuel, hmergeMem⟩ :=
-              mergeBindings_complete hmergeRel
-            have hnextBound :
-                HEBindingSolutionSizeBound valuation next bound :=
-              mergeRel_solutionSizeBound hmergeRel hseedBound hmatchedBound
-            obtain ⟨out, htail, houtSat, houtNonvar, houtBound⟩ :=
-              ih (rights := rights) (seed := next) hnextSat hnextNonvar
-                hnextBound hequations.2 hleftsBound.tail hrightsBound.tail
-            exact ⟨out, .cons hmatched hmergeMem htail,
-              houtSat, houtNonvar, houtBound⟩
-
-/-- Expression-root specialization.  The root itself may sit exactly at the
-ceiling; every child is strictly smaller, so the produced binding record is
-strictly bounded by the semantic size of the interpreted expression. -/
-theorem exists_expressionMatchRel_solutionSizeBound
-    {valuation : String → Metta.Atom} {lefts rights : List Atom}
-    {bound : Nat}
-    (hmerge : HESatisfiedMergeRelCompleteBelow valuation bound)
-    (hequation : HEAtomEquationSatisfied valuation
-      (.expression lefts) (.expression rights))
-    (hleftSize : HESolutionAtomSize valuation (.expression lefts) = bound)
-    (hrightSize : HESolutionAtomSize valuation (.expression rights) = bound) :
-    ∃ out, DeclMatchSpec.MatchRel (.expression lefts) (.expression rights) out ∧
-      HEBindingSatisfied valuation out ∧
-        HEAssignmentsNonVariable out ∧
-          HEBindingSolutionSizeBound valuation out bound := by
-  have hlists : MettaAtomListsSatisfied valuation
-      (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
-    simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-      toLeaTTaAtom, applyClassSolution] using hequation
-  have hleftBound : HESolutionAtomsSizeBound valuation lefts bound := by
-    intro atom hmem
-    rw [← hleftSize]
-    exact heSolutionAtomSize_lt_expression_of_mem valuation hmem
-  have hrightBound : HESolutionAtomsSizeBound valuation rights bound := by
-    intro atom hmem
-    rw [← hrightSize]
-    exact heSolutionAtomSize_lt_expression_of_mem valuation hmem
-  obtain ⟨out, hlist, houtSat, houtNonvar, houtBound⟩ :=
-    (boundedMatcherPack hmerge).2
-      ((hesat_empty_iff valuation).mpr trivial)
-      (by simp [HEAssignmentsNonVariable, Bindings.empty])
-      (heBindingSolutionSizeBound_empty valuation bound)
-      hlists hleftBound hrightBound
-  exact ⟨out, .expr hlist, houtSat, houtNonvar, houtBound⟩
-
-private theorem addVarBindingRel_satisfied
-    {valuation : String → Metta.Atom} {seed out : Bindings}
-    {key : String} {value : Atom}
-    (hadd : AddVarBindingRel seed key value out)
-    (hseed : HEBindingSatisfied valuation seed)
-    (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value)) :
-    HEBindingSatisfied valuation out := by
-  obtain ⟨fuel, hmem⟩ := addVarBinding_complete hadd
-  exact (addVarBinding_solution_iff hmem valuation).mpr ⟨hseed, hvalue⟩
-
-private theorem addVarEqualityRel_satisfied
-    {valuation : String → Metta.Atom} {seed out : Bindings}
-    {left right : String}
-    (hadd : AddVarEqualityRel seed left right out)
-    (hseed : HEBindingSatisfied valuation seed)
-    (hequality : valuation left = valuation right) :
-    HEBindingSatisfied valuation out := by
-  obtain ⟨fuel, hmem⟩ := addVarEquality_complete hadd
-  exact (addVarEquality_solution_iff hmem valuation).mpr
-    ⟨hseed, hequality⟩
-
 /-- Certified nonrecursive fresh-assignment branch. -/
 def HESatisfiedAddBindingCertified.fresh
     {valuation : String → Metta.Atom}
@@ -4104,7 +3863,7 @@ def HESatisfiedAddBindingCertified.fresh
     (hseedBound : HEEqualityClosureBound seed allowed)
     (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
     (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value)) :
+      applyClassSolution valuation (encodeModelAtom value)) :
     HESatisfiedAddBindingCertified
       valuation trace allowed seed key value := by
   let hadd : AddVarBindingRel seed key value (seed.assign key value) :=
@@ -4214,7 +3973,7 @@ theorem HESatisfiedAddBindingCertified.nonempty_ofLiveSingleton
     (hseedBound : HEEqualityClosureBound seed allowed)
     (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
     (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value)) :
+      applyClassSolution valuation (encodeModelAtom value)) :
     Nonempty (HESatisfiedAddBindingCertified
       valuation trace allowed seed key value) := by
   obtain ⟨hadd, haddTrace⟩ :=
@@ -4292,7 +4051,7 @@ theorem HELiveHiddenMatchResidualCertified.nonempty_satisfiedAddBinding_of_confl
     (hseedBound : HEEqualityClosureBound seed allowed)
     (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
     (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value)) :
+      applyClassSolution valuation (encodeModelAtom value)) :
     Nonempty (HESatisfiedAddBindingCertified
       valuation trace allowed seed key value) := by
   obtain ⟨hmerge, _hafter⟩ :=
@@ -4318,7 +4077,7 @@ theorem HELiveHiddenListMatchResidualCertified.nonempty_satisfiedAddBinding_of_r
     (hseedBound : HEEqualityClosureBound seed allowed)
     (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
     (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value)) :
+      applyClassSolution valuation (encodeModelAtom value)) :
     Nonempty (HESatisfiedAddBindingCertified
       valuation trace allowed seed key value) := by
   obtain ⟨hmerge, _hafter⟩ :=
@@ -4393,7 +4152,7 @@ structure HESatisfiedConflictAddCallbacks
     HEAssignmentsNonVariable seed →
     HEEqualityClosureBound seed allowed →
     DeclMatchSpec.Atom.isVarB value = false →
-    valuation key = applyClassSolution valuation (toLeaTTaAtom value) →
+    valuation key = applyClassSolution valuation (encodeModelAtom value) →
     (valuation key).size < bound →
     HESolutionAtomSize valuation value < bound →
     seed.classValues key = first :: rest →
@@ -4408,7 +4167,7 @@ structure HESatisfiedConflictAddCallbacks
     HEAssignmentsNonVariable seed →
     HEEqualityClosureBound seed allowed →
     DeclMatchSpec.Atom.isVarB value = false →
-    valuation key = applyClassSolution valuation (toLeaTTaAtom value) →
+    valuation key = applyClassSolution valuation (encodeModelAtom value) →
     (valuation key).size < bound →
     HESolutionAtomSize valuation value < bound →
     seed.classValues key = first :: rest →
@@ -4531,496 +4290,6 @@ theorem HESatisfiedConflictAddCallbacks.merge
                       hcurrentNonvar hcurrentBound hallowed hequality
                       hleftSize hrightSize hvalues hclassInconsistent
 
-/-- A co-satisfied pair of non-variable atoms at one semantic size either is
-a reflexive leaf match or is an expression match whose bindings lie strictly
-below that size. -/
-private theorem exists_nonvariableMatchRel_at_solutionSize
-    {valuation : String → Metta.Atom} {bound : Nat}
-    (hmerge : HESatisfiedMergeRelCompleteBelow valuation bound)
-    {left right : Atom}
-    (hequation : HEAtomEquationSatisfied valuation left right)
-    (hleftNonvar : DeclMatchSpec.Atom.isVarB left = false)
-    (hrightNonvar : DeclMatchSpec.Atom.isVarB right = false)
-    (hleftSize : HESolutionAtomSize valuation left = bound)
-    (hrightSize : HESolutionAtomSize valuation right = bound) :
-    ∃ out, DeclMatchSpec.MatchRel left right out ∧
-      HEBindingSatisfied valuation out ∧
-        HEAssignmentsNonVariable out ∧
-          HEBindingSolutionSizeBound valuation out bound := by
-  by_cases hexpressions : BothExpressions left right
-  · rcases hexpressions with ⟨lefts, rights, rfl, rfl⟩
-    exact exists_expressionMatchRel_solutionSizeBound hmerge hequation
-      hleftSize hrightSize
-  · obtain ⟨out, hmatch⟩ :=
-      exists_matchRel_of_solution_leaf ⟨valuation, hequation⟩ hexpressions
-    have houtBound :
-        HEBindingSolutionSizeBound valuation out bound := by
-      cases hmatch with
-      | symSym => exact heBindingSolutionSizeBound_empty valuation bound
-      | varVar => simp [DeclMatchSpec.Atom.isVarB] at hleftNonvar
-      | varNonVar => simp [DeclMatchSpec.Atom.isVarB] at hleftNonvar
-      | nonVarVar => simp [DeclMatchSpec.Atom.isVarB] at hrightNonvar
-      | grounded => exact heBindingSolutionSizeBound_empty valuation bound
-      | expr => exact (hexpressions (by simp [BothExpressions])).elim
-    exact ⟨out, hmatch,
-      matchRel_satisfied_of_equation hmatch hequation,
-      heAssignmentsNonVariable_of_matchRel hmatch,
-      houtBound⟩
-
-/-- Pointwise reconciliation for class values at one semantic size.  Equal
-leaf pairs contribute no bindings; expression pairs contribute only strict
-semantic subterms.  Each resulting child record is merged into the live
-accumulator through the same bounded merge hypothesis. -/
-private theorem exists_nonvariableMatchListAccRel_at_solutionSize
-    {valuation : String → Metta.Atom} {bound : Nat}
-    (hmerge : HESatisfiedMergeRelCompleteBelow valuation bound) :
-    ∀ {lefts rights : List Atom} {seed : Bindings},
-      HEBindingSatisfied valuation seed →
-      HEAssignmentsNonVariable seed →
-      HEBindingSolutionSizeBound valuation seed bound →
-      MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) →
-      (∀ atom ∈ lefts,
-        DeclMatchSpec.Atom.isVarB atom = false ∧
-          HESolutionAtomSize valuation atom = bound) →
-      (∀ atom ∈ rights,
-        DeclMatchSpec.Atom.isVarB atom = false ∧
-          HESolutionAtomSize valuation atom = bound) →
-      ∃ out, DeclMatchSpec.MatchListAccRel lefts rights seed out ∧
-        HEBindingSatisfied valuation out ∧
-          HEAssignmentsNonVariable out ∧
-            HEBindingSolutionSizeBound valuation out bound := by
-  intro lefts
-  induction lefts with
-  | nil =>
-      intro rights seed hseed hseedNonvar hseedBound hlists _ _
-      cases rights with
-      | nil => exact ⟨seed, .nil, hseed, hseedNonvar, hseedBound⟩
-      | cons right rights =>
-          simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
-  | cons left lefts ih =>
-      intro rights seed hseed hseedNonvar hseedBound hlists hlefts hrights
-      cases rights with
-      | nil =>
-          simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
-      | cons right rights =>
-          have hequations :
-              HEAtomEquationSatisfied valuation left right ∧
-                MettaAtomListsSatisfied valuation
-                  (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
-            simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-              toLeaTTaAtoms] using hlists
-          have hleft := hlefts left (by simp)
-          have hright := hrights right (by simp)
-          obtain ⟨matched, hmatched, hmatchedSat, hmatchedNonvar,
-              hmatchedBound⟩ :=
-            exists_nonvariableMatchRel_at_solutionSize hmerge
-              hequations.1 hleft.1 hright.1 hleft.2 hright.2
-          obtain ⟨next, hmergeRel, hnextSat, hnextNonvar⟩ :=
-            hmerge hseed hseedNonvar hmatchedSat hmatchedNonvar
-              hmatchedBound
-          obtain ⟨mergeFuel, hmergeMem⟩ :=
-            mergeBindings_complete hmergeRel
-          have hnextBound :
-              HEBindingSolutionSizeBound valuation next bound :=
-            mergeRel_solutionSizeBound hmergeRel hseedBound hmatchedBound
-          have hleftTail : ∀ atom ∈ lefts,
-              DeclMatchSpec.Atom.isVarB atom = false ∧
-                HESolutionAtomSize valuation atom = bound := by
-            intro atom hmem
-            exact hlefts atom (by simp [hmem])
-          have hrightTail : ∀ atom ∈ rights,
-              DeclMatchSpec.Atom.isVarB atom = false ∧
-                HESolutionAtomSize valuation atom = bound := by
-            intro atom hmem
-            exact hrights atom (by simp [hmem])
-          obtain ⟨out, htail, houtSat, houtNonvar, houtBound⟩ :=
-            ih hnextSat hnextNonvar hnextBound hequations.2
-              hleftTail hrightTail
-          exact ⟨out, .cons hmatched hmergeMem htail,
-            houtSat, houtNonvar, houtBound⟩
-
-/-- Fold bounded value/equality insertion callbacks into the exact
-assignment-then-equality `MergeRel` prescribed by HE. -/
-private theorem satisfiedMergeRelCompleteBelow_of_adds
-    {valuation : String → Metta.Atom} {bound : Nat}
-    (haddValue : ∀ {seed : Bindings} {key : String} {value : Atom},
-      HEBindingSatisfied valuation seed →
-      HEAssignmentsNonVariable seed →
-      DeclMatchSpec.Atom.isVarB value = false →
-      valuation key = applyClassSolution valuation (toLeaTTaAtom value) →
-      (valuation key).size < bound →
-      HESolutionAtomSize valuation value < bound →
-      ∃ out, AddVarBindingRel seed key value out ∧
-        HEBindingSatisfied valuation out ∧
-          HEAssignmentsNonVariable out)
-    (haddEquality : ∀ {seed : Bindings} {left right : String},
-      HEBindingSatisfied valuation seed →
-      HEAssignmentsNonVariable seed →
-      valuation left = valuation right →
-      (valuation left).size < bound →
-      (valuation right).size < bound →
-      ∃ out, AddVarEqualityRel seed left right out ∧
-        HEBindingSatisfied valuation out ∧
-          HEAssignmentsNonVariable out) :
-    HESatisfiedMergeRelCompleteBelow valuation bound := by
-  intro seed right hseed hseedNonvar hright hrightNonvar hrightBound
-  have foldAssignments : ∀
-      (assignments : List (String × Atom)) (before : Bindings),
-      HEBindingSatisfied valuation before →
-      HEAssignmentsNonVariable before →
-      (∀ key value, (key, value) ∈ assignments →
-        valuation key =
-          applyClassSolution valuation (toLeaTTaAtom value)) →
-      (∀ key value, (key, value) ∈ assignments →
-        DeclMatchSpec.Atom.isVarB value = false) →
-      (∀ key value, (key, value) ∈ assignments →
-        (valuation key).size < bound ∧
-          HESolutionAtomSize valuation value < bound) →
-      ∃ after, MergeAssignsRel before assignments after ∧
-        HEBindingSatisfied valuation after ∧
-          HEAssignmentsNonVariable after := by
-    intro assignments
-    induction assignments with
-    | nil =>
-        intro before hbefore hnonvar _ _ _
-        exact ⟨before, .nil, hbefore, hnonvar⟩
-    | cons assignment rest ih =>
-        rcases assignment with ⟨key, value⟩
-        intro before hbefore hnonvar hsat hvalues hbounds
-        obtain ⟨next, hadd, hnextSat, hnextNonvar⟩ :=
-          haddValue hbefore hnonvar
-            (hvalues key value (by simp))
-            (hsat key value (by simp))
-            (hbounds key value (by simp)).1
-            (hbounds key value (by simp)).2
-        have hrestSat : ∀ restKey restValue,
-            (restKey, restValue) ∈ rest →
-            valuation restKey = applyClassSolution valuation
-              (toLeaTTaAtom restValue) := by
-          intro restKey restValue hmem
-          exact hsat restKey restValue (by simp [hmem])
-        have hrestValues : ∀ restKey restValue,
-            (restKey, restValue) ∈ rest →
-            DeclMatchSpec.Atom.isVarB restValue = false := by
-          intro restKey restValue hmem
-          exact hvalues restKey restValue (by simp [hmem])
-        have hrestBounds : ∀ restKey restValue,
-            (restKey, restValue) ∈ rest →
-            (valuation restKey).size < bound ∧
-              HESolutionAtomSize valuation restValue < bound := by
-          intro restKey restValue hmem
-          exact hbounds restKey restValue (by simp [hmem])
-        obtain ⟨after, htail, hafterSat, hafterNonvar⟩ :=
-          ih next hnextSat hnextNonvar hrestSat hrestValues hrestBounds
-        exact ⟨after, .cons hadd htail, hafterSat, hafterNonvar⟩
-  have foldEqualities : ∀
-      (equalities : List (String × String)) (before : Bindings),
-      HEBindingSatisfied valuation before →
-      HEAssignmentsNonVariable before →
-      (∀ left right, (left, right) ∈ equalities →
-        valuation left = valuation right) →
-      (∀ left right, (left, right) ∈ equalities →
-        (valuation left).size < bound ∧
-          (valuation right).size < bound) →
-      ∃ after, MergeEqsRel before equalities after ∧
-        HEBindingSatisfied valuation after ∧
-          HEAssignmentsNonVariable after := by
-    intro equalities
-    induction equalities with
-    | nil =>
-        intro before hbefore hnonvar _ _
-        exact ⟨before, .nil, hbefore, hnonvar⟩
-    | cons equality rest ih =>
-        rcases equality with ⟨left, right⟩
-        intro before hbefore hnonvar hsat hbounds
-        obtain ⟨next, hadd, hnextSat, hnextNonvar⟩ :=
-          haddEquality hbefore hnonvar
-            (hsat left right (by simp))
-            (hbounds left right (by simp)).1
-            (hbounds left right (by simp)).2
-        have hrestSat : ∀ restLeft restRight,
-            (restLeft, restRight) ∈ rest →
-            valuation restLeft = valuation restRight := by
-          intro restLeft restRight hmem
-          exact hsat restLeft restRight (by simp [hmem])
-        have hrestBounds : ∀ restLeft restRight,
-            (restLeft, restRight) ∈ rest →
-            (valuation restLeft).size < bound ∧
-              (valuation restRight).size < bound := by
-          intro restLeft restRight hmem
-          exact hbounds restLeft restRight (by simp [hmem])
-        obtain ⟨after, htail, hafterSat, hafterNonvar⟩ :=
-          ih next hnextSat hnextNonvar hrestSat hrestBounds
-        exact ⟨after, .cons hadd htail, hafterSat, hafterNonvar⟩
-  obtain ⟨middle, hassignments, hmiddleSat, hmiddleNonvar⟩ :=
-    foldAssignments right.assignments seed hseed hseedNonvar
-      (fun key value hmem => hright.1 key value hmem)
-      (fun key value hmem =>
-        hrightNonvar.isVarB_eq_false_of_assignment hmem)
-      (fun key value hmem => hrightBound.1 key value hmem)
-  obtain ⟨out, hequalities, houtSat, houtNonvar⟩ :=
-    foldEqualities right.equalities middle hmiddleSat hmiddleNonvar
-      (fun left right hmem => hright.2 left right hmem)
-      (fun left right hmem => hrightBound.2 left right hmem)
-  exact ⟨out, .mk hassignments hequalities, houtSat, houtNonvar⟩
-
-/-- The operational keystone.  Strong induction is on the semantic ceiling of
-the right record.  A value/equality insertion at key size `k < bound` invokes
-the original HE matcher at size `k`; expression matching emits only bindings
-strictly below `k`, so its live merge is supplied by the induction hypothesis
-at `k`.  The seed is never measured. -/
-theorem satisfiedMergeRelCompleteBelow
-    (valuation : String → Metta.Atom) :
-    ∀ bound, HESatisfiedMergeRelCompleteBelow valuation bound := by
-  intro bound
-  induction bound using Nat.strong_induction_on with
-  | h bound ih =>
-      apply satisfiedMergeRelCompleteBelow_of_adds
-      · intro seed key value hseed hseedNonvar hvalueNonvar hvalue
-          hkeyBound hvalueBound
-        cases hclass : seed.classValues key with
-        | nil =>
-            let hadd : AddVarBindingRel seed key value
-                (seed.assign key value) := .fresh hclass
-            exact ⟨seed.assign key value, hadd,
-              addVarBindingRel_satisfied hadd hseed hvalue,
-              hseedNonvar.assign hvalueNonvar⟩
-        | cons first rest =>
-            cases hconsistent :
-                Bindings.valuesConsistent (first :: rest) with
-            | true =>
-                by_cases hequal : first = value
-                · let hadd : AddVarBindingRel seed key value seed :=
-                    .same hclass hconsistent hequal
-                  exact ⟨seed, hadd,
-                    addVarBindingRel_satisfied hadd hseed hvalue,
-                    hseedNonvar⟩
-                · have hfirstMem : first ∈ seed.classValues key := by
-                    rw [hclass]
-                    exact List.mem_cons_self ..
-                  have hfirstEquation : HEAtomEquationSatisfied valuation
-                      first value :=
-                    (hseed.eq_applyClassSolution_of_mem_classValues
-                      hfirstMem).symm.trans hvalue
-                  have hfirstSize : HESolutionAtomSize valuation first =
-                      (valuation key).size :=
-                    hseed.solutionAtomSize_classValue hfirstMem
-                  have hvalueSize : HESolutionAtomSize valuation value =
-                      (valuation key).size := by
-                    exact congrArg Metta.Atom.size hvalue.symm
-                  obtain ⟨lefts, rights, hfirstExpr, hvalueExpr⟩ :=
-                    bothExpressions_of_ne_classValue_coSatisfied
-                      hseed hseedNonvar hclass hvalueNonvar hvalue hequal
-                  subst first
-                  subst value
-                  obtain ⟨matched, hmatch, hmatchedSat, hmatchedNonvar,
-                      hmatchedBound⟩ :=
-                    exists_expressionMatchRel_solutionSizeBound
-                      (ih _ hkeyBound) hfirstEquation hfirstSize hvalueSize
-                  obtain ⟨out, hmerge, _houtSat, houtNonvar⟩ :=
-                    ih _ hkeyBound hseed hseedNonvar hmatchedSat
-                      hmatchedNonvar hmatchedBound
-                  let hadd : AddVarBindingRel seed key
-                      (.expression rights) out :=
-                    .conflict hclass hconsistent hequal hmatch hmerge
-                  exact ⟨out, hadd,
-                    addVarBindingRel_satisfied hadd hseed hvalue,
-                    houtNonvar⟩
-            | false =>
-                have hfirstMem : first ∈ seed.classValues key := by
-                  rw [hclass]
-                  exact List.mem_cons_self ..
-                have hfirstSize : HESolutionAtomSize valuation first =
-                    (valuation key).size :=
-                  hseed.solutionAtomSize_classValue hfirstMem
-                have hvalueSize : HESolutionAtomSize valuation value =
-                    (valuation key).size := by
-                  exact congrArg Metta.Atom.size hvalue.symm
-                have hfirstNonvar :
-                    DeclMatchSpec.Atom.isVarB first = false :=
-                  hseedNonvar.isVarB_eq_false_of_classValue hfirstMem
-                have hlists := classValues_reconcileList_satisfied
-                  hseed hclass hvalue
-                have hleftData : ∀ atom ∈
-                    List.replicate (rest.length + 1) first,
-                    DeclMatchSpec.Atom.isVarB atom = false ∧
-                      HESolutionAtomSize valuation atom =
-                        (valuation key).size := by
-                  intro atom hmem
-                  have hatom : atom = first := List.eq_of_mem_replicate hmem
-                  subst atom
-                  exact ⟨hfirstNonvar, hfirstSize⟩
-                have hrightData : ∀ atom ∈ rest ++ [value],
-                    DeclMatchSpec.Atom.isVarB atom = false ∧
-                      HESolutionAtomSize valuation atom =
-                        (valuation key).size := by
-                  intro atom hmem
-                  rcases List.mem_append.mp hmem with hrest | hlast
-                  · have hclassMem : atom ∈ seed.classValues key := by
-                      rw [hclass]
-                      exact List.mem_cons_of_mem first hrest
-                    exact ⟨
-                      hseedNonvar.isVarB_eq_false_of_classValue hclassMem,
-                      hseed.solutionAtomSize_classValue hclassMem⟩
-                  · simp only [List.mem_singleton] at hlast
-                    subst atom
-                    exact ⟨hvalueNonvar, hvalueSize⟩
-                obtain ⟨matched, hmatch, hmatchedSat, hmatchedNonvar,
-                    hmatchedBound⟩ :=
-                  exists_nonvariableMatchListAccRel_at_solutionSize
-                    (ih _ hkeyBound)
-                    ((hesat_empty_iff valuation).mpr trivial)
-                    (by simp [HEAssignmentsNonVariable, Bindings.empty])
-                    (heBindingSolutionSizeBound_empty valuation
-                      (valuation key).size)
-                    hlists hleftData hrightData
-                obtain ⟨out, hmerge, _houtSat, houtNonvar⟩ :=
-                  ih _ hkeyBound hseed hseedNonvar hmatchedSat
-                    hmatchedNonvar hmatchedBound
-                let hadd : AddVarBindingRel seed key value out :=
-                  .reconcile hclass hconsistent hmatch hmerge
-                exact ⟨out, hadd,
-                  addVarBindingRel_satisfied hadd hseed hvalue,
-                  houtNonvar⟩
-      · intro seed left right hseed hseedNonvar hequality hleftBound
-          hrightBound
-        have hcandidateSat : HEBindingSatisfied valuation
-            (seed.addEquality left right) :=
-          (heBindingSatisfied_addEquality_iff valuation seed left right).mpr
-            ⟨hseed, hequality⟩
-        have hcandidateNonvar :
-            HEAssignmentsNonVariable (seed.addEquality left right) :=
-          hseedNonvar.addEquality left right
-        cases hconsistent : Bindings.valuesConsistent
-            ((seed.addEquality left right).classValues left) with
-        | true =>
-            let hadd : AddVarEqualityRel seed left right
-                (seed.addEquality left right) := .consistent hconsistent
-            exact ⟨seed.addEquality left right, hadd,
-              addVarEqualityRel_satisfied hadd hseed hequality,
-              hcandidateNonvar⟩
-        | false =>
-            cases hvalues :
-                (seed.addEquality left right).classValues left with
-            | nil =>
-                rw [hvalues] at hconsistent
-                simp [Bindings.valuesConsistent] at hconsistent
-            | cons first rest =>
-                cases rest with
-                | nil =>
-                    rw [hvalues] at hconsistent
-                    simp [Bindings.valuesConsistent] at hconsistent
-                | cons second tail =>
-                    cases tail with
-                    | nil =>
-                        have hfirstMem : first ∈
-                            (seed.addEquality left right).classValues left := by
-                          rw [hvalues]
-                          simp
-                        have hsecondMem : second ∈
-                            (seed.addEquality left right).classValues left := by
-                          rw [hvalues]
-                          simp
-                        have hequation : HEAtomEquationSatisfied valuation
-                            first second :=
-                          classValues_equationSatisfied hcandidateSat
-                            hfirstMem hsecondMem
-                        have hfirstSize :
-                            HESolutionAtomSize valuation first =
-                              (valuation left).size :=
-                          hcandidateSat.solutionAtomSize_classValue hfirstMem
-                        have hsecondSize :
-                            HESolutionAtomSize valuation second =
-                              (valuation left).size :=
-                          hcandidateSat.solutionAtomSize_classValue hsecondMem
-                        obtain ⟨matched, hmatch, hmatchedSat,
-                            hmatchedNonvar, hmatchedBound⟩ :=
-                          exists_nonvariableMatchRel_at_solutionSize
-                            (ih _ hleftBound) hequation
-                            (hcandidateNonvar.isVarB_eq_false_of_classValue
-                              hfirstMem)
-                            (hcandidateNonvar.isVarB_eq_false_of_classValue
-                              hsecondMem)
-                            hfirstSize hsecondSize
-                        obtain ⟨out, hmerge, _houtSat, houtNonvar⟩ :=
-                          ih _ hleftBound hcandidateSat hcandidateNonvar
-                            hmatchedSat hmatchedNonvar hmatchedBound
-                        have hpairInconsistent :
-                            Bindings.valuesConsistent [first, second] = false := by
-                          simpa [hvalues] using hconsistent
-                        let hadd : AddVarEqualityRel seed left right out :=
-                          .pairConflict hvalues hpairInconsistent hmatch hmerge
-                        exact ⟨out, hadd,
-                          addVarEqualityRel_satisfied hadd hseed hequality,
-                          houtNonvar⟩
-
-                    | cons third rest =>
-                        have hfirstMem : first ∈
-                            (seed.addEquality left right).classValues left := by
-                          rw [hvalues]
-                          simp
-                        have hfirstSize :
-                            HESolutionAtomSize valuation first =
-                              (valuation left).size :=
-                          hcandidateSat.solutionAtomSize_classValue hfirstMem
-                        have hfirstNonvar :
-                            DeclMatchSpec.Atom.isVarB first = false :=
-                          hcandidateNonvar.isVarB_eq_false_of_classValue
-                            hfirstMem
-                        have hlists : MettaAtomListsSatisfied valuation
-                            (toLeaTTaAtoms
-                              (List.replicate (rest.length + 2) first))
-                            (toLeaTTaAtoms (second :: third :: rest)) := by
-                          have h := classValues_replicateTail_satisfied
-                            hcandidateSat hvalues
-                          simpa using h
-                        have hleftData : ∀ atom ∈
-                            List.replicate (rest.length + 2) first,
-                            DeclMatchSpec.Atom.isVarB atom = false ∧
-                              HESolutionAtomSize valuation atom =
-                                (valuation left).size := by
-                          intro atom hmem
-                          have hatom : atom = first :=
-                            List.eq_of_mem_replicate hmem
-                          subst atom
-                          exact ⟨hfirstNonvar, hfirstSize⟩
-                        have hrightData : ∀ atom ∈ second :: third :: rest,
-                            DeclMatchSpec.Atom.isVarB atom = false ∧
-                              HESolutionAtomSize valuation atom =
-                                (valuation left).size := by
-                          intro atom hmem
-                          have hclassMem : atom ∈
-                              (seed.addEquality left right).classValues left := by
-                            rw [hvalues]
-                            exact List.mem_cons_of_mem first hmem
-                          exact ⟨
-                            hcandidateNonvar.isVarB_eq_false_of_classValue
-                              hclassMem,
-                            hcandidateSat.solutionAtomSize_classValue
-                              hclassMem⟩
-                        obtain ⟨matched, hmatch, hmatchedSat,
-                            hmatchedNonvar, hmatchedBound⟩ :=
-                          exists_nonvariableMatchListAccRel_at_solutionSize
-                            (ih _ hleftBound)
-                            ((hesat_empty_iff valuation).mpr trivial)
-                            (by
-                              simp [HEAssignmentsNonVariable, Bindings.empty])
-                            (heBindingSolutionSizeBound_empty valuation
-                              (valuation left).size)
-                            hlists hleftData hrightData
-                        obtain ⟨out, hmerge, _houtSat, houtNonvar⟩ :=
-                          ih _ hleftBound hcandidateSat hcandidateNonvar
-                            hmatchedSat hmatchedNonvar hmatchedBound
-                        have hclassInconsistent : Bindings.valuesConsistent
-                            (first :: second :: third :: rest) = false := by
-                          simpa [hvalues] using hconsistent
-                        let hadd : AddVarEqualityRel seed left right out :=
-                          .classConflict hvalues hclassInconsistent hmatch hmerge
-                        exact ⟨out, hadd,
-                          addVarEqualityRel_satisfied hadd hseed hequality,
-                          houtNonvar⟩
-
 /-- Satisfiable merge-back for every actual HE matcher result.  The finite
 ceiling is obtained from the two source atoms; the matcher size theorem then
 certifies the right record required by `satisfiedMergeRelCompleteBelow`. -/
@@ -5050,25 +4319,6 @@ theorem heSatisfiedMatcherMergeRelComplete_solutionSize :
   heSatisfiedMatcherMergeRelComplete_of_exists
     heSatisfiedMatcherMergeRelExists_solutionSize
 
-/-- Assumption-free semantic completeness of the declarative HE matcher.
-The recursive expression/list proof is the existing representation-free
-construction; semantic-size merge-back supplies its former local premise. -/
-theorem exists_matchRel_of_solution_solutionSize
-    {left right : Atom} {valuation : String → Metta.Atom}
-    (hequation : HEAtomEquationSatisfied valuation left right) :
-    ∃ out, DeclMatchSpec.MatchRel left right out :=
-  exists_matchRel_of_solution_of_merge
-    heSatisfiedMatcherMergeRelComplete_solutionSize hequation
-
-/-- Executable finite-fuel form of assumption-free semantic matcher
-completeness. -/
-theorem exists_matchAtoms_of_solution_solutionSize
-    {left right : Atom} {valuation : String → Metta.Atom}
-    (hequation : HEAtomEquationSatisfied valuation left right) :
-    ∃ out fuel, out ∈ matchAtoms left right fuel :=
-  exists_matchAtoms_of_solution_of_merge
-    heSatisfiedMatcherMergeRelComplete_solutionSize hequation
-
 /-- A stored/proposed class-value pair from successful repaired-LeaTTa
 reconciliation is an actual HE matcher success, with no abstract merge
 completeness argument left at the call site. -/
@@ -5078,7 +4328,7 @@ theorem exists_matchAtoms_classValue_of_reconciliation_solutionSize
     (hbase : LeaBindingCongruence b source)
     (hsourceNoFloat : LeaBindingsNoFloat source)
     (hreconcile : wholeBindingReconciliation source
-      [(.var key, toLeaTTaAtom proposed)] = some result)
+      [(.var key, encodeModelAtom proposed)] = some result)
     (hstored : stored ∈ b.classValues key) :
     ∃ out fuel, out ∈ matchAtoms stored proposed fuel :=
   exists_matchAtoms_classValue_of_reconciliation_of_merge
@@ -5779,7 +5029,7 @@ theorem HECoveredProjectedStateSolutionSizeBound.assignmentConflictPair
       (valuation key).size :=
     hhead.1.solutionAtomSize_classValue hfirstMem
   have hvalueEq : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value) := by
+      applyClassSolution valuation (encodeModelAtom value) := by
     have hequation := hhead.2
     rw [hright] at hequation
     simpa [MettaEquationSatisfied, applyClassSolution] using hequation
@@ -5826,7 +5076,7 @@ theorem HECoveredProjectedStateSolutionSizeBound.assignmentReconcileLists
         (valuation key).size :=
       hhead.1.solutionAtomSize_classValue hclassMem
     have hvalueEq : valuation key =
-        applyClassSolution valuation (toLeaTTaAtom value) := by
+        applyClassSolution valuation (encodeModelAtom value) := by
       have hequation := hhead.2
       rw [hright] at hequation
       simpa [MettaEquationSatisfied, applyClassSolution] using hequation
@@ -5872,7 +5122,7 @@ theorem HECoveredProjectedStateSolutionSizeBound.nonVarVarConflictPair
       (valuation key).size :=
     hhead.1.solutionAtomSize_classValue hfirstMem
   have hvalueEq : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value) := by
+      applyClassSolution valuation (encodeModelAtom value) := by
     have hequation := hhead.2
     rw [hright] at hequation
     simpa [MettaEquationSatisfied, applyClassSolution] using hequation.symm
@@ -5918,7 +5168,7 @@ theorem HECoveredProjectedStateSolutionSizeBound.nonVarVarReconcileLists
         (valuation key).size :=
       hhead.1.solutionAtomSize_classValue hclassMem
     have hvalueEq : valuation key =
-        applyClassSolution valuation (toLeaTTaAtom value) := by
+        applyClassSolution valuation (encodeModelAtom value) := by
       have hequation := hhead.2
       rw [hright] at hequation
       simpa [MettaEquationSatisfied, applyClassSolution] using
@@ -6347,7 +5597,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_hi
       | symbol rightName =>
           rw [hright] at hequation
           have hname : leftName = rightName := by
-            simpa [MettaEquationSatisfied, toLeaTTaAtom,
+            simpa [MettaEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation
           subst rightName
           simpa only [hright] using p.exists_coreResidualSymbol hright
@@ -6355,6 +5605,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_hi
           simpa only [hright] using
             p.exists_coreResidualNonVarVar_of_hiddenLiveConflicts
               covered hright rfl
+              (not_atomOccurs_of_nonVarVar_equation rfl
+                (by simpa only [hright] using hequation))
               (fun {first rest} hclass hconsistent hdifferent =>
                 callbacks.nonVarVarConflict p hright rfl
                   hclass hconsistent hdifferent)
@@ -6362,10 +5614,10 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_hi
                 callbacks.nonVarVarReconcile p hright rfl
                   hclass hinconsistent)
       | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
       | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
   | var leftName =>
       cases hright : p.nextRight with
@@ -6373,6 +5625,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_hi
           simpa only [hright] using
             p.exists_coreResidualVarNonVar_of_hiddenLiveConflicts
               covered hright rfl
+              (not_atomOccurs_of_varNonVar_equation rfl
+                (by simpa only [hright] using hequation))
               (fun {first rest} hclass hconsistent hdifferent =>
                 callbacks.assignmentConflict p hright rfl
                   hclass hconsistent hdifferent)
@@ -6395,6 +5649,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_hi
           simpa only [hright] using
             p.exists_coreResidualVarNonVar_of_hiddenLiveConflicts
               covered hright rfl
+              (not_atomOccurs_of_varNonVar_equation rfl
+                (by simpa only [hright] using hequation))
               (fun {first rest} hclass hconsistent hdifferent =>
                 callbacks.assignmentConflict p hright rfl
                   hclass hconsistent hdifferent)
@@ -6405,6 +5661,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_hi
           simpa only [hright] using
             p.exists_coreResidualVarNonVar_of_hiddenLiveConflicts
               covered hright rfl
+              (not_atomOccurs_of_varNonVar_equation rfl
+                (by simpa only [hright] using hequation))
               (fun {first rest} hclass hconsistent hdifferent =>
                 callbacks.assignmentConflict p hright rfl
                   hclass hconsistent hdifferent)
@@ -6414,12 +5672,14 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_hi
   | grounded leftGround =>
       cases hright : p.nextRight with
       | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
       | var rightName =>
           simpa only [hright] using
             p.exists_coreResidualNonVarVar_of_hiddenLiveConflicts
               covered hright rfl
+              (not_atomOccurs_of_nonVarVar_equation rfl
+                (by simpa only [hright] using hequation))
               (fun {first rest} hclass hconsistent hdifferent =>
                 callbacks.nonVarVarConflict p hright rfl
                   hclass hconsistent hdifferent)
@@ -6429,27 +5689,29 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_hi
       | grounded rightGround =>
           rw [hright] at hequation
           have hatom :
-              toLeaTTaAtom (.grounded leftGround) =
-                toLeaTTaAtom (.grounded rightGround) := by
-            simpa [MettaEquationSatisfied, toLeaTTaAtom,
+              encodeModelAtom (.grounded leftGround) =
+                encodeModelAtom (.grounded rightGround) := by
+            simpa [MettaEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation
           have hground : leftGround = rightGround := by
-            have heq := toLeaTTaAtom_injective hatom
+            have heq := encodeModelAtom_injective hatom
             injection heq
           subst rightGround
           simpa only [hright] using p.exists_coreResidualGrounded hright
       | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
   | expression leftAtoms =>
       cases hright : p.nextRight with
       | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
       | var rightName =>
           simpa only [hright] using
             p.exists_coreResidualNonVarVar_of_hiddenLiveConflicts
               covered hright rfl
+              (not_atomOccurs_of_nonVarVar_equation rfl
+                (by simpa only [hright] using hequation))
               (fun {first rest} hclass hconsistent hdifferent =>
                 callbacks.nonVarVarConflict p hright rfl
                   hclass hconsistent hdifferent)
@@ -6457,7 +5719,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_hi
                 callbacks.nonVarVarReconcile p hright rfl
                   hclass hinconsistent)
       | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
+          simp [MettaEquationSatisfied, encodeModelAtom,
             applyClassSolution, hright] at hequation
       | expression rightAtoms =>
           simpa only [hright] using callbacks.expression p hright
@@ -6646,7 +5908,7 @@ structure HEProjectedHiddenStructuralConflictCallbacksAt
 /-- Forget only the post-state structural field.  This projection feeds the
 existing hidden-inner head dispatcher; reconstruction of the original
 projected head remains at that outer layer. -/
-def HEProjectedHiddenStructuralConflictCallbacksAt.toHidden
+theorem HEProjectedHiddenStructuralConflictCallbacksAt.toHidden
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -6735,7 +5997,7 @@ structure HESolutionSizeBoundedProjectedHiddenStructuralConflictKernel
 /-- Forget structural post-state evidence only after the paired recursion has
 constructed it.  All concrete matchers, merges, traces, and equality bounds
 are preserved. -/
-def HESolutionSizeBoundedProjectedHiddenStructuralConflictKernel.toHidden
+theorem HESolutionSizeBoundedProjectedHiddenStructuralConflictKernel.toHidden
     {valuation : String → Metta.Atom}
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
@@ -6749,7 +6011,7 @@ def HESolutionSizeBoundedProjectedHiddenStructuralConflictKernel.toHidden
 /-- Every former full callback package projects to the minimal interface.
 This is a one-way compatibility theorem: the new recursion may target the
 weaker boundary without invalidating any already-certified full kernel. -/
-def HEProjectedLiveConflictCallbacksAt.toHidden
+theorem HEProjectedLiveConflictCallbacksAt.toHidden
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -6793,7 +6055,7 @@ def HEProjectedLiveConflictCallbacksAt.toHidden
 /-- The minimal callback family closes the original semantic head kernel
 directly; no upgrade to the over-strong hidden matcher trace interface is
 required. -/
-def HESolutionSizeBoundedProjectedHiddenLiveConflictKernel.toHeadKernel
+theorem HESolutionSizeBoundedProjectedHiddenLiveConflictKernel.toHeadKernel
     {valuation : String → Metta.Atom}
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
@@ -6851,7 +6113,7 @@ structure HESolutionSizeBoundedProjectedLiveConflictKernel
     HEProjectedLiveConflictCallbacksAt trace allowed covered
 
 /-- Family-level compatibility projection. -/
-def HESolutionSizeBoundedProjectedLiveConflictKernel.toHidden
+theorem HESolutionSizeBoundedProjectedLiveConflictKernel.toHidden
     {valuation : String → Metta.Atom}
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
@@ -6866,7 +6128,7 @@ def HESolutionSizeBoundedProjectedLiveConflictKernel.toHidden
 fresh finite bound for its literal lists; the callbacks remain tied to that
 same state, so this choice introduces no global maximum and no constraint on
 the live seed. -/
-def HESolutionSizeBoundedProjectedLiveConflictKernel.toLiveConflictKernel
+theorem HESolutionSizeBoundedProjectedLiveConflictKernel.toLiveConflictKernel
     {valuation : String → Metta.Atom}
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
@@ -6916,7 +6178,7 @@ def HESolutionSizeBoundedProjectedLiveConflictKernel.toLiveConflictKernel
 
 /-- The bounded live-conflict family induces the exhaustive semantic head
 kernel through the existing original-head dispatcher. -/
-def HESolutionSizeBoundedProjectedLiveConflictKernel.toHeadKernel
+theorem HESolutionSizeBoundedProjectedLiveConflictKernel.toHeadKernel
     {valuation : String → Metta.Atom}
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
@@ -7088,7 +6350,7 @@ structure HEProjectedLiveConflictKernelBounded
 /-- Forget the explicit finite ceiling.  Finiteness of the current literal
 state supplies a bound independently at every callback, so this erasure does
 not assume a global maximum and does not compare binding presentations. -/
-def HEProjectedLiveConflictKernelBounded.toLiveConflictKernel
+theorem HEProjectedLiveConflictKernelBounded.toLiveConflictKernel
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     (kernel : HEProjectedLiveConflictKernelBounded trace allowed) :
@@ -7139,15 +6401,15 @@ later explicit equality is Robinson-solved even though the raw substitution
 does not connect their equality classes.  HE must still retain the explicit
 edge, and repaired LeaTTa retains it in the reconciliation rebuild. -/
 
-private def solvedAliasSeed : Bindings := {
+def solvedAliasSeed : Bindings := {
   assignments := [("x", .symbol "a"), ("y", .symbol "a")]
   equalities := []
 }
 
-private def solvedAliasSubst : Metta.Subst :=
+def solvedAliasSubst : Metta.Subst :=
   [("x", .sym "a"), ("y", .sym "a")]
 
-private def solvedAliasSource : Metta.Bindings :=
+def solvedAliasSource : Metta.Bindings :=
   [Metta.BindingRel.val "x" (.sym "a"),
    Metta.BindingRel.val "y" (.sym "a")]
 
@@ -7216,13 +6478,13 @@ theorem solvedAlias_repairedRebuild_retains_explicitEquality :
   apply rebuildFromReconciliation_preserves_class
   decide
 
-private def sameSizeExternalConflictSeed : Bindings :=
+def sameSizeExternalConflictSeed : Bindings :=
   { assignments :=
       [("y", .expression [.symbol "g", .var "u"]),
        ("z", .expression [.symbol "g", .var "v"])]
     equalities := [] }
 
-private def sameSizeExternalConflictValuation : String → Metta.Atom :=
+def sameSizeExternalConflictValuation : String → Metta.Atom :=
   fun name =>
     if name = "u" then .sym "a"
     else if name = "v" then .sym "a"
@@ -7236,19 +6498,19 @@ theorem externalLiveConflict_structuralTie_satisfiable :
     HEBindingSatisfied sameSizeExternalConflictValuation
         sameSizeExternalConflictSeed ∧
       MettaEquationSatisfied sameSizeExternalConflictValuation
-        (toLeaTTaAtom (.expression [.symbol "f", .var "y"]),
-         toLeaTTaAtom (.expression [.symbol "f", .var "z"])) := by
+        (encodeModelAtom (.expression [.symbol "f", .var "y"]),
+         encodeModelAtom (.expression [.symbol "f", .var "z"])) := by
   constructor
   · constructor
     · intro key value hmem
       simp [sameSizeExternalConflictSeed] at hmem
       rcases hmem with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-        simp [sameSizeExternalConflictValuation, toLeaTTaAtom,
-          toLeaTTaAtoms, applyClassSolution]
+        simp [sameSizeExternalConflictValuation, encodeModelAtom,
+          encodeModelAtoms, applyClassSolution]
     · intro left right hmem
       simp [sameSizeExternalConflictSeed] at hmem
   · simp [sameSizeExternalConflictValuation, MettaEquationSatisfied,
-      toLeaTTaAtom, toLeaTTaAtoms, applyClassSolution]
+      encodeModelAtom, encodeModelAtoms, applyClassSolution]
 
 /-- POSITIVE: the common-solution size sees through the raw tie.  The live
 class value `g(u)` denotes exactly `y`'s semantic term, which is a strict
@@ -7271,7 +6533,7 @@ theorem externalLiveConflict_solutionSize_strictlyDescends :
     _ = HESolutionAtomSize sameSizeExternalConflictValuation
         (.var "y") := by
       simp [HESolutionAtomSize, sameSizeExternalConflictValuation,
-        toLeaTTaAtom, applyClassSolution]
+        encodeModelAtom, applyClassSolution]
     _ < HESolutionAtomSize sameSizeExternalConflictValuation
         (.expression [.symbol "f", .var "y"]) :=
       heSolutionAtomSize_lt_expression_of_mem _ (by simp)
@@ -7297,7 +6559,7 @@ theorem externalLiveConflict_not_strictStructuralDescent :
     HEAtomSize (.expression [.symbol "f", .var "y"]) =
       HEAtomSize (.expression [.symbol "g", .var "u"]) := by
   refine ⟨by decide, by decide, by decide, ?_⟩
-  simp [HEAtomSize, toLeaTTaAtom, toLeaTTaAtoms, Metta.Atom.size]
+  simp [HEAtomSize, encodeModelAtom, encodeModelAtoms, Metta.Atom.size]
 
 /-- Bounded companion of the certified pending-cardinality recursion.  The
 finite deficit remains the sole recursion index at this layer; the atom-size
@@ -7349,7 +6611,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_local_progress_bou
                   HEAssignmentsSizeBound out bound := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound hequality hsatisfied hsize
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -7432,7 +6694,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_local_progress_sol
                   HEBindingSolutionSizeBound valuation out bound := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound hequality hsatisfied hsize
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -7473,13 +6735,13 @@ therefore records their inner alias.  Repaired LeaTTa reconciliation retains
 the same class connection even when seeded ground equations would normalize
 the compound collision away in the primary Robinson trace. -/
 
-private def transientAliasProbe : Metta.Bindings :=
+def transientAliasProbe : Metta.Bindings :=
   [Metta.BindingRel.val "x" (.expr [.sym "f", .var "u"]),
    Metta.BindingRel.val "u" (.sym "a"),
    Metta.BindingRel.val "y" (.expr [.sym "f", .var "v"]),
    Metta.BindingRel.val "v" (.sym "a")]
 
-private def transientAliasProbeHE : Bindings :=
+def transientAliasProbeHE : Bindings :=
   { assignments :=
       [("x", .expression [.symbol "f", .var "u"]),
        ("u", .symbol "a"),
@@ -7487,13 +6749,13 @@ private def transientAliasProbeHE : Bindings :=
        ("v", .symbol "a")]
     equalities := [] }
 
-private def transientAliasRightHE : Bindings :=
+def transientAliasRightHE : Bindings :=
   Bindings.empty.addEquality "x" "y"
 
-private def transientAliasRightLea : Metta.Bindings :=
+def transientAliasRightLea : Metta.Bindings :=
   [Metta.BindingRel.eq "y" "x"]
 
-private def transientAliasProbeLeaOut : Metta.Bindings :=
+def transientAliasProbeLeaOut : Metta.Bindings :=
   [Metta.BindingRel.eq "u" "v",
    Metta.BindingRel.eq "y" "x",
    Metta.BindingRel.val "v" (.sym "a"),
@@ -7654,3 +6916,5 @@ theorem transientAlias_repaired_innerAlias_agrees
     decide
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+end

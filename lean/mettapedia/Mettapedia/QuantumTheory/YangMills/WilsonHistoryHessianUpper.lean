@@ -264,7 +264,7 @@ theorem fixedLogHamiltonian_hessian_eq_of_collar (n j : ℕ) (β α : ℝ) (V : 
     have hJ : ContDiffAt ℝ 2 (fun Y : HistoryTangent n j => ∑ i, haarPotential (Y i)) X :=
       ContDiffAt.sum (fun i _ => ContDiffAt.comp (g := haarPotential) X
         ((contDiffAt_haarPotential ((norm_le_pi_norm X i).trans_lt hx)).of_le (by simp))
-        (contDiff_apply ℝ Vector i).contDiffAt)
+        (contDiff_apply ℝ (fun _ => Vector) i).contDiffAt)
     exact (((WilsonHaarCompensation.contDiff_fixedChartCost n j β α V).of_le
       (by simp)).contDiffAt.add hJ).contDiffWithinAt
   have hball (E : HistoryTangent n j) (hE : ∀ i, ‖E i‖ < Real.pi) :

@@ -14,6 +14,7 @@ variable {m n d e h k : ℕ} {a B γ C r q : ℝ}
 
 universe u
 
+attribute [local irreducible] Real.instLT in
 theorem gap {x z : ℝ} (hx : 1 ≤ x) (cmp : 3^4 < 12*x^8) (lt : x^92 < (3/2)^57)
     (hz : 0 ≤ z) (room : z < 3) :
     ∀ᶠ n : ℕ in atTop, ∃ I : Instance, I.size = n ∧ z^n ≤ (I.graph.count : ℝ) ∧

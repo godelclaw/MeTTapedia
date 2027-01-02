@@ -152,12 +152,13 @@ theorem hasSum_rootLocalizationAction (N : ℝ) (hN : 0 < N)
       (sumLocalizationAction N hN (localDirection chi modes u i.1)
         (complexVorticityField u hu) (complexVorticityField u hu)
         (complexRootPatch gamma hg chi modes u hu centers hc tau i)
-        (complexRootPatch gamma hg chi modes u hu centers hc tau i) x) :=
-  (ContinuousMap.evalCLM ℂ x).hasSum (hasSum_localizationAction N hN _
+        (complexRootPatch gamma hg chi modes u hu centers hc tau i) x) := by
+  have h := (ContinuousMap.evalCLM ℂ x).hasSum (hasSum_localizationAction N hN (localDirection chi modes u i.1)
     (PancakeSpectralFiniteDifference.topVector_norm _)
     (complexVorticityField u hu) (complexVorticityField u hu)
     (complexRootPatch gamma hg chi modes u hu centers hc tau i)
     (complexRootPatch gamma hg chi modes u hu centers hc tau i))
+  exact h
 
 /-- The pointwise series is the localization of the already constructed
 continuous-field pressure sum; its value is not a nonsummable-series default. -/

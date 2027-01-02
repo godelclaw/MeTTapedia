@@ -15,6 +15,7 @@ universe u
 
 open Topology
 
+attribute [local irreducible] Real.instLT in
 theorem limit :
     ∃ f : ℕ → Instance,
       (∀ᶠ n in atTop, (f n).size = n ∧ (f n).graph.count < 3^n) ∧

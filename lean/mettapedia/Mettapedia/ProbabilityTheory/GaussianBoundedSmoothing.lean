@@ -111,16 +111,14 @@ lemma smooth_bound (f : ℝ → ℂ) (hf : Measurable f) (c : ℝ≥0) (hc : c �
   have hcR : (c:ℝ) ≠ 0 := by exact_mod_cast hc
   unfold smooth
   rw [norm_mul, Complex.norm_exp]
-  calc
-    Real.exp (-z^2/(2*(c:ℂ))).re * ‖laplace f c (z/c)‖ ≤
-      Real.exp (-z^2/(2*(c:ℂ))).re * (B*Real.exp (c*(z/c).re^2/2)) :=
-      mul_le_mul_of_nonneg_left (laplace_bound f hf c hB (z/c)) (Real.exp_pos _).le
-    _ = B*Real.exp (z.im^2/(2*c)) := by
-      rw [mul_left_comm, ← Real.exp_add]
-      congr 2
-      simp [Complex.div_re, pow_two, Complex.normSq_apply]
-      field_simp [hcR]
-      ring
+  have h := mul_le_mul_of_nonneg_left (laplace_bound f hf c hB (z/c))
+    (Real.exp_pos (-z^2/(2*(c:ℂ))).re).le
+  refine h.trans (le_of_eq ?_)
+  rw [mul_left_comm, ← Real.exp_add]
+  apply congrArg (fun y : ℝ => B * Real.exp y)
+  simp [Complex.div_re, pow_two, Complex.normSq_apply]
+  field_simp [hcR]
+  ring
 
 lemma smooth_cauchy (f : ℝ → ℂ) (hf : Measurable f) (c : ℝ≥0) (hc : c ≠ 0)
     {B : ℝ} (hB0 : 0 ≤ B) (hB : ∀t, ‖f t‖ ≤ B) (x : ℝ)

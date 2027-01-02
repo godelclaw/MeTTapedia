@@ -93,8 +93,8 @@ private def transportBack (V : Field n) (M : Link 4 n → ℍ) (l : Link 4 n) (b
 
 @[fun_prop] lemma continuous_transport (V : Field n) (M : Link 4 n → ℍ) (l : Link 4 n) :
     Continuous (transport V M l) := by
-  unfold transport
-  fun_prop
+  have h := (continuous_id.const_mul (quaternion (V l)⁻¹)).mul_const (M l)
+  exact h
 
 private lemma transport_add (V : Field n) (M : Link 4 n → ℍ) (l : Link 4 n) (a b : ℍ) :
     transport V M l (a+b)=transport V M l a+transport V M l b := by
@@ -1116,8 +1116,9 @@ def angularCutoff (D : Patch n) (V : Field n) (μ : Fin 4) : C(Field (doubleInde
     apply Continuous.mul
     · have hm : Continuous (fun U : Field (doubleIndex n)=>mean U) :=
         continuous_pi (fun l=>continuous_mean l)
-      exact continuous_const.max (continuous_const.sub
-        (continuous_const.mul ((continuous_minimumCost D V).comp hm)))
+      have hc := ((continuous_minimumCost D V).comp hm).const_mul (4:ℝ)
+      have h := (continuous_const (y := (0:ℝ))).max ((continuous_const (y := (1:ℝ))).sub hc)
+      exact h
     · apply continuous_finsetProd
       intro x _
       have hm : Continuous (fun U : Field (doubleIndex n)=>mean U ((x:Site 4 n),μ)) :=
@@ -1160,7 +1161,10 @@ lemma minimumCost_referenceLift (D : Patch n) (V : Field n) :
       norm_quaternion]
     simp [frame_apply,SU2WilsonAveragedClassical.pairing_quaternion,
       SU2WilsonAssembly.Periodic.potential_one]
-  rw [minimumCost_eq D V _ 1 (fun g=>hzero.symm ▸ angularCost_nonneg D V _ g),hzero]
+  rw [minimumCost_eq D V _ 1, hzero]
+  intro g
+  rw [hzero]
+  exact angularCost_nonneg D V _ g
 
 theorem angularCutoff_referenceLift (D : Patch n) (V : Field n) (μ : Fin 4) :
     angularCutoff D V μ (WilsonBlockGauge.referenceLift V)=1 := by

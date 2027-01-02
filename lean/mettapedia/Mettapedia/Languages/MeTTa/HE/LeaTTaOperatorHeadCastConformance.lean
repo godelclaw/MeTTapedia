@@ -1,4 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 /-!
 # Scoped conformance of the selected operator-head cast
@@ -73,7 +81,7 @@ theorem privateCandidateFamilyAlpha_constraintTheories
   | nil => exact .nil
   | @cons leftActual rightActual leftTail rightTail head tail ih =>
       apply List.Forall₂.cons
-      · apply TypeConstraintTheoryEquivAt.of_scopedIncoming_privateCandidateAlpha_runtimeSupport
+      · apply LeaTTaTypePresentationFoldConformance.TypeConstraintTheoryEquivAt.of_scopedIncoming_privateCandidateAlpha_runtimeSupport
           incomingTheory rightState head
         · exact leftFresh leftActual (by simp)
         · exact rightFresh rightActual (by simp)
@@ -120,9 +128,9 @@ def PreparedTypeCastCandidateAlignment
       (∀ candidate ∈ runtimeCandidates,
         VarsDisjoint expectedType candidate) ∧
       Metta.Minimal.mettaTypeCastAvoiding protectedScope env world
-          runtimeIncoming (toLeaTTaAtom atom) (toLeaTTaAtom expectedType) =
+          runtimeIncoming (encodeModelAtom atom) (encodeModelAtom expectedType) =
         Metta.Minimal.matchExpectedType runtimeIncoming
-          (toLeaTTaAtom expectedType) (toLeaTTaAtoms runtimeCandidates)
+          (encodeModelAtom expectedType) (encodeModelAtoms runtimeCandidates)
 
 /-- Realize the common candidate-alignment seam once.  The specification and
 runtime freshen independently, so the returned correspondence is pointwise
@@ -147,30 +155,30 @@ theorem preparedTypeCast_candidateAlignment
       runtimeInputState, inputTheory⟩
   obtain ⟨prepared, preparation, preparationEquation⟩ := realization atom
   let rawRuntimeTypes :=
-    Metta.Minimal.getTypes env (toLeaTTaAtom prepared)
+    Metta.Minimal.getTypes env (encodeModelAtom prepared)
   let runtimeAvoid := protectedScope ++
     Metta.Minimal.typeCastInferenceAvoid env
-      (toLeaTTaAtom prepared) (toLeaTTaAtom atom)
-      (toLeaTTaAtom expectedType) runtimeIncoming rawRuntimeTypes
+      (encodeModelAtom prepared) (encodeModelAtom atom)
+      (encodeModelAtom expectedType) runtimeIncoming rawRuntimeTypes
   let runtimeFresh := Metta.Minimal.freshenArgumentTypes
     runtimeAvoid 0 rawRuntimeTypes
-  let sourceCandidates := fromLeaTTaAtoms rawRuntimeTypes
-  let runtimeCandidates := fromLeaTTaAtoms runtimeFresh
+  let sourceCandidates := decodeModelAtoms rawRuntimeTypes
+  let runtimeCandidates := decodeModelAtoms runtimeFresh
   let specAvoid :=
     (protectedScope ++
       typeServicePrivateAvoid space atom expectedType incoming) ++
       specBindingVars (⟨inputPresentation, []⟩ : Bindings)
-  let specCandidates := fromLeaTTaAtoms
+  let specCandidates := decodeModelAtoms
     (Metta.Minimal.freshenArgumentTypes specAvoid 0
-      (toLeaTTaAtoms sourceCandidates))
+      (encodeModelAtoms sourceCandidates))
   have sourcePresent : PreparedPackagesPresent oracle space atom
       sourceCandidates := by
     refine ⟨prepared, preparation, ?_⟩
     exact packagesPresent_runtimeGetTypes index prepared
-  have rawRoundtrip : toLeaTTaAtoms sourceCandidates = rawRuntimeTypes :=
+  have rawRoundtrip : encodeModelAtoms sourceCandidates = rawRuntimeTypes :=
     runtimeOperatorTypes_roundtrip index prepared
   have runtimeRoundtrip :
-      toLeaTTaAtoms runtimeCandidates = runtimeFresh :=
+      encodeModelAtoms runtimeCandidates = runtimeFresh :=
     runtimeFreshenedArgumentTypes_roundtrip index prepared runtimeAvoid 0
   have runtimeVariants : ArgumentAlphaVariantsRel runtimeAvoid
       sourceCandidates runtimeCandidates := by
@@ -216,7 +224,7 @@ theorem preparedTypeCast_candidateAlignment
         apply List.mem_append_left
         apply List.mem_append_left
         apply List.mem_append_left
-        simpa [LeaTTaTypePresentationExactConformance.toLeaTTaAtom_vars_eq_typeVars]
+        simpa [Spec.Type.Presentation.encodeModelAtom_vars_eq_typeVars]
           using expectedMember)
   have candidateAlpha : PrivateCandidateFamilyAlphaRel constraintScope
       specCandidates runtimeCandidates :=
@@ -266,7 +274,7 @@ theorem preparedTypeCast_candidateAlignment
         TypeSubst.typeVarsList runtimeCandidates :=
       Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem
         candidateMember name (by
-          simpa [LeaTTaTypePresentationExactConformance.toLeaTTaAtom_vars_eq_typeVars]
+          simpa [Spec.Type.Presentation.encodeModelAtom_vars_eq_typeVars]
             using candidateMember')
     exact (LeaTTaTypePresentationApplicationExact.ArgumentAlphaVariantsRel.targets_fresh
       runtimeVariants name allCandidateMember)
@@ -274,16 +282,16 @@ theorem preparedTypeCast_candidateAlignment
         (by simp [Metta.Minimal.typeCastInferenceAvoid, expectedMember]))
   have castShape :
       Metta.Minimal.mettaTypeCastAvoiding protectedScope env world
-          runtimeIncoming (toLeaTTaAtom atom) (toLeaTTaAtom expectedType) =
+          runtimeIncoming (encodeModelAtom atom) (encodeModelAtom expectedType) =
         Metta.Minimal.matchExpectedType runtimeIncoming
-          (toLeaTTaAtom expectedType) runtimeFresh := by
+          (encodeModelAtom expectedType) runtimeFresh := by
     simp [Metta.Minimal.mettaTypeCastAvoiding, preparationEquation,
       rawRuntimeTypes, runtimeAvoid, runtimeFresh]
   have castEquation :
       Metta.Minimal.mettaTypeCastAvoiding protectedScope env world
-          runtimeIncoming (toLeaTTaAtom atom) (toLeaTTaAtom expectedType) =
+          runtimeIncoming (encodeModelAtom atom) (encodeModelAtom expectedType) =
         Metta.Minimal.matchExpectedType runtimeIncoming
-          (toLeaTTaAtom expectedType) (toLeaTTaAtoms runtimeCandidates) := by
+          (encodeModelAtom expectedType) (encodeModelAtoms runtimeCandidates) := by
     rw [runtimeRoundtrip]
     exact castShape
   exact ⟨sourceCandidates, specCandidates, runtimeCandidates,
@@ -367,10 +375,10 @@ theorem preparedTypeCast_runtime_scoped_failure
       (protectedScope ++ TypeSubst.typeVars expectedType)
       incoming runtimeIncoming)
     (castFailure : Metta.Minimal.mettaTypeCastAvoiding protectedScope env world
-      runtimeIncoming (toLeaTTaAtom atom) (toLeaTTaAtom expectedType) =
+      runtimeIncoming (encodeModelAtom atom) (encodeModelAtom expectedType) =
         .inl rejected) :
     ∃ specCandidates runtimeCandidates,
-      rejected = toLeaTTaAtoms runtimeCandidates ∧
+      rejected = encodeModelAtoms runtimeCandidates ∧
         PrivateCandidateFamilyAlphaRel
           (protectedScope ++ TypeSubst.typeVars expectedType)
           specCandidates runtimeCandidates ∧
@@ -427,7 +435,7 @@ theorem preparedTypeCast_runtime_scoped_success
       (protectedScope ++ TypeSubst.typeVars expectedType)
       incoming runtimeIncoming)
     (castSuccess : Metta.Minimal.mettaTypeCastAvoiding protectedScope env world
-      runtimeIncoming (toLeaTTaAtom atom) (toLeaTTaAtom expectedType) =
+      runtimeIncoming (encodeModelAtom atom) (encodeModelAtom expectedType) =
         .inr runtimeOutput) :
     ∃ output presentation,
       PreparedTypeCastRel oracle space atom expectedType incoming
@@ -461,11 +469,30 @@ theorem preparedTypeCast_runtime_scoped_success
     PreparedTypeCastRel.success sourcePresent specVariants specFirst,
     outputSolutions, outputScoped⟩
 
+/-- The complete freshness boundary used when the selected operator head is
+cast.  Keeping this name distinct from the smaller public observation scope
+prevents an outer continuation variable from being treated as private. -/
+def operatorHeadInvocationScope (observationScope : List String)
+    (live : List Atom) (operator : String) (functionType : Atom)
+    (bindings : Bindings) : List String :=
+  invocationTypeScope observationScope live (.symbol operator) functionType
+    bindings
+
+/-- Every publicly observed name is protected by the complete operator-head
+invocation scope. -/
+theorem operatorHeadInvocationScope_contains_observation
+    {observationScope : List String} {live : List Atom} {operator : String}
+    {functionType : Atom} {bindings : Bindings} :
+    ∀ name, name ∈ observationScope →
+      name ∈ operatorHeadInvocationScope observationScope live operator
+        functionType bindings := by
+  intro name member
+  simp [operatorHeadInvocationScope, invocationTypeScope, member]
+
 /-- A successful evaluator-aligned selection supplies the exact protected
-operator-head cast required by `InterpretFunctionRel`.  The head symbol is
-binding-neutral as syntax, while the selected binding theory may gain public
-type information and may rename only private variables across the runtime
-boundary. -/
+operator-head cast required by `InterpretFunctionRel`.  The runtime cast and
+its input correspondence are stated at the complete invocation scope; the
+public result then forgets the extra continuation-local observations. -/
 theorem selectedOperatorHead_castSuccess
     {services : Services} {oracle : TypePreparationOracle}
     {space : Space} {dispatch : Spec.Eval.GroundedDispatch}
@@ -483,40 +510,48 @@ theorem selectedOperatorHead_castSuccess
       SelectedTypePolicyRuntimeExactRel observationScope expression incoming
         (.success policy selectedBindings) (.selected runtime))
     (operatorNotEmpty : operator ≠ "Empty")
-    (castSuccess : Metta.Minimal.mettaTypeCastAvoiding observationScope env world
+    (castInput : ScopedEvaluatorBindingRuntimeRel
+      (operatorHeadInvocationScope observationScope live operator
+          policy.functionType selectedBindings ++
+        TypeSubst.typeVars policy.functionType)
+      selectedBindings runtime.typeBindings)
+    (castSuccess : Metta.Minimal.mettaTypeCastAvoiding
+      (operatorHeadInvocationScope observationScope live operator
+        policy.functionType selectedBindings) env world
       runtime.typeBindings (.sym operator) runtime.functionType =
         .inr runtimeOutput) :
-    ∃ output,
+    ∃ output : Bindings,
       EvalAtomRawRel space dispatch live
           (protectedScope := observationScope)
           (typing := preparedPackageTypeService oracle)
           (.symbol operator) policy.functionType selectedBindings
-          (.symbol operator, output) ∧
+          (.symbol operator, BindingFrame.historical output) ∧
         ScopedEvaluatorResultRuntimeRel services observationScope
           (.symbol operator, output) (.sym operator, runtimeOutput) := by
-  obtain ⟨inputPresentation, inputSolutions, inputScoped⟩ :=
-    selection.successBindingAtFunctionType
   cases selection with
   | success _base aligned =>
       have runtimeCast :
-          Metta.Minimal.mettaTypeCastAvoiding observationScope env world
-              runtime.typeBindings (toLeaTTaAtom (.symbol operator))
-                (toLeaTTaAtom policy.functionType) =
+          Metta.Minimal.mettaTypeCastAvoiding
+              (operatorHeadInvocationScope observationScope live operator
+                policy.functionType selectedBindings) env world
+              runtime.typeBindings (encodeModelAtom (.symbol operator))
+                (encodeModelAtom policy.functionType) =
             .inr runtimeOutput := by
-        simpa [toLeaTTaAtom, aligned.runtimeFunctionType] using castSuccess
+        simpa [encodeModelAtom, aligned.runtimeFunctionType] using castSuccess
       obtain ⟨output, outputPresentation, serviceCast,
           outputSolutions, outputScoped⟩ :=
         preparedTypeCast_runtime_scoped_success index realization
-          ⟨inputPresentation, inputSolutions, inputScoped⟩ runtimeCast
+          castInput runtimeCast
       have headCast :
           EvalAtomRawRel space dispatch live
             (protectedScope := observationScope)
             (typing := preparedPackageTypeService oracle)
             (.symbol operator) policy.functionType selectedBindings
-            (.symbol operator, output) := by
+            (.symbol operator, BindingFrame.historical output) := by
         apply EvalAtomRawRel.cast
             (.symbol operator) policy.functionType Atom.symbolType
-            selectedBindings (.symbol operator, output)
+            selectedBindings
+              (.symbol operator, BindingFrame.historical output)
         · simp [IsEmptyOrErrorRel, IsErrorRel, Atom.empty,
             operatorNotEmpty]
         · exact MetaTypeRel.symbol operator
@@ -525,10 +560,13 @@ theorem selectedOperatorHead_castSuccess
           rw [functionShape]
           simp [Atom.atomType, Atom.symbolType, Atom.variableType]
         · exact Or.inl ⟨operator, rfl⟩
-        · simpa using serviceCast
+        · simpa [operatorHeadInvocationScope, BindingFrame.rawResult]
+            using serviceCast
+        · exact .historical _ _
       refine ⟨output, headCast, ?_⟩
       apply ScopedEvaluatorResultRuntimeRel.ofScopedUnchangedAtom
-        outputSolutions outputScoped
+        outputSolutions (outputScoped.mono
+          operatorHeadInvocationScope_contains_observation)
         (LeaTTaMinimalInstructionConformance.AtomRuntimeRel.symbol
           (services := services) operator)
       simp [TypeSubst.apply]
@@ -543,13 +581,13 @@ theorem scopedOperatorBadType_privateCandidate
     {operator : String} {expected leftActual rightActual : Atom}
     {runtimeExpected : Metta.Atom}
     (state : ScopedEvaluatorBindingRuntimeRel scope bindings runtimeBindings)
-    (expectedEquation : runtimeExpected = toLeaTTaAtom expected)
+    (expectedEquation : runtimeExpected = encodeModelAtom expected)
     (actualAlpha : PrivateCandidateAlphaRel
       fixedScope leftActual rightActual) :
     ScopedEvaluatorResultRuntimeRel services scope
       (mkError (.symbol operator) (.badType expected leftActual), bindings)
       (Metta.Minimal.badTypeAtom (.sym operator) runtimeExpected
-        (toLeaTTaAtom rightActual), runtimeBindings) := by
+        (encodeModelAtom rightActual), runtimeBindings) := by
   rcases state with ⟨presentation, solutions, runtimeState⟩
   refine ⟨presentation, solutions, runtimeState, Or.inr ?_, ?_⟩
   · apply EvaluatorDiagnosticAtomObservationRel.badType
@@ -566,8 +604,9 @@ theorem scopedOperatorBadType_privateCandidate
       Metta.Minimal.badTypeAtom, Metta.Atom.isError]
 
 /-- The failed selected operator-head cast produces exactly the published
-`EvalAtomRawRel.cast` error alternatives, with ordered runtime candidates
-retained by the failure bridge and fieldwise diagnostic observation. -/
+`EvalAtomRawRel.cast` error alternatives.  As in the successful case, the
+runtime cast is related at the complete invocation scope while the diagnostic
+is exposed only at the declared observation scope. -/
 theorem selectedOperatorHead_castFailure
     {services : Services} {oracle : TypePreparationOracle}
     {space : Space} {dispatch : Spec.Eval.GroundedDispatch}
@@ -584,11 +623,18 @@ theorem selectedOperatorHead_castFailure
       SelectedTypePolicyRuntimeExactRel observationScope expression incoming
         (.success policy selectedBindings) (.selected runtime))
     (operatorNotEmpty : operator ≠ "Empty")
-    (castFailure : Metta.Minimal.mettaTypeCastAvoiding observationScope env world
+    (castInput : ScopedEvaluatorBindingRuntimeRel
+      (operatorHeadInvocationScope observationScope live operator
+          policy.functionType selectedBindings ++
+        TypeSubst.typeVars policy.functionType)
+      selectedBindings runtime.typeBindings)
+    (castFailure : Metta.Minimal.mettaTypeCastAvoiding
+      (operatorHeadInvocationScope observationScope live operator
+        policy.functionType selectedBindings) env world
       runtime.typeBindings (.sym operator) runtime.functionType =
         .inl rejected) :
     ∃ runtimeCandidates,
-      rejected = toLeaTTaAtoms runtimeCandidates ∧
+      rejected = encodeModelAtoms runtimeCandidates ∧
         ∀ runtimeActual ∈ runtimeCandidates,
           ∃ result,
             EvalAtomRawRel space dispatch live
@@ -597,29 +643,30 @@ theorem selectedOperatorHead_castFailure
               (.symbol operator) policy.functionType selectedBindings result ∧
             ScopedEvaluatorResultRuntimeRel services observationScope result
               (Metta.Minimal.badTypeAtom (.sym operator)
-                runtime.functionType (toLeaTTaAtom runtimeActual),
+                runtime.functionType (encodeModelAtom runtimeActual),
                 runtime.typeBindings) := by
-  obtain ⟨inputPresentation, inputSolutions, inputScoped⟩ :=
-    selection.successBindingAtFunctionType
   cases selection with
   | success _base aligned =>
       have runtimeCast :
-          Metta.Minimal.mettaTypeCastAvoiding observationScope env world
-              runtime.typeBindings (toLeaTTaAtom (.symbol operator))
-                (toLeaTTaAtom policy.functionType) =
+          Metta.Minimal.mettaTypeCastAvoiding
+              (operatorHeadInvocationScope observationScope live operator
+                policy.functionType selectedBindings) env world
+              runtime.typeBindings (encodeModelAtom (.symbol operator))
+                (encodeModelAtom policy.functionType) =
             .inl rejected := by
-        simpa [toLeaTTaAtom, aligned.runtimeFunctionType] using castFailure
+        simpa [encodeModelAtom, aligned.runtimeFunctionType] using castFailure
       obtain ⟨specCandidates, runtimeCandidates, rejectedEquation,
           _candidateAlpha, failures⟩ :=
         preparedTypeCast_runtime_scoped_failure index realization
-          ⟨inputPresentation, inputSolutions, inputScoped⟩ runtimeCast
+          castInput runtimeCast
       refine ⟨runtimeCandidates, rejectedEquation, ?_⟩
       intro runtimeActual runtimeMember
       obtain ⟨specActual, _specMember, actualAlpha, serviceCast⟩ :=
         failures runtimeActual runtimeMember
-      let result : ResultPair :=
+      let rawResult : ResultPair :=
         (mkError (.symbol operator)
           (.badType policy.functionType specActual), selectedBindings)
+      let result : FrameResult := BindingFrame.historicalResult rawResult
       have headCast : EvalAtomRawRel space dispatch live
           (protectedScope := observationScope)
           (typing := preparedPackageTypeService oracle)
@@ -635,17 +682,18 @@ theorem selectedOperatorHead_castFailure
           rw [functionShape]
           simp [Atom.atomType, Atom.symbolType, Atom.variableType]
         · exact Or.inl ⟨operator, rfl⟩
-        · simpa [result] using serviceCast
+        · simpa [result, rawResult, operatorHeadInvocationScope,
+            BindingFrame.rawResult, BindingFrame.historicalResult]
+            using serviceCast
+        · exact .historical _ _
       refine ⟨result, headCast, ?_⟩
       have inputPublic : ScopedEvaluatorBindingRuntimeRel observationScope
           selectedBindings runtime.typeBindings :=
-        ScopedEvaluatorBindingRuntimeRel.mono
-          (⟨inputPresentation, inputSolutions, inputScoped⟩ :
-            ScopedEvaluatorBindingRuntimeRel
-              (observationScope ++ TypeSubst.typeVars policy.functionType)
-              selectedBindings runtime.typeBindings)
-          (fun name member => List.mem_append_left _ member)
-      simpa [result] using scopedOperatorBadType_privateCandidate
+        castInput.mono (fun name member =>
+          List.mem_append_left _
+            (operatorHeadInvocationScope_contains_observation name member))
+      simpa [result, rawResult, BindingFrame.rawResult,
+          BindingFrame.historicalResult] using scopedOperatorBadType_privateCandidate
         (services := services) inputPublic aligned.runtimeFunctionType.symm
           actualAlpha
 
@@ -673,12 +721,22 @@ theorem selectedOperatorHead_castFailure_interpretFunction
         expression incoming (.success policy selectedBindings)
           (.selected runtime))
     (operatorNotEmpty : operator ≠ "Empty")
+    (castInput : ScopedEvaluatorBindingRuntimeRel
+      (operatorHeadInvocationScope
+          (expectedApplicationScope expression returnType)
+          (policy.functionType :: arguments ++ live) operator
+          policy.functionType selectedBindings ++
+        TypeSubst.typeVars policy.functionType)
+      selectedBindings runtime.typeBindings)
     (castFailure : Metta.Minimal.mettaTypeCastAvoiding
-      (expectedApplicationScope expression returnType) env world
+      (operatorHeadInvocationScope
+        (expectedApplicationScope expression returnType)
+        (policy.functionType :: arguments ++ live) operator
+        policy.functionType selectedBindings) env world
         runtime.typeBindings (.sym operator) runtime.functionType =
           .inl rejected) :
     ∃ runtimeCandidates,
-      rejected = toLeaTTaAtoms runtimeCandidates ∧
+      rejected = encodeModelAtoms runtimeCandidates ∧
         ∀ runtimeActual ∈ runtimeCandidates,
           ∃ result,
             InterpretFunctionRel space dispatch live
@@ -688,11 +746,12 @@ theorem selectedOperatorHead_castFailure_interpretFunction
             ScopedEvaluatorResultRuntimeRel services
               (expectedApplicationScope expression returnType) result
               (Metta.Minimal.badTypeAtom (.sym operator)
-                runtime.functionType (toLeaTTaAtom runtimeActual),
+                runtime.functionType (encodeModelAtom runtimeActual),
                 runtime.typeBindings) := by
   obtain ⟨runtimeCandidates, rejectedEquation, failures⟩ :=
-    selectedOperatorHead_castFailure index realization selection
-      operatorNotEmpty castFailure
+    selectedOperatorHead_castFailure
+      (live := policy.functionType :: arguments ++ live)
+      index realization selection operatorNotEmpty castInput castFailure
   refine ⟨runtimeCandidates, rejectedEquation, ?_⟩
   intro runtimeActual runtimeMember
   obtain ⟨result, headCast, resultRuntime⟩ :=
@@ -709,3 +768,5 @@ theorem selectedOperatorHead_castFailure_interpretFunction
       expressionShape policy.isFunction headCast headError
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaOperatorHeadCastConformance
+
+end

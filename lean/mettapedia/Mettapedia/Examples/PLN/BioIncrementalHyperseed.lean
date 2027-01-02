@@ -1,6 +1,8 @@
-import Mettapedia.Examples.PLN.BioHypothesisGeneration
-import Mettapedia.PLN.WorldModel.WorldModel
-import Mettapedia.Hyperseed.Basic
+module
+
+public import Mettapedia.Examples.PLN.BioHypothesisGeneration
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.Hyperseed.Basic
 
 /-!
 # Incremental Bio Hyperseed Example
@@ -18,13 +20,16 @@ the same hypothesis can remain derivable while its evidential payload grows as
 more observations arrive.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Examples.PLN.BioIncrementalHyperseed
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
-open Mettapedia.PLN.WorldModel.PLNWorldModel
-open Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
+open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.WorldModel.WorldModelAdditive
 open Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
@@ -34,18 +39,24 @@ open Mettapedia.Examples.PLN.BioHypothesisGeneration
 open Mettapedia.Hyperseed
 open scoped ENNReal
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive CandidatePair where
   | pairA
   | pairB
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype CandidatePair where
+  elems := {.pairA, .pairB}
+  complete x := by cases x <;> simp
+
 inductive Mechanism where
   | regulatory
   | eqtl
   | abc
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype Mechanism where
+  elems := {.regulatory, .eqtl, .abc}
+  complete x := by cases x <;> simp
 
 structure BioObservation where
   pair : CandidatePair
@@ -79,16 +90,13 @@ theorem bioEncoder_unitObservation :
   intro o q
   by_cases h : o.pair = queryPair q
   · dsimp [bioEncoder]
-    rw [if_pos h]
+    rw [ite_eq_left h]
     change unitPositiveEvidence.pos + unitPositiveEvidence.neg = 1
     simp [unitPositiveEvidence]
   · dsimp [bioEncoder]
-    rw [if_neg h]
+    rw [ite_eq_right h]
     change unitNegativeEvidence.pos + unitNegativeEvidence.neg = 1
     simp [unitNegativeEvidence]
-
-noncomputable instance : EvidenceType (Multiset BioObservation) :=
-  multisetEvidenceType BioObservation
 
 noncomputable instance : BinaryWorldModel (Multiset BioObservation) BioQuery :=
   worldModelOfAtomicEvidence bioEncoder.observe
@@ -96,7 +104,7 @@ noncomputable instance : BinaryWorldModel (Multiset BioObservation) BioQuery :=
 noncomputable instance : AdditiveWorldModel (Multiset BioObservation) BioQuery BinaryEvidence :=
   bioEncoder.inducedWorldModel
 
-private noncomputable abbrev bioWMEvidence : Multiset BioObservation → BioQuery → BinaryEvidence :=
+noncomputable abbrev bioWMEvidence : Multiset BioObservation → BioQuery → BinaryEvidence :=
   (inferInstance : AdditiveWorldModel (Multiset BioObservation) BioQuery BinaryEvidence).extract
 
 theorem bioEncoder_observe_eq_of_samePair
@@ -325,7 +333,7 @@ theorem evidenceOfWeight_toStrength (w : ℝ≥0∞) (hw : w ≤ 1) :
     unfold evidenceOfWeight BinaryEvidence.total
     simpa [add_comm] using (tsub_add_cancel_of_le hw : 1 - w + w = 1)
   unfold BinaryEvidence.toStrength
-  rw [if_neg]
+  rw [ite_eq_right]
   · rw [htotal]
     simp [evidenceOfWeight]
   · simp [htotal]

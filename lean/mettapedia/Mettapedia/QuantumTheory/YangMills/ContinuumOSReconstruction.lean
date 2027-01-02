@@ -1,5 +1,8 @@
-import Mettapedia.QuantumTheory.YangMills.Clustering
-import Mettapedia.QuantumTheory.YangMills.RGBootstrapSlack
+module
+
+public import Mettapedia.QuantumTheory.YangMills.Clustering
+public import Mettapedia.QuantumTheory.YangMills.RGBootstrapSlack
+public import Mettapedia.QuantumTheory.YangMills.ExtractionConstantBreak
 
 /-!
 # Yang-Mills Continuum OS Reconstruction Scaffold
@@ -21,6 +24,8 @@ Ben's route is also explicit: a proved actual-map two-source contraction must
 still be shown to imply the lattice gap and exponential clustering required by
 the OS reconstruction framework.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,6 +133,15 @@ theorem continuumGapPositive_of_latticeMassGap_reflectionPositive_clustering
     0 < Δ :=
   (continuumMassGap_of_latticeMassGap_reflectionPositive_clustering
     machine massGap reflectionPositive clustering).positive
+
+/-- Numerical contraction for the proposed Appendix O value.
+The Wilson operator bound remains a separate input. -/
+def BenStandingExtendedExtractionContraction : Prop :=
+  HasExtendedExtractionContraction benCauchyC1UpperBound 2 16
+
+theorem benStandingExtendedExtractionContraction_checked :
+    BenStandingExtendedExtractionContraction :=
+  benCauchyC1UpperBound_contraction_two_sixteen
 
 /-- Central open input for Ben's continuum route.  It carries the actual
 Wilson-map recursion constant and the stronger two-source contraction at depth

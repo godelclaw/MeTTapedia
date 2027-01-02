@@ -1,3 +1,5 @@
--- GenericWorldModel.lean: backward compat re-export.
--- New code should import Mettapedia.PLN.WorldModel.WorldModel.
-import Mettapedia.PLN.WorldModel.WorldModel
+-- Re-export of the PLN entry point. The general interface is
+-- Mettapedia.Logic.WorldModel.Basic; additive extraction is a specialization.
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModel

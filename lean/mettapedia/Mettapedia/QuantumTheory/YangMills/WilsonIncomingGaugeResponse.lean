@@ -95,8 +95,17 @@ def rotateOld {n : ℕ} (x : Site 4 n) (g : SU2) (X : Field (doubleIndex n)) :
     Continuous (fun p : Field (doubleIndex n)×SU2=>rotateOld x p.2 p.1) := by
   apply continuous_pi
   intro l
-  unfold rotateOld gaugeAct regionGauge
-  split_ifs <;> fun_prop
+  let E := liftedRegion ({x} : Set (Site 4 n))
+  have hg (y : Site 4 (doubleIndex n)) : Continuous
+      (fun p : Field (doubleIndex n)×SU2 => regionGauge E p.2⁻¹ y) := by
+    unfold regionGauge
+    split_ifs
+    · exact continuous_snd.inv
+    · exact continuous_const
+  have h := ((hg l.1).mul ((continuous_apply l).comp
+    (show Continuous (fun p : Field (doubleIndex n)×SU2 => p.1) from continuous_fst))).mul
+      (hg (l.1+step l.2)).inv
+  exact h
 
 private lemma kernel_rotateOld {n : ℕ} (x : Site 4 n) (s : ℝ) (V : Field n)
     (X : Field (doubleIndex n)) (g : SU2) :
@@ -394,7 +403,10 @@ private lemma ci {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
 /-- Density on the remaining older variables after the angular integral.
 The input factor A keeps all normalizers of the original incoming kernel. -/
 def orbitWeight (s : ℝ) (A : C(X,ℝ)) (Q : C(X,ℍ)) : C(X,ℝ) :=
-  ⟨fun x=>A x*Z s (Q x), A.continuous.mul (continuous_Z.comp (continuous_const.prodMk Q.continuous))⟩
+  ⟨fun x=>A x*Z s (Q x), by
+    have hp : Continuous (fun x : X => (s,Q x)) := continuous_const.prodMk Q.continuous
+    have h := A.continuous.mul (continuous_Z.comp hp)
+    exact h⟩
 
 omit [CompactSpace X] [Nonempty X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] in
 private lemma orbitWeight_pos (s : ℝ) (A : C(X,ℝ)) (Q : C(X,ℍ)) (hA : ∀x,0<A x) :
@@ -453,7 +465,8 @@ theorem orbit_mixture_second (s : ℝ) (A : C(X,ℝ)) (hA : ∀x,0<A x)
     Mettapedia.Analysis.CompactMeanContinuousRate.hasDerivAt_integral_of_continuous ν f₁ f₂ hf₁ hf₂ hf₁d t
   have hconst : ∀t : ℝ, Continuous (fun p : X×SU2 => (t,p)) := fun _=>continuous_const.prodMk continuous_id
   have hIF (t : ℝ) : I t=∫x,A x*Z s (curve (Q x) (r x) (b x) t) ∂μ := by
-    have hfT : Integrable (f t) ν := ci ν (hf.comp (hconst t))
+    have h := ci ν (hf.comp (hconst t))
+    have hfT : Integrable (f t) ν := h
     unfold I
     rw [integral_prod _ hfT]
     simp only [f,integral_const_mul,Z]
@@ -490,7 +503,8 @@ theorem orbit_mixture_second (s : ℝ) (A : C(X,ℝ)) (hA : ∀x,0<A x)
   have hI₁ : I₁ 0/I 0=expectation μ D (scoreMap s Q b) := by
     rw [hI]
     change (∫p,f₁ 0 p ∂ν)/(∫x,D x ∂μ)=_
-    have hi : Integrable (f₁ 0) ν := ci ν (hf₁.comp (hconst 0))
+    have h := ci ν (hf₁.comp (hconst 0))
+    have hi : Integrable (f₁ 0) ν := h
     rw [integral_prod _ hi]
     have h (x : X) : (∫g : SU2,f₁ 0 (x,g))=D x*scoreMap s Q b x := by
       simp only [f₁,v,f,curve_zero,curveVelocity_zero,mul_assoc,integral_const_mul,hb,D,
@@ -500,7 +514,8 @@ theorem orbit_mixture_second (s : ℝ) (A : C(X,ℝ)) (hA : ∀x,0<A x)
       expectation μ D (squareMap s Q b-scoreMap s Q r) := by
     rw [hI]
     change (∫p,f₂ 0 p ∂ν)/(∫x,D x ∂μ)=_
-    have hi : Integrable (f₂ 0) ν := ci ν (hf₂.comp (hconst 0))
+    have h := ci ν (hf₂.comp (hconst 0))
+    have hi : Integrable (f₂ 0) ν := h
     rw [integral_prod _ hi]
     have h (x : X) : (∫g : SU2,f₂ 0 (x,g))=
         D x*(squareMap s Q b-scoreMap s Q r) x := by
@@ -573,7 +588,7 @@ theorem orbitContact_radial (s : ℝ) (Q r b : ℍ) (hQ : Q≠0) :
     simpa only [hf0,curveVelocity_zero] using hasDerivAt_norm (hd 0) hzero
   have hn₂ := hasDerivAt_deriv_norm_general hf hzero
   rw [hdf0,hddf0,hf0,hn.deriv,inner_neg_right] at hn₂
-  have hr := ((hasDerivAt_radialMean_variance s ‖f 0‖).comp 0 hn).const_mul s
+  have hr := ((hasDerivAt_radialMean_variance s ‖f 0‖).comp (h := fun t => ‖f t‖) 0 hn).const_mul s
   have hhr := (hr.mul hn₂).neg
   have hform : (-((fun y=>s*(radialMean s ∘ fun t=>‖f t‖) y)*
       deriv (fun t=>‖f t‖))) =
@@ -585,7 +600,7 @@ theorem orbitContact_radial (s : ℝ) (Q r b : ℍ) (hQ : Q≠0) :
       (fun t=>- (s*radialMean s ‖f t‖*deriv (fun u=>‖f u‖) t)) := by
     filter_upwards [hf.continuous.continuousAt.eventually_ne hzero] with t ht
     have hnT := hasDerivAt_norm (hd t) ht
-    have hlog := ((hasDerivAt_log_radialZ s ‖f t‖).comp t hnT).neg
+    have hlog := ((hasDerivAt_log_radialZ s ‖f t‖).comp (h := fun t => ‖f t‖) t hnT).neg
     have hZ : (fun u=>-Real.log (Z s (f u)))=fun u=>-Real.log (radialZ s ‖f u‖) := by
       funext u; rw [Z_eq_radial]; rfl
     rw [hZ,hnT.deriv]
@@ -661,11 +676,11 @@ theorem orbitScore_radial (s : ℝ) (Q b : ℍ) (hQ : Q≠0) :
   have hf0 : f 0=Q := by simp [f]
   have hs := ((SU2WilsonAveragedStein.contDiff_Z s).log (fun q=>(Z_pos s q).ne')).differentiable
     (by simp)
-  have hlog := (hs (f 0)).hasFDerivAt.comp_hasDerivAt 0 hf
+  have hlog := (hs (f 0)).hasFDerivAt.comp_hasDerivAt (f := f) 0 hf
   rw [hf0,WilsonKernelGlobalJets.logZ_fderiv] at hlog
   have hnorm := hasDerivAt_norm hf (by rwa [hf0])
   rw [hf0] at hnorm
-  have hn := (hasDerivAt_log_radialZ s ‖f 0‖).comp 0 hnorm
+  have hn := (hasDerivAt_log_radialZ s ‖f 0‖).comp (h := fun t => ‖f t‖) 0 hnorm
   have he : (fun t=>Real.log (Z s (f t)))=fun t=>Real.log (radialZ s ‖f t‖) := by
     funext t
     rw [Z_eq_radial]

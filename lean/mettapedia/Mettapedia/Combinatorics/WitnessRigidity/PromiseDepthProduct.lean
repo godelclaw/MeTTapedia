@@ -56,7 +56,7 @@ theorem product_bound (hp : 0 ≤ p) (hp' : p ≤ 1)
     · rw [prod_insert hn]
       apply ha.trans
       apply mul_le_mul_of_nonneg_left _ (decays hp hp' _).1
-      exact he.trans (prod_le_prod (fun _ _ => (decays hp hp' _).1)
+      exact he.trans (prod_le_prod₀ (fun _ _ => (decays hp hp' _).1)
         (fun _ _ => sub_le_sub_left (pow_le_pow_of_le_one hp hp' (hq.width _)) _))
 
 end

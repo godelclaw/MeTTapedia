@@ -324,8 +324,9 @@ theorem energyTerm_eq_pairs {n : ℕ} (j : ℕ) (p : Plaquette 4 n) (U : Field n
   unfold energyTerm pairTerm pairCoefficient row
   simp only [hs, Bool.false_eq_true, ↓reduceIte, mul_add,
     Finset.mul_sum, Finset.sum_add_distrib, add_mul]
-  congr 1
-  congr 1 <;> (apply Finset.sum_congr rfl; intro y _; apply Finset.sum_congr rfl; intro z _; ring)
+  refine congrArg₂ (fun x y : ℝ => x + y) rfl ?_
+  refine congrArg₂ (fun x y : ℝ => x + y) ?_ ?_ <;>
+    (apply Finset.sum_congr rfl; intro y _; apply Finset.sum_congr rfl; intro z _; ring)
 
 lemma pairTerm_gauge {n : ℕ} (j : ℕ) (p : Plaquette 4 n) (y z : Site 4 n)
     (g : Site 4 n → SU2) (U : Field n) :
@@ -677,6 +678,7 @@ open SU2WilsonAveragedStability SU2WilsonAveragedLaplace SU2WilsonAveragedLimit
 small enough to protect the global nonlinear classical reserve. -/
 def sourceRate : ℝ := min (1/16384) (localHistoryCoercivity 4/(16*energyUpper))
 
+attribute [local irreducible] localHistoryCoercivity in
 lemma sourceRate_pos : 0<sourceRate := by
   unfold sourceRate
   exact lt_min (by norm_num) (div_pos (localHistoryCoercivity_pos (by norm_num))
@@ -690,6 +692,7 @@ lemma sourceRate_le_wilsonSource : sourceRate≤SU2WilsonAssembly.ScaleTwo.TreeG
     SU2WilsonAssembly.ScaleTwo.TreeGauge.thermalSourceScale]
 
 def coherentRate : ℝ := sourceRate*sourceReserve/2
+attribute [local irreducible] localHistoryCoercivity in
 lemma coherentRate_pos : 0<coherentRate := div_pos (mul_pos sourceRate_pos sourceReserve_pos) (by norm_num)
 
 /-- Initial selected-energy sources hold at exactly the calibrated rate

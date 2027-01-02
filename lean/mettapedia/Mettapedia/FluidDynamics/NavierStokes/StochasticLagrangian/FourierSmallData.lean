@@ -354,7 +354,7 @@ theorem continuousOn_fullEnergy (c : TameSolutionOn nu (m + 2) u₀ T) {S : ℝ}
       (c.continuous k i).comp continuous_subtype_val
     show Continuous fun t : Icc (0 : ℝ) S ↦
       orderWeight m k ^ 2 * ∑ i : Fin 3, Complex.normSq (c.coefficients t k i)
-    exact continuous_const.mul (continuous_finsetSum _ fun i _ ↦ Complex.continuous_normSq.comp (hc i))
+    exact continuous_const.mul (continuous_finsetSum Finset.univ fun i _ ↦ Complex.continuous_normSq.comp (hc i))
   · rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (sq_nonneg _) (coefficientEnergy_nonneg' _))]
     exact term_le_envelope m _ (hB t t.2) k
 

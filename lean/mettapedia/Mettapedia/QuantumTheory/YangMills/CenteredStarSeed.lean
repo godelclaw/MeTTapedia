@@ -62,12 +62,21 @@ theorem continuous_rotate :
   intro l
   change Continuous (fun p : Config n × (Box n → SU2) =>
     middle P p.2 l.1 * p.1 l * (middle P p.2 (l.1+unit n l.2))⁻¹)
-  unfold middle
-  split_ifs <;> fun_prop
+  have hg (x : Box n) : Continuous (fun z : Config n × (Box n → SU2) => middle P z.2 x) := by
+    unfold middle
+    split_ifs
+    · exact (continuous_apply x).comp continuous_snd
+    · exact continuous_const
+  have hv : Continuous (fun z : Config n × (Box n → SU2) => z.1 l) :=
+    (continuous_apply l).comp continuous_fst
+  have h := ((hg l.1).mul hv).mul (hg (l.1 + unit n l.2)).inv
+  exact h
 
 def smooth : C(Config n,ℝ) :=
   ⟨fun V => ∫ g, rotate P s U V g,
-    continuous_integral_compact volume _ (continuous_rotate P s U)⟩
+    by
+      have h := continuous_integral_compact volume _ (continuous_rotate P s U)
+      exact h⟩
 
 theorem smooth_pos (V : Config n) : 0 < smooth P s U V := by
   have hc : Continuous (rotate P s U V) :=
@@ -93,7 +102,7 @@ theorem smooth_peak {s : ℝ} (hs : 0 ≤ s) (V : Config n) :
   intro g
   unfold c rotate
   rw [Real.exp_nat_mul,← prod_const]
-  exact prod_le_prod (fun _ _ => (rho_pos ..).le)
+  exact prod_le_prod₀ (fun _ _ => (rho_pos ..).le)
     (fun _ _ => (peak_bound hs (norm_mean_le ..) _).trans (exp_le_exp.mpr (logarithmic hs)))
 
 /-- No change to a gauge-invariant test after the output exterior is

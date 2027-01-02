@@ -92,7 +92,8 @@ theorem IsIncidenceCriticalNonColorable.card_edgeFinset_eq_ten_of_card_eq_five
     simpa [hcard] using hlow
   have hupp : G.edgeFinset.card ≤ (Fintype.card V).choose 2 := G.card_edgeFinset_le_card_choose_two
   have hupp10 : G.edgeFinset.card ≤ 10 := by
-    simpa [hcard] using hupp
+    have chooseFive : (5 : ℕ).choose 2 = 10 := by decide +kernel
+    simpa [hcard, chooseFive] using hupp
   exact Nat.le_antisymm hupp10 hlow10
 
 /-- On five vertices, incidence-critical non-4-colorable graphs are complete.
@@ -102,7 +103,8 @@ theorem IsIncidenceCriticalNonColorable.eq_top_of_card_eq_five
     (h : IsIncidenceCriticalNonColorable G 4) (hcard : Fintype.card V = 5) :
     G = (⊤ : SimpleGraph V) := by
   have hedge_choose : G.edgeFinset.card = (Fintype.card V).choose 2 := by
-    simpa [hcard] using h.card_edgeFinset_eq_ten_of_card_eq_five hcard
+    have chooseFive : (5 : ℕ).choose 2 = 10 := by decide +kernel
+    simpa [hcard, chooseFive] using h.card_edgeFinset_eq_ten_of_card_eq_five hcard
   exact eq_top_of_card_edgeFinset_eq_card_choose_two (G := G) hedge_choose
 
 end IncidenceCriticalDensity

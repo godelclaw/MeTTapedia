@@ -555,7 +555,10 @@ lemma prod_packedWeights (a : ℂ) (w : Corner × Fin 4 → ℂ) :
     (∏e : Corner × Fin 4,packedWeights a w e)=(a/4)^4*∏ε : NonzeroCorner,∏μ : Fin 4,w (ε.val,μ) := by
   rw [Fintype.prod_prod_type,prod_corner_split]
   simp only [packedWeights,ite_true,prod_const,card_univ,Fintype.card_fin]
-  congr 1
+  refine congrArg (fun z : ℂ => (a/4)^4 * z) ?_
+  apply prod_congr rfl
+  intro ε _
+  simp only [if_neg ε.property]
 
 lemma harmonic_soft_matrix (n : ℕ) (a : ℂ) :
     linkCellFrame n 0*((a/4) • harmonicProjection)*(linkCellFrame n 0).conjTranspose=
@@ -603,7 +606,7 @@ lemma packed_root_conditional (n : ℕ) (α : ℝ) (w : Corner × Fin 4 → ℂ)
       (α:ℂ) • ((cellBlockMatrix (momentumChar n 0) (fun _=>1)).conjTranspose*
         cellBlockMatrix (momentumChar n 0) (fun _=>1)) := by
     rw [Matrix.mul_smul,Matrix.smul_mul]
-    congr 1
+    refine congrArg (fun M : Matrix FreeCell FreeCell ℂ => (α : ℂ) • M) ?_
     rw [←rawAverage_root,Matrix.conjTranspose_mul]
     simp only [Matrix.mul_assoc]
   rw [hpen]

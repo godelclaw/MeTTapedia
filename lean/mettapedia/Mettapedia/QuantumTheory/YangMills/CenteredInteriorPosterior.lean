@@ -48,7 +48,7 @@ theorem interior_prob (P : Set (Box n)) {W : C(Config n,ℝ)} (hw : ∀ U, 0 < W
     IsProbabilityMeasure (interior P W v) := by
   have := isProbabilityMeasure_normalizedLaw volume (W.comp (pinned P v))
     (fun U => hw (pinned P v U))
-  exact Measure.isProbabilityMeasure_map (pinned P v).continuous.measurable.aemeasurable
+  exact (Measure.isProbabilityMeasure_map_iff (pinned P v).continuous.measurable.aemeasurable).mpr this
 
 theorem interior_integral (P : Set (Box n)) {W : C(Config n,ℝ)} (hw : ∀ U, 0 < W U)
     (v : Config n) {F : Config n → ℝ} (hf : Measurable F) :

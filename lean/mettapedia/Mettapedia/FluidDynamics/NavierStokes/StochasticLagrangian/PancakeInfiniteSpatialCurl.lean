@@ -41,13 +41,16 @@ theorem coordinateDerivative_fullFourierField (freq : ι → Wavevector) (a : ι
 theorem summable_pointwise_modes (freq : ι → Wavevector) (a : ι → VelocityCoefficient)
     (ha : Summable (fun n ↦ ‖a n‖)) (x : T3) :
     Summable (fun n ↦ UnitAddTorus.mFourier (freq n) x • a n) :=
-  (ContinuousMap.evalCLM (R := ℂ) (M := VelocityCoefficient) x).summable
-    (summable_modeField freq a ha)
+  by
+    have h := (ContinuousMap.evalCLM (R := ℂ) (M := VelocityCoefficient) x).summable
+      (summable_modeField freq a ha)
+    simpa only [Function.comp_def, ContinuousMap.evalCLM_apply, modeField,
+      ContinuousMap.coe_mk] using h
 
 theorem fullFourierField_component (freq : ι → Wavevector) (a : ι → VelocityCoefficient)
     (ha : Summable (fun n ↦ ‖a n‖)) (x : T3) (i : Fin 3) :
     fullFourierField freq a x i = ∑' n, UnitAddTorus.mFourier (freq n) x * a n i := by
-  rw [fullFourierField_apply freq a ha, tsum_apply (summable_pointwise_modes freq a ha x)]
+  rw [fullFourierField_apply freq a ha, Pi.tsum_apply (summable_pointwise_modes freq a ha x)]
   rfl
 
 theorem spatialCurl_fullFourierField (freq : ι → Wavevector) (a : ι → VelocityCoefficient)

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILEvidenceWorldTransport
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILEvidenceWorldTransport
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Typed structural routes on proof-relevant GSLT-IL profiles
@@ -12,7 +14,7 @@ and transports every elaboration witness over the structurally mapped internal
 pattern.
 
 The construction has identity and composition laws.  Restricting it to one
-source command produces the existing `EvidenceWorldMap`, so NIK's
+source command produces the existing `EvidenceWorldMap`, so SemanticService's
 request-local world transport is derived from this typed route capability
 rather than supplied as an unrelated function.
 
@@ -21,6 +23,9 @@ fibrewise world injectivity is sufficient to reflect complete command/world
 states and ordered command histories; neither condition is required for a
 sound forward route.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

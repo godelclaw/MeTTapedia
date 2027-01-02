@@ -172,7 +172,7 @@ theorem fixedLogHamiltonian_hessian_sum (n j : ℕ) (β α : ℝ) (V : Field n)
     (by simp)).contDiffAt
   have hG : ContDiffAt ℝ 2 G B := ContDiffAt.sum (fun i _ =>
     ContDiffAt.comp (g := haarPotential) B ((contDiffAt_haarPotential (hB i)).of_le (by simp))
-      (contDiff_apply ℝ Vector i).contDiffAt)
+      (contDiff_apply ℝ (fun _ => Vector) i).contDiffAt)
   have he := congrArg (fun T : HistoryTangent n j [×2]→L[ℝ] ℝ => T ![Y,Z])
     (iteratedFDeriv_add_apply hF hG : iteratedFDeriv ℝ 2 (F+G) B = _)
   change fderiv ℝ (fderiv ℝ (F+G)) B Y Z = _

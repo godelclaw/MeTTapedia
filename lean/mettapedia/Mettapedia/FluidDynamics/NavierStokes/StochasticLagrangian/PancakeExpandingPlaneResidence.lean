@@ -98,8 +98,6 @@ theorem hasDerivAt_contractingLineEnergy
         (inner ℝ eta (e t) + inner ℝ (xi t) theta)) t := by
   have h := (hasDerivAt_alignmentEnergy hxi he).const_sub 1
   convert h using 1
-  · rfl
-  · rfl
   · funext s
     simp [contractingLineEnergy, alignmentEnergy]
   · ring

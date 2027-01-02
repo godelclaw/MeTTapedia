@@ -79,12 +79,13 @@ theorem packing (h : Regular f H) (s : GroupSet S) :
 
 theorem direct (h : Regular f H) (s : GroupSet S) :
     Code (edges H S) (fun a =>
-        2 * log #(S.image f) - log #((ker H S a.1).image f) + log #(ker H S a.1)) :=
-  Code.sections (K := ker H S) (m := fun x _ => log #(ker H S x)) (packing h s)
+        2 * log #(S.image f) - log #((ker H S a.1).image f) + log #(ker H S a.1)) := by
+  have c := Code.sections (R := edges H S) (K := ker H S) (m := fun x _ => log #(ker H S x)) (packing h s)
     (fun t ht => by
       obtain ⟨i,e⟩ := mem_filter.mp ht
       exact ⟨(mem_product.mp i).1,mem_filter.mpr ⟨(mem_product.mp i).2,e⟩⟩)
     (fun _ _ => Code.size le_rfl)
+  exact c
 
 theorem nested (h : Regular f H) (s : GroupSet S) {β : ℝ} (p : Growth f S β) (b : 0 ≤ β) :
     Code (edges H S) (fun a =>

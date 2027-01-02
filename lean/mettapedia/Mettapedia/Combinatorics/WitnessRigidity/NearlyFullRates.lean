@@ -22,6 +22,7 @@ theorem power : target ^ 92 = (3/2)^57 := by
     (by norm_num) (by decide) using 1
   norm_num [target]
 
+attribute [local irreducible] Real.instLT in
 theorem over {x : ℝ} (h : x^92 < (3/2:ℝ)^57) : x < target := by
   rw [← power] at h
   by_contra! e
@@ -38,6 +39,7 @@ theorem below_value (x : ℝ) (k : ℕ) : shrink x k < x := by
   unfold shrink
   exact sub_lt_self _ (by positivity)
 
+attribute [local irreducible] Real.instLT in
 theorem level (k : ℕ) :
     ∀ᶠ n : ℕ in atTop, ∃ I : Instance, I.size = n ∧
       shrink 3 k ^ n ≤ (I.graph.count : ℝ) ∧ I.graph.count < 3^n ∧

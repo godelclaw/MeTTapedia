@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.GrammarDerives
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.GrammarDerives
+public meta import Mettapedia.OSLF.Framework.GrammarDerives
 
 /-!
 # Derived expression grammar: `MMDb → TypecodeInfo → LanguageDef`
@@ -46,6 +49,9 @@ Fixtures: `demo0Db` below is a **test fixture** transcribed from the real
 `demo0.mm` (sha256 b68d7488bdbf…); the authenticated ingestion path today is
 the CeTTa reader, and a verified Lean reader is the leg-3 direction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.ExprDerive
 
@@ -567,7 +573,6 @@ theorem decodeItems_body (db : MMDb) (info : TypecodeInfo)
       simp only [List.map_cons, decodeItems, tokPattern, ih, Option.map_some,
         envVarTypecode?_dbRelationEnv]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- v1 adequacy: the facts decode to exactly the compiled rows — two
 independently defined computations agree. -/
 theorem decodeRows_dbRelationEnv (db : MMDb) (info : TypecodeInfo) :
@@ -580,9 +585,9 @@ theorem decodeRows_dbRelationEnv (db : MMDb) (info : TypecodeInfo) :
     unfold dbRelationEnv
     induction db.floats with
     | nil => rfl
-    | cons f fs _ =>
+    | cons f fs ih =>
         simp only [List.map_cons]
-        simp [encFloat, tokPattern, decodeFloatRow?, floatRow]
+        simpa [encFloat, tokPattern, decodeFloatRow?, floatRow] using ih
   · -- axiom leg
     show ((dbRelationEnv db info).tuples "mm-syn-ax" []).filterMap
           (decodeAxRow? (envVarTypecode? (dbRelationEnv db info)))

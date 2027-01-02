@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.LanguageMorphism
+module
+
+public import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.LanguageMorphism
 
 /-!
 # WM Calculus as LanguageDef Family (GSLT-Oriented)
@@ -28,12 +30,16 @@ along the weakness order is `id`-on-terms with rule-subset containment.
 
 ## References
 
-- `PLNWorldModel.lean` — `BinaryWorldModel` class, `WMJudgment`, `WMQueryJudgment`
-- `PLNWorldModelCalculus.lean` — query-rewrite layer
-- `PLNWorldModelOverlap.lean` — `OverlapLayer`
+- `BinaryWorldModel.lean` — `BinaryWorldModel` class, `WMJudgment`, `WMQueryJudgment`
+- `WorldModelCalculus.lean` — query-rewrite layer
+- `WorldModelOverlap.lean` — `OverlapLayer`
 - `GenericWorldModelForgetting.lean` — `ForgettingLayer`
+- `PLNWorldModelSupportForgetting.lean` — `SupportTrackedForgettingLayer`
 - `PLNSelectorLanguageDef.lean` — analogous PLN selector LanguageDef (pattern)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusLanguageDef
 
@@ -79,6 +85,49 @@ def pOverlapCorrect (e₁ e₂ ov : Pattern) : Pattern :=
 /-- Overlap factor computation. -/
 def pOverlapFactor (w₁ w₂ q : Pattern) : Pattern :=
   .apply "OverlapFactor" [w₁, w₂, q]
+
+/-! ## Core Constructor Declarations -/
+
+/-- Binary revision of world-model states. -/
+def reviseDecl : GrammarRule := {
+  label := "Revise"
+  category := "State"
+  params := [.simple "first" (.base "State"), .simple "second" (.base "State")]
+  syntaxPattern := [.terminal "(", .terminal "Revise", .nonTerminal "first",
+    .nonTerminal "second", .terminal ")"]
+}
+
+/-- Observation of a state at a query. -/
+def extractDecl : GrammarRule := {
+  label := "Extract"
+  category := "BinaryEvidence"
+  params := [.simple "world" (.base "State"), .simple "query" (.base "Query")]
+  syntaxPattern := [.terminal "(", .terminal "Extract", .nonTerminal "world",
+    .nonTerminal "query", .terminal ")"]
+}
+
+/-- Binary combination of evidence. -/
+def combineDecl : GrammarRule := {
+  label := "Combine"
+  category := "BinaryEvidence"
+  params := [.simple "first" (.base "BinaryEvidence"),
+    .simple "second" (.base "BinaryEvidence")]
+  syntaxPattern := [.terminal "(", .terminal "Combine", .nonTerminal "first",
+    .nonTerminal "second", .terminal ")"]
+}
+
+/-- The evidence identity; this does not declare a state identity. -/
+def evidenceZeroDecl : GrammarRule := {
+  label := "EvidenceZero"
+  category := "BinaryEvidence"
+  params := []
+  syntaxPattern := [.terminal "EvidenceZero"]
+}
+
+/-- Shared typed core signature. Axis-specific constructors require their
+own declarations before a nonminimal vertex can be validated. -/
+def coreTerms : List GrammarRule :=
+  [reviseDecl, extractDecl, combineDecl, evidenceZeroDecl]
 
 /-! ## Core Rewrite Rules (shared across all vertices) -/
 
@@ -139,12 +188,12 @@ def coreRules : List RewriteRule :=
 
 /-- The core WM calculus LanguageDef: only the 5 unconditional core rules
     (evidence-add, revision-comm, revision-assoc, combine-comm, combine-zero).
-    Used as the "raw core" shared by all vertices, and as the reference
+    Used as the core shared by all vertices, and as the reference
     LanguageDef for encoding faithfulness (WMStep ↔ langReduces). -/
 def wmCoreLanguageDef : LanguageDef := {
   name := "WMCalculusCore"
   types := ["State", "Query", "BinaryEvidence"]
-  terms := []
+  terms := coreTerms
   equations := []
   rewrites := coreRules
 }
@@ -195,6 +244,39 @@ inductive WMOverlapMode where
   | overlapAware : WMOverlapMode  -- with OverlapLayer correction rules
   deriving DecidableEq, Repr
 
+/-! The overlap correction has its own sort. `OverlapLayer` is parameterized
+by an arbitrary correction carrier `Ov`, not necessarily the evidence carrier. -/
+
+def overlapMergeDecl : GrammarRule := {
+  label := "OverlapMerge"
+  category := "State"
+  params := [.simple "first" (.base "State"), .simple "second" (.base "State")]
+  syntaxPattern := [.terminal "(", .terminal "OverlapMerge", .nonTerminal "first",
+    .nonTerminal "second", .terminal ")"]
+}
+
+def overlapFactorDecl : GrammarRule := {
+  label := "OverlapFactor"
+  category := "Overlap"
+  params := [.simple "first" (.base "State"), .simple "second" (.base "State"),
+    .simple "query" (.base "Query")]
+  syntaxPattern := [.terminal "(", .terminal "OverlapFactor", .nonTerminal "first",
+    .nonTerminal "second", .nonTerminal "query", .terminal ")"]
+}
+
+def overlapCorrectDecl : GrammarRule := {
+  label := "OverlapCorrect"
+  category := "BinaryEvidence"
+  params := [.simple "first" (.base "BinaryEvidence"),
+    .simple "second" (.base "BinaryEvidence"), .simple "factor" (.base "Overlap")]
+  syntaxPattern := [.terminal "(", .terminal "OverlapCorrect", .nonTerminal "first",
+    .nonTerminal "second", .nonTerminal "factor", .terminal ")"]
+}
+
+def overlapTerms : WMOverlapMode → List GrammarRule
+  | .additive => []
+  | .overlapAware => [overlapMergeDecl, overlapFactorDecl, overlapCorrectDecl]
+
 instance : LE WMOverlapMode where
   le a b := match a, b with
     | .overlapAware, _ => True | _, .additive => True | .additive, .overlapAware => False
@@ -209,6 +291,21 @@ inductive WMForgettingMode where
   | scopeBased     : WMForgettingMode  -- ForgettingLayer rules
   | supportTracked : WMForgettingMode  -- SupportTrackedForgettingLayer rules
   deriving DecidableEq, Repr
+
+/-- A scope acts on a state; the outside-scope test remains a relation
+premise rather than an unconditional equation. -/
+def forgetDecl : GrammarRule := {
+  label := "Forget"
+  category := "State"
+  params := [.simple "scope" (.base "Scope"), .simple "world" (.base "State")]
+  syntaxPattern := [.terminal "(", .terminal "Forget", .nonTerminal "scope",
+    .nonTerminal "world", .terminal ")"]
+}
+
+def forgettingTerms : WMForgettingMode → List GrammarRule
+  | .none => []
+  | .scopeBased => [forgetDecl]
+  | .supportTracked => [forgetDecl]
 
 instance : LE WMForgettingMode where
   le a b := match a, b with
@@ -240,20 +337,21 @@ def overlapRules : WMOverlapMode → List RewriteRule
   | .additive => []
   | .overlapAware => [ruleOverlapExtract]
 
-/-- Forgetting-specific rewrite rules.
-
-    `scopeBased`:
-    - Extract(Forget(S, W), q) ↦ Extract(W, q)  [when q ∉ scope S]
-    This captures `ForgettingLayer.outsideInvariant`. -/
+/-- Outside-scope invariance: `Extract(Forget(S, W), q) ↦ Extract(W, q)` when
+`q` lies outside `S` (`ForgettingLayer.outsideInvariant`).  The condition is
+the relation premise `outsideScope(S, q)`.  Inside the scope forgetting changes
+the evidence, and the rule does not fire there. -/
 def ruleForgetOutside : RewriteRule := {
   name := "WM_ForgetOutside"
   typeContext := [("S", .base "Scope"), ("W", .base "State"), ("q", .base "Query")]
-  premises := []  -- side condition (q ∉ scope S) is semantic, not syntactic
+  premises := [.relationQuery "outsideScope" [.fvar "S", .fvar "q"]]
   left := pExtract (pForget (.fvar "S") (.fvar "W")) (.fvar "q")
   right := pExtract (.fvar "W") (.fvar "q")
 }
 
-/-- Forgetting idempotence: Forget(S, Forget(S, W)) ↦ Forget(S, W) -/
+/-- Forgetting idempotence: `Forget(S, Forget(S, W)) ↦ Forget(S, W)`.  It has no
+premise because every forgetting layer forgets idempotently
+(`ForgettingLayer.idempotent`). -/
 def ruleForgetIdempotent : RewriteRule := {
   name := "WM_ForgetIdempotent"
   typeContext := [("S", .base "Scope"), ("W", .base "State")]
@@ -262,28 +360,66 @@ def ruleForgetIdempotent : RewriteRule := {
   right := pForget (.fvar "S") (.fvar "W")
 }
 
+/-- The forgetting rules; a support-tracked vertex adds `supportTrackedRules`. -/
 def forgettingRules : WMForgettingMode → List RewriteRule
   | .none => []
   | .scopeBased => [ruleForgetOutside, ruleForgetIdempotent]
   | .supportTracked => [ruleForgetOutside, ruleForgetIdempotent]
-      -- supportTracked adds the exact-inverse theorem but that is a
-      -- BinaryWorldModel-level theorem, not a new rewrite rule
 
-/-! ## Support-Tracked Forgetting Rules -/
+/-- The only forgetting rule without a premise is idempotence, a law of every
+forgetting layer. -/
+theorem forgettingRules_premiseFree (mode : WMForgettingMode) :
+    ∀ rule ∈ forgettingRules mode, rule.premises = [] → rule = ruleForgetIdempotent := by
+  cases mode <;> simp [forgettingRules, ruleForgetOutside]
 
-/-- Exact inverse: Forget(S, Revise(W, Δ)) ↦ W when support(Δ) ⊆ scopeFootprint(S).
-    From `SupportTrackedForgettingLayer.exactInverse_of_supported`. -/
-def ruleExactInverse : RewriteRule := {
-  name := "WM_ExactInverse"
+/-! ## Support-Tracked Forgetting Rules
+
+In a `SupportTrackedForgettingLayer` a state is *supported* in a scope when
+its supports lie inside the scope's footprint, and *clean* for the scope when
+they avoid it.  The layer's laws hold only under these conditions, so each rule
+below states its condition as a relation premise and fires only on a row that
+the relation environment supplies:
+
+- **absorption**: `Forget(S, Revise(W, D)) ↦ Forget(S, W)` when `D` is
+  supported in `S` (`SupportTrackedForgettingLayer.forget_add_of_supported`);
+- **clean-base identity**: `Forget(S, W) ↦ W` when `W` is clean for `S` (the
+  field `forget_eq_self_of_clean`).
+
+Applied in turn they undo a supported revision of a clean base
+(`SupportTrackedForgettingLayer.exactInverse_of_clean`).  Rewriting
+`Forget(S, Revise(W, D))` to `W` without the clean-base condition asserts the
+inverse on every base, which only identity forgetting and zero revisions
+satisfy (`ForgettingLayer.exactInverse_everywhere_degenerate`). -/
+
+/-- Absorption: `Forget(S, Revise(W, D)) ↦ Forget(S, W)` when `D` is supported
+in `S`. -/
+def ruleForgetAbsorbSupported : RewriteRule := {
+  name := "WM_ForgetAbsorbSupported"
   typeContext := [("S", .base "Scope"), ("W", .base "State"), ("D", .base "State")]
-  premises := []  -- side condition: support(Δ) ⊆ scopeFootprint(S)
+  premises := [.relationQuery "supportedInScope" [.fvar "S", .fvar "D"]]
   left := pForget (.fvar "S") (pRevise (.fvar "W") (.fvar "D"))
+  right := pForget (.fvar "S") (.fvar "W")
+}
+
+/-- Clean-base identity: `Forget(S, W) ↦ W` when `W` is clean for `S`. -/
+def ruleForgetClean : RewriteRule := {
+  name := "WM_ForgetClean"
+  typeContext := [("S", .base "Scope"), ("W", .base "State")]
+  premises := [.relationQuery "cleanForScope" [.fvar "S", .fvar "W"]]
+  left := pForget (.fvar "S") (.fvar "W")
   right := .fvar "W"
 }
 
+/-- The support-tracked forgetting rules.  They carry their premises. -/
 def supportTrackedRules : WMForgettingMode → List RewriteRule
-  | .supportTracked => [ruleExactInverse]
+  | .supportTracked => [ruleForgetAbsorbSupported, ruleForgetClean]
   | _ => []
+
+/-- No support-tracked rule is unconditional. -/
+theorem supportTrackedRules_premises_ne_nil (mode : WMForgettingMode) :
+    ∀ rule ∈ supportTrackedRules mode, rule.premises ≠ [] := by
+  cases mode <;>
+    simp [supportTrackedRules, ruleForgetAbsorbSupported, ruleForgetClean]
 
 /-! ## Extended Pattern Vocabulary -/
 
@@ -312,6 +448,10 @@ def pTrustedAll : Pattern := .apply "TrustedAll" []
 
 /-- BinaryEvidence value one (positive singleton). -/
 def pEvidenceOne : Pattern := .apply "EvidenceOne" []
+
+/-- BinaryEvidence value `⟨0, 1⟩`: one observation against (negative singleton).
+It is the evidence of a singleton state at a query its point refutes. -/
+def pEvidenceOneNegative : Pattern := .apply "EvidenceOneNegative" []
 
 /-- Fixpoint closure operators. -/
 def pImmediateStep (rules w seed current : Pattern) : Pattern :=
@@ -343,6 +483,10 @@ def pScheduleError (base steps₁ steps₂ q : Pattern) : Pattern :=
 def pRunSchedule (base steps : Pattern) : Pattern :=
   .apply "RunSchedule" [base, steps]
 
+/-- The zero order cost.  Swap anomalies and schedule errors are costs, not
+evidence, so a vanishing anomaly is this constant rather than `EvidenceZero`. -/
+def pCostZero : Pattern := .apply "CostZero" []
+
 /-- Conservation / anti-hallucination operators. -/
 def pLeakageBudget (scope delta budget : Pattern) : Pattern :=
   .apply "LeakageBudget" [scope, delta, budget]
@@ -351,8 +495,10 @@ def pLeakageBudget (scope delta budget : Pattern) : Pattern :=
 def pExperimentEvidence (w q : Pattern) : Pattern :=
   .apply "ExperimentEvidence" [w, q]
 
-def pBlackwellPullback (kappa q : Pattern) : Pattern :=
-  .apply "BlackwellPullback" [kappa, q]
+/-- The pullback of the query `q` along the garbling `kappa` to the channel
+`strong`: the same outcome predicate, read after `kappa`, on `strong`. -/
+def pBlackwellPullback (strong kappa q : Pattern) : Pattern :=
+  .apply "BlackwellPullback" [strong, kappa, q]
 
 def pChannelComp (ch₁ ch₂ : Pattern) : Pattern :=
   .apply "ChannelComp" [ch₁, ch₂]
@@ -410,29 +556,37 @@ def ruleCompatibleSymm : RewriteRule := {
   right := pSourceCompatible (.fvar "W2") (.fvar "W1")
 }
 
-/-- FallbackRevision(W₁,W₂) ↦ Revise(W₁,W₂) when compatible. -/
+/-- The premise that `W1` and `W2` are source-compatible. -/
+def sourceCompatiblePremise : Premise :=
+  .relationQuery "sourceCompatible" [.fvar "W1", .fvar "W2"]
+
+/-- FallbackRevision(W₁,W₂) ↦ Revise(W₁,W₂) when compatible
+(`fallbackRevision_eq_add_of_compatible`). -/
 def ruleFallbackCompatible : RewriteRule := {
   name := "WM_FallbackCompatible"
   typeContext := [("W1", .base "State"), ("W2", .base "State")]
-  premises := []  -- side condition: SourceCompatible(W₁,W₂)
+  premises := [sourceCompatiblePremise]
   left := pFallbackRevision (.fvar "W1") (.fvar "W2")
   right := pRevise (.fvar "W1") (.fvar "W2")
 }
 
-/-- FallbackRevision(W₁,W₂) ↦ W₁ when incompatible. -/
+/-- FallbackRevision(W₁,W₂) ↦ W₁ when incompatible
+(`fallbackRevision_eq_left_of_not_compatible`). -/
 def ruleFallbackIncompatible : RewriteRule := {
   name := "WM_FallbackIncompatible"
   typeContext := [("W1", .base "State"), ("W2", .base "State")]
-  premises := []  -- side condition: ¬ SourceCompatible(W₁,W₂)
+  premises := [.relationQuery "notSourceCompatible" [.fvar "W1", .fvar "W2"]]
   left := pFallbackRevision (.fvar "W1") (.fvar "W2")
   right := .fvar "W1"
 }
 
-/-- PartialRevision(W₁,W₂) ↦ Revise(W₁,W₂) when compatible. -/
+/-- PartialRevision(W₁,W₂) ↦ Revise(W₁,W₂) when compatible
+(`partialRevision_eq_some_add_of_compatible`); an incompatible partial revision
+is undefined and has no reduct. -/
 def rulePartialRevisionCompatible : RewriteRule := {
   name := "WM_PartialRevisionCompatible"
   typeContext := [("W1", .base "State"), ("W2", .base "State")]
-  premises := []  -- side condition: SourceCompatible(W₁,W₂)
+  premises := [sourceCompatiblePremise]
   left := pPartialRevision (.fvar "W1") (.fvar "W2")
   right := pRevise (.fvar "W1") (.fvar "W2")
 }
@@ -446,13 +600,14 @@ def ruleTrustedGateAll : RewriteRule := {
   right := .fvar "W"
 }
 
-/-- BinaryEvidence additivity under compatible fallback revision.
+/-- BinaryEvidence additivity under compatible fallback revision
+(`weightedEvidence_fallback_eq_add_of_compatible`):
     Extract(FallbackRevision(W₁,W₂), q) ↦ Combine(Extract(W₁,q), Extract(W₂,q))
-    [when compatible] -/
+    when compatible. -/
 def ruleSourceEvidenceAdd : RewriteRule := {
   name := "WM_SourceEvidenceAdd"
   typeContext := [("W1", .base "State"), ("W2", .base "State"), ("q", .base "Query")]
-  premises := []  -- side condition: SourceCompatible(W₁,W₂)
+  premises := [sourceCompatiblePremise]
   left := pExtract (pFallbackRevision (.fvar "W1") (.fvar "W2")) (.fvar "q")
   right := pCombine (pExtract (.fvar "W1") (.fvar "q")) (pExtract (.fvar "W2") (.fvar "q"))
 }
@@ -508,23 +663,27 @@ def ruleIterUnfolding : RewriteRule := {
     (pImmediateIter (.fvar "R") (.fvar "W") (.fvar "seed") (.fvar "n"))
 }
 
-/-- PolicyRevisedState(TrustedAll, W₁, W₂) ↦ Revise(W₁, W₂) when compatible.
+/-- PolicyRevisedState(TrustedAll, W₁, W₂) ↦ Revise(W₁, W₂) when compatible
+(`policyRevisedState_eq_add_of_compatible_trustedAll`).
     All-trusted policy with compatible sources reduces to plain revision. -/
 def rulePolicyTrustedAllCompatible : RewriteRule := {
   name := "WM_PolicyTrustedAllCompatible"
   typeContext := [("W1", .base "State"), ("W2", .base "State")]
-  premises := []  -- side condition: SourceCompatible(W₁,W₂)
+  premises := [sourceCompatiblePremise]
   left := pPolicyRevisedState pTrustedAll (.fvar "W1") (.fvar "W2")
   right := pRevise (.fvar "W1") (.fvar "W2")
 }
 
-/-- ImmediateIter(R, W, seed, Card(Q)) ↦ LeastClosure(R, W, seed)
-    On finite query spaces, iteration stabilizes at cardinality bound. -/
+/-- ImmediateIter(R, W, seed, Card(Q)) ↦ LeastClosure(R, W, seed) when `Q`
+enumerates the query space of `R` (`querySpaceOf(R, Q)`): on a finite query
+space the iteration reaches the least closure by the space's cardinality
+(`immediateIter_eq_leastRuleClosure_at_card_of_finite`).  A finite set that
+misses queries of the space bounds nothing. -/
 def ruleCascadeAtCard : RewriteRule := {
   name := "WM_CascadeAtCard"
   typeContext := [("R", .base "RuleSet"), ("W", .base "State"),
                   ("seed", .base "QuerySet"), ("Q", .base "QuerySpace")]
-  premises := []  -- side condition: Fintype Q
+  premises := [.relationQuery "querySpaceOf" [.fvar "R", .fvar "Q"]]
   left := pImmediateIter (.fvar "R") (.fvar "W") (.fvar "seed") (pCard (.fvar "Q"))
   right := pLeastClosure (.fvar "R") (.fvar "W") (.fvar "seed")
 }
@@ -562,13 +721,14 @@ def ruleSwapAnomalySymm : RewriteRule := {
   right := pSwapAnomaly (.fvar "W2") (.fvar "W1") (.fvar "q")
 }
 
-/-- SwapAnomaly(W₁,W₂,q) ↦ EvidenceZero when observation counts are equal. -/
+/-- SwapAnomaly(W₁,W₂,q) ↦ CostZero when the two merge orders give equal
+observation counts (`swapAnomalyCount_zero_of_count_eq`). -/
 def ruleSwapAnomalyZero : RewriteRule := {
   name := "WM_SwapAnomalyZero"
   typeContext := [("W1", .base "State"), ("W2", .base "State"), ("q", .base "Query")]
-  premises := []  -- side condition: count(W₁,W₂,q) = count(W₂,W₁,q)
+  premises := [.relationQuery "equalCounts" [.fvar "W1", .fvar "W2", .fvar "q"]]
   left := pSwapAnomaly (.fvar "W1") (.fvar "W2") (.fvar "q")
-  right := pEvidenceZero
+  right := pCostZero
 }
 
 /-- ScheduleError(b,s₁,s₂,q) ↦ ScheduleError(b,s₂,s₁,q) — symmetric in schedules. -/
@@ -601,38 +761,71 @@ instance : Preorder WMConservationMode where
   le_refl a := by cases a <;> simp [LE.le]
   le_trans a b c := by cases a <;> cases b <;> cases c <;> simp [LE.le]
 
-/-- Anti-hallucination: Extract(Δ, q) ↦ EvidenceZero when q is outside scope and
-    Δ is a scoped revision with exact inverse. -/
+/-! The conservation pack (`WorldModelConservationPack`) holds for a revision `Δ`
+that forgetting a scope `S` erases, `forget S Δ = 0`.  Each rule below states
+that condition as the relation premise `erasesInScope(S, D)`, and a rule that
+reads a query `q` places it outside the same scope with `outsideScope(S, q)`:
+
+- **anti-hallucination**: `Extract(D, q) ↦ EvidenceZero`
+  (`antiHallucination_outsideScope_of_erases`);
+- **Noether conservation**: `Extract(Revise(W, D), q) ↦ Extract(W, q)`
+  (`outsideScopeEvidence_conserved_of_erases`);
+- **zero leakage**: the budget judgment `LeakageBudget(S, D, EvidenceZero)`
+  (`outsideLeakageBudget_zero_of_erases`).
+
+Anti-hallucination and Noether conservation have no scope on their left-hand
+sides.  Their scope is a rule variable: the erasure premise binds it from a
+returned row, and the outside-scope premise reads that binding.  Under the
+empty relation environment neither rule fires.  Zero leakage is in no rule list. -/
+
+/-- The conservation premises: forgetting the scope `S` erases `D`, and `q` lies
+outside `S`.  The erasure premise comes first and binds `S`. -/
+def erasedOutsideScopePremises : List Premise :=
+  [.relationQuery "erasesInScope" [.fvar "S", .fvar "D"],
+   .relationQuery "outsideScope" [.fvar "S", .fvar "q"]]
+
+/-- Anti-hallucination: `Extract(D, q) ↦ EvidenceZero` when forgetting some scope
+`S` erases `D` and `q` lies outside `S`. -/
 def ruleAntiHallucination : RewriteRule := {
   name := "WM_AntiHallucination"
-  typeContext := [("D", .base "State"), ("q", .base "Query")]
-  premises := []  -- side conditions: q ∉ scope, exact-inverse property
+  typeContext := [("S", .base "Scope"), ("D", .base "State"), ("q", .base "Query")]
+  premises := erasedOutsideScopePremises
   left := pExtract (.fvar "D") (.fvar "q")
   right := pEvidenceZero
 }
 
-/-- Noether conservation: Extract(Revise(W,Δ), q) ↦ Extract(W, q)
-    Outside-scope evidence is transparent to scoped revision. -/
+/-- Noether conservation: `Extract(Revise(W, D), q) ↦ Extract(W, q)` when
+forgetting some scope `S` erases `D` and `q` lies outside `S`. -/
 def ruleNoetherConservation : RewriteRule := {
   name := "WM_NoetherConservation"
-  typeContext := [("W", .base "State"), ("D", .base "State"), ("q", .base "Query")]
-  premises := []  -- side condition: q ∉ scope of Δ
+  typeContext := [("S", .base "Scope"), ("W", .base "State"), ("D", .base "State"),
+    ("q", .base "Query")]
+  premises := erasedOutsideScopePremises
   left := pExtract (pRevise (.fvar "W") (.fvar "D")) (.fvar "q")
   right := pExtract (.fvar "W") (.fvar "q")
 }
 
-/-- Zero leakage: LeakageBudget(S, Δ, 0) holds under exact-inverse forgetting. -/
+/-- Zero leakage: the self-loop on `LeakageBudget(S, D, EvidenceZero)` fires when
+forgetting `S` erases `D`, so that `D` leaks nothing outside `S`. -/
 def ruleZeroLeakage : RewriteRule := {
   name := "WM_ZeroLeakage"
   typeContext := [("S", .base "Scope"), ("D", .base "State")]
-  premises := []  -- side condition: exact-inverse property
+  premises := [.relationQuery "erasesInScope" [.fvar "S", .fvar "D"]]
   left := pLeakageBudget (.fvar "S") (.fvar "D") pEvidenceZero
   right := pLeakageBudget (.fvar "S") (.fvar "D") pEvidenceZero
 }
 
+/-- The conservation rules.  They carry their premises. -/
 def conservationRules : WMConservationMode → List RewriteRule
   | .none => []
   | .conserving => [ruleAntiHallucination, ruleNoetherConservation]
+
+/-- No conservation rule is unconditional. -/
+theorem conservationRules_premises_ne_nil (mode : WMConservationMode) :
+    ∀ rule ∈ conservationRules mode, rule.premises ≠ [] := by
+  cases mode <;>
+    simp [conservationRules, ruleAntiHallucination, ruleNoetherConservation,
+      erasedOutsideScopePremises]
 
 /-! ## Experiment Channel Rules -/
 
@@ -664,14 +857,18 @@ def ruleExperimentEvidenceAdd : RewriteRule := {
                      (pExperimentEvidence (.fvar "W2") (.fvar "q"))
 }
 
-/-- Blackwell factorization pullback:
-    ExperimentEvidence(W, BlackwellPullback(κ, q)) ↦ ExperimentEvidence(W, q)
-    When weak = strong ∘ κ, pulled-back queries preserve evidence. -/
+/-- Blackwell factorization pullback (`wmQueryEq_of_blackwellFactor`):
+    ExperimentEvidence(W, BlackwellPullback(Strong, κ, q)) ↦ ExperimentEvidence(W, q)
+    when the channel of `q` factors as `κ ∘ Strong`
+    (`blackwellQueryFactors(q, Strong, κ)`).  The pullback reads the outcome of
+    `q` after `κ` on `Strong`, so the pattern names the strong channel. -/
 def ruleBlackwellPullback : RewriteRule := {
   name := "WM_BlackwellPullback"
-  typeContext := [("W", .base "State"), ("k", .base "Channel"), ("q", .base "Query")]
-  premises := []  -- side condition: factorization holds
-  left := pExperimentEvidence (.fvar "W") (pBlackwellPullback (.fvar "k") (.fvar "q"))
+  typeContext := [("W", .base "State"), ("Strong", .base "Channel"),
+                  ("k", .base "Channel"), ("q", .base "Query")]
+  premises := [.relationQuery "blackwellQueryFactors" [.fvar "q", .fvar "Strong", .fvar "k"]]
+  left := pExperimentEvidence (.fvar "W")
+    (pBlackwellPullback (.fvar "Strong") (.fvar "k") (.fvar "q"))
   right := pExperimentEvidence (.fvar "W") (.fvar "q")
 }
 
@@ -705,15 +902,16 @@ def ruleChannelCompAssoc : RewriteRule := {
   right := pChannelComp (.fvar "f") (pChannelComp (.fvar "g") (.fvar "h"))
 }
 
-/-- Blackwell utility transport:
+/-- Blackwell utility transport (`expectedUtility_eq_of_blackwellFactor`):
     ExpectedUtility(π, Weak, δ, u) ↦ ExpectedUtility(π, Strong, LiftPolicy(κ,δ), u)
-    Under Blackwell factorization, utility is preserved by policy lifting. -/
+    when `Weak = Strong ≫ κ`.  `Strong` and `κ` occur only on the right side;
+    the premise `blackwellFactors(Weak, Strong, κ)` binds both from its row. -/
 def ruleBlackwellUtilityTransport : RewriteRule := {
   name := "WM_BlackwellUtilityTransport"
   typeContext := [("pi", .base "Prior"), ("Weak", .base "Channel"),
                   ("Strong", .base "Channel"), ("k", .base "Channel"),
                   ("d", .base "Policy"), ("u", .base "Utility")]
-  premises := []  -- side condition: Weak = Strong ≫ κ
+  premises := [.relationQuery "blackwellFactors" [.fvar "Weak", .fvar "Strong", .fvar "k"]]
   left := pExpectedUtility (.fvar "pi") (.fvar "Weak") (.fvar "d") (.fvar "u")
   right := pExpectedUtility (.fvar "pi") (.fvar "Strong")
     (pLiftPolicy (.fvar "k") (.fvar "d")) (.fvar "u")
@@ -762,22 +960,25 @@ def ruleKripkeEvidenceAdd : RewriteRule := {
                      (pKripkeEvidence (.fvar "W2") (.fvar "phi"))
 }
 
-/-- Singleton satisfaction: KripkeEvidence(Singleton(pk), φ) ↦ EvidenceOne [when pk ⊨ φ] -/
+/-- Singleton satisfaction: KripkeEvidence(Singleton(pk), φ) ↦ EvidenceOne when
+pk ⊨ φ (`crispEvidence_singleton_of_satisfies`, evidence `⟨1, 0⟩`). -/
 def ruleKripkeSingletonSat : RewriteRule := {
   name := "WM_KripkeSingletonSat"
   typeContext := [("pk", .base "PointedKripke"), ("phi", .base "ModalQuery")]
-  premises := []  -- side condition: pk ⊨ φ
+  premises := [.relationQuery "kripkeSat" [.fvar "pk", .fvar "phi"]]
   left := pKripkeEvidence (pSingleton (.fvar "pk")) (.fvar "phi")
   right := pEvidenceOne
 }
 
-/-- Singleton refutation: KripkeEvidence(Singleton(pk), φ) ↦ EvidenceZero [when pk ⊭ φ] -/
+/-- Singleton refutation: KripkeEvidence(Singleton(pk), φ) ↦ EvidenceOneNegative
+when pk ⊭ φ (`crispEvidence_singleton_of_not_satisfies`, evidence `⟨0, 1⟩`).
+A refuting point is one observation against, not the absence of evidence. -/
 def ruleKripkeSingletonNotSat : RewriteRule := {
   name := "WM_KripkeSingletonNotSat"
   typeContext := [("pk", .base "PointedKripke"), ("phi", .base "ModalQuery")]
-  premises := []  -- side condition: ¬ pk ⊨ φ
+  premises := [.relationQuery "kripkeNotSat" [.fvar "pk", .fvar "phi"]]
   left := pKripkeEvidence (pSingleton (.fvar "pk")) (.fvar "phi")
-  right := pEvidenceZero
+  right := pEvidenceOneNegative
 }
 
 def kripkeRules : WMKripkeMode → List RewriteRule
@@ -813,11 +1014,13 @@ def ruleGenericEvidenceAdd : RewriteRule := {
 }
 
 /-- Query equivalence transport:
-    GenericEvidence(W, q₁) ↦ GenericEvidence(W, q₂) [when q₁ ≈ q₂] -/
+    GenericEvidence(W, q₁) ↦ GenericEvidence(W, q₂) when every state extracts
+    the same evidence at `q₁` and `q₂` (`WMQueryEq`).  `q₂` occurs only on the
+    right side; the premise `queryEquiv(q₁, q₂)` binds it from its row. -/
 def ruleQueryEquivTransport : RewriteRule := {
   name := "WM_QueryEquivTransport"
   typeContext := [("W", .base "State"), ("q1", .base "Query"), ("q2", .base "Query")]
-  premises := []  -- side condition: ∀ W', evidence(W', q₁) = evidence(W', q₂)
+  premises := [.relationQuery "queryEquiv" [.fvar "q1", .fvar "q2"]]
   left := pGenericEvidence (.fvar "W") (.fvar "q1")
   right := pGenericEvidence (.fvar "W") (.fvar "q2")
 }
@@ -826,237 +1029,26 @@ def carrierRules : WMCarrierMode → List RewriteRule
   | .concrete => []
   | .generic => [ruleGenericEvidenceAdd, ruleQueryEquivTransport]
 
-/-! ## Guarded Rule Variants
+/-! ## One calculus
 
-Each side-conditioned rule gets a guarded variant using `Premise.relationQuery`.
-The guarded variant has the same `left`/`right` but non-empty `premises`.
-A `RelationEnv` must supply the side-condition oracle at reduction time. -/
+Every side-conditioned rule carries its condition as a relation premise and
+fires only on a row that the relation environment returns, so each vertex has
+one LanguageDef (`wmExtVertexLanguageDef`, `wmFullVertexLanguageDef`) and its
+congruence closure.  Under the empty relation environment exactly the
+premise-free rules fire.  Besides the forgetting, support-tracked and
+conservation relations, the premises name
 
--- Forgetting guards --
+- provenance: `sourceCompatible(W1, W2)` and `notSourceCompatible(W1, W2)`;
+- fixpoint: `querySpaceOf(R, Q)`;
+- cost: `equalCounts(W1, W2, q)`;
+- experiment: `blackwellQueryFactors(q, Strong, k)` and
+  `blackwellFactors(Weak, Strong, k)`;
+- Kripke: `kripkeSat(pk, phi)` and `kripkeNotSat(pk, phi)`;
+- carrier: `queryEquiv(q1, q2)`.
 
-/-- Guarded: Extract(Forget(S, W), q) ↦ Extract(W, q) when q ∉ scope S. -/
-def ruleForgetOutsideGuarded : RewriteRule := {
-  name := "WM_ForgetOutside_Guarded"
-  typeContext := [("S", .base "Scope"), ("W", .base "State"), ("q", .base "Query")]
-  premises := [.relationQuery "outsideScope" [.fvar "S", .fvar "q"]]
-  left := pExtract (pForget (.fvar "S") (.fvar "W")) (.fvar "q")
-  right := pExtract (.fvar "W") (.fvar "q")
-}
-
-/-- Guarded: Forget(S, Revise(W, Δ)) ↦ W when support(Δ) ⊆ scopeFootprint(S). -/
-def ruleExactInverseGuarded : RewriteRule := {
-  name := "WM_ExactInverse_Guarded"
-  typeContext := [("S", .base "Scope"), ("W", .base "State"), ("D", .base "State")]
-  premises := [.relationQuery "supportedBy" [.fvar "D", .fvar "S"]]
-  left := pForget (.fvar "S") (pRevise (.fvar "W") (.fvar "D"))
-  right := .fvar "W"
-}
-
--- Provenance guards --
-
-/-- Guarded: FallbackRevision(W₁,W₂) ↦ Revise(W₁,W₂) when compatible. -/
-def ruleFallbackCompatibleGuarded : RewriteRule := {
-  name := "WM_FallbackCompatible_Guarded"
-  typeContext := [("W1", .base "State"), ("W2", .base "State")]
-  premises := [.relationQuery "sourceCompatible" [.fvar "W1", .fvar "W2"]]
-  left := pFallbackRevision (.fvar "W1") (.fvar "W2")
-  right := pRevise (.fvar "W1") (.fvar "W2")
-}
-
-/-- Guarded: FallbackRevision(W₁,W₂) ↦ W₁ when incompatible. -/
-def ruleFallbackIncompatibleGuarded : RewriteRule := {
-  name := "WM_FallbackIncompatible_Guarded"
-  typeContext := [("W1", .base "State"), ("W2", .base "State")]
-  premises := [.relationQuery "notSourceCompatible" [.fvar "W1", .fvar "W2"]]
-  left := pFallbackRevision (.fvar "W1") (.fvar "W2")
-  right := .fvar "W1"
-}
-
-/-- Guarded: PartialRevision(W₁,W₂) ↦ Revise(W₁,W₂) when compatible. -/
-def rulePartialRevisionCompatibleGuarded : RewriteRule := {
-  name := "WM_PartialRevisionCompatible_Guarded"
-  typeContext := [("W1", .base "State"), ("W2", .base "State")]
-  premises := [.relationQuery "sourceCompatible" [.fvar "W1", .fvar "W2"]]
-  left := pPartialRevision (.fvar "W1") (.fvar "W2")
-  right := pRevise (.fvar "W1") (.fvar "W2")
-}
-
-/-- Guarded: Extract(FallbackRevision(W₁,W₂), q) ↦ Combine(Extract(W₁,q), Extract(W₂,q))
-    when compatible. -/
-def ruleSourceEvidenceAddGuarded : RewriteRule := {
-  name := "WM_SourceEvidenceAdd_Guarded"
-  typeContext := [("W1", .base "State"), ("W2", .base "State"), ("q", .base "Query")]
-  premises := [.relationQuery "sourceCompatible" [.fvar "W1", .fvar "W2"]]
-  left := pExtract (pFallbackRevision (.fvar "W1") (.fvar "W2")) (.fvar "q")
-  right := pCombine (pExtract (.fvar "W1") (.fvar "q")) (pExtract (.fvar "W2") (.fvar "q"))
-}
-
--- Fixpoint guards --
-
-/-- Guarded: PolicyRevisedState(TrustedAll, W₁, W₂) ↦ Revise(W₁, W₂) when compatible. -/
-def rulePolicyTrustedAllCompatibleGuarded : RewriteRule := {
-  name := "WM_PolicyTrustedAllCompatible_Guarded"
-  typeContext := [("W1", .base "State"), ("W2", .base "State")]
-  premises := [.relationQuery "sourceCompatible" [.fvar "W1", .fvar "W2"]]
-  left := pPolicyRevisedState pTrustedAll (.fvar "W1") (.fvar "W2")
-  right := pRevise (.fvar "W1") (.fvar "W2")
-}
-
-/-- Guarded: ImmediateIter(R, W, seed, Card(Q)) ↦ LeastClosure(R, W, seed)
-    when Q is finite. -/
-def ruleCascadeAtCardGuarded : RewriteRule := {
-  name := "WM_CascadeAtCard_Guarded"
-  typeContext := [("R", .base "RuleSet"), ("W", .base "State"),
-                  ("seed", .base "QuerySet"), ("Q", .base "QuerySpace")]
-  premises := [.relationQuery "finiteSpace" [.fvar "Q"]]
-  left := pImmediateIter (.fvar "R") (.fvar "W") (.fvar "seed") (pCard (.fvar "Q"))
-  right := pLeastClosure (.fvar "R") (.fvar "W") (.fvar "seed")
-}
-
--- Cost guards --
-
-/-- Guarded: SwapAnomaly(W₁,W₂,q) ↦ EvidenceZero when counts are equal. -/
-def ruleSwapAnomalyZeroGuarded : RewriteRule := {
-  name := "WM_SwapAnomalyZero_Guarded"
-  typeContext := [("W1", .base "State"), ("W2", .base "State"), ("q", .base "Query")]
-  premises := [.relationQuery "equalCounts" [.fvar "W1", .fvar "W2", .fvar "q"]]
-  left := pSwapAnomaly (.fvar "W1") (.fvar "W2") (.fvar "q")
-  right := pEvidenceZero
-}
-
--- Conservation guards --
-
-/-- Guarded: Extract(Δ, q) ↦ EvidenceZero when q ∉ scope and exact-inverse holds. -/
-def ruleAntiHallucinationGuarded : RewriteRule := {
-  name := "WM_AntiHallucination_Guarded"
-  typeContext := [("D", .base "State"), ("q", .base "Query")]
-  premises := [.relationQuery "outsideScope" [.fvar "D", .fvar "q"],
-               .relationQuery "exactInverseProperty" [.fvar "D"]]
-  left := pExtract (.fvar "D") (.fvar "q")
-  right := pEvidenceZero
-}
-
-/-- Guarded: Extract(Revise(W,Δ), q) ↦ Extract(W, q) when q ∉ scope of Δ. -/
-def ruleNoetherConservationGuarded : RewriteRule := {
-  name := "WM_NoetherConservation_Guarded"
-  typeContext := [("W", .base "State"), ("D", .base "State"), ("q", .base "Query")]
-  premises := [.relationQuery "outsideScope" [.fvar "D", .fvar "q"]]
-  left := pExtract (pRevise (.fvar "W") (.fvar "D")) (.fvar "q")
-  right := pExtract (.fvar "W") (.fvar "q")
-}
-
-/-- Guarded: ZeroLeakage when exact-inverse holds. -/
-def ruleZeroLeakageGuarded : RewriteRule := {
-  name := "WM_ZeroLeakage_Guarded"
-  typeContext := [("S", .base "Scope"), ("D", .base "State")]
-  premises := [.relationQuery "exactInverseProperty" [.fvar "D"]]
-  left := pLeakageBudget (.fvar "S") (.fvar "D") pEvidenceZero
-  right := pLeakageBudget (.fvar "S") (.fvar "D") pEvidenceZero
-}
-
--- Experiment guards --
-
-/-- Guarded: Blackwell pullback when factorization holds. -/
-def ruleBlackwellPullbackGuarded : RewriteRule := {
-  name := "WM_BlackwellPullback_Guarded"
-  typeContext := [("W", .base "State"), ("k", .base "Channel"), ("q", .base "Query")]
-  premises := [.relationQuery "blackwellFactors" [.fvar "k", .fvar "q"]]
-  left := pExperimentEvidence (.fvar "W") (pBlackwellPullback (.fvar "k") (.fvar "q"))
-  right := pExperimentEvidence (.fvar "W") (.fvar "q")
-}
-
-/-- Guarded: Blackwell utility transport when Weak = Strong ≫ κ. -/
-def ruleBlackwellUtilityTransportGuarded : RewriteRule := {
-  name := "WM_BlackwellUtilityTransport_Guarded"
-  typeContext := [("pi", .base "Prior"), ("Weak", .base "Channel"),
-                  ("Strong", .base "Channel"), ("k", .base "Channel"),
-                  ("d", .base "Policy"), ("u", .base "Utility")]
-  premises := [.relationQuery "blackwellFactors" [.fvar "Weak", .fvar "Strong", .fvar "k"]]
-  left := pExpectedUtility (.fvar "pi") (.fvar "Weak") (.fvar "d") (.fvar "u")
-  right := pExpectedUtility (.fvar "pi") (.fvar "Strong")
-    (pLiftPolicy (.fvar "k") (.fvar "d")) (.fvar "u")
-}
-
--- Kripke guards --
-
-/-- Guarded: KripkeEvidence(Singleton(pk), φ) ↦ EvidenceOne when pk ⊨ φ. -/
-def ruleKripkeSingletonSatGuarded : RewriteRule := {
-  name := "WM_KripkeSingletonSat_Guarded"
-  typeContext := [("pk", .base "PointedKripke"), ("phi", .base "ModalQuery")]
-  premises := [.relationQuery "kripkeSat" [.fvar "pk", .fvar "phi"]]
-  left := pKripkeEvidence (pSingleton (.fvar "pk")) (.fvar "phi")
-  right := pEvidenceOne
-}
-
-/-- Guarded: KripkeEvidence(Singleton(pk), φ) ↦ EvidenceZero when pk ⊭ φ. -/
-def ruleKripkeSingletonNotSatGuarded : RewriteRule := {
-  name := "WM_KripkeSingletonNotSat_Guarded"
-  typeContext := [("pk", .base "PointedKripke"), ("phi", .base "ModalQuery")]
-  premises := [.relationQuery "kripkeNotSat" [.fvar "pk", .fvar "phi"]]
-  left := pKripkeEvidence (pSingleton (.fvar "pk")) (.fvar "phi")
-  right := pEvidenceZero
-}
-
--- Carrier guards --
-
-/-- Guarded: GenericEvidence(W, q₁) ↦ GenericEvidence(W, q₂) when queries are equivalent. -/
-def ruleQueryEquivTransportGuarded : RewriteRule := {
-  name := "WM_QueryEquivTransport_Guarded"
-  typeContext := [("W", .base "State"), ("q1", .base "Query"), ("q2", .base "Query")]
-  premises := [.relationQuery "queryEquiv" [.fvar "q1", .fvar "q2"]]
-  left := pGenericEvidence (.fvar "W") (.fvar "q1")
-  right := pGenericEvidence (.fvar "W") (.fvar "q2")
-}
-
-/-! ### Guarded Axis Rule Selectors -/
-
-def forgettingRulesGuarded : WMForgettingMode → List RewriteRule
-  | .none => []
-  | .scopeBased => [ruleForgetOutsideGuarded, ruleForgetIdempotent]
-  | .supportTracked => [ruleForgetOutsideGuarded, ruleForgetIdempotent]
-
-def supportTrackedRulesGuarded : WMForgettingMode → List RewriteRule
-  | .supportTracked => [ruleExactInverseGuarded]
-  | _ => []
-
-def provenanceRulesGuarded : WMProvenanceMode → List RewriteRule
-  | .none => []
-  | .sourceLabeled => [ruleCompatibleSymm, ruleFallbackCompatibleGuarded,
-      ruleFallbackIncompatibleGuarded, rulePartialRevisionCompatibleGuarded,
-      ruleTrustedGateAll, ruleSourceEvidenceAddGuarded]
-
-def fixpointRulesGuarded : WMFixpointMode → List RewriteRule
-  | .none => []
-  | .closureOnly => [ruleClosureFixpoint, ruleIterUnfolding]
-  | .policyDriven => [ruleClosureFixpoint, ruleIterUnfolding,
-      rulePolicyTrustedAllCompatibleGuarded]
-  | .cascade => [ruleClosureFixpoint, ruleIterUnfolding,
-      rulePolicyTrustedAllCompatibleGuarded, ruleCascadeAtCardGuarded]
-
-def costRulesGuarded : WMCostMode → List RewriteRule
-  | .none => []
-  | .costTracked => [ruleSwapAnomalySymm, ruleSwapAnomalyZeroGuarded, ruleScheduleErrorSymm]
-
-def conservationRulesGuarded : WMConservationMode → List RewriteRule
-  | .none => []
-  | .conserving => [ruleAntiHallucinationGuarded, ruleNoetherConservationGuarded]
-
-def experimentRulesGuarded : WMExperimentMode → List RewriteRule
-  | .none => []
-  | .deterministic => [ruleExperimentEvidenceAdd, ruleBlackwellPullbackGuarded,
-      ruleChannelCompId]
-  | .stochastic => [ruleExperimentEvidenceAdd, ruleBlackwellPullbackGuarded,
-      ruleChannelCompId, ruleStochEvidenceAdd, ruleChannelCompAssoc,
-      ruleBlackwellUtilityTransportGuarded, ruleKleisliIdentity]
-
-def kripkeRulesGuarded : WMKripkeMode → List RewriteRule
-  | .none => []
-  | .pointedKripke => [ruleKripkeEvidenceAdd, ruleKripkeSingletonSatGuarded,
-      ruleKripkeSingletonNotSatGuarded]
-
-def carrierRulesGuarded : WMCarrierMode → List RewriteRule
-  | .concrete => []
-  | .generic => [ruleGenericEvidenceAdd, ruleQueryEquivTransportGuarded]
+A premise may bind a metavariable that the left side leaves free: the
+evaluator treats an unbound top-level metavariable of a relation premise as an
+output position, so `Strong`, `k` and `q2` come from the returned row. -/
 
 /-! ## Extended WM Vertex (6-axis, backward compatible) -/
 
@@ -1169,14 +1161,20 @@ def wmExtToFull (v : WMExtVertex) : WMFullVertex := {
 
 /-- All types used by the WM calculus at a given vertex. -/
 def wmTypes (v : WMExtVertex) : List String :=
-  match v.forgetting with
-  | .none => ["State", "Query", "BinaryEvidence"]
-  | _ => ["State", "Query", "BinaryEvidence", "Scope"]
+  let overlap := match v.overlap with
+    | .additive => []
+    | .overlapAware => ["Overlap"]
+  let scope := match v.forgetting with
+    | .none => []
+    | _ => ["Scope"]
+  ["State", "Query", "BinaryEvidence"] ++ overlap ++ scope
 
 /-- All types used by the full WM calculus. -/
 def wmFullTypes (v : WMFullVertex) : List String :=
   let base := ["State", "Query", "BinaryEvidence"]
-  let scope := match v.forgetting with | .none => [] | _ => ["Scope"]
+  let overlap := match v.overlap with | .additive => [] | .overlapAware => ["Overlap"]
+  let scope := match v.forgetting, v.conservation with
+    | .none, .none => [] | _, _ => ["Scope"]
   let source := match v.provenance with | .none => [] | _ => ["Source", "Policy"]
   let ruleset := match v.fixpoint with | .none => [] | _ => ["RuleSet", "QuerySet", "Nat"]
   let schedule := match v.cost with | .none => [] | _ => ["Schedule"]
@@ -1185,14 +1183,14 @@ def wmFullTypes (v : WMFullVertex) : List String :=
     | .deterministic => ["Channel"]
     | .stochastic => ["Channel", "Prior", "Policy", "Utility"]
   let modal := match v.kripke with | .none => [] | _ => ["ModalQuery", "PointedKripke"]
-  base ++ scope ++ source ++ ruleset ++ schedule ++ channel ++ modal
+  base ++ overlap ++ scope ++ source ++ ruleset ++ schedule ++ channel ++ modal
 
 /-- Assemble the WM calculus LanguageDef for a given extended vertex.
     Each vertex gets the core rules plus axis-dependent rules. -/
 def wmExtVertexLanguageDef (v : WMExtVertex) : LanguageDef := {
   name := s!"WMCalculus"
   types := wmTypes v
-  terms := []
+  terms := coreTerms ++ overlapTerms v.overlap ++ forgettingTerms v.forgetting
   equations := []
   rewrites := coreRules
     ++ logicRules (v.base .logic)
@@ -1208,7 +1206,7 @@ def wmExtVertexLanguageDef (v : WMExtVertex) : LanguageDef := {
 def wmFullVertexLanguageDef (v : WMFullVertex) : LanguageDef := {
   name := "WMCalculusFull"
   types := wmFullTypes v
-  terms := []
+  terms := coreTerms ++ overlapTerms v.overlap ++ forgettingTerms v.forgetting
   equations := []
   rewrites := coreRules
     ++ logicRules (v.base .logic)
@@ -1231,51 +1229,9 @@ def wmFullVertexLanguageDef (v : WMFullVertex) : LanguageDef := {
 def wmVertexLanguageDef (v : WMVertex) : LanguageDef :=
   wmExtVertexLanguageDef { base := v, overlap := .additive, forgetting := .none }
 
-/-! ### Guarded LanguageDef Constructors -/
-
-/-- Guarded WM calculus LanguageDef for a 6-axis vertex.
-    Uses guarded variants of side-conditioned rules; core rules are unchanged. -/
-def wmExtVertexLanguageDefGuarded (v : WMExtVertex) : LanguageDef := {
-  name := s!"WMCalculusGuarded"
-  types := wmTypes v
-  terms := []
-  equations := []
-  rewrites := coreRules
-    ++ logicRules (v.base .logic)
-    ++ tvRules (v.base .truthValue)
-    ++ intervalRules (v.base .interval)
-    ++ typingRules (v.base .typing)
-    ++ overlapRules v.overlap
-    ++ forgettingRulesGuarded v.forgetting
-}
-
-/-- Guarded WM calculus LanguageDef for a 13-axis vertex.
-    All side-conditioned rules use `Premise.relationQuery` guards. -/
-def wmFullVertexLanguageDefGuarded (v : WMFullVertex) : LanguageDef := {
-  name := "WMCalculusFullGuarded"
-  types := wmFullTypes v
-  terms := []
-  equations := []
-  rewrites := coreRules
-    ++ logicRules (v.base .logic)
-    ++ tvRules (v.base .truthValue)
-    ++ intervalRules (v.base .interval)
-    ++ typingRules (v.base .typing)
-    ++ overlapRules v.overlap
-    ++ forgettingRulesGuarded v.forgetting
-    ++ supportTrackedRulesGuarded v.forgetting
-    ++ provenanceRulesGuarded v.provenance
-    ++ fixpointRulesGuarded v.fixpoint
-    ++ costRulesGuarded v.cost
-    ++ conservationRulesGuarded v.conservation
-    ++ experimentRulesGuarded v.experiment
-    ++ kripkeRulesGuarded v.kripke
-    ++ carrierRulesGuarded v.carrier
-}
-
 /-- The 6-axis and full LanguageDefs have the same rewrite rules (when extra axes are off).
-    The names differ ("WMCalculus" vs "WMCalculusFull") and supportTracked adds
-    the exact-inverse rule in the full version. -/
+    The names differ ("WMCalculus" vs "WMCalculusFull"), and at a supportTracked
+    vertex only the full version carries the two support-tracked rules. -/
 theorem wmExtToFull_rewrites_eq (v : WMExtVertex)
     (hf : v.forgetting ≠ .supportTracked) :
     (wmFullVertexLanguageDef (wmExtToFull v)).rewrites =
@@ -1306,52 +1262,6 @@ theorem coreRules_subset_wmFullVertex (v : WMFullVertex) :
   intro r hr
   simp only [wmFullVertexLanguageDef, List.mem_append] at hr ⊢
   repeat (first | exact hr | left)
-
-/-- The core rules are a subset of any guarded 6-axis vertex's rules. -/
-theorem coreRules_subset_wmExtVertexGuarded (v : WMExtVertex) :
-    ∀ r ∈ coreRules, r ∈ (wmExtVertexLanguageDefGuarded v).rewrites := by
-  intro r hr
-  simp only [wmExtVertexLanguageDefGuarded, List.mem_append] at hr ⊢
-  left; left; left; left; left; left; exact hr
-
-/-- The core rules are a subset of any guarded full vertex's rules. -/
-theorem coreRules_subset_wmFullVertexGuarded (v : WMFullVertex) :
-    ∀ r ∈ coreRules, r ∈ (wmFullVertexLanguageDefGuarded v).rewrites := by
-  intro r hr
-  simp only [wmFullVertexLanguageDefGuarded, List.mem_append] at hr ⊢
-  repeat (first | exact hr | left)
-
-/-! ### Guarded ⊆ Raw: Forgetful Relationship
-
-A guarded rule has `premises ≠ []`, while the corresponding raw rule has
-`premises = []`. Dropping premises only enables MORE reductions (every
-guarded reduction is also a raw reduction). The direction is:
-  guarded → raw (for each rule pair).
-
-The key insight: for a rule with `premises = []`, `applyPremisesWithEnv` is
-the identity on bindings. For a guarded rule, `applyPremisesWithEnv` filters
-bindings through the RelationEnv. Since both rules share `left`/`right`, any
-bindings that survive premise checking also match the raw rule. -/
-
-/-- Every guarded rule in `forgettingRulesGuarded` has a same-`left`/`right`
-    counterpart in `forgettingRules`. -/
-theorem forgettingRulesGuarded_left_right_match (mode : WMForgettingMode) :
-    ∀ rg ∈ forgettingRulesGuarded mode,
-    ∃ rr ∈ forgettingRules mode,
-      rg.left = rr.left ∧ rg.right = rr.right := by
-  intro rg hrg
-  cases mode with
-  | none => simp [forgettingRulesGuarded] at hrg
-  | scopeBased =>
-    simp only [forgettingRulesGuarded, List.mem_cons, List.mem_nil_iff, or_false] at hrg
-    rcases hrg with rfl | rfl
-    · exact ⟨ruleForgetOutside, by simp [forgettingRules], rfl, rfl⟩
-    · exact ⟨ruleForgetIdempotent, by simp [forgettingRules], rfl, rfl⟩
-  | supportTracked =>
-    simp only [forgettingRulesGuarded, List.mem_cons, List.mem_nil_iff, or_false] at hrg
-    rcases hrg with rfl | rfl
-    · exact ⟨ruleForgetOutside, by simp [forgettingRules], rfl, rfl⟩
-    · exact ⟨ruleForgetIdempotent, by simp [forgettingRules], rfl, rfl⟩
 
 /-! ## LanguageDef Step Lemmas -/
 
@@ -1396,7 +1306,7 @@ theorem wmLangReduces_evidenceAdd (v : WMExtVertex) (pw₁ pw₂ pq : Pattern) :
   · simp [wmExtVertexLanguageDef, coreRules]
   · simp [bs, ruleEvidenceAdd, pExtract, pRevise, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleEvidenceAdd, applyPremisesWithEnv]
-  · simp [bs, ruleEvidenceAdd, pExtract, pCombine, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleEvidenceAdd, pExtract, pCombine, applyBindings]
 
 /-- The revision-commutativity rule fires at any vertex. -/
 theorem wmLangReduces_revisionComm (v : WMExtVertex) (pw₁ pw₂ : Pattern) :
@@ -1412,7 +1322,7 @@ theorem wmLangReduces_revisionComm (v : WMExtVertex) (pw₁ pw₂ : Pattern) :
   · simp [wmExtVertexLanguageDef, coreRules]
   · simp [bs, ruleRevisionComm, pRevise, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleRevisionComm, applyPremisesWithEnv]
-  · simp [bs, ruleRevisionComm, pRevise, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleRevisionComm, pRevise, applyBindings]
 
 /-- The revision-associativity rule fires at any vertex. -/
 theorem wmLangReduces_revisionAssoc (v : WMExtVertex) (pw₁ pw₂ pw₃ : Pattern) :
@@ -1428,7 +1338,7 @@ theorem wmLangReduces_revisionAssoc (v : WMExtVertex) (pw₁ pw₂ pw₃ : Patte
   · simp [wmExtVertexLanguageDef, coreRules]
   · simp [bs, ruleRevisionAssoc, pRevise, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleRevisionAssoc, applyPremisesWithEnv]
-  · simp [bs, ruleRevisionAssoc, pRevise, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleRevisionAssoc, pRevise, applyBindings]
 
 /-! ## Full-Vertex Step Lemmas
 
@@ -1449,7 +1359,7 @@ theorem wmFullLangReduces_evidenceAdd (v : WMFullVertex) (pw₁ pw₂ pq : Patte
   · exact coreRules_subset_wmFullVertex v _ (by simp [coreRules])
   · simp [bs, ruleEvidenceAdd, pExtract, pRevise, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleEvidenceAdd, applyPremisesWithEnv]
-  · simp [bs, ruleEvidenceAdd, pExtract, pCombine, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleEvidenceAdd, pExtract, pCombine, applyBindings]
 
 /-- Core revision-commutativity at any full vertex. -/
 theorem wmFullLangReduces_revisionComm (v : WMFullVertex) (pw₁ pw₂ : Pattern) :
@@ -1465,7 +1375,7 @@ theorem wmFullLangReduces_revisionComm (v : WMFullVertex) (pw₁ pw₂ : Pattern
   · exact coreRules_subset_wmFullVertex v _ (by simp [coreRules])
   · simp [bs, ruleRevisionComm, pRevise, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleRevisionComm, applyPremisesWithEnv]
-  · simp [bs, ruleRevisionComm, pRevise, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleRevisionComm, pRevise, applyBindings]
 
 /-- Core revision-associativity at any full vertex. -/
 theorem wmFullLangReduces_revisionAssoc (v : WMFullVertex) (pw₁ pw₂ pw₃ : Pattern) :
@@ -1481,7 +1391,7 @@ theorem wmFullLangReduces_revisionAssoc (v : WMFullVertex) (pw₁ pw₂ pw₃ : 
   · exact coreRules_subset_wmFullVertex v _ (by simp [coreRules])
   · simp [bs, ruleRevisionAssoc, pRevise, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleRevisionAssoc, applyPremisesWithEnv]
-  · simp [bs, ruleRevisionAssoc, pRevise, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleRevisionAssoc, pRevise, applyBindings]
 
 /-! ### Extension Axis Step Lemmas -/
 
@@ -1512,46 +1422,139 @@ theorem wmFullLangReduces_overlapExtract (v : WMFullVertex)
     tauto
   · simp [bs, ruleOverlapExtract, pExtract, pOverlapMerge, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleOverlapExtract, applyPremisesWithEnv]
-  · simp [bs, ruleOverlapExtract, pExtract, pOverlapCorrect, pOverlapFactor, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleOverlapExtract, pExtract, pOverlapCorrect, pOverlapFactor, applyBindings]
 
-/-- Forget-outside at a forgetting-enabled full vertex. -/
-theorem wmFullLangReduces_forgetOutside (v : WMFullVertex)
-    (hfg : v.forgetting = .scopeBased ∨ v.forgetting = .supportTracked)
-    (pS pw pq : Pattern) :
-    wmFullLangReduces v
-      (pExtract (pForget pS pw) pq)
-      (pExtract pw pq) := by
-  unfold wmFullLangReduces langReduces langReducesUsing
+/-! ### Outside-Scope Forgetting Steps
+
+Outside-scope invariance fires only on a row certifying that the query lies
+outside the scope.  The empty environment supplies none, so
+`wmFullLangReduces`, which reduces under it, never applies the rule. -/
+
+/-- Under the empty relation environment outside-scope invariance accepts no
+bindings. -/
+theorem ruleForgetOutside_refuse_empty (lang : LanguageDef) (bindings : Bindings) :
+    applyPremisesWithEnv RelationEnv.empty lang ruleForgetOutside.premises bindings = [] := by
+  simp [ruleForgetOutside, applyPremisesWithEnv, premiseStepWithEnv, relationQueryStep,
+    builtinRelationTuples, RelationEnv.empty]
+
+/-- Outside-scope invariance fires in any language containing it when the
+relation environment returns the row certifying that `q` lies outside `S`. -/
+theorem langReducesUsing_forgetOutside (relEnv : RelationEnv)
+    (lang : LanguageDef) (ruleMember : ruleForgetOutside ∈ lang.rewrites)
+    (pS pw pq : Pattern)
+    (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
+    langReducesUsing relEnv lang (pExtract (pForget pS pw) pq) (pExtract pw pq) := by
+  unfold langReducesUsing
   let bs : Bindings := [("q", pq), ("W", pw), ("S", pS)]
-  refine contextualStep_of_premiseFree_rule
-    (relEnv := RelationEnv.empty) (lang := wmFullVertexLanguageDef v)
-    (rule := ruleForgetOutside)
-    ?hr bs ?hmatch bs ?hprem ?happly rfl
-  · simp only [wmFullVertexLanguageDef, List.mem_append]
-    rcases hfg with hfg | hfg <;> simp [hfg, forgettingRules]
+  refine step_of_rule (initialBindings := bs) (finalBindings := bs) ruleMember
+    ?hmatch (.relationQuery .nil) ?hprem ?happly
   · simp [bs, ruleForgetOutside, pExtract, pForget, matchPattern, matchArgs, mergeBindings]
-  · simp [bs, ruleForgetOutside, applyPremisesWithEnv]
-  · simp [bs, ruleForgetOutside, pExtract, applyBindings]
+  · simp [bs, ruleForgetOutside, applyPremisesWithEnv, premiseStepWithEnv,
+      relationQueryStep, builtinRelationTuples, applyBindings, mergeBindings]
+    exact ⟨_, outside, by
+      simp [matchRelationArgs, matchRelationArgument, Bindings.lookup, mergeBindings]⟩
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleForgetOutside,
+      pExtract, applyBindings]
 
-/-- Exact-inverse at a support-tracked full vertex. -/
-theorem wmFullLangReduces_exactInverse (v : WMFullVertex)
-    (hfg : v.forgetting = .supportTracked)
-    (pS pw pD : Pattern) :
-    wmFullLangReduces v
-      (pForget pS (pRevise pw pD))
-      pw := by
-  unfold wmFullLangReduces langReduces langReducesUsing
+/-- Outside-scope invariance at a forgetting-enabled full vertex. -/
+theorem wmFullLangReducesUsing_forgetOutside (relEnv : RelationEnv)
+    (v : WMFullVertex) (hfg : v.forgetting = .scopeBased ∨ v.forgetting = .supportTracked)
+    (pS pw pq : Pattern)
+    (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
+    langReducesUsing relEnv (wmFullVertexLanguageDef v)
+      (pExtract (pForget pS pw) pq) (pExtract pw pq) := by
+  refine langReducesUsing_forgetOutside relEnv _ ?_ pS pw pq outside
+  simp only [wmFullVertexLanguageDef, List.mem_append]
+  rcases hfg with hfg | hfg <;> simp [hfg, forgettingRules]
+
+#print axioms forgettingRules_premiseFree
+#print axioms ruleForgetOutside_refuse_empty
+#print axioms langReducesUsing_forgetOutside
+#print axioms wmFullLangReducesUsing_forgetOutside
+
+/-! ### Support-Tracked Forgetting Steps
+
+The support-tracked rules fire only on rows that the relation environment
+supplies.  The empty environment supplies none, so `wmFullLangReduces`, which
+reduces under it, never applies them. -/
+
+/-- Under the empty relation environment no support-tracked rule accepts any
+bindings. -/
+theorem supportTrackedRules_refuse_empty (mode : WMForgettingMode)
+    (lang : LanguageDef) (bindings : Bindings) :
+    ∀ rule ∈ supportTrackedRules mode,
+      applyPremisesWithEnv RelationEnv.empty lang rule.premises bindings = [] := by
+  cases mode <;>
+    simp [supportTrackedRules, ruleForgetAbsorbSupported, ruleForgetClean,
+      applyPremisesWithEnv, premiseStepWithEnv, relationQueryStep,
+      builtinRelationTuples, RelationEnv.empty]
+
+/-- Absorption fires in any language containing it when the relation
+environment returns the row certifying that `D` is supported in `S`. -/
+theorem langReducesUsing_forgetAbsorbSupported (relEnv : RelationEnv)
+    (lang : LanguageDef) (ruleMember : ruleForgetAbsorbSupported ∈ lang.rewrites)
+    (pS pw pD : Pattern)
+    (supported : [pS, pD] ∈ relEnv.tuples "supportedInScope" [pS, pD]) :
+    langReducesUsing relEnv lang (pForget pS (pRevise pw pD)) (pForget pS pw) := by
+  unfold langReducesUsing
   let bs : Bindings := [("W", pw), ("D", pD), ("S", pS)]
-  refine contextualStep_of_premiseFree_rule
-    (relEnv := RelationEnv.empty) (lang := wmFullVertexLanguageDef v)
-    (rule := ruleExactInverse)
-    ?hr bs ?hmatch bs ?hprem ?happly rfl
-  · simp only [wmFullVertexLanguageDef, hfg, supportTrackedRules, List.mem_append,
-               List.mem_cons, List.mem_nil_iff]
-    tauto
-  · simp [bs, ruleExactInverse, pForget, pRevise, matchPattern, matchArgs, mergeBindings]
-  · simp [bs, ruleExactInverse, applyPremisesWithEnv]
-  · simp [bs, ruleExactInverse, applyBindings]
+  refine step_of_rule (initialBindings := bs) (finalBindings := bs) ruleMember
+    ?hmatch (.relationQuery .nil) ?hprem ?happly
+  · simp [bs, ruleForgetAbsorbSupported, pForget, pRevise, matchPattern, matchArgs,
+      mergeBindings]
+  · simp [bs, ruleForgetAbsorbSupported, applyPremisesWithEnv, premiseStepWithEnv,
+      relationQueryStep, builtinRelationTuples, applyBindings, mergeBindings]
+    exact ⟨_, supported, by
+      simp [matchRelationArgs, matchRelationArgument, Bindings.lookup, mergeBindings]⟩
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleForgetAbsorbSupported,
+      pForget, applyBindings]
+
+/-- The clean-base identity fires in any language containing it when the
+relation environment returns the row certifying that `W` is clean for `S`. -/
+theorem langReducesUsing_forgetClean (relEnv : RelationEnv)
+    (lang : LanguageDef) (ruleMember : ruleForgetClean ∈ lang.rewrites)
+    (pS pw : Pattern)
+    (clean : [pS, pw] ∈ relEnv.tuples "cleanForScope" [pS, pw]) :
+    langReducesUsing relEnv lang (pForget pS pw) pw := by
+  unfold langReducesUsing
+  let bs : Bindings := [("W", pw), ("S", pS)]
+  refine step_of_rule (initialBindings := bs) (finalBindings := bs) ruleMember
+    ?hmatch (.relationQuery .nil) ?hprem ?happly
+  · simp [bs, ruleForgetClean, pForget, matchPattern, matchArgs, mergeBindings]
+  · simp [bs, ruleForgetClean, applyPremisesWithEnv, premiseStepWithEnv,
+      relationQueryStep, builtinRelationTuples, applyBindings, mergeBindings]
+    exact ⟨_, clean, by
+      simp [matchRelationArgs, matchRelationArgument, Bindings.lookup, mergeBindings]⟩
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleForgetClean,
+      applyBindings]
+
+/-- Absorption at a support-tracked full vertex. -/
+theorem wmFullLangReducesUsing_forgetAbsorbSupported (relEnv : RelationEnv)
+    (v : WMFullVertex) (hfg : v.forgetting = .supportTracked) (pS pw pD : Pattern)
+    (supported : [pS, pD] ∈ relEnv.tuples "supportedInScope" [pS, pD]) :
+    langReducesUsing relEnv (wmFullVertexLanguageDef v)
+      (pForget pS (pRevise pw pD)) (pForget pS pw) := by
+  refine langReducesUsing_forgetAbsorbSupported relEnv _ ?_ pS pw pD supported
+  simp only [wmFullVertexLanguageDef, hfg, supportTrackedRules, List.mem_append,
+    List.mem_cons, List.mem_nil_iff]
+  tauto
+
+/-- The clean-base identity at a support-tracked full vertex. -/
+theorem wmFullLangReducesUsing_forgetClean (relEnv : RelationEnv)
+    (v : WMFullVertex) (hfg : v.forgetting = .supportTracked) (pS pw : Pattern)
+    (clean : [pS, pw] ∈ relEnv.tuples "cleanForScope" [pS, pw]) :
+    langReducesUsing relEnv (wmFullVertexLanguageDef v) (pForget pS pw) pw := by
+  refine langReducesUsing_forgetClean relEnv _ ?_ pS pw clean
+  simp only [wmFullVertexLanguageDef, hfg, supportTrackedRules, List.mem_append,
+    List.mem_cons, List.mem_nil_iff]
+  tauto
+
+#print axioms supportTrackedRules_premises_ne_nil
+#print axioms supportTrackedRules_refuse_empty
+#print axioms langReducesUsing_forgetAbsorbSupported
+#print axioms langReducesUsing_forgetClean
+#print axioms wmFullLangReducesUsing_forgetAbsorbSupported
+#print axioms wmFullLangReducesUsing_forgetClean
 
 /-- Compatible-symmetry at a provenance-enabled full vertex. -/
 theorem wmFullLangReduces_compatibleSymm (v : WMFullVertex)
@@ -1570,7 +1573,7 @@ theorem wmFullLangReduces_compatibleSymm (v : WMFullVertex)
     tauto
   · simp [bs, ruleCompatibleSymm, pSourceCompatible, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleCompatibleSymm, applyPremisesWithEnv]
-  · simp [bs, ruleCompatibleSymm, pSourceCompatible, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleCompatibleSymm, pSourceCompatible, applyBindings]
 
 /-- Closure fixpoint at a fixpoint-enabled full vertex. -/
 theorem wmFullLangReduces_closureFixpoint (v : WMFullVertex)
@@ -1590,7 +1593,7 @@ theorem wmFullLangReduces_closureFixpoint (v : WMFullVertex)
   · simp [bs, ruleClosureFixpoint, pImmediateStep, pLeastClosure,
           matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleClosureFixpoint, applyPremisesWithEnv]
-  · simp [bs, ruleClosureFixpoint, pLeastClosure, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleClosureFixpoint, pLeastClosure, applyBindings]
 
 /-- Swap-anomaly symmetry at a cost-tracked full vertex. -/
 theorem wmFullLangReduces_swapAnomalySymm (v : WMFullVertex)
@@ -1609,26 +1612,164 @@ theorem wmFullLangReduces_swapAnomalySymm (v : WMFullVertex)
     tauto
   · simp [bs, ruleSwapAnomalySymm, pSwapAnomaly, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleSwapAnomalySymm, applyPremisesWithEnv]
-  · simp [bs, ruleSwapAnomalySymm, pSwapAnomaly, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleSwapAnomalySymm, pSwapAnomaly, applyBindings]
+
+/-! ### Conservation Steps
+
+The conservation rules fire only on rows that the relation environment
+supplies, so `wmFullLangReduces`, which reduces under the empty environment,
+never applies them.  Anti-hallucination and Noether conservation ask the
+erasure query with the scope unbound: the engine passes the pattern `S` itself
+in that position, and the returned row binds it. -/
+
+/-- Under the empty relation environment no conservation rule accepts any
+bindings. -/
+theorem conservationRules_refuse_empty (mode : WMConservationMode)
+    (lang : LanguageDef) (bindings : Bindings) :
+    ∀ rule ∈ conservationRules mode,
+      applyPremisesWithEnv RelationEnv.empty lang rule.premises bindings = [] := by
+  cases mode <;>
+    simp [conservationRules, ruleAntiHallucination, ruleNoetherConservation,
+      erasedOutsideScopePremises, applyPremisesWithEnv, premiseStepWithEnv,
+      relationQueryStep, builtinRelationTuples, RelationEnv.empty]
+
+/-- The conservation premises accept the bindings of a matched redex extended by
+the scope, when the environment returns a row certifying that forgetting the
+scope erases the revision and a row certifying that the query lies outside the
+scope.  `bindings` must already bind `D` and `q`, and not `S`. -/
+private theorem erasedOutsideScopePremises_accept (relEnv : RelationEnv)
+    (lang : LanguageDef) (bindings : Bindings) (pS pD pq : Pattern)
+    (freeS : bindings.find? (·.1 == "S") = none)
+    (foundD : bindings.find? (·.1 == "D") = some ("D", pD))
+    (foundQ : bindings.find? (·.1 == "q") = some ("q", pq))
+    (erases : [pS, pD] ∈ relEnv.tuples "erasesInScope" [.fvar "S", pD])
+    (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
+    ("S", pS) :: bindings ∈
+      applyPremisesWithEnv relEnv lang erasedOutsideScopePremises bindings := by
+  have applyS : applyBindings bindings (.fvar "S") = .fvar "S" := by
+    simp [applyBindings, freeS]
+  have applyD : applyBindings bindings (.fvar "D") = pD := by
+    simp [applyBindings, foundD]
+  have extendedS : applyBindings (("S", pS) :: bindings) (.fvar "S") = pS := by
+    simp [applyBindings]
+  have extendedQ : applyBindings (("S", pS) :: bindings) (.fvar "q") = pq := by
+    simp [applyBindings, foundQ]
+  have matchErased :
+      [("S", pS)] ∈ matchRelationArgs bindings [.fvar "S", .fvar "D"] [pS, pD] := by
+    simp [matchRelationArgs, matchRelationArgument, Bindings.lookup, freeS, foundD,
+      mergeBindings]
+  have mergeErased :
+      mergeBindings bindings [("S", pS)] = some (("S", pS) :: bindings) := by
+    simp [mergeBindings, freeS]
+  have matchOutside :
+      [] ∈ matchRelationArgs (("S", pS) :: bindings) [.fvar "S", .fvar "q"] [pS, pq] := by
+    simp [matchRelationArgs, matchRelationArgument, Bindings.lookup, foundQ, mergeBindings]
+  have mergeOutside :
+      mergeBindings (("S", pS) :: bindings) [] = some (("S", pS) :: bindings) := by
+    simp [mergeBindings]
+  simp only [applyPremisesWithEnv, erasedOutsideScopePremises, List.foldl,
+    List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_flatMap]
+  refine ⟨("S", pS) :: bindings, ?_, ?_⟩
+  · simp only [premiseStepWithEnv, relationQueryStep, List.mem_flatMap, List.mem_filterMap,
+      List.map_cons, List.map_nil, applyS, applyD]
+    exact ⟨[pS, pD], List.mem_append.mpr (Or.inr erases), [("S", pS)], matchErased,
+      mergeErased⟩
+  · simp only [premiseStepWithEnv, relationQueryStep, List.mem_flatMap, List.mem_filterMap,
+      List.map_cons, List.map_nil, extendedS, extendedQ]
+    exact ⟨[pS, pq], List.mem_append.mpr (Or.inr outside), [], matchOutside, mergeOutside⟩
+
+/-- Anti-hallucination fires in any language containing it when the relation
+environment returns a row certifying that forgetting `S` erases `D` and a row
+certifying that `q` lies outside `S`. -/
+theorem langReducesUsing_antiHallucination (relEnv : RelationEnv)
+    (lang : LanguageDef) (ruleMember : ruleAntiHallucination ∈ lang.rewrites)
+    (pS pD pq : Pattern)
+    (erases : [pS, pD] ∈ relEnv.tuples "erasesInScope" [.fvar "S", pD])
+    (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
+    langReducesUsing relEnv lang (pExtract pD pq) pEvidenceZero := by
+  unfold langReducesUsing
+  let bs : Bindings := [("q", pq), ("D", pD)]
+  refine step_of_rule (initialBindings := bs) (finalBindings := ("S", pS) :: bs) ruleMember
+    ?hmatch (.relationQuery (.relationQuery .nil)) ?hprem ?happly
+  · simp [bs, ruleAntiHallucination, pExtract, matchPattern, matchArgs, mergeBindings]
+  · exact erasedOutsideScopePremises_accept relEnv lang bs pS pD pq
+      (by simp [bs]) (by simp [bs]) (by simp [bs])
+      erases outside
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleAntiHallucination,
+      pEvidenceZero]
+
+/-- Noether conservation fires in any language containing it under the same two
+rows. -/
+theorem langReducesUsing_noetherConservation (relEnv : RelationEnv)
+    (lang : LanguageDef) (ruleMember : ruleNoetherConservation ∈ lang.rewrites)
+    (pS pw pD pq : Pattern)
+    (erases : [pS, pD] ∈ relEnv.tuples "erasesInScope" [.fvar "S", pD])
+    (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
+    langReducesUsing relEnv lang (pExtract (pRevise pw pD) pq) (pExtract pw pq) := by
+  unfold langReducesUsing
+  let bs : Bindings := [("q", pq), ("D", pD), ("W", pw)]
+  refine step_of_rule (initialBindings := bs) (finalBindings := ("S", pS) :: bs) ruleMember
+    ?hmatch (.relationQuery (.relationQuery .nil)) ?hprem ?happly
+  · simp [bs, ruleNoetherConservation, pExtract, pRevise, matchPattern, matchArgs,
+      mergeBindings]
+  · exact erasedOutsideScopePremises_accept relEnv lang bs pS pD pq
+      (by simp [bs]) (by simp [bs]) (by simp [bs])
+      erases outside
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleNoetherConservation,
+      pExtract, applyBindings]
+
+/-- Zero leakage fires in any language containing it when the relation
+environment returns the row certifying that forgetting `S` erases `D`. -/
+theorem langReducesUsing_zeroLeakage (relEnv : RelationEnv)
+    (lang : LanguageDef) (ruleMember : ruleZeroLeakage ∈ lang.rewrites)
+    (pS pD : Pattern)
+    (erases : [pS, pD] ∈ relEnv.tuples "erasesInScope" [pS, pD]) :
+    langReducesUsing relEnv lang (pLeakageBudget pS pD pEvidenceZero)
+      (pLeakageBudget pS pD pEvidenceZero) := by
+  unfold langReducesUsing
+  let bs : Bindings := [("D", pD), ("S", pS)]
+  refine step_of_rule (initialBindings := bs) (finalBindings := bs) ruleMember
+    ?hmatch (.relationQuery .nil) ?hprem ?happly
+  · simp [bs, ruleZeroLeakage, pLeakageBudget, pEvidenceZero, matchPattern, matchArgs,
+      mergeBindings]
+  · simp [bs, ruleZeroLeakage, applyPremisesWithEnv, premiseStepWithEnv,
+      relationQueryStep, builtinRelationTuples, applyBindings, mergeBindings]
+    exact ⟨_, erases, by
+      simp [matchRelationArgs, matchRelationArgument, Bindings.lookup, mergeBindings]⟩
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleZeroLeakage,
+      pLeakageBudget, pEvidenceZero, applyBindings]
 
 /-- Anti-hallucination at a conserving full vertex. -/
-theorem wmFullLangReduces_antiHallucination (v : WMFullVertex)
-    (hcons : v.conservation = .conserving) (pD pq : Pattern) :
-    wmFullLangReduces v
-      (pExtract pD pq)
-      pEvidenceZero := by
-  unfold wmFullLangReduces langReduces langReducesUsing
-  let bs : Bindings := [("q", pq), ("D", pD)]
-  refine contextualStep_of_premiseFree_rule
-    (relEnv := RelationEnv.empty) (lang := wmFullVertexLanguageDef v)
-    (rule := ruleAntiHallucination)
-    ?hr bs ?hmatch bs ?hprem ?happly rfl
-  · simp only [wmFullVertexLanguageDef, hcons, conservationRules, List.mem_append,
-               List.mem_cons, List.mem_nil_iff]
-    tauto
-  · simp [bs, ruleAntiHallucination, pExtract, matchPattern, matchArgs, mergeBindings]
-  · simp [bs, ruleAntiHallucination, applyPremisesWithEnv]
-  · simp [bs, ruleAntiHallucination, pEvidenceZero, applyBindings]
+theorem wmFullLangReducesUsing_antiHallucination (relEnv : RelationEnv)
+    (v : WMFullVertex) (hcons : v.conservation = .conserving) (pS pD pq : Pattern)
+    (erases : [pS, pD] ∈ relEnv.tuples "erasesInScope" [.fvar "S", pD])
+    (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
+    langReducesUsing relEnv (wmFullVertexLanguageDef v)
+      (pExtract pD pq) pEvidenceZero := by
+  refine langReducesUsing_antiHallucination relEnv _ ?_ pS pD pq erases outside
+  simp only [wmFullVertexLanguageDef, hcons, conservationRules, List.mem_append,
+    List.mem_cons, List.mem_nil_iff]
+  tauto
+
+/-- Noether conservation at a conserving full vertex. -/
+theorem wmFullLangReducesUsing_noetherConservation (relEnv : RelationEnv)
+    (v : WMFullVertex) (hcons : v.conservation = .conserving) (pS pw pD pq : Pattern)
+    (erases : [pS, pD] ∈ relEnv.tuples "erasesInScope" [.fvar "S", pD])
+    (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
+    langReducesUsing relEnv (wmFullVertexLanguageDef v)
+      (pExtract (pRevise pw pD) pq) (pExtract pw pq) := by
+  refine langReducesUsing_noetherConservation relEnv _ ?_ pS pw pD pq erases outside
+  simp only [wmFullVertexLanguageDef, hcons, conservationRules, List.mem_append,
+    List.mem_cons, List.mem_nil_iff]
+  tauto
+
+#print axioms conservationRules_premises_ne_nil
+#print axioms conservationRules_refuse_empty
+#print axioms langReducesUsing_antiHallucination
+#print axioms langReducesUsing_noetherConservation
+#print axioms langReducesUsing_zeroLeakage
+#print axioms wmFullLangReducesUsing_antiHallucination
+#print axioms wmFullLangReducesUsing_noetherConservation
 
 /-- Experiment evidence additivity at an experiment-enabled full vertex. -/
 theorem wmFullLangReduces_experimentEvidenceAdd (v : WMFullVertex)
@@ -1648,7 +1789,7 @@ theorem wmFullLangReduces_experimentEvidenceAdd (v : WMFullVertex)
   · simp [bs, ruleExperimentEvidenceAdd, pExperimentEvidence, pRevise,
           matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleExperimentEvidenceAdd, applyPremisesWithEnv]
-  · simp [bs, ruleExperimentEvidenceAdd, pExperimentEvidence, pCombine, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleExperimentEvidenceAdd, pExperimentEvidence, pCombine, applyBindings]
 
 /-- Kripke evidence additivity at a Kripke-enabled full vertex. -/
 theorem wmFullLangReduces_kripkeEvidenceAdd (v : WMFullVertex)
@@ -1668,7 +1809,7 @@ theorem wmFullLangReduces_kripkeEvidenceAdd (v : WMFullVertex)
   · simp [bs, ruleKripkeEvidenceAdd, pKripkeEvidence, pRevise,
           matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleKripkeEvidenceAdd, applyPremisesWithEnv]
-  · simp [bs, ruleKripkeEvidenceAdd, pKripkeEvidence, pCombine, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleKripkeEvidenceAdd, pKripkeEvidence, pCombine, applyBindings]
 
 /-- Generic evidence additivity at a generic-carrier full vertex. -/
 theorem wmFullLangReduces_genericEvidenceAdd (v : WMFullVertex)
@@ -1688,7 +1829,7 @@ theorem wmFullLangReduces_genericEvidenceAdd (v : WMFullVertex)
   · simp [bs, ruleGenericEvidenceAdd, pGenericEvidence, pRevise,
           matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleGenericEvidenceAdd, applyPremisesWithEnv]
-  · simp [bs, ruleGenericEvidenceAdd, pGenericEvidence, pCombine, applyBindings]
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, bs, ruleGenericEvidenceAdd, pGenericEvidence, pCombine, applyBindings]
 
 /-! ## OSLF Per Vertex (Automatic) -/
 

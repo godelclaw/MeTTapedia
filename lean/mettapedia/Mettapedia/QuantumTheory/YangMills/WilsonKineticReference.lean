@@ -168,7 +168,7 @@ lemma factorKernel_eq_multiplier (n j : ℕ) (μ ν : Fin 4) (x y : Site 4 n) :
   have hs := Equiv.sum_comp (momentumEquiv n)
     (fun χ : AddChar (Site 4 n) ℂ => χ x*star (χ y)*factorSymbol n j χ μ ν)
   rw [←hs]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   apply sum_congr rfl
   intro p _
   change _=momentumChar n p x*star (momentumChar n p y)*factorSymbol n j (momentumChar n p) μ ν
@@ -769,7 +769,7 @@ theorem complexQuadratic_eq_generatedPrecision (n j : ℕ) (A : Link 4 n → ℂ
   conv_lhs => rw [←linkSynthesis_coefficients n A]
   conv_rhs => rw [←linkSynthesis_coefficients n A]
   rw [complexQuadratic_synthesis, multiplier_quadratic]
-  congr 1
+  refine congrArg₂ (fun x y : ℝ => x * y) rfl ?_
   apply Finset.sum_congr rfl
   intro ψ _
   rw [clearedPrecision_eq_curvatureSymbol n (fun _ _ => 1) (by intros; simp) (by intros; simp),

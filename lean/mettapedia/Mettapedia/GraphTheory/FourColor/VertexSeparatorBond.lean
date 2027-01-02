@@ -211,8 +211,8 @@ theorem edgeBoundary_card_le {S : Set V} (X : Finset V) (d : ℕ)
       (G.edge_mem_incidenceSet_iff (e := ⟨e, heG⟩)).mpr hve
     have hne : u ≠ v := by rintro rfl; exact hv hu
     rcases hcross u v (G.adj_of_mem_incidenceSet hne huI hvI) hu hv with h | h
-    · exact Finset.mem_biUnion.mpr ⟨u, h, (G.mem_incidenceFinset u e).mpr huI⟩
-    · exact Finset.mem_biUnion.mpr ⟨v, h, (G.mem_incidenceFinset v e).mpr hvI⟩
+    · exact Finset.mem_biUnion.mpr ⟨u, h, G.mem_incidenceFinset.mpr huI⟩
+    · exact Finset.mem_biUnion.mpr ⟨v, h, G.mem_incidenceFinset.mpr hvI⟩
   calc
     (edgeBoundary G S).card ≤ (X.biUnion (fun v => G.incidenceFinset v)).card := Finset.card_le_card hsub
     _ ≤ ∑ v ∈ X, (G.incidenceFinset v).card := Finset.card_biUnion_le

@@ -344,7 +344,7 @@ theorem action_identity_eq_sum (n : ℕ) (A : LogField n) :
   apply Finset.sum_congr rfl
   intro p hp
   rw [logarithmicPlaquette_eq]
-  congr 2
+  refine congrArg SU2WilsonBlockIntegration.potential (congrArg StrongCouplingCrossing.holonomy ?_)
   funext i
   exact sectionConfig_identity n A _
 
@@ -1226,6 +1226,8 @@ theorem inverseWeightRate_pos : 0< inverseWeightRate := by
 theorem inverseRowConstant_pos : 0< inverseRowConstant := by
   have he : Real.exp (-(inverseWeightRate/4))<1 := Real.exp_lt_one_iff.mpr (by have := inverseWeightRate_pos;linarith)
   unfold inverseRowConstant exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
+  have he' := sub_pos.mpr he
   positivity
 
 /-- A spatially weighted inverse-Hessian row bound for the actual nonlinear Wilson law. -/
@@ -2169,7 +2171,7 @@ theorem action_background_eq_sum (n : ℕ) (B : Background n) (A : LogField n) :
   apply Finset.sum_congr rfl
   intro p _
   rw [logarithmicPlaquette_eq]
-  congr 2
+  refine congrArg SU2WilsonBlockIntegration.potential (congrArg StrongCouplingCrossing.holonomy ?_)
   funext i
   exact sectionConfig_background n B A _
 
@@ -3632,7 +3634,7 @@ lemma plaquetteAction_eq_wilson (n : ℕ) (p : Plaquette 4 (doubleIndex n)) (A :
     plaquetteAction n p A=SU2WilsonBlockIntegration.potential
       (holonomy (fun i => sectionConfig n 1 A (linkAt p i))) := by
   rw [plaquetteAction,logarithmicPlaquette_eq]
-  congr 2
+  refine congrArg SU2WilsonBlockIntegration.potential (congrArg StrongCouplingCrossing.holonomy ?_)
   funext i
   rw [plaquetteField_apply,sectionConfig_identity]
 
@@ -3972,7 +3974,7 @@ theorem frozenRelativeLogPartition_local (n : ℕ) (β : ℝ) (s : Finset (CoTre
     (hnear : ∀l∈s,∀k : CoTreeLink n,k∉s→dist l.val.val k.val.val≤1→b k=b' k) :
     frozenRelativeLogPartition n β r s b=frozenRelativeLogPartition n β r s b' := by
   unfold frozenRelativeLogPartition
-  congr 2
+  refine congrArg (fun z : ℝ => -Real.log z) ?_
   apply setIntegral_congr_fun Metric.isOpen_ball.measurableSet
   intro A hA
   dsimp only
@@ -5113,7 +5115,7 @@ theorem translatedAction_eq_sum (n : ℕ) (c : CoarseConfig n) (v : Field n) (A 
   apply Finset.sum_congr rfl
   intro p hp
   rw [plaquette_eq]
-  congr 2
+  refine congrArg SU2WilsonBlockIntegration.potential (congrArg StrongCouplingCrossing.holonomy ?_)
   funext i
   exact translatedConfig_eq n c v A _
 
@@ -7900,6 +7902,7 @@ lemma contDiffAt_frozenHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v 
   have hp2 : ∀l,‖(coordinatePair n (freezeCoordinates s b A)).2 l‖<Real.pi:=fun l =>
     (((norm_le_pi_norm _ l).trans (norm_snd_le _)).trans_lt hn).trans (by linarith [Real.two_le_pi])
   exact ((contDiffAt_hamiltonian n β c v w hp1 hp2).of_le (by simp)).comp A
+    (f := fun X => coordinatePair n (freezeCoordinates s b X))
     ((coordinatePair n).contDiff.comp (contDiff_freezeCoordinates s b)).contDiffAt
 
 lemma hessian_frozenHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))

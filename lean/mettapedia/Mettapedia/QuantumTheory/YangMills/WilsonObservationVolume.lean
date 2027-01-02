@@ -101,8 +101,8 @@ theorem PairBound.increment (hb : PairBound W z) (hw : ∀ U, 0 < W U) (h : S �
     simp only [F,cost,G,H,ContinuousMap.coe_mk,log_exp]
     unfold Y at hh
     linarith only [hh]
-  have ho := log_pair F G H (fun x => exp_pos _) (fun x => partial_pos _ hw _)
-    (fun x => partial_pos _ hw _) ht
+  have ho := log_pair F G H (fun x => exp_pos _) (fun x => partial_pos T hw (pin (T \ S) x 1 * U))
+    (fun x => partial_pos T hw (pin (T \ S) x⁻¹ 1 * U)) ht
   rw [hi,show (∫ X, G X) = _ from partial_integral W h U,
     show (∫ X, F X) = _ from integral_cost _ _, log_exp] at ho
   linarith only [ho]

@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.BenchmarkControl
+module
+
+public import Mettapedia.KR.ConceptOntology.BenchmarkControl
 
 /-!
 # Loop-Conjecture Scrutability
@@ -13,6 +15,8 @@ This module isolates the FCA reading of the conjecturing pipeline:
 The name is loop-facing because this is exactly the shape used by the loop
 benchmark, but the theorems are generic over any FCA-style relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 
@@ -107,7 +111,6 @@ end Generic
 
 namespace LoopBenchmark
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The loop-identity vocabulary used by the current conjecturing benchmark. -/
 inductive LoopProperty where
   | commutative
@@ -123,7 +126,11 @@ inductive LoopProperty where
   | rip
   | twoSidedInverses
   | xCubedAssociative
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype LoopProperty where
+  elems := {.commutative, .associative, .flexible, .leftAlternative, .rightAlternative, .leftBol, .rightBol, .moufang, .cIdentity, .lip, .rip, .twoSidedInverses, .xCubedAssociative}
+  complete x := by cases x <;> simp
 
 /-- A finite loop-benchmark population with order labels and property
 incidence. This matches the benchmark interface used by the Python loop miner:
@@ -370,7 +377,7 @@ end CredalScrutability
 
 namespace ControlExample
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 /-- The exact crisp relation used by the control benchmark. -/

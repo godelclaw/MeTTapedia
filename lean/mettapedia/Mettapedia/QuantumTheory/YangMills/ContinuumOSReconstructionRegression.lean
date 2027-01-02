@@ -1,8 +1,12 @@
-import Mettapedia.QuantumTheory.YangMills.ContinuumOSReconstruction
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ContinuumOSReconstruction
 
 /-!
 # Regression checks for the Yang-Mills continuum OS reconstruction scaffold
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,6 +49,10 @@ theorem continuum_os_gap_positive_regression
     0 < Δ :=
   continuumGapPositive_of_latticeMassGap_reflectionPositive_clustering
     machine massGap reflectionPositive clustering
+
+theorem ben_standing_contraction_regression :
+    BenStandingExtendedExtractionContraction :=
+  benStandingExtendedExtractionContraction_checked
 
 theorem ben_carried_actual_wilson_contraction_regression
     {corr : SpatialCorrelation}

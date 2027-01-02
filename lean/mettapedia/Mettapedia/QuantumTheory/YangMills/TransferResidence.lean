@@ -91,7 +91,7 @@ def read (x : ι → Ω → ℝ) (ω : Ω) : ℝ := ∏ i, sign (x i ω)
 omit [MeasurableSpace Ω] in
 lemma abs_read (x : ι → Ω → ℝ) (ω : Ω) : |read x ω| ≤ 1 := by
   rw [read, Finset.abs_prod]
-  apply prod_le_one (fun _ _ => abs_nonneg _)
+  apply prod_le_one₀ (fun _ _ => abs_nonneg _)
   intro i _
   rcases sign_apply_eq (x i ω) with h|h|h <;> simp [h]
 

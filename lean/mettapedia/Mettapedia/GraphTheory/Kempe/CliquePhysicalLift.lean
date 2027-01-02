@@ -56,6 +56,7 @@ theorem component_restriction (C : G.Coloring α) (a b : α) (r : X)
       · exact Or.inr ⟨yX, n, hn, hk⟩
   have upper := C.kempeComponentSet_subset_of_closed active start (fun x y hx edge hy => closed x hx y edge hy)
   have lower := (C.restrictInduce X).kempeComponentSet_subset_of_closed active
+    (T := {v : X | v.val ∈ C.kempeComponentSet a b L})
     (show r.val ∈ C.kempeComponentSet a b L from C.mem_kempeComponentSet_self active)
     (fun x y hx edge hy => C.mem_kempeComponentSet_of_adj hx edge hy)
   intro v

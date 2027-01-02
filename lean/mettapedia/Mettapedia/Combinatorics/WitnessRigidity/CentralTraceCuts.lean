@@ -56,14 +56,14 @@ theorem before_bound {f : List E → R} (test : Through (face f i j) t) :
     Matrix.of fun k y => (parse (List.ofFn y)).elim 0 (G k),?_⟩
   ext x y
   by_cases h : none ∈ List.ofFn x
-  · simp [mul_apply,before,h,-List.mem_ofFn]
+  · simp [Matrix.mul_apply,before,h,-List.mem_ofFn]
   cases p : parse (List.ofFn y) with
-  | none => simp [mul_apply,before,h,-List.mem_ofFn,p]
+  | none => simp [Matrix.mul_apply,before,h,-List.mem_ofFn,p]
   | some v =>
     have hv : v.length ≤ j := by simpa using parse_length p
     have hu : (strip (List.ofFn x)).length ≤ i := by
       exact (List.length_filterMap_le _ _).trans_eq List.length_ofFn
-    simpa [face,hu,hv,mul_apply,before,h,-List.mem_ofFn,p] using
+    simpa [face,hu,hv,Matrix.mul_apply,before,h,-List.mem_ofFn,p] using
       congrArg (fun M => M (strip (List.ofFn x)) v) e
 
 end Mettapedia.Combinatorics.WitnessRigidity.CentralTrace

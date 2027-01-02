@@ -94,7 +94,8 @@ theorem measurable_couple (r t : Trees n a) :
     have hc : Measurable fun z : (Box n → SU2) × ((Free k r.1 → SU2) × Inputs r.2) => compensate k r.1 t.1 z.1 z.2.1 := by
       unfold compensate frame
       fun_prop
-    exact hm.prodMk ((ih r.2 t.2).comp (hc.prodMk (measurable_snd.comp measurable_snd)))
+    have h := (ih r.2 t.2).comp (hc.prodMk (measurable_snd.comp measurable_snd))
+    exact hm.prodMk h
 
 theorem preserving_couple (r t : Trees n a) (g : Box n → SU2) :
     MeasurePreserving (couple n a r t g) volume volume := by

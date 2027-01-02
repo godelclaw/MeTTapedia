@@ -272,7 +272,7 @@ theorem deleted_cutoffs {w u : ι → Ω → ℝ} {D A C L : ℝ} (δ : ι → �
       _ ≤ C * ((∏ i, if i ∈ S then D else 1) * (∏ i, v i (z i))) := by
         rw [mul_assoc, Real.exp_sum, ← prod_mul_distrib, ← prod_mul_distrib]
         apply mul_le_mul_of_nonneg_left _ hC
-        apply prod_le_prod _ (fun i _ => hpt i)
+        apply prod_le_prod₀ _ (fun i _ => hpt i)
         intro i _
         exact mul_nonneg (by split <;> first | exact hA | exact (hw i (z i)).1)
           (Real.exp_pos _).le
@@ -281,7 +281,7 @@ theorem deleted_cutoffs {w u : ι → Ω → ℝ} {D A C L : ℝ} (δ : ι → �
   rw [← Real.norm_eq_abs]
   refine (norm_integral_le_of_norm_le hj bound).trans ?_
   rw [integral_const_mul, integral_fintype_prod_eq_prod v]
-  have hprod := prod_le_prod (s := univ)
+  have hprod := prod_le_prod₀ (s := univ)
     (fun i _ => integral_nonneg (hv i) (μ := μ i)) (fun i _ => pv i)
   apply (mul_le_mul_of_nonneg_left hprod (by positivity : 0 ≤ C * D^k * Real.exp (-L))).trans
   rw [← Real.exp_sum, mul_assoc (C * D^k), ← Real.exp_add, sum_add_distrib, sum_const,

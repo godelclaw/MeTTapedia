@@ -62,7 +62,7 @@ theorem constant_zero {x : base K D} (hx : constant x = 0) (y : base K D) :
     constant (x*y) = 0 := by
   apply (algebraMap K D).injective
   change algebraMap K D (CutGap.scalar (x*y)) = _
-  rw [← scalar_spec,map_zero]
+  rw [← scalar_spec, map_zero (algebraMap K D)]
   change (x.val * y.val).coeff 0 = 0
   rw [mul_coeff_zero, X_dvd_iff.mp (divisible hx),zero_mul]
 

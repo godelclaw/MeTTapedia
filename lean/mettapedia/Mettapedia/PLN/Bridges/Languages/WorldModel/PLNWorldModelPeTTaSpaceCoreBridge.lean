@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 
 /-!
 # PeTTa Space Core Fragment -> WM Bridge
@@ -21,10 +23,13 @@ Negative example:
 - this does not add `new-space`, which is not yet formalized in the Lean PeTTa stack.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaSpaceCoreBridge
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 open Mettapedia.Languages.MeTTa.PeTTa
 open Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment

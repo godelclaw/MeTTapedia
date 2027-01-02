@@ -79,7 +79,7 @@ theorem IsIncidenceCriticalNonColorable.card_edgeFinset_le_thirteen_of_card_eq_s
     G.edgeFinset.card ≤ 13 := by
   have hbound :=
     (SimpleGraph.CliqueFree.card_edgeFinset_le (G := G) (r := 4) hfree)
-  simpa [hcard] using hbound
+  simpa [hcard, SimpleGraph.turanNumber_eq] using hbound
 
 /-- On six vertices, `|E| = 14` is impossible for `K₅`-free incidence-critical non-4-colorable
 graphs.
@@ -176,8 +176,7 @@ theorem IsIncidenceCriticalNonColorable.exists_distinct_degree_eq_five_of_card_e
   have hother : ∃ v : V, v ≠ v0 ∧ G.degree v = 5 := by
     by_contra hnone
     have hnone' : ∀ v : V, v ≠ v0 → G.degree v ≠ 5 := by
-      intro v hv
-      intro hv5
+      intro v hv hv5
       exact hnone ⟨v, hv, hv5⟩
     have hsum_erase_le20 :
         Finset.sum (Finset.univ.erase v0) (fun v => G.degree v) ≤ 20 := by
@@ -300,8 +299,7 @@ theorem IsIncidenceCriticalNonColorable.exists_distinct_degree_eq_five_of_card_e
   have hother : ∃ v : V, v ≠ v0 ∧ G.degree v = 5 := by
     by_contra hnone
     have hnone' : ∀ v : V, v ≠ v0 → G.degree v ≠ 5 := by
-      intro v hv
-      intro hv5
+      intro v hv hv5
       exact hnone ⟨v, hv, hv5⟩
     have hcard_erase : (Finset.univ.erase v0).card = 5 := by
       have hv0_mem : v0 ∈ Finset.univ := by simp

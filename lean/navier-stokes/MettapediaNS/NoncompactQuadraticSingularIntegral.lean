@@ -104,11 +104,16 @@ theorem norm_cutoffSource_le (n : ℕ) (f : Space → ℂ) (x : Space) :
 
 theorem eLpNorm_cutoffSource_le (n : ℕ) (f : Space → ℂ) (p : ℝ≥0∞) :
     eLpNorm (cutoffSource n f) p volume ≤ eLpNorm f p volume :=
-  eLpNorm_mono (norm_cutoffSource_le n f)
+  by
+    by_cases hf : AEStronglyMeasurable f volume
+    · exact eLpNorm_mono ((sourceCutoff n).continuous.aestronglyMeasurable.smul hf)
+        (norm_cutoffSource_le n f)
+    · rw [eLpNorm_of_not_aestronglyMeasurable hf]
+      exact le_top
 
 theorem memLp_cutoffSource {f : Space → ℂ} {p : ℝ≥0∞}
     (hf : MemLp f p volume) (n : ℕ) : MemLp (cutoffSource n f) p volume :=
-  hf.norm.mono' ((sourceCutoff n).continuous.aestronglyMeasurable.smul hf.1)
+  hf.norm.mono' ((sourceCutoff n).continuous.aestronglyMeasurable.smul hf.aestronglyMeasurable)
     (Filter.Eventually.of_forall (norm_cutoffSource_le n f))
 
 theorem sourceCutoff_one_of_norm_le {n : ℕ} {x : Space} (hx : ‖x‖ ≤ (n : ℝ) + 1) :
@@ -224,7 +229,7 @@ theorem exists_pv_eLpNorm_bound_noncompact (L p : ℝ) (hL : 0 ≤ L) (hp : 1 < 
   have hm (n : ℕ) : AEStronglyMeasurable (pvOp Ω (cutoffSource n f)) volume :=
     (pvOp_continuous hΩ (contDiff_cutoffSource hf n)
       (hasCompactSupport_cutoffSource n f)).aestronglyMeasurable
-  refine (Lp.eLpNorm_lim_le_liminf_eLpNorm hm (pvOp Ω f)
+  refine (Lp.eLpNorm_lim_le_liminf_eLpNorm hm (pvOp Ω f) (aestronglyMeasurable_pvOp hΩ hf hf₂)
     (Filter.Eventually.of_forall (tendsto_pvOp_cutoff hΩ hf hf₂))).trans
       (liminf_le_of_frequently_le' (Frequently.of_forall fun n ↦ ?_))
   exact (hb Ω hΩ (cutoffSource n f) (contDiff_cutoffSource hf n)
@@ -237,9 +242,8 @@ theorem memLp_pvOp_of_memLp {L : ℝ} {Ω f : Space → ℂ}
     (hfp : MemLp f (ENNReal.ofReal p) volume) :
     MemLp (pvOp Ω f) (ENNReal.ofReal p) volume := by
   obtain ⟨C, _, hb⟩ := exists_pv_eLpNorm_bound_noncompact L p hL hp
-  exact ⟨aestronglyMeasurable_pvOp hΩ hf hf₂,
-    (hb Ω hΩ f hf hf₂).trans_lt
-      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hfp.eLpNorm_lt_top)⟩
+  exact (hb Ω hΩ f hf hf₂).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hfp.eLpNorm_lt_top)
 
 /-- Source removal is strong in L2, using the existing dominated
 convergence theorem at exactly that exponent. -/
@@ -247,7 +251,7 @@ theorem tendsto_lpNorm_cutoffSource {f : Space → ℂ} (hf : MemLp f 2 volume) 
     Tendsto (fun n : ℕ ↦ lpNorm (fun x ↦ cutoffSource n f x - f x) 2 volume)
       atTop (𝓝 0) :=
   NavierStokes.R3PressureCommutator.tendsto_lpNorm_two_of_dominated
-    (fun n ↦ (memLp_cutoffSource hf n).1) hf.1 hf.norm
+    (fun n ↦ (memLp_cutoffSource hf n).aestronglyMeasurable) hf.aestronglyMeasurable hf.norm
     (fun n ↦ Filter.Eventually.of_forall (norm_cutoffSource_le n f))
     (Filter.Eventually.of_forall fun _ ↦ le_rfl)
     (Filter.Eventually.of_forall (tendsto_cutoffSource f))
@@ -295,9 +299,7 @@ theorem tendsto_lpNorm_pvOp_cutoff {L : ℝ} {Ω f : Space → ℂ}
     (ne_of_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hdiff.eLpNorm_lt_top)) h
   rw [pvOp_sub hΩ (contDiff_cutoffSource hf n) hf (memLp_cutoffSource hf₂ n) hf₂] at ht
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC,
-    toReal_eLpNorm ((aestronglyMeasurable_pvOp hΩ (contDiff_cutoffSource hf n)
-      (memLp_cutoffSource hf₂ n)).sub (aestronglyMeasurable_pvOp hΩ hf hf₂)),
-    toReal_eLpNorm hdiff.1] at ht
+    toReal_eLpNorm, toReal_eLpNorm] at ht
   exact ht
 
 theorem norm_integral_mul_le_lpNorm_two {f g : Space → ℂ}
@@ -308,9 +310,9 @@ theorem norm_integral_mul_le_lpNorm_two {f g : Space → ℂ}
       simpa only [norm_mul] using norm_integral_le_integral_norm (fun x : Space ↦ f x * g x)
     _ ≤ _ := by
       rw [lpNorm_eq_integral_norm_rpow_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-        (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) hf.1,
+        (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) hf.aestronglyMeasurable,
         lpNorm_eq_integral_norm_rpow_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-          (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) hg.1]
+          (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) hg.aestronglyMeasurable]
       have h := integral_mul_norm_le_Lp_mul_Lq (μ := (volume : Measure Space))
         (f := f) (g := g) Real.HolderConjugate.two_two (by simpa using hf) (by simpa using hg)
       simpa only [ENNReal.toReal_ofNat, Real.rpow_two, one_div] using h

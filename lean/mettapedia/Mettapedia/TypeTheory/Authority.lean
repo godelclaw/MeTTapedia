@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Evidence-bearing authority semantics
@@ -26,12 +29,17 @@ The representation equivalences make the external Lean structures models of
 ordinary indexed families rather than permanent metalanguage primitives.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.TypeTheory.AuthorityTheory
 
 universe u v w x y z k b c p
 
 /-! ## Authorities -/
 
+-- The bundled carrier joins these levels; its two evidence fields still
+-- admit independent sorts, including propositions on just one polarity.
+set_option linter.checkUnivs false in
 /-- An authority fixes a judgment's meaning and the evidence accepted for
 both polarities. -/
 structure Authority (Judgment : Type u) where
@@ -156,7 +164,8 @@ inductive PublicStatus where
   | refuted
   | undetermined
   | incomplete
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.AuthorityTheory.Outcome.PublicStatus
 
 def publicStatus :
     Outcome Established Refuted Boundary Incomplete → PublicStatus
@@ -255,7 +264,7 @@ inductive AuthorityRefines :
   | outsideIncomplete (before : Boundary) (after : Incomplete) :
       AuthorityRefines (.outsideFragment before) (.incomplete after)
 
-/-! The relations above are proposition-valued support readouts.  Prime's
+/-! The relations above are proposition-valued support readouts.  A candidate's
 internal metatheory needs their proof-relevant witnesses as ordinary data. -/
 
 /-- Proof-relevant evidence for a fixed-authority budget refinement. -/
@@ -311,7 +320,8 @@ other. -/
 inductive RefinementAxis where
   | budget
   | authority
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.AuthorityTheory.Outcome.RefinementAxis
 
 /-- The informative refinement family.  Constructors shared by both orders
 retain the axis.  Resource resolution exists only in the budget fibre;
@@ -475,7 +485,7 @@ def AxisRefines
   | .budget => BudgetRefines before after
   | .authority => AuthorityRefines before after
 
-def BudgetRefinementEvidence.support
+theorem BudgetRefinementEvidence.support
     {Established : Type u} {Refuted : Type v}
     {Boundary : Type w} {Incomplete : Type x}
     {before after : Outcome Established Refuted Boundary Incomplete} :
@@ -505,7 +515,7 @@ theorem nonempty_budgetRefinementEvidence_iff
     | incompleteEstablished _ _ => exact ⟨.incompleteEstablished _ _⟩
     | incompleteRefuted _ _ => exact ⟨.incompleteRefuted _ _⟩
 
-def AuthorityRefinementEvidence.support
+theorem AuthorityRefinementEvidence.support
     {Established : Type u} {Refuted : Type v}
     {Boundary : Type w} {Incomplete : Type x}
     {before after : Outcome Established Refuted Boundary Incomplete} :
@@ -540,7 +550,7 @@ theorem nonempty_authorityRefinementEvidence_iff
 
 /-- Every proof-relevant witness has the proposition-valued support selected
 by its axis. -/
-def AxisRefinementEvidence.support
+theorem AxisRefinementEvidence.support
     {Established : Type u} {Refuted : Type v}
     {Boundary : Type w} {Incomplete : Type x}
     {axis : RefinementAxis}
@@ -813,7 +823,8 @@ inductive PublicObservation (Failure : Type u) where
   | status (status : Outcome.PublicStatus)
   | operationalFault (failure : Failure)
   | invalidProtocol
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.AuthorityTheory.PublicObservation
 
 namespace PublicObservation
 
@@ -952,7 +963,7 @@ theorem replay_preserves_result
 
 end CachedReceipt
 
-/-! ## Strictly-positive indexed presentation of outcomes -/
+/-! ## Strictly-positive indexed encoding of outcomes -/
 
 namespace OutcomeFamily
 
@@ -1101,7 +1112,7 @@ theorem established_ne_refuted {Judgment : Type u}
 
 end OutcomeFamily
 
-/-! ## Strictly-positive indexed presentation of run results -/
+/-! ## Strictly-positive indexed encoding of run results -/
 
 namespace RunFamily
 

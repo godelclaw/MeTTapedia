@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
 
 /-!
 # Checked inference as a displayed native realization
@@ -18,10 +20,12 @@ negative canary proves why retaining the graph matters: two semantic witnesses
 may produce the same native artifact while remaining distinct in the retained
 realization.
 
-The construction is deliberately independent of Prime syntax.  A Prime
-instance chooses intrinsically typed contextual terms as its artifacts; a
-different NIK-hosted language may choose its own maximal native calculus.
+The construction is deliberately independent of any Prime candidate's syntax.  A candidate
+instance may choose intrinsically typed contextual terms as its artifacts; a
+different SemanticService-hosted language may choose its own maximal native calculus.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
 
@@ -143,11 +147,11 @@ def first : collapsing.Graph () :=
 def second : collapsing.Graph () :=
   Graph.embed (realization := collapsing) true
 
-set_option backward.isDefEq.respectTransparency false in
 theorem retained_points_distinct : first ≠ second := by
   intro equality
   have evidenceEquality := congrArg Graph.evidence equality
-  simp [first, second] at evidenceEquality
+  change false = true at evidenceEquality
+  cases evidenceEquality
 
 theorem projected_artifacts_equal : first.artifact = second.artifact :=
   rfl
@@ -164,12 +168,12 @@ end NativeRealization
 
 /-! ## The checked-to-native waist -/
 
-/-- One validated inference presentation equipped independently with
+/-- One validated inference definition equipped independently with
 proof-relevant semantics and a displayed native realization for a named goal
 family. -/
-structure CheckedNativeWaist (presentation : ValidatedPresentation) where
+structure CheckedNativeWaist (definition : ValidatedCalculusLanguageDef) where
   Meaning : Pattern → Type uEvidence
-  semantics : PresentationSemantics presentation Meaning
+  semantics : CalculusLanguageSemantics definition Meaning
   Goal : Type uGoal
   surface : Goal → Pattern
   native : NativeRealization.{uGoal, uEvidence, uArtifact} Goal
@@ -177,12 +181,12 @@ structure CheckedNativeWaist (presentation : ValidatedPresentation) where
 
 namespace CheckedNativeWaist
 
-variable {presentation : ValidatedPresentation}
-    (waist : CheckedNativeWaist presentation)
+variable {definition : ValidatedCalculusLanguageDef}
+    (waist : CheckedNativeWaist definition)
 
 /-- A checked derivation in one supported goal fibre. -/
 structure CheckedProgram (goal : waist.Goal) : Type where
-  checked : Derivation presentation (waist.surface goal)
+  checked : Derivation definition (waist.surface goal)
 
 namespace CheckedProgram
 
@@ -235,7 +239,7 @@ end CheckedProgram
 
 /-- A checked externally supplied proof with its exact raw erasure. -/
 structure CheckedRawProgram (goal : waist.Goal) (raw : RawProof) : Type where
-  checked : Derivation presentation (waist.surface goal)
+  checked : Derivation definition (waist.surface goal)
   erases : checked.erase = raw
 
 namespace CheckedRawProgram
@@ -259,7 +263,7 @@ equivalent to an exact-erasing checked program.  The native layer adds no new
 proofs and rejects no checked proofs in its declared goal family. -/
 theorem checkRaw_iff_nonempty
     (goal : waist.Goal) (raw : RawProof) :
-    checkRaw presentation (waist.surface goal) raw = true ↔
+    checkRaw definition (waist.surface goal) raw = true ↔
       Nonempty (waist.CheckedRawProgram goal raw) := by
   constructor
   · intro accepted

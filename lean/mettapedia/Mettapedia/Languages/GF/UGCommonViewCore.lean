@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.UGCoreFamily
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+module
+
+public import Mettapedia.Languages.GF.UGCoreFamily
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
 
 /-!
 # Common-View UG Core
@@ -14,6 +16,9 @@ Unlike the family-indexed selected core, this construction becomes **coarser**
 as the family grows, because the set of views common to all members shrinks.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.GF.UGCommonViewCore
 
 open Mettapedia.Languages.GF
@@ -24,9 +29,9 @@ open Mettapedia.Languages.GF.UniversalGrammarCore
 open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.OSLF.Formula
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open scoped ENNReal
 
 universe u v

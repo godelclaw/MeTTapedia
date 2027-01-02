@@ -71,8 +71,10 @@ theorem Stable_ball {π : X × X → ℝ} (h : Four d) (hs : Stable π d) (r z :
   rw [split_prefers] at hf
   by_cases hh : ball d r t z x
   · exact h.favors hh (hf.1.mp hh) (by tauto) (by tauto)
-  have ha := h.favors (show ball d r t z u by tauto) (show ball d r t z y by tauto) hh
-    (show ¬ball d r t z v by tauto)
+  have htu : ball d r t z u := by
+    by_contra hn
+    exact hf.2.2 (iff_of_false hh hn)
+  have ha := h.favors htu (hf.2.1.mp htu) hh (mt hf.1.mpr hh)
   unfold Prefers at *
   linarith
 

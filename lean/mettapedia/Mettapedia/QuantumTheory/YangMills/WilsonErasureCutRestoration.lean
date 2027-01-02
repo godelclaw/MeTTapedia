@@ -461,9 +461,9 @@ theorem softened_mark_le_of_restoration {X L : Type*} [TopologicalSpace X]
     calc
       _ ≤ M x * ∏ l ∈ T \ S, g l x :=
         mul_le_of_le_one_right (mul_nonneg (hM x) (prod_nonneg fun l _ ↦ (hg l x).1))
-          (prod_le_one (fun l _ ↦ (hs l x).1) fun l _ ↦ (hs l x).2)
+          (prod_le_one₀ (fun l _ ↦ (hs l x).1) fun l _ ↦ (hs l x).2)
       _ ≤ _ := mul_le_mul_of_nonneg_left
-        (prod_le_prod_of_subset_of_le_one hF (fun l _ ↦ (hg l x).1)
+        (prod_le_prod_of_subset_of_le_one₀ hF (fun l _ ↦ (hg l x).1)
           (fun l _ _ ↦ (hg l x).2)) (hM x)
   calc
     _ ≤ r ^ (T.card - F.card) * (ε * cutoffIntegral μ g 1 F) :=

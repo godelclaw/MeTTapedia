@@ -206,9 +206,16 @@ def kernel (m : Magnetic) : C(Row (Sites n) × Row (Sites n),ℝ) :=
     ⟨fun p => edge f n m p.1.1 p.1.2 p.2, by unfold edge slice across; fun_prop⟩
 
 theorem kernel_pos (m : Magnetic) (p : Row (Sites n) × Row (Sites n)) :
-    0 < kernel f n m p :=
-  WilsonBlockElimination.partition_pos volume
-    ⟨edge f n m p.1 p.2, by unfold edge across; fun_prop⟩ (fun _ => Real.exp_pos _)
+    0 < kernel f n m p := by
+  have hj : Continuous (fun q : (Row (Sites n) × Row (Sites n)) × Times (Sites n) =>
+      edge f n m q.1.1 q.1.2 q.2) := by unfold edge slice across; fun_prop
+  have hp : Continuous (fun g : Times (Sites n) => (p,g)) :=
+    continuous_const.prodMk continuous_id
+  have hc : Continuous (edge f n m p.1 p.2) := by
+    have h := hj.comp hp
+    simpa only [Function.comp_def] using! h
+  exact WilsonBlockElimination.partition_pos volume
+    ⟨edge f n m p.1 p.2, hc⟩ (fun _ => Real.exp_pos _)
 
 theorem commutes (m : Magnetic) : (signs n).Commutes (kernel f n m) := by
   intro h U V
@@ -307,7 +314,7 @@ theorem weight_split (U : ZMod T → Row (Sites n)) (g : ZMod T → Times (Sites
   have hu : ∑ t, slice f n m (U (t+1)) = ∑ t, slice f n m (U t) :=
     Equiv.sum_comp (Equiv.addRight 1) (fun t => slice f n m (U t))
   rw [hu]
-  congr 1
+  refine congrArg Real.exp ?_
   ring
 
 include ht hs in

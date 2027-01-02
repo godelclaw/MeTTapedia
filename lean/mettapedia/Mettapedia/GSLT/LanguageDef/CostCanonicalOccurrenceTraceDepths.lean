@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
 
 /-!
 # Positional ancestry through two-depth keyed canonicalization
@@ -8,6 +10,9 @@ quote-visible binder depth and the structural scope depth.  This module lifts
 the exact occurrence trace to that two-depth traversal while reusing the
 already proved finisher and parallel-phase position maps.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -292,7 +297,7 @@ mutual
             by_cases parallel :
                 collectionType = declaration.parallelCollection
             · subst collectionType
-              rw [dif_pos rfl]
+              rw [dite_eq_left rfl]
               let phaseEquality :
                   canonicalizeByDepths key declaration availableDepth
                       scopeDepth
@@ -321,7 +326,7 @@ mutual
                     normalizedElements finalOccurrence).trans
                 (CostStaticFVarOccurrence.castRoot_name phaseEquality
                   occurrence)))
-            · rw [dif_neg parallel]
+            · rw [dite_eq_right parallel]
               let phaseEquality :
                   canonicalizeByDepths key declaration availableDepth
                       scopeDepth

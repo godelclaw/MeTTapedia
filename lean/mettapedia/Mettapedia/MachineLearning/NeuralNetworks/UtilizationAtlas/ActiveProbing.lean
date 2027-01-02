@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.DiagnosticIdentifiability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.DiagnosticIdentifiability
 
 /-!
 # Decision-relevant active probing
@@ -17,6 +19,9 @@ suites suffice for recommendations: routed-workspace evidence may be supplied
 by either the commutator or Lyapunov intervention.  Probe completeness is not
 claimed; only decision sufficiency for the declared finite regime family is.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 
@@ -77,14 +82,17 @@ theorem canonicalDecisionRegime_admissible
       spectralEnvelopeDiagnostic, ValidPrecisionOverlap,
       identifiabilityBaseline]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Finite classifier computed only from recoverable primitive v3 values. -/
 inductive PrimitiveRecommendationOutcome where
   | plain
   | evidenceBearing
   | settlingDetected
   | gainVariationDetected
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype PrimitiveRecommendationOutcome where
+  elems := {.plain, .evidenceBearing, .settlingDetected, .gainVariationDetected}
+  complete := by intro value; cases value <;> simp
 
 /-- Exact scalar classifier.  Empirical consumers may separately register a
 tolerance policy, but no noisy or trained-nonlinear theorem is asserted here. -/
@@ -305,7 +313,7 @@ theorem selectorOfFiberConstancy_sound
     SelectorSound observe decideFor
       (selectorOfFiberConstancy observe decideFor fallback hconstant) := by
   intro regime
-  rw [selectorOfFiberConstancy, dif_pos ⟨regime, rfl⟩]
+  rw [selectorOfFiberConstancy, dite_eq_left ⟨regime, rfl⟩]
   apply hconstant (Classical.choose (show ∃ candidate,
     observe candidate = observe regime from ⟨regime, rfl⟩)) regime
   exact Classical.choose_spec (show ∃ candidate,
@@ -1272,13 +1280,16 @@ def primitiveRecommendationOutcomeKey :
   | .settlingDetected => "settling_detected"
   | .gainVariationDetected => "gain_variation_detected"
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The only supplement fields admitted as selector inputs. -/
 inductive SupplementSelectorInput where
   | primitiveInputs
   | selectedProbes
   | probeResults
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype SupplementSelectorInput where
+  elems := {.primitiveInputs, .selectedProbes, .probeResults}
+  complete := by intro value; cases value <;> simp
 
 def supplementSelectorInputKey : SupplementSelectorInput → String
   | .primitiveInputs => "primitive_inputs"

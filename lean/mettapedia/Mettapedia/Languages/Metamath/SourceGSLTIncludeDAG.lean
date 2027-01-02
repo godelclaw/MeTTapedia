@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
-import Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
+public import Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
 
 /-!
 # The policy-indexed include / source-DAG GSLT
@@ -32,7 +34,7 @@ is ignored by book and verifiers alike.
 Per the ratified design, this module authors **one** include GSLT with a
 policy toggle confined to that single branch:
 
-* `bookSpecPolicy` — cyclic/self references are ignored ([MM §4.1.2]);
+* `ignoreCyclicReferencesPolicy` — cyclic/self references are ignored ([MM §4.1.2]);
 * `mmLean4CompatPolicy` — cyclic/self references are rejected with exact
   provenance (the refinement and verdict-matrix profile).
 
@@ -57,6 +59,9 @@ the compatibility profile — and `expandFile_compat_ok` proves the two
 profiles coincide on every input the compatibility profile accepts.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
 
 open Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
@@ -65,7 +70,7 @@ open Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
 
 /-! ## Byte-level token classification -/
 
-private def planBytes (literal : CompiledLiteral) : List UInt8 :=
+def planBytes (literal : CompiledLiteral) : List UInt8 :=
   literal.codepoints.map UInt8.ofNat
 
 def dollarByte : UInt8 := UInt8.ofNat dollarCodepoint
@@ -211,14 +216,14 @@ theorem stripComments_subset {bytes : List UInt8} :
   | tok :: rest, false, openSite, out, h => by
       unfold stripComments at h
       by_cases hopen : spanBytes bytes tok = commentOpenBytes
-      · rw [if_pos hopen] at h
+      · rw [ite_eq_left hopen] at h
         intro t ht
         exact List.Mem.tail _ (stripComments_subset h t ht)
-      · rw [if_neg hopen] at h
+      · rw [ite_eq_right hopen] at h
         by_cases hclose : spanBytes bytes tok = commentCloseBytes
-        · rw [if_pos hclose] at h
+        · rw [ite_eq_left hclose] at h
           exact nomatch h
-        · rw [if_neg hclose] at h
+        · rw [ite_eq_right hclose] at h
           cases hrec : stripComments bytes rest false openSite with
           | ok toks =>
               rw [hrec] at h
@@ -233,15 +238,15 @@ theorem stripComments_subset {bytes : List UInt8} :
   | tok :: rest, true, openSite, out, h => by
       unfold stripComments at h
       by_cases hclose : spanBytes bytes tok = commentCloseBytes
-      · rw [if_pos hclose] at h
+      · rw [ite_eq_left hclose] at h
         intro t ht
         exact List.Mem.tail _ (stripComments_subset h t ht)
-      · rw [if_neg hclose] at h
+      · rw [ite_eq_right hclose] at h
         by_cases hbad : (spanBytes bytes tok = commentOpenBytes ||
             containsCommentSeq (spanBytes bytes tok) : Bool)
-        · rw [if_pos hbad] at h
+        · rw [ite_eq_left hbad] at h
           exact nomatch h
-        · rw [if_neg hbad] at h
+        · rw [ite_eq_right hbad] at h
           intro t ht
           exact List.Mem.tail _ (stripComments_subset h t ht)
 
@@ -377,15 +382,15 @@ theorem segmentIncludes_subset {bytes : List UInt8} :
   | tok :: rest, scopeDepth, inStatement, items, h => by
       unfold segmentIncludes at h
       by_cases hinc : spanBytes bytes tok = includeOpenBytes
-      · rw [if_pos hinc] at h
+      · rw [ite_eq_left hinc] at h
         by_cases hscope : scopeDepth ≠ 0
-        · rw [if_pos hscope] at h
+        · rw [ite_eq_left hscope] at h
           exact nomatch h
-        · rw [if_neg hscope] at h
+        · rw [ite_eq_right hscope] at h
           by_cases hstmt : inStatement
-          · rw [if_pos hstmt] at h
+          · rw [ite_eq_left hstmt] at h
             exact nomatch h
-          · rw [if_neg hstmt] at h
+          · rw [ite_eq_right hstmt] at h
             match rest, h with
             | [], h => exact nomatch h
             | [_], h => exact nomatch h
@@ -408,7 +413,7 @@ theorem segmentIncludes_subset {bytes : List UInt8} :
                     (spanBytes bytes pathTok) &&
                     (spanBytes bytes closeTok = includeCloseBytes :
                       Bool) : Bool)
-                · rw [if_pos hvalid] at h
+                · rw [ite_eq_left hvalid] at h
                   cases hrec : segmentIncludes bytes rest' 0 false with
                   | ok items' =>
                       rw [hrec] at h
@@ -423,13 +428,13 @@ theorem segmentIncludes_subset {bytes : List UInt8} :
                   | rejected r =>
                       rw [hrec] at h
                       exact nomatch h
-                · rw [if_neg hvalid] at h
+                · rw [ite_eq_right hvalid] at h
                   exact nomatch h
-      · rw [if_neg hinc] at h
+      · rw [ite_eq_right hinc] at h
         by_cases hclose : spanBytes bytes tok = includeCloseBytes
-        · rw [if_pos hclose] at h
+        · rw [ite_eq_left hclose] at h
           exact nomatch h
-        · rw [if_neg hclose] at h
+        · rw [ite_eq_right hclose] at h
           cases hrec : segmentIncludes bytes rest
               (nextScopeDepth (spanBytes bytes tok) scopeDepth)
               (nextInStatement (spanBytes bytes tok) inStatement) with
@@ -477,7 +482,7 @@ deriving DecidableEq, Repr
 
 /-- [MM §4.1.2] profile: "A file self-reference is ignored, as is any
 reference to the top-level file (to avoid loops)." -/
-def bookSpecPolicy : IncludePolicy := ⟨.ignore⟩
+def ignoreCyclicReferencesPolicy : IncludePolicy := ⟨.ignore⟩
 
 /-- Common-verifier profile: a reference to a file currently being
 processed is rejected (mm-lean4 `includeCycleDetected`; metamath.exe and
@@ -632,7 +637,7 @@ theorem expandFile_compat_ok (files : FileMap) :
       (site : LocatedByteSpan) {r : List LocatedByteSpan × List String},
       expandFile files mmLean4CompatPolicy fuel processing seen path site =
         .ok r →
-      expandFile files bookSpecPolicy fuel processing seen path site =
+      expandFile files ignoreCyclicReferencesPolicy fuel processing seen path site =
         .ok r := by
   intro fuel
   induction fuel with
@@ -644,13 +649,13 @@ theorem expandFile_compat_ok (files : FileMap) :
       intro processing seen path site r h
       rw [expandFile_succ] at h ⊢
       by_cases hproc : path ∈ processing
-      · rw [if_pos hproc] at h
+      · rw [ite_eq_left hproc] at h
         exact nomatch h
-      · rw [if_neg hproc] at h ⊢
+      · rw [ite_eq_right hproc] at h ⊢
         by_cases hseen : path ∈ seen
-        · rw [if_pos hseen] at h ⊢
+        · rw [ite_eq_left hseen] at h ⊢
           exact h
-        · rw [if_neg hseen] at h ⊢
+        · rw [ite_eq_right hseen] at h ⊢
           cases hpipe : filePipeline files path site with
           | rejected rej =>
               simp only [hpipe, ExpandResult.bind_rejected] at h
@@ -675,7 +680,7 @@ theorem expandFile_compat_ok (files : FileMap) :
 theorem expandDatabase_compat_ok {files : FileMap} {root : String}
     {fuel : Nat} {spans : List LocatedByteSpan}
     (h : expandDatabase files mmLean4CompatPolicy root fuel = .ok spans) :
-    expandDatabase files bookSpecPolicy root fuel = .ok spans := by
+    expandDatabase files ignoreCyclicReferencesPolicy root fuel = .ok spans := by
   unfold expandDatabase at h ⊢
   cases hfile : expandFile files mmLean4CompatPolicy fuel [] [] root
       ⟨root, 0, 0⟩ with
@@ -712,14 +717,14 @@ theorem tokenizeListFrom_fileId {fileId : String} :
       intro hmem
       unfold tokenizeListFrom at hmem
       by_cases hws : sourceWhitespace byte
-      · rw [if_pos hws] at hmem
+      · rw [ite_eq_left hws] at hmem
         cases mode with
         | separator => exact tokenizeListFrom_fileId hmem
         | token start =>
             rcases List.mem_cons.mp hmem with rfl | htail
             · rfl
             · exact tokenizeListFrom_fileId htail
-      · rw [if_neg hws] at hmem
+      · rw [ite_eq_right hws] at hmem
         cases mode with
         | separator => exact tokenizeListFrom_fileId hmem
         | token start => exact tokenizeListFrom_fileId hmem
@@ -834,7 +839,7 @@ theorem expandFile_provenance (files : FileMap) (policy : IncludePolicy) :
       intro processing seen path site r h
       rw [expandFile_succ] at h
       by_cases hproc : path ∈ processing
-      · rw [if_pos hproc] at h
+      · rw [ite_eq_left hproc] at h
         cases hpol : policy.cyclic with
         | ignore =>
             rw [hpol] at h
@@ -842,13 +847,13 @@ theorem expandFile_provenance (files : FileMap) (policy : IncludePolicy) :
             intro s hs
             exact nomatch hs
         | reject => rw [hpol] at h; exact nomatch h
-      · rw [if_neg hproc] at h
+      · rw [ite_eq_right hproc] at h
         by_cases hseen : path ∈ seen
-        · rw [if_pos hseen] at h
+        · rw [ite_eq_left hseen] at h
           cases h
           intro s hs
           exact nomatch hs
-        · rw [if_neg hseen] at h
+        · rw [ite_eq_right hseen] at h
           cases hpipe : filePipeline files path site with
           | rejected rej =>
               simp only [hpipe, ExpandResult.bind_rejected] at h
@@ -960,7 +965,7 @@ def insideAxiomStatementFiles : FileMap := fun n =>
 /-- Negative: an include between `$d` and its `$.` is rejected at its own
 span, under both ratified policies. -/
 example :
-    expandDatabase insideDjStatementFiles bookSpecPolicy "root" =
+    expandDatabase insideDjStatementFiles ignoreCyclicReferencesPolicy "root" =
       .rejected ⟨⟨"root", 13, 15⟩, .includeInsideStatement⟩ := rfl
 
 example :
@@ -970,7 +975,7 @@ example :
 /-- Negative: an include inside a label-bearing statement is likewise
 rejected at its own span, under both ratified policies. -/
 example :
-    expandDatabase insideAxiomStatementFiles bookSpecPolicy "root" =
+    expandDatabase insideAxiomStatementFiles ignoreCyclicReferencesPolicy "root" =
       .rejected ⟨⟨"root", 8, 10⟩, .includeInsideStatement⟩ := rfl
 
 example :
@@ -980,7 +985,7 @@ example :
 /-- Positive: the book profile agrees on the cycle-free database
 (instance of `expandDatabase_compat_ok`). -/
 example :
-    expandDatabase basicFiles bookSpecPolicy "root" =
+    expandDatabase basicFiles ignoreCyclicReferencesPolicy "root" =
       .ok [⟨"sub", 0, 1⟩, ⟨"root", 10, 11⟩] := rfl
 
 /-- The canonical self-include database (metamath-test `test28` shape):
@@ -992,12 +997,12 @@ def selfIncludeFiles : FileMap := fun n =>
 /-- Stage probe: file expansion reduces, threading `processing` and
 `seen`. -/
 example :
-    expandFile selfIncludeFiles bookSpecPolicy 2 [] [] "s" ⟨"s", 0, 0⟩ =
+    expandFile selfIncludeFiles ignoreCyclicReferencesPolicy 2 [] [] "s" ⟨"s", 0, 0⟩ =
       .ok ([], ["s"]) := rfl
 
 /-- Positive ([MM §4.1.2]): "A file self-reference is ignored". -/
 example :
-    expandDatabase selfIncludeFiles bookSpecPolicy "s" = .ok [] := rfl
+    expandDatabase selfIncludeFiles ignoreCyclicReferencesPolicy "s" = .ok [] := rfl
 
 /-- Negative (compatibility profile): the self-reference is rejected
 with the exact `$[` site in the exact file. -/
@@ -1044,7 +1049,7 @@ example :
       .ok [⟨"a", 0, 1⟩] := rfl
 
 example :
-    expandDatabase repeatFiles bookSpecPolicy "root" =
+    expandDatabase repeatFiles ignoreCyclicReferencesPolicy "root" =
       .ok [⟨"a", 0, 1⟩] := rfl
 
 end Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG

@@ -37,7 +37,7 @@ theorem pos (x : Size) : 0 < vol x :=
 
 theorem vol_mono : Monotone vol := by
   intro x y he
-  refine prod_le_prod (by intros; positivity) (fun i _ => ?_)
+  refine prod_le_prod₀ (by intros; positivity) (fun i _ => ?_)
   exact_mod_cast Nat.mul_le_mul_left 2 (show (x i : ℕ) ≤ (y i : ℕ) from he i)
 
 def Aligned (i : Axis) (x y : Size) := ∀ j, j ≠ i → y j = x j
@@ -505,6 +505,17 @@ def Separated (β : ℝ) (L : ℕ) [NeZero L] (steps : ℕ) : Prop :=
 
 variable (β : ℝ) (r : Schedule)
 
+private theorem edge_kernel_pos {X : Type} [AddCommGroup X] [Fintype X]
+    (e : Fin 3 → X) (U V : Row X) : 0 < kernel e β (U,V) := by
+  have hj : Continuous (fun p : (Row X × Row X) × Times X => edge e β p.1.1 p.1.2 p.2) := by
+    unfold edge surface crossing
+    fun_prop
+  have hp : Continuous (fun g : Times X => ((U,V),g)) := continuous_const.prodMk continuous_id
+  have hc : Continuous (edge e β U V) := by
+    have h := hj.comp hp
+    simpa only [Function.comp_def] using! h
+  exact WilsonBlockElimination.partition_pos volume ⟨edge e β U V, hc⟩ (fun _ => Real.exp_pos _)
+
 theorem power_gap (L : ℕ) [NeZero L] (hL : Even L) {m k : ℕ} (hm : L = m*2^k)
     (hd : 2*log (integral (basis (fun _ => L)) L β) -
           log (integral (basis (fun _ => L)) (L*2) β) ≤ (9/10)^(2^k)/90) :
@@ -512,8 +523,7 @@ theorem power_gap (L : ℕ) [NeZero L] (hL : Even L) {m k : ℕ} (hm : L = m*2^k
   let e := basis (fun _ => L)
   let K := kernel e β
   have hp (U V : Row (Spatial L)) : 0 < K (U,V) :=
-    WilsonBlockElimination.partition_pos volume
-      ⟨edge e β U V, by unfold edge surface crossing; fun_prop⟩ (fun _ => Real.exp_pos _)
+    edge_kernel_pos β e U V
   obtain ⟨p,_,hmin⟩ := isCompact_univ.exists_isMinOn
     (Set.univ_nonempty : (Set.univ : Set (Row (Spatial L) × Row (Spatial L))).Nonempty)
     K.continuous.continuousOn

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
-import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
+public import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
 
 /-!
 # A scoped backpropagation-realization audit for predictive coding
@@ -21,6 +23,9 @@ outside it.  Finally, local backpropagation obeys the same finite-speed
 communication lower bound as any other bounded-bandwidth rule, so parallel
 local work is not by itself a predictive-coding separation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 
@@ -582,7 +587,6 @@ theorem synchronizedLocalCost_parallel_strictly_below_serial
 
 /-! ## T4: the finite, proof-bearing partition -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The named mechanisms audited here.  This is a finite catalog, not a claim
 about every past or future predictive-coding proposal. -/
 inductive NamedPCBenefit where
@@ -592,7 +596,11 @@ inductive NamedPCBenefit where
   | prospectiveCompensation
   | strictSaddleCurvature
   | synchronizedLocalParallelism
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype NamedPCBenefit where
+  elems := {.unitErrorCoordinatePlasticity, .scalarCurvatureNormalization, .localQuadraticTrustCorrection, .prospectiveCompensation, .strictSaddleCurvature, .synchronizedLocalParallelism}
+  complete := by intro value; cases value <;> simp
 
 theorem namedPCBenefit_catalog_cardinality : Fintype.card NamedPCBenefit = 6 := by
   decide

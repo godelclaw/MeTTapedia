@@ -341,7 +341,7 @@ def defect (s : Set ι) (t : ℝ) : ℝ := 2*log (X.read s t) - log (X.read s (2
 variable {s : Set ι} {t u : ℝ}
 
 theorem read_one (h : X.ground ∈ s) (ht : 0 < t) : 1 ≤ X.read s t := by
-  have he := ((X.finite t ht).subtype s).le_tsum ⟨_,h⟩ (fun _ _ => (exp_pos _).le)
+  have he := ((X.finite t ht).subtype (fun i => i ∈ s)).le_tsum ⟨_,h⟩ (fun _ _ => (exp_pos _).le)
   simpa [Function.comp_def, X.zero, read] using! he
 
 theorem total_one (ht : 0 < t) : 1 ≤ X.total t := by
@@ -359,8 +359,8 @@ theorem log_read (h : X.ground ∈ s) (ht : 0 < t) :
     log (X.read s t) ≤ X.defect s t := by
   have h2 : 0 < 2*t := by positivity
   have hu : X.read s (2*t) ≤ X.read s t := by
-    refine ((X.finite _ h2).subtype s).tsum_le_tsum (fun i => exp_le_exp.mpr ?_)
-      ((X.finite _ ht).subtype s)
+    refine ((X.finite _ h2).subtype (fun i => i ∈ s)).tsum_le_tsum (fun i => exp_le_exp.mpr ?_)
+      ((X.finite _ ht).subtype (fun i => i ∈ s))
     exact mul_le_mul_of_nonneg_right (by linarith) (X.nonneg i)
   unfold defect
   linarith only [log_le_log (zero_lt_one.trans_le (X.read_one h h2)) hu]

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
 
 /-!
 # Infinitary PLN First-Order Logic
@@ -39,9 +41,11 @@ The infinitary version uses the same mathematical definitions, just with differe
 - Foundation project (first-order model theory)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
 open scoped ENNReal
 
@@ -222,7 +226,7 @@ theorem forAllEvalInf_constantFalse (μ : WeightFunctionInf U BinaryEvidence) :
   rw [SatisfyingSetInf.diagonal_constantFalse]
   have h : { μ.μ p.1 * μ.μ p.2 | p ∈ (∅ : Set (U × U)) } = ∅ := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false]
     constructor
     · intro ⟨_, h, _⟩; exact h
     · intro h; exact h.elim
@@ -415,7 +419,7 @@ theorem weaknessInf_empty {Q : Type*} [Monoid Q] [CompleteLattice Q]
   unfold weaknessInf
   have h : { wf.μ p.1 * wf.μ p.2 | p ∈ (∅ : Set (U × U)) } = ∅ := by
     ext q
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false]
     constructor
     · intro ⟨_, hp, _⟩; exact hp
     · intro hp; exact hp.elim

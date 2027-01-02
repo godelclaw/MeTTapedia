@@ -111,7 +111,7 @@ theorem edgeDeletedPrimalGraph_toRotationSystem_eq
     refine ⟨dart, ?_, rfl, rfl⟩
     intro hdart
     apply hedge
-    simpa [dart, SimpleGraph.Dart.edge] using congrArg Subtype.val hdart
+    simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, dart, SimpleGraph.Dart.edge] using congrArg Subtype.val hdart
 
 /-- Thus the rotation-system predicate specializes to the usual statement
 that no graph edge represented by a dart is a bridge. -/

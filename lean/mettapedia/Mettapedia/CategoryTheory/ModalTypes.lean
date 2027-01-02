@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.LambdaTheory
-import Mettapedia.CategoryTheory.PLNInstance
-import Mettapedia.CategoryTheory.PLNTerms
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.CategoryTheory.LambdaTheory
+public import Mettapedia.CategoryTheory.PLNInstance
+public import Mettapedia.CategoryTheory.PLNTerms
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Modal Types: Predicate-First Semantics
@@ -14,12 +16,14 @@ No meet-fold/scalar modal summary is used as a semantic source of truth in this
 module.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CategoryTheory.ModalTypes
 
 open Mettapedia.CategoryTheory.LambdaTheories
 open Mettapedia.CategoryTheory.PLNInstance
 open Mettapedia.CategoryTheory.PLNTerms
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 /-! ## Predicate-First Modal Semantics -/
 
@@ -165,10 +169,9 @@ theorem deduction_not_reach_false_identity :
 
 /-! ## Existing Quantale-Modal Bridge Endpoints -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Modal composition is meet in the frame fibers. -/
 theorem modalCompose_is_meet
-    (m1 m2 : PLNFiber PLNLambdaTheory.Pr) :
+    (m1 m2 : PLNLambdaTheory.SubPr) :
     modalCompose PLNLambdaTheory m1 m2 = m1 ⊓ m2 := by
   unfold modalCompose
   rfl

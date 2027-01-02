@@ -575,7 +575,9 @@ lemma centerGap_pos : 0 < centerGap := div_pos (kineticRate_pos (by norm_num)) (
 lemma neighborBudget_pos : 0 < neighborBudget := by
   unfold neighborBudget exponentialVolumeBound
   have h : 0 < 1 - Real.exp (-(1 / 4 : ℝ)) := sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num))
-  positivity
+  push_cast
+  exact mul_pos (mul_pos (by norm_num) (Real.exp_pos _))
+    (mul_pos (by norm_num) (pow_pos (mul_pos (by norm_num) (inv_pos.mpr h)) _))
 
 lemma rowBudget_pos : 0 < rowBudget := by
   unfold rowBudget
@@ -596,7 +598,9 @@ lemma centerWeightMass_pos : 0 < centerWeightMass := by
   unfold centerWeightMass exponentialVolumeBound
   have h : 0 < 1 - Real.exp (-(2 * centerRate / 4)) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith only [centerRate_pos]))
-  positivity
+  push_cast
+  exact mul_pos (by norm_num)
+    (mul_pos (by norm_num) (pow_pos (mul_pos (by norm_num) (inv_pos.mpr h)) _))
 
 lemma centerConstant_pos : 0 < centerConstant :=
   mul_pos (div_pos (by norm_num) centerGap_pos) (Real.sqrt_pos.mpr centerWeightMass_pos)

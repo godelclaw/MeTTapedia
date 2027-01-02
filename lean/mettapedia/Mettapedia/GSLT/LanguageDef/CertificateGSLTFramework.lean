@@ -1,37 +1,39 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClone
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGSubstitution
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepPresentability
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepPresentation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTArticleIdentity
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTConversionElimination
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTConversionTier
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRelationalInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTCyclic
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTNonFactorizationInstances
-import Mettapedia.GSLT.Core.Ultrainfinite
-import Mettapedia.GSLT.Core.UltrainfiniteTransport
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfiniteInstances
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTSearchAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRecurrentTraceAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRuleJoin
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFeatureLinkage
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTConstructibleDuality
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClone
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGSubstitution
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTTraceSchemaBoundary
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepTraceLanguage
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTArticleIdentity
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTConversionElimination
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTConversionTier
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRelationalInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTCyclic
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTNonFactorizationInstances
+public import Mettapedia.GSLT.Core.Ultrainfinite
+public import Mettapedia.GSLT.Core.UltrainfiniteTransport
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfiniteInstances
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTSearchAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRecurrentTraceAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRuleJoin
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFeatureLinkage
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTConstructibleDuality
 
 /-!
 # Certificate-GSLT framework
 
 This module is the canonical import for the proof-theoretic GSLT nucleus.  It
-collects validated semantic presentations, strict refinement, open
+collects validated semantic definitions, strict refinement, open
 derivations and their substitution calculus, derivation-valued
 interpretations, set-valued models, indexed categories of derivations and
 models, executable open-proof checking, chronological DAG evidence, exact DAG
 transport under refinement, the multisorted-clone structure carried by each
-presentation, and sharing-preserving substitution of checked chronological
+definition, and sharing-preserving substitution of checked chronological
 artifacts with its exact expansion and cost laws.  It also exposes the
 proof-carrying direct-trace generator, the collection-rest admission
 boundary, general two-sided trace adequacy over the gated adequate
@@ -65,3 +67,5 @@ higher completion is claimed.  The OSLF adequacy fixture and executable
 canaries remain separate imports so this canonical framework module does not
 pull instance-specific operational semantics into every consumer.
 -/
+
+@[expose] public section

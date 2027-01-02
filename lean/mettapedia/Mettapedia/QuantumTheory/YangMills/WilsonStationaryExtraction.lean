@@ -77,7 +77,8 @@ def clip (i : ℕ) (β a : ℝ) : C(ℝ,ℝ) :=
 theorem clip_bound (i : ℕ) (β a x : ℝ) :
     |clip i β a x| ≤ allowance i * |x| := by
   have hn := mul_nonneg (allowance_pos i).le (abs_nonneg x)
-  exact abs_le.mpr ⟨le_max_left _ _,max_le (by linarith) (min_le_left _ _)⟩
+  rw [clip,ContinuousMap.coe_mk]
+  exact abs_le.mpr ⟨le_max_left _ _,max_le ((neg_nonpos.mpr hn).trans hn) (min_le_left _ _)⟩
 
 @[simp] theorem clip_zero (i : ℕ) (β x : ℝ) : clip i β 0 x = 0 := by
   have hn := mul_nonneg (allowance_pos i).le (abs_nonneg x)

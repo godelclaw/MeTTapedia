@@ -150,7 +150,7 @@ theorem correction_bound (a : V → Finset V → ℝ) (b : V → ℝ)
       |a v (H.primary U)| ≤ 1 ∧ 2 * |a v (H.primary U)| ≤ b v) :
     |∏ i ∈ U, H.correctedWeight a i (H.primary U)| ≤ ∏ i ∈ U, b i := by
   rw [abs_prod]
-  apply prod_le_prod (fun _ _ => abs_nonneg _)
+  apply prod_le_prod₀ (fun _ _ => abs_nonneg _)
   intro v hv
   by_cases h : v ∈ H.pool
   · rw [correctedWeight, ite_eq_left h]
@@ -228,7 +228,7 @@ theorem attachment_estimate {ε σ p d : ℝ} (he : 0 ≤ ε) (he' : ε ≤ 1) (
     change |∏ i ∈ U, (withRegular supp w (G.reweight u)).weight i| ≤
       ∏ i ∈ U, mixedBound supp G P ρ i
     rw [abs_prod]
-    apply prod_le_prod (fun _ _ => abs_nonneg _)
+    apply prod_le_prod₀ (fun _ _ => abs_nonneg _)
     intro i _
     cases i with
     | inl i => exact hu _ i.2

@@ -18,7 +18,8 @@ import time
 
 from replay_adapters import OPTIONS, REFERENCE_REVISION, capture
 
-MODULES = ["ReferenceBaselineAudit", "DiamondFamilyReducibility", "Sector7Run",
+MODULES = ["ReferenceBaselineAudit", "TwoDiamondConfigurations",
+           "TwoDiamondSplitRepair", "DiamondFamilyReducibility", "Sector7Run",
            "Sector7RunCoverage", "Sector7Region", "Sector7Coverage", "Sector7Audit",
            "Orbit9Assembly", "Orbit9Audit", "Complete", "CompleteAudit"]
 
@@ -57,8 +58,8 @@ def main():
     adapters = package / ".lake/build/lib/lean"
     prepared = []
     fresh_modules = {"MettapediaFourColor." + name for name in MODULES}
-    for kind, expected_count in (("adapter", 21), ("orbit", 18), ("orbit11", 12),
-                                 ("orbit9", 37), ("family", 39)):
+    for kind, expected_count in (("adapter", 38), ("orbit", 18), ("orbit11", 12),
+                                 ("orbit9", 37), ("family", 25)):
         receipt = json.loads((package / f".lake/{kind}-audit/{kind}-results.json").read_text())
         if receipt["reference_revision"] != REFERENCE_REVISION:
             raise SystemExit("Prepared dependency uses another reference revision")

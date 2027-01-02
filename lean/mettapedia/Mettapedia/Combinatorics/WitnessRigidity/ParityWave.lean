@@ -86,7 +86,7 @@ theorem wave_block (c : J → F) :
   · rw [filter_true_of_mem (fun i (_ : i ∈ (univ : Finset J)) => h i),card_univ]
     have eq : active c = Fintype.card J := by simp [active,h]
     rw [eq,min_eq_left (by unfold quota; omega)]
-    refine (add_le_add (le_refl _) (prod_le_prod (fun _ _ => norm_nonneg _)
+    refine (add_le_add (le_refl _) (prod_le_prod₀ (fun _ _ => norm_nonneg _)
       (fun i _ => wave_one (c i)))).trans ?_
     rw [prod_const,card_univ]
     exact wave_numeric _ (by omega)

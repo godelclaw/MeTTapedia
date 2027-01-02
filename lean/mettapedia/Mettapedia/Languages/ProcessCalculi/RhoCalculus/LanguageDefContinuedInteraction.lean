@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
-import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+public import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
 
 /-!
 # Continued-interaction data derived from `rhoCalc`
@@ -12,6 +14,9 @@ copy; the contractum uses the parallel and quotation copies.  Consequently
 the transformed contractum has the wrapped-term sort without exposing a new
 unguarded communication redex.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 
@@ -26,30 +31,30 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
 
 private def rhoContinuationParallelConstructor :
-    AuthoredConstructor rhoIGSLT.presentation.presentation :=
+    DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoParallelConstructor.1, by
     exact rhoParallelConstructor.2⟩
 
 private def rhoContinuationQuoteConstructor :
-    AuthoredConstructor rhoIGSLT.presentation.presentation :=
+    DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoQuoteConstructor.1, by
     exact rhoQuoteConstructor.2⟩
 
 private def rhoContinuationDropConstructor :
-    AuthoredConstructor rhoIGSLT.presentation.presentation :=
+    DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoCalc.terms[1], by
     change rhoCalc.terms[1] ∈ rhoCalc.terms
     exact List.getElem_mem (by simp [rhoCalc])⟩
 
 private def rhoContinuationUnitConstructor :
-    AuthoredConstructor rhoIGSLT.presentation.presentation :=
+    DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoCalc.terms[0], by
     change rhoCalc.terms[0] ∈ rhoCalc.terms
     exact List.getElem_mem (by simp [rhoCalc])⟩
 
 /-- Rho's COMM contractum is covered by the hereditary continuation closure
 derived from its ordered interaction cut. -/
-def rhoContinuationRetyping : ContinuationRetypingPlan rhoInteractionCut where
+theorem rhoContinuationRetyping : ContinuationRetypingPlan rhoInteractionCut where
   residualCovered := by
     change rhoContinuationParallelConstructor ∈
       continuationConstructors rhoInteractionCut
@@ -57,13 +62,12 @@ def rhoContinuationRetyping : ContinuationRetypingPlan rhoInteractionCut where
       rhoContinuationParallelConstructor).2
     constructor <;> decide
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Rho's authored COMM contractum is well-sorted on wrapped continuations.
 This is the declaration-level wrappability obligation of the continued
 interaction structure. -/
 theorem rhoContinuationRetyping_wrappable :
     rhoContinuationRetyping.Wrappable := by
-  unfold ContinuationRetypingPlan.Wrappable
+  rw [ContinuationRetypingPlan.wrappable_def]
   change HasType rhoContinuationRetyping.generatedLanguage
     rhoContinuationRetyping.generatedFreeContext []
     (.collection .hashBag
@@ -106,6 +110,8 @@ theorem rhoContinuationRetyping_wrappable :
             mapParameterType, costWrappedTypeExpr, rhoIGSLT,
             rhoInteractivePresentation, rhoQuoteConstructor, rhoCalc,
             TypeDecl.plain, TypeExpr.proc, TypeExpr.baseType]
+          intro collection element
+          split <;> intro equality <;> cases equality
         · apply ArgumentsHaveTypes.cons
           · simp [MatchesParameterRepresentation, mapParameterType]
           · rfl
@@ -119,7 +125,7 @@ theorem rho_costBaseParallelConstructor_params :
     (costBaseConstructor rhoInteractionCut rhoCalc.terms[3]).params =
       [.simple "ps"
         (.collection .hashBag (.base (costBaseSortName "Proc")))] := by
-  simp [costBaseConstructor, costBaseParameter, isSelectedContinuation,
+  simp [costBaseConstructor_def, costBaseParameter_def, isSelectedContinuation,
     rhoCalc, mapParameterType, costBaseTypeExpr,
     rhoInteractionCut_program_constructor_value,
     rhoInteractionCut_environment_constructor_value,
@@ -127,15 +133,12 @@ theorem rho_costBaseParallelConstructor_params :
     rhoInteractionCut_environment_continuation_index,
     TypeExpr.proc, TypeExpr.baseType, TypeExpr.bag]
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp]
 theorem rho_costWrappedParallelConstructor_params :
     (costWrappedConstructor (theory := rhoIGSLT) rhoCalc.terms[3]).params =
       [.simple "ps"
         (.collection .hashBag (.base costWrappedSortName))] := by
-  simp [costWrappedConstructor, rhoCalc, mapParameterType,
-    costWrappedTypeExpr, rhoIGSLT, rhoInteractivePresentation,
-    TypeDecl.plain, TypeExpr.proc, TypeExpr.baseType, TypeExpr.bag]
+  decide +kernel
 
 /-- The same raw empty-bag representation inhabits both generated process
 fibers.  Its intended canonical unit is therefore determined by the derived
@@ -196,7 +199,6 @@ theorem no_raw_normalizer_selects_both_rhoCost_units
     injection unitsEqual
   exact costBaseConstructorName_ne_wrapped "PZero" "PZero" labelsEqual
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp]
 theorem rho_costBaseInputConstructor_params :
     (costBaseConstructor rhoInteractionCut rhoCalc.terms[5]).params =
@@ -204,35 +206,20 @@ theorem rho_costBaseInputConstructor_params :
         .abstraction "p"
           (.arrow (.base (costBaseSortName "Name"))
             (.base costWrappedSortName))] := by
-  simp [costBaseConstructor, costBaseParameter, isSelectedContinuation,
-    rhoCalc, mapParameterType, costBaseTypeExpr, costWrappedTypeExpr,
-    rhoInteractionCut_program_constructor_value,
-    rhoInteractionCut_environment_constructor_value,
-    rhoInteractionCut_program_continuation_index,
-    rhoInteractionCut_environment_continuation_index,
-    rhoIGSLT, rhoInteractivePresentation, TypeDecl.plain,
-    TypeExpr.name, TypeExpr.proc, TypeExpr.funType, TypeExpr.baseType]
+  decide +kernel
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp]
 theorem rho_costBaseOutputConstructor_params :
     (costBaseConstructor rhoInteractionCut rhoCalc.terms[4]).params =
       [.simple "n" (.base (costBaseSortName "Name")),
         .simple "q" (.base costWrappedSortName)] := by
-  simp [costBaseConstructor, costBaseParameter, isSelectedContinuation,
-    rhoCalc, mapParameterType, costBaseTypeExpr, costWrappedTypeExpr,
-    rhoInteractionCut_program_constructor_value,
-    rhoInteractionCut_environment_constructor_value,
-    rhoInteractionCut_program_continuation_index,
-    rhoInteractionCut_environment_continuation_index,
-    rhoIGSLT, rhoInteractivePresentation, TypeDecl.plain,
-    TypeExpr.name, TypeExpr.proc, TypeExpr.baseType]
+  decide +kernel
 
 @[simp]
 theorem rho_costBaseQuoteConstructor_params :
     (costBaseConstructor rhoInteractionCut rhoCalc.terms[2]).params =
       [.simple "p" (.base (costBaseSortName "Proc"))] := by
-  simp [costBaseConstructor, costBaseParameter, isSelectedContinuation,
+  simp [costBaseConstructor_def, costBaseParameter_def, isSelectedContinuation,
     rhoCalc, mapParameterType, costBaseTypeExpr,
     rhoInteractionCut_program_constructor_value,
     rhoInteractionCut_environment_constructor_value,
@@ -242,40 +229,34 @@ theorem rho_costBaseQuoteConstructor_params :
 theorem rho_costBaseDropConstructor_params :
     (costBaseConstructor rhoInteractionCut rhoCalc.terms[1]).params =
       [.simple "n" (.base (costBaseSortName "Name"))] := by
-  simp [costBaseConstructor, costBaseParameter, isSelectedContinuation,
+  simp [costBaseConstructor_def, costBaseParameter_def, isSelectedContinuation,
     rhoCalc, mapParameterType, costBaseTypeExpr,
     rhoInteractionCut_program_constructor_value,
     rhoInteractionCut_environment_constructor_value,
     TypeExpr.name, TypeExpr.baseType]
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp]
 theorem rho_costWrappedQuoteConstructor_params :
     (costWrappedConstructor (theory := rhoIGSLT) rhoCalc.terms[2]).params =
       [.simple "p" (.base costWrappedSortName)] := by
-  simp [costWrappedConstructor, rhoCalc, mapParameterType,
-    costWrappedTypeExpr, rhoIGSLT, rhoInteractivePresentation,
-    TypeDecl.plain, TypeExpr.proc, TypeExpr.baseType]
+  decide +kernel
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp]
 theorem rho_costWrappedDropConstructor_params :
     (costWrappedConstructor (theory := rhoIGSLT) rhoCalc.terms[1]).params =
       [.simple "n" (.base (costBaseSortName "Name"))] := by
-  simp [costWrappedConstructor, rhoCalc, mapParameterType,
-    costWrappedTypeExpr, rhoIGSLT, rhoInteractivePresentation,
-    TypeDecl.plain, TypeExpr.name, TypeExpr.baseType]
+  decide +kernel
 
 /-- Rho's authored COMM redex remains well-sorted after the input and output
 continuation positions are moved to the wrapped fiber. -/
 theorem rhoContinuationRetyping_redexRetypable :
     rhoContinuationRetyping.RedexRetypable := by
-  unfold ContinuationRetypingPlan.RedexRetypable
+  rw [ContinuationRetypingPlan.redexRetypable_def]
   change HasType rhoContinuationRetyping.generatedLanguage
     rhoContinuationRetyping.generatedFreeContext []
-    (mapPattern costBasePresentationSymbols rhoCommRewrite.left)
+    (mapPattern costBaseLanguageDefSymbolMap rhoCommRewrite.left)
     (.base (costBaseSortName "Proc"))
-  simp only [rhoCommRewrite, mapPattern, costBasePresentationSymbols]
+  simp only [rhoCommRewrite, mapPattern, costBaseLanguageDefSymbolMap]
   apply HasType.collectionConstructor
       (rule := costBaseConstructor rhoInteractionCut rhoCalc.terms[3])
       (parameterName := "ps")
@@ -291,7 +272,7 @@ theorem rhoContinuationRetyping_redexRetypable :
           rhoContinuationRetyping.costBaseConstructor_mem_generated
             rhoInteractionCut.program.constructor.1
             rhoInteractionCut.program.constructor.2
-      · simp [WellSorted.UsesBareCollection,
+      · simp [WellSorted.UsesBareCollection, GrammarRule.bareParams_cons_iff,
           rho_costBaseInputConstructor_params]
       · rw [rho_costBaseInputConstructor_params]
         apply ArgumentsHaveTypes.cons
@@ -311,7 +292,7 @@ theorem rhoContinuationRetyping_redexRetypable :
             rhoContinuationRetyping.costBaseConstructor_mem_generated
               rhoInteractionCut.environment.constructor.1
               rhoInteractionCut.environment.constructor.2
-        · simp [WellSorted.UsesBareCollection,
+        · simp [WellSorted.UsesBareCollection, GrammarRule.bareParams_cons_iff,
             rho_costBaseOutputConstructor_params]
         · rw [rho_costBaseOutputConstructor_params]
           apply ArgumentsHaveTypes.cons
@@ -336,6 +317,7 @@ theorem rhoContinuationRetyping_equationsRetypable :
   subst equation
   refine
     { premiseFree := rfl
+      undeclared := rfl
       leftInstantiationStable := by
         simp [schemaInstantiationStable,
           schemaHasNoCollectionRest, schemaListHasNoCollectionRest,
@@ -348,11 +330,12 @@ theorem rhoContinuationRetyping_equationsRetypable :
       leftMatchCorrect := rfl
       rightMatchCorrect := rfl
       baseWellSorted := ?_
-      wrappedWellSorted := ?_ }
+      wrappedWellSorted := ?_
+      keepsPlace := by decide +kernel }
   · refine ⟨.base (costBaseSortName "Name"), ?_, ?_⟩
     · simp only [costBaseEquation, Mettapedia.GSLT.LanguageDef.mapEquation,
         mapTypeContext,
-        costBaseStaticSymbols, costBasePresentationSymbols, mapPattern,
+        costBaseStaticSymbols, costBaseLanguageDefSymbolMap, mapPattern,
         List.map]
       change HasType rhoContinuationRetyping.generatedLanguage
         (FreeTypeContext.ofList
@@ -389,7 +372,7 @@ theorem rhoContinuationRetyping_equationsRetypable :
         · exact .nil
     · simp only [costBaseEquation, Mettapedia.GSLT.LanguageDef.mapEquation,
         mapTypeContext,
-        costBaseStaticSymbols, costBasePresentationSymbols, mapPattern,
+        costBaseStaticSymbols, costBaseLanguageDefSymbolMap, mapPattern,
         List.map]
       change HasType rhoContinuationRetyping.generatedLanguage
         (FreeTypeContext.ofList
@@ -460,7 +443,6 @@ theorem rhoContinuationRetyping_equationsRetypable :
       apply HasType.fvar
       simp [FreeTypeContext.ofList]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Rho's reflective quote, drop, and parallel-unit constructors are all
 residual constructors, never the input/output interaction principals. -/
 theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
@@ -486,14 +468,12 @@ theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
       simp [rhoIGSLT, rhoInteractivePresentation, rhoValidatedLanguageDef,
         rhoCalc, rhoReflectivePresentation, LanguageDef.typeNames,
         TypeDecl.plain]
-    · intro equality
-      have sourceEquality : "Proc" = "Name" :=
-        costBaseSortName_injective equality
-      simp at sourceEquality
+    · exact costBaseConstructorName_injective.ne (by decide)
     · simpa [reflectiveRetypingLanguage,
+        ContinuationDecorationProfile.reflectiveRetypingLanguage,
         costBaseReflectivePresentationDecl, costBaseStaticSymbols,
         costBaseStaticReflectiveSymbols,
-        costBasePresentationSymbols,
+        costBaseLanguageDefSymbolMap,
         Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
         rhoReflectivePresentation, rhoCalc] using
         rhoContinuationRetyping.costBaseConstructor_filter_generated
@@ -501,9 +481,10 @@ theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
     · rfl
     · exact rho_costBaseQuoteConstructor_params
     · simpa [reflectiveRetypingLanguage,
+        ContinuationDecorationProfile.reflectiveRetypingLanguage,
         costBaseReflectivePresentationDecl, costBaseStaticSymbols,
         costBaseStaticReflectiveSymbols,
-        costBasePresentationSymbols,
+        costBaseLanguageDefSymbolMap,
         Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
         rhoReflectivePresentation, rhoCalc] using
         rhoContinuationRetyping.costBaseConstructor_filter_generated
@@ -511,20 +492,22 @@ theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
     · rfl
     · exact rho_costBaseDropConstructor_params
     · simpa [reflectiveRetypingLanguage,
+        ContinuationDecorationProfile.reflectiveRetypingLanguage,
         costBaseReflectivePresentationDecl, costBaseStaticSymbols,
         costBaseStaticReflectiveSymbols,
-        costBasePresentationSymbols,
+        costBaseLanguageDefSymbolMap,
         Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
         rhoReflectivePresentation, rhoCalc] using
         rhoContinuationRetyping.costBaseConstructor_filter_generated
           rhoCalc.terms[0] rhoContinuationUnitConstructor.2
     · rfl
     · rfl
-    · simp [reflectiveRetypingLanguage, rhoIGSLT,
+    · simp [reflectiveRetypingLanguage,
+        ContinuationDecorationProfile.reflectiveRetypingLanguage, rhoIGSLT,
         rhoInteractivePresentation, rhoValidatedLanguageDef, rhoCalc,
         rhoReflectivePresentation, costBaseReflectivePresentationDecl,
         costBaseStaticSymbols, costBaseStaticReflectiveSymbols,
-        costBasePresentationSymbols,
+        costBaseLanguageDefSymbolMap,
         Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
         costBaseEquation, costWrappedEquation,
         Mettapedia.GSLT.LanguageDef.mapEquation, costBaseStaticSymbols,
@@ -532,11 +515,15 @@ theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
     · left
       constructor <;>
         simp [costBaseEquation, Mettapedia.GSLT.LanguageDef.mapEquation,
-          costBaseStaticSymbols, costBasePresentationSymbols, mapPattern,
+          costBaseStaticSymbols, costBaseLanguageDefSymbolMap, mapPattern,
           rhoCalc, rhoReflectivePresentation,
           costBaseReflectivePresentationDecl,
           costBaseStaticReflectiveSymbols,
           Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation]
+    · intro constructor found
+      simp [costBaseReflectivePresentationDecl,
+        Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
+        rhoReflectivePresentation] at found
   · apply LanguageDef.validateReflectivePresentation_eq_nil_of_unique
       (quote := costWrappedConstructor (theory := rhoIGSLT) rhoCalc.terms[2])
       (drop := costWrappedConstructor (theory := rhoIGSLT) rhoCalc.terms[1])
@@ -549,68 +536,54 @@ theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
       simp [rhoIGSLT, rhoInteractivePresentation, rhoValidatedLanguageDef,
         rhoCalc, rhoReflectivePresentation, LanguageDef.typeNames,
         TypeDecl.plain]
-    · exact (costBaseSortName_ne_wrapped "Name").symm
+    · exact costWrappedConstructorName_injective.ne (by decide)
     · have selected : rhoContinuationQuoteConstructor ∈
           rhoContinuationRetyping.wrappedConstructors :=
         (rhoContinuationRetyping.mem_wrappedConstructors_iff
           rhoContinuationQuoteConstructor).2 (by
             constructor <;> decide)
-      simpa [reflectiveRetypingLanguage,
-        costWrappedReflectivePresentationDecl, costWrappedStaticSymbols,
-        costWrappedStaticReflectiveSymbols,
-        Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
-        rhoReflectivePresentation, rhoContinuationQuoteConstructor,
-        rhoQuoteConstructor, costWrappedConstructor, rhoCalc] using
-        rhoContinuationRetyping.costWrappedConstructor_filter_generated
-          rhoContinuationQuoteConstructor selected
+      exact rhoContinuationRetyping.costWrappedConstructor_filter_generated
+        rhoContinuationQuoteConstructor selected
     · simp [costWrappedConstructor, rhoIGSLT, rhoInteractivePresentation,
         rhoValidatedLanguageDef, rhoCalc,
         costWrappedReflectivePresentationDecl,
         costWrappedStaticReflectiveSymbols, costWrappedStaticSymbols,
         Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
         rhoReflectivePresentation]
+      rfl
     · exact rho_costWrappedQuoteConstructor_params
     · have selected : rhoContinuationDropConstructor ∈
           rhoContinuationRetyping.wrappedConstructors :=
         (rhoContinuationRetyping.mem_wrappedConstructors_iff
           rhoContinuationDropConstructor).2 (by
             constructor <;> decide)
-      simpa [reflectiveRetypingLanguage,
-        costWrappedReflectivePresentationDecl, costWrappedStaticSymbols,
-        costWrappedStaticReflectiveSymbols,
-        Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
-        rhoReflectivePresentation, rhoContinuationDropConstructor,
-        costWrappedConstructor, rhoCalc] using
-        rhoContinuationRetyping.costWrappedConstructor_filter_generated
-          rhoContinuationDropConstructor selected
+      exact rhoContinuationRetyping.costWrappedConstructor_filter_generated
+        rhoContinuationDropConstructor selected
     · simp [costWrappedConstructor, rhoIGSLT, rhoInteractivePresentation,
         rhoValidatedLanguageDef, rhoCalc,
         costWrappedReflectivePresentationDecl,
         costWrappedStaticReflectiveSymbols, costWrappedStaticSymbols,
         Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
         rhoReflectivePresentation]
+      rfl
     · exact rho_costWrappedDropConstructor_params
     · have selected : rhoContinuationUnitConstructor ∈
           rhoContinuationRetyping.wrappedConstructors :=
         (rhoContinuationRetyping.mem_wrappedConstructors_iff
           rhoContinuationUnitConstructor).2 (by
             constructor <;> decide)
-      simpa [reflectiveRetypingLanguage,
-        costWrappedReflectivePresentationDecl, costWrappedStaticSymbols,
-        costWrappedStaticReflectiveSymbols,
-        Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
-        rhoReflectivePresentation, rhoContinuationUnitConstructor,
-        costWrappedConstructor, rhoCalc] using
-        rhoContinuationRetyping.costWrappedConstructor_filter_generated
-          rhoContinuationUnitConstructor selected
+      exact rhoContinuationRetyping.costWrappedConstructor_filter_generated
+        rhoContinuationUnitConstructor selected
     · simp [costWrappedConstructor, rhoIGSLT, rhoInteractivePresentation,
         rhoValidatedLanguageDef, rhoCalc,
         costWrappedReflectivePresentationDecl,
         costWrappedStaticReflectiveSymbols, costWrappedStaticSymbols,
         Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
         rhoReflectivePresentation]
+      rfl
     · rfl
-    · simp [reflectiveRetypingLanguage, rhoIGSLT,
+    · simp [reflectiveRetypingLanguage,
+        ContinuationDecorationProfile.reflectiveRetypingLanguage, rhoIGSLT,
         rhoInteractivePresentation, rhoValidatedLanguageDef, rhoCalc,
         rhoReflectivePresentation, costWrappedReflectivePresentationDecl,
         costWrappedStaticReflectiveSymbols,
@@ -627,6 +600,10 @@ theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
           rhoReflectivePresentation, costWrappedReflectivePresentationDecl,
           costWrappedStaticReflectiveSymbols,
           Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation]
+    · intro constructor found
+      simp [costWrappedReflectivePresentationDecl,
+        Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
+        rhoReflectivePresentation] at found
 
 /-- Rho's reflective quote, drop, and parallel unit are all genuine
 non-principal constructors selected by the interaction cut. -/
@@ -754,7 +731,6 @@ def rhoCIGSLT : CIGSLT where
 theorem rhoCIGSLT_forget : CIGSLT.forget.obj rhoCIGSLT = rhoIGSLT :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Positive control: the generated continuation signature assigns the
 wrapped sort to rho's input continuation. -/
 theorem rho_input_continuation_retyped :
@@ -762,29 +738,13 @@ theorem rho_input_continuation_retyped :
       some (.abstraction "p"
         (.arrow (.base (costBaseSortName "Name"))
           (.base costWrappedSortName))) := by
-  simp [costBaseConstructor, costBaseParameter, isSelectedContinuation, rhoCalc,
-    rhoInteractionCut_program_constructor_value,
-    rhoInteractionCut_environment_constructor_value,
-    rhoInteractionCut_program_continuation_index,
-    rhoInteractionCut_environment_continuation_index,
-    mapParameterType, costWrappedTypeExpr, costBaseTypeExpr,
-    rhoIGSLT, rhoInteractivePresentation, TypeDecl.plain,
-    TypeExpr.name, TypeExpr.proc, TypeExpr.funType, TypeExpr.baseType,
-    costBaseSortName, costWrappedSortName]
+  decide +kernel
 
 /-- Negative control: rho's channel/subject argument remains in the base name
 sort; continuation retyping does not seal or re-sort interaction subjects. -/
 theorem rho_input_subject_not_retyped :
     (costBaseConstructor rhoInteractionCut rhoCalc.terms[5]).params[0]? =
       some (.simple "n" (.base (costBaseSortName "Name"))) := by
-  simp [costBaseConstructor, costBaseParameter, isSelectedContinuation, rhoCalc,
-    rhoInteractionCut_program_constructor_value,
-    rhoInteractionCut_environment_constructor_value,
-    rhoInteractionCut_program_continuation_index,
-    rhoInteractionCut_environment_continuation_index,
-    mapParameterType, costWrappedTypeExpr, costBaseTypeExpr,
-    rhoIGSLT, rhoInteractivePresentation, TypeDecl.plain,
-    TypeExpr.name, TypeExpr.proc, TypeExpr.funType, TypeExpr.baseType,
-    costBaseSortName, costWrappedSortName]
+  decide +kernel
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction

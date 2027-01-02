@@ -46,8 +46,11 @@ theorem integrable_retained (n N : ℕ) (L : ℝ) (hL : 0 < L)
       (fullVorticity u p.1) (fullVorticity u p.2)) ((volume : Measure T3).prod volume) := by
   have hw := continuous_fullVorticity u hu
   let f : C(T3 × T3, ℝ) := ⟨fun p ↦ pairWeight L (fullVorticity u p.1) (fullVorticity u p.2),
-    (contDiff_pairWeight L hL).continuous.comp
-      ((hw.comp continuous_fst).prodMk (hw.comp continuous_snd))⟩
+    by
+      have hp : Continuous (fun p : T3 × T3 ↦ (fullVorticity u p.1, fullVorticity u p.2)) :=
+        (hw.comp continuous_fst).prodMk (hw.comp continuous_snd)
+      have h := (contDiff_pairWeight L hL).continuous.comp hp
+      simpa only [Function.comp_def] using! h⟩
   have hi := IntegrableKernelPairing.integrable_mul ((volume : Measure T3).prod volume) _
     (VorticityRegularizedPayment.integrable_pairedStretch n N u hu) f
   apply hi.congr

@@ -1,6 +1,9 @@
 import Mathlib.Combinatorics.SimpleGraph.Matching
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkCounting
+import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 import FourColor.Curriculum.Actual.SevenVertexStructure
+
+-- Retain the established uniform graph assumptions.
+set_option linter.unusedSectionVars false
 
 namespace FourColor.Curriculum.Actual
 

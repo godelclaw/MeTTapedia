@@ -94,7 +94,7 @@ theorem exists_exact_chordCycle_faceCut_with_holes_sameSide
         ((embedded.RS.edgeOf incident).1 : Sym2 V) := by
       change based.fst ∈ incident.edge
       rw [← hincident]
-      simp [SimpleGraph.Dart.edge]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
     have hfirstSupport : based.fst ∈
         (ambientRadialPath pair.firstPath).support :=
       chord.mem_ambientRadialPath_support_of_mem_cycleWalk_edges
@@ -249,7 +249,6 @@ theorem exists_holeFreeChordSide
       (embedded.RS.edgeOf chord.chordDart).1 ∈
         chord.cycleWalk.edges := by
     simp [MajorityChordOnRadialPath.cycleWalk]
-    exact Or.inl rfl
   have hchordSides :
       labels (dartOrbitFace embedded.RS chord.chordDart) ≠
         labels (dartOrbitFace embedded.RS

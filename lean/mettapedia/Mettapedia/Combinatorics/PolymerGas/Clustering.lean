@@ -79,7 +79,7 @@ theorem norm_familyWeight_le (S : Finset X) (F : (S → E) → ℂ) (CF : ℝ)
       ‖F (restrictTo S ω) * ∏ γ ∈ Γ, K γ (restrictTo γ ω)‖ ≤ CF * ∏ γ ∈ Γ, k γ := by
     intro ω
     rw [norm_mul, norm_prod]
-    exact mul_le_mul (hFb _) (Finset.prod_le_prod (fun _ _ => norm_nonneg _)
+    exact mul_le_mul (hFb _) (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
       fun γ _ => hk γ _) (Finset.prod_nonneg fun _ _ => norm_nonneg _) hCF
   calc ‖∫ ω, F (restrictTo S ω) * ∏ γ ∈ Γ, K γ (restrictTo γ ω) ∂(Measure.pi fun _ : X => ν₀)‖
       ≤ (CF * ∏ γ ∈ Γ, k γ) * (Measure.pi fun _ : X => ν₀).real Set.univ :=
@@ -222,7 +222,7 @@ theorem integral_mul_polymerDensity_eq_sum_meeting (G : (X → E) → ℂ) (hG :
         (CG * ((∏ γ ∈ Γ, k γ) * ∑ I ∈ (avoiding Λ (S ∪ Γ.biUnion id)).powerset,
           ∏ γ ∈ I, k γ)) (ae_of_all _ fun ω => ?_)
       rw [norm_mul, norm_mul, norm_prod]
-      exact mul_le_mul (hGb _) (mul_le_mul (Finset.prod_le_prod (fun _ _ => norm_nonneg _)
+      exact mul_le_mul (hGb _) (mul_le_mul (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
         fun γ _ => hk γ _) (norm_polymerDensity_le K k hk _ ω) (norm_nonneg _)
         (Finset.prod_nonneg fun γ _ => hkn γ)) (by positivity) hCG
     · simp
@@ -248,9 +248,9 @@ omit [Fintype X] [Nonempty E] in
 theorem measurable_familyObservable (S : Finset X) (F : (S → E) → ℂ) (hF : Measurable F)
     (K : ∀ S : Finset X, (S → E) → ℂ) (hK : ∀ S, Measurable (K S))
     (Γ : Finset (Finset X)) : Measurable (familyObservable S F K Γ) :=
-  (hF.comp (measurable_pi_lambda _ fun i => measurable_pi_apply _)).mul
+  (hF.comp (Measurable.of_eval fun i => measurable_pi_apply _)).mul
     (Finset.measurable_prod _ fun γ _ =>
-      (hK γ.1).comp (measurable_pi_lambda _ fun i => measurable_pi_apply _))
+      (hK γ.1).comp (Measurable.of_eval fun i => measurable_pi_apply _))
 
 omit [Fintype X] [Nonempty E] [MeasurableSpace E] in
 theorem norm_familyObservable_le (S : Finset X) (F : (S → E) → ℂ) (CF : ℝ)
@@ -260,7 +260,7 @@ theorem norm_familyObservable_le (S : Finset X) (F : (S → E) → ℂ) (CF : �
     ‖familyObservable S F K Γ v‖ ≤ CF * ∏ γ ∈ Γ, k γ := by
   unfold familyObservable
   rw [norm_mul, norm_prod, ← Finset.prod_attach Γ k]
-  exact mul_le_mul (hFb _) (Finset.prod_le_prod (fun _ _ => norm_nonneg _)
+  exact mul_le_mul (hFb _) (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
     fun γ _ => hk γ.1 _) (Finset.prod_nonneg fun _ _ => norm_nonneg _) hCF
 
 /-- For a family `Γ` of polymers meeting `S₁` whose union with `S₁` misses `S₂`,
@@ -457,8 +457,8 @@ theorem norm_bridgeTerm_le (S₁ S₂ : Finset X) (F₁ : (S₁ → E) → ℂ) 
   let F₁₂ : ((S₁ ∪ S₂ : Finset X) → E) → ℂ := fun v =>
     F₁ (fun i => v ⟨i.1, mem_union_left _ i.2⟩) * F₂ (fun i => v ⟨i.1, mem_union_right _ i.2⟩)
   have hF₁₂ : Measurable F₁₂ :=
-    (hF₁.comp (measurable_pi_lambda _ fun i => measurable_pi_apply _)).mul
-      (hF₂.comp (measurable_pi_lambda _ fun i => measurable_pi_apply _))
+    (hF₁.comp (Measurable.of_eval fun i => measurable_pi_apply _)).mul
+      (hF₂.comp (Measurable.of_eval fun i => measurable_pi_apply _))
   have hF₁₂b : ∀ v, ‖F₁₂ v‖ ≤ C₁ * C₂ := fun v => by
     simp only [F₁₂, norm_mul]
     exact mul_le_mul (hF₁b _) (hF₂b _) (norm_nonneg _) hC₁

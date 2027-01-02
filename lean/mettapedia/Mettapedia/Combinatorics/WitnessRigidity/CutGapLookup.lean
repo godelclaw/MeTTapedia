@@ -45,9 +45,9 @@ def ones (R : Type*) [One R] (w : ℕ) : Sq R w := Matrix.of fun _ _ => 1
 
 theorem lookup (B : Sq R w) (i j k l : Fin w) :
     (ones R w * pick (R := R) j * (B * pick (R := R) k * ones R w)) i l = B j k := by
-  rw [mul_apply,sum_eq_single j]
+  rw [Matrix.mul_apply,sum_eq_single j]
   · unfold pick
-    rw [mul_diagonal,mul_apply]
+    rw [mul_diagonal,Matrix.mul_apply]
     simp [ones,mul_diagonal]
   · intro p _ hp
     simp [pick,mul_diagonal,hp]

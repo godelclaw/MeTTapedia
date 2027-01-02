@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.PathMap.HEBridge
-import Mettapedia.OSLF.PathMap.Trie.LookupEntries
-import Mettapedia.OSLF.PathMap.Trie.EntriesKeys
-import Mettapedia.OSLF.PathMap.Trie.SubtreeSorted
-import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
+module
+
+public import Mettapedia.OSLF.PathMap.HEBridge
+public import Mettapedia.OSLF.PathMap.Trie.LookupEntries
+public import Mettapedia.OSLF.PathMap.Trie.EntriesKeys
+public import Mettapedia.OSLF.PathMap.Trie.SubtreeSorted
+public import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
 
 /-!
 # Candidate-Selector Architecture: PathMap Candidates + Native Match
@@ -40,6 +42,9 @@ Trie membership changes iff multiplicity crosses the 0↔1 boundary.
 - BagSupportBridge.lean: support projection
 - HEBridge.lean: PathMap realizes support
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.CandidateArchitecture
 
@@ -264,7 +269,7 @@ theorem decCount_support_of_high (cs : CountedSpace) (a : Atom)
     (cs.decCount a hmem).supp = cs.supp := by
   simp only [CountedSpace.decCount]
   have : cs.count a ≠ 1 := by omega
-  rw [if_neg this]
+  rw [ite_eq_right this]
 
 /-- **Zero-Crossing Remove (last copy):**
     Removing the last copy (count = 1) removes from support. -/
@@ -645,9 +650,7 @@ theorem realPrefix_exact_sound (enc : AtomEncoding)
 
     This means: the List evaluator's results, projected to Finset,
     compose correctly. The Finset view of `xs.flatMap f` equals
-    the Finset-level bind.
-
- Design rationale: 95%, 93% — "one theorem stating the full chain" -
+    the Finset-level bind. -/
 theorem toFinset_flatMap_comm (xs : List α) (f : α → List β) [DecidableEq α] [DecidableEq β] :
     (xs.flatMap f).toFinset = xs.toFinset.biUnion (fun a => (f a).toFinset) := by
   ext x; simp [List.mem_flatMap]

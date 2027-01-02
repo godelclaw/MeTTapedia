@@ -88,9 +88,14 @@ lemma act_mul (e : Axis → X) (o : X) (t g : SU2) (V : Field X SU2) :
   simp [act,CenteredWords.gauge,frameAt]
 @[fun_prop] lemma continuous_act (e : Axis → X) (o : X) :
     Continuous (fun p : SU2 × Field X SU2 => act e o p.1 p.2) := by
+  have h (x : X) : Continuous (fun p : SU2 × Field X SU2 => frameAt o p.1 x) := by
+    unfold frameAt
+    split_ifs
+    · exact continuous_fst
+    · exact continuous_const
   refine continuous_pi fun l => ?_
-  unfold act CenteredWords.gauge frameAt
-  split_ifs <;> fun_prop
+  have hv : Continuous (fun p : SU2 × Field X SU2 => p.2 l) := (continuous_apply l).comp continuous_snd
+  exact ((h l.1).mul hv).mul (h (l.1 + e l.2)).inv
 
 variable [Fintype X]
 
@@ -229,9 +234,10 @@ theorem orbit (hi : Function.Injective B.anchor) (he : ∀ i, B.coarse i ≠ 0)
   let p (z : SU2 × Field X SU2) := B.density s (z.2,act B.fine (B.anchor o) z.1 U)
   have hact : Continuous (fun z : SU2 × Field X SU2 => act B.fine (B.anchor o) z.1 U) :=
     by
-      refine continuous_pi fun l => ?_
-      unfold act CenteredWords.gauge frameAt
-      split_ifs <;> fun_prop
+      have hp : Continuous (fun z : SU2 × Field X SU2 => (z.1,U)) :=
+        continuous_fst.prodMk continuous_const
+      have h := (continuous_act B.fine (B.anchor o)).comp hp
+      simpa only [Function.comp_def] using! h
   have hc : Continuous p := by
     exact Continuous.comp (f := fun z : SU2 × Field X SU2 =>
         (z.2,act B.fine (B.anchor o) z.1 U)) (B.density s).continuous
@@ -272,9 +278,9 @@ theorem mass (s : ℝ) (W : C(Field Y SU2,ℝ)) {f : Field X SU2 → ℝ} (hf : 
 omit [Fintype Y] in
 private theorem swap_act (e : Axis → Y) (y : Y) :
     Continuous (fun z : Field Y SU2 × SU2 => act e y z.2 z.1) := by
-  refine continuous_pi fun l => ?_
-  unfold act CenteredWords.gauge frameAt
-  split_ifs <;> fun_prop
+  have hp : Continuous (fun z : Field Y SU2 × SU2 => (z.2,z.1)) := continuous_snd.prodMk continuous_fst
+  have h := (continuous_act e y).comp hp
+  simpa only [Function.comp_def] using! h
 
 private theorem turn (e : Axis → Y) (y : Y) (W : C(Field Y SU2,ℝ))
     (hw : ∀ g U, W (act e y g U) = W U) {F : Field Y SU2 → ℝ} (hf : Continuous F)
@@ -312,8 +318,9 @@ theorem one_step (hi : Function.Injective B.anchor) (he : ∀ i, B.coarse i ≠ 
   have hc' (F : Field Y SU2 → ℝ) (hf' : Continuous F) (z : ℝ) :
       Integrable (fun U => W U * (z * ∫ g, F (R g U))) volume := by
     have hu : Continuous (fun q : Field Y SU2 × SU2 => F (R q.2 q.1)) := hf'.comp hc
-    exact integrable_continuous_fun _ (W.continuous.mul (continuous_const.mul
-      (continuous_integral_compact volume _ hu)))
+    have hi := continuous_integral_compact volume (fun q : Field Y SU2 × SU2 => F (R q.2 q.1)) hu
+    have hz : Continuous (fun _ : Field Y SU2 => z) := continuous_const
+    exact integrable_continuous_fun _ (W.continuous.mul (hz.mul hi))
   have H := integral_mono (μ := volume) (f := fun U => W U *
       ((1+6*(n:ℝ)^2) * ∫ g, predict B s f (R g U)^2))
       (g := fun U => W U * (6*(n:ℝ)^2 * ∫ g, predict B s (fun V => f V ^ 2) (R g U)))

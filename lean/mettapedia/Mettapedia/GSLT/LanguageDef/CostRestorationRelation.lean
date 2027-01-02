@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomAlignment
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomAlignment
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Depth-uniform restoration equality
@@ -12,6 +14,9 @@ stable induction hypothesis.  `RestoresTogether` records equality after the
 same supported assignment at every depth and supplies the structural closure
 rules needed by recursive common-apex constructions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -184,7 +189,7 @@ theorem substituteAt_eq_of_freeFvarNames_scopedAtZero
       apply inductionHypothesis argument membership
       intro name nameMembership
       exact closed name (by
-        simp only [Pattern.freeFvarNames] at nameMembership ⊢
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at nameMembership ⊢
         exact List.mem_flatMap.mpr ⟨argument, membership, nameMembership⟩)
   | hlambda binder body inductionHypothesis =>
       simp only [substituteAt, Pattern.lambda.injEq, true_and]
@@ -212,7 +217,7 @@ theorem substituteAt_eq_of_freeFvarNames_scopedAtZero
       apply inductionHypothesis element membership
       intro name nameMembership
       exact closed name (by
-        simp only [Pattern.freeFvarNames] at nameMembership ⊢
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at nameMembership ⊢
         exact List.mem_append_left _
           (List.mem_flatMap.mpr ⟨element, membership, nameMembership⟩))
 
@@ -254,7 +259,7 @@ theorem unequal_support_bvar_assignment_not_restoresTogether
 mutual
   /-- A structural semantic-leaf alignment whose selected leaves restore
   together itself restores together at every depth. -/
-  def PatternLeafAligned.toRestoresTogether
+  theorem PatternLeafAligned.toRestoresTogether
       {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile} {support : ContextSupport.Support}
       {assignment : ContextSupport.Assignment} :
       ∀ {left right : Pattern},
@@ -282,7 +287,7 @@ mutual
           (PatternLeafAlignedList.toRestoresTogether elements)
 
   /-- Listwise companion of `PatternLeafAligned.toRestoresTogether`. -/
-  def PatternLeafAlignedList.toRestoresTogether
+  theorem PatternLeafAlignedList.toRestoresTogether
       {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile} {support : ContextSupport.Support}
       {assignment : ContextSupport.Assignment} :
       ∀ {left right : List Pattern},
@@ -464,6 +469,20 @@ def reifyNameWith
   match resolve name with
   | some slot => cospan.commonAtomName (leg slot)
   | none => name
+
+/-- At a name the resolver selects, the spelling is the common atom name of the
+selected slot's leg. -/
+theorem reifyNameWith_of_eq_some
+    {leftCount rightCount endpointCount : Nat}
+    {leftKey : Fin leftCount → CostStaticAtomKey}
+    {rightKey : Fin rightCount → CostStaticAtomKey}
+    (cospan : CostStaticAtomKeyCospan leftKey rightKey)
+    {resolve : String → Option (Fin endpointCount)}
+    (leg : Fin endpointCount → Fin cospan.commonKeys.length)
+    {name : String} {slot : Fin endpointCount}
+    (selected : resolve name = some slot) :
+    cospan.reifyNameWith resolve leg name = cospan.commonAtomName (leg slot) := by
+  simp [reifyNameWith, selected]
 
 @[simp]
 theorem reifyWith_fvar
@@ -827,7 +846,7 @@ theorem leaf_of_key_eq
       (keysEqual currentDepth)))
 
 /-- Pointwise reflexive evidence for an occurrence list. -/
-def reflList
+theorem reflList
     {source : CIGSLT} {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -841,7 +860,7 @@ def reflList
         (reflList cospan declaration depth patterns)
 
 /-- Concatenate two pointwise apex lists without changing occurrence order. -/
-def appendList
+theorem appendList
     {source : CIGSLT} {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -954,7 +973,7 @@ inductive Context
 namespace Context
 
 /-- A context is aligned with itself at exactly its computed hole depth. -/
-def refl
+theorem refl
     {source : CIGSLT} {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -991,7 +1010,7 @@ def refl
         (CommonRestorationApex.reflList cospan declaration depth after)
 
 /-- Fill two aligned contexts with one apex at their common hole depth. -/
-def fill
+theorem fill
     {source : CIGSLT} {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -1049,7 +1068,7 @@ The hole evidence is required at the context-computed depth.  The result is
 therefore valid through arbitrary ordinary binders, reflective quote resets,
 substitution positions, and collection/application spines without adding a
 new semantic equality premise. -/
-noncomputable def throughContext
+theorem throughContext
     {source : CIGSLT} {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -1092,7 +1111,7 @@ noncomputable def throughContext
         (.cons middle (reflList cospan declaration depth after))
       exact .collection collectionType rest elements
 
-private def commonRestorationApexList_toForall₂
+theorem commonRestorationApexList_toForall₂
     {source : CIGSLT} {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -1108,7 +1127,7 @@ private def commonRestorationApexList_toForall₂
   | .cons head tail =>
       .cons head (commonRestorationApexList_toForall₂ tail)
 
-private def commonRestorationApexList_ofForall₂
+theorem commonRestorationApexList_ofForall₂
     {source : CIGSLT} {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -1126,7 +1145,7 @@ private def commonRestorationApexList_ofForall₂
 mutual
   /-- Reverse a common restoration apex.  The parallel terminal reverses its
   finite permutation; every other constructor reverses recursively. -/
-  noncomputable def symm
+  theorem symm
       {source : CIGSLT} {leftCount rightCount : Nat}
       {leftKey : Fin leftCount → CostStaticAtomKey}
       {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -1158,7 +1177,7 @@ mutual
           reverseSpec.2
 
   /-- Listwise companion of `CommonRestorationApex.symm`. -/
-  noncomputable def symmList
+  theorem symmList
       {source : CIGSLT} {leftCount rightCount : Nat}
       {leftKey : Fin leftCount → CostStaticAtomKey}
       {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -1221,7 +1240,7 @@ The leaf case consumes `PatternLeafAligned`; the parallel case consumes the
 permutation terminal; all remaining cases are genuine structural congruence.
 -/
 mutual
-  def restored_eq
+  theorem restored_eq
       {source : CIGSLT} {leftCount rightCount : Nat}
       {leftKey : Fin leftCount → CostStaticAtomKey}
       {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -1267,7 +1286,7 @@ mutual
           depth declaration restoredPermutation
 
   /-- Listwise elimination for rigid congruence constructors. -/
-  def restoredList_eq
+  theorem restoredList_eq
       {source : CIGSLT} {leftCount rightCount : Nat}
       {leftKey : Fin leftCount → CostStaticAtomKey}
       {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -1467,7 +1486,7 @@ theorem parallel_at_keyDepth_of_key_perm_of_cross_ties
   apply CommonRestorationApex.leafAligned
   apply PatternLeafAligned.leaf
   intro depth
-  simp only [canonicalizeByAt, beq_self_eq_true, if_true]
+  simp only [canonicalizeByAt, beq_self_eq_true, ite_true]
   exact substituteAt_collapseParallel_sortPatternsBy_eq_of_key_perm_of_cross_ties
     cospan declaration keyDepth depth keyPermutation ties
 

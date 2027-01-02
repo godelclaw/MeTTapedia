@@ -89,8 +89,9 @@ private lemma log_Z_le_add {s : ℝ} (hs : 0 ≤ s) (q r : ℍ) :
     have he : pairing v (q - r) = pairing v q - pairing v r := by simp [pairing, inner_sub_right]
     rw [he] at hd
     nlinarith only [mul_le_mul_of_nonneg_left hd hs]
-  have hl := Real.strictMonoOn_log.monotoneOn (Z_pos s q)
-    (mul_pos (Real.exp_pos _) (Z_pos s r)) h
+  have hl : Real.log (Z s q) ≤ Real.log (Real.exp (s * ‖q - r‖) * Z s r) :=
+    Real.strictMonoOn_log.monotoneOn (Z_pos s q)
+      (mul_pos (Real.exp_pos _) (Z_pos s r)) h
   rw [Real.log_mul (Real.exp_pos _).ne' (Z_pos s r).ne', Real.log_exp] at hl
   linarith only [hl]
 

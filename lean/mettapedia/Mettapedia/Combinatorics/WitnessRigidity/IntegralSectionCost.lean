@@ -34,7 +34,7 @@ theorem variation_scale (z : ℤ) (w : Law V A) : variation (z • w) = |z| * va
 theorem variation_sum {I : Type*} (s : Finset I) (f : I → Law V A) :
     variation (∑ i ∈ s, f i) ≤ ∑ i ∈ s, variation (f i) := by
   unfold variation
-  simp only [sum_apply]
+  simp only [Finset.sum_apply]
   apply le_trans (sum_le_sum fun _ _ => abs_sum_le_sum_abs _ _)
   rw [sum_comm]
 

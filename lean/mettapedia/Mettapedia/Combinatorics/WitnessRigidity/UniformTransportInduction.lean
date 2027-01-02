@@ -31,8 +31,8 @@ theorem block_induction (P : (X → ℝ) → (Y → ℝ) → (X × Y → ℝ) �
           (π' + t • mark B.a) (ρ' + t • mark B.b)) :
     P p q π ρ := by
   generalize he : (live π).card + (live ρ).card = n
-  induction n using Nat.strong_induction_on generalizing p q π ρ with
-  | h n ih =>
+  induction n using Nat.strongRecOn generalizing p q π ρ with
+  | ind n ih =>
     by_cases h : (live p).Nonempty
     · obtain ⟨B,t,ht,h₁,h₂,hj',hk',hn⟩ := extract hj hk h
       rw [he] at hn

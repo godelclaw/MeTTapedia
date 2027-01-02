@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureBridge
 
 /-!
 # Probe of the three collapsing-leaf classifications
@@ -29,6 +31,9 @@ which canonicalization collapses, because the only collapsing application head
 is that colour's own quote constructor, whose role is `.static color` and is
 therefore excluded by the boundary plan's own side condition.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
 
@@ -119,8 +124,8 @@ theorem rhoParallelChoice_mem :
 is `nil`, so the plan stops at no foreign occurrence. -/
 def rhoEmptyParallelPlan :
     CostStaticRegionPlan rhoCIGSLT .base FreeTypeContext.empty
-      (CostStaticBinderThinning.sourceContextOfTarget rhoCIGSLT .base [])
-      [] (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT .base [])
+      (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base [])
+      [] (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [])
       [] .hole (.collection .hashBag [] none) (.base rhoProc.1) :=
   .collection rhoParallelChoice rhoParallelChoice_mem .nil
 
@@ -138,7 +143,7 @@ def rhoEmptyParallelTerm :
     · exact rho_costBaseParallelConstructor_params
     · exact .nil [] _
   · intro presentation membership
-    rfl
+    simp
 
 /-- The static region node carrying the empty parallel. -/
 def rhoEmptyParallelNode :

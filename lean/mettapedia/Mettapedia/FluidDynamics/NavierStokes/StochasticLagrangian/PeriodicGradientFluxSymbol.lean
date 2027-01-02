@@ -147,7 +147,7 @@ theorem realFields_eq_tsum (J : Fin 3 → FourierVelocity)
     (fun j ↦ LongitudinalVorticityTime.realField (J j)) =
       ∑' n, fun j ↦ realMode n (J j n) := by
   funext j
-  rw [tsum_apply (summable_realModes J hJ)]
+  rw [Pi.tsum_apply (summable_realModes J hJ)]
   exact (complexRealPartEuclideanCLM.compLeftContinuous ℝ T3).map_tsum
     (PancakeInfiniteFourierDerivative.summable_modeField id (J j) (hJ j))
 
@@ -188,7 +188,7 @@ theorem gradientProjection_indexedFourier {ι : Type*} (freq : ι → Wavevector
       (PancakeInfiniteFourierDerivative.fullFourierField freq (J j))) =
       ∑' n, fun j ↦ realMode (freq n) (J j n) := by
     funext j
-    rw [tsum_apply hs]
+    rw [Pi.tsum_apply hs]
     exact (complexRealPartEuclideanCLM.compLeftContinuous ℝ T3).map_tsum
       (PancakeInfiniteFourierDerivative.summable_modeField freq (J j) (hJ j))
   rw [he]

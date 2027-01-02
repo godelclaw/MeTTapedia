@@ -27,7 +27,7 @@ open scoped Topology ContDiff NNReal
 abbrev AncientDomain (T : ℝ) := {p : ℝ × LiftSpace // p.1 ≤ T ∧ p.2.1 ≠ 0}
 
 instance (T : ℝ) : LocallyCompactSpace (AncientDomain T) := by
-  apply IsLocallyClosed.locallyCompactSpace
+  refine IsLocallyClosed.locallyCompactSpace (s := {p : ℝ × LiftSpace | p.1 ≤ T ∧ p.2.1 ≠ 0}) ?_
   exact ⟨{p : ℝ × LiftSpace | p.2.1 ≠ 0}, {p : ℝ × LiftSpace | p.1 ≤ T},
     isOpen_ne_fun continuous_snd.fst continuous_const,
     isClosed_le continuous_fst continuous_const, by

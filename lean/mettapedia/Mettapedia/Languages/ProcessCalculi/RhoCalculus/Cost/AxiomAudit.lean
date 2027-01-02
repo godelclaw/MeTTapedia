@@ -1,35 +1,224 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCoverBridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedDifferential
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixPathRefinement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixDeclarativeRefinement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.NormalizerContract
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudgetExamples
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinExamples
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinRuntimeBridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrderExamples
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceTryClaimExamples
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BinaryCoordinationBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.CoordinationDegree
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Naturality
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.StaticDeploymentAnalysisExamples
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayExamples
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayDifferential
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservationExamples
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransitionExamples
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ErasureGSLTBridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
-import Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
-import Mettapedia.GSLT.Meredith.InteractiveGSLT
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCoverBridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedDifferential
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixPathRefinement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixDeclarativeRefinement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.NormalizerContract
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudgetExamples
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinExamples
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinRuntimeBridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrderExamples
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceTryClaimExamples
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BinaryCoordinationBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.CoordinationDegree
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Naturality
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.StaticDeploymentAnalysisExamples
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayExamples
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayDifferential
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservationExamples
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransitionExamples
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ErasureGSLTBridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
+public import Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
+public import Mettapedia.GSLT.Meredith.InteractiveGSLT
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AccountedGeneratedReadout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePair
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairContext
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairContextualReflection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairFraming
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairMatchCoverage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionScope
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionTyping
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectiveFraming
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairScoped
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ClosedOriginAccountInterpretation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteContinuationControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteReflectionBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteRestBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginAccountedCodeControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginAccountedCodeImage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginSignatureRefinement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PreSigningProcessReadout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.QuotedFlattening
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryValueControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RetainedBoundaryGraftControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSourceReification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SignatureAlgebraBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedCommitmentExecution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceIndexedImageControls
+
+public meta import Mettapedia.Tools.AuditStandardAxioms
+import all Mettapedia.Tools.AuditStandardAxioms
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCoverBridge
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCoverBridge
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedDifferential
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedDifferential
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixPathRefinement
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixPathRefinement
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixDeclarativeRefinement
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixDeclarativeRefinement
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.NormalizerContract
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.NormalizerContract
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudgetExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudgetExamples
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinExamples
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinRuntimeBridge
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinRuntimeBridge
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrderExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrderExamples
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceTryClaimExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceTryClaimExamples
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BinaryCoordinationBoundary
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BinaryCoordinationBoundary
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.CoordinationDegree
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.CoordinationDegree
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Naturality
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Naturality
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitClosure
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitClosure
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.StaticDeploymentAnalysisExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.StaticDeploymentAnalysisExamples
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayExamples
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayDifferential
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayDifferential
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservation
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservationExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservationExamples
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransitionExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransitionExamples
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ErasureGSLTBridge
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ErasureGSLTBridge
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
+public meta import Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
+import all Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
+public meta import Mettapedia.GSLT.Meredith.InteractiveGSLT
+import all Mettapedia.GSLT.Meredith.InteractiveGSLT
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AccountedGeneratedReadout
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AccountedGeneratedReadout
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathControls
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathControls
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePair
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePair
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairContext
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairContext
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairContextualReflection
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairContextualReflection
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairFraming
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairFraming
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairMatchCoverage
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairMatchCoverage
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionScope
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionScope
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionTyping
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionTyping
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectiveFraming
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectiveFraming
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairScoped
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairScoped
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ClosedOriginAccountInterpretation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ClosedOriginAccountInterpretation
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteContinuationControls
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteContinuationControls
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteReflectionBoundary
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteReflectionBoundary
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteRestBoundary
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteRestBoundary
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginAccountedCodeControls
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginAccountedCodeControls
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginAccountedCodeImage
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginAccountedCodeImage
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginSignatureRefinement
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginSignatureRefinement
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PreSigningProcessReadout
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PreSigningProcessReadout
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.QuotedFlattening
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.QuotedFlattening
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryValueControls
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryValueControls
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RetainedBoundaryGraftControls
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RetainedBoundaryGraftControls
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSourceReification
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSourceReification
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SignatureAlgebraBoundary
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SignatureAlgebraBoundary
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedCommitmentExecution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedCommitmentExecution
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceIndexedImageControls
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceIndexedImageControls
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Cost-rho theorem dependency audit
@@ -38,337 +227,93 @@ This module is a rerunnable audit of the principal runtime correspondence,
 conservation, and budgeted-enumeration results.
 -/
 
-namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
+#audit_standard_axioms [
+  Mettapedia.CategoryTheory.RunAccount,
+  Mettapedia.CategoryTheory.WriterActionAdjunction,
+  Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction,
+  Mettapedia.GSLT.Meredith.InteractiveGSLT,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AccountedGeneratedReadout,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathControls,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePair,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairContext,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairContextualReflection,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairFraming,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairMatchCoverage,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionScope,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionTyping,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectiveFraming,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairScoped,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoin,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinExamples,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinRuntimeBridge,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrder,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrderExamples,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceTryClaim,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceTryClaimExamples,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservation,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservationExamples,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BinaryCoordinationBoundary,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCover,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCoverBridge,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPreconditions,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixDeclarativeRefinement,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixPathRefinement,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedRuntime,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ClosedOriginAccountInterpretation,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Conservation,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.CoordinationDegree,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.DeploymentAcceptance,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ErasureGSLTBridge,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteContinuationControls,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteReflectionBoundary,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteRestBoundary,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Naturality,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.NormalizerContract,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginAccountedCodeControls,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginAccountedCodeImage,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginSignatureRefinement,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudget,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudgetExamples,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PreSigningProcessReadout,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.QuotedFlattening,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawScope,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawWrapping,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Receipt,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplay,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayDifferential,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayExamples,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryValueControls,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransition,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransitionExamples,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RetainedBoundaryGraftControls,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSourceReification,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedErasure,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedSyntax,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SignatureAlgebraBoundary,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedCommitmentExecution,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceIndexedImageControls,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.StaticDeploymentAnalysis,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.StaticDeploymentAnalysisExamples,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitClosure,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection,
+  Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+]
 
-#print axioms costStep_sound_runtime
-#print axioms runtimeCostFrontier_sound
-#print axioms no_free_redex
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.Extended.freeDrop_pure_vs_execExt
-#print axioms runtimeCostCandidatesFromConfig_frameExact
-#print axioms located_forcing_locality
-#print axioms costStep_complete_runtime_up_to_struct
-#print axioms runtimeCostCandidates_complete_up_to_struct
-#print axioms RawCostConfig.purse_indices_nodup
-#print axioms LocatedTokenCover.selected_tail_location
-#print axioms LocatedTokenCover.wrong_location_not_selected
-#print axioms LocatedTokenCover.funding_contributions_eq_selected_heads
-#print axioms LocatedTokenCover.funding_contributions_card
-#print axioms LocatedTokenCover.no_ambient_funding
-#print axioms RawCostTerm.normalizeConfig_canonical
-#print axioms RawCostTerm.normalize_idempotent
-#print axioms RawCostTerm.normalize_structurallyEquivalent
-#print axioms RawCostTerm.normalize_eq_implies_structurallyEquivalent
-#print axioms RawCostTerm.normalize_fromComponents_toMultiset
-#print axioms RawCostTerm.supported_iff
-#print axioms RawCostTerm.runtimeBinderSafe_implies_binderSafe
-#print axioms RawCostTerm.supported_decode_binderSafe
-#print axioms RawCostConfig.binderSafe_iff_decode
-#print axioms RawCostTerm.normalizeConfig_forall_binderSafe
-#print axioms applyTracedStep_toMultiset
-#print axioms CostPath.refinesDeclarativeTrace
-#print axioms DeclarativeCostTrace.exists_eraseCanonical_rhoRewritePath
-#print axioms DeclarativeCostTrace.preserves_binderSafe
-#print axioms DeclarativeCostTrace.exists_eraseCanonical_rhoLanguageDefRewritePath
-#print axioms CostPath.exists_eraseCanonical_rhoLanguageDefRewritePath
-#print axioms budgetedCausalPrefix_refinesDeclarativeTrace
-#print axioms budgetedCausalPrefix_exists_rhoRewritePath
-#print axioms budgetedCausalPrefix_exists_rhoLanguageDefRewritePath
-
-#print axioms CostPath.receipt_rawMeasure_eq_emitted_spend
-#print axioms CostPath.trace_account_eq_totalCost
-#print axioms CostPath.trace_multiplicativeAccount_eq_totalCost
-#print axioms CostPath.prefixAccepted_iff_orderedAccount
-#print axioms CostPath.PrefixAccepted.final_cost_le
-#print axioms CostPath.receipt_remainingBudget_eq_pathRemainingBudget
-#print axioms CostPath.final_budget_conservation
-#print axioms CostPath.PrefixAccepted.prefix_remaining_nonnegative
-#print axioms CostPath.per_location_restriction_account_conservation
-#print axioms CostPath.local_accounts_glue_to_global
-#print axioms CostPath.additive_local_accounts_glue_to_global
-#print axioms CostPath.multiplicative_local_accounts_glue_to_global
-#print axioms CostPath.emitted_receipt_valid
-#print axioms CostPath.emission_linearizes
-#print axioms CausalReceipt.causalPartialOrder
-#print axioms CausalReceipt.mapLabels_id
-#print axioms CausalReceipt.mapLabels_comp
-#print axioms CausalReceipt.causalLE_mapLabels_iff
-#print axioms CausalReceipt.totalRawMeasure_mapLabels
-#print axioms ReceiptEmission.toReceipt_mapLabels
-#print axioms CausalReceipt.totalAdditiveValue_mapLabels
-#print axioms CausalReceipt.totalMultiplicativeValue_mapLabels
-#print axioms CostStep.spend_runtimeValid
-#print axioms CostStep.no_unit_spend
-#print axioms SpendEvent.rawSpend_runtimeValid
-#print axioms CostPath.append_assoc
-#print axioms CostPath.rawEmission_append
-#print axioms CostPath.emission_append
-#print axioms CostPath.eq_done_of_same_counter
-#print axioms CostPath.finalId_eq_start_add_rawEmission_length
-#print axioms CostPath.start_lt_finalId_of_rawEmission_ne_nil
-#print axioms CostPath.rawAccount_append
-#print axioms CostPath.additiveValue_append
-#print axioms CostPath.multiplicativeValue_append
-#print axioms ResourceTransition.identity_rawEmission
-#print axioms ResourceTransition.endomorphism_eq_identity
-#print axioms ResourceTransition.comp_rawEmission
-#print axioms ResourceTransition.comp_rawAccount
-#print axioms ResourceTransition.rawAccountFunctor
-#print axioms FundedExecution.pure_bind
-#print axioms FundedExecution.bind_pure
-#print axioms FundedExecution.bind_assoc
-#print axioms FundedExecution.bind_rawEmission
-#print axioms FundedExecution.bind_rawAccount
-#print axioms FundedExecution.bind_additiveValue
-#print axioms FundedExecution.bind_multiplicativeValue
-#print axioms FundedExecution.endomorphism_transition_eq_identity
-#print axioms fundedExecutionParameterizedMonad
-#print axioms CostPath.rawAccount_eq_authorityReceipt_aggregate
-#print axioms ReceiptEmission.aggregateOppositeMonoidHom
-#print axioms ResourceTransition.authorityReceiptFunctor
-#print axioms ResourceTransition.rawAccountFunctor_map_factors_through_authorityReceipt
-#print axioms CostPath.additiveValue_eq_authorityReceipt_fold
-#print axioms CostPath.multiplicativeValue_eq_authorityReceipt_fold
-#print axioms FundedExecution.bind_authorityReceipt
-#print axioms FundedExecution.rawAccount_eq_authorityReceipt_aggregate
-#print axioms AuthorityObservationExamples.aggregate_not_injective
-#print axioms AuthorityObservationExamples.no_total_reconstruction_from_aggregate
-#print axioms Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction.mul_not_injective2
-#print axioms Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction.list_append_not_injective
-#print axioms Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction.list_append_forgets_nonempty_boundary
-#print axioms Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction.writerFlatten_not_injective
-#print axioms Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction.multiset_add_forgets_nonempty_boundary
-#print axioms ResourceTransitionExamples.exists_one_step_funded_execution
-#print axioms ResourceTransitionExamples.no_nonempty_identity_execution
-#print axioms ResourceTransitionExamples.raw_spend_forgets_funding_factorisation
-#print axioms CostName.hashSetFree_erase
-#print axioms CostProc.hashSetFree_erase
-#print axioms CostTerm.hashSetFree_erase
-#print axioms CostTerm.erase_commSubst_bound_drop
-#print axioms CostTerm.erase_commSubst_bound_drop_nil
-#print axioms CostTerm.erase_commSubst_higher_index_differs
-#print axioms CostTerm.BinderSafeAt.erase_commSubst_structural
-#print axioms CostStep.preserves_binderSafe
-#print axioms CostStep.eraseCanonical_rhoGSLTStep
-#print axioms CostStep.eraseCanonical_rhoLanguageDefGSLTStep
-#print axioms CostStepPath.preserves_binderSafe
-#print axioms CostStepPath.eraseCanonical_rhoRewritePath_length_eq_demands
-#print axioms CostStepPath.exists_eraseCanonical_rhoLanguageDefRewritePath
-#print axioms exists_wellSorted_signatureEncoding_not_closed
-#print axioms semanticSubstNameMark_matched_false_of_rhoNameCoreShape_noBVar
-#print axioms CostTerm.sectionRepresentative_value
-#print axioms CostTerm.sectionEmbedding_sectionRepresentative
-#print axioms CostTerm.erase_structurallyCongruent_sectionRepresentative
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection.representative_spec
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection.representative_canonical
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection.hashSet_not_pure
-#print axioms Mettapedia.GSLT.Meredith.ContinuedCutPresentation.sectionQuotientEmbedding_reprSection
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection.representative
-#print axioms Mettapedia.GSLT.Meredith.RhoExample.rhoContinuedCutPresentation
-#print axioms CostTerm.sectionRepresentative
-#print axioms Mettapedia.GSLT.Meredith.RhoExample.rhoContinuedCutPresentation_sectionEquations_iff
-#print axioms Mettapedia.GSLT.Meredith.RhoExample.rhoContinuedCutPresentation_reprSection_mk
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy.substituteReflective_rhoProc_agrees
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy.applyBindingsForRule_rhoComm_agrees_derived
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge.compiledRhoComm_step
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge.compiledRhoComm_preserves_freeDrop_inertness
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep.rhoStep_sound
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep.RhoStep.comm
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep.RhoStep.par
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep.structuralCongruence_not_preserving_procWellSorted
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep.commInParallel_step
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep.no_freeDrop_step
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep.no_commUnderQuote_step
-#print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep.no_commUnderSet_step
-
-#print axioms CoverCursor.advance_denote
-#print axioms CoverCursor.advance_work
-#print axioms CoverCursor.runBudget_partition
-#print axioms CoverCursor.runBudget_resume_partition
-#print axioms CoverCursor.runBudget_complete_of_work_le
-#print axioms CoverCursor.runBudget_work_eq_denote
-#print axioms CoverCursor.runBudget_initial_sound
-#print axioms CoverCursor.runBudget_initial_spend_sound
-#print axioms exactPurseCovers_nodup
-#print axioms CoverCursor.runBudget_initial_nodup_of_indices
-#print axioms CoverCursor.seek_found_partition
-#print axioms CoverCursor.seek_noCover_denote_empty
-#print axioms CoverCursor.seekMetered_noCover_denote_empty
-#print axioms CoverCursor.seek_initial_found_sound
-#print axioms CoverCursor.seek_initial_noCover
-
-#print axioms CoverCursor.runBudget_matching_sound
-#print axioms RawCostConfig.matchingPurses_nodup
-#print axioms RawCostConfig.runBudget_matching_nodup
-#print axioms RawCostConfig.runBudget_matching_resume_nodup
-
-#print axioms seekRuntimeTasks_found_sound
-#print axioms seekRuntimeTasks_noCandidate_denote_empty
-#print axioms seekRuntimeTasks_remaining_le
-#print axioms runtimeCandidateTasks_denote
-#print axioms budgetedFirstRuntimeCandidate_found_sound
-#print axioms budgetedFirstRuntimeCandidate_noCandidate
-#print axioms budgetedFirstRuntimeCandidate_remaining_le
-#print axioms BudgetedPrefixPathRefinement
-#print axioms boundedBudgetedCausalPrefix_pathRefinement
-#print axioms boundedBudgetedCausalPrefix_eq_refined_run
-#print axioms boundedBudgetedCausalPrefix_refinesPath
-#print axioms boundedBudgetedCausalPrefix_receipt_valid
-#print axioms boundedBudgetedCausalPrefix_emission_linearizes
-
-#print axioms RawCostConfig.canonicalCheck_true_iff
-#print axioms RawCostConfig.encodingCanonicalCheck_true_iff
-#print axioms runtimePreconditionChecks_all_true_iff
-
-#print axioms FundingSelection.toSpendEvent_rawSpend
-#print axioms CostedEvent.toCostStepIn
-#print axioms CostedEvent.toSpendEvent_rawSpend
-#print axioms costWave_serializes
-#print axioms costWaveSource_eq_of_perm
-#print axioms costWaveTarget_eq_of_perm
-#print axioms costWaveReceipt_eq_of_perm
-#print axioms costWave_permutation_serializes
-#print axioms CostMatching.serializes
-#print axioms CostMatching.permutation_serializes
-#print axioms SelectedRuntimeWave.exists_of_selectedSteps
-#print axioms SelectedRuntimeWave.toCostMatching
-#print axioms SelectedRuntimeWave.permutation_serializes
-#print axioms CostCompatibleAt.consumed_count_le
-#print axioms compatible_costed_diamond
-#print axioms shared_single_purse_conflicts
-#print axioms costWaveCausalReceipt_causalLE_iff
-#print axioms costWaveCausalReceipt_independent_iff
-#print axioms costWaveCausalReceipt_totalRawMeasure
-#print axioms costWaveCausalReceipt_eq_receipt_bag_sum
-#print axioms costWaveCausalReceipt_iso_of_perm
-#print axioms AtomicResourceJoin.toCostStep
-#print axioms AtomicResourceJoin.consumed_le_source
-#print axioms AtomicResourceJoin.endpoints_le_source
-#print axioms AtomicResourceJoin.fundingBefore_le_source
-#print axioms AtomicResourceJoin.produced_le_target
-#print axioms CostStep.exists_atomicResourceJoin
-#print axioms costStep_iff_exists_atomicResourceJoin
-#print axioms AtomicResourceJoinExamples.alice_whole_redex_is_atomic
-#print axioms AtomicResourceJoinExamples.split_endpoints_and_both_purses_are_atomic
-#print axioms AtomicResourceJoinExamples.split_receipt_measures_both_selected_heads
-#print axioms AtomicResourceJoinExamples.wrong_location_cannot_enable_join
-#print axioms AtomicResourceJoinExamples.wrong_signature_cannot_enable_join
-#print axioms AtomicResourceJoinExamples.shared_purse_occurrence_cannot_fund_one_parallel_join
-#print axioms atomicResourceJoin_sound_runtime
-#print axioms atomicResourceJoin_complete_runtime_up_to_struct
-#print axioms runtimeAtomicResourceJoin_complete_up_to_struct
-#print axioms runtimeCostCandidate_consumedIndices_nodup
-#print axioms RawRuntimeStep.lockOrder_perm
-#print axioms RawRuntimeStep.lockOrder_nodup
-#print axioms RawRuntimeStep.lockOrder_pairwise_le
-#print axioms RawRuntimeStep.lockOrder_length
-#print axioms OrderedOccurrenceLocks.waitsFor_rank_lt
-#print axioms OrderedOccurrenceLocks.waitsFor_transGen_rank_lt
-#print axioms OrderedOccurrenceLocks.no_wait_cycle
-#print axioms AtomicResourceLockOrderExamples.OrderedChain.wellOrdered
-#print axioms AtomicResourceLockOrderExamples.OrderedChain.alice_waitsFor_carol_transitively
-#print axioms AtomicResourceLockOrderExamples.OrderedChain.has_no_wait_cycle
-#print axioms AtomicResourceLockOrderExamples.ReversedAcquisition.mutual_wait_cycle
-#print axioms AtomicResourceLockOrderExamples.ReversedAcquisition.not_wellOrdered
-#print axioms SpeculativeOccurrenceClaims.claimOne_success
-#print axioms SpeculativeOccurrenceClaims.acquireAll_success
-#print axioms SpeculativeOccurrenceClaims.attempt_contended_iff
-#print axioms SpeculativeOccurrenceClaims.attempt_committed
-#print axioms SpeculativeOccurrenceClaims.acquireAll_complete
-#print axioms SpeculativeOccurrenceClaims.exists_attempt_committed_iff
-#print axioms SpeculativeOccurrenceClaims.enabled_lockOrder_complete
-#print axioms AtomicResourceTryClaimExamples.exact_acquisition_succeeds
-#print axioms AtomicResourceTryClaimExamples.exact_commit_owns_only_requested
-#print axioms AtomicResourceTryClaimExamples.contended_prefix_is_individually_claimable
-#print axioms AtomicResourceTryClaimExamples.later_contention_rolls_back
-#print axioms AtomicResourceTryClaimExamples.duplicate_request_rolls_back
-#print axioms RuntimeEventEmbedding.exists_of_enabled
-#print axioms SelectedRuntimeWave.exists_of_selectedSteps
-#print axioms SelectedRuntimeWave.decode_selectIndices
-#print axioms SelectedRuntimeWave.toCostMatching
-#print axioms SelectedRuntimeWave.permutation_serializes
-#print axioms commClaim_endpoints_length_two
-#print axioms CoreBinary.primitiveCommCount_eq_one
-#print axioms CoreBinary.tracePrimitiveCommCount_eq_depth
-#print axioms AtomicResourceJoinExamples.split_consumed_card_four
-#print axioms no_single_comm_occurrence_cardinality_preservation
-#print axioms binary_claim_cardinality_is_realized
-#print axioms no_global_oneStep_occurrencePreservingEncoding
-#print axioms binaryPlanEndpointCount_eq_twice_length
-#print axioms split_requires_at_least_two_binary_claims
-#print axioms CoordinationDegree.demand_valid
-#print axioms CoordinationDegree.event_consumed_card
-#print axioms CoordinationDegree.event_coordination_unbounded
-#print axioms CoordinationDegree.no_uniform_binary_plan_bound
-#print axioms CoordinationDegree.smallest_event_has_binary_capacity
-
-#print axioms ParallelExamples.same_channel_disjoint_events_diamond
-#print axioms ParallelExamples.swapped_same_channel_receipt_invariant
-#print axioms ParallelExamples.swapped_same_channel_serializes
-#print axioms ParallelExamples.duplicate_event_receipts_are_not_deduplicated
-#print axioms ParallelExamples.duplicate_event_occurrences_are_independent
-#print axioms ParallelExamples.contested_alice_branch_preserved
-#print axioms ParallelExamples.contested_competitor_branch_preserved
-#print axioms ParallelExamples.contested_branch_targets_differ
-#print axioms ParallelExamples.contested_branches_are_not_compatible
-#print axioms costStep_has_singleton_parallel
-#print axioms ParallelCostTrace.count_eq_receipt_card
-#print axioms ParallelCostTrace.serializes
-#print axioms costTrace_has_parallel
-#print axioms parallel_reachable_iff_interleaving_reachable
-#print axioms parallelRunsWithin_mono
-#print axioms parallelRunsWithin_zero_receipt
-#print axioms parallelStep_not_within_zero
-#print axioms ParallelBudgetExamples.alice_branch_within_one
-#print axioms ParallelBudgetExamples.alice_branch_within_two
-#print axioms ParallelBudgetExamples.alice_branch_not_within_zero
-#print axioms ParallelBudgetExamples.alice_branch_receipt_card
-
-#print axioms AnalyzedDeployment.conservativeDemand_exact
-#print axioms AnalyzedDeployment.branch_le_conservative
-#print axioms AnalyzedDeployment.eventBranchDemand_append
-#print axioms AnalyzedDeployment.eventBranchDemand_le_append
-#print axioms AnalyzedDeployment.eventBranch_le_conservative
-#print axioms DeploymentReservation.branch_le_supply
-#print axioms DeploymentReservation.prefix_le_reserved
-#print axioms DeploymentReservation.branch_add_refund
-#print axioms DeploymentReservation.supply_eq_branch_add_refund_add_remaining
-#print axioms FundingValidatorState.admit_eq_self_of_insufficient
-#print axioms FundingValidatorState.admit_available_of_funded
-
-#print axioms StaticCallTree.analyze_sound
-#print axioms StaticCallTree.branchDemands_nonempty
-#print axioms StaticCallTree.mem_branchDemands_iff
-#print axioms StaticCallTree.Branch.toCostPath
-#print axioms StaticCallTree.CostPath.rawEmission_fundingDemand_eq_stepsDemand
-#print axioms StaticCallTree.demand_realized_by_complete_path
-#print axioms StaticCallTree.complete_path_demand_mem
-#print axioms StaticCallTree.checkDeployment_analysisIncomplete_iff
-#print axioms StaticCallTree.checkDeployment_accepts_conservativeDemand
-#print axioms StaticCallTree.checkDeployment_reports_insufficient
-#print axioms StaticCallTree.checkDeployment_acceptance_sound
-#print axioms StaticCallTree.StaticDeploymentCheck.apply_analysisIncomplete
-#print axioms StaticCallTree.StaticDeploymentCheck.apply_insufficient
-#print axioms StaticDeploymentAnalysisExamples.oneComm_analyzed
-#print axioms StaticDeploymentAnalysisExamples.oneComm_exact_frontier_demand
-#print axioms StaticDeploymentAnalysisExamples.oneComm_zero_bound_incomplete
-#print axioms StaticDeploymentAnalysisExamples.hiddenComm_frontier_empty
-#print axioms StaticDeploymentAnalysisExamples.hiddenComm_zero_demand_analyzed
-#print axioms StaticDeploymentAnalysisExamples.malformed_rejected
-
-#print axioms replayReceipt_sound
-#print axioms replayReceipt_complete
-#print axioms validateReceipt_sound
-#print axioms validateReceipt_complete
-#print axioms CostWire.evaluateReceiptReplay_accepted_sound
-#print axioms ReceiptReplayExamples.one_step_receipt_accepted
-#print axioms ReceiptReplayExamples.altered_occurrence_id_rejected
-#print axioms ReceiptReplayExamples.altered_location_rejected
-#print axioms ReceiptReplayExamples.altered_residual_rejected
-#print axioms ReceiptReplayExamples.chained_receipt_accepted
-#print axioms ReceiptReplayExamples.chained_receipt_records_consumption_cause
-#print axioms ReceiptReplayExamples.erased_consumption_cause_rejected
-#print axioms ReceiptReplayExamples.malformed_source_rejected
-#print axioms StaticDeploymentAnalysisExamples.oneComm_has_accepted_envelope
-#print axioms StaticDeploymentAnalysisExamples.zero_bound_analysis_incomplete
-
-end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
+end

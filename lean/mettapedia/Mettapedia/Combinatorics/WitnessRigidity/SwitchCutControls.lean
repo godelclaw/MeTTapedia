@@ -20,7 +20,7 @@ theorem mixed (K : Type*) [Field K] (n : ℕ) :
   refine ⟨fun i j => Matrix.of fun _ _ => if i = j then 1 else 0, ?_⟩
   have eq : (Matrix.of (fun i j : Fin n => if i = j then (1:K) else 0)) = 1 := by
     ext i j
-    simp [one_apply]
+    simp [Matrix.one_apply]
   exact (congrArg Matrix.rank eq).trans (by simp)
 
 theorem no_trace {T : Type*} (τ : (Bool → Fin 3) → T) :

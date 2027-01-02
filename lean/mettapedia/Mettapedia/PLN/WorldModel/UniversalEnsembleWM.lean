@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.WorldModelAdditive
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.Evidence.EvidenceClass
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelAdditive
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.Evidence.EvidenceClass
 
 /-!
 # Universal Ensemble World Model
@@ -34,11 +36,13 @@ Then `Multiset T` with `genAdditiveExtension contribute` satisfies:
 0 sorry.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.WorldModel.UniversalEnsembleWM
 
 open Mettapedia.PLN.Evidence.EvidenceClass
 open Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-open Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
+open Mettapedia.PLN.WorldModel.WorldModelAdditive
 
 /-! ## 1. The universal additive world model
 

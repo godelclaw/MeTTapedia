@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.CategoryTheory.FuzzyFrame
+module
+
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.CategoryTheory.FuzzyFrame
 
 /-!
 # The bounded Hyperseed p-bit quantale
@@ -19,9 +21,13 @@ The source presents material implication as one convenient, replaceable
 choice.  It is intentionally not made part of this algebraic core.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Hyperseed.PBitQuantale
+
+noncomputable section
 
 open Mettapedia.CategoryTheory.FuzzyFrame
 open Mettapedia.CategoryTheory.FuzzyFrame.UnitInterval
@@ -143,4 +149,5 @@ theorem lattice_bottom_eq_neither : (⊥ : PBit) = neither := rfl
 #print axioms Mettapedia.Hyperseed.PBitQuantale.tensor_residuation
 #print axioms Mettapedia.Hyperseed.PBitQuantale.quantale_unit_eq_both
 
+end
 end Mettapedia.Hyperseed.PBitQuantale

@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.Topos.Yoneda
-import Mathlib.CategoryTheory.Sites.Sieves
-import Mathlib.CategoryTheory.Subfunctor.Sieves
-import Mathlib.CategoryTheory.Subfunctor.Subobject
-import Mathlib.CategoryTheory.Subobject.Basic
-import Mathlib.CategoryTheory.Subobject.Classifier.Defs
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+module
+
+public import Mettapedia.GSLT.Topos.Yoneda
+public import Mathlib.CategoryTheory.Sites.Sieves
+public import Mathlib.CategoryTheory.Subfunctor.Sieves
+public import Mathlib.CategoryTheory.Subfunctor.Subobject
+public import Mathlib.CategoryTheory.Subobject.Basic
+public import Mathlib.CategoryTheory.Subobject.Classifier.Defs
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Subobject Classifier for Presheaf Categories
@@ -30,10 +32,12 @@ In a presheaf topos Psh(C):
 - Johnstone, "Sketches of an Elephant", A.1.6
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Topos
 
-open CategoryTheory
-open CategoryTheory.Limits
+open _root_.CategoryTheory
+open _root_.CategoryTheory.Limits
 open Opposite
 
 universe u v
@@ -216,7 +220,7 @@ noncomputable def natTransEquivSubfunctor (P : Cᵒᵖ ⥤ Type (max u v)) :
     ext X x
     apply Sieve.ext
     intro Z g
-    change ((subfunctorOfChi (C := C) P χ).obj (op Z) (P.map g.op x)) ↔
+    change (P.map g.op x ∈ (subfunctorOfChi (C := C) P χ).obj (op Z)) ↔
       (χ.app X x).arrows g
     change ((χ.app (op Z) (P.map g.op x)).arrows (𝟙 Z)) ↔ (χ.app X x).arrows g
     have hnat := NatTrans.naturality_apply χ g.op x
@@ -370,7 +374,7 @@ noncomputable def presheafSubobjectRepresentableByOmega (C : Type u) [SmallCateg
       funext X
       ext x
       simp only [subfunctorOfChi, preimageSubfunctor, CategoryTheory.Subfunctor.preimage,
-        Set.mem_preimage, Set.mem_setOf_eq, CategoryTheory.NatTrans.comp_app,
+        Set.mem_preimage, Set.mem_ofPred_eq, CategoryTheory.NatTrans.comp_app,
         ConcreteCategory.comp_apply]
     rw [hkey]
     exact subobjectMk_preimageSubfunctor_eq_pullback (C := C) (f := f)

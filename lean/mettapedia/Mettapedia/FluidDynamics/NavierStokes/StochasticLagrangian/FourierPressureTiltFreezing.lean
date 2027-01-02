@@ -76,16 +76,13 @@ theorem integral_variable_transverse_sq_le_frozen (chi : Wavevector → ℂ)
     ).integrable_of_hasCompactSupport (μ := (volume : Measure T3)) (HasCompactSupport.of_compactSpace _)
   have hH := integrable_pressure_norm_sq chi outputs u
   have h := integral_mono (integrable_variable_transverse_sq chi outputs u e hem he)
-    ((hfI.const_mul 2).add (hH.const_mul (32 * rho ^ 2))) (fun x ↦ by
+    ((hfI.const_mul 2).fun_add (hH.const_mul (32 * rho ^ 2))) (fun x ↦ by
       have hp := norm_transverse_action_sq_le_lineDistance (filteredPressureOperator chi outputs u x)
         (e x) f (he x) hf
       have hq := mul_le_mul_of_nonneg_left (hd x) (by positivity :
         0 ≤ 32 * ‖filteredPressureOperator chi outputs u x‖ ^ 2)
       dsimp only [Pi.add_apply]
       nlinarith only [hp, hq])
-  change (∫ x : T3, ‖lineRemainder (e x) (filteredPressureOperator chi outputs u x (e x))‖ ^ 2) ≤
-    ∫ x : T3, 2 * ‖lineRemainder f (filteredPressureOperator chi outputs u x f)‖ ^ 2 +
-      (32 * rho ^ 2) * ‖filteredPressureOperator chi outputs u x‖ ^ 2 at h
   rw [integral_add (hfI.const_mul 2) (hH.const_mul (32 * rho ^ 2)), integral_const_mul,
     integral_const_mul] at h
   exact h.trans (add_le_add

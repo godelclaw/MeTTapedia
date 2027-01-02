@@ -160,6 +160,8 @@ theorem rowFourth_curvature {n : ℕ} {s : ℝ} (hs : 0≤s)
 def curvatureFourthPrice : ℝ :=
   ((512*WilsonGeneratedSourceEntry.entropy)^4+384)/curvatureRate^4
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate
+
 lemma curvatureFourthPrice_pos : 0<curvatureFourthPrice:=by
   unfold curvatureFourthPrice
   positivity [curvatureRate_pos]

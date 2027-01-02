@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Bridges.HOL.LogicalInduction.EmpiricalSpecialCase
-import Mettapedia.Logic.HOL.LogicalInduction.Calibration
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.EmpiricalSpecialCase
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
+module
+
+public import Mettapedia.PLN.Bridges.HOL.LogicalInduction.EmpiricalSpecialCase
+public import Mettapedia.Logic.HOL.LogicalInduction.Calibration
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.EmpiricalSpecialCase
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
 
 /-!
 # Semantic-vs-Belief Bridge for Probabilistic HOL
@@ -21,6 +23,8 @@ This provides the clean interface needed by later benchmark/planner work:
 dynamic belief can be compared against semantic probability without becoming the
 canonical meaning of higher-order uncertainty.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 
@@ -240,7 +244,7 @@ theorem empiricalBeliefDay_tracks_empiricalSentenceProb
     BeliefDayTracksSentenceProb
       (Const := Const)
       (empiricalModelSpace (Base := Base) (Const := Const) W)
-      (PMF.ofMultiset W hW).toMeasure
+      (MeasureTheory.Measure.ofMultiset W)
       (empiricalBeliefDay (Base := Base) (Const := Const) W)
       φ := by
   unfold BeliefDayTracksSentenceProb
@@ -249,7 +253,6 @@ theorem empiricalBeliefDay_tracks_empiricalSentenceProb
   simpa using empiricalDayStrength_eq_staticQueryStrength
     (Base := Base) (Const := Const) W (encodeClosedFormula φ)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The empirical belief-day construction exactly tracks hierarchical semantic
 probability through the constant-measure embedding of the empirical sample. -/
 theorem empiricalBeliefDay_tracks_empiricalHierarchicalProb
@@ -261,8 +264,8 @@ theorem empiricalBeliefDay_tracks_empiricalHierarchicalProb
       (@HierarchicalState.ofConstantMeasure
         (Base := Base) (Const := Const)
         (empiricalModelSpace (Base := Base) (Const := Const) W)
-        (PMF.ofMultiset W hW).toMeasure
-        (PMF.toMeasure.isProbabilityMeasure (PMF.ofMultiset W hW)))
+        (MeasureTheory.Measure.ofMultiset W)
+        (isProbabilityMeasure_ofMultiset W hW))
       (empiricalBeliefDay (Base := Base) (Const := Const) W)
       φ := by
   unfold BeliefDayTracksHierarchicalProb
@@ -280,7 +283,7 @@ theorem empiricalBeliefDay_tracks_empiricalSentenceProbOn
     BeliefDayTracksSentenceProbOn
       (Const := Const)
       (empiricalModelSpace (Base := Base) (Const := Const) W)
-      (PMF.ofMultiset W hW).toMeasure
+      (MeasureTheory.Measure.ofMultiset W)
       (empiricalBeliefDay (Base := Base) (Const := Const) W)
       sample := by
   intro φ hφ
@@ -297,8 +300,8 @@ theorem empiricalBeliefDay_tracks_empiricalHierarchicalProbOn
       (@HierarchicalState.ofConstantMeasure
         (Base := Base) (Const := Const)
         (empiricalModelSpace (Base := Base) (Const := Const) W)
-        (PMF.ofMultiset W hW).toMeasure
-        (PMF.toMeasure.isProbabilityMeasure (PMF.ofMultiset W hW)))
+        (MeasureTheory.Measure.ofMultiset W)
+        (isProbabilityMeasure_ofMultiset W hW))
       (empiricalBeliefDay (Base := Base) (Const := Const) W)
       sample := by
   intro φ hφ

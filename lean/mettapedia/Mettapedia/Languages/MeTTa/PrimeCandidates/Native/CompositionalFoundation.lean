@@ -1,0 +1,36 @@
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SourceCompositionalControls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SourceLexicalControls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SourceContextCompilation
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceContextCompilationControls
+public import Mettapedia.Machines.ScopedCommitCursorControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FormationResourcesInformation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationProfileControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OrderedMailboxControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourcePublicationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessCutControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUniformPromotionRegistryControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedRecordedExecutionControls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.ScopedSourceExecution
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.OpenAliasBoundary
+public import Mettapedia.Machines.BranchLocalNeed.OrderedPathsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationCoverageControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPermissionFiringControls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolarizedConstraintControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedControls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolarizedScopedInstantiationControls
+
+/-!
+# Compositional tests of the concurrent constraint multiset candidate
+
+The independent source judgments remain in their original owners. These
+adapters preserve their declared observations and retain their negative
+controls. The call-time-choice, named-scope and finite-search profiles are
+not identified as one evaluator. Common-frame guard inspection does not
+reorder execution. Actual producer swaps additionally carry an explicit
+fresh-name correspondence; binding grants protect joint possibilities.
+The native publication obligations remain explicit.
+-/
+
+@[expose] public section

@@ -108,12 +108,13 @@ theorem sum_normalized_coefficientTest_sq_le (u : FourierVelocity)
   let w := fun p : Wavevector × Wavevector ↦
     (54 * (2 * Real.pi)) * (‖fourierCurl u p.1‖ * ‖fourierCurl u p.2‖)
   have hw := summable_norm_curl u hu
-  have hsw : Summable w := (hw.mul_of_nonneg hw (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_nonneg _)).mul_left _
+  have hp := hw.mul_of_nonneg hw (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_nonneg _)
+  have hsw : Summable w := hp.mul_left (54 * (2 * Real.pi))
+  have hh := hw.tsum_mul_tsum hw hp
   have he : (∑' p, w p) = (54 * (2 * Real.pi)) * (∑' k, ‖fourierCurl u k‖) ^ 2 := by
     rw [show w = fun p : Wavevector × Wavevector ↦
       (54 * (2 * Real.pi)) * (‖fourierCurl u p.1‖ * ‖fourierCurl u p.2‖) from rfl,
-      tsum_mul_left, ← hw.tsum_mul_tsum hw
-        (hw.mul_of_nonneg hw (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_nonneg _))]
+      tsum_mul_left, ← hh]
     ring
   have h := Mettapedia.Analysis.ShiftedSeriesSquareBound.sum_norm_tsum_sq_le Q
     (fun p q ↦ ((1 + ‖frequencyVec q‖)⁻¹ : ℝ) • combinedTest u F p q)

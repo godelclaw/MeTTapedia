@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 
 /-!
 # Entries → Keys Bridge
@@ -10,6 +12,8 @@ the first byte of any entry determines WHICH child it came from.
 
 Then proves: entries_mem_lookup (converse) for Sorted tries.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 
@@ -126,7 +130,7 @@ mutual
           intro heq
           have hkeq := beq_iff_eq.mp heq; subst hkeq
           exact absurd hgt (by simp [UInt8.not_lt])
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
         exact entriesChildren_to_lookupChild rest pb prest v hpw' hcs' hrest
 end
 

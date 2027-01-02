@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelCalculus
-import Mettapedia.Languages.MeTTa.RuntimeSpec
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.Languages.MeTTa.RuntimeSpec
 
 /-!
 # RuntimeSpec -> WM Obligation Bridge Interface
@@ -11,7 +13,7 @@ strength-consequence boundary already used by other bridges.
 
 Design constraints:
 
-- keep PureKernel `A/B/C1` untouched
+- keep TwoSortPiSigmaId `A/B/C1` untouched
 - keep `RuntimeSpec` audit-oriented and minimal
 - let concrete runtime relations (`HE`, `PeTTa`, later MM2-near layers) prove
   their soundness against this interface
@@ -22,10 +24,13 @@ execution planning, but not yet for the logical statement that an accepted
 runtime step transports to a WM strength inequality.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Languages.MeTTa.RuntimeSpec
 
 /-- Local WM strength obligation for a fixed state/query pair. -/

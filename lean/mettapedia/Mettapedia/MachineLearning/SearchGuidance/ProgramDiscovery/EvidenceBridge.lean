@@ -1,9 +1,11 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PairedDesignEstimands
-import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
-import Mettapedia.PLN.Evidence.EvidentialLedger
-import Mettapedia.PLN.Evidence.Convergence.IIDBernoulli
-import Mettapedia.PLN.WorldModel.WorldModelOverlap
-import Mathlib.Probability.Moments.Variance
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PairedDesignEstimands
+public import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
+public import Mettapedia.PLN.Evidence.EvidentialLedger
+public import Mettapedia.PLN.Evidence.Convergence.IIDBernoulli
+public import Mettapedia.PLN.WorldModel.WorldModelOverlap
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Provenance- and dependence-aware WM-PLN bridge
@@ -14,6 +16,8 @@ training.  Arithmetic aggregation and epistemic licensing are separated:
 lists always have a mechanical fold, while an additive revision license also
 contains a proof of source separation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 
@@ -131,7 +135,7 @@ variable {Program : Type uP} {Target : Type uT} {Lineage : Type uL}
 variable [DecidableEq Program] [DecidableEq Target]
 
 abbrev PLNBinaryEvidence :=
-  Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence
+  Mettapedia.PLN.Evidence.BinaryEvidence
 
 def packetExperimentChannel :
     ExperimentChannel (SourcePacket Program Target Lineage) (Program × Target) :=
@@ -146,15 +150,16 @@ noncomputable def packetExperimentEvidence
     (query : Program × Target) : PLNBinaryEvidence :=
   experimentEvidence packets (packetExperimentQuery query)
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem packetExperimentEvidence_pos_eq_countP
     (packets : Multiset (SourcePacket Program Target Lineage))
     (query : Program × Target) :
     (packetExperimentEvidence packets query).pos =
       packets.countP (fun packet ↦ packet.claim = query) := by
   classical
-  simp [packetExperimentEvidence, experimentEvidence, packetExperimentQuery,
-    packetExperimentChannel, queryOf, queryHolds]
+  exact congrArg (fun count : Nat => (count : ENNReal))
+    (Multiset.countP_congr (s := packets)
+      (p := fun packet => queryHolds packet (packetExperimentQuery query))
+      (p' := fun packet => packet.claim = query) rfl (fun _ _ => rfl))
 
 end ExperimentView
 
@@ -409,9 +414,6 @@ structure PacketKey where
 
 abbrev State := Multiset PacketKey
 abbrev Query := PacketKey
-
-noncomputable instance : EvidenceType State :=
-  Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType PacketKey
 
 noncomputable instance : AdditiveWorldModel State Query ℕ where
   extract state query := state.count query

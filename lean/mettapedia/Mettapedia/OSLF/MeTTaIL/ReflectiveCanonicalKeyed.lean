@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Key-parametric reflective canonicalization
@@ -12,6 +15,9 @@ The parameter is a key into any linear order.  Cost elaborations can therefore
 order opaque boundary atoms by their normalized semantic values while retaining
 the original structural canonicalizer as the exact default instance.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.PatternCode
 
@@ -126,9 +132,9 @@ theorem sortPatternsBy_forall₂_of_key_perm_of_cross_ties
       rfl
     rw [leftMap, rightMap]
     let ordered : Key → Key → Prop := fun first second => first ≤ second
-    letI : Std.Total ordered := ⟨fun first second => le_total first second⟩
-    letI : IsTrans Key ordered := ⟨fun _ _ _ => le_trans⟩
-    letI : Std.Antisymm ordered := ⟨fun _ _ => le_antisymm⟩
+    let : Std.Total ordered := ⟨fun first second => le_total first second⟩
+    let : IsTrans Key ordered := ⟨fun _ _ _ => le_trans⟩
+    let : Std.Antisymm ordered := ⟨fun _ _ => le_antisymm⟩
     apply List.Perm.eq_of_pairwise' (r := ordered)
     · simpa [ordered] using
         (List.pairwise_mergeSort' ordered (left.map key))
@@ -372,6 +378,22 @@ mutual
             patterns
 end
 
+/-- A non-quote application keeps its head while its arguments are canonicalized. -/
+theorem canonicalizeByDepths_apply_of_ne_quote {Key : Type} [LinearOrder Key]
+    (key : Nat → Nat → Pattern → Key)
+    (declaration : ReflectivePresentationDecl)
+    (availableDepth scopeDepth : Nat) (constructor : String)
+    (arguments : List Pattern)
+    (notQuote : constructor ≠ declaration.quoteConstructor) :
+    canonicalizeByDepths key declaration availableDepth scopeDepth
+        (.apply constructor arguments) =
+      .apply constructor
+        (canonicalizeListByDepths key declaration availableDepth scopeDepth arguments) := by
+  unfold canonicalizeByDepths
+  simp only [beq_iff_eq, notQuote, ite_false]
+  unfold finishNormalizeReflectiveApply
+  simp [notQuote]
+
 /-- Two-depth keyed canonicalization cancels the reflective declaration's
 quote/drop shell exactly.  The ordering key is irrelevant at this redex;
 quotation resets only the available depth before the enclosed name is
@@ -612,7 +634,7 @@ mutual
         simp only [canonicalizeByAt]
         by_cases isParallel : collectionType = declaration.parallelCollection
         · subst collectionType
-          simp only [beq_self_eq_true, if_true]
+          simp only [beq_self_eq_true, ite_true]
           rw [← canonicalize_parallel_collapse declaration
             (normalizeParallelElementsBy (key availableDepth) declaration
               (canonicalizeListByAt key declaration availableDepth elements))]
@@ -622,7 +644,7 @@ mutual
               (canonicalizeListByAt key declaration availableDepth elements))]
           rw [← canonicalize_parallel_normalize_input declaration
             (canonicalizeListByAt key declaration availableDepth elements)]
-          simp only [canonicalize, beq_self_eq_true, if_true]
+          simp only [canonicalize, beq_self_eq_true, ite_true]
           rw [canonicalizeList_canonicalizeListByAt key declaration
             quote_ne_drop availableDepth elements]
         · have notParallelBool :
@@ -708,7 +730,7 @@ mutual
         by_cases isParallel :
             collectionType = declaration.parallelCollection
         · subst collectionType
-          simp only [beq_self_eq_true, if_true]
+          simp only [beq_self_eq_true, ite_true]
           rw [← canonicalize_parallel_collapse declaration
             (normalizeParallelElementsBy (key availableDepth scopeDepth)
               declaration
@@ -722,7 +744,7 @@ mutual
           rw [← canonicalize_parallel_normalize_input declaration
             (canonicalizeListByDepths key declaration availableDepth scopeDepth
               elements)]
-          simp only [canonicalize, beq_self_eq_true, if_true]
+          simp only [canonicalize, beq_self_eq_true, ite_true]
           rw [canonicalizeList_canonicalizeListByDepths key declaration
             quote_ne_drop availableDepth scopeDepth elements]
         · have notParallelBool :
@@ -891,7 +913,7 @@ end
 
 /-! ## Executable policy canaries -/
 
-private def keyedFixtureDeclaration : ReflectivePresentationDecl where
+def keyedFixtureDeclaration : ReflectivePresentationDecl where
   name := "keyed-fixture"
   processSort := "Proc"
   nameSort := "Name"
@@ -900,16 +922,18 @@ private def keyedFixtureDeclaration : ReflectivePresentationDecl where
   parallelCollection := .hashBag
   parallelUnitConstructor := "zero"
   quoteDropEquation := "quote-drop"
+  -- Closed: the canaries depend only on the keyed order of closed terms.
+  quoteScope := .closed
 
-private def keyedFixturePattern : Pattern :=
+def keyedFixturePattern : Pattern :=
   .collection .hashBag [.fvar "a", .fvar "b"] none
 
-private def swapABKey : Pattern → Nat
+def swapABKey : Pattern → Nat
   | .fvar "a" => 1
   | .fvar "b" => 0
   | pattern => PatternCode.patternCode pattern + 2
 
-private def keepABKey : Pattern → Nat
+def keepABKey : Pattern → Nat
   | .fvar "a" => 0
   | .fvar "b" => 1
   | pattern => PatternCode.patternCode pattern + 2

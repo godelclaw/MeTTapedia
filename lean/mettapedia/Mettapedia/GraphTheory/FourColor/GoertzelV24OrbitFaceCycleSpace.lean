@@ -142,7 +142,7 @@ theorem mem_toRotationSystem_incidentEdges_iff
       congrArg Subtype.val hdartEdge
     rw [← hedgeValue, ← hdartVertex]
     change dart.fst ∈ dart.edge
-    simp [SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
   · intro hedge
     rcases (Sym2.mem_iff_exists).1 hedge with ⟨other, hedgeValue⟩
     have hadj : G.Adj vertex other := by

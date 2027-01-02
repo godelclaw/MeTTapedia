@@ -47,7 +47,7 @@ theorem finite_rows {I J : Type*} [Fintype I] (A : Matrix I J R) :
   let e := Fintype.equivFin I
   refine ⟨Matrix.of fun i j => if e i = j then 1 else 0,Matrix.of fun j => A (e.symm j),?_⟩
   ext i j
-  simp [mul_apply,ite_mul,e]
+  simp [Matrix.mul_apply,ite_mul,e]
 
 theorem realizable [Fintype E] [IsBezout R] {f : List E → R} (h : Short (n+1) f) :
     ∃ t, Traces (n+1) f t :=

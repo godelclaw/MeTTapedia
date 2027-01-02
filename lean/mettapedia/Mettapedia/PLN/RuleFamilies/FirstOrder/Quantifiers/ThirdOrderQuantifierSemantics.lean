@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Third-Order Quantifier Semantics (PLN Chapter-11 style)
@@ -18,9 +20,11 @@ It then provides:
    universal confidence is bounded by finite-observation confidence.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 open scoped BigOperators
 

@@ -69,12 +69,12 @@ theorem descend {I J : Type*} [Fintype I] (v : J → K) (w : I → J → K)
     v ∈ Submodule.span K (Set.range w) := by
   obtain ⟨m,hm⟩ := Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hd)
   have ne := mem_support_iff.mp hm
-  have e : ∑ i, coeff m (c i) • w i = coeff m d • v := by
+  have e : ∑ i, (c i).coeff m • w i = d.coeff m • v := by
     ext j
-    have q := congrArg (coeff m) (congrFun eq j)
+    have q := congrArg (fun p : Poly σ K => p.coeff m) (congrFun eq j)
     simp only [Finset.sum_apply,Pi.smul_apply,Function.comp_apply,smul_eq_mul,coeff_sum] at q ⊢
     simpa only [mul_comm _ (C _),coeff_C_mul, mul_comm (v j),mul_comm (w _ _)] using q
   have mem := (Submodule.mem_span_range_iff_exists_fun K).mpr ⟨_, e⟩
-  simpa [smul_smul, ne] using (Submodule.span K (Set.range w)).smul_mem (coeff m d)⁻¹ mem
+  simpa [smul_smul, ne] using (Submodule.span K (Set.range w)).smul_mem (d.coeff m)⁻¹ mem
 
 end Mettapedia.Combinatorics.WitnessRigidity.PrimitiveRows

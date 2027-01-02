@@ -78,7 +78,7 @@ omit [NeZero T] [Fintype X] in
 theorem measurable_sensors
     (hm : ∀ i l j, Measurable (fun p : Row X × ℍ => A i p.1 l j p.2)) (i) :
     Measurable (fun p : Row X × (ι → ℍ) => sensors A i p.1 p.2) := by
-  refine measurable_pi_lambda _ fun l => ?_
+  refine Measurable.of_eval fun l => ?_
   simp only [sensors_apply]
   exact Finset.measurable_sum _ fun j _ =>
     (hm i l j).comp (measurable_fst.prodMk ((measurable_pi_apply j).comp measurable_snd))

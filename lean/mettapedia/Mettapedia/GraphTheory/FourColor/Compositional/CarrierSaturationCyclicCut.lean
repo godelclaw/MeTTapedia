@@ -147,12 +147,10 @@ theorem cycleVertex_mem_carrierPrefixExteriorComponent
     rw [cycleVertex_mem_carrierPrefixReturnSaturation_iff]
     exact not_lt_of_ge horder
   · let inside := interval.induce
-      (fun vertex =>
-        ¬carrierPrefixReturnSaturation hG sigma hSigma site cut vertex)
+      {vertex | ¬carrierPrefixReturnSaturation hG sigma hSigma site cut vertex}
       hsupport
     have hreach :
-        (G.induce (fun vertex =>
-          ¬carrierPrefixReturnSaturation hG sigma hSigma site cut vertex)).Reachable
+        (G.induce {vertex | ¬carrierPrefixReturnSaturation hG sigma hSigma site cut vertex}).Reachable
           ⟨site.cycle.tail.getVert pathCut, by
             rw [← cycleVertexOrder_carrierCyclePositionOfPathCoordinate,
               carrierCyclePositionOfPathCut]
@@ -171,8 +169,7 @@ theorem cycleVertex_mem_carrierPrefixExteriorComponent
             rw [heq]
             exact not_lt_of_ge horder⟩ := by
       exact ⟨inside⟩
-    change (G.induce (fun vertex =>
-      ¬carrierPrefixReturnSaturation hG sigma hSigma site cut vertex)).Reachable
+    change (G.induce {vertex | ¬carrierPrefixReturnSaturation hG sigma hSigma site cut vertex}).Reachable
         ⟨(cycleVertexOrder sigma site cut).1, _⟩
         ⟨(cycleVertexOrder sigma site position).1, _⟩
     convert hreach using 1
@@ -319,7 +316,7 @@ theorem induce_carrierPrefixExteriorComponent_connected
     (site : ProperAlternatingSiteWitness G sigma first second)
     (cut : CyclePosition sigma site) :
     (G.induce
-      (carrierPrefixExteriorComponent hG sigma hSigma site cut)).Connected := by
+      {v | carrierPrefixExteriorComponent hG sigma hSigma site cut v}).Connected := by
   exact induce_inducedReachableSide_connected
     (fun vertex =>
       ¬carrierPrefixReturnSaturation hG sigma hSigma site cut vertex)
@@ -384,7 +381,7 @@ theorem hasCycleOnSide_carrierPrefixExteriorComponent
     HasCycleOnSide G
       (carrierPrefixExteriorComponent hG sigma hSigma site cut) := by
   let exterior := carrierPrefixExteriorComponent hG sigma hSigma site cut
-  have hexteriorConnected : (G.induce exterior).Connected :=
+  have hexteriorConnected : (G.induce {v | exterior v}).Connected :=
     induce_carrierPrefixExteriorComponent_connected hG sigma hSigma site cut
   have hexteriorNonempty : ∃ vertex, exterior vertex := by
     refine ⟨(cycleVertexOrder sigma site cut).1, ?_⟩
@@ -422,7 +419,7 @@ def carrierPrefixCyclicEdgeCutRealization
         (carrierPrefixReturnSaturation hG sigma hSigma site cut)) := by
   let side := carrierPrefixReturnSaturation hG sigma hSigma site cut
   let exterior := carrierPrefixExteriorComponent hG sigma hSigma site cut
-  have hsideConnected : (G.induce side).Connected := by
+  have hsideConnected : (G.induce {v | side v}).Connected := by
     exact induce_carrierPrefixReturnSaturation_connected
       hG sigma hSigma site cut hcut
   have hsideNonempty : ∃ vertex, side vertex := by
@@ -438,7 +435,7 @@ def carrierPrefixCyclicEdgeCutRealization
     have hcard := cut_le_natCard_carrierPrefixReturnSaturation
       hG sigma hSigma site cut hcut
     exact hprefixLarge.trans_le (Nat.add_le_add_right hcard 2)
-  have hexteriorConnected : (G.induce exterior).Connected :=
+  have hexteriorConnected : (G.induce {v | exterior v}).Connected :=
     induce_carrierPrefixExteriorComponent_connected hG sigma hSigma site cut
   have hexteriorNonempty : ∃ vertex, exterior vertex := by
     refine ⟨(cycleVertexOrder sigma site cut).1, ?_⟩
@@ -493,9 +490,9 @@ theorem exists_connectedAtWidth_carrierPrefix
     exact hboundary
   rcases raw.houtside_cycle with
     ⟨outsideRoot, houtsideRoot, outsideCycle, hcycle, hsupport⟩
-  have hrawConnected : (G.induce raw.side).Connected := by
+  have hrawConnected : (G.induce {vertex | raw.side vertex}).Connected := by
     change (G.induce
-      (carrierPrefixReturnSaturation hG sigma hSigma site cut)).Connected
+      {v | carrierPrefixReturnSaturation hG sigma hSigma site cut v}).Connected
     exact induce_carrierPrefixReturnSaturation_connected
       hG sigma hSigma site cut hcut
   rcases RootedCutSaturation.exists_connectedAtWidth hconnected raw

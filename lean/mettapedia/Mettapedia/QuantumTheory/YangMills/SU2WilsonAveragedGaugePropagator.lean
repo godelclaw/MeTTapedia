@@ -974,7 +974,7 @@ lemma gaugePrecision_coarse {n : ℕ} (ψ : AddChar (Site 4 n) ℂ) (ζ : Fin 4 
   rw [hi]
   ext μ ν
   simp only [modePrecision,Matrix.sub_apply,Matrix.of_apply]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x - y) rfl ?_
   rw [Matrix.mul_diagonal,Matrix.mul_apply]
   simp only [univ_unique,sum_singleton,Matrix.mul_diagonal,Matrix.diagonal_mul,
     Matrix.conjTranspose_apply,coarseGaugeMatrix]

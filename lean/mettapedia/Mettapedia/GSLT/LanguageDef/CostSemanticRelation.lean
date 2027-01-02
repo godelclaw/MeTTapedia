@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
 
 /-!
 # Structural equations on semantic Cost regions
@@ -7,6 +9,9 @@ The relation in this module preserves stable frame, declaration, colour, and
 boundary-slot identity.  Its exact normal-form theorem concerns the complete
 dependent semantic tree, not merely the compact pattern obtained by erasure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -493,10 +498,10 @@ theorem CostSemanticTree.Rel.normalize_pattern_eq
       rightChildren head children headEq childrenEq
     unfold CostSemanticBoundaryTrees.normalizedValues
     simp only [CostSemanticBoundaryTrees.normalize]
-    rw [TypedCostRegionBoundaryTable.Values.cons.injEq]
-    refine ⟨?_, childrenEq⟩
-    apply Subtype.ext
-    exact headEq
+    apply congrArg₂ TypedCostRegionBoundaryTable.Values.cons
+    · apply Subtype.ext
+      exact headEq
+    · exact childrenEq
 
 /-- A semantic edge receives one identical proof-relevant normal form, not
 merely the same erased compact pattern. -/

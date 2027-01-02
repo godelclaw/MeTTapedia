@@ -69,11 +69,7 @@ theorem ourTraceCycleType_relabel
     (rename : Equiv.Perm (Fin 7))
     (sector : LabeledLocalWordSector 7 2) :
     (sector.relabel rename).trace.cycleType = sector.trace.cycleType := by
-  change (show Equiv.Perm (Fin 7) from
-    rename.symm.trans (sector.trace.trans rename)).cycleType = _
-  convert Equiv.Perm.cycleType_conj (σ := sector.trace) (τ := rename) using 1
-  ext field
-  rfl
+  exact Equiv.Perm.cycleType_conj (σ := sector.trace) (τ := rename)
 
 /-- OUR gated multiplicity descends through ordinary field relabeling. -/
 theorem ourTwoCycleTraceAxisMultiplicity_relabel

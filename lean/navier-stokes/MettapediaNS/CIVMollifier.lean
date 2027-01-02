@@ -229,7 +229,7 @@ theorem tendsto_integral_sq_commutator {ι : Type*} {l : Filter ι}
   obtain ⟨A, hA, hb⟩ := exists_scaled_bounds (μ := μ)
   have houter : Tendsto (fun i => 2 * r i) l (𝓝[>] 0) :=
     tendsto_nhdsWithin_iff.mpr ⟨by simpa only [mul_zero] using hr.const_mul 2,
-      Eventually.of_forall fun i => mul_pos (by norm_num) (hrpos i)⟩
+      Eventually.of_forall fun i => mul_pos (zero_lt_two : (0 : ℝ) < 2) (hrpos i)⟩
   exact tendsto_integral_sq_transportCommutator hB hD hA hM hd hdb hdiv hq hqb
     (fun i => (bump (r i) (hrpos i)).contDiff_normed)
     (fun i => (kernel_tsupport (μ := μ) (r i) (hrpos i)).subset) houter

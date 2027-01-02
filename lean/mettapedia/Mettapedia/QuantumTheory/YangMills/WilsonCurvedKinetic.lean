@@ -53,7 +53,7 @@ lemma norm_adjoint_sub (g : SU2) (q : ℍ) :
     unfold adjointAction
     noncomm_ring
   have hs : ‖star (quaternion g)-1‖=‖quaternion g-1‖ := by
-    rw [←star_one,←star_sub,norm_star,star_one]
+    simpa only [star_sub, star_one] using norm_star (quaternion g - 1)
   rw [he]
   apply (norm_add_le _ _).trans
   rw [norm_mul,norm_mul,norm_mul,hs,norm_star,norm_quaternion,mul_one]

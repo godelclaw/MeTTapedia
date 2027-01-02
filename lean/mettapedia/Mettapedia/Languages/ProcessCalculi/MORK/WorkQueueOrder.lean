@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
 
 /-!
 # MORK: Work-Queue Compact-Expression Ordering
@@ -39,6 +41,8 @@ This is not byte-identical to PathMap serialization and is not used to select
 physical MM2 work.  It remains useful for the explicitly authored location
 fragment and its phase-order lemmas.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -166,7 +170,7 @@ end CompactEncodingCanaries
 /-! ## Atom key for ordering -/
 
 /-- Convert a `GroundedValue` to a string representation for key generation. -/
-private def groundedToChars : GroundedValue → List Char
+def groundedToChars : GroundedValue → List Char
   | .int n    => toString n |>.toList
   | .string s => s.toList
   | .bool b   => (if b then "True" else "False").toList
@@ -388,7 +392,7 @@ private theorem map_char_toNat_injective :
   | c1 :: cs1, c2 :: cs2 => fun h => by
     simp only [List.map_cons, List.cons.injEq] at h
     have hc : c1 = c2 := by
-      exact Char.ext (UInt32.ext h.1)
+      exact Char.ext (UInt32.toNat_inj.mp h.1)
     have hcs := map_char_toNat_injective cs1 cs2 h.2
     exact congrArg₂ (· :: ·) hc hcs
 
@@ -484,12 +488,12 @@ def locLt (loc1 loc2 : Atom) : Bool :=
 /-- `lexLt (x :: xs) (x :: ys) = lexLt xs ys`: equal heads cancel. -/
 private theorem lexLt_cons_eq (x : ℕ) (xs ys : List ℕ) :
     lexLt (x :: xs) (x :: ys) = lexLt xs ys := by
-  simp [lexLt, Nat.lt_irrefl]
+  simp [lexLt]
 
 /-- `lexLt` with strictly smaller head = true. -/
 private theorem lexLt_cons_lt (x y : ℕ) (xs ys : List ℕ) (h : x < y) :
     lexLt (x :: xs) (y :: ys) = true := by
-  simp [lexLt, h, Nat.not_lt.mpr (Nat.le_of_lt h)]
+  simp [lexLt, h]
 
 /-- `lexLt` with strictly larger head = false. -/
 private theorem lexLt_cons_gt (x y : ℕ) (xs ys : List ℕ) (h : y < x) :
@@ -499,7 +503,7 @@ private theorem lexLt_cons_gt (x y : ℕ) (xs ys : List ℕ) (h : y < x) :
 /-- When two lists of equal length are lex-equal, `lexLt` returns `false` for both directions. -/
 private theorem lexLt_eq_of_equal : ∀ (l : List ℕ), lexLt l l = false
   | [] => rfl
-  | x :: xs => by simp [lexLt, Nat.lt_irrefl, lexLt_eq_of_equal xs]
+  | x :: xs => by simp [lexLt, lexLt_eq_of_equal xs]
 
 /-- `lexLt` on `x :: l1 ++ rest1` vs `y :: l2 ++ rest2` when `l1.length = l2.length`:
     first compare `x` vs `y`, then lex-compare `l1` vs `l2`, then fall through to rest. -/
@@ -515,12 +519,12 @@ private theorem lexLt_append_of_same_length :
     simp only [List.length_cons, Nat.add_right_cancel_iff] at hlen
     simp only [List.cons_append, lexLt]
     by_cases hxy : x < y
-    · simp [hxy, Nat.not_lt.mpr (Nat.le_of_lt hxy)]
+    · simp [hxy]
     · simp only [hxy, ite_false]
       by_cases hyx : y < x
-      · simp [hyx, Nat.not_lt.mpr (Nat.le_of_lt hyx)]
+      · simp [hyx]
       · have heq : x = y := Nat.le_antisymm (Nat.not_lt.mp hyx) (Nat.not_lt.mp hxy)
-        simp only [hyx, heq, Nat.lt_irrefl, ite_false]
+        simp only [heq, Nat.lt_irrefl, ite_false]
         exact lexLt_append_of_same_length xs ys rest1 rest2 hlen
 
 /-- `lexLt` on length-prefixed segments decomposes into shortlex comparison.
@@ -550,9 +554,9 @@ private theorem lexLt_stringShortlex (s1 s2 : String) :
   simp only [show s1.length = s1.toList.length from rfl,
     show s2.length = s2.toList.length from rfl]
   by_cases h1 : s1.toList.length < s2.toList.length
-  · rw [lexLt_cons_lt _ _ _ _ h1, if_pos h1]
+  · rw [lexLt_cons_lt _ _ _ _ h1, ite_eq_left h1]
   · by_cases h2 : s2.toList.length < s1.toList.length
-    · rw [lexLt_cons_gt _ _ _ _ h2, if_neg h1, if_pos h2]
+    · rw [lexLt_cons_gt _ _ _ _ h2, ite_eq_right h1, ite_eq_left h2]
     · have heq : s1.toList.length = s2.toList.length := by omega
       rw [heq, lexLt_cons_eq]
       simp only [Nat.lt_irrefl, ite_false]
@@ -570,7 +574,7 @@ private theorem lexLt_twoStrings (s1a s1b s2a s2b : String) :
   by_cases h1 : s1a.toList.length < s2a.toList.length
   · rw [lexLt_cons_lt _ _ _ _ h1]
     have : stringShortlexLt s1a s2a = true := by
-      unfold stringShortlexLt; exact if_pos h1
+      unfold stringShortlexLt; exact ite_eq_left h1
     simp only [this, ite_true]
   · by_cases h2 : s2a.toList.length < s1a.toList.length
     · rw [lexLt_cons_gt _ _ _ _ h2]
@@ -578,12 +582,12 @@ private theorem lexLt_twoStrings (s1a s1b s2a s2b : String) :
         unfold stringShortlexLt
         simp only [show s1a.length = s1a.toList.length from rfl,
           show s2a.length = s2a.toList.length from rfl]
-        rw [if_neg h1, if_pos h2]
+        rw [ite_eq_right h1, ite_eq_left h2]
       have ht : stringShortlexLt s2a s1a = true := by
         unfold stringShortlexLt
         simp only [show s1a.length = s1a.toList.length from rfl,
           show s2a.length = s2a.toList.length from rfl]
-        exact if_pos h2
+        exact ite_eq_left h2
       simp only [hf, ht]; simp
     · have hlen : s1a.toList.length = s2a.toList.length := by omega
       rw [hlen, lexLt_cons_eq]
@@ -593,13 +597,13 @@ private theorem lexLt_twoStrings (s1a s1b s2a s2b : String) :
         unfold stringShortlexLt
         simp only [show s1a.length = s1a.toList.length from rfl,
           show s2a.length = s2a.toList.length from rfl]
-        rw [if_neg h1, if_neg (show ¬ s1a.toList.length > s2a.toList.length from by omega)]
+        rw [ite_eq_right h1, ite_eq_right (show ¬ s1a.toList.length > s2a.toList.length from by omega)]
       have hf2 : stringShortlexLt s2a s1a = lexLt (s2a.toList.map Char.toNat) (s1a.toList.map Char.toNat) := by
         unfold stringShortlexLt
         simp only [show s1a.length = s1a.toList.length from rfl,
           show s2a.length = s2a.toList.length from rfl]
-        rw [if_neg (show ¬ s2a.toList.length < s1a.toList.length from by omega),
-            if_neg (show ¬ s2a.toList.length > s1a.toList.length from by omega)]
+        rw [ite_eq_right (show ¬ s2a.toList.length < s1a.toList.length from by omega),
+            ite_eq_right (show ¬ s2a.toList.length > s1a.toList.length from by omega)]
       simp only [hf1, hf2]
       split_ifs <;> rfl
 

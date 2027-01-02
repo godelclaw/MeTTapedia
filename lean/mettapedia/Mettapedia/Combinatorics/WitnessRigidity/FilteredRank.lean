@@ -68,8 +68,8 @@ theorem drop (mem : u ∈ V) (nz : u x ≠ 0) :
 
 omit [DecidableEq ι] in
 theorem extract (h : r ≤ finrank F V) : ∃ U ≤ V, finrank F U = r := by
-  induction n : finrank F V using Nat.strong_induction_on generalizing V with
-  | h n ih =>
+  induction n : finrank F V using Nat.strongRecOn generalizing V with
+  | ind n ih =>
     by_cases e : finrank F V = r
     · exact ⟨V,le_rfl,e⟩
     obtain ⟨u,mem,ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot

@@ -1,13 +1,15 @@
-import Mettapedia.PLN.Evidence.EvidenceProofSystem
-import Mettapedia.PLN.Evidence.KSEvidenceMeasureBridge
-import Mettapedia.PLN.WorldModel.WMHypercubeClassification
-import Mettapedia.PLN.Bridges.ProbabilityTheory.ModalProbabilityBridge
-import Mettapedia.PLN.Bridges.GSLT.WeightMapBridge
-import Mettapedia.PLN.WorldModel.WMCalculusSoundness
-import Mettapedia.PLN.Evidence.ComplexEvidenceCarrier
-import Mettapedia.PLN.WorldModel.UniversalEnsembleWM
-import Mettapedia.PLN.Evidence.SourceReliability
-import Mettapedia.Examples.PLN.ClassicExamples
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceProofSystem
+public import Mettapedia.PLN.Evidence.KSEvidenceMeasureBridge
+public import Mettapedia.PLN.WorldModel.WMHypercubeClassification
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.ModalProbabilityBridge
+public import Mettapedia.PLN.Bridges.GSLT.WeightMapBridge
+public import Mettapedia.PLN.WorldModel.WMCalculusSoundness
+public import Mettapedia.PLN.Evidence.ComplexEvidenceCarrier
+public import Mettapedia.PLN.WorldModel.UniversalEnsembleWM
+public import Mettapedia.PLN.Evidence.SourceReliability
+public import Mettapedia.Examples.PLN.ClassicExamples
 
 /-!
 # PLN as a Proof System — Showcase
@@ -22,7 +24,8 @@ READ THIS FILE. It is the single entry point for the entire formalization.
 
 2. The probability hypercube classifies 4 WM regimes at 4 probability vertices.
    The ℂ carrier sits at the quantum vertex (no lattice → amplitude inference).
-   KS axioms provide the foundation; the representation theorem gives uniqueness.
+   KS-style additive structure provides the foundation; bridge files then
+   connect evidence summaries and measure-theoretic readings.
 
 3. Implementations of the WM calculus prove `CalculusSound` to get ALL algebraic
    properties for free — the certification path for any backend.
@@ -39,7 +42,7 @@ READ THIS FILE. It is the single entry point for the entire formalization.
 | `WMCalculusSoundness`         |        5 | Sound calculi inherit all properties    |
 | `ComplexEvidenceCarrier`      |        8 | ℂ carrier: quantum vertex              |
 | `UniversalEnsembleWM`         |        5 | Universality: existence + uniqueness    |
-| `SourceReliability`           |        8 | Dawid-Skene reliability layer           |
+| `SourceReliability`           |       20 | Dawid-Skene reliability layer           |
 | `PLNClassicExamples`          |       15 | Deduction, raven induction, forgetting  |
 
 ## References
@@ -50,6 +53,8 @@ READ THIS FILE. It is the single entry point for the entire formalization.
 - Howard, "The Formulae-as-Types Notion of Construction" (1980)
 - WM-PLN book, Ch 7 (Natively Typed World Models)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.ProofSystemShowcase
 
@@ -65,8 +70,8 @@ All four structural rules of classical sequent calculus are proven. -/
 
 /-! ## 2. KS Foundation
 
-The evidence algebra IS a Knuth-Skilling ordered semigroup.
-Θ = `.ess` (total evidence count) is the additive representation.
+The evidence algebra satisfies the additive/monotone structure used here.
+Θ = `.ess` (total evidence count) is the additive statistic proved in the bridge.
 The measure bridge factors through Θ via Dirac weighting.
 σ-additivity requires countable additivity — finitely additive measures
 do NOT extend (proven by counterexample from the KS formalization). -/
@@ -123,7 +128,7 @@ Source reliability (Dawid-Skene) layers on top without breaking algebra. -/
 #check @Mettapedia.PLN.Evidence.ComplexEvidenceCarrier.complex_carrier_summary
   -- tensor + commutativity + Born probability
 #check @Mettapedia.PLN.Evidence.SourceReliability.reliability_summary
-  -- perfect preserves, inverted zeroes, empirical > text
+  -- perfect preserves, inverted swaps, random contributes nothing, empirical > text
 
 /-! ## 7. Empirical Validation
 

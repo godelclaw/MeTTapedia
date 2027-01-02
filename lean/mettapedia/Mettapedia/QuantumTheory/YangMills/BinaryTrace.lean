@@ -60,13 +60,20 @@ theorem avg_hom [AddCommGroup G] [AddCommGroup H] (d : G →+ H)
   rw [div_eq_div_iff (by positivity) (by positivity),mul_comm,mul_comm _ (Fintype.card G:ℝ)]
   exact ht
 
+private theorem uniform_probability (E : Type*) [MeasurableSpace E] [Fintype E] [Nonempty E]
+    [MeasurableSingletonClass E] : IsProbabilityMeasure (uniformReference E) := by
+  constructor
+  classical
+  rw [uniformReference, Measure.uniformOfFinset_apply]
+  simp [ENNReal.div_self, Fintype.card_ne_zero]
+
 theorem product_uniform [MeasurableSpace H] [MeasurableSingletonClass H] [Nonempty H]
     [DecidableEq G] (f : (G → H) → ℝ) :
     (∫ x, f x ∂Measure.pi (fun _ => uniformReference H)) = avg f := by
-  let : IsProbabilityMeasure (uniformReference H) := by unfold uniformReference; infer_instance
+  letI : IsProbabilityMeasure (uniformReference H) := uniform_probability H
   rw [integral_fintype (.of_finite)]
-  simp only [Measure.real, Measure.pi_singleton, uniformReference,
-    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), PMF.uniformOfFintype_apply,
+  simp only [Measure.real, Measure.pi_singleton]
+  simp only [uniformReference, Measure.uniformOfFinset_apply_singleton_of_mem (mem_univ _),
     prod_const, card_univ, ENNReal.toReal_pow, ENNReal.toReal_inv, ENNReal.toReal_natCast,
     smul_eq_mul, ← mul_sum,avg,Fintype.card_fun,Nat.cast_pow,inv_pow]
 
@@ -81,8 +88,7 @@ theorem uniform_mp [MeasurableSpace H] [MeasurableSingletonClass H] [Nonempty H]
   refine ⟨hm,Measure.ext_of_singleton fun x => ?_⟩
   rw [Measure.map_apply hm (measurableSet_singleton _)]
   have he : r ⁻¹' ({x} : Set H) = {r.symm x} := by ext; simp [Equiv.eq_symm_apply]
-  simp only [he,uniformReference,PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
-    PMF.uniformOfFintype_apply]
+  simp only [he, uniformReference, Measure.uniformOfFinset_apply_singleton_of_mem (mem_univ _)]
 
 variable (u : ℝ)
 
@@ -336,9 +342,7 @@ theorem single (hu : 0 < u) (U : ZMod T → Row n) :
   · have hn := (mem_erase.mp ht).1
     simp only [next,hn,ite_false]
 
-local instance : IsProbabilityMeasure (uniformReference (Row n)) := by
-  unfold uniformReference
-  infer_instance
+local instance : IsProbabilityMeasure (uniformReference (Row n)) := uniform_probability (Row n)
 
 include ht hs in
 theorem trace (hu : 0 < u) (k : ℕ) (hk : T = 2*(k+1)) :

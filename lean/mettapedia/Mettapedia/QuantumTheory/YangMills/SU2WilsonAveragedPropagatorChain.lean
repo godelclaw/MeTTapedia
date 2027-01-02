@@ -546,7 +546,7 @@ lemma reference_cellConditional_eq {n : ℕ} (p : Site 4 n) (hp : momentumChar n
     cellConditional (momentumChar n p) α (fun _=>1) (referencePrecisionFamily D)=
       cellConditional (momentumChar n p) α (fun _=>1) (precisionFamily (fun _=>1) D) := by
   unfold cellConditional
-  congr 1
+  refine congrArg₂ (fun x y : Matrix FreeCell FreeCell ℂ => x + y) ?_ rfl
   apply aliasMatrix_congr_alias
   intro ε
   rw [referencePrecisionFamily,ite_eq_right (aliasChar_ne_one p hp ε)]

@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderObligations
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorFlat
-import Mettapedia.GSLT.LanguageDef.CostRestorationFvarPairLeaf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderObligations
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorFlat
+public import Mettapedia.GSLT.LanguageDef.CostRestorationFvarPairLeaf
 
 /-!
 # The provider over built trees
@@ -26,6 +28,9 @@ functional origin of both trees — in particular, that equal boundary
 contents yield equal normalized values, which is false for arbitrary value
 vectors.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -267,7 +272,7 @@ noncomputable def rhoHereditaryCostLayer_ofBuiltProvider
       rhoHereditaryStaticNormalizer_preservesReflectiveSupport_path)
 
 /-- The cost layer object laws from the built provider alone. -/
-noncomputable def rhoHereditaryCompactOpenNormalizerLaws_ofBuiltProvider
+theorem rhoHereditaryCompactOpenNormalizerLaws_ofBuiltProvider
     (built : ∀ color,
       RhoCanonicalStaticPair.HasBuiltSemanticCut color) :
     Cost.CompactOpenNormalizer.Laws rhoCIGSLT
@@ -353,7 +358,7 @@ theorem restorationAligned_of_framesEq_of_frameNames
         rightView.node.thinning.thickenAmbientBVars depth pattern := by
     simpa only [CostStaticRegionNode.thinning] using congrArg
       (fun targetBound =>
-        (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT color targetBound)
+        (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory color targetBound)
           |>.thickenAmbientBVars depth pattern)
       (leftView.targetBound_eq_targetBound rightView)
   apply RhoStaticFramesRestorationAligned.ofSourceCanonicalAlignment
@@ -363,7 +368,7 @@ theorem restorationAligned_of_framesEq_of_frameNames
   rw [framesEq, thickenEq depth,
     CostStaticAtomKeyCospan.reifyWith_eq_of_free _ _ _ _
       (fun name inThickened => names name (by
-        rwa [CostStaticBinderThinning.thickenAmbientBVars_freeFvarNames,
+        rwa [CostStaticTypeThinning.thickenAmbientBVars_freeFvarNames,
           StructuralMorphism.mapPattern_freeFvarNames] at inThickened))]
   exact fun _ => rfl
 

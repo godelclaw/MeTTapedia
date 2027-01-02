@@ -54,8 +54,9 @@ abbrev Joint (n : ℕ) := Field n × Field (doubleIndex n)
 private lemma continuous_relativeCost {X : Type*} [TopologicalSpace X] (s : ℝ)
     {q : X → ℍ} {v : X → SU2} (hq : Continuous q) (hv : Continuous v) :
     Continuous (fun x => relativeKernelCost s (q x) (v x)) := by
-  have hr : Continuous (fun x => rho s (q x) (v x)) :=
-    continuous_rho.comp ((continuous_const.prodMk hq).prodMk hv)
+  have hp : Continuous (fun x => ((s,q x),v x)) := (continuous_const.prodMk hq).prodMk hv
+  have h := continuous_rho.comp hp
+  have hr : Continuous (fun x => rho s (q x) (v x)) := h
   exact (hr.log (fun _ => (rho_pos _ _ _).ne')).neg.add continuous_const
 
 /-- The marked old plaquettes and selected actual output kernel costs.
@@ -66,7 +67,9 @@ def selectedCost {n : ℕ} (β : ℝ) (P : Finset (Plaquette 4 (doubleIndex n)))
   ⟨fun x => β*(∑q ∈ P, plaquetteAction q x.2) +
       ∑l ∈ L, relativeKernelCost (4*β) (mean x.2 l) (x.1 l), by
     apply Continuous.add
-    · fun_prop
+    · have hp : Continuous (fun x : Joint n => ∑q ∈ P, plaquetteAction q x.2) :=
+        continuous_finsetSum _ (fun q _ => (plaquetteAction q).continuous.comp continuous_snd)
+      exact hp.const_mul β
     · exact continuous_finsetSum _ (fun l _ => continuous_relativeCost _
         ((continuous_mean l).comp continuous_snd) ((continuous_apply l).comp continuous_fst))⟩
 

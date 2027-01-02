@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicClauseWorldModel
-import Mettapedia.Logic.MarkovLogicGrounding
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseWorldModel
+public import Mettapedia.Logic.MarkovLogicGrounding
 
 /-!
 # Social Smoking MLN Canary
@@ -33,6 +35,8 @@ The `friendsInfluenceABTemplate` and `evidenceSmokesATemplate` below show how
 The canary proof uses a direct ground MLN for computational tractability; the
 first-order templates serve as documentation of the full pipeline.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicSocialSmoking
 
@@ -81,34 +85,41 @@ end Templates
 
 section SocialSmoking
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Clause identifiers for the social-smoking ground MLN. -/
 inductive SocialClauseId where
   | smokesCancerAlice
   | smokesCancerBob
   | friendsInfluenceAB
   | evidenceSmokesA
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype SocialClauseId where
+  elems := {.smokesCancerAlice, .smokesCancerBob, .friendsInfluenceAB, .evidenceSmokesA}
+  complete value := by cases value <;> simp
 
 /-! ### Named ground atoms -/
 
-private def sAlice : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .alice⟩
-private def sBob   : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .bob⟩
-private def cAlice : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .alice⟩
-private def cBob   : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .bob⟩
+protected def sAlice : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .alice⟩
+open Mettapedia.Logic.MarkovLogicSocialSmoking (sAlice)
+protected def sBob   : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .bob⟩
+open Mettapedia.Logic.MarkovLogicSocialSmoking (sBob)
+protected def cAlice : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .alice⟩
+open Mettapedia.Logic.MarkovLogicSocialSmoking (cAlice)
+protected def cBob   : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .bob⟩
+open Mettapedia.Logic.MarkovLogicSocialSmoking (cBob)
 
 /-! ### Fintype instance for ground atoms -/
 
-private instance : Fintype (SmokePred 1) :=
+protected instance : Fintype (SmokePred 1) :=
   ⟨{.smokes, .cancer}, fun p => by cases p <;> simp⟩
 
-private def smokePredArityOne' : SmokePred n → n = 1
-  | .smokes => rfl
-  | .cancer => rfl
+protected theorem smokePredArityOne' (predicate : SmokePred n) : n = 1 := by
+  cases predicate <;> rfl
+open Mettapedia.Logic.MarkovLogicSocialSmoking (smokePredArityOne')
 
-private noncomputable def socialGroundAtomEquiv :
+protected noncomputable def socialGroundAtomEquiv :
     GroundAtom SmokePred Person ≃ SmokePred 1 × Person where
   toFun a :=
     let hn := smokePredArityOne' a.pred
@@ -121,8 +132,9 @@ private noncomputable def socialGroundAtomEquiv :
     simp only [GroundAtom.mk.injEq, heq_eq_eq, true_and]
     funext i; fin_cases i; rfl
   right_inv p := by simp
+open Mettapedia.Logic.MarkovLogicSocialSmoking (socialGroundAtomEquiv)
 
-private noncomputable instance : Fintype (GroundAtom SmokePred Person) :=
+protected noncomputable instance : Fintype (GroundAtom SmokePred Person) :=
   Fintype.ofEquiv (SmokePred 1 × Person) socialGroundAtomEquiv.symm
 
 /-! ### The ground MLN -/
@@ -244,13 +256,13 @@ theorem social_worldWeight_fullSupport_eq
     intro wc h
     classical
     unfold WeightedGroundClause.eval
-    exact if_pos h
+    exact ite_eq_left h
   have eval_unsat : ∀ (wc : WeightedGroundClause (GroundAtom SmokePred Person)),
       ¬ wc.clause.holds W → wc.eval W = wc.unsatisfiedPotential := by
     intro wc h
     classical
     unfold WeightedGroundClause.eval
-    exact if_neg h
+    exact ite_eq_right h
   -- Prove clause-not-holds (unsatisfied) for 2-literal clauses
   -- Pattern: clause = {neg a, pos b}, bad ↔ W a = true ∧ W b = false
   have clause_not_holds_2 :
@@ -282,9 +294,9 @@ theorem social_worldWeight_fullSupport_eq
         if W sAlice = true ∧ W cAlice = false then 0 else 1 := by
     simp only [socialGroundMLN]
     by_cases hbad : W sAlice = true ∧ W cAlice = false
-    · rw [if_pos hbad]
+    · rw [ite_eq_left hbad]
       exact eval_unsat _ (clause_not_holds_2 sAlice cAlice hbad.1 hbad.2)
-    · rw [if_neg hbad]; push_neg at hbad
+    · rw [ite_eq_right hbad]; push Not at hbad
       by_cases hs : W sAlice = true
       · exact eval_sat _ (clause_holds_pos sAlice cAlice
           (by cases h : W cAlice <;> simp_all))
@@ -295,9 +307,9 @@ theorem social_worldWeight_fullSupport_eq
         if W sBob = true ∧ W cBob = false then 0 else 1 := by
     simp only [socialGroundMLN]
     by_cases hbad : W sBob = true ∧ W cBob = false
-    · rw [if_pos hbad]
+    · rw [ite_eq_left hbad]
       exact eval_unsat _ (clause_not_holds_2 sBob cBob hbad.1 hbad.2)
-    · rw [if_neg hbad]; push_neg at hbad
+    · rw [ite_eq_right hbad]; push Not at hbad
       by_cases hs : W sBob = true
       · exact eval_sat _ (clause_holds_pos sBob cBob
           (by cases h : W cBob <;> simp_all))
@@ -308,9 +320,9 @@ theorem social_worldWeight_fullSupport_eq
         if W sAlice = true ∧ W sBob = false then 1 else 3 := by
     simp only [socialGroundMLN]
     by_cases hbad : W sAlice = true ∧ W sBob = false
-    · rw [if_pos hbad]
+    · rw [ite_eq_left hbad]
       exact eval_unsat _ (clause_not_holds_2 sAlice sBob hbad.1 hbad.2)
-    · rw [if_neg hbad]; push_neg at hbad
+    · rw [ite_eq_right hbad]; push Not at hbad
       by_cases hs : W sAlice = true
       · exact eval_sat _ (clause_holds_pos sAlice sBob
           (by cases h : W sBob <;> simp_all))
@@ -321,12 +333,12 @@ theorem social_worldWeight_fullSupport_eq
         if W sAlice = false then 0 else 1 := by
     simp only [socialGroundMLN]
     by_cases hbad : W sAlice = false
-    · rw [if_pos hbad]
+    · rw [ite_eq_left hbad]
       apply eval_unsat
       intro ⟨l, hl, hW⟩
       rw [Finset.mem_singleton] at hl; subst hl
       simp [Literal.holds] at hW; exact Bool.false_ne_true (hbad.symm.trans hW)
-    · rw [if_neg hbad]
+    · rw [ite_eq_right hbad]
       apply eval_sat
       have hs : W sAlice = true := by cases h : W sAlice <;> simp_all
       exact ⟨.pos sAlice, Finset.mem_singleton_self _, by simp [Literal.holds, hs]⟩
@@ -457,7 +469,6 @@ theorem social_totalMass_eq_five :
   rw [tsum_eq_sum (s := Finset.univ) (fun W hW => (hW (Finset.mem_univ W)).elim)]
   exact social_sum_worldWeight_eq_five_aux
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem social_queryMass_smokesBob_eq_three :
     (clauseMassSemantics socialGroundMLN socialFullSupport).queryMass smokesBobQuery = 3 := by
   change CountableMLNSemantics.queryMass
@@ -466,9 +477,11 @@ theorem social_queryMass_smokesBob_eq_three :
   simp only [CountableMLNSemantics.queryMass, GroundMLN.toCountableMLNSemantics,
              constraintQueryHolds, satisfiesConstraints]
   rw [tsum_eq_sum (s := Finset.univ) (fun W hW => (hW (Finset.mem_univ W)).elim)]
-  exact social_sum_smokesBob_aux
+  convert social_sum_smokesBob_aux using 1
+  congr 1
+  funext world
+  congr 1
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem social_queryMass_cancerBob_eq_four :
     (clauseMassSemantics socialGroundMLN socialFullSupport).queryMass cancerBobQuery = 4 := by
   change CountableMLNSemantics.queryMass
@@ -477,23 +490,26 @@ theorem social_queryMass_cancerBob_eq_four :
   simp only [CountableMLNSemantics.queryMass, GroundMLN.toCountableMLNSemantics,
              constraintQueryHolds, satisfiesConstraints]
   rw [tsum_eq_sum (s := Finset.univ) (fun W hW => (hW (Finset.mem_univ W)).elim)]
-  exact social_sum_cancerBob_aux
+  convert social_sum_cancerBob_aux using 1
+  congr 1
+  funext world
+  congr 1
 
 theorem social_queryProb_smokesBob_eq_three_fifths :
     (clauseMassSemantics socialGroundMLN socialFullSupport).queryProb smokesBobQuery =
       (3 : ENNReal) / 5 := by
   have htotal : (clauseMassSemantics socialGroundMLN socialFullSupport).totalMass ≠ 0 := by
     rw [social_totalMass_eq_five]; norm_num
-  unfold MassSemantics.queryProb
-  rw [if_neg htotal, social_queryMass_smokesBob_eq_three, social_totalMass_eq_five]
+  unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
+  rw [ite_eq_right htotal, social_queryMass_smokesBob_eq_three, social_totalMass_eq_five]
 
 theorem social_queryProb_cancerBob_eq_four_fifths :
     (clauseMassSemantics socialGroundMLN socialFullSupport).queryProb cancerBobQuery =
       (4 : ENNReal) / 5 := by
   have htotal : (clauseMassSemantics socialGroundMLN socialFullSupport).totalMass ≠ 0 := by
     rw [social_totalMass_eq_five]; norm_num
-  unfold MassSemantics.queryProb
-  rw [if_neg htotal, social_queryMass_cancerBob_eq_four, social_totalMass_eq_five]
+  unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
+  rw [ite_eq_right htotal, social_queryMass_cancerBob_eq_four, social_totalMass_eq_five]
 
 /-! ### Canary theorems -/
 

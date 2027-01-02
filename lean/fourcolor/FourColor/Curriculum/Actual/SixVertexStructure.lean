@@ -19,7 +19,7 @@ theorem IsIncidenceCriticalNonColorable.minDegree_eq_four_of_card_eq_six_of_cliq
     rw [hcard]
     decide
   have hne : Nonempty V := Fintype.card_pos_iff.1 hpos
-  letI : Nonempty V := hne
+  let : Nonempty V := hne
   have hge : 4 ≤ G.minDegree := h.four_le_minDegree
   have hlow : G.minDegree ≤ 8 * Fintype.card V / 11 := by
     rcases h.k5_or_low_minDegree with hk5 | hlow
@@ -40,7 +40,7 @@ theorem IsIncidenceCriticalNonColorable.exists_degree_eq_four_of_card_eq_six_of_
     rw [hcard]
     decide
   have hne : Nonempty V := Fintype.card_pos_iff.1 hpos
-  letI : Nonempty V := hne
+  let : Nonempty V := hne
   have hmin : G.minDegree = 4 :=
     h.minDegree_eq_four_of_card_eq_six_of_cliqueFree hcard hfree
   rcases G.exists_minimal_degree_vertex with ⟨v, hv⟩

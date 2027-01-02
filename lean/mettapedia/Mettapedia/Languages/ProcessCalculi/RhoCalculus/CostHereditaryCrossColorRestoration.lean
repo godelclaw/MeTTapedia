@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingRestoration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingRestoration
 
 /-!
 # The cross-colour collapsing residual of the rho static-pair provider
@@ -9,6 +11,9 @@ module records the structural facts that decide how that residual may be
 closed, and in particular why the flat whole-frame route is the only one its
 call sites can offer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -36,7 +41,7 @@ theorem CostStaticRegionPlan.not_bvar_of_available_nil
       targetBound thinning [] outer (.bvar index) sourceType) : False := by
   cases plan with
   | bvar sourceIndex lookup correspondence availableScope =>
-      simp [CostStaticBinderThinning.sourceContextOfTarget] at availableScope
+      simp [CostStaticTypeThinning.sourceContextOfTarget] at availableScope
 
 end Mettapedia.GSLT.LanguageDef
 
@@ -90,7 +95,7 @@ theorem rho_costStaticCollectionTypingChoices_name_eq_nil
         collectionType elements
         (mapTypeExpr (color.symbols rhoCIGSLT) (.base "Name")) = [] := by
   unfold costStaticCollectionTypingChoices
-  rw [decodeCostStaticTypeExpr_mapTypeExpr]
+  rw [CostStaticTypeImage.decode_mapTypeExpr]
   simp only [bareCostStaticCollectionTypingChoices]
   apply List.filterMap_eq_nil_iff.mpr
   intro rule membership
@@ -141,10 +146,10 @@ theorem rho_mapLangSort_eq_nameSort (color : CostStaticColor)
   cases color <;>
     simp [CostStaticColor.mapLangSort,
       ReflectionExtension.mapReflectivePresentation, nameSort,
-      CostStaticColor.reflectiveSymbols, CostStaticColor.symbols,
+      CostStaticColor.reflectiveSymbols, CostStaticColor.symbols, CostStaticColor.symbolsOf,
       costBaseStaticReflectiveSymbols, costWrappedStaticReflectiveSymbols,
       costBaseStaticSymbols, costWrappedStaticSymbols,
-      costBasePresentationSymbols, rhoReflectivePresentation]
+      costBaseLanguageDefSymbolMap, rhoReflectivePresentation]
 
 /-- The authored rho reflective presentation is a member of the generated
 whole-Cost reflection profile at either colour. -/

@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
-import Mettapedia.PLN.Evidence.EvidentialLedger
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceCharacterization
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceCoordinates
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
+public import Mettapedia.PLN.Evidence.EvidentialLedger
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceCharacterization
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceCoordinates
 
 /-!
 # Natural evidence coordinates for belief registers
@@ -17,11 +19,14 @@ view of that sum.  Thus the two belief families share one operational rule
 without identifying their distinct statistical models.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
 open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.EvidentialLedger
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.TruthValues.PLNConfidenceWeight.EvidenceWeightCoordinate
 open Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 open scoped ENNReal

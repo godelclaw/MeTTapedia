@@ -1,4 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Predicate
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Predicate
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 
@@ -59,8 +63,8 @@ noncomputable def predicateFuzzyForAllCrispEndpointGeOneCut
     represents_ge := by
       intro M
       classical
-      letI := hObj M
-      letI := hNonempty M
+      let := hObj M
+      let := hNonempty M
       constructor
       · intro hModels
         have hHolds :
@@ -128,7 +132,7 @@ noncomputable def predicateFuzzyForAllCrispEndpointPositiveThresholdCut
     (by
       intro M
       classical
-      letI := hObj M
+      let := hObj M
       by_cases hHolds :
           fuzzyForAllHolds params
             (predicateCrispProfile
@@ -177,8 +181,8 @@ theorem predicateFuzzyForAllCrispEndpointPositiveThresholdCut_intervalOfConsiste
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T) :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCrispEndpointPositiveThresholdCut
@@ -214,8 +218,8 @@ theorem predicateFuzzyForAllCrispEndpointPositiveThresholdCut_lower_eq_one_iff_p
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T) :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCrispEndpointPositiveThresholdCut
@@ -224,13 +228,7 @@ theorem predicateFuzzyForAllCrispEndpointPositiveThresholdCut_lower_eq_one_iff_p
       enum henum hCons hT0 hEM).lower = 1 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateForAllFormula (Base := Base) (Const := WithParams Const) σ p) := by
-  exact
-    ExtensionalDefinableCut.lower_eq_one_iff_provable
-      (Base := Base) (Const := Const)
-      (predicateFuzzyForAllCrispEndpointPositiveThresholdCut
-        (T := T) σ params p hObj hNonempty hε0 hPCL1 hφ0
-        theta htheta_pos htheta_le)
-      enum henum hCons hT0 hEM
+  exact ExtensionalDefinableCut.lower_eq_one_iff_provable _ enum henum hCons hT0 hEM
 
 /-- Endpoint tightness for positive-threshold finite-QFM `ForAll`
 acceptance: upper endpoint `0` is exactly provability of the negated HOL
@@ -255,8 +253,8 @@ theorem predicateFuzzyForAllCrispEndpointPositiveThresholdCut_upper_eq_zero_iff_
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T) :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCrispEndpointPositiveThresholdCut
@@ -266,13 +264,7 @@ theorem predicateFuzzyForAllCrispEndpointPositiveThresholdCut_upper_eq_zero_iff_
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) σ p)) := by
-  exact
-    ExtensionalDefinableCut.upper_eq_zero_iff_provable_not
-      (Base := Base) (Const := Const)
-      (predicateFuzzyForAllCrispEndpointPositiveThresholdCut
-        (T := T) σ params p hObj hNonempty hε0 hPCL1 hφ0
-        theta htheta_pos htheta_le)
-      enum henum hCons hT0 hEM
+  exact ExtensionalDefinableCut.upper_eq_zero_iff_provable_not _ enum henum hCons hT0 hEM
 
 /-- Width-zero tightness for positive-threshold finite-QFM `ForAll`
 acceptance: the interval collapses exactly when the theory decides the HOL
@@ -297,8 +289,8 @@ theorem predicateFuzzyForAllCrispEndpointPositiveThresholdCut_width_eq_zero_iff_
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T) :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCrispEndpointPositiveThresholdCut
@@ -310,13 +302,7 @@ theorem predicateFuzzyForAllCrispEndpointPositiveThresholdCut_width_eq_zero_iff_
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) σ p)) := by
-  exact
-    ExtensionalDefinableCut.width_eq_zero_iff_decides
-      (Base := Base) (Const := Const)
-      (predicateFuzzyForAllCrispEndpointPositiveThresholdCut
-        (T := T) σ params p hObj hNonempty hε0 hPCL1 hφ0
-        theta htheta_pos htheta_le)
-      enum henum hCons hT0 hEM
+  exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
 
 /-- Nonpositive-threshold boundary for the strict finite-QFM `ForAll`
 acceptance score.
@@ -349,7 +335,7 @@ noncomputable def predicateFuzzyForAllCrispEndpointNonpositiveThresholdTautology
     (by
       intro M
       classical
-      letI := hObj M
+      let := hObj M
       by_cases hHolds :
           fuzzyForAllHolds params
             (predicateCrispProfile
@@ -408,8 +394,8 @@ noncomputable def predicateFuzzyExistsScoreGeOneCut
     paramFree := hφ0
     represents_ge := by
       intro M
-      letI := hObj M
-      letI := hNonempty M
+      let := hObj M
+      let := hNonempty M
       constructor
       · intro hModels
         have hHolds :
@@ -480,8 +466,8 @@ noncomputable def predicateFuzzyThereExistsCrispEndpointGeOneCut
     represents_ge := by
       intro M
       classical
-      letI := hObj M
-      letI := hNonempty M
+      let := hObj M
+      let := hNonempty M
       constructor
       · intro hModels
         have hHolds :
@@ -550,7 +536,7 @@ noncomputable def predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut
     (by
       intro M
       classical
-      letI := hObj M
+      let := hObj M
       by_cases hHolds :
           fuzzyThereExistsHolds params
             (predicateCrispProfile
@@ -600,8 +586,8 @@ theorem predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut_intervalOfCon
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T) :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut
@@ -637,8 +623,8 @@ theorem predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut_lower_eq_one_
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T) :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut
@@ -647,13 +633,7 @@ theorem predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut_lower_eq_one_
       enum henum hCons hT0 hEM).lower = 1 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateForAllFormula (Base := Base) (Const := WithParams Const) σ p) := by
-  exact
-    ExtensionalDefinableCut.lower_eq_one_iff_provable
-      (Base := Base) (Const := Const)
-      (predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut
-        (T := T) σ params p hObj hNonempty hε0 hPCL1 hφ0
-        theta htheta_pos htheta_le)
-      enum henum hCons hT0 hEM
+  exact ExtensionalDefinableCut.lower_eq_one_iff_provable _ enum henum hCons hT0 hEM
 
 /-- Endpoint tightness for positive-threshold finite-QFM `ThereExists`
 acceptance: upper endpoint `0` is exactly provability of the negated HOL
@@ -678,8 +658,8 @@ theorem predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut_upper_eq_zero
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T) :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut
@@ -689,13 +669,7 @@ theorem predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut_upper_eq_zero
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) σ p)) := by
-  exact
-    ExtensionalDefinableCut.upper_eq_zero_iff_provable_not
-      (Base := Base) (Const := Const)
-      (predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut
-        (T := T) σ params p hObj hNonempty hε0 hPCL1 hφ0
-        theta htheta_pos htheta_le)
-      enum henum hCons hT0 hEM
+  exact ExtensionalDefinableCut.upper_eq_zero_iff_provable_not _ enum henum hCons hT0 hEM
 
 /-- Width-zero tightness for positive-threshold finite-QFM `ThereExists`
 acceptance: the interval collapses exactly when the theory decides the HOL
@@ -720,8 +694,8 @@ theorem predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut_width_eq_zero
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T) :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut
@@ -733,13 +707,7 @@ theorem predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut_width_eq_zero
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) σ p)) := by
-  exact
-    ExtensionalDefinableCut.width_eq_zero_iff_decides
-      (Base := Base) (Const := Const)
-      (predicateFuzzyThereExistsCrispEndpointPositiveThresholdCut
-        (T := T) σ params p hObj hNonempty hε0 hPCL1 hφ0
-        theta htheta_pos htheta_le)
-      enum henum hCons hT0 hEM
+  exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
 
 /-- Nonpositive-threshold boundary for the strict finite-QFM `ThereExists`
 acceptance score. -/
@@ -768,7 +736,7 @@ noncomputable def predicateFuzzyThereExistsCrispEndpointNonpositiveThresholdTaut
     (by
       intro M
       classical
-      letI := hObj M
+      let := hObj M
       by_cases hHolds :
           fuzzyThereExistsHolds params
             (predicateCrispProfile

@@ -906,9 +906,15 @@ lemma continuous_initialCurrent (c : Middle n → Frame) (b : Middle n → ℝ) 
     Continuous (initialCurrent c b g) := by
   unfold initialCurrent tangentPair
   simp only [frame_apply]
-  refine continuous_finsetSum _ fun e _ => continuous_const.mul (continuous_const.inner ?_)
-  exact (continuous_const.mul
-    ((SU2WilsonAveragedPaths.continuous_mean e).comp continuous_snd)).mul (by fun_prop)
+  apply continuous_finsetSum
+  intro e _
+  have hm := (SU2WilsonAveragedPaths.continuous_mean e).comp
+    (continuous_snd (X := Field (doubleIndex n)))
+  have he := (continuous_apply e).comp
+    (continuous_fst (X := Field (doubleIndex n)) (Y := Field (doubleIndex (doubleIndex n))))
+  have hq := (hm.const_mul (quaternion 1)).mul (continuous_quaternion.comp he.inv)
+  have hp := (continuous_const (y := generator (c e) * quaternion 1)).inner hq (𝕜 := ℝ)
+  exact hp.const_mul (4 / g * b e)
 
 lemma re_small (q : ℍ) : |q.re| ≤ ‖q‖ := by rw [← pairing_real]; exact abs_pairing_le _ _
 
@@ -940,8 +946,11 @@ lemma Bounded.coefficients (h : d.Bounded K) {ρ : ℝ} (hρ : 0 < ρ) (g δ : �
       (continuousOn_finsetSum _ fun i hi => continuousOn_const.mul ?_)
     have hu (w) (hw : w ∈ d.region (ρ/2) δ) : 0 < ‖mean w.1 i‖ :=
       (hr i hi w hw).trans_le ((le_abs_self _).trans (re_small _))
-    exact (((hm i).inner (hj i)).continuousOn.div (hm i).norm.continuousOn
-      (fun w hw => (hu w hw).ne')).sub (continuous_const.inner (hj i)).continuousOn
+    have hp := ((hm i).inner (hj i) (𝕜 := ℝ)).continuousOn.div (hm i).norm.continuousOn
+      (fun w hw => (hu w hw).ne')
+    have hq := (continuous_const (y := (1:ℍ))).inner (hj i) (𝕜 := ℝ)
+    have hh := hp.sub hq.continuousOn
+    exact hh
 
 
 lemma alignment_le (b : Middle n → ℝ) (w : History n) :

@@ -181,6 +181,7 @@ theorem alignmentGood_zero {n : ℕ} {δ : ℝ} (hδ : 0 < δ) (V : Field n)
     alignmentGood δ V U l = 0 :=
   PolynomialCutoff.cutoff_of_one_le ((le_div_iff₀ hδ).mpr (by linarith only [h]))
 
+attribute [local irreducible] alignmentCost in
 /-- A positive good label and a physical stencil at radius `θ` force a
 thermal relative root, with the smaller eight-face reconstruction stencil. -/
 theorem noiseEnergy_le_of_alignmentGood {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (V : Field n)
@@ -252,6 +253,7 @@ private theorem alignmentCost_curve_deriv {n : ℕ} (V : ℝ → Field n)
   change _ ≤ 2 * ((1/32 : ℝ) * ∑ ε : Cell 4, ‖Q ε x‖^2) * ((1/16 : ℝ) * ∑ ε, (v ε)^2)
   linarith only [mul_le_mul_of_nonneg_left (hsq.trans hc) (sq_nonneg (1/16 : ℝ))]
 
+attribute [local irreducible] alignmentCost in
 /-- Binary score of a single outgoing label, with its witness and its
 original ordered path velocity budget. -/
 theorem alignmentGood_fisher_le {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
@@ -554,6 +556,7 @@ theorem pinnedMarkedChords_le {α β t δ : ℝ} (hs : 0 ≤ α*β) (ht : 0 ≤ 
   apply le_trans _ (chord_sq_le_outgoingCost hs n j V X w)
   simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hsum (by positivity : 0 ≤ α*β/2)
 
+attribute [local irreducible] alignmentCost in
 /-- The literal auxiliary bad product under the original pinned Haar law.
 The source cost is the same normalized cost used for the chord test. -/
 theorem pinnedAlignmentBad_le {α β t δ : ℝ} (hs : 0 ≤ α*β) (ht : 0 ≤ t) (hδ : 0 < δ)
@@ -569,7 +572,7 @@ theorem pinnedAlignmentBad_le {α β t δ : ℝ} (hs : 0 ≤ α*β) (ht : 0 ≤ 
   change (∫ w, M w ∂pinnedLaw n j β α V P b) ≤ _
   rw [← pinnedProjection_eq_integral]
   have hM (w : NoiseConfig n j) : M w ≤ 1 :=
-    prod_le_one (fun l _ => sub_nonneg.mpr (alignmentGood_bounds δ V (F w) l).2)
+    prod_le_one₀ (fun l _ => sub_nonneg.mpr (alignmentGood_bounds δ V (F w) l).2)
       (fun l _ => sub_le_self _ (alignmentGood_bounds δ V (F w) l).1)
   apply pinnedMarkedCost_le ht n j V P X b M hM
   intro w hw
@@ -779,7 +782,7 @@ theorem fixedLaw_marked_outgoingMoments_le {ι : Type*} {α β a : ℝ}
     have hR' (r : ι) := pinnedOutgoingMoment_le hα hβ n j ht
       (by rw [hrate]; exact mul_le_of_le_one_right (by positivity) ha') V (P r) (X r) b
     simp only [hfrac] at hR'
-    refine (prod_le_prod (fun r _ => hR r) (fun r _ => hR' r)).trans_eq ?_
+    refine (prod_le_prod₀ (fun r _ => hR r) (fun r _ => hR' r)).trans_eq ?_
     rw [←Real.exp_sum,←Real.exp_add,outgoingEntropy_sum_eq hα]
   have hi (T : Finset (NoiseIndex n j)) : Integrable (fun b => Real.exp (∑ i ∈ T,f i b)) μ :=
     integrable_continuous_fun μ (by fun_prop)

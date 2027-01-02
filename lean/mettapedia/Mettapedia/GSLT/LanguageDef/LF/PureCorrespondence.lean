@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.LF.ConversionProfileChecker
-import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaAtomicRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.ConversionProfileChecker
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaAtomicRefinement
 
 /-!
 # Pure to LF beta-eta correspondence
 
 The Pure refinement language and the executable LF checker use the same
 de Bruijn binding convention but different carriers.  This module gives the
-total translation from the universe-free Pure carrier to the indexed LF
-carrier and proves that the operations needed by conversion-aware proof
+total translation from the universe-free Pure carrier to the historical
+MettaKernel kind-result carrier and proves that the operations needed by conversion-aware proof
 checking commute with that translation.
 
 Pure's single sort is interpreted as LF `type`; the target LF profile remains
@@ -15,6 +17,8 @@ responsible for checking whether translated domains and products are
 well-formed.  Thus this module translates syntax and conversion evidence, but
 does not turn a merely structural Pure trace into a typed LF proof.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFPureCorrespondence
 

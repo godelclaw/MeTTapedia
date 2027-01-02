@@ -161,7 +161,7 @@ theorem sideSet_aligned_stable {inner : V → Prop} {n : ℕ}
   have h₁ := t.sideSet_aligned hc (k + j) hn 0
   have h₂ := t.sideSet_aligned hc (k - 1 + j) (by omega) 0
   simp only [atOrigin_zero] at h₁ h₂
-  rw [h₁, h₂, stepS_iterate_stable hk _ (fun _ h => h.1) j]
+  rw [h₁, h₂, stepS_iterate_stable hk (sideSet inner t.firstEquiv) (fun _ h => h.1) j]
 
 theorem sideSet_aligned_eq_of_le {inner : V → Prop} {n : ℕ}
     (t : Tube RS k inner n) (hc : t.CyclicCoherent)

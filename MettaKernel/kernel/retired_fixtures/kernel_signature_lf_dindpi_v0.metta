@@ -40,7 +40,7 @@
 ;   General indexed eliminator generation, including Vec.rec, remains out of scope here.
 ;
 ; Run:
-;   lean/externals/CeTTa/cetta kernel_signature_lf_dindpi_v0.metta
+;   cetta kernel_signature_lf_dindpi_v0.metta
 ; =============================================================================
 
 ; ---------- list helpers -----------------------------------------------------

@@ -224,7 +224,7 @@ theorem cross_periodic (j : Fin 4) (x : Zone) : cross (x + shift j) = cross x :=
     unfold noise
     rw [add_add_add_comm,shift_twice,add_zero]
   rw [cross,cross,hn]
-  congr 1
+  refine congrArg (fun z : ℂ => noise x + z) ?_
   apply Finset.sum_nbij' (shift j + ·) (shift j + ·) (shift_alias j) (shift_alias j)
   · intro a _; simp [← add_assoc,shift_twice]
   · intro a _; simp [← add_assoc,shift_twice]
@@ -285,7 +285,7 @@ theorem no_double_row {ι : Type*} {l : Filter ι} [l.NeBot]
       (mul_le_mul_of_nonneg_right (le_abs_self K) (Real.exp_pos _).le)
   · push Not at he
     obtain ⟨j,hj⟩ := he
-    rw [odd_coefficient k j (Int.not_even_iff_odd.mp hj),norm_zero,zero_pow (by decide : 10 ≠ 0)]
+    rw [odd_coefficient k j hj,norm_zero,zero_pow (by decide : 10 ≠ 0)]
     positivity
 
 theorem tenth_summable : Summable fun k => ‖mFourierCoeff cross k‖ ^ 10 := by

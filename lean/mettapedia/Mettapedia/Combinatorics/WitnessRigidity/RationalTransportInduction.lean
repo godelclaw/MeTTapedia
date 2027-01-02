@@ -38,8 +38,8 @@ theorem family_induction (P : (I × E → ℝ) → (Z → ℝ) → Prop)
   suffices hh : ∀ n : ℕ, ∀ x y, Family a b L x y → Uses u x →
       (support x).card = n → P x y from hh _ _ _ hu (fun _ hz => hz) rfl
   intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     intro x y hx hs hn
     by_cases h : Rigid a b x L
     · exact base x y hx hs h

@@ -133,8 +133,7 @@ private lemma polarization (i j : Fin 4) (h : i ≠ j) :
          2 * (coord i q ^ 4 + coord j q ^ 4)) / 12 := by ring
   have hi : (∫ q, coord i q ^ 4) = radialMoment 2 := axial i 2
   have hj : (∫ q, coord j q ^ 4) = radialMoment 2 := axial j 2
-  change (∫ q, (coord i q + coord j q)^4) = (2:ℝ)^2 * radialMoment 2 at hp
-  change (∫ q, (coord i q - coord j q)^4) = (2:ℝ)^2 * radialMoment 2 at hm
+  rw [show 2 * (2 : ℕ) = 4 from rfl] at hp hm
   simp_rw [he]
   rw [integral_div, integral_sub (integrable_cont (by fun_prop)) (integrable_cont (by fun_prop)),
     integral_add (integrable_cont (by fun_prop)) (integrable_cont (by fun_prop)), hp, hm,
@@ -281,7 +280,7 @@ lemma factor_radius (p q : Plaquette 4 n) {a : ℝ} (ha : a < -1) :
       rw [prod_const, card_univ, Fintype.card_fin, ← Real.rpow_mul_natCast hr.le]
       norm_num
     _ ≤ _ := by
-      apply prod_le_prod
+      apply prod_le_prod₀
       · intro _ _; positivity
       intro i _
       apply Real.rpow_le_rpow_of_nonpos (by positivity) _ (by linarith)
@@ -326,7 +325,7 @@ theorem weighted_row (p : Plaquette 4 n) {s C : ℝ} (hs : s < 4) (hC : 0 ≤ C)
       apply mul_le_mul_of_nonneg_left _ (by norm_num)
       change (∏ i : Fin 4, ∑ z, w i z) ≤ powerSum a ^ 4
       rw [show powerSum a ^ 4 = ∏ _ : Fin 4, powerSum a by simp]
-      exact prod_le_prod (fun i _ => sum_nonneg (fun z _ => hw i z))
+      exact prod_le_prod₀ (fun i _ => sum_nonneg (fun z _ => hw i z))
         (fun i _ => sum_coordinate n ha (p.1 i))
 
 /-- If the joint-to-product ratios stay above a common floor, the

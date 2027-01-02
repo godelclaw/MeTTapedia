@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyWitness
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyWitness
 
 /-!
 # Completeness of finite native-family enumeration
@@ -8,6 +10,9 @@ therefore stated first at the computed child/family data, without requiring
 equality between proof terms.  The decreasing physical prefix order will then
 bound every semantic unfolding by the public node count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -225,16 +230,8 @@ private theorem zipIdx_member_of_getElem?
 private theorem getElem?_eq_some_of_zipIdx_member
     {Alpha : Type} {items : List Alpha} {index : Nat} {item : Alpha}
     (member : (item, index) ∈ items.zipIdx) :
-    items[index]? = some item := by
-  have located := List.exists_mem_zipIdx'.mp
-    (show ∃ entry ∈ items.zipIdx, entry = (item, index) from
-      ⟨_, member, rfl⟩)
-  obtain ⟨foundIndex, foundBound, pairExact⟩ := located
-  have indexExact : foundIndex = index :=
-    (Prod.ext_iff.mp pairExact).2
-  subst foundIndex
-  rw [List.getElem?_eq_getElem foundBound]
-  exact congrArg some (Prod.ext_iff.mp pairExact).1
+    items[index]? = some item :=
+  List.mk_mem_zipIdx_iff_getElem?.mp member
 
 private def PrefixEnumerated
     (view : ForestView) (inventory : Inventory)
@@ -305,6 +302,8 @@ private theorem prefixIntermediateEnumerated
     {view : ForestView} {inventory : Inventory}
     {profile : ParserProfileLayer} {production : Nat}
     (order : ∀ choice, choice ∈ view.choices →
+      ∀ node, view.nodes[choice.parent]? = some node →
+      ∀ production dot, node.kind = .intermediate production dot →
       ∀ prefixIndex, choice.prefixNode = some prefixIndex →
         prefixIndex < choice.parent)
     {nodeIndex dot start stop byteStart byteStop choiceBegin choiceCount : Nat}
@@ -340,8 +339,9 @@ private theorem prefixIntermediateEnumerated
           choice.prefixNode = some prefixIndex →
             prefixIndex < remainingFuel := by
         intro prefixIndex prefixExact
-        have prefixLtParent := order choice choiceMember
-          prefixIndex prefixExact
+        have parentAt := nodeAt.1
+        rw [← parentExact] at parentAt
+        have prefixLtParent := order choice choiceMember _ parentAt _ _ rfl prefixIndex prefixExact
         rw [parentExact] at prefixLtParent
         omega
       rcases bodyComplete remainingFuel bodyBound with
@@ -365,6 +365,8 @@ theorem enumeratePrefixWitnesses_complete
     {view : ForestView} {inventory : Inventory}
     {profile : ParserProfileLayer} {production : Nat}
     (order : ∀ choice, choice ∈ view.choices →
+      ∀ node, view.nodes[choice.parent]? = some node →
+      ∀ production dot, node.kind = .intermediate production dot →
       ∀ prefixIndex, choice.prefixNode = some prefixIndex →
         prefixIndex < choice.parent)
     {prefixNode : Option Nat} {children : List ChildRef}
@@ -432,7 +434,8 @@ theorem enumerateFamilyWitnesses_complete
     ∃ witness, witness ∈ enumerateFamilyWitnesses view ∧
       decodeFamilyData? view inventory profile witness =
         some (choice, family) := by
-  have order := validatePrefixIndexOrder_sound prefixOrder
+  have order := validatePrefixIndexOrder_intermediate prefixOrder
+  have bounds := validatePrefixIndexOrder_sound prefixOrder
   cases derivation with
   | symbol parentAt owned sortAt productionAt body =>
       rcases owned with
@@ -440,16 +443,11 @@ theorem enumerateFamilyWitnesses_complete
           choiceLookup, parentExact⟩
       have choiceMember : choice ∈ view.choices :=
         list_member_of_getElem?_eq_some choiceLookup
-      have parentIndexEvidence := parentAt.1
-      rw [List.getElem?_eq_some_iff] at parentIndexEvidence
       have prefixBound : ∀ prefixIndex,
           choice.prefixNode = some prefixIndex →
             prefixIndex < view.nodes.length := by
         intro prefixIndex prefixExact
-        have prefixLtParent := order choice choiceMember
-          prefixIndex prefixExact
-        rw [parentExact] at prefixLtParent
-        exact Nat.lt_trans prefixLtParent parentIndexEvidence.1
+        exact bounds choice choiceMember prefixIndex prefixExact
       cases body with
       | binary productionExact pivot factorization prefixResult childResult =>
           rename_i prefixChildren childChildren
@@ -507,10 +505,11 @@ inductive ChoiceCoverageData where
 /-- Canonical finite candidates for one choice.  The parent node class selects
 the only witness form that can inhabit `ChoiceCovered`. -/
 def enumerateChoiceCoverageWitnesses
-    (view : ForestView) (choice : Choice) : List ChoiceCoverageWitness :=
+    (view : ForestView) (choiceIndex : Nat) (choice : Choice) : List ChoiceCoverageWitness :=
   match view.nodes[choice.parent]? with
   | some { kind := .symbol _, .. } =>
-      (enumerateFamilyWitnesses view).map .symbol
+      (enumeratePrefixWitnesses view view.nodes.length choice.prefixNode).map fun witness =>
+        .symbol ⟨choice.parent, choiceIndex, .binary witness⟩
   | some { kind := .intermediate _ _, .. } =>
       (enumeratePrefixWitnesses view view.nodes.length choice.prefixNode).map
         .intermediate
@@ -548,7 +547,7 @@ def choiceOccurrenceCovered
     (view : ForestView) (inventory : Inventory)
     (profile : ParserProfileLayer) (choiceIndex : Nat)
     (choice : Choice) : Bool :=
-  (enumerateChoiceCoverageWitnesses view choice).any fun witness =>
+  (enumerateChoiceCoverageWitnesses view choiceIndex choice).any fun witness =>
     (decodeChoiceCoverageData? view inventory profile choiceIndex choice
       witness).isSome
 
@@ -665,17 +664,15 @@ theorem choiceOccurrenceCovered_complete
     (covered : ChoiceCovered view inventory.toTable profile view.codepoints
       choice.parent parent choice) :
     choiceOccurrenceCovered view inventory profile choiceIndex choice = true := by
-  have order := validatePrefixIndexOrder_sound prefixOrder
+  have order := validatePrefixIndexOrder_intermediate prefixOrder
+  have bounds := validatePrefixIndexOrder_sound prefixOrder
   have choiceMember : choice ∈ view.choices :=
     list_member_of_getElem?_eq_some choiceLookup
-  have parentIndexEvidence := parentLookup
-  rw [List.getElem?_eq_some_iff] at parentIndexEvidence
   have prefixBound : ∀ prefixIndex,
       choice.prefixNode = some prefixIndex →
         prefixIndex < view.nodes.length := by
     intro prefixIndex prefixExact
-    exact Nat.lt_trans (order choice choiceMember prefixIndex prefixExact)
-      parentIndexEvidence.1
+    exact bounds choice choiceMember prefixIndex prefixExact
   rcases parent with
     ⟨kind, scalarStart, scalarStop, byteStart, byteStop,
       choiceBegin, choiceCount⟩
@@ -741,21 +738,10 @@ theorem choiceOccurrenceCovered_complete
                   choiceLookup, sortLookup, productionLookup, bodyDecoded]
               rcases familyDecodedExists with
                 ⟨decodedFamily, familyDecoded⟩
-              have familyWitnessMember :
-                  familyWitness ∈ enumerateFamilyWitnesses view := by
-                unfold enumerateFamilyWitnesses
-                unfold enumerateFamilyWitnessesWithFuel
-                apply List.mem_flatMap.mpr
-                refine ⟨(_, choice.parent),
-                  zipIdx_member_of_getElem? parentLookup, ?_⟩
-                apply List.mem_flatMap.mpr
-                refine ⟨(choice, choiceIndex),
-                  zipIdx_member_of_getElem? choiceLookup, ?_⟩
-                simp [prefixMember, familyWitness]
               apply List.any_eq_true.mpr
               refine ⟨.symbol familyWitness, ?_, ?_⟩
-              · simp [enumerateChoiceCoverageWitnesses, parentLookup,
-                  familyWitnessMember]
+              · simp only [enumerateChoiceCoverageWitnesses, parentLookup]
+                exact List.mem_map.mpr ⟨prefixWitness, prefixMember, rfl⟩
               · simp [decodeChoiceCoverageData?, parentLookup,
                   familyWitness, familyDecoded]
 
@@ -918,7 +904,7 @@ theorem family_mem_decodedFamilies_of_derivation
 
 /-- Prefix-order termination and the executable all-choice check discharge
 both global obligations for the canonical exhaustive family enumeration. -/
-def exactFamilyCoverageOfValidation
+theorem exactFamilyCoverageOfValidation
     {view : ForestView} {inventory : Inventory}
     {profile : ParserProfileLayer} {plan : CompiledParserPackPlan}
     (inputs : FamilyDecodingInputs view inventory profile plan)
@@ -955,7 +941,7 @@ def validateExactFamilyRepresentation
 
 /-- Successful exhaustive validation constructs the full two-sided native
 forest representation over the canonical decoded roots and families. -/
-def validateExactFamilyRepresentation_sound
+theorem validateExactFamilyRepresentation_sound
     {view : ForestView} {inventory : Inventory}
     {profile : ParserProfileLayer} {plan : CompiledParserPackPlan}
     (accepted :
@@ -982,14 +968,14 @@ theorem representationCanary_exact_validation_succeeds :
     validateExactFor representationCanaryInputs = true := by
   decide
 
-private def intermediateCoverageProfile : ParserProfileLayer := {
+def intermediateCoverageProfile : ParserProfileLayer := {
   name := "IntermediateChoiceCoverageCanary"
   startSort := "Value"
   classes := []
   states := []
 }
 
-private def intermediateCoveragePlan : CompiledParserPackPlan := {
+def intermediateCoveragePlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "IntermediateChoiceCoverageCanary"
     startSort := "Value"
@@ -1004,13 +990,13 @@ private def intermediateCoveragePlan : CompiledParserPackPlan := {
   structural := []
 }
 
-private def intermediateCoverageInventory : Inventory := {
+def intermediateCoverageInventory : Inventory := {
   symbols := [{ identifier := 5, meaning := "Value" }]
   terminals := [{ identifier := 3, meaning := .char 65 }]
   productions := [{ identifier := 6, meaning := .lexical 0 }]
 }
 
-private def intermediateCoverageView : ForestView := {
+def intermediateCoverageView : ForestView := {
   nodes := [
     {
       kind := .intermediate 6 1
@@ -1081,7 +1067,7 @@ theorem intermediate_choice_exact_validation_succeeds :
   decide
 
 /-- A terminal or epsilon leaf cannot own a productive family choice. -/
-private def leafChoiceCanaryView : ForestView := {
+def leafChoiceCanaryView : ForestView := {
   nodes := [{
     kind := .epsilon
     scalarStart := 0
@@ -1104,7 +1090,7 @@ private def leafChoiceCanaryView : ForestView := {
   byteOffsets := [0]
 }
 
-private def leafChoiceCanaryProfile : ParserProfileLayer := {
+def leafChoiceCanaryProfile : ParserProfileLayer := {
   name := "LeafChoiceCoverageCanary"
   startSort := "Value"
   classes := []

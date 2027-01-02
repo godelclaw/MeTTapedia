@@ -95,7 +95,7 @@ theorem fractional_source {ι Ω : Type*} [DecidableEq ι] [MeasurableSpace Ω]
   have hc (x : Ω) : Real.exp (∑i∈s,w i*(f i x-h i))≤
       ∏i∈s,(w i*g i x+(1-w i)) := by
     rw [Real.exp_sum]
-    apply Finset.prod_le_prod (fun i _ => Real.exp_nonneg _)
+    apply Finset.prod_le_prod₀ (fun i _ => Real.exp_nonneg _)
     intro i hi
     have hh := convexOn_exp.2 (Set.mem_univ (0:ℝ)) (Set.mem_univ (f i x-h i))
       (sub_nonneg.mpr (hw1 i)) (hw0 i) (show (1-w i)+w i=1 by ring)
@@ -201,7 +201,7 @@ theorem prod_pow_le_factorial_mul_exp_sum {ι : Type*} (s : Finset ι)
       (∏ i ∈ s, ((k i).factorial : ℝ)) * Real.exp (∑ i ∈ s, x i) := by
   calc
     _ ≤ ∏ i ∈ s, ((k i).factorial : ℝ) * Real.exp (x i) :=
-      Finset.prod_le_prod (fun i hi => pow_nonneg (hx i hi) _)
+      Finset.prod_le_prod₀ (fun i hi => pow_nonneg (hx i hi) _)
         (fun i hi => by
           simpa only [mul_comm] using
             (div_le_iff₀ (by positivity : (0 : ℝ) < ((k i).factorial : ℝ))).mp

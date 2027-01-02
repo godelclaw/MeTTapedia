@@ -126,8 +126,8 @@ theorem stay_in_window {R : ℕ → Prop}
       (hu.trans (add_le_add (mul_le_of_le_one_right hD (pow_le_one₀ hr hr'.le))
         (div_le_div_of_nonneg_left hP hb (floor_le ha h i hi.le))))
   intro i
-  induction i using Nat.strong_induction_on with
-  | h i ih =>
+  induction i using Nat.strongRecOn with
+  | ind i ih =>
     intro hi
     have hu (j : ℕ) (hj : j < i) := (ih j hj (hj.le.trans hi)).2.1
     have hstep (j : ℕ) (hj : j < i) :=

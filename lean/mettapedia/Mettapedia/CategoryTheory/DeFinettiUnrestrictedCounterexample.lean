@@ -11,13 +11,18 @@ but admits no mediator through `iidSequenceKleisliHomTheta`:
 - But `count({ω₀}) = 1`, so no factorization `bind μ iid = count` is possible.
 -/
 
-import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
-import Mathlib.MeasureTheory.Measure.Count
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
+public import Mathlib.MeasureTheory.Measure.Count
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CategoryTheory
 
-open CategoryTheory MeasureTheory Filter
+open _root_.Mettapedia.CategoryTheory MeasureTheory Filter
 open scoped ENNReal
 
 -- ============================================================
@@ -25,7 +30,7 @@ open scoped ENNReal
 -- ============================================================
 
 /-- The mixed sequence: true at position 0, false everywhere else. -/
-private def mixedSeq : GlobalBinarySeq := fun n => n == 0
+def mixedSeq : GlobalBinarySeq := fun n => n == 0
 
 /-- Any singleton is contained in its prefix event at any horizon. -/
 private lemma singleton_subset_seqPrefixEvent (ω : GlobalBinarySeq) (n : ℕ) :
@@ -36,13 +41,12 @@ private lemma singleton_subset_seqPrefixEvent (ω : GlobalBinarySeq) (n : ℕ) :
 -- Section 2: Prefix count computation for mixedSeq
 -- ============================================================
 
-set_option backward.isDefEq.respectTransparency.types false in
 private lemma mixedSeq_prefix_countTrue (n : ℕ) (hn : 1 ≤ n) :
     Mettapedia.ProbabilityTheory.Exchangeability.countTrue (fun i : Fin n => mixedSeq i) = 1 := by
   simp only [Mettapedia.ProbabilityTheory.Exchangeability.countTrue, mixedSeq]
   have : (Finset.univ.filter (fun i : Fin n => ((i : ℕ) == 0) = true)) =
       ({⟨0, by omega⟩} : Finset (Fin n)) := by ext i; simp [Fin.ext_iff, beq_iff_eq]
-  rw [this]; simp
+  exact (congrArg Finset.card this).trans (Finset.card_singleton _)
 
 private lemma mixedSeq_prefix_countFalse (n : ℕ) (hn : 1 ≤ n) :
     Mettapedia.ProbabilityTheory.Exchangeability.countFalse (fun i : Fin n => mixedSeq i) = n - 1 := by

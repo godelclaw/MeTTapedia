@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinStream
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinStream
 
 /-!
 # Effectivity of online Kraft–Chaitin request streams
@@ -13,6 +15,8 @@ an extensionally equal, index-based presentation assembled from the standard
 primitive-recursive list operations, then lifts it through the stream-state
 recursion and the unbounded readback search.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 
@@ -61,7 +65,7 @@ theorem allocStepIndexed_eq_allocStep
   | cons pfx frontier ih =>
       by_cases h : pfx.length ≤ requestedLength
       · simp [allocStepIndexed, allocStep, allocIndex_cons_of_le h, h]
-      · simp only [allocStepIndexed, allocStep, if_neg h,
+      · simp only [allocStepIndexed, allocStep, ite_eq_right h,
           allocIndex_cons_of_not_le h, List.getElem?_cons_succ,
           List.take_succ_cons, List.drop_succ_cons]
         rw [← ih]

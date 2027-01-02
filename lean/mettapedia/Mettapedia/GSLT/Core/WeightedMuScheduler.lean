@@ -18,12 +18,18 @@ starve a reachable answer.  Liveness therefore requires a separate fairness or
 parity-progress certificate.
 -/
 
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTParityAuthority
-import Mettapedia.Logic.ModalMuCalculus
-import Provenance.Semirings.Bool
+module
+
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTParityAuthority
+public import Mettapedia.Logic.ModalMuCalculus
+public import Provenance.Semirings.Bool
+import all Mathlib.Data.List.Sort
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.WeightedMuScheduler
 
@@ -34,10 +40,10 @@ open Mettapedia.Logic.ModalMuCalculus
 
 universe uValue uCandidate uNode uAnswer uMemory uState uAct
 
-/-! ## Graded clauses use Mathlib's commutative-semiring hierarchy -/
+/-! ## Graded clauses use Mathlib's semiring hierarchy -/
 
 /-- A small graded-clause language.  `observe` is the candidate-sensitive
-atom; the two connectives use the standard commutative-semiring operations. -/
+atom; the two connectives use addition and ordered multiplication. -/
 inductive WeighClause (Value : Type uValue) (Candidate : Type uCandidate) where
   | scalar (value : Value)
   | observe (value : Candidate → Value)
@@ -46,7 +52,7 @@ inductive WeighClause (Value : Type uValue) (Candidate : Type uCandidate) where
 
 namespace WeighClause
 
-def eval [CommSemiring Value] (candidate : Candidate) :
+def eval [Semiring Value] (candidate : Candidate) :
     WeighClause Value Candidate → Value
   | .scalar value => value
   | .observe value => value candidate
@@ -67,7 +73,7 @@ theorem crisp_false_rejects (candidate : Candidate) :
 
 /-- A one-state grade is simply one clause evaluated at each candidate; no
 temporal state or controller memory is required. -/
-def oneStateGrade [CommSemiring Value]
+def oneStateGrade [Semiring Value]
     (clause : WeighClause Value Candidate) : Candidate → Value :=
   fun candidate => eval candidate clause
 

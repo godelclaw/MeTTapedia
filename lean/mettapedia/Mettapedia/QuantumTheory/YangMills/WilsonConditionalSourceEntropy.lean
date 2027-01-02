@@ -218,7 +218,9 @@ theorem source_mean_norm_le (n : ℕ) {α β p t : ℝ}
       change _ ≤ sourceMeanScoreBudget*(2*WilsonConditionalResponse.inverseColumnBudget)
       nlinarith only [hh]
     let L : Tangent n →L[ℝ] ℝ := (innerSL ℝ u).comp (ContinuousLinearMap.proj o)
-    have he : (∫ X,⟪u,X o-b o⟫_ℝ ∂μ)=⟪u,m o⟫_ℝ := L.integral_comp_comm hi
+    have he : (∫ X,⟪u,X o-b o⟫_ℝ ∂μ)=⟪u,m o⟫_ℝ := by
+      have h := L.integral_comp_comm hi
+      exact h
     rw [←he,Mettapedia.ProbabilityTheory.LogConcave.integral_tilted_neg,abs_div,abs_of_pos hZ]
     exact hs
   change ‖m‖ ≤ sourceMeanBiasBudget/β
@@ -537,6 +539,7 @@ lemma frozen_sourceRate_le : WilsonKineticResponse.sourceRate ≤ WilsonConditio
   frozen_sourceRate_upper.trans ((by norm_num : (1:ℝ)/102400000000 ≤ 1/100000000000).trans conditional_sourceRate_lower)
 
 def conditionalSourceEntropyBudget : ℝ := sourcePlaquetteMeanBudget*WilsonKineticResponse.sourceRate
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 lemma conditionalSourceEntropyBudget_pos : 0 < conditionalSourceEntropyBudget :=
   mul_pos sourcePlaquetteMeanBudget_pos WilsonKineticResponse.sourceRate_pos
 

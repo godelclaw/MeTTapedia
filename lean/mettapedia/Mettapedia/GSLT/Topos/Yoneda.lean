@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.LambdaTheoryCategory
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.Limits.Yoneda
-import Mathlib.CategoryTheory.Limits.Preserves.Yoneda
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheoryCategory
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.CategoryTheory.Limits.Preserves.Yoneda
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
 
 /-!
 # Yoneda Embedding for Lambda Theories
@@ -32,10 +34,12 @@ constructing native types via the Grothendieck construction.
 - Mathlib `CategoryTheory.Yoneda`
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Topos
 
-open CategoryTheory
-open CategoryTheory.Limits
+open _root_.CategoryTheory
+open _root_.CategoryTheory.Limits
 
 universe u v w
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicSyntheticCognitiveDevelopment
-import Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
+module
+
+public import Mettapedia.Logic.MarkovLogicSyntheticCognitiveDevelopment
+public import Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
 
 /-!
 # Synthetic Cognitive Development Example
@@ -19,6 +21,9 @@ original joint community identity still drifts by at most the cumulative shell
 budget.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovLogicSyntheticCognitiveDevelopmentExample
 
 open Mettapedia.Logic.MarkovLogicClauseSemantics
@@ -32,7 +37,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
 open Mettapedia.Logic.MarkovLogicDynamicCoupledSubsystems
 open Mettapedia.Logic.MarkovLogicSyntheticCognitiveDevelopment
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open MeasureTheory

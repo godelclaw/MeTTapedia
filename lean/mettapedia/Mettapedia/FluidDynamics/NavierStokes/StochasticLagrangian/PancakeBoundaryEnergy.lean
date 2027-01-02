@@ -153,10 +153,8 @@ theorem integral_real_reconstruction_energy_le (modes : Finset Wavevector) (w : 
     (((continuous_coefficientReconstruction modes w).norm.pow 2).integrable_of_hasCompactSupport (μ := volume)
       (HasCompactSupport.of_compactSpace _))
     (Filter.Eventually.of_forall (fun x : T3 ↦ norm_realPart_sq_le (finiteFourierReconstruction modes w x)))
-  change (∫ x : T3, ‖complexRealPartEuclidean (finiteFourierReconstruction modes w x)‖ ^ 2) ≤
-    ∫ x : T3, ‖coefficientVec (finiteFourierReconstruction modes w x)‖ ^ 2 at h
-  rw [integral_norm_coefficientReconstruction_sq] at h
-  exact h
+  have hb := h.trans_eq (integral_norm_coefficientReconstruction_sq modes w)
+  exact hb
 
 theorem sum_quadratic_boundary_energy_le_coefficients {ι : Type*} [Fintype ι]
     (c : ι → FourierCoeff (Fin 3)) (modes : Finset Wavevector) (w : FourierVelocity)

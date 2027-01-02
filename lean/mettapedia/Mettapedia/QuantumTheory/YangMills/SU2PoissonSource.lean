@@ -48,7 +48,7 @@ theorem measurable_observed (hD : ∀ t, FrameMeasurable (D t))
   apply Measurable.const_mul
   have he : Measurable (fun p : History N X G × Directions ι =>
       shift (flow (framesAt D p.1) t.val) (point p.2)) := by
-    refine measurable_pi_lambda _ fun j => ?_
+    refine Measurable.of_eval fun j => ?_
     exact (measurable_flow hD t.val j).comp
       (measurable_fst.prodMk ((measurable_pi_apply j).comp
         (continuous_point.measurable.comp measurable_snd)))

@@ -187,7 +187,7 @@ share their side endpoint they already witness the claim; otherwise the
 first edge of a path inside the connected side supplements one crossing
 edge. -/
 theorem exists_two_le_degree_of_connected_side_of_two_crossing_edges
-    (side : V → Prop) (hconnected : (G.induce side).Connected)
+    (side : V → Prop) (hconnected : (G.induce {vertex | side vertex}).Connected)
     {first second : G.edgeSet} (hne : first ≠ second)
     (hfirst : EdgeCrossesVertexSide G side first)
     (hsecond : EdgeCrossesVertexSide G side second) :
@@ -291,7 +291,7 @@ Vertices just outside the side that support a boundary edge are joined to the
 connected core by that edge. -/
 theorem edgeShoreConnected_incidentEdgeShore
     (side : V → Prop)
-    (hconnected : (G.induce side).Connected) :
+    (hconnected : (G.induce {vertex | side vertex}).Connected) :
     EdgeShoreConnected G (incidentEdgeShore G side) := by
   intro left right hleftIncident hrightIncident
   rcases hleftIncident with ⟨leftEdge, hleftShore, hleftEdge⟩
@@ -302,7 +302,7 @@ theorem edgeShoreConnected_incidentEdgeShore
     ⟨rightCore, hrightCoreEdge, hrightCore⟩
   rcases hconnected ⟨leftCore, hleftCore⟩ ⟨rightCore, hrightCore⟩ with
     ⟨coreWalk⟩
-  let inclusion : G.induce side →g G :=
+  let inclusion : G.induce {vertex | side vertex} →g G :=
     { toFun := Subtype.val
       map_rel' := fun {_ _} hadj => hadj }
   let ambientCoreWalk : G.Walk leftCore rightCore := coreWalk.map inclusion
@@ -514,7 +514,7 @@ complement of the incident-edge shore is connected.  Every edge in this
 complement has both endpoints on the complementary side. -/
 theorem edgeShoreConnected_complement_incidentEdgeShore
     (side : V → Prop)
-    (hconnected : (G.induce (fun vertex => ¬ side vertex)).Connected) :
+    (hconnected : (G.induce {vertex | ¬ side vertex}).Connected) :
     EdgeShoreConnected G (Finset.univ \ incidentEdgeShore G side) := by
   intro left right hleftIncident hrightIncident
   rcases hleftIncident with ⟨leftEdge, hleftShore, hleftEdge⟩
@@ -526,7 +526,7 @@ theorem edgeShoreConnected_complement_incidentEdgeShore
     (mem_complement_incidentEdgeShore_iff side rightEdge).1
       hrightShore right hrightEdge
   rcases hconnected ⟨left, hleft⟩ ⟨right, hright⟩ with ⟨insideWalk⟩
-  let inclusion : G.induce (fun vertex => ¬ side vertex) →g G :=
+  let inclusion : G.induce {vertex | ¬ side vertex} →g G :=
     { toFun := Subtype.val
       map_rel' := fun {_ _} hadj => hadj }
   let walk : G.Walk left right := insideWalk.map inclusion
@@ -548,8 +548,8 @@ theorem edgeShoreConnected_complement_incidentEdgeShore
 edge shores consumed by the majority-shore splice. -/
 theorem connected_edgeShores_of_connected_vertexSides
     (side : V → Prop)
-    (hside : (G.induce side).Connected)
-    (hcomplement : (G.induce (fun vertex => ¬ side vertex)).Connected) :
+    (hside : (G.induce {vertex | side vertex}).Connected)
+    (hcomplement : (G.induce {vertex | ¬ side vertex}).Connected) :
     EdgeShoreConnected G (incidentEdgeShore G side) ∧
       EdgeShoreConnected G (Finset.univ \ incidentEdgeShore G side) :=
   ⟨edgeShoreConnected_incidentEdgeShore side hside,
@@ -563,8 +563,8 @@ opposite-shore edges at its root. -/
 theorem connected_edgeShores_and_nonempty_majoritySides_of_cycles
     (hcubic : ∀ vertex : V, (incidentEdgeFinset G vertex).card = 3)
     (side : V → Prop)
-    (hside : (G.induce side).Connected)
-    (hcomplement : (G.induce (fun vertex => ¬ side vertex)).Connected)
+    (hside : (G.induce {vertex | side vertex}).Connected)
+    (hcomplement : (G.induce {vertex | ¬ side vertex}).Connected)
     (hsideCycle : HasCycleOnSide G side)
     (hcomplementCycle : HasCycleOnSide G (fun vertex => ¬ side vertex)) :
     EdgeShoreConnected G (incidentEdgeShore G side) ∧

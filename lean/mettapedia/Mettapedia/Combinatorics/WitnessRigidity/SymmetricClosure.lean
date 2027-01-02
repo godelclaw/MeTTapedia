@@ -49,8 +49,8 @@ theorem Witness.cases (h : Witness K p n d E j) :
 
 theorem Separates.witness (p : ℕ) [Fact p.Prime] [CharP K p] (card : Fintype.card ι = n)
     (h : Separates K ι d E j) : Witness K p n d E j := by
-  induction d using Nat.strong_induction_on generalizing ι j n E with
-  | h d ih =>
+  induction d using Nat.strongRecOn generalizing ι j n E with
+  | ind d ih =>
     obtain ⟨g,hg,z,x,hx,ne⟩ := h
     by_cases same : ∀ y, y.card = j → g y = g x
     · have hj : j ≤ n := hx ▸ card ▸ card_le_univ x
@@ -65,8 +65,8 @@ theorem Separates.witness (p : ℕ) [Fact p.Prime] [CharP K p] (card : Fintype.c
 
 theorem Witness.separates [Fact p.Prime] [CharP K p] (card : Fintype.card ι = n)
     (h : Witness K p n d E j) : Separates K ι d E j := by
-  induction d using Nat.strong_induction_on generalizing ι j n E with
-  | h d ih =>
+  induction d using Nat.strongRecOn generalizing ι j n E with
+  | ind d ih =>
     rcases h.cases with ⟨hj,t⟩|⟨hd,hj,hn,sub⟩
     · exact t.separates card hj
     have sz : 1 < (univ : Finset ι).card := by rw [card_univ,card]; omega

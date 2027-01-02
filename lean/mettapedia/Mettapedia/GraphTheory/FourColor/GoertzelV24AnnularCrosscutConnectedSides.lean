@@ -50,7 +50,7 @@ theorem SourceCrosscutBoundaryData.componentSide_connected
       (Finset.univ : Finset (OrbitFace data.toRotationSystem))
       start finish hunique)
     (boundary : SourceCrosscutBoundaryData data pair) :
-    (G.induce (fun vertex => vertex ∈ pair.componentSide boundary.component)).Connected := by
+    (G.induce {vertex | vertex ∈ pair.componentSide boundary.component}).Connected := by
   have hcomponent : (G.induce boundary.component.supp).Connected :=
     pair.connected_induce_primalCutComponent data boundary.component
   have hsideEq :
@@ -80,7 +80,7 @@ theorem SourceCrosscutBoundaryData.componentSide_complement_connected
       (Finset.univ : Finset (OrbitFace data.toRotationSystem))
       start finish hunique)
     (boundary : SourceCrosscutBoundaryData data pair) :
-    (G.induce (fun vertex => vertex ∉ pair.componentSide boundary.component)).Connected := by
+    (G.induce {vertex | vertex ∉ pair.componentSide boundary.component}).Connected := by
   let other : (G.deleteEdges
       (GoertzelV24FiniteEdgeDeletion.edgeFinsetValueSet
         (pair.primalCutEdges data))).ConnectedComponent :=
@@ -112,7 +112,7 @@ theorem SourceCrosscutBoundaryData.componentSide_complement_connected
     · exact pair.componentCrossingEdges_eq_primalCutEdges_of_distinct
         data htwoSided hconnected component boundary.component hcomponent
   have hcomplement :
-      (G.induce (fun vertex => vertex ∉ boundary.component.supp)).Connected := by
+      (G.induce {vertex | vertex ∉ boundary.component.supp}).Connected := by
     exact _root_.Mettapedia.GraphTheory.FourColor.GoertzelV24FiniteDeletionCyclicCut.induce_complement_connected_of_component_boundary_saturation
       (G := G) (removed := pair.primalCutEdges data)
       boundary.component hcutNonempty hsaturation

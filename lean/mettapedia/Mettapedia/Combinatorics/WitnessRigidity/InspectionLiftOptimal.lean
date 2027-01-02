@@ -23,8 +23,6 @@ theorem tally_flags {Z : Type*} (V : Z → W → Prop) (z : Z) :
     tally (flags V z) = weak V z := by
   unfold tally weak Mettapedia.Algebra.QuantaleWeakness.bennettWeakness
   congr 1
-  ext a
-  simp [flags]
 
 omit [DecidableEq W] [Fintype X] in
 theorem tally_lift {I : Type*} (L : Layout W I) (f : X → W → Bool) (x : X) (r : Tape L) :

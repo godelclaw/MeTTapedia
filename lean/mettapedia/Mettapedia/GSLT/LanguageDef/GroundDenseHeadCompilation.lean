@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
-import Mettapedia.Languages.MeTTa.LeafPatchViewKernel
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
+public import Mettapedia.Logic.Unification.BinaryPatternViews
 
 /-!
 # Ground dense-head compilation
@@ -19,9 +21,11 @@ linearity is not an admission condition.  Unknown variables fail compilation,
 and inconsistent repeated occurrences remain rejecting observations.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.GroundDenseHeadCompilation
 
-open Mettapedia.Languages.MeTTa.LeafPatchViewKernel
+open Mettapedia.Logic.Unification.BinaryPatternViews
 open FiniteEnvironmentCompilation
 
 variable {Symbol : Type} [DecidableEq Symbol]

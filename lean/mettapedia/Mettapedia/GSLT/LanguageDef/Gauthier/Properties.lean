@@ -5,9 +5,12 @@ This file lifts the WM-PLN property-analysis lane into Lean for the scalar E1 `o
 The first certified layer is deliberately conservative: every positive claim is proved against the
 real `eval` relation from `E1.lean`, and unknown cases stay unknown rather than becoming hypotheses.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierProperties
 
@@ -745,7 +748,6 @@ theorem loopWiden_succ (fuel : Nat) (body : Prog) (loopY acc : AbsVal) (steps : 
          analyzeFuel.loopWiden fuel body loopY steps next) := by
   simp [analyzeFuel.loopWiden]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem loopWiden_succ_step (fuel : Nat) (body : Prog) (loopY acc : AbsVal) (steps : Nat) :
     analyzeFuel.loopWiden fuel body loopY (steps + 1) acc =
       (let next := loopWidenStep fuel body loopY acc
@@ -753,7 +755,8 @@ theorem loopWiden_succ_step (fuel : Nat) (body : Prog) (loopY acc : AbsVal) (ste
          next
        else
          analyzeFuel.loopWiden fuel body loopY steps next) := by
-  simp [loopWiden_succ, loopWidenStep]
+  change _ = _
+  exact loopWiden_succ fuel body loopY acc steps
 
 theorem loopWidenStep_rank_le (fuel : Nat) (body : Prog) (loopY acc : AbsVal) :
     acc.widenRank <= (loopWidenStep fuel body loopY acc).widenRank := by
@@ -930,7 +933,6 @@ theorem loop2Widen_succ (fuel : Nat) (f g : Prog) (accX accY : AbsVal) (steps : 
          analyzeFuel.loop2Widen fuel f g steps nextX nextY) := by
   simp [analyzeFuel.loop2Widen]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem loop2Widen_succ_step (fuel : Nat) (f g : Prog) (accX accY : AbsVal) (steps : Nat) :
     analyzeFuel.loop2Widen fuel f g (steps + 1) accX accY =
       (let next := loop2WidenStep fuel f g accX accY
@@ -939,7 +941,8 @@ theorem loop2Widen_succ_step (fuel : Nat) (f g : Prog) (accX accY : AbsVal) (ste
          next
        else
          analyzeFuel.loop2Widen fuel f g steps next.1 next.2) := by
-  simp [loop2Widen_succ, loop2WidenStep]
+  change _ = _
+  exact loop2Widen_succ fuel f g accX accY steps
 
 theorem loop2WidenStep_pair_rank_le (fuel : Nat) (f g : Prog) (accX accY : AbsVal) :
     accX.pairWidenRank accY <=
@@ -1539,11 +1542,11 @@ theorem sign_sound : ∀ {p : Prog}, CoreProg p ->
                   rw [hrc] at heval
                   simp at heval
                   by_cases hle : rc.1 ≤ 0
-                  · rw [if_pos hle] at heval
+                  · rw [ite_eq_left hle] at heval
                     simp [analyzeFuel, AbsVal.join]
                     exact SignInfo.join_left_sound
                       (sign_sound ht fuelA evalFuel xVal yVal cfg rc.2 st' v hcfg heval)
-                  · rw [if_neg hle] at heval
+                  · rw [ite_eq_right hle] at heval
                     simp [analyzeFuel, AbsVal.join]
                     exact SignInfo.join_right_sound
                       (sign_sound he fuelA evalFuel xVal yVal cfg rc.2 st' v hcfg heval)
@@ -1725,11 +1728,11 @@ theorem parity_sound : ∀ {p : Prog}, CoreProg p ->
                   rw [hrc] at heval
                   simp at heval
                   by_cases hle : rc.1 ≤ 0
-                  · rw [if_pos hle] at heval
+                  · rw [ite_eq_left hle] at heval
                     simp [analyzeFuel, AbsVal.join]
                     exact ParityInfo.join_left_sound
                       (parity_sound ht fuelA evalFuel xVal yVal cfg rc.2 st' v hcfg heval)
-                  · rw [if_neg hle] at heval
+                  · rw [ite_eq_right hle] at heval
                     simp [analyzeFuel, AbsVal.join]
                     exact ParityInfo.join_right_sound
                       (parity_sound he fuelA evalFuel xVal yVal cfg rc.2 st' v hcfg heval)
@@ -2633,14 +2636,14 @@ theorem comprSearch_result_nonneg :
           rw [hEval] at h
           simp at h
           by_cases hle : r.1 <= 0
-          · rw [if_pos hle] at h
+          · rw [ite_eq_left hle] at h
             by_cases hseen : seen >= target
-            · rw [if_pos hseen] at h
+            · rw [ite_eq_left hseen] at h
               cases h
               exact hcand
-            · rw [if_neg hseen] at h
+            · rw [ite_eq_right hseen] at h
               exact comprSearch_result_nonneg (cand := cand + 1) (by omega) h
-          · rw [if_neg hle] at h
+          · rw [ite_eq_right hle] at h
             exact comprSearch_result_nonneg (cand := cand + 1) (by omega) h
 
 /-! ## Public sign/parity certificate layer -/
@@ -2881,14 +2884,14 @@ theorem sign_sound : ∀ {p : Prog}, AnalysisSoundProg p ->
                   rw [hrc] at heval
                   simp at heval
                   by_cases hle : rc.1 ≤ 0
-                  · rw [if_pos hle] at heval
+                  · rw [ite_eq_left hle] at heval
                     have hden :=
                       sign_sound ht fuelA evalFuel xVal yVal cfg rc.2 st' v hcfg heval
                     simpa [analyzeFuel, AbsVal.join] using
                       (SignInfo.join_left_sound
                         (a := (analyzeFuel fuelA xVal yVal t).sign)
                         (b := (analyzeFuel fuelA xVal yVal e).sign) hden)
-                  · rw [if_neg hle] at heval
+                  · rw [ite_eq_right hle] at heval
                     have hden :=
                       sign_sound he fuelA evalFuel xVal yVal cfg rc.2 st' v hcfg heval
                     simpa [analyzeFuel, AbsVal.join] using
@@ -3167,14 +3170,14 @@ theorem parity_sound : ∀ {p : Prog}, AnalysisSoundProg p ->
                   rw [hrc] at heval
                   simp at heval
                   by_cases hle : rc.1 ≤ 0
-                  · rw [if_pos hle] at heval
+                  · rw [ite_eq_left hle] at heval
                     have hden :=
                       parity_sound ht fuelA evalFuel xVal yVal cfg rc.2 st' v hcfg heval
                     simpa [analyzeFuel, AbsVal.join] using
                       (ParityInfo.join_left_sound
                         (a := (analyzeFuel fuelA xVal yVal t).parity)
                         (b := (analyzeFuel fuelA xVal yVal e).parity) hden)
-                  · rw [if_neg hle] at heval
+                  · rw [ite_eq_right hle] at heval
                     have hden :=
                       parity_sound he fuelA evalFuel xVal yVal cfg rc.2 st' v hcfg heval
                     simpa [analyzeFuel, AbsVal.join] using

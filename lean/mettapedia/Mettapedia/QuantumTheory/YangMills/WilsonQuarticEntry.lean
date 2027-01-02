@@ -49,7 +49,9 @@ theorem wilson_jet (ht : 0 ≤ t) (ht' : t ≤ 1) (hl : 0 ≤ L)
     | succ k =>
       have hh : ContDiff ℝ (k+1 : ℕ) (fun y => quaternion (U y)) := hu.1.of_le (by simp)
       have hc : ContDiff ℝ (k+1 : ℕ) (fun _ : E => (1:ℍ)) := contDiff_const
-      change ‖iteratedFDeriv ℝ (k+1) ((fun y => quaternion (U y)) - (fun _ => 1)) 0‖ ≤ _
+      have hfun : (fun y => quaternion (U y) - 1) =
+          ((fun y => quaternion (U y)) - (fun _ : E => (1:ℍ))) := rfl
+      rw [hfun]
       rw [iteratedFDeriv_sub_apply hh.contDiffAt hc.contDiffAt,
         iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k),Pi.zero_apply,sub_zero,
         Nat.sub_eq_zero_of_le (by omega : 1 ≤ k+1),pow_zero,mul_one]
@@ -95,10 +97,11 @@ theorem at_origin (ls : List (α → E →L[ℝ] Vector)) (e : Fin 4 → α)
     : ContDiff ℝ ω (fun x => tail (holonomy (rotate 1 ls x ∘ e))) ∧
       ∀ k : ℕ, k ≤ 5 → iteratedFDeriv ℝ k (fun x => tail (holonomy (rotate 1 ls x ∘ e))) 0 = 0 := by
   let L : ℝ := ∑ B ∈ ls.toFinset, ∑ i : Fin 4, ‖B (e i)‖
-  have hh (i : Fin 4) (B) (hb : B ∈ ls) : ‖B (e i)‖ ≤ L :=
-    (single_le_sum (f := fun j => ‖B (e j)‖) (fun _ _ => norm_nonneg _) (mem_univ i)).trans
-      (single_le_sum (f := fun C => ∑ j : Fin 4, ‖C (e j)‖)
-        (fun _ _ => by positivity) (List.mem_toFinset.mpr hb))
+  have hh (i : Fin 4) (B) (hb : B ∈ ls) : ‖B (e i)‖ ≤ L := by
+    have h₁ := single_le_sum (f := fun j => ‖B (e j)‖) (fun _ _ => norm_nonneg _) (mem_univ i)
+    have h₂ := single_le_sum (f := fun C : α → E →L[ℝ] Vector => ∑ j : Fin 4, ‖C (e j)‖)
+      (fun _ _ => sum_nonneg fun _ _ => norm_nonneg _) (List.mem_toFinset.mpr hb)
+    exact h₁.trans h₂
   have hh' := rotated_jet 1 ls e le_rfl zero_le_one (by unfold L; positivity)
     (by simp [holonomy]) hh
   exact ⟨hh'.1,fun k hk => hh'.zero (by omega)⟩

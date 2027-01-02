@@ -376,16 +376,29 @@ theorem period_lower (n : Axis → ℕ) [∀ i, NeZero (n i)] {β : ℝ} (hb : 0
   let w := wilson (unit n) β
   have hw : Invariant w := fun g U => by simp [w,wilson,action_gauge]
   have hc : Continuous (fun X : Config n => Tree.vary X (1 : Config n)) := by
-    refine continuous_pi fun l => ?_
-    unfold Tree.vary
-    split <;> fun_prop
+    apply continuous_pi
+    intro l
+    by_cases h : l ∈ Tree.tree n
+    · simp only [Tree.vary, h, ↓reduceIte]
+      exact continuous_const
+    · simp only [Tree.vary, h, ↓reduceIte]
+      exact (continuous_apply l).mul continuous_const
   have he := integral_map_of_stronglyMeasurable (μ := volume)
     (preserving_insert_seams (n := n)).measurable (w.continuous.comp hc).stronglyMeasurable
   simp only [preserving_insert_seams.map_eq,Function.comp_apply] at he
   have hu : Continuous (insertSeams (n := n)) := by
     refine continuous_pi fun l => ?_
-    unfold insertSeams seam ends
-    split_ifs <;> fun_prop
+    by_cases h : l ∈ Tree.selected n
+    · have hseam : Continuous (fun X : Config n => seam n (ends X) l) := by
+        by_cases he : l.1 l.2 = -1
+        · simp only [seam, he, ↓reduceIte]
+          exact (continuous_apply l.2).comp continuous_ends
+        · simp only [seam, he, ↓reduceIte]
+          exact continuous_const
+      simp only [insertSeams, h, ↓reduceIte]
+      exact (continuous_apply l).mul hseam
+    · simp only [insertSeams, h, ↓reduceIte]
+      exact continuous_apply l
   refine hi.symm.le.trans (le_trans ?_ (he.symm.trans (chart_integral hw 1)).le)
   refine integral_mono (integrable_continuous_fun _
     (F.continuous.mul (G.continuous.comp continuous_ends)))

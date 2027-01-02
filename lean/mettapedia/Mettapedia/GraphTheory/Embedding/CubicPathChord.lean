@@ -71,10 +71,10 @@ theorem incidentEdge_not_mem_chordCycle_of_mem_exteriorInterval_darts
       · exact Or.inr (lt_of_lt_of_le hright hafter)
     · change path.getVert coordinate ∈ incident.edge
       rw [← hbase, ← hincident]
-      simp [SimpleGraph.Dart.edge, Sym2.mem_iff]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge, Sym2.mem_iff]
   · intro hedge
     have hvertex : incident.fst ∈ (incident.edge : Sym2 V) := by
-      simp [SimpleGraph.Dart.edge, Sym2.mem_iff]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge, Sym2.mem_iff]
     rcases selected.exists_coordinate_between_of_mem_boundary_cycleWalk_edges
         hpath hregular selectedPosition
         ⟨incident.edge, incident.edge_mem⟩ hedge hvertex with

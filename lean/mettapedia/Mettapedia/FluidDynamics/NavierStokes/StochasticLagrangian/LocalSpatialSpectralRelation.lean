@@ -128,9 +128,11 @@ theorem laplacian_spectral_relation (chi : Wavevector → ℂ) (modes : Finset W
   have h := Finset.sum_congr (s₁ := (Finset.univ : Finset (Fin 3))) rfl
     (fun j _ ↦ second_spectral_relation chi modes u j x hg)
   dsimp only at h ⊢
-  simp only [strainLaplacian, projectorLaplacian, bottomEigenvalueLaplacian,
-    Fin.sum_univ_three] at h ⊢
-  convert! h using 1 <;>
-    simp only [add_mul, mul_add, smul_add, mul_smul] <;> module
+  have hsum := Finset.sum_smul (s := Finset.univ)
+    (f := fun j : Fin 3 ↦ bottomEigenvalueSecond chi modes u j x)
+    (x := bottomEigenlineProjector (spatialStrain modes (filteredVelocity chi u) x))
+  rw [bottomEigenvalueLaplacian, hsum]
+  simpa only [strainLaplacian, projectorLaplacian, Finset.sum_add_distrib, Finset.sum_mul,
+    Finset.mul_sum, Finset.smul_sum, mul_smul] using! h
 
 end Mettapedia.FluidDynamics.NavierStokes.LocalSpatialSpectralRelation

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.DeFinettiKernelInterface
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiKernelInterface
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
 
 /-!
 # Sequence-Kernel Permutation Cone and IID Prefix Kernels
@@ -10,12 +12,14 @@ This file adds:
    permutation commutation on singleton cylinder events.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.CategoryTheory
 
 open MeasureTheory
-open ProbabilityTheory
+open _root_.Mettapedia.ProbabilityTheory
 open Mettapedia.ProbabilityTheory.Exchangeability
 open Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
 

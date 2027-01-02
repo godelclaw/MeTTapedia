@@ -508,13 +508,21 @@ open Filter
 open scoped Matrix.Norms.Elementwise
 variable {n : ℕ}
 
+private theorem fineDensity_product (n : ℕ) (β : ℝ) (U : FineConfig n) :
+    fineDensity n β U = ∏ p : Plaquette 4 (doubleIndex n),
+      Real.exp (-β * SU2WilsonBlockIntegration.potential (holonomy (fun i => U (linkAt p i)))) := by
+  change (∏ p : Plaquette 4 (doubleIndex n),
+    Real.exp (-β * (if p ∈ Finset.univ then
+      plaquetteEnergy (fun i => U (linkAt p i)) else 0))) = _
+  apply Finset.prod_congr rfl
+  intro p hp
+  rw [if_pos hp]
+  rfl
+
 theorem neg_log_fineDensity (n : ℕ) (β : ℝ) (U : FineConfig n) :
     -Real.log (fineDensity n β U) = β * ∑ p : Plaquette 4 (doubleIndex n),
       SU2WilsonBlockIntegration.potential (holonomy (fun i => U (linkAt p i))) := by
-  simp only [fineDensity, WilsonLocalResponse.realDensity, model,
-    InhomogeneousWilsonCrossing.Model.masked, potential, plaquetteEnergy,
-    ContinuousMap.coe_mk, Finset.mem_univ, ↓reduceIte]
-  rw [← Real.exp_sum, Real.log_exp]
+  rw [fineDensity_product, ← Real.exp_sum, Real.log_exp]
   simp only [← Finset.mul_sum]
   ring
 
@@ -566,10 +574,14 @@ open scoped Matrix.Norms.Elementwise
 variable {n : ℕ}
 
 theorem fineDensity_one (n : ℕ) (β : ℝ) : fineDensity n β 1 = 1 := by
-  simp [fineDensity, WilsonLocalResponse.realDensity, model,
-    InhomogeneousWilsonCrossing.Model.masked, potential, plaquetteEnergy,
-    holonomy, SU2WilsonBlockIntegration.potential, specialUnitaryWilsonPotential,
-    Matrix.trace, Fin.sum_univ_two]
+  rw [fineDensity_product]
+  apply Finset.prod_eq_one
+  intro p _
+  have hp : SU2WilsonBlockIntegration.potential (1 : SU2) = 0 := by
+    have h := SU2WilsonBlockIntegration.traceScore_eq_potential_sub_one (1 : SU2)
+    rw [SU2WilsonBlockIntegration.traceScore_one] at h
+    linarith
+  simp [holonomy, hp]
 
 /-- Subtracting the reference action removes the exact coarse normalizer.
 The density here is relative to the fluctuation Haar measure. -/
@@ -1668,7 +1680,9 @@ theorem continuous_liftFrame (q : CoarseConfig n) : Continuous (liftFrame q) := 
   apply continuous_pi
   intro l
   dsimp only [liftFrame]
-  split <;> fun_prop
+  split
+  · exact (((continuous_apply _).comp continuous_fst).inv).mul continuous_const
+  · exact continuous_const
 
 theorem chart_boundaryCurve (S : Finset (Link 4 n)) (q c : CoarseConfig n)
     (f : Fluctuation n) (t : ℝ) :
@@ -2402,8 +2416,7 @@ end CartanAction
 
 theorem log_fineDensity_totalAction (n : ℕ) (β : ℝ) (U : FineConfig n) :
     Real.log (fineDensity n β U) = -β * totalAction (doubleIndex n) U := by
-  rw [totalAction_apply]
-  linarith [neg_log_fineDensity n β U]
+  rw [totalAction_apply, neg_mul, ← neg_log_fineDensity, neg_neg]
 
 theorem fineDensity_le_one (n : ℕ) {β : ℝ} (hβ : 0≤β) (U : FineConfig n) : fineDensity n β U≤1 := by
   rw [←Real.exp_log (fineDensity_pos n β U),log_fineDensity_totalAction]
@@ -2539,7 +2552,7 @@ theorem fineDensity_translation (y : Site 4 n) (β : ℝ) (U : FineConfig n) :
   have h1 := neg_log_fineDensity n β (fineMap y U)
   simp_rw [holonomy_translation] at h1
   rw [hs] at h1
-  linarith [neg_log_fineDensity n β U]
+  exact neg_injective (h1.trans (neg_log_fineDensity n β U).symm)
 
 /-- Coarse translations preserve the exact conditional law at identity retained
 field. No unrestricted single-site translation of the block chart is assumed. -/
@@ -2762,13 +2775,15 @@ theorem sum_section_relative_pair_length_sq (n : ℕ) (c : CoarseConfig n) (v w 
   rw [sum_section_pair_length_sq]
   apply Finset.sum_congr rfl
   intro l _
-  congr 1
-  congr 1
+  refine congrArg (fun z : SU2 => length z ^ 2) ?_
   change (v l*referenceField n c l)*(w l*referenceField n c l)⁻¹=v l*(w l)⁻¹
   group
 
 def relativeCoordinateAction (n : ℕ) (c : CoarseConfig n) : C(Field n,ℝ) :=
-  ⟨fun v => coordinateAction n (v*(referenceField n c)⁻¹),by fun_prop⟩
+  ⟨fun v => coordinateAction n (v*(referenceField n c)⁻¹), by
+    have hm : Continuous (fun v : Field n => v * (referenceField n c)⁻¹) :=
+      continuous_id.fun_mul continuous_const
+    exact (coordinateAction n).continuous.comp hm⟩
 
 theorem relativeCoordinateAction_eq_sum (n : ℕ) (c : CoarseConfig n) (v : Field n) :
     relativeCoordinateAction n c v=∑l : Link 4 (doubleIndex n),
@@ -3477,10 +3492,8 @@ theorem reduced_scaled_link_mean_square_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
     (∫ v, β*‖(sectionField n 1 v l).val-1‖^2 ∂reducedLaw n β 1) ≤ thermalLinkBudget := by
   let F : C(FineConfig n, ℝ) := ⟨fun U => β*length (U l)^2, by fun_prop⟩
   have he := integral_conditional_gaugeFix n β 1 F
-  change (∫ f, β*‖(gaugeFix (chart n (1,f)) l).val-1‖^2 ∂conditionalLaw n β 1) = _ at he
-  change (∫ v, F (sectionField n 1 v) ∂reducedLaw n β 1) ≤ thermalLinkBudget
-  rw [← he]
-  exact conditional_scaled_gaugeFix_mean_square_le n hβ l
+  have h := conditional_scaled_gaugeFix_mean_square_le n hβ l
+  exact he.ge.trans h
 
 /-- An identity-centered retained link has a deterministic background cost. -/
 theorem conditional_scaled_retained_link (n : ℕ) (β : ℝ) (c : CoarseConfig n)
@@ -3539,11 +3552,13 @@ def quadraticPlaquetteAction (n : ℕ) (p : Plaquette 4 (doubleIndex n)) : C(Fin
   ⟨fun U => (1/4:ℝ)*matrixSquare (linearPlaquette (fun i => gaugeFix U (linkAt p i))), by
     have hc (i : Fin 4) : Continuous (fun U : FineConfig n => increment (gaugeFix U (linkAt p i))) := by
       unfold increment
-      exact (continuous_subtype_val.comp ((continuous_apply _).comp continuous_gaugeFix)).sub continuous_const
+      have ht := (continuous_apply (linkAt p i)).comp (continuous_gaugeFix (n := n) (E := SU2))
+      have hs := (continuous_subtype_val.comp ht).sub (continuous_const (y := 1))
+      exact hs
     have hl : Continuous (fun U : FineConfig n => linearPlaquette (fun i => gaugeFix U (linkAt p i))) :=
       ((hc 0).add (hc 1)).sub (hc 2) |>.sub (hc 3)
     simp_rw [← norm_sq_eq_matrixSquare]
-    convert (continuous_const.mul (hl.norm.pow 2)) using 1 <;> rfl⟩
+    exact (continuous_const (y := (1/4:ℝ))).mul (hl.norm.pow 2)⟩
 
 /-- A vanishing integrated error for bounded Lipschitz tests of normalized
 local energies. Both energies are evaluated under the actual Wilson law.
@@ -3804,7 +3819,9 @@ theorem conditional_remainder_sq_le_of_sixth (n : ℕ) {β C : ℝ} (hβ : 0 < �
     convert h using 1 <;> try rfl
     change (_ - β*((1/4:ℝ)*_))^2=(_-(β/4)*_)^2
     ring
-  have h := integral_mono (IntegralKernel.integrable_continuous_fun _ (by fun_prop))
+  have hu := ((((plaquetteAction p).continuous.comp hc).const_mul β).sub
+    (((quadraticPlaquetteAction n p).continuous.comp hc).const_mul β)).pow 2
+  have h := integral_mono (IntegralKernel.integrable_continuous_fun _ hu)
     ((integrable_finsetSum _ (fun i _ => hi i)).const_mul (74529/β)) hp
   rw [integral_const_mul,integral_finsetSum _ (fun i _ => hi i)] at h
   apply h.trans
@@ -3903,9 +3920,19 @@ theorem source_eq (n : ℕ) (β t : ℝ) (p : Plaquette 4 (doubleIndex n)) :
     (fun g U => by simp only [F,ContinuousMap.coe_mk,plaquetteAction_gauge])
   rw [WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition_single,
     WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition_false]
-  simp only [F,ContinuousMap.coe_mk,pin_eq,density_eq,plaquetteAction_apply,
-    WilsonReflectionPositivity.Lattice.plaquetteValue,MeasureTheory.volume_pi,mul_comm] at h ⊢
-  convert h using 1 <;> try rfl
+  refine h.trans ?_
+  apply congrArg₂ (· / ·)
+  · apply integral_congr_ae
+    filter_upwards with U
+    rw [pin_eq, density_eq, mul_comm]
+    have hV := plaquetteAction_apply p
+      (WilsonReflectionPositivity.Lattice.pin (WilsonReflectionPositivity.Lattice.skeleton 3 (n+1)) U)
+    exact congrArg (fun z : ℝ => Real.exp (t*β*z) *
+      WilsonReflectionPositivity.Lattice.density (d:=3) (n:=n+1) potential β
+        (WilsonReflectionPositivity.Lattice.pin (WilsonReflectionPositivity.Lattice.skeleton 3 (n+1)) U)) hV
+  · apply integral_congr_ae
+    filter_upwards with U
+    rw [pin_eq, density_eq]
 
 end ReflectionSource
 /-- The exponential source scale pays the dissemination multiplicity sixteen. -/
@@ -4114,6 +4141,15 @@ def disseminatedAction {n : ℕ} (p : Plaquette 4 (doubleIndex n))
       intro x _
       split_ifs <;> fun_prop⟩
 
+private theorem disseminatedAction_source {n : ℕ} (p : Plaquette 4 (doubleIndex n))
+    (σ : Site 4 (doubleIndex n) → Bool) (U : FineConfig n) :
+    disseminatedAction p σ U = Chessboard.weighted σ (fun x =>
+      WilsonReflectionPositivity.Lattice.plaquetteValue (d:=3) (n:=n+1)
+        SU2WilsonBlockIntegration.potential
+        (WilsonReflectionPositivity.Lattice.Dissemination.mark (d:=3) (n:=n+1) p x) U) := by
+  exact congrArg (Chessboard.weighted σ) (funext fun x => plaquetteAction_apply
+    (WilsonReflectionPositivity.Lattice.Dissemination.mark (d:=3) (n:=n+1) p x) U)
+
 theorem disseminatedAction_gauge {n : ℕ} (p : Plaquette 4 (doubleIndex n))
     (σ : Site 4 (doubleIndex n) → Bool) (g : Site 4 (doubleIndex n) → SU2) (U : FineConfig n) :
     disseminatedAction p σ (WilsonDyadicGeometry.gaugeAct g U)=disseminatedAction p σ U := by
@@ -4132,10 +4168,18 @@ theorem pattern_source_eq (n : ℕ) (β t : ℝ) (p : Plaquette 4 (doubleIndex n
     (fun g U => by simp only [F,ContinuousMap.coe_mk,disseminatedAction_gauge])
   rw [WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition_false]
   unfold WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition
-  simp only [F,ContinuousMap.coe_mk,ReflectionSource.pin_eq,ReflectionSource.density_eq,
-    disseminatedAction,ContinuousMap.coe_mk,plaquetteAction_apply,
-    WilsonReflectionPositivity.Lattice.plaquetteValue,MeasureTheory.volume_pi,mul_comm] at h ⊢
-  convert h using 1 <;> try rfl
+  refine h.trans ?_
+  apply congrArg₂ (· / ·)
+  · apply integral_congr_ae
+    filter_upwards with U
+    rw [ReflectionSource.pin_eq, ReflectionSource.density_eq, mul_comm]
+    let V := WilsonReflectionPositivity.Lattice.pin (WilsonReflectionPositivity.Lattice.skeleton 3 (n+1)) U
+    exact congrArg (fun z : ℝ => Real.exp (t*β*z) *
+      WilsonReflectionPositivity.Lattice.density (d:=3) (n:=n+1)
+        SU2WilsonBlockIntegration.potential β V) (disseminatedAction_source p σ V)
+  · apply integral_congr_ae
+    filter_upwards with U
+    rw [ReflectionSource.pin_eq, ReflectionSource.density_eq]
 
 /-- The logarithmic source budget grows only with the selected cells, before
 any volume is chosen. This includes repeated marks according to their actual
@@ -4432,17 +4476,20 @@ theorem wilsonPartition_scaleTwo_comparison (n : ℕ) {β : ℝ} (hβ : 0≤β) 
   have int {f : CoarseConfig n → ℝ} (hf : Continuous f) : Integrable f volume :=
     CompactTransferGap.IntegralKernel.integrable_continuous_fun _ hf
   constructor
-  · have h := integral_mono (int (by fun_prop : Continuous (fun c : CoarseConfig n =>
-        Real.exp (-8*β*totalAction n c)*(Thermal.laplace (512*β))^Fintype.card (TreeGauge.CoTreeLink n))))
+  · have hc := (((totalAction n).continuous.const_mul (-8*β)).rexp).mul
+      (continuous_const (y := (Thermal.laplace (512*β))^Fintype.card (TreeGauge.CoTreeLink n)))
+    have h := integral_mono (int hc)
       (int (coarseDensity n β).continuous) (fun c => (TreeGauge.retained_partition_comparison n hβ c).1)
+    simp only [Pi.mul_apply] at h
     rw [integral_mul_const] at h
     have he : (-8)*β=-(8*β) := by ring
     rw [he] at h
     simpa only [mul_comm,wilsonPartition] using h
-  · have h := integral_mono (int (coarseDensity n β).continuous)
-      (int (by fun_prop : Continuous (fun c : CoarseConfig n =>
-        Real.exp (-(β/8)*totalAction n c)*(Thermal.laplace (β/8192))^Fintype.card (TreeGauge.CoTreeLink n))))
+  · have hc := (((totalAction n).continuous.const_mul (-(β/8))).rexp).mul
+      (continuous_const (y := (Thermal.laplace (β/8192))^Fintype.card (TreeGauge.CoTreeLink n)))
+    have h := integral_mono (int (coarseDensity n β).continuous) (int hc)
       (fun c => (TreeGauge.retained_partition_comparison n hβ c).2)
+    simp only [Pi.mul_apply] at h
     rw [integral_mul_const] at h
     simpa only [mul_comm,wilsonPartition] using h
 
@@ -4726,7 +4773,7 @@ lemma chartWeight_half_ge {β : ℝ} (hβ : 0≤β) (A : Fin 4 → Vector)
     have hnorm : ‖A‖≤Real.pi/2 := by simpa only [Metric.mem_closedBall,dist_zero_right] using hA
     exact fun i => (norm_le_pi_norm A i).trans hnorm
   have hJ : productJacobian A≤productJacobian ((1/2:ℝ) • A) :=
-    Finset.prod_le_prod (fun _ _ => haarJacobian_nonneg _) (fun i _ => haarJacobian_half_ge (A i))
+    Finset.prod_le_prod₀ (fun _ _ => haarJacobian_nonneg _) (fun i _ => haarJacobian_half_ge (A i))
   have hS := mul_le_mul_of_nonneg_left (action_half_le A hn) hβ
   have hE : weight (β/4) (fun i => expChart (A i))≤weight β (fun i => expChart (((1/2:ℝ) • A) i)) := by
     change Real.exp (-(β/4)*action (fun i => expChart (A i)))≤Real.exp (-β*action (fun i => expChart ((1/2:ℝ) • A i)))
@@ -5127,7 +5174,11 @@ def relativeAction {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL 
   ∑l,potential (v l*(referenceFree hL c l)⁻¹)
 
 @[fun_prop] lemma continuous_relativeAction {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) :
-    Continuous (relativeAction hL c) := by unfold relativeAction;fun_prop
+    Continuous (relativeAction hL c) := by
+  unfold relativeAction
+  apply continuous_finsetSum
+  intro l _
+  exact potential.continuous.comp ((continuous_apply l).mul continuous_const)
 
 lemma relativeAction_eq_sum {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2) :
     relativeAction hL c v=∑l : Link L,potential (rootedField hL c v l*(referenceLift hL c l)⁻¹) := by
@@ -5375,8 +5426,8 @@ lemma coarse_log_cost {L : ℕ} {β B : ℝ} (hβ : 0<β)
 /-- Constants precede every positive finite side and every positive coupling. -/
 theorem log_partition_half_le (L : ℕ) (hL : 1≤L) {β : ℝ} (hβ : 0<β) :
     Real.log (partition L (β/2))-Real.log (partition L β)≤partitionCost*(L:ℝ)^4 := by
-  induction L using Nat.strong_induction_on generalizing β with
-  | h L ih =>
+  induction L using Nat.strongRecOn generalizing β with
+  | ind L ih =>
     by_cases h1 : L=1
     · subst L
       have h:=Real.log_le_log (partition_pos 1 (β/2)) (partition_one_half hβ.le)
@@ -5438,10 +5489,16 @@ lemma pattern_source_eq (n : ℕ) (β t : ℝ) (p : Plaquette 4 (doubleIndex n))
   change (∫U,F U ∂fineLaw n β)=_
   rw [h]
   unfold Lattice.Dissemination.Full.sourcePartition expectation
-  simp only [F,ContinuousMap.coe_mk,ReflectionSource.density_eq,disseminatedAction,
-    plaquetteAction_apply,Lattice.plaquetteValue,MeasureTheory.volume_pi,mul_comm,
-    Chessboard.weighted_false,mul_zero,Real.exp_zero,one_mul]
-  rfl
+  apply congrArg₂ (· / ·)
+  · apply integral_congr_ae
+    filter_upwards with U
+    rw [ReflectionSource.density_eq, mul_comm]
+    exact congrArg (fun z : ℝ => Real.exp (t*β*z) *
+      Lattice.density (d:=3) (n:=n+1) potential β U) (disseminatedAction_source p σ U)
+  · apply integral_congr_ae
+    filter_upwards with U
+    rw [ReflectionSource.density_eq, Chessboard.weighted_false, mul_zero,
+      Real.exp_zero, one_mul]
 
 lemma log_partition_per_site_le (n : ℕ) {β : ℝ} (hβ : 0<β) :
     (Real.log (wilsonPartition (doubleIndex n) (β/2))-Real.log (wilsonPartition (doubleIndex n) β))/

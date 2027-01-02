@@ -154,6 +154,7 @@ theorem coordinate_second_moment_at_min {p r : ℝ} (hp : 0≤p) (hr : 0<r)
   exact h.trans (mul_le_mul_of_nonneg_left (weight_mass_le n o)
     (by positivity [WilsonComplementaryReserve.conditionalRate_pos]))
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 theorem reference_source_at_minimum {p r : ℝ} (hp : 0≤p) (hr : 0<r)
     (R : Chart) {n : ℕ} (hn : R.n=doubleIndex n) {α : ℝ} (hα4 : 4≤α) (hα8 : α≤8)
     (V : Field n) (hbase : hn ▸ R.retained=WilsonBlockGauge.referenceLift V)

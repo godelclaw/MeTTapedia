@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.Core
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.OSLF.PathMap.Core
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Data.Finset.Card
 
 /-!
 # PathMap ↔ PLN BinaryEvidence Bridge
@@ -44,9 +46,9 @@ Each PathMap operation corresponds to an BinaryEvidence relationship:
 - `prestrict` (prefix-filter) : partition of evidence by context
 - `psubtract` (difference): evidence-decreasing (monotone)
 
-## Relationship to `BinaryWorldModel` (PLNWorldModel.lean)
+## Relationship to `BinaryWorldModel` (BinaryWorldModel.lean)
 
-The `BinaryWorldModel` typeclass (`PLNWorldModel.lean`) requires `evidence_add` to hold for
+The `BinaryWorldModel` typeclass (`BinaryWorldModel.lean`) requires `evidence_add` to hold for
 **all** store combinations: `ev(W₁ + W₂, q) = ev(W₁, q) ⊕ ev(W₂, q)`.
 
 `PathMapWorldModel` only requires additivity for **disjoint** stores (`pmeet = .none`).
@@ -59,10 +61,12 @@ duplicates), where `+` is genuine multiset sum and disjoint-union coincides with
 This extension is left for future work.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.PathMap.PLNBridge
 
 open Mettapedia.PathMap
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 /-! ## Section 1: BinaryEvidence Extraction -/
@@ -236,7 +240,7 @@ noncomputable instance {α : Type*} [DecidableEq α] :
       have hcard0 : ¬(W₁ ∩ W₂).card = 0 := by
         have := Finset.card_pos.mpr ⟨x, Finset.mem_inter.mpr ⟨hx1, hx2⟩⟩; omega
       simp only [PathMapLattice.pmeet] at hMeetNone
-      rw [if_neg hcard0] at hMeetNone
+      rw [ite_eq_right hcard0] at hMeetNone
       split_ifs at hMeetNone
     -- pjoin resolves to W₁ ∪ W₂ in all cases (each subset case degenerates)
     have hResolve : (PathMapLattice.pjoin W₁ W₂ : AlgebraicResult (Finset α)).resolve W₁ W₂ =
@@ -257,7 +261,6 @@ noncomputable instance {α : Type*} [DecidableEq α] :
 
 /-! ## Section 8: Connection to PLN STV -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The PLN strength (truth value) derived from a PathMap store equals
     the empirical hit rate: the fraction of store paths matching the query.
 
@@ -271,6 +274,8 @@ theorem finsetPathEvidence_strength {α : Type*} [DecidableEq α] (W q : Finset 
   simp only [BinaryEvidence.toStrength, finsetPathEvidence, BinaryEvidence.total]
   have hTotal : ((W ∩ q).card : ℝ≥0∞) + (W \ q).card = W.card := by
     exact_mod_cast Finset.card_inter_add_card_sdiff W q
-  rw [if_neg (by rw [hTotal]; exact hW), hTotal]
+  change (if ((W ∩ q).card : ℝ≥0∞) + (W \ q).card = 0 then 0
+    else (W ∩ q).card / (((W ∩ q).card : ℝ≥0∞) + (W \ q).card)) = _
+  rw [hTotal, ite_eq_right hW]
 
 end Mettapedia.OSLF.PathMap.PLNBridge

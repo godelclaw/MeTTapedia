@@ -148,7 +148,7 @@ theorem output_peak (k : ℕ) (hs : 0 ≤ s) (P : Set (Box n))
     rw [← prod_mul_prod_compl (kept P),mul_comm (Real.exp _),Real.exp_nat_mul]
     apply mul_le_mul_of_nonneg_left _ (prod_nonneg fun _ _ => (rho_pos ..).le)
     rw [← prod_const]
-    exact prod_le_prod (fun _ _ => (rho_pos ..).le)
+    exact prod_le_prod₀ (fun _ _ => (rho_pos ..).le)
       (fun _ _ => peak_bound hs (norm_mean_le ..) _)
   rw [← update_one,mass_update _ W (O := ∅) (fun _ _ _ _ _ _ => rfl),update_apply,
     ← integral_const_mul]

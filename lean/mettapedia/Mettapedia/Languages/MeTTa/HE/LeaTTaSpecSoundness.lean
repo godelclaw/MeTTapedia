@@ -1,5 +1,31 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaLoopPersistence
-import Mettapedia.Languages.MeTTa.HE.SigmaCanonicalTransfer
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaLoopPersistence
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaLoopPersistence
+public import Mettapedia.Languages.MeTTa.HE.SigmaCanonicalTransfer
+import all Mettapedia.Languages.MeTTa.HE.SigmaCanonicalTransfer
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 /-!
 # Direct repaired-LeaTTa soundness assembly
@@ -2261,10 +2287,7 @@ private theorem addValRaw_fresh_canonicallyPrincipal
     Metta.Bindings.lookupVal
         (Metta.Bindings.addEqRaw bindings left right) key =
       Metta.Bindings.lookupVal bindings key := by
-  by_cases heq : left = right
-  · subst right
-    simp [Metta.Bindings.addEqRaw]
-  · simp [Metta.Bindings.addEqRaw, heq, Metta.Bindings.lookupVal]
+  exact Metta.Bindings.lookupVal_addEqRaw bindings left right key
 
 private theorem mem_eqClass_addEqRaw_of_mem
     {bindings : Metta.Bindings} {left right start finish : String}
@@ -2275,15 +2298,12 @@ private theorem mem_eqClass_addEqRaw_of_mem
   apply hmem.mono
   intro x y hadj
   rw [EqualityClosure.edgeGraph_adj_iff] at hadj ⊢
-  by_cases heq : left = right
-  · subst right
-    simpa [Metta.Bindings.addEqRaw] using hadj
-  · simp only [Metta.Bindings.addEqRaw, beq_iff_eq, heq,
-      ↓reduceIte, leaEqualityEdges, List.mem_cons]
-    refine ⟨hadj.1, ?_⟩
-    rcases hadj.2 with hforward | hreverse
-    · exact Or.inl (Or.inr hforward)
-    · exact Or.inr (Or.inr hreverse)
+  refine ⟨hadj.1, ?_⟩
+  rcases hadj.2 with hforward | hreverse
+  · exact Or.inl (leaEqualityEdges_addEqRaw_old
+      bindings left right hforward)
+  · exact Or.inr (leaEqualityEdges_addEqRaw_old
+      bindings left right hreverse)
 
 private theorem reachable_cons_of_not_reachable_left
     {edges : List (String × String)} {left right start finish : String}
@@ -2348,13 +2368,24 @@ private theorem classValue_source_of_addEqRaw_of_not_joined
   refine ⟨storedKey, ?_, ?_⟩
   · apply mem_leaEqClassOrdered_iff.mpr
     rw [mem_leaEqClass_iff_reachable]
-    apply reachable_cons_of_not_reachable_left
-    · simpa [mem_leaEqClass_iff_reachable,
-        Metta.Bindings.addEqRaw, hne, leaEqualityEdges] using hnot
-    · have hreach :=
-          mem_leaEqClass_iff_reachable.mp
-            (mem_leaEqClassOrdered_iff.mp hclass)
-      simpa [Metta.Bindings.addEqRaw, hne, leaEqualityEdges] using hreach
+    have hgraph :
+        EqualityClosure.edgeGraph
+            (leaEqualityEdges (Metta.Bindings.addEqRaw bindings left right)) =
+          EqualityClosure.edgeGraph ((left, right) :: leaEqualityEdges bindings) := by
+      ext x y
+      simp only [EqualityClosure.edgeGraph_adj_iff, List.mem_cons]
+      rw [mem_leaEqualityEdges_addEqRaw_iff bindings hne,
+        mem_leaEqualityEdges_addEqRaw_iff bindings hne]
+      aesop
+    have hnotReach :
+        ¬(EqualityClosure.edgeGraph
+            (leaEqualityEdges (Metta.Bindings.addEqRaw bindings left right))).Reachable
+          start left := by
+      simpa [mem_leaEqClass_iff_reachable] using hnot
+    have hreach := mem_leaEqClass_iff_reachable.mp
+      (mem_leaEqClassOrdered_iff.mp hclass)
+    rw [hgraph] at hnotReach hreach
+    exact reachable_cons_of_not_reachable_left hnotReach hreach
   · simpa using hlookup
 
 private theorem mettaClassValueEquations_pair_eq
@@ -2537,7 +2568,7 @@ private theorem addEqRaw_nochange_canonicallyPrincipal
       simpa [chi, applyClassSolution] using hnew
   have hnewEquality : chi left = chi right := by
     apply leaClassSolution_satisfies_equalities houtLoop left right
-    simp [Metta.Bindings.addEqRaw, hne]
+    exact Metta.Bindings.eq_mem_addEqRaw bindings left right hne
   apply canonicallyPrincipal_of_canonical_satisfied
   · exact (leaBindingSatisfied_addEqRaw_iff
       chi bindings left right).mpr ⟨hsourceSatisfied, hnewEquality⟩
@@ -3715,7 +3746,7 @@ solution theory. -/
 theorem leaMatch_observational_sound_of_satisfiable
     {query pattern : Atom} {leaOut : Metta.Bindings}
     (hlea : leaOut ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query))
+      (encodeModelAtom pattern) (encodeModelAtom query))
     (hsatisfiable : ∃ valuation : String → Metta.Atom,
       LeaBindingSatisfied valuation leaOut) :
     ∃ specOut,
@@ -3725,17 +3756,17 @@ theorem leaMatch_observational_sound_of_satisfiable
         LeaBindingSolutionTheoryEquiv specOut leaOut := by
   obtain ⟨valuation, hleaSatisfied⟩ := hsatisfiable
   have hmettaEquation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom pattern, toLeaTTaAtom query) :=
+      (encodeModelAtom pattern, encodeModelAtom query) :=
     (leaMatchAtoms_solution_iff valuation
-      (toLeaTTaAtom_noFloat pattern)
-      (toLeaTTaAtom_noFloat query) hlea).mp hleaSatisfied
+      (encodeModelAtom_noFloat pattern)
+      (encodeModelAtom_noFloat query) hlea).mp hleaSatisfied
   have hspecEquation : HEAtomEquationSatisfied valuation query pattern := by
     simpa [HEAtomEquationSatisfied, MettaEquationSatisfied] using
       hmettaEquation.symm
   obtain ⟨specOut, hspec, _hspecSatisfied⟩ :=
     Spec.Match.Completeness.exists_specMatch_of_solution hspecEquation
   exact ⟨specOut, hspec,
-    Spec.Match.SolutionTheory.specMatch_leaMatch_solutionTheoryEquiv
+    LeaTTaSpecConformance.specMatch_leaMatch_solutionTheoryEquiv
       hspec hlea⟩
 
 /-- **Direct repaired-LeaTTa observational soundness.**  Every executable
@@ -3745,7 +3776,7 @@ complete binding solution theory. -/
 theorem leaMatch_observational_sound
     {query pattern : Atom} {leaOut : Metta.Bindings}
     (hlea : leaOut ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query)) :
+      (encodeModelAtom pattern) (encodeModelAtom query)) :
     ∃ specOut,
       Spec.Match.Merge.MatchRel
           Spec.Match.Merge.equalityGroundedSemantic
@@ -3753,8 +3784,8 @@ theorem leaMatch_observational_sound
         LeaBindingSolutionTheoryEquiv specOut leaOut := by
   apply leaMatch_observational_sound_of_satisfiable hlea
   exact leaMatchAtoms_output_satisfiable
-    (toLeaTTaAtom_noFloat pattern)
-    (toLeaTTaAtom_noFloat query) hlea
+    (encodeModelAtom_noFloat pattern)
+    (encodeModelAtom_noFloat query) hlea
 
 /-- **Repaired-LeaTTa ↔ specification observational conformance seal.**  The
 first projection is direct soundness of every public LeaTTa output.  The
@@ -3765,7 +3796,7 @@ theorem specLeaMatch_observational_conformance
     (query pattern : Atom) :
     (∀ {leaOut : Metta.Bindings},
       leaOut ∈ Metta.matchAtoms
-          (toLeaTTaAtom pattern) (toLeaTTaAtom query) →
+          (encodeModelAtom pattern) (encodeModelAtom query) →
         ∃ specOut,
           Spec.Match.Merge.MatchRel
               Spec.Match.Merge.equalityGroundedSemantic
@@ -3778,7 +3809,7 @@ theorem specLeaMatch_observational_conformance
         VarsDisjoint query pattern →
           ∃ leaOut,
             leaOut ∈ Metta.matchAtoms
-                (toLeaTTaAtom pattern) (toLeaTTaAtom query) ∧
+                (encodeModelAtom pattern) (encodeModelAtom query) ∧
               LeaBindingSolutionTheoryEquiv specOut leaOut) := by
   constructor
   · intro leaOut hlea
@@ -3791,10 +3822,10 @@ spec atom pair outside expression/expression matching. -/
 theorem leaMatch_observational_sound_leaf
     {query pattern : Atom} {leaOut : Metta.Bindings}
     (hlea : leaOut ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query))
+      (encodeModelAtom pattern) (encodeModelAtom query))
     (_hleaf : ¬∃ patterns queries,
-      toLeaTTaAtom pattern = .expr patterns ∧
-        toLeaTTaAtom query = .expr queries) :
+      encodeModelAtom pattern = .expr patterns ∧
+        encodeModelAtom query = .expr queries) :
     ∃ specOut,
       Spec.Match.Merge.MatchRel
           Spec.Match.Merge.equalityGroundedSemantic
@@ -3803,3 +3834,5 @@ theorem leaMatch_observational_sound_leaf
   exact leaMatch_observational_sound hlea
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
+
+end

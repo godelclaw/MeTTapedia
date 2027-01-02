@@ -24,7 +24,11 @@ The predicate is stated on atoms only — no interpreter state, no `World` —
 so it can index specification-side judgments without importing the runtime
 carrier.
 -/
-import Mettapedia.Languages.MeTTa.HE.StateComponentAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.HE.StateComponentAlgebra
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.StateFreeFragment
 
@@ -320,7 +324,7 @@ theorem stateOpFreeList_append :
     exact ⟨has.1, stateOpFreeList_append has.2 hbs⟩
 
 /-- Once mutation-head symbols themselves are excluded, expression closure is
-exactly child-list closure; the explicit head clause is a convenient runtime
+exactly child-list closure; the explicit head case is a convenient runtime
 eliminator, not an additional restriction. -/
 theorem stateOpFree_expr_iff_list {atoms : List Atom} :
     StateOpFree (.expr atoms) ↔ StateOpFreeList atoms := by
@@ -413,18 +417,20 @@ theorem stateOpFree_resolveStates (world : Metta.Minimal.World)
     ∀ atom, StateOpFree atom →
       StateOpFree (Metta.Minimal.resolveStates world atom) := by
   intro atom
-  fun_induction Metta.Minimal.resolveStates world atom <;> intro safe
+  induction atom using Metta.Minimal.resolveStates.induct world <;> intro safe
   case case1 id value lookup =>
-    exact worldSafe.stateCells id.toNat value lookup
+    simpa [Metta.Minimal.resolveStates, lookup] using
+      worldSafe.stateCells id.toNat value lookup
   case case2 id lookup =>
-    exact safe
+    simpa [Metta.Minimal.resolveStates, lookup] using safe
   case case3 atoms notHandle inductionHypothesis =>
+    simp only [Metta.Minimal.resolveStates]
     apply stateOpFree_expr_iff_list.mpr
     exact stateOpFreeList_map safe.2 (by
       intro child member childSafe
       exact inductionHypothesis child member childSafe)
   case case4 atom first second =>
-    exact safe
+    simpa [Metta.Minimal.resolveStates, first, second] using safe
 
 /-- State wrapping used by type preparation preserves the fragment. -/
 theorem stateOpFree_wrapStates (world : Metta.Minimal.World)
@@ -432,20 +438,22 @@ theorem stateOpFree_wrapStates (world : Metta.Minimal.World)
     ∀ atom, StateOpFree atom →
       StateOpFree (Metta.Minimal.wrapStates world atom) := by
   intro atom
-  fun_induction Metta.Minimal.wrapStates world atom <;> intro safe
+  induction atom using Metta.Minimal.wrapStates.induct world <;> intro safe
   case case1 id value lookup =>
+    simp only [Metta.Minimal.wrapStates, lookup]
     apply stateOpFree_expr_iff_list.mpr
     exact ⟨by simp [StateOpFree, worldMutatingHeads],
       ⟨worldSafe.stateCells id.toNat value lookup, trivial⟩⟩
   case case2 id lookup =>
-    exact safe
+    simpa [Metta.Minimal.wrapStates, lookup] using safe
   case case3 atoms notHandle inductionHypothesis =>
+    simp only [Metta.Minimal.wrapStates]
     apply stateOpFree_expr_iff_list.mpr
     exact stateOpFreeList_map safe.2 (by
       intro child member childSafe
       exact inductionHypothesis child member childSafe)
   case case4 atom first second =>
-    exact safe
+    simpa [Metta.Minimal.wrapStates, first, second] using safe
 
 /-- The complete type-preparation pipeline is state-operation-free. -/
 theorem stateOpFree_typePrep (world : Metta.Minimal.World)
@@ -524,7 +532,7 @@ theorem not_groundingTableStateOpFree_mutating_error :
   simp [GroundedOutcomeStateOpFree, worldMutatingHeads] at emitted
 
 /-- Negative: a mutating control symbol is excluded even while it is inert
-data.  This conservative clause is required for evaluator closure because
+data.  This conservative case is required for evaluator closure because
 `cons-atom` can promote a symbol value into expression-head position. -/
 theorem not_stateOpFree_mutating_symbol :
     ¬StateOpFree (.sym "add-atom") := by

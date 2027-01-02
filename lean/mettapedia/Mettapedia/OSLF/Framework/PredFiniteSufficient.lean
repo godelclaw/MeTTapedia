@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
-import Mettapedia.OSLF.Framework.ImageFinite
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
+public import Mettapedia.OSLF.Framework.ImageFinite
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Positive Sufficient Condition for Predecessor-Finiteness
@@ -12,7 +14,7 @@ predecessor-finiteness fails globally) with a positive characterization for
 the reflection-free generated relation:
 
 A `LanguageDef` is **predecessor-finite-safe** when every rewrite rule has
-`isMatchCorrect` LHS and RHS (no `.subst` or `.collection` nodes), is
+`isMatchCorrect` LHS and RHS (no binders, `.subst`, or `.collection` nodes), is
 variable-preserving (every LHS free variable appears in the RHS), and has no
 premises.  The last condition rules out contextual recursion semantically,
 without inspecting any particular `Pattern` representation constructor.
@@ -21,13 +23,12 @@ Under this condition the predecessor set of any term is finite:
 `matchPattern r.right q` gives a finite list of candidate binding sets,
 and each determines a unique predecessor via `applyBindings bs r.left`.
 
-## LLM Primer: WF-recursive equation lemmas
-`applyBindings`, `freeVars`, `matchPattern` are WF-recursive. They do NOT
-reduce via `rfl`, `decide`, or `simp [fn]`. Use `conv_lhs => rw [fn.eq_def]`
-to unfold one level, then iota-reduce on concrete constructors.
-`isMatchCorrectAux`/`isMatchCorrectListAux` are `mutual`-recursive and DO
-reduce via `rfl`/`simp`/`decide` for concrete constructors.
+The collection-rest behavior of `freeVars` does not enlarge this theorem's
+domain: its hypotheses exclude collections and binders altogether.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PredFiniteSufficient
 
@@ -110,7 +111,7 @@ private theorem isMatchCorrectListAux_iff (l : List Pattern) :
 /-! ## Sufficient Condition -/
 
 /-- A rewrite rule is predecessor-finite-safe:
-1. Both LHS and RHS are `isMatchCorrect` (no `.subst`, no `.collection`).
+1. Both sides are `isMatchCorrect` (no binders, `.subst`, or `.collection`).
 2. Variable-preserving: every free variable in the LHS appears in the RHS.
 3. No premises: binding expansion is trivial. -/
 structure RulePredFiniteSafe (r : RewriteRule) : Prop where
@@ -146,6 +147,10 @@ theorem step_decomposes_of_langPredFiniteSafe
     cases hprem
     simp only [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_syntactic]
       at hq
+    rw [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings,
+      Mettapedia.OSLF.MeTTaIL.Match.applyBindingsScoped_zero_of_binderFree _ _ _
+        (Mettapedia.OSLF.MeTTaIL.Match.binderFree_of_isMatchCorrectAux _
+          (hSafe.rulesSafe r hr).rhsMatchCorrect)] at hq
     exact ⟨r, hr, initialBindings, hbs, hq⟩
 
 theorem applyPremisesWithEnv_nil
@@ -207,7 +212,11 @@ theorem mergeBindings_some_of_valued
 /-! ## matchPattern Completeness for isMatchCorrect Patterns -/
 
 private theorem sizeOf_pattern_pos' (p : Pattern) : 0 < sizeOf p := by
-  cases p <;> simp [sizeOf, Pattern._sizeOf_1]
+  cases p <;>
+    simp only [Pattern.bvar.sizeOf_spec, Pattern.fvar.sizeOf_spec,
+      Pattern.apply.sizeOf_spec, Pattern.lambda.sizeOf_spec,
+      Pattern.multiLambda.sizeOf_spec, Pattern.subst.sizeOf_spec,
+      Pattern.collection.sizeOf_spec] <;> omega
 
 private theorem matchPattern_complete_aux (n : Nat) :
     (∀ (pat : Pattern) (bs : Bindings),
@@ -230,7 +239,7 @@ private theorem matchPattern_complete_aux (n : Nat) :
         refine ⟨[], ?_, fun _ _ h => nomatch h⟩
         simp [matchArgs]
       | cons p _ =>
-        exact absurd hle (by simp [sizeOf, List._sizeOf_1])⟩
+        exact absurd hle (by simp [List.cons.sizeOf_spec])⟩
   | succ m ih =>
     obtain ⟨ih_pat, ih_args⟩ := ih
     refine ⟨?_, ?_⟩
@@ -246,12 +255,12 @@ private theorem matchPattern_complete_aux (n : Nat) :
           | tail _ htl => exact nomatch htl
       | .bvar k =>
         refine ⟨[], ?_, fun _ _ h => nomatch h⟩
-        rw [applyBindings_bvar, matchPattern_bvar, if_pos (beq_self_eq_true k)]
+        rw [applyBindings_bvar, matchPattern_bvar, ite_eq_left (beq_self_eq_true k)]
         exact List.mem_cons_self ..
       | .apply c args =>
         simp only [isMatchCorrectAux] at hmc
         have hargs_mc := (isMatchCorrectListAux_iff args).mp hmc
-        rw [applyBindings_apply, matchPattern_apply, if_pos]
+        rw [applyBindings_apply, matchPattern_apply, ite_eq_left]
         · have hle' : sizeOf args ≤ m := by
             have : sizeOf args < sizeOf (Pattern.apply c args) := by
               decreasing_trivial
@@ -277,7 +286,7 @@ private theorem matchPattern_complete_aux (n : Nat) :
           omega
         have hle_as : sizeOf as ≤ m := by
           have : sizeOf as < sizeOf (a :: as) := by
-            simp [sizeOf, List._sizeOf_1]
+            simp [List.cons.sizeOf_spec]
           omega
         obtain ⟨hb, hhb_mem, hhb_val⟩ := ih_pat a bs hle_a hmc_a
         obtain ⟨tb, htb_mem, htb_val⟩ := ih_args as bs hle_as hmc_as
@@ -316,7 +325,7 @@ private theorem applyBindings_inj_aux (n : Nat) :
       cases pats with
       | nil => intro _ hmem; exact nomatch hmem
       | cons p _ =>
-        exact absurd hle (by simp [sizeOf, List._sizeOf_1])⟩
+        exact absurd hle (by simp [List.cons.sizeOf_spec])⟩
   | succ m ih =>
     obtain ⟨ih_pat, ih_args⟩ := ih
     refine ⟨?_, ?_⟩
@@ -366,7 +375,7 @@ private theorem applyBindings_inj_aux (n : Nat) :
         | inr hpas =>
           have hle_as : sizeOf as ≤ m := by
             have : sizeOf as < sizeOf (a :: as) := by
-              simp [sizeOf, List._sizeOf_1]
+              simp [List.cons.sizeOf_spec]
             omega
           exact ih_args as bs1 bs2 hle_as
             (fun p hp => hmc p (List.mem_cons.mpr (Or.inr hp))) heq_as x
@@ -400,7 +409,7 @@ private theorem applyBindings_dep_aux (n : Nat) :
       cases pats with
       | nil => simp [List.map]
       | cons p _ =>
-        exact absurd hle (by simp [sizeOf, List._sizeOf_1])⟩
+        exact absurd hle (by simp [List.cons.sizeOf_spec])⟩
   | succ m ih =>
     obtain ⟨ih_pat, ih_args⟩ := ih
     refine ⟨?_, ?_⟩
@@ -439,7 +448,7 @@ private theorem applyBindings_dep_aux (n : Nat) :
           omega
         have hle_as : sizeOf as ≤ m := by
           have : sizeOf as < sizeOf (a :: as) := by
-            simp [sizeOf, List._sizeOf_1]
+            simp [List.cons.sizeOf_spec]
           omega
         have heq_a := ih_pat a bs1 bs2 hle_a
           (hmc a (List.mem_cons_self ..))

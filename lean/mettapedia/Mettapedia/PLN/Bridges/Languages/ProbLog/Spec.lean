@@ -1,7 +1,10 @@
-import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
-import Mettapedia.Logic.BDD.ProbMeTTaBridge
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.ClauseExtension
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
+public import Mettapedia.Logic.BDD.ProbMeTTaBridge
 
 /-!
 # ProbLog: Probabilistic Logic Programming — Formal Specification
@@ -60,7 +63,7 @@ ProbLog defines query probability via the **distribution semantics**:
 
 ## Lean Formalization
 
-### Core definitions (in `ProbLogCompilation.lean`)
+### Core definitions (in `Compilation.lean`)
 
 - `ProbLogProgram σ n` — a ProbLog program: `n` probabilistic facts + definite clauses
 - `residualKB prog w` — residual knowledge base for world `w`
@@ -88,9 +91,18 @@ probabilities via Weighted Model Counting (Bryant 1986):
 | `bdd_wmc_correct` | `BDD/WMC.lean` | WMC = weighted sum over satisfying assignments |
 | `apply_eval` | `BDD/Operations.lean` | BDD apply preserves Boolean semantics |
 | `GroundBDDCompile_sound` | `BDD/Compilation.lean` | BDD true ⟹ query holds (soundness) |
-| `queryStrength_prop_eq_queryProb` | `ProbLogDistributionSemantics.lean` | WM-PLN extraction = ProbLog probability |
-| `compilation_or_noisyOr` | `ProbLogCompilation.lean` | OR-pattern ProbLog = noisy-OR formula |
+| `queryStrength_prop_eq_queryProb` | `DistributionSemantics.lean` | WM-PLN extraction = ProbLog probability |
+| `compilation_or_noisyOr` | `Compilation.lean` | OR-pattern ProbLog = noisy-OR formula |
 | `fuzzyOrMulti_eq_noisyOrMulti` | `PLNNoisyOr.lean` | PLN fuzzy-OR = noisy-OR |
+
+### Finite factor and clause interpretations
+
+`FunctionalExtension` observes finitely many atoms in each residual least
+model. Its two-variable factor graph preserves every joint query on those
+observations and the total mass. `ClauseExtension` gives an explicit grounded
+clause-potential interpretation with the same mass object. Recursive programs
+are interpreted semantically; the canonical tables may be exponential and
+hard zeros are outside finite real log-weights alone.
 
 ### Conformance tests (kernel-checked, `BDD/Operations.lean`)
 
@@ -117,6 +129,8 @@ probabilities via Weighted Model Counting (Bryant 1986):
 - Van Emden, Kowalski. "The Semantics of Predicate Logic as a Programming Language."
   JACM 1976.
 -/
+
+@[expose] public section
 
 -- Re-export key definitions for convenient access
 namespace Mettapedia.PLN.Bridges.Languages.ProbLog.Spec

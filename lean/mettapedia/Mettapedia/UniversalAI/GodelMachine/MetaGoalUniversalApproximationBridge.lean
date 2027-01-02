@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
-import Mettapedia.UniversalAI.UniversalPredictionConditionalWMBridge
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
+public import Mettapedia.UniversalAI.UniversalPredictionConditionalWMBridge
 
 /-!
 # Meta-Goal Stability + Universal-Mixture Refinement
@@ -26,6 +28,9 @@ Negative example:
   it identify universal-mixture scores with the protected Markov-logic goals.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservation
 
 open Mettapedia.Logic.MarkovLogicClauseSemantics
@@ -37,7 +42,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteUniqueness.ClassicalInfiniteGroundMLNSp
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicOntologyGrowth
 open Mettapedia.Logic.MarkovLogicDynamicIndividuation
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open Mettapedia.UniversalAI.UniversalPrediction

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Typing inversion along one-hole contexts
@@ -17,10 +19,98 @@ frames are impossible for object patterns and are discharged rather than
 inverted.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.WellSorted
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
+
+/-- Select one declared parameter together with its actual argument and
+binding representation. No out-of-range default term is introduced. -/
+theorem ArgumentsHaveTypes.argument_at
+    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {arguments : List Pattern} {parameters : List TermParam}
+    (typed : ArgumentsHaveTypes language free bound arguments parameters)
+    {index : Nat} {parameter : TermParam} (selected : parameters[index]? = some parameter) :
+    ∃ argument expected, arguments[index]? = some argument ∧
+      parameterType? parameter = some expected ∧ MatchesParameterRepresentation parameter argument ∧
+      HasType language free bound argument expected := by
+  induction index generalizing arguments parameters with
+  | zero =>
+    cases typed with
+    | nil => cases selected
+    | cons represented typeFound argumentTyped rest =>
+      cases Option.some.inj selected
+      exact ⟨_, _, rfl, typeFound, represented, argumentTyped⟩
+  | succ index ih =>
+    cases typed with
+    | nil => cases selected
+    | cons represented typeFound argumentTyped rest =>
+      obtain ⟨argument, expected, found, parameterType, representation, result⟩ :=
+        ih rest (by simpa using selected)
+      exact ⟨argument, expected, by simpa using found, parameterType, representation, result⟩
+
+/-- Replace a constructor argument by one of the selected parameter's type
+and binding representation. -/
+theorem ArgumentsHaveTypes.set
+    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {arguments : List Pattern} {parameters : List TermParam}
+    (typed : ArgumentsHaveTypes language free bound arguments parameters)
+    {index : Nat} {parameter : TermParam} {replacement : Pattern} {expected : TypeExpr}
+    (selected : parameters[index]? = some parameter)
+    (represented : MatchesParameterRepresentation parameter replacement)
+    (parameterType : parameterType? parameter = some expected)
+    (replacementTyped : HasType language free bound replacement expected) :
+    ArgumentsHaveTypes language free bound (arguments.set index replacement) parameters := by
+  induction index generalizing arguments parameters with
+  | zero =>
+      cases typed with
+      | nil => cases selected
+      | cons _ _ _ rest =>
+          cases Option.some.inj selected
+          exact .cons represented parameterType replacementTyped rest
+  | succ index ih =>
+      cases typed with
+      | nil => cases selected
+      | cons headRepresentation headType headTyped rest =>
+          exact .cons headRepresentation headType headTyped (ih rest (by simpa using selected))
+
+/-- The selected element of a typed collection has the element type. -/
+theorem ElementsHaveType.element_at
+    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {elements : List Pattern} {element : Pattern} {elementType : TypeExpr}
+    (typed : ElementsHaveType language free bound elements elementType)
+    {index : Nat} (selected : elements[index]? = some element) :
+    HasType language free bound element elementType := by
+  induction index generalizing elements with
+  | zero =>
+      cases typed with
+      | nil => cases selected
+      | cons head _ =>
+          cases Option.some.inj selected
+          exact head
+  | succ index ih =>
+      cases typed with
+      | nil => cases selected
+      | cons _ rest => exact ih rest (by simpa using selected)
+
+/-- Replacing an element by another term of the element type preserves typing. -/
+theorem ElementsHaveType.set
+    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {elements : List Pattern} {element : Pattern} {elementType : TypeExpr}
+    (typed : ElementsHaveType language free bound elements elementType)
+    (index : Nat) (replacementTyped : HasType language free bound element elementType) :
+    ElementsHaveType language free bound (elements.set index element) elementType := by
+  induction index generalizing elements with
+  | zero =>
+      cases typed with
+      | nil => exact .nil _ _
+      | cons _ rest => exact .cons replacementTyped rest
+  | succ index ih =>
+      cases typed with
+      | nil => exact .nil _ _
+      | cons head rest => exact .cons head (ih rest)
 
 /-- The active element of an object-pattern list is an object pattern. -/
 theorem isObjectPatternList_append_cons
@@ -72,6 +162,19 @@ theorem ArgumentsHaveTypes.append_cons_split
             middleRepresentation, middleParameterType, middleTyped,
             afterTyped⟩
 
+/-- Concatenation preserves homogeneous element typing. -/
+theorem ElementsHaveType.append
+    {language : LanguageDef} {free : FreeTypeContext}
+    {bound : List TypeExpr} {elementType : TypeExpr}
+    {left right : List Pattern}
+    (leftTyped : ElementsHaveType language free bound left elementType)
+    (rightTyped : ElementsHaveType language free bound right elementType) :
+    ElementsHaveType language free bound (left ++ right) elementType :=
+  match leftTyped with
+  | .nil _ _ => rightTyped
+  | .cons headTyped tailTyped =>
+      .cons headTyped (tailTyped.append rightTyped)
+
 /-- Split a typed collection spine at the active position. -/
 theorem ElementsHaveType.append_cons_split
     {language : LanguageDef} {free : FreeTypeContext}
@@ -118,7 +221,7 @@ theorem hasType_collection_inversion
     (∃ elementType, type = .collection collectionType elementType ∧
         ElementsHaveType language free bound elements elementType) ∨
       (∃ rule parameterName elementType, rule ∈ language.terms ∧
-        rule.params =
+        rule.bareParams =
           [.simple parameterName (.collection collectionType elementType)] ∧
         type = .base rule.category ∧
         ElementsHaveType language free bound elements elementType) := by
@@ -139,9 +242,9 @@ def CollectionChoiceDeterministic (language : LanguageDef) : Prop :=
   ∀ {leftRule rightRule : GrammarRule} {leftName rightName : String}
     {collectionType : CollType} {leftElementType rightElementType : TypeExpr},
     leftRule ∈ language.terms → rightRule ∈ language.terms →
-    leftRule.params =
+    leftRule.bareParams =
       [.simple leftName (.collection collectionType leftElementType)] →
-    rightRule.params =
+    rightRule.bareParams =
       [.simple rightName (.collection collectionType rightElementType)] →
     leftRule.category = rightRule.category →
     leftElementType = rightElementType
@@ -150,7 +253,7 @@ def CollectionChoiceDeterministic (language : LanguageDef) : Prop :=
 term list. -/
 def collectionChoiceCheck (terms : List GrammarRule) : Bool :=
   terms.all fun left => terms.all fun right =>
-    match left.params, right.params with
+    match left.bareParams, right.bareParams with
     | [.simple _ (.collection leftCollection leftElement)],
       [.simple _ (.collection rightCollection rightElement)] =>
         !(leftCollection == rightCollection &&

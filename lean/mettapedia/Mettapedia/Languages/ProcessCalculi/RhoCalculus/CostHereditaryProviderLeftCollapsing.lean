@@ -1,11 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticSemanticCutProvider
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticDeepSemanticCutProvider
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticProcessBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesProvenancedAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundVariableExposure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticSemanticCutProvider
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticDeepSemanticCutProvider
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticProcessBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesProvenancedAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundVariableExposure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
 
 /-!
 # Routes for the left-collapsing arm of the rho semantic-cut provider
@@ -58,6 +61,9 @@ support-preservation law, this leaves the rho cost layer domain object standing 
 exactly two node-local obligations, `RhoStaticViewsRestorationAlignedInDomain`
 and `RhoCollapsingLeaf.HasExposure`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -412,41 +418,6 @@ The three bridge cases between them consume exactly two certificates.  Naming
 them makes the provider's remaining content visible: everything else in the
 dispatch is root observation and constructor selection. -/
 
-/-- The provider's strictly-smaller recursion callback, named once so the
-obligations below can carry it without restating the telescope.
-
-Threading it is not a convenience.  Withholding it makes an obligation
-strictly stronger than its call site requires, and in one case fatally so:
-`RhoCollapsingLeafExposure` pins the partner's normal form to the collapsed
-node's (`RhoCollapsingLeafExposure.normalize_eq`), so a callback-free exposure
-obligation *is* mixed-pair hereditary-normalization soundness — the very thing
-the cost layer seal exists to establish.  Every producer in the tree whose partner
-pattern is unconstrained takes this callback; the ones that do not, pin the
-partner to a variable or demand a pre-built normalization alignment. -/
-def RhoPairCloseSmaller (declarationColor : CostStaticColor)
-    (targetFree : FreeTypeContext) (parentMeasure : Nat) : Prop :=
-  ∀ {childAvailable childOuter : List TypeExpr}
-    {leftChild rightChild : Pattern} {childType : TypeExpr},
-    ReflectiveWellSorted.OpenPatternWellSorted
-        rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-        targetFree childAvailable childType leftChild →
-    ReflectiveWellSorted.OpenPatternWellSorted
-        rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-        targetFree childAvailable childType rightChild →
-    canonicalize
-        (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-          rhoReflectivePresentation.toReflectivePresentationDecl)
-        leftChild =
-      canonicalize
-        (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-          rhoReflectivePresentation.toReflectivePresentationDecl)
-        rightChild →
-    sizeOf leftChild + sizeOf rightChild < parentMeasure →
-    rhoCanonicalRecursiveTypeDomain.Admissible childType →
-    Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-      rhoHereditaryNormalizationKernel targetFree childAvailable childOuter
-      leftChild rightChild childType)
-
 /-- **Obligation A — restoration alignment.**  Two static root views of a
 canonically equal pair are restoration-aligned.  The two colours are
 independent, so this single statement serves the aligned arm and the static
@@ -707,7 +678,7 @@ with the dispatcher leaves obligations A and B as the whole remaining content
 of the rho cost layer seal. -/
 
 /-- **The rho cost layer object laws from obligations A and B alone.** -/
-noncomputable def rhoHereditaryCompactOpenNormalizerLaws_ofRestorationAndExposure
+theorem rhoHereditaryCompactOpenNormalizerLaws_ofRestorationAndExposure
     (restoration : ∀ color, RhoStaticViewsRestorationAlignedInDomain color)
     (exposure : ∀ color, RhoCollapsingLeaf.HasExposure color) :
     Cost.CompactOpenNormalizer.Laws rhoCIGSLT
@@ -752,7 +723,7 @@ noncomputable def rhoHereditaryCostLayer_ofSplitObligations
     rhoHereditaryStaticNormalizer_preservesReflectiveSupport_path
 
 /-- The cost layer object laws over the split obligations. -/
-noncomputable def rhoHereditaryCompactOpenNormalizerLaws_ofSplitObligations
+theorem rhoHereditaryCompactOpenNormalizerLaws_ofSplitObligations
     (alignedRestoration :
       ∀ color, RhoAlignedViewsRestorationAlignedInDomain color)
     (collapsingRestoration :

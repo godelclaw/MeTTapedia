@@ -17,6 +17,7 @@ theorem back46 : Reversible 46 code46 := by decide +kernel
 
 theorem valid46 : Valid back46 57 := by decide +kernel
 
+attribute [local irreducible] Real.instLT in
 theorem rate46 {x : ℝ} (hx : 1 ≤ x) (lt : x^92 < (3/2)^57) :
     Achievable.{u} x := valid46.rate hx lt
 

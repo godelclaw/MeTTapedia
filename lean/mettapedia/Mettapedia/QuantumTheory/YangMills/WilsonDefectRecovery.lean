@@ -57,7 +57,7 @@ private lemma log_lower {r : ℝ} (hr : 0 < r) (hr' : r ≤ 1) {u v : SU2}
 
 private lemma integrable_link (s : ℝ) (q : ℍ) : Integrable (rho s q) volume :=
   CompactTransferGap.IntegralKernel.integrable_continuous_fun volume
-    (continuous_rho.comp ((continuous_const.prodMk continuous_const).prodMk continuous_id))
+    ((weight s q).continuous.div_const (Z s q))
 
 /-- A Haar small-ball estimate with no condition on the preferred direction.
 The comparison density has parameter r⁻² and is centered on any point of S. -/

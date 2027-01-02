@@ -246,7 +246,7 @@ theorem sum_exp_dist_le {d n : ℕ} (hd : 0 < d) {a : ℝ} (ha : 0 < a)
   have hc : (2 * (1 - Real.exp (-(a / d)))⁻¹) ^ d =
       ∏ _i : Fin d, (2 * (1 - Real.exp (-(a / d)))⁻¹) := by simp
   rw [hc]
-  apply Finset.prod_le_prod
+  apply Finset.prod_le_prod₀
   · intro i _
     exact Finset.sum_nonneg (fun _ _ ↦ (Real.exp_pos _).le)
   · intro i _
@@ -406,7 +406,7 @@ theorem perturbation_local {d n : ℕ} (φ : (Fin 4 → E) → ℝ) (β : ℝ) :
 
 theorem measurable_potential {d n : ℕ} {φ : (Fin 4 → E) → ℝ}
     (hφ : Measurable φ) (p : Plaquette d n) : Measurable (potential φ p) :=
-  hφ.comp (measurable_pi_lambda _ fun _ => measurable_pi_apply _)
+  hφ.comp (Measurable.of_eval fun _ => measurable_pi_apply _)
 
 theorem measurable_perturbation {d n : ℕ} {φ : (Fin 4 → E) → ℝ}
     (hφ : Measurable φ) (β : ℝ) (p : Plaquette d n) : Measurable (perturbation φ β p) := by

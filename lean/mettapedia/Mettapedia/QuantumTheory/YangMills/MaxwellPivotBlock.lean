@@ -434,10 +434,12 @@ lemma energy_pos_of_curl_ne {n : ℕ} (B : Link 4 n → ℝ) (p : Plaquette 4 n)
   exact sum_pos' (fun q _ => sq_nonneg (curl B q))
     ⟨p,mem_univ p,sq_pos_of_ne_zero h⟩
 
+attribute [local irreducible] MaxwellAveragedBlock.energy
+
 /-- A concrete nonzero-curvature field on the fixed side-six torus. -/
 theorem oddProfile_energy_pos : 0 < energy (axialField (PathBlock.oddProfile 1)) := by
   let p : Plaquette 4 3 := (0, ⟨(0,1), by decide⟩)
-  apply energy_pos_of_curl_ne _ p
+  refine energy_pos_of_curl_ne (axialField (PathBlock.oddProfile 1)) p ?_
   change curlAt (axialField (PathBlock.oddProfile 1)) 0 0 1 ≠ 0
   rw [PathBlock.curl_oddProfile]
   norm_num
@@ -446,6 +448,6 @@ theorem not_uniform_oddProfile_coercivity :
     ¬∃ κ : ℝ, 0 < κ ∧ ∀ j : ℕ,
       κ * energy (axialField (PathBlock.oddProfile 1)) ≤
         generatedEnergy 3 (j+1) (axialField (PathBlock.oddProfile 1)) :=
-  not_uniform_coercivity _ oddProfile_energy_pos
+  not_uniform_coercivity (axialField (PathBlock.oddProfile 1)) oddProfile_energy_pos
 
 end Mettapedia.QuantumTheory.YangMills.MaxwellPivotBlock

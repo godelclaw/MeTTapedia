@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedTyping
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedTyping
 
 /-!
 # Reflective-support stability of rho canonicalization
@@ -10,6 +12,9 @@ iterable syntax transformations: canonicalization does not move an opaque
 free parameter out of an ordinary binder on which it depends, and quotation
 seals the surrounding binder support.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
 
@@ -108,7 +113,8 @@ private theorem parallel_supportSafe
       category := "Proc"
       params := [.simple "ps" (TypeExpr.bag TypeExpr.proc)]
       syntaxPattern :=
-        [.terminal "{", .nonTerminal "ps", .separator "|", .terminal "}"] }
+        [.terminal "{", .nonTerminal "ps", .separator "|", .terminal "}"]
+      algebra? := some { flatten := true, unit := some "PZero" } }
   have membership : rule ∈ rhoCalc.terms := by
     simp [rule, rhoCalc]
   have parameterShape : rule.params =
@@ -627,10 +633,8 @@ theorem matchesParameterRepresentation_canonicalize
   | simple => exact fun _ => trivial
   | abstractionNamed binderName bodyName type =>
       cases pattern <;> simp [MatchesParameterRepresentation, canonicalize]
-      case lambda binder body => cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;> simp [MatchesParameterRepresentation, canonicalize]
-      case multiLambda arity binders body => cases binders <;> simp
 
 /-- Key-parametric rho canonicalization preserves the authored binder
 representation of a constructor argument at every quote-visible depth. -/
@@ -647,12 +651,10 @@ theorem matchesParameterRepresentation_canonicalizeByAt
       cases pattern <;>
         simp [MatchesParameterRepresentation,
           Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt]
-      case lambda binder body => cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation,
           Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt]
-      case multiLambda arity binders body => cases binders <;> simp
 
 /-- Two-depth keyed rho canonicalization preserves the authored binder
 representation of a constructor argument. -/
@@ -670,12 +672,10 @@ theorem matchesParameterRepresentation_canonicalizeByDepths
       cases pattern <;>
         simp [MatchesParameterRepresentation,
           Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByDepths]
-      case lambda binder body => cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation,
           Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByDepths]
-      case multiLambda arity binders body => cases binders <;> simp
 
 /-- Eliminate the normalized singleton argument spine of rho's quote
 constructor and apply the quote/drop support theorem. -/
@@ -841,7 +841,7 @@ theorem canonicalizeByDepths_supportSafe
                 Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeListByDepths]
               rw [show ("NQuote" == rhoReflectivePresentation.quoteConstructor) =
                 true by rfl]
-              simp only [if_true]
+              simp only [ite_true]
               exact finishRhoQuote_eq _
             rw [keyedQuoteEq]
             simpa [TypeExpr.name, TypeExpr.baseType] using
@@ -958,7 +958,7 @@ theorem canonicalizeByDepths_supportSafe
                 Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByDepths]
               rw [show (.hashBag == rhoReflectivePresentation.parallelCollection) =
                 true by rfl]
-              simp only [if_true]
+              simp only [ite_true]
               exact collapseRhoParallel_eq _
             rw [keyedParallelEq]
             simpa [TypeExpr.proc, TypeExpr.baseType] using
@@ -1109,7 +1109,6 @@ theorem rhoCanonicalizeOpenTerm_preservesReflectiveSupport
       (source := normalizedTyped)
       (target := (rhoCanonicalizeOpenTerm term).2.1) normalizedSafe
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The exact `rhoCalc` root carries a support-stable computable open
 section.  This is the rho witness needed by iterable syntax constructions;
 it introduces neither a second carrier nor a second equality relation. -/
@@ -1121,7 +1120,9 @@ def rhoContextualOpenSection :
     intro free bound sort term name membership
     change name ∈
       (rhoCanonicalizeReflectiveOpenTerm term).1.freeFvarNames at membership
-    rw [rhoCanonicalizeReflectiveOpenTerm_pattern] at membership
+    have membership : name ∈ (Canonical.canonicalize term.1).freeFvarNames :=
+      (congrArg (fun pattern => name ∈ pattern.freeFvarNames)
+        (rhoCanonicalizeReflectiveOpenTerm_pattern term)).mp membership
     rw [← CanonicalMatch.derivedCanonicalize_eq term.1] at membership
     exact (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.mem_freeFvarNames_canonicalize_iff
       rhoReflectivePresentation name term.1).mp membership
@@ -1131,8 +1132,8 @@ def rhoContextualOpenSection :
       (rhoCanonicalizeReflectiveOpenTerm
         (term.recontextualizeFree preserves)).1 =
       (rhoCanonicalizeReflectiveOpenTerm term).1
-    simp only [rhoCanonicalizeReflectiveOpenTerm_pattern,
-      ReflectiveWellSorted.OpenTerm.recontextualizeFree_pattern]
+    exact (rhoCanonicalizeReflectiveOpenTerm_pattern _).trans
+      (rhoCanonicalizeReflectiveOpenTerm_pattern term).symm
   preservesReflectiveSupport := by
     intro free bound sort term support available binderImage safe
     exact rhoCanonicalizeOpenTerm_preservesReflectiveSupport term.toCore

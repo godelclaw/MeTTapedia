@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorAlignment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorAlignment
 
 /-!
 # Counterexample to unrestricted collapsing-pair closure
@@ -14,6 +16,9 @@ base-sort generator invariant: in an admitted rho term, a bare collection is
 the parameter of a static `PPar` constructor, so the enclosing static region
 must intercept it before structural collection recursion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -50,7 +55,8 @@ private theorem permutationLeft_wellSorted :
       (.cons (.fvar (by simp [permutationFree]))
         (.nil [] permutationAtomType)))
   · intro presentation membership
-    simp [permutationLeft, binderSafeAt, binderSafeListAt]
+    exact Mettapedia.OSLF.MeTTaIL.ScopedPattern.scopeSafeAt_of_binderSafeAt _ (by
+      simp [permutationLeft, binderSafeAt, binderSafeListAt])
 
 private theorem permutationRight_wellSorted :
     ReflectiveWellSorted.OpenPatternWellSorted
@@ -65,7 +71,8 @@ private theorem permutationRight_wellSorted :
       (.cons (.fvar (by simp [permutationFree]))
         (.nil [] permutationAtomType)))
   · intro presentation membership
-    simp [permutationRight, binderSafeAt, binderSafeListAt]
+    exact Mettapedia.OSLF.MeTTaIL.ScopedPattern.scopeSafeAt_of_binderSafeAt _ (by
+      simp [permutationRight, binderSafeAt, binderSafeListAt])
 
 private theorem permutation_canonical :
     canonicalize

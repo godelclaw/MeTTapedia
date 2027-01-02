@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
 
 /-!
 # Matched-frame canonicality boundary canary
@@ -11,6 +13,9 @@ ambient support.  Those supports are part of the semantic atom key, so the
 two occurrences receive distinct common names even though their restored
 values agree.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -90,16 +95,16 @@ def rightCoreTerm : WellSorted.OpenTerm rhoCIGSLT.costWholeLanguage
 
 def leftPlan :=
   (buildCostStaticRegionPlan? rhoCIGSLT .base FreeTypeContext.empty
-    (CostStaticBinderThinning.sourceContextOfTarget rhoCIGSLT .base
+    (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base
       [ambientType]) [ambientType]
-    (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT .base [ambientType])
+    (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [ambientType])
     [ambientType] .hole leftPattern (.base "Proc")).get (by decide)
 
 def rightPlan :=
   (buildCostStaticRegionPlan? rhoCIGSLT .base FreeTypeContext.empty
-    (CostStaticBinderThinning.sourceContextOfTarget rhoCIGSLT .base
+    (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base
       [ambientType]) [ambientType]
-    (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT .base [ambientType])
+    (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [ambientType])
     [ambientType] .hole rightPattern (.base "Proc")).get (by decide)
 
 theorem leftPlan_rootStatic : leftPlan.isStaticRoot = true := by decide
@@ -216,17 +221,18 @@ noncomputable def leftValues := leftChildren.normalizeValues
 noncomputable def rightValues := rightChildren.normalizeValues
   (normalizeStatic := rhoHereditaryStaticNormalizer)
 
-noncomputable def leftInventory :=
-  (leftNode.semanticAtomEnvironment leftValues).1
-
-noncomputable def rightInventory :=
-  (rightNode.semanticAtomEnvironment rightValues).1
-
+/-- The sealed endpoint's atom environment.  The inventory stays an inline
+projection: comparing a constant that names a projection of the concrete
+inventory with a projection expression makes the kernel evaluate the whole
+inventory, boundary-name codes included. -/
 noncomputable def leftEnvironment :=
-  CostStaticAtomEnvironment.ofInventory leftInventory
+  CostStaticAtomEnvironment.ofInventory
+    (leftNode.semanticAtomEnvironment leftValues).1
 
+/-- The exposed endpoint's atom environment, with its inventory inline. -/
 noncomputable def rightEnvironment :=
-  CostStaticAtomEnvironment.ofInventory rightInventory
+  CostStaticAtomEnvironment.ofInventory
+    (rightNode.semanticAtomEnvironment rightValues).1
 
 noncomputable def cospan :=
   leftEnvironment.semanticKeyCospan rightEnvironment
@@ -279,16 +285,16 @@ def rightTableIndex : Fin rightNode.boundaryTable.entries.length :=
   ⟨0, by
     change 0 < rightPlan.boundaryTable.entries.length
     decide⟩
+set_option backward.isDefEq.respectTransparency false in
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem leftTableIndex_boundary :
     (leftChildren.getEntry leftTableIndex).boundary = leftBoundary := by
   rw [CostRegionBoundaryTrees.getEntry_boundary]
   change leftPlan.boundaryTable.entries.get _ =
     leftPlan.boundaryTable.entries.get _
   congr 1
+set_option backward.isDefEq.respectTransparency false in
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem rightTableIndex_boundary :
     (rightChildren.getEntry rightTableIndex).boundary = rightBoundary := by
   rw [CostRegionBoundaryTrees.getEntry_boundary]
@@ -544,8 +550,9 @@ theorem left_common_source_frame
       congrArg (cospan.reifyWith leftEnvironment.slotOfName?
         cospan.leftSlot) leftNode_skeleton_pattern
     _ = _ := by
-      simp [Pattern.renameFVars, CostStaticAtomKeyCospan.reifyNameWith,
-        selected]
+      simp only [CostStaticAtomKeyCospan.reifyWith_eq_renameFVars, Pattern.renameFVars,
+        List.map_cons, List.map_nil,
+        CostStaticAtomKeyCospan.reifyNameWith_of_eq_some cospan cospan.leftSlot selected]
 
 theorem right_common_source_frame
     (rightSlot : Fin rightEnvironment.atomCount)
@@ -566,10 +573,11 @@ theorem right_common_source_frame
       congrArg (cospan.reifyWith rightEnvironment.slotOfName?
         cospan.rightSlot) rightNode_skeleton_pattern
     _ = _ := by
-      simp [Pattern.renameFVars, CostStaticAtomKeyCospan.reifyNameWith,
-        selected]
+      simp only [CostStaticAtomKeyCospan.reifyWith_eq_renameFVars, Pattern.renameFVars,
+        List.map_cons, List.map_nil,
+        CostStaticAtomKeyCospan.reifyNameWith_of_eq_some cospan cospan.rightSlot selected]
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Endpoint-keyed form before common-cospan reification. -/
 theorem left_endpoint_frame_keyed
     (leftSlot : Fin leftEnvironment.atomCount)
@@ -594,17 +602,19 @@ theorem left_endpoint_frame_keyed
                     leftBoundary.boundary)]]]) :=
         congrArg leftEnvironment.reify leftNode_skeleton_pattern
       _ = _ := by
-        simp [Pattern.renameFVars, CostStaticAtomEnvironment.reifyName, selected]
+        simp only [CostStaticAtomEnvironment.reify_eq_renameFVars, Pattern.renameFVars,
+          List.map_cons, List.map_nil,
+          CostStaticAtomEnvironment.reifyName_of_slotOfName?_eq_some leftEnvironment selected]
   unfold declaration
   rw [CostStaticRegionNode.canonicalizeReifiedTargetFrame_eq_map_sourceCanonicalize
     leftNode leftEnvironment, reifiedFrame]
-  simp [CostStaticBinderThinning.thickenAmbientBVars, mapPattern,
-    mapPatternList_eq_map, CostStaticColor.symbols, costBaseStaticSymbols,
-    costBasePresentationSymbols, rhoReflectivePresentation,
+  simp [CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, mapPattern,
+    mapPatternList_eq_map, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+    costBaseLanguageDefSymbolMap, rhoReflectivePresentation,
     canonicalizeByDepths, canonicalizeListByDepths,
     Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply]
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Exposed endpoint-keyed companion. -/
 theorem right_endpoint_frame_keyed
     (rightSlot : Fin rightEnvironment.atomCount)
@@ -626,17 +636,19 @@ theorem right_endpoint_frame_keyed
                 rightBoundary.boundary)]) :=
         congrArg rightEnvironment.reify rightNode_skeleton_pattern
       _ = _ := by
-        simp [Pattern.renameFVars, CostStaticAtomEnvironment.reifyName, selected]
+        simp only [CostStaticAtomEnvironment.reify_eq_renameFVars, Pattern.renameFVars,
+          List.map_cons, List.map_nil,
+          CostStaticAtomEnvironment.reifyName_of_slotOfName?_eq_some rightEnvironment selected]
   unfold declaration
   rw [CostStaticRegionNode.canonicalizeReifiedTargetFrame_eq_map_sourceCanonicalize
     rightNode rightEnvironment, reifiedFrame]
-  simp [CostStaticBinderThinning.thickenAmbientBVars, mapPattern,
-    mapPatternList_eq_map, CostStaticColor.symbols, costBaseStaticSymbols,
-    costBasePresentationSymbols, rhoReflectivePresentation,
+  simp [CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, mapPattern,
+    mapPatternList_eq_map, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+    costBaseLanguageDefSymbolMap, rhoReflectivePresentation,
     canonicalizeByDepths, canonicalizeListByDepths,
     Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply]
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- The sealed endpoint has the expected keyed source canonical form before
 constructor mapping and ambient-binder reinsertion. -/
 theorem left_source_frame_keyed
@@ -665,14 +677,15 @@ theorem left_source_frame_keyed
                     leftBoundary.boundary)]]]) :=
         congrArg leftEnvironment.reify leftNode_skeleton_pattern
       _ = _ := by
-        simp [Pattern.renameFVars, CostStaticAtomEnvironment.reifyName,
-          selected]
+        simp only [CostStaticAtomEnvironment.reify_eq_renameFVars, Pattern.renameFVars,
+          List.map_cons, List.map_nil,
+          CostStaticAtomEnvironment.reifyName_of_slotOfName?_eq_some leftEnvironment selected]
   rw [reifiedFrame]
   simp [rhoReflectivePresentation, canonicalizeByDepths,
     canonicalizeListByDepths,
     Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply]
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Exposed source-frame companion. -/
 theorem right_source_frame_keyed
     (rightSlot : Fin rightEnvironment.atomCount)
@@ -697,14 +710,15 @@ theorem right_source_frame_keyed
                 rightBoundary.boundary)]) :=
         congrArg rightEnvironment.reify rightNode_skeleton_pattern
       _ = _ := by
-        simp [Pattern.renameFVars, CostStaticAtomEnvironment.reifyName,
-          selected]
+        simp only [CostStaticAtomEnvironment.reify_eq_renameFVars, Pattern.renameFVars,
+          List.map_cons, List.map_nil,
+          CostStaticAtomEnvironment.reifyName_of_slotOfName?_eq_some rightEnvironment selected]
   rw [reifiedFrame]
   simp [rhoReflectivePresentation, canonicalizeByDepths,
     canonicalizeListByDepths,
     Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply]
+set_option backward.isDefEq.respectTransparency false in
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem left_common_frame_canonical
     (leftSlot : Fin leftEnvironment.atomCount)
     (selected : leftEnvironment.slotOfName?
@@ -743,10 +757,10 @@ theorem left_common_frame_canonical
           (mapPattern (CostStaticColor.base.symbols rhoCIGSLT) pattern)))
         (left_common_source_frame leftSlot selected)
     _ = _ := by
-      simp only [CostStaticBinderThinning.thickenAmbientBVars, mapPattern,
+      simp only [CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, mapPattern,
         mapPatternList_eq_map,
-        CostStaticColor.symbols, costBaseStaticSymbols,
-        costBasePresentationSymbols, List.map_cons, List.map_nil]
+        CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+        costBaseLanguageDefSymbolMap, List.map_cons, List.map_nil]
       let name := cospan.commonAtomName (cospan.leftSlot leftSlot)
       have dropNeQuote : declaration.dropConstructor ≠
           declaration.quoteConstructor := by decide
@@ -759,8 +773,8 @@ theorem left_common_frame_canonical
       simp only [List.map_cons, List.map_nil]
       rw [canonicalize_quote_drop declaration dropNeQuote]
       simp [canonicalize]
+set_option backward.isDefEq.respectTransparency false in
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem right_common_frame_canonical
     (rightSlot : Fin rightEnvironment.atomCount)
     (selected : rightEnvironment.slotOfName?
@@ -798,10 +812,10 @@ theorem right_common_frame_canonical
           (mapPattern (CostStaticColor.base.symbols rhoCIGSLT) pattern)))
         (right_common_source_frame rightSlot selected)
     _ = _ := by
-      simp only [CostStaticBinderThinning.thickenAmbientBVars, mapPattern,
+      simp only [CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, mapPattern,
         mapPatternList_eq_map,
-        CostStaticColor.symbols, costBaseStaticSymbols,
-        costBasePresentationSymbols, List.map_cons, List.map_nil]
+        CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+        costBaseLanguageDefSymbolMap, List.map_cons, List.map_nil]
       let name := cospan.commonAtomName (cospan.rightSlot rightSlot)
       have dropNeQuote : declaration.dropConstructor ≠
           declaration.quoteConstructor := by decide
@@ -811,7 +825,7 @@ theorem right_common_frame_canonical
       rw [canonicalize_apply_of_ne_quote declaration dropNeQuote]
       simp [canonicalize]
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- The keyed canonicalizer exposes the sealed-side boundary as the rigid
 drop of its common semantic name. -/
 theorem left_common_frame_keyed
@@ -860,9 +874,9 @@ theorem left_common_frame_keyed
           (mapPattern (CostStaticColor.base.symbols rhoCIGSLT) pattern)))
         (left_common_source_frame leftSlot selected)
     _ = _ := by
-      simp only [CostStaticBinderThinning.thickenAmbientBVars, mapPattern,
-        mapPatternList_eq_map, CostStaticColor.symbols, costBaseStaticSymbols,
-        costBasePresentationSymbols, List.map_cons, List.map_nil]
+      simp only [CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, mapPattern,
+        mapPatternList_eq_map, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+        costBaseLanguageDefSymbolMap, List.map_cons, List.map_nil]
       let name := cospan.commonAtomName (cospan.leftSlot leftSlot)
       change canonicalizeByAt (cospan.commonSemanticPatternKeyAt rhoCIGSLT)
           declaration 1
@@ -877,7 +891,7 @@ theorem left_common_frame_keyed
       simp [canonicalizeByAt, canonicalizeListByAt, quoteEq, dropEq,
         Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply]
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Exposed-side keyed canonical form. -/
 theorem right_common_frame_keyed
     (rightSlot : Fin rightEnvironment.atomCount)
@@ -924,9 +938,9 @@ theorem right_common_frame_keyed
           (mapPattern (CostStaticColor.base.symbols rhoCIGSLT) pattern)))
         (right_common_source_frame rightSlot selected)
     _ = _ := by
-      simp only [CostStaticBinderThinning.thickenAmbientBVars, mapPattern,
-        mapPatternList_eq_map, CostStaticColor.symbols, costBaseStaticSymbols,
-        costBasePresentationSymbols, List.map_cons, List.map_nil]
+      simp only [CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, mapPattern,
+        mapPatternList_eq_map, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+        costBaseLanguageDefSymbolMap, List.map_cons, List.map_nil]
       let name := cospan.commonAtomName (cospan.rightSlot rightSlot)
       change canonicalizeByAt (cospan.commonSemanticPatternKeyAt rhoCIGSLT)
           declaration 1
@@ -953,7 +967,7 @@ theorem exists_aligned_views :
         CanonicalRootAligned declaration leftPattern rightPattern := by
   exact ⟨.base, leftView, rightView, endpoint_roots_aligned⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Raw canonical equality fails for the concrete same-colour static views. -/
 theorem aligned_views_not_frame_canonical :
     ¬ RhoMatchedStaticFramesCanonical leftView rightView := by
@@ -1031,9 +1045,9 @@ theorem aligned_views_have_source_canonical_alignment :
     right_source_frame_keyed rightSlot rightSelected]
   apply PatternLeafAligned.apply
   exact .cons (.leaf (fun _sourceDepth restoreDepth => by
-    simpa [CostStaticBinderThinning.thickenAmbientBVars, mapPattern,
-      CostStaticColor.symbols, costBaseStaticSymbols,
-      costBasePresentationSymbols, CostStaticAtomKeyCospan.reifyWith,
+    simpa [CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection, mapPattern,
+      CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+      costBaseLanguageDefSymbolMap, CostStaticAtomKeyCospan.reifyWith,
       Pattern.renameFVars, CostStaticAtomKeyCospan.reifyNameWith,
       CostStaticAtomEnvironment.lookupAtom?_atomName, cospan] using
         CostStaticAtomEnvironment.substituteAt_commonReifiedAtom_eq_of_scoped_normal
@@ -1046,9 +1060,7 @@ theorem aligned_views_have_restoration_alignment_via_source :
     RhoStaticFramesRestorationAligned leftView rightView := by
   apply RhoStaticFramesRestorationAligned.ofSourceCanonicalAlignment
     leftView rightView
-  simpa [leftView, rightView, leftValues, rightValues, leftInventory,
-    rightInventory, leftEnvironment, rightEnvironment, cospan] using
-      aligned_views_have_source_canonical_alignment
+  exact aligned_views_have_source_canonical_alignment
 
 /-- The refuting sealed/exposed pair still has the exact endpoint restoration
 alignment consumed by the corrected matched-frame adapter. -/
@@ -1058,12 +1070,12 @@ theorem aligned_views_have_restoration_alignment :
 
 /-- The corrected adapter accepts the very pair that refutes common-frame
 canonical equality. -/
-noncomputable def aligned_views_have_restoration_apex_via_alignment :
+theorem aligned_views_have_restoration_apex_via_alignment :
     RhoMatchedStaticFramesApex leftView rightView :=
   RhoMatchedStaticFramesApex.ofRestorationAligned leftView rightView
     aligned_views_have_restoration_alignment
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- The same reachable pair refuting raw frame canonicality nevertheless has
 the semantic common-restoration apex required by generator alignment. -/
 theorem aligned_views_have_restoration_apex :
@@ -1151,15 +1163,15 @@ theorem frame_canonical_false_but_pair_normalize_eq :
 theorem planner_supports_differ :
     let leftPlan := buildCostStaticRegionPlan? rhoCIGSLT .base
       FreeTypeContext.empty
-      (CostStaticBinderThinning.sourceContextOfTarget rhoCIGSLT .base
+      (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base
         [ambientType]) [ambientType]
-      (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT .base [ambientType])
+      (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [ambientType])
       [ambientType] .hole leftPattern (.base "Proc")
     let rightPlan := buildCostStaticRegionPlan? rhoCIGSLT .base
       FreeTypeContext.empty
-      (CostStaticBinderThinning.sourceContextOfTarget rhoCIGSLT .base
+      (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base
         [ambientType]) [ambientType]
-      (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT .base [ambientType])
+      (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [ambientType])
       [ambientType] .hole rightPattern (.base "Proc")
     (leftPlan.get (by decide)).boundaryTable.entries.map
         (·.boundary.targetSupport) = [[]] ∧

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Perfect matchings along a cycle alternate
@@ -11,6 +13,8 @@ and on a cycle of even length it is fixed by whether the first vertex belongs.
 
 The vertices are taken to be `ZMod m`, which is what a cycle is.
 -/
+
+@[expose] public section
 
 namespace EvenCycle
 
@@ -116,13 +120,13 @@ theorem altPerm_involutive (b : ZMod 2) : Function.Involutive (altPerm n b) := b
   · have h1 : par n (i + 1) ≠ b := by
       rw [par_add_one, h]
       exact add_one_ne b
-    rw [if_pos h, if_neg h1]
+    rw [ite_eq_left h, ite_eq_right h1]
     ring
   · have h2 : par n i = b + 1 := ne_imp_eq_add_one _ _ h
     have h1 : par n (i - 1) = b := by
       rw [par_sub_one, h2]
       ring
-    rw [if_neg h, if_pos h1]
+    rw [ite_eq_right h, ite_eq_left h1]
     ring
 
 /-- Neither alternating matching fixes a vertex. -/
@@ -132,10 +136,10 @@ theorem altPerm_ne (hn : 1 ≤ n) (b : ZMod 2) (i : ZMod (2 * n)) : altPerm n b 
     exact one_ne_zero
   unfold altPerm
   by_cases h : par n i = b
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     intro hh
     exact hone (by linear_combination hh)
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     intro hh
     exact hone (by linear_combination -hh)
 
@@ -164,9 +168,9 @@ theorem eq_altPerm (hm : 3 ≤ 2 * n) {σ : Equiv.Perm (ZMod (2 * n))}
       exact ⟨fun hh => hh.mp h0, fun hh => ⟨fun _ => hh, fun _ => h0⟩⟩
     unfold altPerm
     by_cases hp : par n i = 0
-    · rw [if_pos hp]
+    · rw [ite_eq_left hp]
       exact hfwd.mpr hp
-    · rw [if_neg hp]
+    · rw [ite_eq_right hp]
       rcases hc i with h | h
       · exact absurd (hfwd.mp h) hp
       · exact h
@@ -177,11 +181,11 @@ theorem eq_altPerm (hm : 3 ≤ 2 * n) {σ : Equiv.Perm (ZMod (2 * n))}
         fun hh => ⟨fun hcon => absurd hcon h0, fun hp => absurd hp hh⟩⟩
     unfold altPerm
     by_cases hp : par n i = 1
-    · rw [if_pos hp]
+    · rw [ite_eq_left hp]
       refine hfwd.mpr ?_
       rw [hp]
       decide
-    · rw [if_neg hp]
+    · rw [ite_eq_right hp]
       rcases hc i with h | h
       · exfalso
         rcases hcases (par n i) with h1 | h1

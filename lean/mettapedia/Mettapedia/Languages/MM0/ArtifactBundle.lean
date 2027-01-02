@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.SyntaxSpec
-import MeTTailCore.Crypto.SHA256
+module
+
+public import Mettapedia.Languages.MM0.SyntaxSpec
+public import MeTTailCore.Crypto.SHA256
 
 /-!
 # MM0 Syntax Metadata Bundle
@@ -9,8 +11,10 @@ Exports JSON records with SHA-256 checksums.
 
 Does NOT replace MM0Lite (which is a minimal LanguageDef formalization).
 This bundle is not an executable parser, a proof verifier, a language
-authority, or evidence that NIK hosts MM0.
+authority, or evidence that SemanticService hosts MM0.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MM0.ArtifactBundle
 

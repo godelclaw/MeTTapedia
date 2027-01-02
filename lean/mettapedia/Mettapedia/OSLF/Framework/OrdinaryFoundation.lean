@@ -1,0 +1,136 @@
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposImageActionControls
+public import Mettapedia.CategoryTheory.ElementaryToposPullbackControls
+public import Mettapedia.CategoryTheory.FibrationGenericObjectControls
+public import Mettapedia.CategoryTheory.FiniteActionTreeControls
+public import Mettapedia.CategoryTheory.InternalCategoryPathCertificateControls
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifierControls
+public import Mettapedia.CategoryTheory.MonoArrowBasedAdjunction
+public import Mettapedia.CategoryTheory.RelativeClosedBaseConservativityControls
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRuleControls
+public import Mettapedia.Examples.AdjunctionTwoCategoryControls
+public import Mettapedia.Examples.FibrationTwoCategoryControls
+public import Mettapedia.Examples.PseudoTwoArrowStrictControls
+public import Mettapedia.GSLT.Causality.FundedAssayControls
+public import Mettapedia.GSLT.Causality.LocatedPermittedHistoryFunctorControls
+public import Mettapedia.GSLT.Causality.ProbeAssayControls
+public import Mettapedia.GSLT.Core.InternalCategoryTheoryActionControls
+public import Mettapedia.GSLT.Core.InternalPredicateQuantifiedMapControls
+public import Mettapedia.GSLT.Core.PositionedModalMapControls
+public import Mettapedia.GSLT.Core.PredicateDoctrineProductControls
+public import Mettapedia.GSLT.Core.RelativeClosedBareLogicalFoundation
+public import Mettapedia.GSLT.Core.RelativeClosedBaseExtensionControls
+public import Mettapedia.GSLT.Core.RelativeClosedConjunctiveProgramControls
+public import Mettapedia.GSLT.Core.RelativeClosedFunctorExtensionControls
+public import Mettapedia.GSLT.Core.RelativeClosedFunctorModelEquivalenceControls
+public import Mettapedia.GSLT.Core.RelativeClosedGeneratedQuantifierModelControls
+public import Mettapedia.GSLT.Core.RelativeClosedGeneratedQuantifierUniversalControls
+public import Mettapedia.GSLT.Core.RelativeClosedModalSpanControls
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedConstruction
+public import Mettapedia.GSLT.Core.RelativeClosedPredicateProgramJoinControls
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramTheoryControls
+public import Mettapedia.GSLT.Core.RelativeClosedSyntaxNativeCoherenceControls
+public import Mettapedia.GSLT.Core.RelativeClosedSyntaxTranslationControls
+public import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerDiagramControls
+public import Mettapedia.GSLT.Logic.InterfaceObservationKitControls
+public import Mettapedia.GSLT.Topos.PresheafHigherOrderDependentSigmaControls
+public import Mettapedia.GSLT.Weighting.ConfiguredFinanceFoundation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedOperationalCategoryControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedOperationalControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEquationClassControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedFunctionSyntaxControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedIndexedRuntimeControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedStaticControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerAssayControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
+public import Mettapedia.Logic.FundedHMLPrepaymentControls
+public import Mettapedia.Logic.HMLBudgetedObservationControls
+public import Mettapedia.OSLF.Framework.AssayRevisionControls
+public import Mettapedia.OSLF.Framework.CommutativeCutReactiveSystemControls
+public import Mettapedia.OSLF.Learning.AccessFoundation
+public import Mettapedia.OSLF.Framework.FindingMindGeneratedIndexedCertificates
+public import Mettapedia.OSLF.Framework.FindingMindRepresentableScopeJudgments
+public import Mettapedia.OSLF.Framework.FundedNuBudgetControls
+public import Mettapedia.OSLF.Framework.FundedNuInstructionControls
+public import Mettapedia.OSLF.Framework.FundedNuObservationControls
+public import Mettapedia.OSLF.Framework.FundedStructuralLearnerControls
+public import Mettapedia.OSLF.Framework.IdempotentCutObstruction
+public import Mettapedia.OSLF.Framework.InstrumentCutKitEquationMonotonicityControls
+public import Mettapedia.OSLF.Framework.InstrumentEquationControls
+public import Mettapedia.OSLF.Framework.InstrumentObserverControls
+public import Mettapedia.OSLF.Framework.NTTFixedPointEncodingControls
+public import Mettapedia.OSLF.Framework.NTTGeneratedTheoryClaimQualification
+public import Mettapedia.OSLF.Framework.RhoCanonicalScopeFoundation
+public import Mettapedia.OSLF.Framework.RhoEquationScopeFoundation
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecisionFoundation
+public import Mettapedia.OSLF.Framework.RhoGroundedScopeFoundation
+public import Mettapedia.OSLF.Framework.RhoScopeAssayFoundation
+public import Mettapedia.OSLF.Framework.RhoScopeDescriptionControls
+public import Mettapedia.OSLF.Framework.RhoScopeFutureAssayControls
+public import Mettapedia.OSLF.Framework.RhoScopedFundedInspectionControls
+public import Mettapedia.OSLF.Framework.RhoScopedFundedNativeAssayControls
+public import Mettapedia.OSLF.Framework.RhoScopedInstrumentAssayControls
+public import Mettapedia.OSLF.Framework.RhoScopeWhereFoundation
+public import Mettapedia.OSLF.Framework.RhoSeededScopeFoundation
+public import Mettapedia.OSLF.Framework.ScopedBindingImageFiniteControls
+public import Mettapedia.OSLF.Framework.ScopedBindingInstrumentControls
+public import Mettapedia.OSLF.Framework.ScopedProbeAssayControls
+public import Mettapedia.OSLF.Framework.SortedCommutativeFullObserverControls
+public import Mettapedia.OSLF.Framework.SortedCommutativeGroundFactorControls
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeControls
+public import Mettapedia.OSLF.Framework.SortedCommutativePayloadControls
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceBisimulationControls
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceBranchingControls
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceControls
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentImageFiniteControls
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitModalControls
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceBisimulationControls
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringControls
+public import Mettapedia.OSLF.Framework.StructuralProbeAssayControls
+public import Mettapedia.Documentation.SourceLedgers.FindingMind
+public import Mettapedia.OSLF.DeliverableAudit
+public import Mettapedia.OSLF.Syntax.BindingClosedSchemaControls
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSChoicePresentation
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCofreeControls
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebraControls
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSInfiniteBoundary
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativeControls
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationFoundation
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringCoherenceControls
+public import Mettapedia.OSLF.Syntax.ScopedBindingFundingFoundation
+public import Mettapedia.OSLF.Syntax.ScopedBindingPermissionControls
+public import Mettapedia.OSLF.Syntax.ScopedBindingPermissionSubstitutionControls
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveControls
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelModalMetricControls
+public import Mettapedia.OSLF.Syntax.RhoScopedScopeUnnamedControls
+public import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessorControls
+public import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsenceControls
+public import Mettapedia.OSLF.Syntax.SortedConstructorPaddingCongruence
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableGuardedFamilyControls
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedSubstitutionControls
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfControls
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfSubstitutionCoherence
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfTypeFormerControls
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfTypePresentationControls
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationSubstitution
+public import Mettapedia.TypeTheory.IndexedGSOSControls
+public import Mettapedia.TypeTheory.ProjectionIndexedComprehensionControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingPayloadControls
+
+/-!
+# Ordinary FM, OSLF and native type theory foundation
+
+This entry point joins the categorical and generated native constructions,
+the admitted operational and compiler comparisons, scope decisions, native
+receipts, instruments and funded assays. It also includes their separating
+controls and the source-obligation inventories.
+
+An import establishes availability in the joined library. Each theorem keeps
+its declared rule, equation, observer, logical and operational hypotheses;
+the join does not strengthen those contracts or supply native execution of
+semantic evidence calculations.
+-/
+
+@[expose] public section

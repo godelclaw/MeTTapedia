@@ -951,7 +951,7 @@ theorem clusterActivity_norm_le (hΦ : ∀ p, ‖Φ p‖ ≤ 1) (C : Finset P) :
   unfold clusterActivity
   split_ifs
   · exact (norm_blockedDensity_le ν e _).trans ((Finset.norm_prod_le _ _).trans
-      (prod_le_prod (fun p _ ↦ norm_nonneg _) (fun p _ ↦ interactionFactor_norm_le (Φ p) (hΦ p))))
+      (prod_le_prod₀ (fun p _ ↦ norm_nonneg _) (fun p _ ↦ interactionFactor_norm_le (Φ p) (hΦ p))))
   · simp
 
 
@@ -977,9 +977,9 @@ theorem clusterActivity_partitionFunction
     (fun p ↦ fluctuationSupport_nonempty e (hne p)) f (fun p ↦ (hfc p).measurable) hfl
     (fun Γ ↦ CompactTransferGap.IntegralKernel.integrable_continuous_fun
       (Measure.pi fun _ : I ⊕ J ↦ ν) (by
-        apply continuous_finset_prod
+        apply continuous_finsetProd
         intro C hC
-        exact continuous_finset_prod _ (fun p _ ↦ hfc p)))
+        exact continuous_finsetProd _ (fun p _ ↦ hfc p)))
   rw [← integral_fluctuationChart ν e c (interactionDensity Φ)]
   calc
     _ = ∫ u, ∏ p, (1 + f p u) ∂Measure.pi (fun _ : I ⊕ J ↦ ν) := by
@@ -1112,7 +1112,8 @@ theorem extractedInteraction_row_le (a : ℝ) {c : V → ℝ}
       Real.exp (a * (S.biUnion supp).card) * ‖coefficient F S‖ ≤ c p) (x : X) :
     interactionRow a x (extractedInteraction ν supp F) ≤
       2 * ∑ p ∈ univ.filter (fun p ↦ x ∈ supp p), c p :=
-  extractedInteraction_weighted_row_le ν supp F _ (fun _ ↦ (Real.exp_pos _).le) hbudget x
+  extractedInteraction_weighted_row_le ν supp F (fun S ↦ Real.exp (a * S.card))
+    (fun _ ↦ (Real.exp_pos _).le) hbudget x
 
 end PairedHaar
 
@@ -1944,7 +1945,9 @@ theorem nonlinearInteraction_spatial_norm_le {η : ℝ} (hη : 0 ≤ η)
   calc
     _ ≤ 2 * ∑ C ∈ univ.filter (fun C => i ∈ clusterRetainedSupport e supp C),
         clusterRemovalWeight e supp (fun p => Real.exp (η * treeLength (supp p)) * (2 * ‖Φ p‖)) C :=
-      extractedInteraction_weighted_row_le ν _ _ _ (fun _ => (Real.exp_pos _).le)
+      extractedInteraction_weighted_row_le ν (clusterRetainedSupport e supp)
+        (clusterLogFamily ν e supp Φ hpos)
+        (fun S => Real.exp (8*S.card + η*treeLength S)) (fun _ => (Real.exp_pos _).le)
         (clusterLogFamily_spatial_root_budget e π hπ₁ hπ₂ hπd ν supp Φ hpos hη hne hR hR1 hrow) i
     _ ≤ 2 * (Real.exp (-2) * (2*R)) :=
       mul_le_mul_of_nonneg_left (sum_clusterRemoval_retained_le_of_row e supp _ hne

@@ -43,7 +43,7 @@ theorem closureSide_filledCycleSide_subset_of_cycle_support_subset
       (fun edge : G.edgeSet => edge.1 ∈ cycle.edges) F2)
     (selected : F2) (outerSide : V → Prop)
     (houterComplementConnected :
-      (G.induce (fun vertex => ¬ outerSide vertex)).Connected)
+      (G.induce {vertex | ¬ outerSide vertex}).Connected)
     (outsideRoot : V)
     (hrootInner : ¬ cut.filledCycleSide data cycle selected outsideRoot)
     (hrootOuter : ¬ outerSide outsideRoot)
@@ -55,14 +55,14 @@ theorem closureSide_filledCycleSide_subset_of_cycle_support_subset
   intro vertex hclosure
   by_contra hvertexOuter
   have hreachableOuter :
-      (G.induce (fun point => ¬ outerSide point)).Reachable
+      (G.induce {point | ¬ outerSide point}).Reachable
         ⟨outsideRoot, hrootOuter⟩ ⟨vertex, hvertexOuter⟩ :=
     houterComplementConnected.preconnected _ _
   rcases hreachableOuter with ⟨outerWalk⟩
   let ambientWalk : G.Walk outsideRoot vertex :=
     (outerWalk.map
       (SimpleGraph.Embedding.induce
-        (fun point => ¬ outerSide point)).toHom).copy
+        {point | ¬ outerSide point}).toHom).copy
       rfl rfl
   have hambientAvoids : ∀ point ∈ ambientWalk.support,
       point ∉ cycle.support := by
@@ -70,13 +70,13 @@ theorem closureSide_filledCycleSide_subset_of_cycle_support_subset
     have hmapped : point ∈
         (outerWalk.map
           (SimpleGraph.Embedding.induce
-            (fun vertex => ¬ outerSide vertex)).toHom).support := by
+            {vertex | ¬ outerSide vertex}).toHom).support := by
       simpa only [ambientWalk, SimpleGraph.Walk.support_copy] using hpoint
     rw [SimpleGraph.Walk.support_map, List.mem_map] at hmapped
     rcases hmapped with ⟨source, _hsource, hsource⟩
     have hnotOuter : ¬ outerSide source.1 := source.2
     have hsourceValue : source.1 = point := by
-      simpa using hsource
+      exact hsource
     exact hnotOuter (hsourceValue ▸ hcycleInside point hcycle)
   have hambientOutside : ∀ point ∈ ambientWalk.support,
       ¬ cut.filledCycleSide data cycle selected point := by
@@ -96,7 +96,7 @@ theorem closureSide_filledCycleSide_subset_of_cycle_support_subset
   apply hclosure
   refine ⟨hvertexInner, ?_⟩
   refine ⟨(ambientWalk.induce
-      (fun point => ¬ cut.filledCycleSide data cycle selected point)
+      {point | ¬ cut.filledCycleSide data cycle selected point}
       hambientOutside).copy ?_ ?_⟩
   · apply Subtype.ext
     rfl

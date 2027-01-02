@@ -300,7 +300,7 @@ theorem gauge_faces (g : Point → SU2) (U : α → SU2) :
   have hd (j : Fin 4) := congrArg Prod.snd (congrFun (P.atFace p) j)
   dsimp only at hx hd
   rw [colors_apply,face,face,← vector_conjugate]
-  congr 1
+  refine congrArg vector ?_
   simp [holonomy,endpt,hx,hd]
   rw [add_comm (axis p.1.1) (axis p.1.2)]
   group

@@ -2,8 +2,7 @@
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$ROOT/../../.." && pwd)"
-CETTA="${CETTA:-$REPO_ROOT/lean/externals/CeTTa/cetta}"
+CETTA="${CETTA:-cetta}"
 HYPERON="${HYPERON:-metta-repl}"
 LOGDIR="$ROOT/logs"
 mkdir -p "$LOGDIR"

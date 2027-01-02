@@ -220,8 +220,8 @@ private lemma linkExpectation_polar {h : ℍ} (hh : h ≠ 0) (f : C(SU2, ℝ)) :
   rw [radialExpectation_eq]
   unfold linkExpectation
   rw [← integral_mul_left_eq_self (fun v => f v * rho 1 h v) (polar h)]
-  congr 1
-  funext v
+  apply integral_congr_ae
+  filter_upwards with v
   have hcov := rho_frame 1 (polar h) 1 v (‖h‖ • (1 : ℍ))
   simpa only [rotateTest, ContinuousMap.coe_mk, hframe, inv_one, mul_one] using
     congrArg (fun x => f (polar h * v) * x) hcov
@@ -292,8 +292,8 @@ lemma chordTiltWeight_pos (a β : ℝ) (q : SU2) (P : C(SU2, ℝ)) (v : SU2) :
 
 private lemma continuous_tilted_rho (s : ℝ) (M : ℍ) (P : C(SU2, ℝ)) :
     Continuous (fun v => Real.exp (P v) * rho s M v) := by
-  have h : Continuous (fun v : SU2 => ((s, M), v)) := continuous_const.prodMk continuous_id
-  exact (Real.continuous_exp.comp P.continuous).mul (continuous_rho.comp h)
+  have hr : Continuous (rho s M) := (weight s M).continuous.div_const (Z s M)
+  exact (Real.continuous_exp.comp P.continuous).mul hr
 
 /-- Conditioning a width-four link kernel with an added source gives the
 chord weight, with both normalizations accounted for. -/

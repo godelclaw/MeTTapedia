@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderLeftCollapsing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderLeftCollapsing
 
 /-!
 # Partner-shape reduction for the collapsing-leaf exposure obligation
@@ -47,6 +49,9 @@ falsification handle: a single mixed pair whose hereditary normal forms
 differ refutes the obligation.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -91,7 +96,7 @@ theorem canonicalize_ne_subst_of_isObjectPattern
 
 namespace RhoCollapsingLeafExposure
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- **The exposure is an agreement of hereditary normal forms.**
 
 The atom constructor pins the partner to the restored selected atom, and its

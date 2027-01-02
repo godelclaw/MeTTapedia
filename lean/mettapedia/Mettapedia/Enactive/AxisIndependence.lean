@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
-import Mettapedia.Enactive.Razor
+module
+
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
+public import Mettapedia.Enactive.Razor
 
 /-!
 # Hierarchical order, completion weakness, quantale weakness, and code length
@@ -32,6 +34,8 @@ References:
 - J. Rissanen, *Modeling by Shortest Data Description* (1978), for an early
   description-length criterion distinct from the other readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -203,7 +207,7 @@ def shorterCode : Candidate where
   rw [show {x : ℝ≥0∞ | (1 = x ∨ 2 = x) ∨ 2 = x ∨ 4 = x} =
       ({1, 2, 4} : Set ℝ≥0∞) by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
     tauto]
   norm_num
 

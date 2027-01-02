@@ -213,8 +213,11 @@ def gp12Embedding : PlaneEmbeddingWithBoundary gp12Graph where
   faceBoundary := gp12FaceBoundary
   edge_mem_faceSupport := by
     intro e
-    rcases gp12_edge_eq e with
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    by_contra he
+    have hz := totalIncidenceCount_eq_zero_of_not_mem_biUnion
+      gp12FaceBoundary gp12Faces he
+    rw [gp12_totalIncidenceCount_eq_two] at hz
+    contradiction
   edge_one_or_two_faces := by
     intro e _he
     exact Or.inr (gp12_totalIncidenceCount_eq_two e)
@@ -238,12 +241,12 @@ theorem gp12_selectedBoundarySupport_eq_empty :
 theorem gp12_e0_1_mem_interiorEdgeSupport :
     gp12_e0_1 ∈ interiorEdgeSupport gp12Embedding.faceBoundary gp12Embedding.faces := by
   rw [mem_interiorEdgeSupport_iff]
-  exact ⟨by decide, gp12_totalIncidenceCount_eq_two gp12_e0_1⟩
+  exact ⟨gp12Embedding.edge_mem_faceSupport gp12_e0_1, gp12_totalIncidenceCount_eq_two gp12_e0_1⟩
 
 theorem gp12_e0_11_mem_interiorEdgeSupport :
     gp12_e0_11 ∈ interiorEdgeSupport gp12Embedding.faceBoundary gp12Embedding.faces := by
   rw [mem_interiorEdgeSupport_iff]
-  exact ⟨by decide, gp12_totalIncidenceCount_eq_two gp12_e0_11⟩
+  exact ⟨gp12Embedding.edge_mem_faceSupport gp12_e0_11, gp12_totalIncidenceCount_eq_two gp12_e0_11⟩
 
 theorem gp12_mem_interiorEdgeSupport (e : gp12Graph.edgeSet) :
     e ∈ interiorEdgeSupport gp12Embedding.faceBoundary gp12Embedding.faces := by

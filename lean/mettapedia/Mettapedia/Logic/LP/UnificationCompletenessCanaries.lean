@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.UnificationComplete
+module
+
+public import Mettapedia.Logic.LP.UnificationComplete
 
 /-!
 # Logic Programming Kernel: Unification Completeness Canaries
@@ -6,6 +8,8 @@ import Mettapedia.Logic.LP.UnificationComplete
 Finite FO fixtures for the global semantic completeness endpoint
 `unifyFuel_exists_of_unifies`, with focused coverage of occurs-check behavior.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 
@@ -72,7 +76,6 @@ def eqNonOccurs : List (Term uSig × Term uSig) := [(xTerm, fcTerm)]
 def eqConflict : List (Term uSig × Term uSig) :=
   [(.const UConst.c0, .const UConst.c1)]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Operational negative canary at the same boundary: `unifyFuel` always rejects
 `x = f(x)` for every fuel budget. -/
 theorem canary_occurs_rejects_all_fuel (fuel : ℕ) :
@@ -96,13 +99,13 @@ theorem canary_occurs_semantic_negative :
 
 def deltaNonOccurs : Subst uSig := Subst.single UVar.x fcTerm
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem deltaNonOccurs_unifies_eqNonOccurs :
     Unifies deltaNonOccurs eqNonOccurs := by
   intro p hp
   simp [eqNonOccurs] at hp
   rcases hp with rfl
   simp [deltaNonOccurs, xTerm, fcTerm, Subst.applyTerm, Subst.single]
+  rfl
 
 /-- Positive completeness canary: for the non-occurs equation `x = f(c0)`,
 the global semantic endpoint produces executable success. -/

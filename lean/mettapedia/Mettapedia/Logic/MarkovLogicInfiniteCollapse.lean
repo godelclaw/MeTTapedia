@@ -1,7 +1,9 @@
-import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
-import Mettapedia.Logic.MarkovLogicClauseFactorGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
+public import Mettapedia.Logic.MarkovLogicClauseFactorGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
 
 /-!
 # Infinite MLN Finite-Volume Collapse into Finite Factor-Graph Semantics
@@ -14,6 +16,9 @@ partition function and query masses as the direct finite-volume definitions.
 This is the key compatibility doorway from the infinite-domain literature lane
 back into the project's existing finite graphical-model machinery.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteCollapse
 
@@ -44,14 +49,14 @@ noncomputable def regionFactorGraph
   scope _ := Finset.univ
   potential j x := (M.clauseData j.1).eval (patch Λ (fun a => x a (by simp)) ξ)
 
-private instance regionFactorGraphFactorsFintype
+instance regionFactorGraphFactorsFintype
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom) :
     Fintype (regionFactorGraph M Λ ξ).factors := by
   dsimp [regionFactorGraph]
   infer_instance
 
-private instance regionFactorGraphStateFintype
+instance regionFactorGraphStateFintype
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom)
     (a : RegionAtom Atom Λ) :
@@ -59,7 +64,7 @@ private instance regionFactorGraphStateFintype
   dsimp [regionFactorGraph]
   infer_instance
 
-private instance regionFactorGraphStateDecidableEq
+instance regionFactorGraphStateDecidableEq
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom)
     (a : RegionAtom Atom Λ) :
@@ -67,7 +72,7 @@ private instance regionFactorGraphStateDecidableEq
   dsimp [regionFactorGraph]
   infer_instance
 
-private instance regionFactorGraphStateNonempty
+instance regionFactorGraphStateNonempty
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom) :
     ∀ a : RegionAtom Atom Λ, Nonempty ((regionFactorGraph M Λ ξ).stateSpace a) := by
@@ -102,7 +107,6 @@ theorem regionFactorGraph_unnormalizedJoint_eq_finiteVolumeWeight
           rw [Finset.prod_attach (s := M.regionSupport Λ)
             (f := fun j => (M.clauseData j).eval (patch Λ x ξ))]
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma regionFactorGraph_weightOfConstraints_eq_queryMass
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom)
@@ -132,16 +136,15 @@ lemma regionFactorGraph_weightOfConstraints_eq_queryMass
   · contradiction
   · rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma regionFactorGraph_veQueryWeight_eq_queryMass
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom)
     (q : LocalConstraintQuery Atom Λ) :
     VariableElimination.veQueryWeight (fg := regionFactorGraph M Λ ξ) q =
       finiteVolumeQueryMass M Λ ξ q := by
-  simpa using regionFactorGraph_weightOfConstraints_eq_queryMass M Λ ξ q
+  erw [VariableElimination.veQueryWeight_eq_weightOfConstraints]
+  exact regionFactorGraph_weightOfConstraints_eq_queryMass M Λ ξ q
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma regionFactorGraph_scopedWeight_eq_queryMass
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom)
@@ -150,7 +153,7 @@ lemma regionFactorGraph_scopedWeight_eq_queryMass
       (W := regionFactorGraphWMSource M Λ ξ) q =
       finiteVolumeQueryMass M Λ ξ q := by
   classical
-  rw [ValuationWorldModel.scopedWeight_eq_weight]
+  erw [ValuationWorldModel.scopedWeight_eq_weight]
   unfold ValuationWorldModel.weight regionFactorGraphWMSource
   simpa [VariableElimination.veQueryWeight] using
     regionFactorGraph_veQueryWeight_eq_queryMass M Λ ξ q
@@ -172,7 +175,7 @@ machinery. -/
 noncomputable def regionFactorGraphMassSemantics
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom) :
-    MassSemantics (LocalConstraintQuery Atom Λ) where
+    Mettapedia.ProbabilityTheory.MassSemantics (LocalConstraintQuery Atom Λ) where
   queryMass := fun q =>
     ValuationWorldModel.scopedWeight (fg := regionFactorGraph M Λ ξ)
       (W := regionFactorGraphWMSource M Λ ξ) q
@@ -186,15 +189,15 @@ noncomputable def regionFactorGraphMassSemantics
     rw [regionFactorGraph_partitionFunction_eq_finiteVolumePartition]
     exact finiteVolumePartition_ne_top M Λ ξ
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem regionFactorGraph_queryProb_eq_finiteVolume_queryProb
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom)
     (q : LocalConstraintQuery Atom Λ) :
     (regionFactorGraphMassSemantics M Λ ξ).queryProb q =
       (finiteVolumeMassSemantics M Λ ξ).queryProb q := by
-  simp [regionFactorGraphMassSemantics, finiteVolumeMassSemantics, MassSemantics.queryProb,
+  simp [regionFactorGraphMassSemantics, finiteVolumeMassSemantics, Mettapedia.ProbabilityTheory.MassSemantics.queryProb,
     regionFactorGraph_scopedWeight_eq_queryMass,
     regionFactorGraph_partitionFunction_eq_finiteVolumePartition]
+  rfl
 
 end Mettapedia.Logic.MarkovLogicInfiniteCollapse

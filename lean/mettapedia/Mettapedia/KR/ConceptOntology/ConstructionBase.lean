@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.LoopConjectureScrutability
+module
+
+public import Mettapedia.KR.ConceptOntology.LoopConjectureScrutability
 
 /-!
 # Construction Base
@@ -20,10 +22,14 @@ On the credal side, `thatsAllConcept` and `openWorldConcept` repackage the
 already-proved lower/upper concept-family gap and its envelope-width theorem.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.KR.ConceptOntology
 
 universe u v w
 
+-- The stored carriers retain independent universe levels.
+set_option linter.checkUnivs false in
 /-- A thin API-layer base for construction from `Abstract`, `Phenomena`, and an
 `Indexicality`-dependent window into the phenomena. The finite observer is not
 hard-coded: the indexicality may be time, budget, order bound, viewpoint, or
@@ -310,17 +316,20 @@ end CredalOT
 
 namespace ControlExample
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- A tiny exact-control base: the abstract side is `Trait`, the phenomenal
 side is `Animal`, and the indexicality is whether we only see the robin/bat
 sample or the whole tiny world. -/
 inductive ControlIndexicality where
   | sampled
   | total
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype ControlIndexicality where
+  elems := {.sampled, .total}
+  complete x := by cases x <;> simp
 
 def constructionBase : ConstructionBase where
   Phenomena := Animal
@@ -404,13 +413,16 @@ namespace LoopToyExample
 
 open LoopBenchmark
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Tiny explicit loop population for a benchmark-shaped canary. -/
 inductive ToyLoopObj where
   | order1
   | order2
   | order3
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype ToyLoopObj where
+  elems := {.order1, .order2, .order3}
+  complete x := by cases x <;> simp
 
 def orderOf : ToyLoopObj → ℕ
   | .order1 => 1

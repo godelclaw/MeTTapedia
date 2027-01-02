@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.SolomonoffBridge
+module
+
+public import Mettapedia.OSLF.PathMap.SolomonoffBridge
 
 /-!
 # PathMapValuation: K&S-Style Valuations on PathMap Stores
@@ -25,10 +27,12 @@ extended-real weight to each store, respecting:
 - `weighted_valuation_eq_evidence_total` — weighted valuation = `weightedPathEvidence` total
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.PathMap.Measure
 
 open Mettapedia.PathMap
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.OSLF.PathMap.PLNBridge
 open Mettapedia.OSLF.PathMap.SolomonoffBridge
 open Mettapedia.UniversalAI.SolomonoffPrior

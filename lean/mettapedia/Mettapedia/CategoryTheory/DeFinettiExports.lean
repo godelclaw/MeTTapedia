@@ -1,11 +1,13 @@
-import Mettapedia.CategoryTheory.DeFinettiStableExports
-import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
-import Mettapedia.CategoryTheory.DeFinettiHigherOrderGiryBridge
-import Mettapedia.CategoryTheory.FiniteHiddenMarkovDeFinettiBridge
-import Mettapedia.CategoryTheory.DeFinettiExternalBridge
-import Mettapedia.CategoryTheory.DeFinettiMarkovCategoryBridge
-import Mettapedia.UniversalAI.SolomonoffExchangeable
-import Mettapedia.PLN.Bridges.ProbabilityTheory.CategoricalNuPLNBridge
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiStableExports
+public import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
+public import Mettapedia.CategoryTheory.DeFinettiHigherOrderGiryBridge
+public import Mettapedia.CategoryTheory.FiniteHiddenMarkovDeFinettiBridge
+public import Mettapedia.CategoryTheory.DeFinettiExternalBridge
+public import Mettapedia.CategoryTheory.DeFinettiMarkovCategoryBridge
+public import Mettapedia.UniversalAI.SolomonoffExchangeable
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.CategoricalNuPLNBridge
 
 /-!
 # De Finetti Category Exports (Recommended Import Interface)
@@ -38,12 +40,15 @@ For the full API map and legacy migration list, see the section "Migration Map" 
 the stable layer `Mettapedia.CategoryTheory.DeFinettiStableExports`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.CategoryTheory
 
 open MeasureTheory
-open ProbabilityTheory
+open _root_.Mettapedia.ProbabilityTheory
 open Mettapedia.ProbabilityTheory.HigherOrderProbability
 open scoped BigOperators ENNReal
 
@@ -997,7 +1002,7 @@ theorem deFinettiExport_markovCore_to_kleisliIsLimit_of_globalFinitaryInvariance
         (CategoryTheory.Limits.IsLimit
           ((iidSequenceKleisliConeSkeleton
             (iidSequenceKleisliHomTheta_commutes_of_globalFinitaryInvariance hglobal)).toCone)) := by
-  letI : BorelSpace (FiniteMeasure LatentTheta) := inferInstance
+  let : BorelSpace (FiniteMeasure LatentTheta) := inferInstance
   exact
     deFinettiExport_markovCore_to_kleisliIsLimit_of_globalFinitaryInvariance_and_defaultAllSourcesKernel
       (Y := Y) (Ω := Ω) (X := X)
@@ -1106,7 +1111,7 @@ theorem deFinettiExport_markovCore_to_kleisliIsLimit_of_globalFinitaryInvariance
         (CategoryTheory.Limits.IsLimit
           ((iidSequenceKleisliConeSkeleton
             (iidSequenceKleisliHomTheta_commutes_of_globalFinitaryInvariance hglobal)).toCone)) := by
-  letI : BorelSpace (FiniteMeasure LatentTheta) := inferInstance
+  let : BorelSpace (FiniteMeasure LatentTheta) := inferInstance
   exact
     deFinettiExport_markovCore_to_kleisliIsLimit_of_globalFinitaryInvariance_and_defaultAllSourcesKernel_of_finiteMeasureBorel
       (Y := Y) (Ω := Ω) (X := X)
@@ -1426,7 +1431,7 @@ theorem deFinettiExport_restrictedSolomonoff_totalOutput_implies_nupln_master_ch
     simpa [μ, Mettapedia.UniversalAI.SolomonoffExchangeable.RestrictedSolomonoffPrior.μ] using
       (Mettapedia.UniversalAI.SolomonoffMeasure.isProbabilityMeasure_totalOutputProgramMeasure_of_root_one
         (U := M.U) (programs := M.programs) (htot := htot) hroot)
-  letI : IsProbabilityMeasure μ := hμprob
+  let : IsProbabilityMeasure μ := hμprob
   have hNoLeak :
       Mettapedia.UniversalAI.SolomonoffMeasure.NoLeakageAtCylindersLaw (U := M.U) (programs := M.programs) μ := by
     simpa [μ] using

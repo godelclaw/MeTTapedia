@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import MettaHyperonFull.Minimal.Interpreter
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import MettaHyperonFull.Minimal.Interpreter
+public import Std.Data.HashMap.Lemmas
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # LeaTTa type-lookup refinement boundary
@@ -27,28 +32,28 @@ open Spec.Type.Conformance
 open Spec.Type.RuntimeRefinement
 open Spec.Match.Merge
 
-private def applicationSpace : Space :=
+def applicationSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "f",
       .expression [.symbol "->", .symbol "A", .symbol "B"]],
     .expression [.symbol ":", .symbol "a", .symbol "A"]]
 
-private def applicationAtom : Atom :=
+def applicationAtom : Atom :=
   .expression [.symbol "f", .symbol "a"]
 
-private def applicationEnv : Metta.Minimal.MinEnv :=
+def applicationEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "f", .expr [.sym "->", .sym "A", .sym "B"]],
     .expr [.sym ":", .sym "a", .sym "A"]] []
 
-private def applicationLeaAtom : Metta.Atom :=
+def applicationLeaAtom : Metta.Atom :=
   .expr [.sym "f", .sym "a"]
 
 /-- The published direct-lookup relation assigns `%Undefined%` when the
 application itself has no annotation. -/
 theorem published_application_type_undefined :
-    TypesOfRel applicationSpace applicationAtom [Atom.undefinedType] := by
-  apply TypesOfRel.expressionUndefined
+    StorageTypesRel applicationSpace applicationAtom [Atom.undefinedType] := by
+  apply StorageTypesRel.expressionUndefined
   exact AnnotationTypesRel.skip (by simp)
     (AnnotationTypesRel.skip (by simp)
       AnnotationTypesRel.nil)
@@ -71,14 +76,22 @@ theorem leatta_application_type_inferred_B :
     Metta.Minimal.getTypes applicationEnv applicationLeaAtom =
       [.sym "B"] := by
   simp [applicationEnv, applicationLeaAtom, Metta.Minimal.getTypes,
+    Metta.Minimal.cartesian, Metta.Minimal.typeInferenceAvoid,
+    Metta.Minimal.freshenArgumentTypes, Metta.Minimal.freshenTypeCandidate,
+    Metta.Minimal.renameAllVars, Metta.Minimal.matchApplicationTypeArguments,
+    Metta.Minimal.matchType, Metta.Minimal.matchReduced, Metta.Atom.vars,
     Metta.Minimal.MinEnv.ofAtomsGT, Std.HashMap.getD_insert,
     Std.HashMap.getD_emptyWithCapacity, Metta.matchAtoms,
-    Metta.matchAtomsWith, Metta.Bindings.merge, Metta.instantiate]
+    Metta.matchAtomsWith, Metta.Bindings.merge, Metta.instantiate,
+    Metta.Bindings.resolveAtom, Metta.Bindings.resolveAtomAux,
+    Metta.Bindings.hasLoop, Metta.Bindings.vars,
+    Metta.Bindings.resolutionFuel, Metta.Bindings.classValues,
+    Metta.Bindings.lookupVal]
 
 /-- Strict-refinement canary: the same application is `%Undefined%` in the
 published direct-lookup relation and has inferred type `B` in LeaTTa. -/
 theorem application_type_inference_strictly_extends_published_lookup :
-    TypesOfRel applicationSpace applicationAtom [Atom.undefinedType] ∧
+    StorageTypesRel applicationSpace applicationAtom [Atom.undefinedType] ∧
       ¬TypeOfRel applicationSpace applicationAtom (.symbol "B") ∧
       R1ApplicationResultRel applicationSpace applicationAtom (.symbol "B") ∧
       Metta.Minimal.getTypes applicationEnv applicationLeaAtom = [.sym "B"] :=

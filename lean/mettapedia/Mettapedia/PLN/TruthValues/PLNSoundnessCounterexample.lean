@@ -1,5 +1,7 @@
-import Mathlib.Data.Real.Basic
-import Mettapedia.PLN.TruthValues.PLNWeightTV
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mettapedia.PLN.TruthValues.PLNWeightTV
 
 /-!
 # PLN Soundness Counterexample: BinaryEvidence-Based Confidence vs Probability Error Bounds
@@ -42,6 +44,8 @@ We will prove:
 
 This exposes where the inconsistency enters.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNSoundnessCounterexample
 
@@ -209,7 +213,7 @@ combining independent evidence sources using BinaryEvidence-theoretic formulas.
 
 ## Next Steps
 
-We need to investigate EvidenceQuantale.lean and PLNDeduction.lean to understand:
+We need to investigate BinaryEvidence.lean and PLNDeduction.lean to understand:
 1. What soundness condition SHOULD hold for BinaryEvidence-based TVs?
 2. Is there a different error model that matches BinaryEvidence theory?
 3. Should we track error bounds separately from BinaryEvidence confidence?

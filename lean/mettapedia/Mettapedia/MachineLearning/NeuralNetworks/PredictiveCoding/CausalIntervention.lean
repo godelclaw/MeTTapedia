@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ArbitraryGraphEnergy
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ArbitraryGraphEnergy
 
 /-!
 # Error-clamped interventions on predictive-coding graphs
@@ -22,6 +24,8 @@ iterate or equilibrium with an interventional distribution still requires
 the source's causal-sufficiency, probabilistic-model, convergence, and
 uniqueness assumptions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 
@@ -188,7 +192,7 @@ theorem errorClampedInterventionalStep_eq_mutilatedConditionalStep
   by_cases hvertex : vertex = intervention
   · simp [errorClampedInterventionalStep, mutilatedConditionalStep, hvertex]
   · simp only [errorClampedInterventionalStep, mutilatedConditionalStep,
-      hvertex, if_false]
+      hvertex, ite_false]
     rw [errorClamp_force_eq_mutilated_force
       activation activationDerivative weight state intervention vertex hvertex]
 

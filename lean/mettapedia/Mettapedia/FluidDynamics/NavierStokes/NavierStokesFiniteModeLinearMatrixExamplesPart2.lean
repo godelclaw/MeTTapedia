@@ -1,8 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLinearMatrixExamplesPart1
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLinearMatrixExamplesPart1
 
 /-!
 # General trace-free linear-matrix finite-mode examples, pressure closure, smoothness, and energy obstruction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -107,7 +112,7 @@ theorem not_finiteInitialKineticEnergy_finiteModeLinearMatrixTimeVelocity_initia
   have hInt :
       MeasureTheory.Integrable
         (kineticEnergyDensity (finiteModeLinearMatrixTimeVelocity A g) 0) := by
-    simpa [finiteInitialKineticEnergy, initialKineticEnergyDensity, kineticEnergyDensity] using hE
+    exact hE
   exact not_integrable_kineticEnergyDensity_finiteModeLinearMatrixTimeVelocity hA hg0 hInt
 
 /-- The pressure matrix closing the time-dependent matrix-linear velocity

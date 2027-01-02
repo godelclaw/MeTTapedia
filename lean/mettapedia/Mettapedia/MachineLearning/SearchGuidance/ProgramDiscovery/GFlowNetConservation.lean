@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
+public import Mathlib.Tactic
 
 /-!
 # Finite flow matching and reward-proportional verifier search
@@ -21,6 +23,9 @@ the construction DAG by a trajectory tree.
 Primary source artifact SHA-256:
 `b27eab696862ec01c2661905129afce0834c2c54a4aa9d35f323777f7d9db257`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
 
@@ -156,7 +161,7 @@ theorem sampledMass_eq_stateFlow_div
         (Nat.le_refl depth)
       let layer : Fin depth := ⟨step, hlt⟩
       rw [sampledMass]
-      simp only [dif_pos hlt]
+      simp only [dite_eq_left hlt]
       simp_rw [ih hprevious]
       change
         (∑ parent : Node,
@@ -240,12 +245,15 @@ end LayeredGFlowNet
 
 namespace GFlowFixture
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive Node
   | left
   | right
   | merge
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype Node where
+  elems := {.left, .right, .merge}
+  complete := by intro value; cases value <;> simp
 
 namespace Node
 

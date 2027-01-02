@@ -39,7 +39,7 @@ vertices and the still-unselected exterior. -/
 theorem exists_fresh_crossing {S T : V → Prop}
     (hnew : ∃ x, T x ∧ ¬ S x) (hout : ∃ y, ¬ T y)
     (hST : ∀ v, S v → T v)
-    (hconn : (G.induce (fun v => ¬ S v)).Preconnected) :
+    (hconn : (G.induce {v | ¬ S v}).Preconnected) :
     ∃ x y, G.Adj x y ∧ T x ∧ ¬ T y ∧ ¬ S x ∧ ¬ S y := by
   obtain ⟨x, hxT, hxS⟩ := hnew
   obtain ⟨y, hyT⟩ := hout
@@ -60,7 +60,7 @@ local instance : DecidableEq G.edgeSet := Subtype.instDecidableEq
 theorem incidentEdgeShore_ssubset {S T : V → Prop}
     (hST : ∀ v, S v → T v) (hnew : ∃ x, T x ∧ ¬ S x)
     (hout : ∃ y, ¬ T y)
-    (hconn : (G.induce (fun v => ¬ S v)).Preconnected) :
+    (hconn : (G.induce {v | ¬ S v}).Preconnected) :
     incidentEdgeShore G S ⊂ incidentEdgeShore G T := by
   classical
   obtain ⟨x, y, hxy, hxT, _, hxS, hyS⟩ := exists_fresh_crossing hnew hout hST hconn
@@ -84,10 +84,10 @@ theorem cyclicCut_nodes_strict [G.LocallyFinite]
     (old : CyclicEdgeCutRealization G oldCut)
     (new : CyclicEdgeCutRealization G newCut)
     (hcubic : ∀ v, (incidentEdgeFinset G v).card = 3)
-    (hOldSide : (G.induce old.side).Connected)
-    (hOldComplement : (G.induce (fun v => ¬ old.side v)).Connected)
-    (hNewSide : (G.induce new.side).Connected)
-    (hNewComplement : (G.induce (fun v => ¬ new.side v)).Connected)
+    (hOldSide : (G.induce {vertex | old.side vertex}).Connected)
+    (hOldComplement : (G.induce {v | ¬ old.side v}).Connected)
+    (hNewSide : (G.induce {vertex | new.side vertex}).Connected)
+    (hNewComplement : (G.induce {v | ¬ new.side v}).Connected)
     (bound : Nat) (hOldCard : oldCut.card ≤ bound) (hNewCard : newCut.card ≤ bound)
     (hST : ∀ v, old.side v → new.side v)
     (hnew : ∃ v, new.side v ∧ ¬ old.side v) :

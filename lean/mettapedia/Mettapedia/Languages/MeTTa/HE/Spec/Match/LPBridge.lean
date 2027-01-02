@@ -1,5 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
-import Mettapedia.Logic.LP.UnificationComplete
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+public import Mettapedia.Logic.LP.UnificationComplete
+
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 
 /-!
 # First-order unification bridge for the spec matcher
@@ -13,7 +19,7 @@ model existence without mentioning either HE or LeaTTa execution.
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Match.LPBridge
 
 open Mettapedia.Languages.MeTTa.HE
-open Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
 open Mettapedia.Logic.LP
 
@@ -69,7 +75,7 @@ algebra. -/
 def atomToTerm : Atom → MatchTerm
   | .symbol symbol => .const (.symbol symbol)
   | .var name => .var name
-  | .grounded grounded => .const (.grounded (toLeaTTaGround grounded))
+  | .grounded grounded => .const (.grounded (encodeModelGround grounded))
   | .expression atoms =>
       let terms := atomsToTerms atoms
       .app (.expression terms.length) terms.get
@@ -89,7 +95,7 @@ end
 
 @[simp] theorem atomToTerm_grounded (grounded : GroundedValue) :
     atomToTerm (.grounded grounded) =
-      .const (.grounded (toLeaTTaGround grounded)) := rfl
+      .const (.grounded (encodeModelGround grounded)) := rfl
 
 @[simp] theorem atomsToTerms_nil : atomsToTerms [] = [] := rfl
 
@@ -166,7 +172,9 @@ theorem mettaAtomsToTerms_eq_map (atoms : List Metta.Atom) :
 /-- The enlarged bridge signature is onto neutral MeTTa atoms. -/
 theorem termToMettaAtom_mettaAtomToTerm (atom : Metta.Atom) :
     termToMettaAtom (mettaAtomToTerm atom) = atom := by
-  induction atom with
+  induction atom using Metta.Atom.rec
+    (motive_2 := fun atoms => ∀ candidate ∈ atoms,
+      termToMettaAtom (mettaAtomToTerm candidate) = candidate) with
   | sym symbol => rfl
   | var name => rfl
   | gnd grounded => rfl
@@ -181,6 +189,12 @@ theorem termToMettaAtom_mettaAtomToTerm (atom : Metta.Atom) :
           (fun candidate =>
             termToMettaAtom (mettaAtomToTerm candidate)) atoms = atoms
       exact (List.map_congr_left ih).trans (List.map_id atoms)
+  | nil => simp_all
+  | cons head tail ihHead ihTail =>
+      rename_i candidate member
+      rcases List.mem_cons.mp member with rfl | member
+      · exact ihHead
+      · exact ihTail candidate member
 
 /-- Decoding is injective.  In the expression case, equality of decoded lists
 first fixes the arity and then exposes every recursively decoded child. -/
@@ -191,9 +205,7 @@ theorem termToMettaAtom_injective : Function.Injective termToMettaAtom := by
       intro right heq
       cases right with
       | var other =>
-          simp only [termToMettaAtom, Metta.Atom.var.injEq] at heq
-          subst other
-          rfl
+          exact congrArg Term.var (Metta.Atom.var.inj heq)
       | const constant => cases constant <;> simp [termToMettaAtom] at heq
       | app function terms =>
           cases function
@@ -273,12 +285,12 @@ def valuationSubst (valuation : String → Metta.Atom) : MatchSubst :=
 /-- Encoding followed by decoding is exactly the existing neutral LeaTTa
 translation. -/
 theorem termToMettaAtom_atomToTerm (atom : Atom) :
-    termToMettaAtom (atomToTerm atom) = toLeaTTaAtom atom := by
+    termToMettaAtom (atomToTerm atom) = encodeModelAtom atom := by
   let AtomGoal : Atom → Prop := fun candidate =>
-    termToMettaAtom (atomToTerm candidate) = toLeaTTaAtom candidate
+    termToMettaAtom (atomToTerm candidate) = encodeModelAtom candidate
   let ListGoal : List Atom → Prop := fun candidates =>
     List.map termToMettaAtom (atomsToTerms candidates) =
-      toLeaTTaAtoms candidates
+      encodeModelAtoms candidates
   have hrec : ∀ candidate, AtomGoal candidate := by
     apply Atom.rec (motive_1 := AtomGoal) (motive_2 := ListGoal)
     · intro symbol
@@ -289,7 +301,7 @@ theorem termToMettaAtom_atomToTerm (atom : Atom) :
       rfl
     · intro atoms ih
       dsimp only [AtomGoal]
-      simp only [atomToTerm, termToMettaAtom, toLeaTTaAtom]
+      simp only [atomToTerm, termToMettaAtom, encodeModelAtom]
       congr 1
       calc
         List.ofFn
@@ -300,11 +312,11 @@ theorem termToMettaAtom_atomToTerm (atom : Atom) :
                 rfl
         _ = List.map termToMettaAtom (atomsToTerms atoms) := by
               rw [List.ofFn_get]
-        _ = toLeaTTaAtoms atoms := ih
+        _ = encodeModelAtoms atoms := ih
     · rfl
     · intro atom atoms ihAtom ihAtoms
       dsimp only [ListGoal] at ihAtom ihAtoms ⊢
-      simp only [atomsToTerms, List.map_cons, toLeaTTaAtoms]
+      simp only [atomsToTerms, List.map_cons, encodeModelAtoms]
       rw [ihAtom, ihAtoms]
   exact hrec atom
 
@@ -316,8 +328,10 @@ theorem termToMettaAtom_applyTerm (substitution : MatchSubst) :
           (termToMettaAtom term) := by
   intro term
   induction term with
-  | var name => simp [Subst.applyTerm, termToMettaAtom,
-      applyClassSolution, substValuation]
+  | var name =>
+      change termToMettaAtom (substitution name) =
+        applyClassSolution (substValuation substitution) (.var name)
+      exact (applyClassSolution.eq_2 (substValuation substitution) name).symm
   | const constant => cases constant <;>
       simp [Subst.applyTerm, termToMettaAtom, applyClassSolution]
   | app function terms ih =>
@@ -336,7 +350,7 @@ theorem termToMettaAtom_apply_atomToTerm
     (substitution : MatchSubst) (atom : Atom) :
     termToMettaAtom (substitution.applyTerm (atomToTerm atom)) =
       applyClassSolution (substValuation substitution)
-        (toLeaTTaAtom atom) := by
+        (encodeModelAtom atom) := by
   rw [termToMettaAtom_applyTerm,
     termToMettaAtom_atomToTerm]
 
@@ -361,7 +375,7 @@ theorem bindingSatisfied_of_unifies
         apply List.mem_append_left
         exact List.mem_map.mpr ⟨(key, value), hassignment, rfl⟩)
     have hdecoded := congrArg termToMettaAtom hequation
-    simpa only [Subst.applyTerm_var, substValuation,
+    simpa only [Subst.applyTerm, substValuation,
       termToMettaAtom_apply_atomToTerm] using hdecoded
   · intro left right hequality
     have hequation := hunifies
@@ -369,7 +383,7 @@ theorem bindingSatisfied_of_unifies
         apply List.mem_append_right
         exact List.mem_map.mpr ⟨(left, right), hequality, rfl⟩)
     have hdecoded := congrArg termToMettaAtom hequation
-    simpa only [Subst.applyTerm_var, substValuation] using hdecoded
+    simpa only [Subst.applyTerm, substValuation] using hdecoded
 
 /-- Every MeTTa-valued model encodes back into a genuine first-order unifier.
 The enlarged grounded signature is important here: no restriction on the
@@ -383,7 +397,7 @@ theorem unifies_of_bindingSatisfied
   · rcases List.mem_map.mp hassignment with
       ⟨⟨key, value⟩, hmem, rfl⟩
     apply termToMettaAtom_injective
-    simpa only [Subst.applyTerm_var, valuationSubst,
+    simpa only [Subst.applyTerm, valuationSubst,
       termToMettaAtom_mettaAtomToTerm,
       termToMettaAtom_apply_atomToTerm,
       substValuation_valuationSubst] using
@@ -391,7 +405,7 @@ theorem unifies_of_bindingSatisfied
   · rcases List.mem_map.mp hequality with
       ⟨⟨left, right⟩, hmem, rfl⟩
     apply termToMettaAtom_injective
-    simpa only [Subst.applyTerm_var, valuationSubst,
+    simpa only [Subst.applyTerm, valuationSubst,
       termToMettaAtom_mettaAtomToTerm] using
         hsatisfied.2 left right hmem
 

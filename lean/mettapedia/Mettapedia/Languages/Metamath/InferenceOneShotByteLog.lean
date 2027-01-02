@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
 
 /-!
 # Exact byte-loop event logging for the pure Metamath checker
@@ -17,6 +19,8 @@ not assert a physical source-span theorem.  Such a theorem can be stated for
 the one-shot `checkBytesCore` route, whose initial character parser is `.ws`
 and whose single `feedAll` call starts at byte offset zero.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -92,7 +96,7 @@ def feedLogged (base : Nat) (bytes : ByteArray) (i : Nat)
     (scan : ParserState.FeedState) (state : ParserState) : FeedRun :=
   if _h : i < bytes.size then
     let c := bytes[i]
-    if isWhitespace c then
+    if state.db.config.isWhitespace c then
       match scan with
       | .ws =>
           feedLogged base bytes (i + 1) .ws
@@ -302,7 +306,9 @@ def stopWithConsumed (state : ParserState) (error : Error)
 The indices fix the input cursor, scan state, live parser state, final parser
 state, and complete chronological call list.  In token branches the raw
 `TokenCall.after` precedes the line update retained by the continuation or
-early-stop constructor.
+early-stop constructor.  A byte separates tokens when the live state's mode
+classifies it as whitespace (`ModeConfig.isWhitespace`), the test used by
+`ParserState.feed`.
 -/
 inductive FeedTrace :
     (base : Nat) → (bytes : ByteArray) → (cursor : Nat) →
@@ -324,13 +330,13 @@ inductive FeedTrace :
               (ByteSliceT.mk (oldBytes ++ bytes) start)) } : ParserState) []
   | whitespaceWs (base bytes cursor before final calls)
       (hcursor : cursor < bytes.size)
-      (hspace : isWhitespace bytes[cursor] = true)
+      (hspace : before.db.config.isWhitespace bytes[cursor] = true)
       (rest : FeedTrace base bytes (cursor + 1) .ws
         (before.updateLine (base + cursor) bytes[cursor]!) final calls) :
       FeedTrace base bytes cursor .ws before final calls
   | currentStop (base bytes cursor start before error previousConsumed)
       (hcursor : cursor < bytes.size)
-      (hspace : isWhitespace bytes[cursor] = true)
+      (hspace : before.db.config.isWhitespace bytes[cursor] = true)
       (herror :
         (afterCurrentLine base bytes start cursor before).db.error? =
           some ⟨error, previousConsumed⟩) :
@@ -340,7 +346,7 @@ inductive FeedTrace :
         [currentCall base bytes start cursor before]
   | currentContinue (base bytes cursor start before final calls)
       (hcursor : cursor < bytes.size)
-      (hspace : isWhitespace bytes[cursor] = true)
+      (hspace : before.db.config.isWhitespace bytes[cursor] = true)
       (herror :
         (afterCurrentLine base bytes start cursor before).db.error? = none)
       (rest : FeedTrace base bytes (cursor + 1) .ws
@@ -350,7 +356,7 @@ inductive FeedTrace :
   | carriedStop
       (base bytes cursor oldBase start oldBytes before error previousConsumed)
       (hcursor : cursor < bytes.size)
-      (hspace : isWhitespace bytes[cursor] = true)
+      (hspace : before.db.config.isWhitespace bytes[cursor] = true)
       (herror :
         (afterCarriedLine oldBase oldBytes start base bytes cursor before).db.error? =
           some ⟨error, previousConsumed⟩) :
@@ -362,7 +368,7 @@ inductive FeedTrace :
   | carriedContinue
       (base bytes cursor oldBase start oldBytes before final calls)
       (hcursor : cursor < bytes.size)
-      (hspace : isWhitespace bytes[cursor] = true)
+      (hspace : before.db.config.isWhitespace bytes[cursor] = true)
       (herror :
         (afterCarriedLine oldBase oldBytes start base bytes cursor before).db.error? =
           none)
@@ -374,13 +380,13 @@ inductive FeedTrace :
         (carriedCall oldBase oldBytes start base bytes cursor before :: calls)
   | nonWhitespaceWs (base bytes cursor before final calls)
       (hcursor : cursor < bytes.size)
-      (hspace : isWhitespace bytes[cursor] = false)
+      (hspace : before.db.config.isWhitespace bytes[cursor] = false)
       (rest : FeedTrace base bytes (cursor + 1) (.token (.this cursor))
         before final calls) :
       FeedTrace base bytes cursor .ws before final calls
   | nonWhitespaceToken (base bytes cursor oldToken before final calls)
       (hcursor : cursor < bytes.size)
-      (hspace : isWhitespace bytes[cursor] = false)
+      (hspace : before.db.config.isWhitespace bytes[cursor] = false)
       (rest : FeedTrace base bytes (cursor + 1) (.token oldToken)
         before final calls) :
       FeedTrace base bytes cursor (.token oldToken) before final calls
@@ -397,8 +403,26 @@ structure FeedRun (base : Nat) (bytes : ByteArray) (cursor : Nat)
 def feedLogged (base : Nat) (bytes : ByteArray) (cursor : Nat)
     (scan : ParserState.FeedState) (before : ParserState) :
     FeedRun base bytes cursor scan before :=
+  let finish (hcursor : ¬ cursor < bytes.size) : FeedRun base bytes cursor scan before :=
+    match scan with
+    | .ws =>
+        { final := { before with charp := .ws }
+          calls := []
+          trace := .endWs base bytes cursor before hcursor }
+    | .token (.this start) =>
+        { final := {
+            before with charp := .token base (ByteSliceT.mk bytes start) }
+          calls := []
+          trace := .endCurrent base bytes cursor start before hcursor }
+    | .token (.old oldBase start oldBytes) =>
+        { final := ({ before with charp :=
+            (CharParser.token oldBase
+              (ByteSliceT.mk (oldBytes ++ bytes) start)) } : ParserState)
+          calls := []
+          trace := .endCarried base bytes cursor oldBase start oldBytes
+            before hcursor }
   if hcursor : cursor < bytes.size then
-    if hspace : isWhitespace bytes[cursor] then
+    if hspace : before.db.config.isWhitespace (bytes[cursor]'hcursor) then
       match scan with
       | .ws =>
           let rest := feedLogged base bytes (cursor + 1) .ws
@@ -440,8 +464,8 @@ def feedLogged (base : Nat) (bytes : ByteArray) (cursor : Nat)
                 trace := .carriedContinue base bytes cursor oldBase start oldBytes
                   before rest.final rest.calls hcursor hspace herror rest.trace }
     else
-      have hspaceFalse : isWhitespace bytes[cursor] = false := by
-        cases h : isWhitespace bytes[cursor] <;> simp_all
+      have hspaceFalse : before.db.config.isWhitespace bytes[cursor] = false := by
+        cases h : before.db.config.isWhitespace bytes[cursor] <;> simp_all
       match scan with
       | .ws =>
           let rest := feedLogged base bytes (cursor + 1)
@@ -457,24 +481,7 @@ def feedLogged (base : Nat) (bytes : ByteArray) (cursor : Nat)
             calls := rest.calls
             trace := .nonWhitespaceToken base bytes cursor oldToken before
               rest.final rest.calls hcursor hspaceFalse rest.trace }
-  else
-    match scan with
-    | .ws =>
-        { final := { before with charp := .ws }
-          calls := []
-          trace := .endWs base bytes cursor before hcursor }
-    | .token (.this start) =>
-        { final := {
-            before with charp := .token base (ByteSliceT.mk bytes start) }
-          calls := []
-          trace := .endCurrent base bytes cursor start before hcursor }
-    | .token (.old oldBase start oldBytes) =>
-        { final := ({ before with charp :=
-            (CharParser.token oldBase
-              (ByteSliceT.mk (oldBytes ++ bytes) start)) } : ParserState)
-          calls := []
-          trace := .endCarried base bytes cursor oldBase start oldBytes
-            before hcursor }
+  else finish hcursor
 termination_by bytes.size - cursor
 
 /-! ## Structurally complete `feedAll` and `done` traces -/
@@ -696,14 +703,14 @@ theorem FeedTrace.final_eq_feed
       simp only [hend, dite_false]
   | whitespaceWs cursor before final calls hcursor hspace rest ih =>
       unfold ParserState.feed
-      simp only [hcursor, dite_true, hspace, if_true]
+      simp only [hcursor, dite_true, hspace, ite_true]
       have hbyte : bytes[cursor]! = bytes[cursor] := by simp [hcursor]
       rw [hbyte] at ih
       exact ih
   | currentStop cursor start before error previousConsumed
       hcursor hspace herror =>
       unfold ParserState.feed
-      simp only [hcursor, dite_true, hspace, if_true]
+      simp only [hcursor, dite_true, hspace, ite_true]
       simp only [afterCurrentLine, currentCall,
         Raw.TokenOrigin.parserOffset, Raw.TokenOrigin.token] at herror ⊢
       have hbyte : bytes[cursor]! = bytes[cursor] := by simp [hcursor]
@@ -713,7 +720,7 @@ theorem FeedTrace.final_eq_feed
   | currentContinue cursor start before final calls
       hcursor hspace herror rest ih =>
       unfold ParserState.feed
-      simp only [hcursor, dite_true, hspace, if_true]
+      simp only [hcursor, dite_true, hspace, ite_true]
       simp only [afterCurrentLine, currentCall,
         Raw.TokenOrigin.parserOffset, Raw.TokenOrigin.token] at herror ih ⊢
       have hbyte : bytes[cursor]! = bytes[cursor] := by simp [hcursor]
@@ -723,7 +730,7 @@ theorem FeedTrace.final_eq_feed
   | carriedStop cursor oldBase start oldBytes before error
       previousConsumed hcursor hspace herror =>
       unfold ParserState.feed
-      simp only [hcursor, dite_true, hspace, if_true]
+      simp only [hcursor, dite_true, hspace, ite_true]
       simp only [afterCarriedLine, carriedCall,
         Raw.TokenOrigin.parserOffset, Raw.TokenOrigin.token] at herror ⊢
       have hbyte : bytes[cursor]! = bytes[cursor] := by simp [hcursor]
@@ -733,7 +740,7 @@ theorem FeedTrace.final_eq_feed
   | carriedContinue cursor oldBase start oldBytes before final calls
       hcursor hspace herror rest ih =>
       unfold ParserState.feed
-      simp only [hcursor, dite_true, hspace, if_true]
+      simp only [hcursor, dite_true, hspace, ite_true]
       simp only [afterCarriedLine, carriedCall,
         Raw.TokenOrigin.parserOffset, Raw.TokenOrigin.token] at herror ih ⊢
       have hbyte : bytes[cursor]! = bytes[cursor] := by simp [hcursor]

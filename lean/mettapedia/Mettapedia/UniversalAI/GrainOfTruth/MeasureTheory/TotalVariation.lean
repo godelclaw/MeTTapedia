@@ -1,6 +1,8 @@
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import Mathlib.MeasureTheory.Measure.Real
+module
+
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import Mathlib.MeasureTheory.Measure.Real
 
 /-!
 # Total Variation Bounds on Finite Spaces
@@ -19,10 +21,11 @@ This is the “easy direction” behind total-variation/value-difference inequal
 Thompson-sampling optimality proofs.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.TotalVariation
 
 open scoped BigOperators
-open MeasureTheory
 
 variable {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
 

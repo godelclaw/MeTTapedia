@@ -1,4 +1,10 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryEdgeConservedRouteCredit
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryEdgeConservedRouteCredit
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryConservedRouteCredit
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryEdgeConservedRouteCredit
+
+@[expose] public section
 
 /-!
 # Authenticated direct route credit and quarantined hindsight evidence
@@ -116,7 +122,7 @@ def AuthenticatedEdgeCreditState.redeemedReceiptIds
     Finset ReceiptId :=
   state.creditState.redeemedReceipts
 
-def AuthenticatedEdgeCreditState.total
+@[expose] def AuthenticatedEdgeCreditState.total
     {Query : Type uQ} {Target : Type uT} {Root : Type uR}
     {ReceiptId : Type uI}
     [Fintype Query] [Fintype Target] [Fintype Root]
@@ -363,10 +369,10 @@ theorem redeemAuthenticatedHindsightCredit_conserves_total
       state.declaredTotal := by
   unfold redeemAuthenticatedDirectCredit
   by_cases authorization : DirectCreditAuthorization authority receipt state
-  · rw [if_pos authorization]
+  · rw [ite_eq_left authorization]
     unfold spendAccountPacket
     rfl
-  · rw [if_neg authorization]
+  · rw [ite_eq_right authorization]
 
 @[simp] theorem redeemAuthenticatedHindsightCredit_declaredTotal
     {Query : Type uQ} {Program : Type uP} {Target : Type uT}
@@ -383,10 +389,10 @@ theorem redeemAuthenticatedHindsightCredit_conserves_total
       state.declaredTotal := by
   unfold redeemAuthenticatedHindsightCredit
   by_cases authorization : HindsightCreditAuthorization authority receipt state
-  · rw [if_pos authorization]
+  · rw [ite_eq_left authorization]
     unfold spendAccountPacket
     rfl
-  · rw [if_neg authorization]
+  · rw [ite_eq_right authorization]
 
 theorem redeemAuthenticatedDirectCredit_preserves_validTotal
     {Query : Type uQ} {Program : Type uP} {Target : Type uT}
@@ -1234,7 +1240,7 @@ theorem faulty_first_artifact_redemption :
     faultyArtifactKeyedDirectRedemption firstSameArtifactReceipt
         artifactKeyedFixtureState = afterFirstArtifactKeyedRedemption := by
   unfold faultyArtifactKeyedDirectRedemption
-  rw [if_neg]
+  rw [ite_eq_right]
   · rfl
   · simp [artifactKeyedFixtureState,
       AuthenticatedEdgeCreditState.redeemedReceiptIds]
@@ -1252,7 +1258,7 @@ theorem artifact_as_spent_key_wrongly_suppresses_second_receipt :
     faultyArtifactKeyedDirectRedemption secondSameArtifactReceipt afterFirst =
       afterFirst := by
   rw [faulty_first_artifact_redemption]
-  exact if_pos artifact_marked_after_first
+  exact ite_eq_left artifact_marked_after_first
 
 /-! ## Quarantine and an explicit unsound merge -/
 
@@ -1320,7 +1326,6 @@ theorem redeem_collateralReceipt :
   simp [redeemAuthenticatedHindsightCredit, collateralReceipt_authorized,
     quarantinedCollateralState]
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem collateral_quarantine_and_unsound_merge_change_routing_fixture :
     let quarantined := redeemAuthenticatedHindsightCredit receiptFixtureAuthority
       collateralReceipt collateralFixtureState
@@ -1340,8 +1345,6 @@ theorem collateral_quarantine_and_unsound_merge_change_routing_fixture :
     AuthenticatedEdgeCreditState.hindsightCredit,
     AuthenticatedEdgeCreditState.reserve, primaryRouteWeight,
     unsoundMergeHindsightIntoDirect]
-  intro equality
-  cases equality
 
 /-! ## Root projection still loses query routing -/
 
@@ -1402,3 +1405,5 @@ theorem exact_state_root_projection_collision :
 end
 
 end Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
+
+end

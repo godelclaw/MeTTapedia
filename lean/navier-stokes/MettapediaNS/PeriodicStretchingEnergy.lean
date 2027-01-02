@@ -100,7 +100,7 @@ theorem integral_norm_source_le_enstrophy (u : FourierVelocity)
     (∫ x : T3, ‖source u x‖) ≤
         ∫ x : T3, (‖fullVorticity u x‖ ^ 2 + LocalWeightedDivCurl.gradientSquare u x) / 2 :=
       integral_mono ((continuous_source u hu1).norm.integrable_of_hasCompactSupport
-        (HasCompactSupport.of_compactSpace _)) ((hiw.add hiG).div_const 2)
+        (HasCompactSupport.of_compactSpace _)) ((hiw.fun_add hiG).div_const 2)
         (norm_source_le u hu1)
     _ = ∫ x : T3, ‖fullVorticity u x‖ ^ 2 := by
       rw [integral_div, integral_add hiw hiG,

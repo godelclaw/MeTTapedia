@@ -96,7 +96,7 @@ private theorem omitted {q : ℕ} (t : Finset (Fin q × Fin n)) {B : Fin n → E
     by_cases h : (c,i) ∈ t
     · simp [M,v,h]
     · simpa [M,v,h] using hB i z
-  have hs := prod_le_prod
+  have hs := prod_le_prod₀
     (s := univ) (fun c _ => sum_nonneg fun p _ => prod_nonneg fun j _ => abs_nonneg _)
     (fun c _ => path_bound (M c) (v c) (hv c) (hm c) x)
   rw [Fintype.prod_sum] at hs
@@ -109,7 +109,7 @@ private theorem omitted {q : ℕ} (t : Finset (Fin q × Fin n)) {B : Fin n → E
   refine le_trans (sum_le_sum fun p _ => ?_) hs
   have hp : |weight x y p| ≤ 1 := by
     rw [weight,abs_prod]
-    exact prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => by split <;> simp
+    exact prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => by split <;> simp
   refine le_trans (mul_le_of_le_one_left (prod_nonneg fun _ _ => abs_nonneg _) hp) ?_
   rw [show univ \ t = univ.filter (fun j => j ∉ t) by ext; simp,prod_filter,
     Fintype.prod_prod_type]

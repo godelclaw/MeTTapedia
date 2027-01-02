@@ -152,10 +152,10 @@ theorem cellFilter_bounds (n : ℕ) (u : ℕ → Fin 4 → ℂ)
     (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) : 1/256≤cellFilter n u J ψ ∧ cellFilter n u J ψ≤1 := by
   have hμ:=principalMean_sq_bounds n u hunit hu J ψ
   constructor
-  · have h:=prod_le_prod (s:=(univ : Finset (Fin 4))) (fun _ _=>by norm_num : ∀i∈(univ : Finset (Fin 4)),(0:ℝ)≤1/4) (fun i _=>(hμ i).1)
+  · have h:=prod_le_prod₀ (s:=(univ : Finset (Fin 4))) (fun _ _=>by norm_num : ∀i∈(univ : Finset (Fin 4)),(0:ℝ)≤1/4) (fun i _=>(hμ i).1)
     norm_num only [prod_const,card_univ,Fintype.card_fin] at h
     exact h
-  · exact prod_le_one (fun _ _=>sq_nonneg _) (fun i _=>(hμ i).2)
+  · exact prod_le_one₀ (fun _ _=>sq_nonneg _) (fun i _=>(hμ i).2)
 
 theorem scaledLaplacian_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
     (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
@@ -491,7 +491,7 @@ theorem precisionFamily_eq_cleared (n : ℕ) (u : ℕ → Fin 4 → ℂ)
   simp_rw [diagonalFlow_inverse_fraction n u hunit hu j ψ hd]
   ext μ ν
   simp only [Matrix.sub_apply,Matrix.of_apply,clearedPrecision]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x - y) rfl ?_
   calc
     _=(modeGradient (fun κ=>(u 0 κ)^2) ψ μ/(clearedDiagonal n u j ψ μ:ℂ))*
         ((scaledLaplacian n u (j+1) ψ:ℂ)*(scaledLaplacian n u (j+1) ψ:ℂ)*
@@ -529,7 +529,7 @@ theorem generatedPrecision_parametric_multiplier (n : ℕ) {α : ℝ} (hα : 0<�
     intro D hD hH
     rw [historyPrecision_zero] at hH
     erw [generatedPrecision,eliminatedPrecision_eq_multiplier n α _ _ hH]
-    congr 1
+    refine congrArg (multiplier n) ?_
     funext ψ
     rw [generated_precisionFamily hα _ (hζ 1) D hD ψ
       (all_coarse_gradient_nonzero n u hu h0 0 ψ),chargedPhase_compat u hu 0]
@@ -582,7 +582,7 @@ theorem generatedPrecision_eq_cleared (n : ℕ) (b : ℕ → Fin 4 → Circle)
   have ht:=generatedPrecision_parametric_multiplier n (by norm_num : (0:ℝ)<4) u hunit hu h0 j D hD hH
   rw [hK] at ht
   refine ht.trans ?_
-  congr 1
+  refine congrArg (multiplier n) ?_
   funext ψ
   exact precisionFamily_eq_cleared n u hunit hu j ψ (h0 ψ)
 
@@ -592,7 +592,7 @@ private lemma step_congr_nontrivial {n : ℕ} (α : ℝ) (ζ : Fin 4 → ℂ)
     (ψ : AddChar (Site 4 n) ℂ) (hψ : ψ≠1) (μ : Fin 4) :
     propagatorStep α ζ D ψ μ=propagatorStep α ζ E ψ μ := by
   unfold propagatorStep
-  congr 2
+  refine congrArg (fun z : ℂ => (α:ℂ)⁻¹ + (1/16:ℂ)*z) ?_
   apply sum_congr rfl
   intro χ _
   have hc : χ.val≠1 := by
@@ -675,7 +675,7 @@ theorem generatedPrecision_identity_eq_cleared (n j : ℕ) :
   have ht:=generatedPrecision_reference_multiplier n (by norm_num : (0:ℝ)<4) j D hD hH
   rw [hK] at ht
   refine ht.trans ?_
-  congr 1
+  refine congrArg (multiplier n) ?_
   funext ψ
   by_cases hψ : ψ=1
   · subst ψ

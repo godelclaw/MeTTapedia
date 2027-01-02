@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedSingleton
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedSingleton
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Keyed and plain canonical forms agree up to bare-parallel order
@@ -18,6 +20,9 @@ element the parallel unit, what is the root constructor — is answered once
 by this relation's shape preservation, instead of case-by-case inside the
 recursion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
@@ -154,7 +159,7 @@ mutual
             (canonicalizeList declaration leftElements)
             (canonicalizeList declaration rightElements) :=
           (List.Perm.of_eq leftMiddle).trans middleRight
-        simp only [canonicalize, beq_self_eq_true, if_true]
+        simp only [canonicalize, beq_self_eq_true, ite_true]
         rw [normalizeParallelElements_eq_of_perm declaration leftRight]
 
   /-- Listwise companion of `ParallelOrderAgnostic.canonicalize_eq`. -/
@@ -184,7 +189,7 @@ namespace ParallelOrderAgnosticList
 
 /-- The project-specific pointwise relation is propositionally the standard
 `List.Forall₂` relation used by the permutation API. -/
-def toForall₂ {declaration : ReflectivePresentationDecl}
+theorem toForall₂ {declaration : ReflectivePresentationDecl}
     {left right : List Pattern}
     (related : ParallelOrderAgnosticList declaration left right) :
     List.Forall₂ (ParallelOrderAgnostic declaration) left right :=
@@ -194,7 +199,7 @@ def toForall₂ {declaration : ReflectivePresentationDecl}
 
 /-- Convert the standard pointwise relation back to the project-specific
 inductive carrier. -/
-def ofForall₂ {declaration : ReflectivePresentationDecl}
+theorem ofForall₂ {declaration : ReflectivePresentationDecl}
     {left right : List Pattern}
     (related : List.Forall₂ (ParallelOrderAgnostic declaration) left right) :
     ParallelOrderAgnosticList declaration left right := by
@@ -204,7 +209,7 @@ def ofForall₂ {declaration : ReflectivePresentationDecl}
       exact .cons head inductionHypothesis
 
 /-- Pointwise correspondence is preserved by concatenation. -/
-def append {declaration : ReflectivePresentationDecl}
+theorem append {declaration : ReflectivePresentationDecl}
     {left₁ right₁ left₂ right₂ : List Pattern}
     (first : ParallelOrderAgnosticList declaration left₁ right₁)
     (second : ParallelOrderAgnosticList declaration left₂ right₂) :
@@ -216,7 +221,7 @@ def append {declaration : ReflectivePresentationDecl}
 
 /-- Filtering out the reflective parallel unit preserves pointwise
 order-agnostic correspondence. -/
-def filterNotUnit {declaration : ReflectivePresentationDecl}
+theorem filterNotUnit {declaration : ReflectivePresentationDecl}
     {left right : List Pattern}
     (related : ParallelOrderAgnosticList declaration left right) :
     ParallelOrderAgnosticList declaration
@@ -531,59 +536,59 @@ theorem finishNormalizeReflectiveApply_parallelOrderAgnostic
       (constructor == declaration.quoteConstructor) = true
   · cases related with
     | nil =>
-        simp only [finishNormalizeReflectiveApply, quoteHead, if_true]
+        simp only [finishNormalizeReflectiveApply, quoteHead, ite_true]
         exact .apply constructor .nil
     | cons headRelated tailRelated =>
         cases tailRelated with
         | cons secondRelated restRelated =>
-            simp only [finishNormalizeReflectiveApply, quoteHead, if_true]
+            simp only [finishNormalizeReflectiveApply, quoteHead, ite_true]
             exact .apply constructor
               (.cons headRelated (.cons secondRelated restRelated))
         | nil =>
             cases headRelated with
             | bvar index =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor (.cons (.bvar index) .nil)
             | fvar name =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor (.cons (.fvar name) .nil)
             | lambda binder body =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor (.cons (.lambda binder body) .nil)
             | multiLambda arity binders body =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor
                   (.cons (.multiLambda arity binders body) .nil)
             | subst body replacement =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor (.cons (.subst body replacement) .nil)
             | collection collectionType rest elements =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor
                   (.cons (.collection collectionType rest elements) .nil)
             | parallel pointwise permutation =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor
                   (.cons (.parallel pointwise permutation) .nil)
             | @apply innerHead innerLeft innerRight innerRelated =>
                 cases innerRelated with
                 | nil =>
                     simp only [finishNormalizeReflectiveApply, quoteHead,
-                      if_true]
+                      ite_true]
                     exact .apply constructor
                       (.cons (.apply innerHead .nil) .nil)
                 | cons payloadRelated payloadTail =>
                     cases payloadTail with
                     | cons secondPayload restPayload =>
                         simp only [finishNormalizeReflectiveApply, quoteHead,
-                          if_true]
+                          ite_true]
                         exact .apply constructor
                           (.cons (.apply innerHead
                             (.cons payloadRelated
@@ -592,10 +597,10 @@ theorem finishNormalizeReflectiveApply_parallelOrderAgnostic
                         by_cases dropHead :
                             (innerHead == declaration.dropConstructor) = true
                         · simp only [finishNormalizeReflectiveApply,
-                            quoteHead, if_true, dropHead]
+                            quoteHead, ite_true, dropHead]
                           exact payloadRelated
                         · simp only [finishNormalizeReflectiveApply,
-                            quoteHead, if_true, dropHead, if_false,
+                            quoteHead, ite_true, dropHead, ite_false,
                             Bool.false_eq_true]
                           exact .apply constructor
                             (.cons (.apply innerHead
@@ -604,7 +609,7 @@ theorem finishNormalizeReflectiveApply_parallelOrderAgnostic
         (constructor == declaration.quoteConstructor) = false :=
       Bool.not_eq_true _ ▸ (by simpa using quoteHead)
     simp only [finishNormalizeReflectiveApply, quoteHeadFalse,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
     exact .apply constructor related
 
 /-- Keyed and plain reflective canonicalization differ only by hereditary
@@ -715,7 +720,7 @@ private theorem parallelContents_collapseParallel_eq_of_flat
             List.filter_eq_self.mpr (fun element membership =>
               by simpa using noUnit element membership)
           simp only [collapseParallel, parallelContents, List.flatMap_cons,
-            List.flatMap_nil, parallelSplice, beq_self_eq_true, if_true,
+            List.flatMap_nil, parallelSplice, beq_self_eq_true, ite_true,
             List.append_nil]
           exact filterFixed
 

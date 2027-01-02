@@ -52,7 +52,7 @@ theorem cylinder_size (hp : P ⊆ S) (hg : G ⊆ P.powerset) :
     constructor
     · rintro ⟨hd,hg⟩
       exact ⟨(D \ P,D ∩ P),mem_product.mpr ⟨mem_powerset.mpr
-        (sdiff_subset_sdiff hd (Subset.refl _)),hg⟩,by ext i; simp [f]; tauto⟩
+        (sdiff_subset_sdiff hd (Subset.refl _)),hg⟩,by ext i; simp [f]⟩
     rintro ⟨z,hz,rfl⟩
     obtain ⟨hs,hg'⟩ := mem_product.mp hz
     exact ⟨union_subset ((mem_powerset.mp hs).trans sdiff_subset)

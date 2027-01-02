@@ -1,6 +1,10 @@
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.HandCrafted.English.InterfaceContrast
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.ArchivedLegacy.HandCrafted.English.InterfaceContrast
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+
+@[expose] public section
 
 /-!
 # GF Interface Refinement and Quotient Maps
@@ -114,7 +118,7 @@ theorem quotientMap_of_refinement_comp
 def lfObs (t : AbstractNode) : Pattern :=
   gfAbstractToPattern t
 
-/-- LF+PF observation (pattern + linearized English surface form). -/
+/-- LF+PF observation (pattern + linearized English syntax form). -/
 def lfPfObs (t : AbstractNode) : Pattern × String :=
   (gfAbstractToPattern t, linearizeTree {} t .Nom .Sg)
 
@@ -142,7 +146,7 @@ theorem lfpf_to_lf_quotient_map_surjective :
 
 /-- LF-only interface as consequence in the GF reduction relation. -/
 def LFOnlyConsequence (t1 t2 : AbstractNode) : Prop :=
-  langReduces gfRGLLanguageDef (gfAbstractToPattern t1) (gfAbstractToPattern t2)
+  langReduces gfLegacySemanticLanguageDef (gfAbstractToPattern t1) (gfAbstractToPattern t2)
 
 /-- LF+PF interface: LF-only consequence plus PF identity. -/
 def LFPFConsequence (t1 t2 : AbstractNode) : Prop :=
@@ -196,3 +200,5 @@ theorem active_passive_instantiates_interface_distinction_of_certified_bridge
       (active_pf_string_ne_passive_pf_string_of_certified_bridge hActive hPassive)
 
 end Mettapedia.Languages.GF.HandCrafted.English.InterfaceRefinement
+
+end

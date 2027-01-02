@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.InferenceProjection
-import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjection
+public import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
 
 /-!
 # Variable-classification bridge for Metamath inference
@@ -10,6 +12,9 @@ the caller's active variables.  This file states the exact frame-respect
 condition under which those ordered, duplicate-preserving lists agree.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.Metamath.InferenceVariableClassification
 
 open Mettapedia.Languages.Metamath.MMLean4Bridge
@@ -17,7 +22,6 @@ open Mettapedia.Languages.Metamath.InferenceEncoding
 open Mettapedia.Languages.Metamath.InferenceProjection
 open Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- On the supported constant-headed carrier, operational `varsInExpr` is the
 runtime name-filtering `varsIn`, mapped to the specification's variable
 wrapper.  Order and duplicates are preserved. -/
@@ -33,6 +37,7 @@ theorem varsInExpr_toOperationalExpr_eq_runtimeVarsIn
   simp [ConstantHeadedFormula.toRuntime, Metamath.Kernel.toExpr,
     Metamath.Verify.Formula.varsIn, Metamath.Spec.varsInExpr,
     Metamath.Kernel.toSym, Metamath.Kernel.varNames]
+  simp only [Function.comp_def, Metamath.Kernel.toSym]
   induction body with
   | nil => rfl
   | cons symbol body ih =>

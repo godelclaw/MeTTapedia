@@ -1,7 +1,9 @@
-import Mathlib.Probability.Independence.InfinitePi
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathFrechet
-import Mettapedia.ProbabilityTheory.Common.FrechetBounds
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
+module
+
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathFrechet
+public import Mettapedia.ProbabilityTheory.Common.FrechetBounds
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
 
 /-!
 # Multi-path dependency interiors
@@ -11,10 +13,12 @@ multi-path Frechet union envelope and a source-overlap model that computes the
 parameter from shared independent Bernoulli sources.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
 
 open scoped BigOperators ENNReal NNReal
-open MeasureTheory ProbabilityTheory
+open MeasureTheory _root_.Mettapedia.ProbabilityTheory
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathFrechet
 open Mettapedia.ProbabilityTheory.Common.FrechetBounds
 
@@ -174,13 +178,9 @@ theorem sourceEvent_measurable (S : Finset ℕ) :
   exact MeasurableSet.pi (Finset.countable_toSet S)
     (by intro _ _; exact measurableSet_singleton true)
 
-set_option linter.deprecated false in
 theorem probLogBernoulliMeasure_true (p : ℝ≥0) (hp : p ≤ 1) :
-    probLogBernoulliMeasure p hp ({true} : Set Bool) = (p : ℝ≥0∞) := by
-  rw [probLogBernoulliMeasure,
-    Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite.bernoulliMeasure]
-  rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton true)]
-  simp [PMF.bernoulli_apply]
+    probLogBernoulliMeasure p hp ({true} : Set Bool) = (p : ℝ≥0∞) :=
+  Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite.bernoulliMeasure_true p hp
 
 theorem sourceEvent_measure
     (p : ℕ → ℝ≥0) (hp : ∀ s, p s ≤ 1) (S : Finset ℕ) :

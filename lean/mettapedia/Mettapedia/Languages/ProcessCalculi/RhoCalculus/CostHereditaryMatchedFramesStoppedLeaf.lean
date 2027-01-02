@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesPositionalSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesPositionalSupport
 
 /-!
 # Positional closure of stopped rho frame leaves
@@ -9,6 +11,9 @@ semantic-environment selections, and support regime from those positional
 certificates, then invokes the recursive boundary closure at the transported
 authored roots.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -28,7 +33,7 @@ child canonical forms and types, strict descent, recursive child closure, and
 alignment of the two surrounding restoration contexts.  Exact occurrence
 selection, singleton table embeddings, semantic slots, and the three rho
 support regimes are derived here. -/
-noncomputable def selectedNodeRoots_commonRestorationApex_of_closeSmaller
+theorem selectedNodeRoots_commonRestorationApex_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -97,22 +102,9 @@ noncomputable def selectedNodeRoots_commonRestorationApex_of_closeSmaller
           sizeOf rightStopped.certified.typed.boundary.content < parentMeasure)
     (rightAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       rightStopped.certified.typed.boundary.targetType)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild < parentMeasure →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (parentMeasure))
     (depth holeDepth : Nat)
     (contexts :
       let leftAtRoot := leftStopped.castRoot leftNode.skeleton_pattern.symm

@@ -1,0 +1,2 @@
+function AddCommMagma.toAdd: a projection of AddCommMagma, which is not admitted
+function Unit.unit: applies PUnit.unit, which is not read

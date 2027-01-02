@@ -1,8 +1,7 @@
 # OSLF Framework
 
 Core construction and applications of **OSLF** (Operational Semantics as
-a Logical Framework). **74 files, ~33,800 lines. Zero sorry. Zero
-custom axioms.**
+a Logical Framework).
 
 Paper: `../../../../../papers/leanOSLF.pdf` — "Verified Operational Semantics in
 Logical Form: A Lean 4 Formalization of the OSLF Algorithm"
@@ -14,23 +13,33 @@ OSLF is an algorithm that takes an operational rewrite system and
 mechanically produces a modal type system:
 
 ```
-Input:  LanguageDef  (sorts, terms, rewrite rules, premise queries)
-          ↓
-        RelationEnv  (executable premise evaluation)
-          ↓
-Output: langOSLF     (◇, □, Galois connection ◇ ⊣ □,
+Input:  LanguageDef  (terms T, equations E, rewrites R, premise queries)
+          │
+          ├── RelationEnv  (explicit premise interpretation)
+          ▼
+        GSLT          (E-setoid and E ; R ; E operational relation)
+          ▼
+Output: langOSLF     (predicates on T/E, ◇, □, ◇ ⊣ □,
                        formula semantics, sound executable checker)
 ```
 
-1. `langRewriteSystemUsing` defines a one-step reduction relation
-   matching the executable engine.
-2. `langDiamondUsing` / `langBoxUsing` derive modal operators:
+1. `langGSLTUsing` generates the sole semantic operational theory. Its
+   one-step relation is an authored rewrite with arbitrary changes of
+   equation representative at either endpoint.
+2. `langDiamondUsing` / `langBoxUsing` act only on predicates invariant
+   under the generated equation setoid:
    - **◇** (diamond) = "there exists a rewrite step reaching a state
      satisfying φ"
    - **□** (box) = "every rewrite step leads to a state satisfying φ"
-3. `langGaloisUsing` proves **◇ ⊣ □** (adjunction).
+3. `langGaloisUsing` proves **◇ ⊣ □** (adjunction) on that semantic
+   predicate frame.
 4. `checkLangUsing` provides an executable formula checker with a
    proven soundness theorem (`checkLangUsing_sat_sound`).
+
+There is no separate equation-blind OSLF. A presentation with `E = ∅`
+recovers ordinary syntactic equality by theorem, as the identity-equivalence
+special case of the same construction. Raw observation generators enter the
+OSLF only through equation saturation or an explicit invariance proof.
 
 The modal operators are **definitional** — grounded in operational
 reduction via definitional equality, not ad-hoc axioms.
@@ -54,7 +63,9 @@ fully proven Galois connection:
 
 | File | Contents |
 |------|----------|
-| `TypeSynthesis.lean` | `langOSLF`, `langDiamond`, `langBox`, `langGalois` — the main pipeline |
+| `GSLTTypeSynthesis.lean` | The sole abstract GSLT → equation-respecting OSLF construction |
+| `TypeSynthesis.lean` | LanguageDef → equation-saturated GSLT → `langOSLF` |
+| `GSLTQuotientCoherence.lean` | Equivalence with the presentation on explicit equation classes |
 | `RewriteSystem.lean` | Core rewrite system abstraction |
 | `DerivedModalities.lean` | Derived diamond/box operators via Galois connections |
 | `DerivedTyping.lean` | Derived typing rules and fiber semantics |
@@ -112,12 +123,64 @@ Sentence-first operational dispatch semantics with mood system
 |------|----------|
 | `WMProbabilityEmbedding.lean` | World model probability embedding |
 | `PLNWMHypercubeBasis.lean` | PLN world model hypercube basis |
-| `SynthesisBridge.lean` | Formula → WM evidence synthesis |
+| `OSLFNTTWMCanonicalClosure.lean` | Formula → WM evidence synthesis |
 | `HypercubeGSLTFunctor.lean` | Hypercube GSLT functor (PLN categoricals) |
 | `HypercubeTemporalGSLTFunctor.lean` | Temporal extension |
 | `LanguageMorphism.lean` | Language morphism / semantic transfer |
 | `SimulationPreservation.lean` | Simulation preservation theorems |
 | `PiRhoCanonicalBridge.lean` | π→ρ canonical bridge (2,285 lines) |
+
+## Instruments and Observer Bisimilarity
+
+An observer holds a kit of probes, one family per admitted constructor:
+`ask` opens a term into an argument bundle, `get` projects a component,
+`build` reconstructs. Bisimilarity is then indexed by the kit. With nothing
+admitted it is the authored theory's own; with everything admitted it is the
+equation theory.
+
+The general theory is stated once, for every congruence on the closed terms
+of a many-sorted first-order signature and every authored labelled system
+that respects it:
+
+| File | Contents |
+|------|----------|
+| `../Syntax/SortedConstructorCongruences.lean` | Congruences, generated theories, interpretations and their kernels, supported terms |
+| `SortedInstrumentCongruenceSystem.lean` | The kit's labelled steps beside the authored ones: calibration, reconstruction, monotonicity, the empty kit, the gap |
+| `SortedInstrumentCongruenceLogic.lean` | The structural-modal logic: satisfaction respects the equations, characteristic formulas, structural separation, adequacy for every kit |
+| `SortedInstrumentCongruenceControls.lean` | Replication with its unfolding law: openings across a root-changing equation, partial kits, the authored diamond |
+| `SortedInstrumentCongruenceBranchingControls.lean` | Finite conjunctions are not adequate without finite branching |
+
+The reconstruction recurses on the supplied term, so it places no condition
+on the equation theory. These modules take the kit's labelled steps as
+given. Deriving them as least context labels of a reactive system needs
+relative pushouts modulo the equations; that derivation is carried out for
+particular equation languages in the modules below.
+
+| Files | Equation language | Labels |
+|-------|-------------------|--------|
+| `InstrumentObservations.lean`, `InstrumentMonotonicity.lean`, `PartialStructuralObservers.lean` | none (free trees) | direct |
+| `InstrumentEquation*.lean` | any generated congruence, one sort | direct, with least-count descent |
+| `InstrumentCut*.lean`, `InstrumentSource*.lean` | unary unit | least context labels from relative pushouts |
+| `SortedTyped*.lean`, `SortedCommutative*.lean` | designated associative, commutative cut with unit | least context labels from relative pushouts |
+
+Binding constructors are outside all of these carriers.
+
+## Executable world-model queries
+
+`WMCalculusNativeExecutable.lean` compiles the six-axis authored WM calculus,
+typed handles and explicit relation rows into the current native explorer.
+`WMCalculusFullNativeExecutable.lean` supplies the missing extension grammar
+and provider modes for the full maximal rule inventory, preserving its rules
+and premises. Both expose `ask`, with proved/refuted future modal mu-calculus
+verdicts, explicit unfinished-search outcomes, and separate admission/source
+typing failures. Verdict soundness concerns the supplied operational snapshot;
+provider rows need separate certification in a concrete world model.
+
+The corresponding `*Controls.lean` modules exercise revision cycles, contextual
+forgetting, overlap, output-producing guards, negative Kripke evidence, and
+resource/refusal boundaries. Probabilistic likelihood revision is developed
+separately in `../../PLN/WorldModel/FiniteProbabilisticPrograms.lean`; it does
+not satisfy the additive extraction law of the existing WM core calculus.
 
 ## Audit and Status Tracking
 

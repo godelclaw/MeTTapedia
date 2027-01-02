@@ -58,7 +58,7 @@ theorem extra {u : I → B} (hv : Short v h) (hu : ∀ i ∉ S, u i = 0) :
     rw [on_subset hu he',on_subset hu sdiff_disjoint.symm,he]
   have hs := enlarge _ hh (he'.mono_left (inter_subset_right (s₁ := T)))
     (sdiff_disjoint.symm.mono_left inter_subset_right)
-  rwa [show T ∩ S ∪ T \ S = T by ext i; simp; tauto] at hs
+  rwa [show T ∩ S ∪ T \ S = T by ext i; simp] at hs
 
 def pin (S : Finset I) (v : I → V) (i : I) := (v i, if i ∈ S then (1:ℕ) else 0)
 

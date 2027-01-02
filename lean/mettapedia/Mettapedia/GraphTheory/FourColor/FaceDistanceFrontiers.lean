@@ -85,8 +85,8 @@ theorem exists_outside_walk (hconnected : H.Connected) (depth : ℕ)
       ∃ w : H.Walk f root, ∀ v ∈ w.support, v ∉ deepRegion H root far depth by
     exact this _ f rfl hf
   intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     intro f hdist hf
     by_cases heq : f = root
     · subst f

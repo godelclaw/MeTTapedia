@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
 
 /-!
 # Closed examples for parallel cost-accounted rho
@@ -9,6 +12,8 @@ occurrences are disjoint, while events competing for one purse occurrence are
 alternative branches rather than one wave.  Duplicate event labels remain
 duplicate receipt occurrences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
 

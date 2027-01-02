@@ -70,11 +70,12 @@ theorem continuous_signedForcingEnvelope (chi : Wavevector → ℂ)
     (hu : Summable (fourierMoment 1 u)) (delta : ℝ) :
     Continuous (signedForcingEnvelope chi modes outputs u delta) := by
   have hw := continuous_fullVorticity u hu
+  have hi := hw.inner (𝕜 := ℝ) ((continuous_fullStrainOperator u hu).clm_apply hw)
   exact (((continuous_const.mul (continuous_nonviscousRemainder chi modes outputs u).norm).mul
       (hw.norm.pow 2)).add
     (continuous_const.mul ((continuous_residual chi modes u hu).inner
       (continuous_strainMismatch chi modes u hu)))).add
-    (continuous_const.mul (hw.inner ((continuous_fullStrainOperator u hu).clm_apply hw)))
+    (continuous_const.mul hi)
 
 theorem integral_materialRate_lower_bound_paid
     (chi : Wavevector → ℂ) (modes outputs : Finset Wavevector) (u : FourierVelocity)
@@ -91,9 +92,10 @@ theorem integral_materialRate_lower_bound_paid
   have hR : Integrable (signedForcingEnvelope chi modes outputs u delta) volume :=
     (continuous_signedForcingEnvelope chi modes outputs u hu1 delta).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
+  have hsum := hF.fun_add hres
   have h := integral_laplacian_diffusion_energy_paid modes chi u hu
     (fun x ↦ F x + ‖residual chi modes u x‖ ^ 2)
-    (signedForcingEnvelope chi modes outputs u delta) delta nu hd hnu (hF.add hres) hR (by
+    (signedForcingEnvelope chi modes outputs u delta) delta nu hd hnu hsum hR (by
       filter_upwards [hpoint] with x hx
       have hr := materialRate_signed_le chi modes outputs u delta nu x
       linarith)
@@ -136,10 +138,11 @@ theorem continuous_signedForcingEnvelope_spaceTime
   have hR := continuous_nonviscousRemainder_parametric _ hc g hg hSum (fun t ↦ hu t t.2)
     chi C hchi modes outputs
   have hS := continuous_fullStrainOperator_parametric _ hc g hSum (fun t ↦ hu t t.2)
+  have hi := hw.inner (𝕜 := ℝ) (hS.clm_apply hw)
   exact (((continuous_const.mul hR.norm).mul (hw.norm.pow 2)).add
     (continuous_const.mul ((continuous_residual_spaceTime s g hSum hu chi modes).inner
       (continuous_strainMismatch_spaceTime s g hSum hu chi modes)))).add
-    (continuous_const.mul (hw.inner (hS.clm_apply hw)))
+    (continuous_const.mul hi)
 
 /-- This is an initial-energy diffusion payment with signed nonlinear
 feedback. It does not assert that the supplied F is the time derivative. -/

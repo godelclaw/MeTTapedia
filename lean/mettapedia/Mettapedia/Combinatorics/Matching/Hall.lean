@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Hall bounds for weighted perfect-matching sums
@@ -7,6 +9,8 @@ If a subset has no live internal edge, every nonzero matching term must send
 that subset injectively into live neighbours outside it. This is Hall's
 cardinality condition derived directly from a contributing perfect matching.
 -/
+
+@[expose] public section
 
 namespace MatchingHall
 
@@ -20,13 +24,11 @@ noncomputable def liveOut (W : Sym2 (V × C) → R) (c : V → C)
     (S A : Finset V) : Finset V :=
   (S \ A).filter (fun y => ∃ x ∈ A, W (Sym2.map (paint c) s(x, y)) ≠ 0)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem mem_liveOut {W : Sym2 (V × C) → R} {c : V → C}
     {S A : Finset V} {y : V} :
     y ∈ liveOut W c S A ↔
       y ∈ S \ A ∧ ∃ x ∈ A, W (Sym2.map (paint c) s(x, y)) ≠ 0 := by
-  classical
-  simp [liveOut, Finset.mem_filter]
+  simp only [liveOut, Finset.mem_filter]
 
 theorem liveOut_subset (W : Sym2 (V × C) → R) (c : V → C)
     (S A : Finset V) : liveOut W c S A ⊆ S \ A :=

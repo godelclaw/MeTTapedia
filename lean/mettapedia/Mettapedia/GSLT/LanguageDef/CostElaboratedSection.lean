@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransportSound
-import Mathlib.Logic.Function.Conjugate
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransportSound
+public import Mathlib.Logic.Function.Conjugate
 
 /-!
 # Exact sections on proof-relevant Cost syntax
@@ -10,6 +12,9 @@ by transported edges of the authored Cost presentation.  Compact execution is
 a separate agreement law: it may erase distinct semantic fibres to the same
 raw normal form without identifying those fibres upstairs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -275,7 +280,7 @@ namespace Cost.SemanticSection.ReferenceErasureSemiconj
 /-- Exact compact normalization agreement is optional additional structure.
 It follows on the compact-coherent subcategory, but is deliberately not part
 of the general cost layer object because the rho cost-layer iteration overlap refutes it. -/
-def ofCompactCoherent {source : CIGSLT}
+theorem ofCompactCoherent {source : CIGSLT}
     (laws : Cost.ElaboratedSection.Laws source)
     (coherent : CompactCostNormalizationCoherent source) :
     Cost.SemanticSection.ReferenceErasureSemiconj

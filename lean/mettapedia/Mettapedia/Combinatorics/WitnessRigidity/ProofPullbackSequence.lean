@@ -29,8 +29,8 @@ theorem RCC.sound {F : Source X Y m} {D : ℕ → Test X Y} (h : RCC F n D)
     (x : X) (y : Y) : ∃ i, ¬F i x y := by
   by_contra! no
   have valid (i : ℕ) (hi : i < n) : D i x y := by
-    induction i using Nat.strong_induction_on with
-    | h i ih =>
+    induction i using Nat.strongRecOn with
+    | ind i ih =>
       by_cases l : i < m
       · exact (h.first ⟨i,l⟩).symm ▸ no ⟨i,l⟩
       obtain ⟨j,k,s,t,e⟩ := h.steps _ (by omega) hi

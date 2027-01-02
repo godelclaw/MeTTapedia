@@ -1,4 +1,30 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMZeroVelocityLocalizedPressure
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMZeroVelocityLocalizedPressure
+
+public meta import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMZeroVelocityLocalizedPressure
+import all Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMZeroVelocityLocalizedPressure
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Navier-Stokes Finite-Mode Schwartz BKM: EqualAmplitudeMomentum
@@ -74,8 +100,8 @@ theorem exists_ExplicitFiniteTimeRegularityWitness_equalAmplitudeAntiProfileInit
       { velocity := twoModeSchwartzVelocity a a f (-f)
         pressure := p
         smooth_velocity := by
-          simpa [equalAmplitudeAntiProfileSchwartzVelocity_zero a f] using
-            (zeroFiniteTimeRegularityWitness ν T).smooth_velocity
+          rw [equalAmplitudeAntiProfileSchwartzVelocity_zero a f]
+          exact (zeroFiniteTimeRegularityWitness ν T).smooth_velocity
         smooth_pressure := hp
         momentum_equation_on := by
           intro t x ht0 htT
@@ -91,12 +117,12 @@ theorem exists_ExplicitFiniteTimeRegularityWitness_equalAmplitudeAntiProfileInit
           simpa [equalAmplitudeAntiProfileSchwartzVelocity_zero a f] using
             spatialDivergence_zero t x
         initial_condition := by
-          simpa [equalAmplitudeAntiProfileSchwartzInitialVelocity_zero (a 0) f,
-            equalAmplitudeAntiProfileSchwartzVelocity_zero a f] using
-            (zeroFiniteTimeRegularityWitness ν T).initial_condition
+          rw [equalAmplitudeAntiProfileSchwartzInitialVelocity_zero (a 0) f,
+            equalAmplitudeAntiProfileSchwartzVelocity_zero a f]
+          exact (zeroFiniteTimeRegularityWitness ν T).initial_condition
         bounded_energy_on := by
-          simpa [equalAmplitudeAntiProfileSchwartzVelocity_zero a f] using
-            (zeroFiniteTimeRegularityWitness ν T).bounded_energy_on }
+          rw [equalAmplitudeAntiProfileSchwartzVelocity_zero a f]
+          exact (zeroFiniteTimeRegularityWitness ν T).bounded_energy_on }
     exact ⟨W, rfl, rfl⟩
 
 /-- Internal-pressure witness obstruction for the cancelled equal-amplitude
@@ -271,3 +297,5 @@ theorem momentumEquation_equalAmplitudeAntiProfileSchwartzVelocity_affineAddScal
 end NavierStokes
 end FluidDynamics
 end Mettapedia
+
+end

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.GF.ConformanceCertificate
-import Mettapedia.OSLF.MeTTaIL.Export
-import Mettapedia.OSLF.MeTTaIL.ExportGF
+module
+
+public import Mettapedia.Languages.GF.ConformanceCertificate
+public meta import Mettapedia.Languages.GF.ConformanceCertificate
+public import Mettapedia.OSLF.MeTTaIL.Export
+public meta import Mettapedia.OSLF.MeTTaIL.Export
+public import Mettapedia.OSLF.MeTTaIL.ExportGF
+public meta import Mettapedia.OSLF.MeTTaIL.ExportGF
 
 /-!
 # GF Rendering Conformance Regression
@@ -12,6 +17,9 @@ The source of truth here is the real generated grammar
 derived renderings of that actual GF signature, not of an authored semantic
 kernel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFRoundTripTest
 
@@ -34,7 +42,10 @@ example : paperRewriteCount = 0 := rfl
 -- ═══════════════════════════════════════════════════════════════════
 
 private def rustOutput : String := renderLanguage paperSyntaxLang
-private def gfOutput : String := renderGFAbstract paperSyntaxLang
+private def gfOutput : String :=
+  match renderGFAbstract paperSyntaxLang with
+  | .ok text => text
+  | .error reason => s!"refused: {reason}"
 
 private def hasSubstring (needle haystack : String) : Bool :=
   (haystack.splitOn needle).length > 1

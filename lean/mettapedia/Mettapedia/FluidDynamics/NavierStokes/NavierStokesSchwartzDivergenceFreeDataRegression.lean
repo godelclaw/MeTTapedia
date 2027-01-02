@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDivergenceFreeData
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPressureGaugeWitnesses
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDivergenceFreeData
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPressureGaugeWitnesses
 
 /-!
 # Navier-Stokes Schwartz Divergence-Free Data Regression
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPre
 Small theorem-level checks for the manuscript-style `Sσ(ℝ^3)` restriction of
 the local whole-space Navier-Stokes target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -53,7 +57,7 @@ theorem zero_schwartzDivergenceFree_regularity_clause_regression
     ExplicitSchwartzDivergenceFreeNavierStokesRegularityClause
       ν zeroSchwartzDivergenceFreeInitialVelocity := by
   rw [ExplicitSchwartzDivergenceFreeNavierStokesRegularityClause_iff]
-  simpa using ExplicitFiniteEnergyAdmissibleNavierStokesRegularityClause_zero ν
+  exact ExplicitFiniteEnergyAdmissibleNavierStokesRegularityClause_zero ν
 
 theorem zero_structured_schwartzDivergenceFree_regularity_clause_regression
     (ν : ℝ) :
@@ -69,7 +73,7 @@ theorem zero_schwartzDivergenceFree_timeOnlyPressure_regularity_clause_regressio
     ExplicitSchwartzDivergenceFreeNavierStokesRegularityClause
       ν zeroSchwartzDivergenceFreeInitialVelocity := by
   rw [ExplicitSchwartzDivergenceFreeNavierStokesRegularityClause_iff]
-  simpa using
+  exact
     ExplicitFiniteEnergyAdmissibleNavierStokesRegularityClause_zero_timeOnlyPressure
       ν
       (fun t : NSTime => t + 1)

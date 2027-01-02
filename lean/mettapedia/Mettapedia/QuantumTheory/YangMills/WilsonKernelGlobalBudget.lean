@@ -176,10 +176,10 @@ theorem selected_kernel_bounds {n : ℕ} {s : ℝ} (hs : 0≤s)
         256*kernelCorrection s*(∑l∈L,neighborhoodAction U l))≤
       (∏l∈L,rho s (mean U l) (V l)/rho s 1 1) ∧
       (∏l∈L,rho s (mean U l) (V l)/rho s 1 1)≤Real.exp (-s*(∑l∈L,softGap V U l)) := by
-  have h:=prod_le_prod (fun l (_ : l∈L)=>(Real.exp_pos
+  have h:=prod_le_prod₀ (fun l (_ : l∈L)=>(Real.exp_pos
     (-s*softGap V U l-256*kernelCorrection s*neighborhoodAction U l)).le)
     (fun l (_ : l∈L)=>(relative_kernel_bounds hs V U l).1)
-  have h':=prod_le_prod (fun l (_ : l∈L)=>(div_pos (rho_pos _ _ _) (rho_pos _ _ _)).le)
+  have h':=prod_le_prod₀ (fun l (_ : l∈L)=>(div_pos (rho_pos _ _ _) (rho_pos _ _ _)).le)
     (fun l (_ : l∈L)=>(relative_kernel_bounds hs V U l).2)
   constructor
   · simpa only [←Real.exp_sum,sum_sub_distrib,←mul_sum] using h

@@ -106,11 +106,11 @@ theorem common_gauge (s : X × Fin 3 → ℝ) (U V : Row X) (g h : Times X) :
       linkKernel t (a*x*b⁻¹) (a*y*b⁻¹) = linkKernel t x y := by
     refine Eq.trans ?_ (left_invariant t a x y)
     unfold linkKernel
-    congr 1
+    refine congrArg (SU2WilsonAveragedKernel.rho t 1) ?_
     group
   rw [← he (g l.1) (g (l.1+e l.2)) ((turn e (g⁻¹*h) V) l) (U l)]
   simp only [turn,Pi.mul_apply,Pi.inv_apply]
-  congr 1
+  refine congrArg (fun x : SU2 => linkKernel (s l) x (g l.1 * U l * (g (l.1 + e l.2))⁻¹)) ?_
   group
 
 def lifted (β : ℝ) (s : X × Fin 3 → ℝ) (p q : Row X × Times X) :=
@@ -123,10 +123,10 @@ theorem lifted_eq (β : ℝ) (s : X × Fin 3 → ℝ) (U V : Row X) (g h : Times
 theorem lifted_continuous (β : ℝ) (s : X × Fin 3 → ℝ) (U V : Row X) :
     Continuous (fun p : Times X × Times X => lifted e β s (U,p.1) (V,p.2)) := by
   simp_rw [lifted_eq]
-  unfold temporalFactor coupling linkKernel turn
-  simp only [SU2WilsonAveragedKernel.rho, SU2WilsonAveragedKernel.weight,
-    ContinuousMap.coe_mk,SU2WilsonAveragedKernel.pairing]
-  fun_prop
+  have hp : Continuous (fun p : Times X × Times X => ((U, V), p.1⁻¹ * p.2)) :=
+    continuous_const.prodMk (continuous_fst.inv.mul continuous_snd)
+  have hc := (continuous_temporalFactor e β s).comp hp
+  exact hc
 
 theorem temporal_average (β : ℝ) (s : X × Fin 3 → ℝ) (U V : Row X) :
     (∫ p, lifted e β s (U,p.1) (V,p.2) ∂volume.prod volume) = temporalKernel e β s (U,V) := by

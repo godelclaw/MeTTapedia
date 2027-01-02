@@ -1,4 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.UnificationCompleteness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.UnificationCompleteness
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.UnificationCompleteness
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
 
 /-!
 # Semantic existence of repaired-LeaTTa binding merges
@@ -336,3 +344,5 @@ example : ¬∃ valuation : String → Metta.Atom,
   simp at himpossible
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaMergeExistence
+
+end

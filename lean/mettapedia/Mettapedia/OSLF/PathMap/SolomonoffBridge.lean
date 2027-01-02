@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.PLNBridge
-import Mettapedia.UniversalAI.SolomonoffPrior
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.OSLF.PathMap.PLNBridge
+public import Mettapedia.UniversalAI.SolomonoffPrior
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # SolomonoffBridge: Weighted PathMap BinaryEvidence
@@ -30,10 +32,12 @@ See `PLNBridge.lean` for the uniform (`Finset.card`) version and the
 World-Model Calculus paper for the semantic motivation.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.PathMap.SolomonoffBridge
 
 open Mettapedia.PathMap
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.OSLF.PathMap.PLNBridge
 open scoped ENNReal
 open Finset BigOperators
@@ -200,7 +204,7 @@ theorem solomonoffPathEvidence_strength (sm : Semimeasure)
     have := weightedPathEvidence_total (fun p => ENNReal.ofReal (sm.μ p)) W q
     simp only [weightedPathEvidence] at this
     exact this
-  rw [if_neg (by rw [hTotal]; exact hW), hTotal]
+  rw [ite_eq_right (by rw [hTotal]; exact hW), hTotal]
 
 /-! ## Section 5: Weighted PathMapWorldModel Instance -/
 
@@ -224,7 +228,7 @@ theorem solomonoffPathEvidence_strength (sm : Semimeasure)
       have hcard0 : ¬(W₁ ∩ W₂).card = 0 := by
         have := Finset.card_pos.mpr ⟨x, Finset.mem_inter.mpr ⟨hx1, hx2⟩⟩; omega
       simp only [PathMapLattice.pmeet] at hMeetNone
-      rw [if_neg hcard0] at hMeetNone
+      rw [ite_eq_right hcard0] at hMeetNone
       split_ifs at hMeetNone
     have hResolve : (PathMapLattice.pjoin W₁ W₂ : AlgebraicResult (Finset α)).resolve W₁ W₂ =
         some (W₁ ∪ W₂) := by

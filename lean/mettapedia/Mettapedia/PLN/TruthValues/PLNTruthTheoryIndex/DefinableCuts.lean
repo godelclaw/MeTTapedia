@@ -1,26 +1,31 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTower
-import Mettapedia.PLN.TruthValues.PLNConfidenceWeightRevision
-import Mettapedia.PLN.TruthValues.PLNInformationGeometry
-import Mettapedia.PLN.TruthValues.PLNAmplitudePhase
-import Mettapedia.PLN.TruthValues.PLNDidacticWitnesses
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.PLN.WorldModel.PLNWorldModelITV
-import Mettapedia.KR.ConceptOntology.ConstructionBasePredictiveITV
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyMultinomialIDMExamples
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
-import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
-import Mettapedia.Logic.MarkovLogicPLNTruthBridge
-import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
-import Mettapedia.Logic.MarkovLogicInfinitePLNContrast
-import Mettapedia.Logic.MarkovLogicInfiniteSymmetricGridExample
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
-import Mettapedia.PLN.TruthValues.PLNDistinctionCredalBridge
-import Mettapedia.PLN.Bridges.Languages.PLNDistinctionCredalOSLFBridge
-import Mettapedia.PLN.Bridges.ProbabilityTheory.PLNSubjectiveLogicBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.AbstractInheritanceIntensionalDemo
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLEmpiricalAssocPatBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
+module
 
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
+public import Mettapedia.PLN.TruthValues.PLNConfidenceWeightRevision
+public import Mettapedia.PLN.TruthValues.PLNInformationGeometry
+public import Mettapedia.PLN.TruthValues.PLNAmplitudePhase
+public import Mettapedia.PLN.TruthValues.PLNDidacticWitnesses
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.PLN.WorldModel.WorldModelITV
+public import Mettapedia.KR.ConceptOntology.ConstructionBasePredictiveITV
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyMultinomialIDMExamples
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+public import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
+public import Mettapedia.Logic.MarkovLogicPLNTruthBridge
+public import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
+public import Mettapedia.Logic.MarkovLogicInfinitePLNContrast
+public import Mettapedia.Logic.MarkovLogicInfiniteSymmetricGridExample
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
+public import Mettapedia.PLN.TruthValues.PLNDistinctionCredalBridge
+public import Mettapedia.PLN.Bridges.Languages.PLNDistinctionCredalOSLFBridge
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.PLNSubjectiveLogicBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.AbstractInheritanceIntensionalDemo
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLEmpiricalAssocPatBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
+
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 
@@ -2082,7 +2087,7 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : ℕ),
         NoConstOccurrence (param σ k) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       (C.intervalOfConsistent enum henum hCons hT0 hEM).lower = 1 ↔
         T.Provable C.formula
   genericWidthCollapse :
@@ -2094,7 +2099,7 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : ℕ),
         NoConstOccurrence (param σ k) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       (C.intervalOfConsistent enum henum hCons hT0 hEM).width = 0 ↔
         T.Provable C.formula ∨ T.Provable (Term.not C.formula)
   certifiedFragmentOrderTight :
@@ -2132,7 +2137,7 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : ℕ),
         NoConstOccurrence (param σ k) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       ((formulaIndicatorPositiveThresholdCut φ hφ0 τ hτpos hτle).intervalOfConsistent
         enum henum hCons hT0 hEM).width = 0 ↔
         T.Provable φ ∨ T.Provable (Term.not φ)
@@ -2163,7 +2168,7 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (i : ℕ),
         NoConstOccurrence (param ρ i) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       ((predicateFuzzyForAllCountingCardinalityThresholdCut
         σ params p χ hχ0 hObj hMeasurable hε0 k N hNpos hPCL hCardEq hχRep).intervalOfConsistent
           enum henum hCons hT0 hEM).width = 0 ↔
@@ -2190,7 +2195,7 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (i : ℕ),
         NoConstOccurrence (param ρ i) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       ((predicateFuzzyForAllCountingAtLeastNBaseCut
         b params p hp0 hObj hMeasurable hε0 k N hNpos hPCL hCardEq).intervalOfConsistent
           enum henum hCons hT0 hEM).width = 0 ↔
@@ -2219,7 +2224,7 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (i : ℕ),
         NoConstOccurrence (param ρ i) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       ((predicateFuzzyThereExistsCountingAtLeastNBaseCut
         b params p hp0 hObj hMeasurable hε0 k N hNpos hPCL hCardEq).intervalOfConsistent
           enum henum hCons hT0 hEM).width = 0 ↔
@@ -2251,7 +2256,7 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (i : ℕ),
         NoConstOccurrence (param σ i) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       ((predicateCountingCapacityCardinalityThresholdCut
         τ p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep).intervalOfConsistent
           enum henum hCons hT0 hEM).width = 0 ↔
@@ -2276,7 +2281,7 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (ρ : Ty Base) (i : ℕ),
         NoConstOccurrence (param ρ i) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       ((predicateCountingCapacityAtLeastNBaseCut
         b p hp0 hObj hMeasurable k N hNpos hCardEq).intervalOfConsistent
           enum henum hCons hT0 hEM).width = 0 ↔
@@ -2308,7 +2313,7 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (i : ℕ),
         NoConstOccurrence (param σ i) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       ((predicateSugenoCountingCardinalityThresholdCut
         τ p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep).intervalOfConsistent
           enum henum hCons hT0 hEM).width = 0 ↔
@@ -2322,7 +2327,7 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : ℕ),
         NoConstOccurrence (param σ k) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       ((C.andCut D).intervalOfConsistent enum henum hCons hT0 hEM).lower = 1 ↔
         ∀ M : Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCompletenessTightness.ExtensionalTheoryModel T,
           C.threshold ≤ C.score M ∧ D.threshold ≤ D.score M
@@ -2335,14 +2340,14 @@ structure DefinableCutTightnessProfile where
       (hCons : T.Consistent)
       (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : ℕ),
         NoConstOccurrence (param σ k) ψ)
-      (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T),
+      (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ),
       ((C.impCut D).intervalOfConsistent enum henum hCons hT0 hEM).lower = 1 →
         (C.intervalOfConsistent enum henum hCons hT0 hEM).lower = 1 →
           (D.intervalOfConsistent enum henum hCons hT0 hEM).lower = 1
 
 /-- Compact proof-carrying handle for the current definable-cut tightness
 interface. -/
-def definableCutTightnessProfile : DefinableCutTightnessProfile where
+theorem definableCutTightnessProfile : DefinableCutTightnessProfile where
   genericLowerEndpoint := ExtensionalDefinableCut.lower_eq_one_iff_provable
   genericWidthCollapse := ExtensionalDefinableCut.width_eq_zero_iff_decides
   certifiedFragmentOrderTight := ExtensionalDefinableCut.fragmentOrderTight

@@ -1,14 +1,17 @@
-import Metamath.DeclarativeSpec
-import Mettapedia.GSLT.LanguageDef.CheckedSource
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.Languages.Metamath.MMLean4SemanticView
+module
+
+public import Metamath.DeclarativeSpec
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.Languages.Metamath.MMLean4SemanticView
 
 /-!
 # First source-derived native Metamath calculus slice
 
 This module formalizes the same narrow slice exercised operationally by
 `metamath_native_source_calculus_v0.metta`: the normal proof of the small
-syllogism corpus.  Its generated presentation contains ground source rules,
+syllogism corpus.  Its generated language definition contains ground source rules,
 ordered native premises, an explicit identity-substitution witness, and an
 explicit source-context witness.  The checked proof is related directly to
 Mario Carneiro's declarative `Metamath.Provable` relation.
@@ -17,6 +20,8 @@ The result is intentionally a slice theorem.  General source-ledger lowering,
 non-identity substitution, distinct-variable evidence, and compressed proof
 elaboration remain separate obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.NativeSourceCalculus
 
@@ -37,7 +42,9 @@ def sourceDigest : String :=
 inductive SourceHypothesis where
   | floating (label typecode variableName : String)
   | essential (label : String) (formula : List String)
-deriving Repr, DecidableEq
+deriving DecidableEq
+
+derive_exposed_repr SourceHypothesis
 
 namespace SourceHypothesis
 
@@ -54,7 +61,9 @@ structure SourceAssertion where
   label : String
   mandatory : List SourceHypothesis
   formula : List String
-deriving Repr, DecidableEq
+deriving DecidableEq
+
+derive_exposed_repr SourceAssertion
 
 def rFloat : SourceHypothesis := .floating "tR" "term" "R"
 def sFloat : SourceHypothesis := .floating "tS" "term" "S"
@@ -85,7 +94,7 @@ def targetFormula : List String := ["|-", "R", "|=", "T"]
 def targetProofLabels : List String :=
   ["tR", "tS", "tT", "th.1", "th.2", "ax-syl"]
 
-/-! ## Generated generic-checker presentation -/
+/-! ## Generated generic-checker language -/
 
 def app (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
@@ -142,9 +151,9 @@ def contextJudgment (assertion : SourceAssertion) : Pattern :=
     [identityPattern, atomPattern assertion.label,
      contextPattern assertion]
 
-private def dataType : String := "__metamath.Data"
+def dataType : String := "__metamath.Data"
 
-private def constructorRule (head : String) (arity : Nat) : GrammarRule :=
+def constructorRule (head : String) (arity : Nat) : GrammarRule :=
   { label := head
     category := dataType
     params := (List.range arity).map fun index =>
@@ -206,9 +215,6 @@ abbrev generatedDefinition : CalculusLanguageDef :=
 /-- The object-language projection used by source validation. -/
 abbrev sourceLanguage : LanguageDef := generatedDefinition.toLanguageDef
 
-/-- The derived nested checker input retained for the validation API. -/
-abbrev generatedPresentation : Presentation := generatedDefinition.toNested
-
 theorem sourceLanguage_validate : sourceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly sourceLanguage <;>
     simp [staticConstructors, sourceVocabulary,
@@ -216,47 +222,26 @@ theorem sourceLanguage_validate : sourceLanguage.validate = [] := by
       LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TypeExpr.baseNames]
 
-set_option backward.isDefEq.respectTransparency.types false in
-theorem generatedPresentation_valid : generatedPresentation.isValidV2 = true := by
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+theorem generatedDefinition_valid : generatedDefinition.isValid = true := by
   have generatedLanguageValidate :
-      generatedPresentation.language.validate = [] := by
-    simpa [generatedPresentation] using sourceLanguage_validate
-  unfold Presentation.isValidV2 Presentation.isValidV1
+      generatedDefinition.toLanguageDef.validate = [] := by
+    exact sourceLanguage_validate
+  unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [generatedLanguageValidate]
-  simp [generatedPresentation, staticConstructors,
-    sourceVocabulary, sourceDigest,
-    sourceRevision, constructorRule, dataType, targetHypotheses,
-    rFloat, sFloat, tFloat, theoremRSEssential, theoremSTEssential,
-    hypothesisRule, assertionRules, axiomSyllogism, rsEssential,
-    stEssential, rule, app, provesPattern, identityPattern, formulaPattern,
-    atomPattern, atomListPattern, substitutionJudgment,
-    contextJudgment, substitutionPattern, identityBindingsPattern,
-    bindingPattern, contextPattern, substitutionRuleId, contextRuleId,
-    SourceHypothesis.formula, SourceHypothesis.label,
-    Presentation.ruleIds, Presentation.judgmentSignatureValid,
-    Presentation.judgmentHeads, RuleSchema.isValidIn,
-    RuleSchema.isValidV1, RuleSchema.metavariableNames,
-    RuleSchema.occurrences, RuleSchema.patterns,
-    patternMetavariableOccurrencesAt, patternsMetavariableOccurrencesAt,
-    patternHasNoCollectionRest, patternsHaveNoCollectionRest,
-    Presentation.judgmentSchemaValid, Presentation.lookupJudgment?,
-    fixedConstructorsValid, fixedConstructorListsValid,
-    languageHasConstructorArity, Pattern.zipHead, Pattern.mapHead,
-    Pattern.evalHead, Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, Pattern.hasCanonicalBinderMetadata,
-    Pattern.hasCanonicalBinderMetadataList]
-  decide
+  decide +kernel
 
 /-- The complete native slice as one GSLT. -/
 def totalTheory : GSLT :=
-  generatedDefinition.toGSLTOfNoEquations generatedPresentation_valid rfl
+  generatedDefinition.toGSLTOfEquationFree generatedDefinition_valid rfl
 
 theorem totalTheory_Term : totalTheory.Term = (Pattern ⊕ List Pattern) := rfl
 
-def validatedPresentation : ValidatedPresentation :=
-  ⟨generatedPresentation, generatedPresentation_valid⟩
+def validatedDefinition : ValidatedCalculusLanguageDef :=
+  ⟨generatedDefinition, generatedDefinition_valid⟩
 
-private def rawNode (id : String) (children : List RawProof := []) : RawProof :=
+def rawNode (id : String) (children : List RawProof := []) : RawProof :=
   .node { ruleId := ⟨id⟩, arguments := [] } children
 
 def targetRawProof : RawProof :=
@@ -267,33 +252,16 @@ def targetRawProof : RawProof :=
 
 def targetGoal : Pattern := provesPattern targetFormula
 
-local macro "native_check_core" : tactic =>
-  `(tactic|
-    simp [checkRaw, checkRawChildren, validatedPresentation,
-      generatedPresentation, targetHypotheses, rFloat, sFloat, tFloat,
-      theoremRSEssential, theoremSTEssential, hypothesisRule,
-      assertionRules, axiomSyllogism, rsEssential, stEssential, rule,
-      app, sourceRevision, sourceDigest, provesPattern, identityPattern,
-      formulaPattern, atomPattern,
-      atomListPattern, substitutionJudgment, contextJudgment,
-      substitutionPattern, identityBindingsPattern, bindingPattern,
-      contextPattern, substitutionRuleId, contextRuleId,
-      SourceHypothesis.formula, SourceHypothesis.label, rawNode,
-      instantiateRule?, Presentation.lookupRule?, argumentsValidAt,
-      argumentValidAt, instantiateSchema?, instantiateSchemaAt?,
-      instantiateSchemas?, instantiateSchemasAt?, lookupArgumentAt?,
-      Pattern.isGroundAt, Pattern.isGroundListAt,
-      Pattern.hasCanonicalBinderMetadata,
-      Pattern.hasCanonicalBinderMetadataList])
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
 theorem targetRawProof_checked :
-    checkRaw validatedPresentation targetGoal targetRawProof = true := by
+    checkRaw validatedDefinition targetGoal targetRawProof = true := by
   simp only [targetRawProof, targetGoal, targetFormula]
-  native_check_core
+  decide +kernel
 
 theorem targetRawProof_exact_derivation :
-    ∃ derivation : Derivation validatedPresentation targetGoal,
+    ∃ derivation : Derivation validatedDefinition targetGoal,
       derivation.erase = targetRawProof :=
   checkRaw_exists_derivation_with_exact_erasure targetRawProof_checked
 
@@ -310,7 +278,7 @@ def checkedSource : GSLTSource :=
           [{ name := "native-source-calculus"
              version := "v0"
              payload := app "__metamath.NativeSourceSliceV0" }] }
-    presentation := generatedPresentation }
+    definition := generatedDefinition }
 
 theorem checkedSource_identity_valid : checkedSource.identity.isValid = true := by
   rfl
@@ -322,34 +290,34 @@ theorem checkedSource_assumptions_valid :
 theorem checkedSource_profiles_valid : checkedSource.profiles.isValid = true := by
   rfl
 
-theorem checkedSource_presentation_valid :
-    checkedSource.presentation.isValidV2 = true := by
-  exact generatedPresentation_valid
+theorem checkedSource_definition_valid :
+    checkedSource.definition.isValid = true := by
+  exact generatedDefinition_valid
 
 def admittedSource : CheckedGSLT :=
   { source := checkedSource
     identityValid := checkedSource_identity_valid
     assumptionsValid := checkedSource_assumptions_valid
     profilesValid := checkedSource_profiles_valid
-    presentationValid := checkedSource_presentation_valid }
+    definitionValid := checkedSource_definition_valid }
 
 theorem checkedSource_validate : checkedSource.validate = .ok admittedSource := by
   have hprofilesNonempty : checkedSource.profiles.entries.isEmpty = false := by
     rfl
   simp [GSLTSource.validate, admittedSource, checkedSource_identity_valid,
     checkedSource_assumptions_valid, checkedSource_profiles_valid,
-    checkedSource_presentation_valid, hprofilesNonempty]
+    checkedSource_definition_valid, hprofilesNonempty]
 
 theorem checkedSource_accepted : validationAccepted checkedSource.validate = true := by
   rw [checkedSource_validate]
   rfl
 
-theorem checkedSource_presentation_is_generated :
-    checkedSource.presentation = generatedPresentation := rfl
+theorem checkedSource_definition_is_generated :
+    checkedSource.definition = generatedDefinition := rfl
 
 theorem checkedSource_exact_native_derivation :
     ∃ (checked : CheckedGSLT)
-        (derivation : Derivation checked.presentation targetGoal),
+        (derivation : Derivation checked.definition targetGoal),
       checkedSource.validate = .ok checked ∧
         derivation.erase = targetRawProof := by
   have hcheck : admittedSource.checkRaw targetGoal targetRawProof = true := by
@@ -483,7 +451,7 @@ theorem runtimeSourceMatches_sound {database : Metamath.Verify.DB}
 
 structure NativeSourceCertificate where
   checked : CheckedGSLT
-  native : Derivation checked.presentation targetGoal
+  native : Derivation checked.definition targetGoal
   sourceAdmission : checkedSource.validate = .ok checked
   exactErasure : native.erase = targetRawProof
   declarative : Metamath.Provable sourceAxioms theoremContext formulaRT
@@ -526,14 +494,16 @@ def missingContextProof : RawProof :=
     (targetHypotheses.map (fun hypothesis => rawNode hypothesis.label) ++
       [rawNode (substitutionRuleId axiomSyllogism)])
 
-set_option backward.isDefEq.respectTransparency.types false in
-example : checkRaw validatedPresentation targetGoal wrongPremiseOrderProof = false := by
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+example : checkRaw validatedDefinition targetGoal wrongPremiseOrderProof = false := by
   simp only [wrongPremiseOrderProof, targetGoal, targetFormula]
-  native_check_core
+  decide +kernel
 
-set_option backward.isDefEq.respectTransparency.types false in
-example : checkRaw validatedPresentation targetGoal missingContextProof = false := by
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+example : checkRaw validatedDefinition targetGoal missingContextProof = false := by
   simp only [missingContextProof, targetGoal, targetFormula]
-  native_check_core
+  decide +kernel
 
 end Mettapedia.Languages.Metamath.NativeSourceCalculus

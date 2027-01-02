@@ -1,7 +1,9 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Tactic
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+module
+
+public import Mathlib.Basic.ENNReal.BigOperators
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
 
 /-!
 # Markov-Dirichlet Predictors (Finite Alphabet, Order-1)
@@ -18,6 +20,8 @@ Intended use:
 * as the next “tractable restriction” after i.i.d. exchangeability,
 * and as the template for “Markov‑PLN”: sufficient statistics = transition-count matrix.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -82,13 +86,11 @@ instance : AddCommMonoid (TransCounts k) where
   nsmul n c := ⟨fun i j => n * c.counts i j⟩
   nsmul_zero c := by
     ext i j
-    show 0 * c.counts i j = 0
-    simp
+    exact Nat.zero_mul _
   nsmul_succ n c := by
     ext i j
-    -- `nsmul` on `ℕ` is multiplication, so this is `Nat.succ_mul` plus commutativity of addition.
-    show (n + 1) * c.counts i j = n * c.counts i j + c.counts i j
-    simp [Nat.succ_mul, Nat.add_comm]
+    change (n + 1) * c.counts i j = n * c.counts i j + c.counts i j
+    exact Nat.succ_mul _ _
 
 /-- Increment exactly the transition counter `(prev,next)`. -/
 def bump (c : TransCounts k) (prev next : Fin k) : TransCounts k :=

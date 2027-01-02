@@ -1,10 +1,13 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
-import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
+module
+
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mettapedia.PLN.WorldModel.WorldModelAdditive
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
 
 /-!
 # Generic PLN World Models
 
-This module generalizes the binary `PLNWorldModel.BinaryWorldModel` interface to arbitrary
+This module generalizes the binary `BinaryWorldModel` interface to arbitrary
 additive extract carriers.
 
 The existing `BinaryWorldModel` remains the PLN-facing specialization with extract codomain
@@ -14,17 +17,21 @@ The existing `BinaryWorldModel` remains the PLN-facing specialization with extra
 - additive query extraction into any `AddCommMonoid Ev`
 - count/confidence views when `Ev` carries `ConjugateEvidence`
 
-This is the right layer for Dirichlet- and Normal-Gamma-valued query extraction.
+The representation-neutral `WorldModel` is the foundation; this module
+specializes it to additive revision and extraction. It is the layer for
+Dirichlet- and Normal-Gamma-valued sufficient-statistic extraction.
 It does not replace the binary PLN layer; it sits strictly below it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 open scoped ENNReal
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
-open Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.WorldModel.WorldModelAdditive
 open Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
 
@@ -43,8 +50,31 @@ class AdditiveWorldModel (State Query Ev : Type*) [EvidenceType State] [AddCommM
 
 namespace AdditiveWorldModel
 
+/-- The general world-model interface is available from every additive model.
+The converse requires a separate additive extraction law. -/
+instance (priority := 100) instGeneralWorldModel
+    {State Query Ev : Type*} [EvidenceType State] [AddCommMonoid Ev]
+    [AdditiveWorldModel State Query Ev] : WorldModel State Query Ev where
+  revise := (· + ·)
+  empty := 0
+  extract := AdditiveWorldModel.extract
+
+/-- Additive revision is one monoidal revision regime. Query extraction need
+not preserve zero unless an additional law states that it does. -/
+@[instance_reducible] def toMonoidalWorldModel
+    {State Query Ev : Type*} [EvidenceType State] [AddCommMonoid Ev]
+    [AdditiveWorldModel State Query Ev] : MonoidalWorldModel State Query Ev where
+  toWorldModel := instGeneralWorldModel
+  revise_assoc := add_assoc
+  revise_empty_left := zero_add
+  revise_empty_right := add_zero
+
 variable {State Query Ev : Type*}
-variable [EvidenceType State] [AddCommMonoid Ev] [AdditiveWorldModel State Query Ev]
+variable [EvidenceType State]
+
+section Additive
+
+variable [AddCommMonoid Ev] [AdditiveWorldModel State Query Ev]
 
 /-- Convenience form of the additive extraction law. -/
 theorem extract_add' (W₁ W₂ : State) (q : Query) :
@@ -77,9 +107,11 @@ theorem GMQueryEq.trans {q₁ q₂ q₃ : Query} :
   intro h12 h23 W
   simpa [h12 W] using h23 W
 
+end Additive
+
 section Conjugate
 
-variable [ConjugateEvidence Ev]
+variable [ConjugateEvidence Ev] [AdditiveWorldModel State Query Ev]
 
 /-- Observation-count view of a generic query. -/
 noncomputable def queryObservationCount (W : State) (q : Query) : ℝ≥0∞ :=
@@ -152,17 +184,15 @@ end BinaryBridge
 
 /-! ## Generic multiset world models
 
-The multiset construction from `PLNWorldModelAdditive` works for any additive
+The multiset construction from `WorldModelAdditive` works for any additive
 carrier `Ev`, not just binary `BinaryEvidence`.
 -/
 
 /-- Any atomic `Ev`-valued contribution induces a multiset-based generic world model. -/
-noncomputable def genericWorldModelOfAtomicEvidence
+@[instance_reducible] noncomputable def genericWorldModelOfAtomicEvidence
     {Obs Query Ev : Type*} [AddCommMonoid Ev]
     (a : GenAtomicEvidenceContribution Obs Query Ev) :
-    letI : EvidenceType (Multiset Obs) := multisetEvidenceType Obs
     AdditiveWorldModel (Multiset Obs) Query Ev := by
-  letI : EvidenceType (Multiset Obs) := multisetEvidenceType Obs
   exact
     { extract := genAdditiveExtension a
       extract_add := genAdditiveExtension_add a }
@@ -174,9 +204,8 @@ theorem queryObservationCount_of_unit
     (a : GenAtomicEvidenceContribution Obs Query Ev)
     (hunit : ∀ o q, ConjugateEvidence.observationCount (a o q) = 1)
     (σ : Multiset Obs) (q : Query) :
-    letI : EvidenceType (Multiset Obs) := multisetEvidenceType Obs
     @queryObservationCount (Multiset Obs) Query Ev _ _
-      (genericWorldModelOfAtomicEvidence a) _ σ q = (σ.card : ℝ≥0∞) := by
+      (genericWorldModelOfAtomicEvidence a) σ q = (σ.card : ℝ≥0∞) := by
   simp only [queryObservationCount]
   exact observationCount_genAdditiveExtension_of_unit a hunit σ q
 
@@ -188,9 +217,8 @@ theorem queryObservationConfidence_of_unit
     (a : GenAtomicEvidenceContribution Obs Query Ev)
     (hunit : ∀ o q, ConjugateEvidence.observationCount (a o q) = 1)
     (σ : Multiset Obs) (q : Query) :
-    letI : EvidenceType (Multiset Obs) := multisetEvidenceType Obs
     @queryObservationConfidence (Multiset Obs) Query Ev _ _
-      (genericWorldModelOfAtomicEvidence a) _ κ σ q =
+      (genericWorldModelOfAtomicEvidence a) κ σ q =
         (σ.card : ℝ≥0∞) / ((σ.card : ℝ≥0∞) + κ) := by
   simp only [queryObservationConfidence]
   exact observationConfidence_genAdditiveExtension_of_unit κ a hunit σ q
@@ -234,9 +262,8 @@ theorem dirichlet_queryObservationCount_of_single {k : ℕ}
     (a : GenAtomicEvidenceContribution Obs Query (MultiEvidence k))
     (hunit : ∀ o q, (a o q).total = 1)
     (σ : Multiset Obs) (q : Query) :
-    letI : EvidenceType (Multiset Obs) := multisetEvidenceType Obs
     @queryObservationCount (Multiset Obs) Query (MultiEvidence k) _ _
-      (genericWorldModelOfAtomicEvidence a) _ σ q = (σ.card : ℝ≥0∞) := by
+      (genericWorldModelOfAtomicEvidence a) σ q = (σ.card : ℝ≥0∞) := by
   have hobs : ∀ o q, ConjugateEvidence.observationCount (a o q) = 1 := by
     intro o q
     show (↑(a o q).total : ℝ≥0∞) = 1

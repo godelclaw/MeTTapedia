@@ -85,7 +85,7 @@ theorem hasDerivAt_stretchingGradientField_shift (u : FourierVelocity)
   have hh := HasDerivAt.fun_sum (u := Finset.univ) (fun j _ ↦
     (((EuclideanSpace.proj j : R3 →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt h hw).smul (hda j)).add
       (((EuclideanSpace.proj j : R3 →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt h hdw).smul (ha j)))
-  convert! hh using 1
+  refine hh.congr_deriv ?_
   ext i
   simp only [stretchingSecondDerivativeField, pointwise, ContinuousMap.coe_mk,
     ContinuousLinearMap.lsmul_apply, componentField_apply, ContinuousMap.add_apply,
@@ -111,7 +111,7 @@ theorem hasDerivAt_fluxGradientField_shift (u : FourierVelocity)
     (hasDerivAt_stretchingGradientField_shift u hu k x h)).add
       (((EuclideanSpace.proj j : R3 →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt h hdw).smul
         (hasDerivAt_stretchingField_shift u hu2 k x h))).neg
-  convert! hh using 1
+  refine hh.congr_deriv ?_
   ext i
   simp only [fluxSecondDerivativeField, pointwise, ContinuousMap.coe_mk,
     ContinuousLinearMap.lsmul_apply, componentField_apply, ContinuousMap.add_apply,

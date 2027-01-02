@@ -1,0 +1,55 @@
+module
+
+public import Mettapedia.UniversalAlgebra.Signature
+public import Mettapedia.UniversalAlgebra.Model
+public import Mettapedia.UniversalAlgebra.ModelHom
+public import Mettapedia.UniversalAlgebra.EquationSystem
+public import Mettapedia.UniversalAlgebra.EquationalLogic
+public import Mettapedia.UniversalAlgebra.ConservativeExtension
+public import Mettapedia.UniversalAlgebra.ConsequenceEquivalence
+public import Mettapedia.UniversalAlgebra.FreeModel
+public import Mettapedia.UniversalAlgebra.FreeModelInvariance
+public import Mettapedia.UniversalAlgebra.SyntacticCategory
+public import Mettapedia.UniversalAlgebra.SyntacticFiniteProducts
+public import Mettapedia.UniversalAlgebra.SyntacticCategoryInvariance
+public import Mettapedia.UniversalAlgebra.SyntacticFunctor
+public import Mettapedia.UniversalAlgebra.SyntacticModel
+public import Mettapedia.UniversalAlgebra.BoundedTerm
+public import Mettapedia.UniversalAlgebra.Interpretation
+public import Mettapedia.UniversalAlgebra.EquationSystemInterpretation
+public import Mettapedia.UniversalAlgebra.InterpretabilityOrder
+public import Mettapedia.UniversalAlgebra.Certificate
+public import Mettapedia.UniversalAlgebra.CertificateSubstitution
+public import Mettapedia.UniversalAlgebra.Mathlib.FirstOrder
+public import Mettapedia.UniversalAlgebra.Ultrapower
+public import Mettapedia.UniversalAlgebra.GSLT.ContextualRewriting
+public import Mettapedia.UniversalAlgebra.OSLF.ModalSemantics
+public import Mettapedia.UniversalAlgebra.FiniteSeparation
+public import Mettapedia.UniversalAlgebra.SemanticService.Authority
+public import Mettapedia.UniversalAlgebra.SemanticService.RejectedCertificate
+public import Mettapedia.UniversalAlgebra.SemanticService.ConsequenceInvariance
+public import Mettapedia.UniversalAlgebra.SemanticService.Simulation
+public import Mettapedia.UniversalAlgebra.SemanticService.TheoryEquivalence
+public import Mettapedia.UniversalAlgebra.SemanticService.ClassicalCertifiedTranslation
+public import Mettapedia.UniversalAlgebra.SemanticService.ConstructiveCertifiedTranslation
+public import Mettapedia.UniversalAlgebra.SemanticService.Interpretation
+public import Mettapedia.UniversalAlgebra.Instances.Monoid
+public import Mettapedia.UniversalAlgebra.Instances.MonoidConservativeExtension
+public import Mettapedia.UniversalAlgebra.Instances.MonoidCertificateTranslation
+public import Mettapedia.UniversalAlgebra.Instances.MonoidConsequenceInvariance
+public import Mettapedia.UniversalAlgebra.Instances.MonoidInterpretation
+public import Mettapedia.UniversalAlgebra.Instances.MonoidSyntacticCategory
+public import Mettapedia.UniversalAlgebra.Instances.MonoidSyntacticFunctor
+public import Mettapedia.UniversalAlgebra.Instances.MonoidUltrapower
+
+/-!
+# Universal algebra
+
+Finitary one-sorted signatures, occurrence-bearing equation systems, their
+models and equational consequence, conservative extension, exact Mathlib
+correspondence, ultrapower invariance, oriented contextual rewriting, OSLF
+modal semantics, SemanticService replay authorities, and the separation of terms by
+finite models (`FiniteSeparation`).
+-/
+
+@[expose] public section

@@ -1,0 +1,29 @@
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionObserver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionGraded
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionFinite
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMachine
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMinimization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionRevision
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionHistory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionContracts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionContractControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionWitnesses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionSensitivity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionControl
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionProbability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionOpen
+
+/-!
+# Distinction calculus on the transform step
+
+Import surface for behavioural observers of arbitrary transform programs,
+certified finite refinement, behaviour-preserving revision, exact machine lowering, and serial interpretation
+of the distinction-history grammar. Scoped predicate tests, independently
+failing witness axes, client interactions, choice ownership, consumer
+sensitivity and probabilistic mass preservation have explicit requirements.
+Independence-preserving distributed lowering remains a separate obligation;
+it is not implied by set-valued successor matching.
+-/

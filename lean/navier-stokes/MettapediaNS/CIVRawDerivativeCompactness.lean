@@ -97,7 +97,7 @@ theorem exists_subsequence_eventual {B W : ℕ → Profile}
       (hu (k, (i, j))) (hu (l, (i, j))) (hw (k, (i, j))) (hw (l, (i, j)))
   choose g hgm hge using fun ij : Coordinate × Coordinate => exists_measurable_gluing K
     (fun k => (hK k).measurableSet) (fun k => u (k, ij))
-    (fun k => (hu (k, ij)).1) (hcompat ij.1 ij.2)
+    (fun k => (hu (k, ij)).aestronglyMeasurable) (hcompat ij.1 ij.2)
   refine ⟨fun i j => g (i, j), σ, hσ, (fun i j => hgm (i, j)), ?_, ?_, ?_⟩
   · exact fun k i j => (memLp_congr_ae (hge (i, j) k)).mpr (hu (k, (i, j)))
   · intro k i j

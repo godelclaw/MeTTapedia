@@ -49,15 +49,15 @@ theorem poly_eval (f : Finset V → R) (u : Finset V) :
   simp only [evaluate,index_support,he,sum_filter]
 
 theorem poly_coeff (f : Finset V → R) (u : Finset V) :
-    coeff (index u) (poly f) = f u := by
+    (poly f).coeff (index u) = f u := by
   simp only [poly,coeff_sum,coeff_monomial,index_injective.eq_iff,sum_ite_eq',
     mem_univ,ite_true]
 
 theorem poly_exact (f : Finset V → R) (d : V →₀ ℕ) :
-    coeff d (poly f) = if ∀ i, d i ≤ 1 then f d.support else 0 := by
+    (poly f).coeff d = if ∀ i, d i ≤ 1 then f d.support else 0 := by
   split
   · rename_i h
-    exact (congrArg (fun e => coeff e (poly f)) (index_of_le h).symm).trans (poly_coeff _ _)
+    exact (congrArg (fun e => (poly f).coeff e) (index_of_le h).symm).trans (poly_coeff _ _)
   rename_i h
   rw [poly,coeff_sum]
   apply sum_eq_zero
@@ -77,7 +77,7 @@ theorem poly_multi (f : Finset V → R) : Multi (poly f) := by
   exact he (ite_eq_right (fun h => hn (h i)))
 
 def AgreesWithSelf (p : MvPolynomial V R) :=
-  Multi p ∧ ∀ u, coeff (index u) p = eval (point R u) p
+  Multi p ∧ ∀ u, p.coeff (index u) = eval (point R u) p
 
 theorem coincident [CharP R 2] (f : Finset V → R) :
     AgreesWithSelf (poly (extend f)) := by

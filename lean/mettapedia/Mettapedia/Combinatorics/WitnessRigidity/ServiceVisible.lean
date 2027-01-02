@@ -24,7 +24,7 @@ theorem Profile.cold (h : Profile d s r w) (hc : ∀ z, w z ≤ 1) (n : ℕ)
     {k : ℚ} (hk : 1 ≤ k) : excess (weight n w) k = 0 := by
   apply sum_eq_zero
   intro t _
-  exact max_eq_right (sub_nonpos.mpr ((prod_le_one (fun i _ => h.nonneg (t i))
+  exact max_eq_right (sub_nonpos.mpr ((prod_le_one₀ (fun i _ => h.nonneg (t i))
     (fun i _ => hc (t i))).trans hk))
 
 theorem Profile.visible_only (h : Profile d s r w) (he : Extends d s d' s')

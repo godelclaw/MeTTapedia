@@ -152,12 +152,13 @@ lemma referenceMeasure_probability : IsProbabilityMeasure (referenceMeasure R) :
   infer_instance
 
 def constantProfile {s : ℝ} (hs : |s| ≤ 1) : Profile R := ⟨fun _ => s, fun _ => hs⟩
+attribute [local irreducible] Real.exp in
 lemma constantProfile_law {s : ℝ} (hs : |s| ≤ 1) :
     (constantProfile R hs).system.law = normalizedLaw (referenceMeasure R)
       (interpolationWeight (interpolationReference R) (interpolationRemainder R) s) := by
   rw [normalizedLaw_eq_tilted_log _ _ (interpolationWeight_pos _ _ _)]
   unfold FiniteRangeGibbs.law
-  congr 1
+  refine congrArg (MeasureTheory.Measure.tilted (referenceMeasure R)) ?_
   funext B
   simp only [Profile.system, ContinuousMap.coe_mk, Profile.hamiltonian, fullHamiltonian,
     term, constantProfile, interpolationWeight, Real.log_exp, interpolationReference,
@@ -248,7 +249,7 @@ lemma jet_bound (f : Index R.n) (k : ℕ) (hk : k ≤ 2) (A : Fin k → Tangent 
     inferInstance (fun _ => inferInstance) (fun _ => inferInstance) inferInstance inferInstance inferInstance
     (iteratedFDeriv ℝ k (regularTerm R.n R.β R.α R.cutoff R.retained f)
       (freezeCoordinates R.region R.exterior (closedBallPiInclusion R.r B))) A
-  have hp : (∏ a : Fin k, ‖A a‖) ≤ 1 := prod_le_one (fun _ _ => norm_nonneg _) (fun a _ => hA a)
+  have hp : (∏ a : Fin k, ‖A a‖) ≤ 1 := prod_le_one₀ (fun _ _ => norm_nonneg _) (fun a _ => hA a)
   exact (hn.trans (mul_le_of_le_one_right (norm_nonneg _) hp)).trans h
 
 lemma jet_depends (f : Index R.n) (k : ℕ) (hk : k ≤ 2) (A : Fin k → Tangent R.n)

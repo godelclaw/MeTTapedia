@@ -36,7 +36,7 @@ lemma det_smooth : ContDiff ℝ 1 (fun X : Mat ι => X.det) := by
 
 theorem cost_strict :
     HasStrictFDerivAt cost (fderiv ℝ cost (1 : Mat ι)) (1 : Mat ι) := by
-  apply ContDiffAt.hasStrictFDerivAt (n := 1) _ one_ne_zero
+  apply ContDiffAt.hasStrictFDerivAt_fderiv (n := 1) _ one_ne_zero
   exact det_smooth.contDiffAt.log (by simp)
 
 theorem cost_ray (A : Mat ι) :

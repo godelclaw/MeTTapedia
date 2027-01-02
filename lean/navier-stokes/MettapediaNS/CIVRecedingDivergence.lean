@@ -172,7 +172,7 @@ theorem ae_trace_zero_of_actual_source
   have hi : Integrable (fun p => v (0, some 0) p + v (1, some 1) p) ν :=
     ((hv _).add (hv _)).integrable (by norm_num)
   have hh := hi.ae_eq_zero_of_forall_setIntegral_eq_zero (fun s hs _ => by
-    have hz := hpair (s.indicator (fun _ => (1 : ℝ))) ((memLp_const 1).indicator hs)
+    have hz := hpair (s.indicator (fun _ => (1 : ℝ))) ((memLp_const 1).indicator hs.nullMeasurableSet)
     change (∫ p, (v (0, some 0) p + v (1, some 1) p) * s.indicator (fun _ => 1) p ∂ν) = 0 at hz
     have hew : (fun p => (v (0, some 0) p + v (1, some 1) p) * s.indicator (fun _ => 1) p) =
         s.indicator (fun p => v (0, some 0) p + v (1, some 1) p) := by

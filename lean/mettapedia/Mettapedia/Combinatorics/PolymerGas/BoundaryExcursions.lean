@@ -145,7 +145,7 @@ theorem sum_boundary_excursion_mass_le {Δ : ℕ} (hΔ : ∀ p, G.degree p ≤ �
   refine (sum_componentFamily_products_le G J m ht hJ).trans ?_
   calc
     _ ≤ ∏ K ∈ J, Real.exp (t^K.card) :=
-      prod_le_prod (fun K _ => by positivity) (fun K _ => by linarith [Real.add_one_le_exp (t^K.card)])
+      prod_le_prod₀ (fun K _ => by positivity) (fun K _ => by linarith [Real.add_one_le_exp (t^K.card)])
     _ ≤ _ := by
       rw [← Real.exp_sum]
       exact Real.exp_le_exp.mpr (catalogue_sum_le G hΔ B ht hsmall)

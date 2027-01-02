@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceApproximationBridge
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceApproximationBridge
 
 /-!
 # Concrete Example: Self-Improving PLN Pattern-Miner Selector
@@ -21,6 +23,9 @@ Negative example:
   can amplify approximation error, so no uniform selector theorem is claimed.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.GodelMachine.PLNPatternMinerSelectorExample
 
 open Mettapedia.UniversalAI.UniversalPrediction
@@ -33,7 +38,7 @@ open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open Mettapedia.Logic.MarkovLogicInfiniteVariableNeighborhoodWorldOfViews
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicTrustTriangleExample
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 
 abbrev BinString := Mettapedia.UniversalAI.UniversalPrediction.BinString
 abbrev Semimeasure := Mettapedia.UniversalAI.UniversalPrediction.Semimeasure

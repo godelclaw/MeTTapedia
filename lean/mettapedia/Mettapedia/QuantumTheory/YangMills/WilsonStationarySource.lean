@@ -53,7 +53,7 @@ theorem low_branch [Fintype ι] (μ : ι) (t p : ι → ℝ)
   have ht0 (i) : 0 ≤ t i := by rw [ht]; linarith [(hp i).2]
   have hP : 0 ≤ P := prod_nonneg fun i _ => hn i
   have hpi (i) : P ≤ p i := by
-    simpa using prod_le_prod_of_subset_of_le_one (f:=p)
+    simpa using prod_le_prod_of_subset_of_le_one₀ (f:=p)
       (singleton_subset_iff.mpr (mem_univ i)) (fun j _ => hn j) (fun j _ _ => (hp j).2)
   have he : 4*(∑ i, t i)*P ≤ L := by
     rw [hL,mul_sum,sum_mul]

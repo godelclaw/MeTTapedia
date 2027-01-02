@@ -187,7 +187,9 @@ theorem exists_centered_mean_norm (p : ℝ) (hp : 0 ≤ p) {β α : ℝ}
   have hroot (o : RootIndex n) (u : Vector) (hu : ‖u‖ ≤ 1) :
       |⟪u,m o⟫_ℝ| ≤ meanBiasBudget/β := by
     let L : Tangent n →L[ℝ] ℝ := (innerSL ℝ u).comp (ContinuousLinearMap.proj o)
-    have he : (∫ X,⟪u,X o-b o⟫_ℝ ∂μ)=⟪u,m o⟫_ℝ := L.integral_comp_comm hi
+    have he : (∫ X,⟪u,X o-b o⟫_ℝ ∂μ)=⟪u,m o⟫_ℝ := by
+      have h := L.integral_comp_comm hi
+      exact h
     rw [←he,Mettapedia.ProbabilityTheory.LogConcave.integral_tilted_neg,
       abs_div,abs_of_pos hZ]
     exact hmean o u hu

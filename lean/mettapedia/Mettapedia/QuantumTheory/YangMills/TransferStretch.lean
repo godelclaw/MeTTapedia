@@ -417,17 +417,22 @@ theorem iterate {n : ℕ} (a q : ℕ → ℝ) (ha : ∀ i, 0 < a i) (hq : ∀ i,
     exact (mul_le_mul_of_nonneg_right hd' (pow_nonneg (hq _) _)).trans
       (by rw [← mul_pow]; exact pow_le_pow_left₀ (mul_nonneg (by positivity) (hq _)) hc' _)
 
+set_option maxRecDepth 4096 in
 theorem reduce {a b q t : ℝ} (ha : 0 < a) (hq : 0 ≤ q) (ht : 0 ≤ t)
     (hu : q ≤ 6/100) (hab : 2^140*a ≤ b) (h : b*t^100 ≤ a*q^100) :
     t ≤ 234/10000 := by
-  by_contra! h'
   have hc : q^100 ≤ 2^140*((234/10000:ℝ)^100) :=
     (pow_le_pow_left₀ hq hu 100).trans (by norm_num)
-  have he := mul_lt_mul_of_pos_left
-    (pow_lt_pow_left₀ h' (by norm_num) (by decide : 100 ≠ 0))
-    (show 0 < 2^140*a by positivity)
-  linarith only [he,h,mul_le_mul_of_nonneg_left hc ha.le,
-    mul_le_mul_of_nonneg_right hab (pow_nonneg ht 100)]
+  have hm : 0 < (2:ℝ)^140*a := by
+    with_reducible_and_instances exact mul_pos (pow_pos (show (0:ℝ) < 2 by norm_num) 140) ha
+  have hle : (2^140*a)*t^100 ≤ (2^140*a)*(234/10000 : ℝ)^100 := calc
+    _ ≤ b*t^100 := mul_le_mul_of_nonneg_right hab (pow_nonneg ht 100)
+    _ ≤ a*q^100 := h
+    _ ≤ a*(2^140*(234/10000 : ℝ)^100) := mul_le_mul_of_nonneg_left hc ha.le
+    _ = _ := by rw [← mul_assoc, mul_comm a]
+  with_reducible_and_instances
+    exact (pow_le_pow_iff_left₀ ht (by norm_num) (by decide : 100 ≠ 0)).mp
+      (le_of_mul_le_mul_left hle hm)
 
 end Stretch
 end Mettapedia.QuantumTheory.YangMills.TransferDefect

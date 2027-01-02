@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.RuntimeExec
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeExec
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+
+@[expose] public section
 
 /-!
 # HE Core Fragment
@@ -44,12 +48,12 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
-private abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-private abbrev ILBindings := Mettapedia.OSLF.MeTTaIL.Match.Bindings
-private abbrev ILRewriteRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-private abbrev ILPremise := Mettapedia.OSLF.MeTTaIL.Syntax.Premise
-private abbrev ILRelEnv := Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv
-private abbrev applyPremisesWithEnv := Mettapedia.OSLF.MeTTaIL.Engine.applyPremisesWithEnv
+local notation "ILPattern" => Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+local notation "ILBindings" => Mettapedia.OSLF.MeTTaIL.Match.Bindings
+local notation "ILRewriteRule" => Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
+local notation "ILPremise" => Mettapedia.OSLF.MeTTaIL.Syntax.Premise
+local notation "ILRelEnv" => Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv
+local notation "applyPremisesWithEnv" => Mettapedia.OSLF.MeTTaIL.Engine.applyPremisesWithEnv
 
 /-- An HE rule belongs to the current core fragment exactly when:
 - its LHS is an `fvar`, matching the current theoremic MORK source bridge
@@ -77,6 +81,12 @@ interface at top-level rule application.
 -/
 def heGuardedPremiseCoreRule (r : ILRewriteRule) : Prop :=
   heCoreRule r ∧ allPremisesTranslatableExt r.premises = true
+
+/-- No authored HE core rule moves a metavariable under a binder, so firing one
+is plain binding application. -/
+theorem mettaHE_depthAligned :
+    ∀ r ∈ mettaHE.rewrites,
+      Mettapedia.OSLF.MeTTaIL.Match.ruleDepthAligned r = true := by decide
 
 /-- The first explicit HE runtime core fragment.
 
@@ -230,6 +240,9 @@ theorem toLanguageStep {p q : ILPattern} (h : HECoreStep p q) :
       have target :
           Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule
             mettaHE r bs = q := by
+        rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_syntactic,
+          Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings_eq_applyBindings r bs
+            (mettaHE_depthAligned r hr)]
         simpa [mettaHE] using hq
       exact step_of_rule hr matched (by rw [hprem]; exact .nil) premises target
 
@@ -257,7 +270,10 @@ theorem premiseCoreToLanguageStep {relEnv : ILRelEnv} {p q : ILPattern}
       · exact allPremisesTranslatable_noncontextual r.premises
           (hePremiseCoreRule_premises hcore)
       · exact hbs
-      · simpa [mettaHE] using hq
+      · rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_syntactic,
+          Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings_eq_applyBindings r bs
+            (mettaHE_depthAligned r hr)]
+        simpa [mettaHE] using hq
 
 /-- Star closure of the premise-bearing fragment embeds in the authored
 contextual relation's star closure. -/
@@ -428,7 +444,10 @@ theorem guardedCoreToLanguageStep {relEnv : ILRelEnv} {p q : ILPattern}
       · exact allPremisesTranslatableExt_noncontextual r.premises
           (heGuardedPremiseCoreRule_premises hcore)
       · exact hbs
-      · simpa [mettaHE] using hq
+      · rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_syntactic,
+          Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings_eq_applyBindings r bs
+            (mettaHE_depthAligned r hr)]
+        simpa [mettaHE] using hq
 
 /-- Star closure of guarded core steps embeds in the authored contextual
 relation's star closure. -/
@@ -477,7 +496,7 @@ theorem hePremiseCoreStep_to_computableFire
     (hcore : hePremiseCoreRule r)
     (hground : isGroundAtom (morkPatternToAtom q) = true)
     -- Workspace as a computable list
-    (workspace : CSpace) (hnodup : workspace.Nodup)
+    (workspace : Computable.CSpace) (hnodup : workspace.Nodup)
     (hp_in : morkPatternToAtom p ∈ workspace)
     -- Premise witness chain
     (witnesses : List Mettapedia.Languages.MeTTa.OSLFCore.Atom)

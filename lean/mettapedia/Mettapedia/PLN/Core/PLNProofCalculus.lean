@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 
 /-!
 # PLN Weighted Sequent Calculus
@@ -56,13 +58,15 @@ This file provides:
 ## References
 
 - Foundation/Logic/Calculus.lean (Tait sequent calculus)
-- EvidenceQuantale.lean (BinaryEvidence quantale structure)
+- BinaryEvidence.lean (BinaryEvidence quantale structure)
 - PLNDeduction.lean (PLN inference formulas)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Core.PLNProofCalculus
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 
 /-! ## Formula Type

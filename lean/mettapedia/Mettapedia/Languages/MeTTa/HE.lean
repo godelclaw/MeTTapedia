@@ -1,69 +1,90 @@
-import Mettapedia.Languages.MeTTa.HE.Types
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Languages.MeTTa.HE.Matching
-import Mettapedia.Languages.MeTTa.HE.TypeCheck
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.Languages.MeTTa.HE.SyntaxSpec
-import Mettapedia.Languages.MeTTa.HE.Conformance
-import Mettapedia.Languages.MeTTa.HE.Properties
-import Mettapedia.Languages.MeTTa.HE.DeclarativeSpec
-import Mettapedia.Languages.MeTTa.HE.LookupPlan
-import Mettapedia.Languages.MeTTa.HE.ExecutionContract
-import Mettapedia.Languages.MeTTa.HE.TransitionSpec
-import Mettapedia.Languages.MeTTa.HE.RewriteIR
-import Mettapedia.Languages.MeTTa.HE.RewriteIRV2
-import Mettapedia.Languages.MeTTa.HE.Eval
-import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
-import Mettapedia.Languages.MeTTa.HE.Certification
-import Mettapedia.Languages.MeTTa.HE.SemanticForms
-import Mettapedia.Languages.MeTTa.HE.CoreFragment
-import Mettapedia.Languages.MeTTa.HE.LetChainResumption
-import Mettapedia.Languages.MeTTa.HE.BulkTransferSoundness
-import Mettapedia.Languages.MeTTa.HE.SmallStep
-import Mettapedia.Languages.MeTTa.HE.SmallStepSound
-import Mettapedia.Languages.MeTTa.HE.SmallStepQuiescence
-import Mettapedia.Languages.MeTTa.HE.SmallStepContext
-import Mettapedia.Languages.MeTTa.HE.SmallStepMaster
-import Mettapedia.Languages.MeTTa.HE.MatcherBridge
-import Mettapedia.Languages.MeTTa.HE.OutcomeListContracts
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Types
+public import Mettapedia.Languages.MeTTa.HE.BindingResolutionReadCache
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Languages.MeTTa.HE.ModuleSpace
+public import Mettapedia.Languages.MeTTa.HE.ModuleInvalidation
+public import Mettapedia.Languages.MeTTa.HE.Matching
+public import Mettapedia.Languages.MeTTa.HE.TypeCheck
+public import Mettapedia.Languages.MeTTa.HE.KindArgumentCodeExamples
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
+public import Mettapedia.Languages.MeTTa.HE.SyntaxSpec
+public import Mettapedia.Languages.MeTTa.HE.Properties
+public import Mettapedia.Languages.MeTTa.HE.DeclarativeSpec
+public import Mettapedia.Languages.MeTTa.HE.LookupPlan
+public import Mettapedia.Languages.MeTTa.HE.ExecutionContract
+public import Mettapedia.Languages.MeTTa.HE.TransitionSpec
+public import Mettapedia.Languages.MeTTa.HE.RewriteIR
+public import Mettapedia.Languages.MeTTa.HE.RewriteIRV2
+public import Mettapedia.Languages.MeTTa.HE.Eval
+public import Mettapedia.Languages.MeTTa.HE.ArgumentResultCorrectness
+public import Mettapedia.Languages.MeTTa.HE.ArgumentResultControls
+public import Mettapedia.Languages.MeTTa.HE.RetainedArgumentSpecification
+public import Mettapedia.Languages.MeTTa.HE.NativeSelectedTypeScan
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentProjectionControls
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlControls
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafService
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+public import Mettapedia.Languages.MeTTa.HE.Certification
+public import Mettapedia.Languages.MeTTa.HE.SemanticForms
+public import Mettapedia.Languages.MeTTa.HE.CoreFragment
+public import Mettapedia.Languages.MeTTa.HE.LetChainResumption
+public import Mettapedia.Languages.MeTTa.HE.CollapseCollector
+public import Mettapedia.Languages.MeTTa.HE.ArgTraversal
+public import Mettapedia.Languages.MeTTa.HE.ArgTraversalControls
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyDataExecution
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyDataExecutionControls
+public import Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
+public import Mettapedia.Languages.MeTTa.HE.RecursiveSemanticSoundness
+public import Mettapedia.Languages.MeTTa.HE.RecursiveControls
+public import Mettapedia.Languages.MeTTa.HE.RecursiveService
+public import Mettapedia.Languages.MeTTa.HE.BulkTransferSoundness
+public import Mettapedia.Languages.MeTTa.HE.SmallStep
+public import Mettapedia.Languages.MeTTa.HE.SmallStepSound
+public import Mettapedia.Languages.MeTTa.HE.SmallStepQuiescence
+public import Mettapedia.Languages.MeTTa.HE.SmallStepContext
+public import Mettapedia.Languages.MeTTa.HE.SmallStepMaster
+public import Mettapedia.Languages.MeTTa.HE.MatcherBridge
+public import Mettapedia.Languages.MeTTa.HE.OutcomeListContracts
+public import Mettapedia.Languages.MeTTa.HE.LanguageDefRuleInventory
+public import Mettapedia.Languages.MeTTa.HE.NativeGroundFastPath
+public import Mettapedia.Languages.MeTTa.HE.HOLContract
+public import Mettapedia.Languages.MeTTa.HE.CompletedDelivery
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 
 /-!
-# Hyperon Experimental MeTTa Semantics
+# Independent HE semantics and abstract-machine mathematics
 
-Authoritative Lean 4 formalization of the HE MeTTa evaluation specification.
+The source judgments specify the admitted HE profiles independently of any
+runtime. The contextual abstract machine retains pending evaluation and is
+parameterized by explicit semantic policies. Component models and executable
+realizations must justify their connection to those judgments.
 
-## Source of Truth
-1. `https://trueagi-io.github.io/hyperon-experimental/metta/` (spec)
-2. Conformance with `metta` CLI (conda hyperon environment)
+The main boundaries are:
 
-## Module Structure
-- `Types` — Error codes, Bindings (assignments + equalities), ResultSet
-- `Space` — Atomspace queries, grounded dispatch
-- `Matching` — match_atoms, merge_bindings, match_types (computable)
-- `TypeCheck` — type_cast, check_argument_type (computable)
-- `EvalSpec` — **Declarative spec**: mutual inductive relations for
-               metta, interpretExpression, interpretFunction,
-               interpretArgs, interpretTuple, mettaCall
-- `Spec.Eval` — Executable-independent relational evaluator semantics
-- `Spec.Eval.Minimal` — Minimal-instruction semantics with opaque host services
-- `MinimalMeTTa` — Legacy structural validation relation for older small-step proofs
-- `SyntaxSpec` — Authoritative HE syntax profiles
-- `Conformance` — Derivation-tree conformance witnesses
-- `Properties` — Universal theorems by induction on derivations
-- `DeclarativeSpec` — Unified spec interface (clause forms, examples, audit index)
-- `ExecutableBoundary` — Additive implementation-refined top-level HE boundary
-- `LetChainResumption` — Resumable source/body frame refinement for `let`/`chain`
-- `Certification` — Light public entry point for the exported top-level
-                   `EvalAtomCertified` theorem boundary
-- `SemanticForms` — Named public facade for HE declarative, operational,
-                   executable, and certified semantic layers
+* `Spec.Eval`, `Spec.Eval.Minimal`, and `Spec.Eval.Outcome`: fuel-free source
+  judgments, abstract host services, and semantic versus resource outcomes;
+* `Spec.Type` and `TypeGrounding`: declared typing profiles and their
+  independently stated mathematical interpretations;
+* `RecursiveMachine`, `RecursiveExecution`, and `RecursiveService`: retained
+  control, source correspondence, and validated service interaction;
+* argument, binding, and traversal components: local mathematical laws for
+  explicit representations, rather than the definition of HE meaning.
 
-## Key Design Decisions
-- Declarative inductive relations (no fuel, nondeterminism-native)
-- Computable leaf operations (Matching, TypeCheck) for kernel-checked tests
-- HE.Bindings with assignments + equalities (faithful to spec)
-- Separate from PeTTa and MeTTaCore (no cross-contamination)
+HE answer observation preserves multiplicity while forgetting enumeration
+order. An ordered component history describes that component's chosen
+realization; it does not impose a language-wide answer-order guarantee.
+
+Implementation comparisons require explicit downstream imports. In
+particular, LeaTTa studies are neither part of this umbrella nor a reference
+implementation for the HE judgments. PeTTa remains a distinct dialect with
+separately stated search and observation policies.
 -/
+
+@[expose] public section

@@ -54,7 +54,7 @@ theorem det_le_exp_trace (h : A.PosSemidef) :
   simp only [RCLike.ofReal_real_eq_id, id_eq]
   rw [show (Fintype.card ι : ℝ) = ∑ _ : ι, (1 : ℝ) by simp,
     ← sum_sub_distrib, Real.exp_sum]
-  exact prod_le_prod (fun i _ => h.eigenvalues_nonneg i) fun i _ => by
+  exact prod_le_prod₀ (fun i _ => h.eigenvalues_nonneg i) fun i _ => by
     simpa using Real.add_one_le_exp (h.isHermitian.eigenvalues i - 1)
 
 end Spectral
@@ -264,8 +264,8 @@ private lemma shift_det (A : Matrix ι ι ℝ) (h : A.PosSemidef) {c : ℝ} (hc 
     h.1.det_eq_prod_eigenvalues]
   simp only [RCLike.ofReal_real_eq_id, id_eq, Pi.smul_apply, smul_eq_mul, mul_one]
   constructor
-  · exact prod_le_prod (fun i _ => h.eigenvalues_nonneg i) fun i _ => le_add_of_nonneg_right hc
-  · simpa using (prod_le_prod (s := univ) (f := fun _ : ι => c)
+  · exact prod_le_prod₀ (fun i _ => h.eigenvalues_nonneg i) fun i _ => le_add_of_nonneg_right hc
+  · simpa using (prod_le_prod₀ (s := univ) (f := fun _ : ι => c)
       (g := fun i => h.1.eigenvalues i + c) (fun _ _ => hc)
       fun i _ => le_add_of_nonneg_left (h.eigenvalues_nonneg i))
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTrace
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTrace
 
 /-!
 # Recursive positional ancestry through keyed canonicalization
@@ -12,6 +14,9 @@ authored source pattern.
 obtained by classical choice from a proved `Nonempty` statement; all chosen
 zipper data is then retained in `Type` by the resulting occurrence carrier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -573,7 +578,7 @@ mutual
             by_cases parallel :
                 collectionType = declaration.parallelCollection
             · subst collectionType
-              rw [dif_pos rfl]
+              rw [dite_eq_left rfl]
               let phaseEquality :
                   canonicalizeByAt key declaration availableDepth
                       (.collection declaration.parallelCollection elements none) =
@@ -597,7 +602,7 @@ mutual
                   (key availableDepth) declaration normalizedElements
                     finalOccurrence).trans
                 (CostStaticFVarOccurrence.castRoot_name phaseEquality occurrence)))
-            · rw [dif_neg parallel]
+            · rw [dite_eq_right parallel]
               let phaseEquality :
                   canonicalizeByAt key declaration availableDepth
                       (.collection collectionType elements none) =

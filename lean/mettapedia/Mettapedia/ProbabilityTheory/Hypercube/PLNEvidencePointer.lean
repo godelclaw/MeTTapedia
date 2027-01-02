@@ -1,10 +1,14 @@
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.Evidence.PLN_KS_Bridge
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Evidence.PLN_KS_Bridge
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.EvidenceQuantalePointer
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 /-!
 # PLN BinaryEvidence vs KS (Hypercube Pointer)
@@ -18,7 +22,7 @@ Key point:
 
 For the formal statements, see:
 - `Mettapedia.PLN.Evidence.PLN_KS_Bridge`
-- `Mettapedia.PLN.Evidence.EvidenceQuantale`
+- `Mettapedia.PLN.Evidence.BinaryEvidence`
 -/
 
 /-! ## BinaryEvidence Has Genuine Incomparability -/

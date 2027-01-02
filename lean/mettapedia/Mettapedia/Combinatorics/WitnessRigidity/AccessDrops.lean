@@ -38,8 +38,8 @@ theorem surviving (drops : ∀ S ∉ B, Drops K p S) :
   have law : LinearLaw (fun f => f ∈ U) :=
     ⟨U.zero_mem,fun a b => U.add_mem a b,fun a {_} => U.smul_mem a⟩
   have all (r : ℕ) (le : r ≤ d) : power (bits K p) r ≤ U := by
-    induction r using Nat.strong_induction_on with
-    | h r ih =>
+    induction r using Nat.strongRecOn with
+    | ind r ih =>
       intro f hf
       obtain ⟨g,b,eq⟩ := power_bits.mp hf
       rw [funext eq]

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingSameSignObstruction
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingSameSignObstruction
 
 /-!
 # P vs NP grassroots: signed-bias quantizer obstruction
@@ -15,6 +17,8 @@ and cannot make a fixed tolerance certificate newly true.
 So any successful finite quantization repair must merge positive-bias and
 negative-bias outputs into the same quantizer cell.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -65,7 +69,7 @@ theorem countIndependentWithinOutputDefect_finiteCoinOutput_le_of_finiteCoinSign
       (fun _ω => True)
       (finiteCoinSourceTrue (Coin := Coin))
       (finiteCoinOutput (finiteCoinSignedBiasQuantizedRecoding r q)) := by
-  simpa [finiteCoinSignedBiasQuantizedRecoding] using
+  exact
     countIndependentWithinOutputDefect_finiteCoinOutput_le_of_signedBiasOneSided
       r (fun y => q (finiteCoinSignedFiberBias r y))
       (finiteOutputFiberSignedBiasOneSided_of_finiteCoinSignedBiasQuantizerOneSided

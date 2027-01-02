@@ -125,15 +125,21 @@ private lemma differentiate (a : Fin 3) (l : Word) (U : SU2) (t : ℝ) :
     simp only [monomial_cons, differential]
     exact hd.fun_mul ih
 
+private lemma continuous_rotate (a : Fin 3) (i : Fin 4) :
+    Continuous (fun z : ℝ × SU2 => coord i (axis a z.1 * z.2)) ∧
+    Continuous (fun z : ℝ × SU2 => slope a i (axis a z.1 * z.2)) := by
+  simp only [rotate, slope_rotate]
+  constructor <;> fun_prop
+
 private lemma continuous_pair (a : Fin 3) (l : Word) :
     Continuous (fun z : ℝ × SU2 => monomial l (axis a z.1 * z.2)) ∧
     Continuous (fun z : ℝ × SU2 => differential a l (axis a z.1 * z.2)) := by
   induction l with
   | nil => simp only [monomial_nil, differential]; exact ⟨continuous_const, continuous_const⟩
   | cons i l ih =>
-    simp only [differential, monomial_cons, rotate, slope_rotate]
-    exact ⟨Continuous.mul (by fun_prop) ih.1,
-      (Continuous.mul (by fun_prop) ih.1).add (Continuous.mul (by fun_prop) ih.2)⟩
+    simp only [differential, monomial_cons]
+    obtain ⟨hc,hs⟩ := continuous_rotate a i
+    exact ⟨hc.mul ih.1,(hs.mul ih.1).add (hc.mul ih.2)⟩
 
 private lemma ward (a : Fin 3) (i : Fin 4) (l : Word) :
     (∫ U, -coord i U * monomial l U + slope a i U * differential a l U) = 0 := by
@@ -141,12 +147,9 @@ private lemma ward (a : Fin 3) (i : Fin 4) (l : Word) :
   let r (t : ℝ) (U : SU2) := -coord i (axis a t * U) * monomial l (axis a t * U) +
     slope a i (axis a t * U) * differential a l (axis a t * U)
   obtain ⟨h₁,h₂⟩ := continuous_pair a l
-  have hc : Continuous f.uncurry := by
-    simp only [f, slope_rotate]
-    exact Continuous.mul (by fun_prop) h₁
-  have hr : Continuous r.uncurry := by
-    simp only [r, slope_rotate, rotate]
-    exact (Continuous.mul (by fun_prop) h₁).add (Continuous.mul (by fun_prop) h₂)
+  obtain ⟨hx,hs⟩ := continuous_rotate a i
+  have hc : Continuous f.uncurry := hs.mul h₁
+  have hr : Continuous r.uncurry := (hx.neg.mul h₁).add (hs.mul h₂)
   have hd (t : ℝ) (U : SU2) : HasDerivAt (fun s => f s U) (r t U) t := by
     have hh : HasDerivAt (fun s => slope a i (axis a s * U)) (-coord i (axis a t * U)) t := by
       simp only [rotate, slope_rotate]

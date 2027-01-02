@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
 
 /-!
 # Judgment-indexed proof-relevant computation
@@ -22,10 +25,15 @@ form: a preservation lift is precisely the missing datum needed to turn a raw
 step from a typed source into a judgment-indexed step.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.TypeTheory
 
 universe uIndex uState uStep uRaw uTerm uType uTyping uReduction
 
+-- Retained states and proof-relevant steps can occupy different universes.
+-- Their independent levels remain visible in the bundled projections.
+set_option linter.checkUnivs false in
 /-- A proof-relevant transition system fibred over judgment indices.  A step
 cannot change its index because source and target inhabit the same fibre. -/
 structure JudgmentalComputation (Index : Type uIndex) where
@@ -151,7 +159,8 @@ namespace ErasureCanary
 inductive CanaryIndex where
   | first
   | second
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.JudgmentalComputation.ErasureCanary.CanaryIndex
 
 def canaryComputation : JudgmentalComputation CanaryIndex where
   State := fun _ => Unit

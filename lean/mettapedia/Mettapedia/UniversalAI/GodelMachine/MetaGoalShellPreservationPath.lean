@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservation
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservation
 
 /-!
 # Paths of Proof-Backed Meta-Goal-Preserving Rewrites
@@ -16,6 +18,9 @@ This is the natural path-level form of proof-guided self-modification with
 stable semantic identity.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservation
 
 open Mettapedia.Logic.MarkovLogicClauseSemantics
@@ -25,7 +30,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
 open Mettapedia.Logic.MarkovLogicInfiniteUniqueness
 open Mettapedia.Logic.MarkovLogicInfiniteUniqueness.ClassicalInfiniteGroundMLNSpec
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open MeasureTheory

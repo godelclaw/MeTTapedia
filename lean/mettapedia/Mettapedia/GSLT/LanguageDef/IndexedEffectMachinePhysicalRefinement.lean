@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedEffectMachineCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedEffectMachineCompilation
 
 /-!
 # Physical refinement for generated indexed-effect plans
@@ -13,6 +15,8 @@ This module models those physical boundaries independently of any guest
 language.  It proves exact symbolic-plan admission and a one-step refinement
 from the counter-bearing physical machine to the abstract effect algebra.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.IndexedEffectMachinePhysicalRefinement
 
@@ -438,7 +442,8 @@ def fullCounterState (logical : State) : PhysicalState State :=
 
 theorem fullCounterState_counterFull {State : Type} (logical : State) :
     counterFull (fullCounterState logical) = true := by
-  rfl
+  have fits : uint64MaxNat < UInt64.size := Nat.lt_succ_self uint64MaxNat
+  exact decide_eq_true (UInt64.toNat_ofNat_of_lt' (n := uint64MaxNat) fits)
 
 /-- A full counter rejects a value use before even consulting the dynamic
 table.  The theorem is polymorphic in the algebra, so no effect can distinguish

@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.CategoryTheory.Topos.InternalLanguage
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.CategoryTheory.Topos.InternalLanguage
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Type Soundness for ρ-Calculus (Locally Nameless)
@@ -26,6 +28,8 @@ If Γ, x:σ ⊢ p : τ and Γ ⊢ q : σ then Γ ⊢ p[q/x] : τ
 - Aydemir et al., "Engineering Formal Metatheory" (POPL 2008)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
 
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus
@@ -34,9 +38,10 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Substitution
 open Mettapedia.CategoryTheory.LambdaTheories
 
--- Modal operators from operational semantics
-local notation "possibly" => possiblyProp
-local notation "rely" => relyProp
+-- Raw operational transformers used by this direct typing development.
+-- The semantic rho OSLF is generated separately from `rhoReflectiveGSLT`.
+local notation "possibly" => rawStepFuture
+local notation "rely" => rawStepPast
 
 /-! ## Typing Contexts -/
 

@@ -1,13 +1,15 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Real.Basic
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mettapedia.UniversalAI.BayesianAgents
-import Mettapedia.UniversalAI.BayesianAgents.InfiniteHistoryCompat
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mettapedia.UniversalAI.BayesianAgents.InfiniteHistoryCompat
 
 /-!
 # Important Problem Classes (Hutter 2005, Chapter 6)
@@ -60,6 +62,8 @@ Learn relations R ⊆ Z × V from examples:
   - Environment presents (z_k, v_k) ∈ R or (z_k, ?) for queries
   - Agent outputs prediction y_k, receives reward r_k = δ(z_k, y_k) ∈ R
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.ProblemClasses
 
@@ -1372,13 +1376,13 @@ noncomputable def expectedRewardBit (ex : SupervisedLearningProblem) (h : ex.Hyp
   | _ => false
 
 /-- A presentation is consistent with a hypothesis iff any displayed label matches it. -/
-def labelConsistent (ex : SupervisedLearningProblem) (h : ex.Hyp) (p : Presentation ex) : Prop :=
+abbrev labelConsistent (ex : SupervisedLearningProblem) (h : ex.Hyp) (p : Presentation ex) : Prop :=
   match p.2 with
   | none => True
   | some v => v = ex.label h p.1
 
 /-- One-step consistency condition for a *new* percept, given the current history and chosen action. -/
-def stepConsistent (ex : SupervisedLearningProblem) (h : ex.Hyp)
+abbrev stepConsistent (ex : SupervisedLearningProblem) (h : ex.Hyp)
     (hist : BayesianAgents.Core.History ex.V (Percept ex)) (a : ex.V) (x : Percept ex) : Prop :=
   x.2 = ex.expectedRewardBit h hist a ∧ ex.labelConsistent h x.1
 
@@ -1435,7 +1439,6 @@ theorem μ_le_one (ex : SupervisedLearningProblem) (xs : List (State ex)) : ex.�
 
 set_option maxHeartbeats 1500000
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Summing `μ` over step-consistent percepts yields the total `μ`-mass of all next states.
 
 For a fixed hypothesis `h`, `stepConsistent` selects exactly one reward bit and (in the labeled case)

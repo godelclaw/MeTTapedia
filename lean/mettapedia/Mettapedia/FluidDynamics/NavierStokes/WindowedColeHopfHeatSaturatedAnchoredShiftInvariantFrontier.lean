@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
 
 /-!
 # Anchored Spatial Invariant Frontier for the Saturated Route
@@ -15,6 +17,8 @@ constant absolute magnitude `r`, the anchored blend
 realizes the nonlinear saturated descendant whenever the total coefficient mass
 is `satCoeff / (1 + r)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,14 +54,10 @@ theorem WeightedObservable.windowedColeHopfHeatAnchoredShiftCandidate_eq_saturat
         (L.windowedColeHopfHeatUniformVorticityTendril
           (ι := ι) (X := X)
           selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).vorticity t y)
-    (hstat :
-      ∀ t : NNReal, ∀ y : X,
-        (L.windowedColeHopfHeatUniformVorticityTendril
+    (hstat : UniformVorticityTendril.IsVorticityStationaryAt 1
+      (L.windowedColeHopfHeatUniformVorticityTendril
           (ι := ι) (X := X)
-          selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).vorticity 1 y =
-        (L.windowedColeHopfHeatUniformVorticityTendril
-          (ι := ι) (X := X)
-          selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).vorticity t y)
+          selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).vorticity)
     (habs :
       ∀ t : NNReal, ∀ y : X,
         |(L.windowedColeHopfHeatUniformVorticityTendril
@@ -184,14 +184,10 @@ theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedAnchoredShiftKern
         (L.windowedColeHopfHeatUniformVorticityTendril
           (ι := ι) (X := X)
           selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).vorticity t y)
-    (hstat :
-      ∀ t : NNReal, ∀ y : X,
-        (L.windowedColeHopfHeatUniformVorticityTendril
+    (hstat : UniformVorticityTendril.IsVorticityStationaryAt 1
+      (L.windowedColeHopfHeatUniformVorticityTendril
           (ι := ι) (X := X)
-          selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).vorticity 1 y =
-        (L.windowedColeHopfHeatUniformVorticityTendril
-          (ι := ι) (X := X)
-          selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).vorticity t y)
+          selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).vorticity)
     (habs :
       ∀ t : NNReal, ∀ y : X,
         |(L.windowedColeHopfHeatUniformVorticityTendril
@@ -259,14 +255,10 @@ theorem WeightedObservable.windowedColeHopfHeatAnchoredShiftCandidate_eq_saturat
         (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
           (ι := ι) (X := X)
           selector c ν hc hν curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).vorticity t y)
-    (hstat :
-      ∀ t : NNReal, ∀ y : X,
-        (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
+    (hstat : UniformVorticityTendril.IsVorticityStationaryAt 1
+      (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
           (ι := ι) (X := X)
-          selector c ν hc hν curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).vorticity 1 y =
-        (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
-          (ι := ι) (X := X)
-          selector c ν hc hν curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).vorticity t y)
+          selector c ν hc hν curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).vorticity)
     (habs :
       ∀ t : NNReal, ∀ y : X,
         |(L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
@@ -279,46 +271,13 @@ theorem WeightedObservable.windowedColeHopfHeatAnchoredShiftCandidate_eq_saturat
     L.windowedColeHopfHeatSaturatedCandidate_of_componentwise_abs_le
       (ι := ι) (X := X)
       selector satCoeff c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-  have hcoeffK :
-      SeedLiveShiftKernel.totalCoeffSum
-        (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff) =
-        satCoeff / (1 + r) := by
-    simpa [SeedLiveShiftKernel.totalCoeffSum, SeedLiveShiftKernel.seedCoeffSum,
-      SeedLiveShiftKernel.liveCoeffSum, anchoredTranslationShiftKernel,
-      Finset.sum_add_distrib, Fin.sum_univ_three, add_assoc, add_left_comm, add_comm]
-      using hcoeff
-  have hshiftK :
-      L.windowedColeHopfHeatShiftKernelCandidate_of_componentwise_abs_le
-        (ι := ι) (X := X)
-        selector (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff)
-        c ν hc hν curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x =
-      L.windowedColeHopfHeatSaturatedCandidate_of_componentwise_abs_le
-        (ι := ι) (X := X)
-        selector satCoeff c ν hc hν
-        curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-    exact
-      L.windowedColeHopfHeatSaturatedShiftKernelCandidate_eq_saturatedCandidate_of_stationary_shiftInvariant_constantMagnitude_of_componentwise_abs_le
-        (ι := ι) (X := X)
-        selector (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff)
-        satCoeff r c ν hc hν
-        curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-        hcoeffK
-        (by
-          intro i t y
-          fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-        (by
-          intro i t y
-          fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-        hstat habs
-  simpa [L.windowedColeHopfHeatAnchoredTranslationShiftKernelCandidate_eq_anchoredShiftCandidate_of_componentwise_abs_le
-      (ι := ι) (X := X)
-      (selector := selector) (s := s) (a := baseCoeff) (b := seedCoeff) (d := shiftCoeff)
-      (c := c) (ν := ν) (hc := hc) (hν := hν) (curlFrame := curlFrame)
-      (curlComponentBound := curlComponentBound)
-      (hcurlComponentBound_nonneg := hcurlComponentBound_nonneg)
-      (hcurl := hcurl) (x := x)]
-    using hshiftK
+      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x :=
+  L.windowedColeHopfHeatAnchoredShiftCandidate_eq_saturatedCandidate_of_stationary_shiftInvariant_constantMagnitude (ι := ι) (X := X)
+    selector s baseCoeff seedCoeff shiftCoeff satCoeff r c ν hc hν
+    curlFrame ((Fintype.card ι : ℝ) * curlComponentBound ^ 2) (by positivity)
+    (fun y => gamma_le_card_mul_sq_of_abs_le (fun i => curlFrame i y)
+      (M := curlComponentBound) hcurlComponentBound_nonneg (hcurl y))
+    x hcoeff hshiftInv hstat habs
 
 theorem WeightedObservable.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_anchoredShift_of_shiftInvariant_constantMagnitude_of_componentwise_abs_le
     (L : WeightedObservable)
@@ -352,29 +311,13 @@ theorem WeightedObservable.windowedColeHopfHeat_realizes_saturated_pressure_seed
         (L.windowedColeHopfHeatSaturatedInitialSlice_of_componentwise_abs_le
           (ι := ι) (X := X)
           selector satCoeff c ν hc hν
-          curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x)) := by
-  have hcoeffK :
-      SeedLiveShiftKernel.totalCoeffSum
-        (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff) =
-        satCoeff / (1 + r) := by
-    simpa [SeedLiveShiftKernel.totalCoeffSum, SeedLiveShiftKernel.seedCoeffSum,
-      SeedLiveShiftKernel.liveCoeffSum, anchoredTranslationShiftKernel,
-      Finset.sum_add_distrib, Fin.sum_univ_three, add_assoc, add_left_comm, add_comm]
-      using hcoeff
-  exact
-    L.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_shiftKernel_of_shiftInvariant_constantMagnitude_of_componentwise_abs_le
-      (ι := ι) (X := X)
-      selector (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff)
-      satCoeff r c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-      hcoeffK
-      (by
-        intro i t y
-        fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-      (by
-        intro i t y
-        fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-      habs
+          curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x)) :=
+  L.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_anchoredShift_of_shiftInvariant_constantMagnitude (ι := ι) (X := X)
+    selector s baseCoeff seedCoeff shiftCoeff satCoeff r c ν hc hν
+    curlFrame ((Fintype.card ι : ℝ) * curlComponentBound ^ 2) (by positivity)
+    (fun y => gamma_le_card_mul_sq_of_abs_le (fun i => curlFrame i y)
+      (M := curlComponentBound) hcurlComponentBound_nonneg (hcurl y))
+    x hcoeff hshiftInv habs
 
 theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedAnchoredShiftKernelBridge_of_stationary_shiftInvariant_constantMagnitude_of_componentwise_abs_le
     (L : WeightedObservable)
@@ -397,14 +340,10 @@ theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedAnchoredShiftKern
         (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
           (ι := ι) (X := X)
           selector c ν hc hν curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).vorticity t y)
-    (hstat :
-      ∀ t : NNReal, ∀ y : X,
-        (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
+    (hstat : UniformVorticityTendril.IsVorticityStationaryAt 1
+      (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
           (ι := ι) (X := X)
-          selector c ν hc hν curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).vorticity 1 y =
-        (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
-          (ι := ι) (X := X)
-          selector c ν hc hν curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).vorticity t y)
+          selector c ν hc hν curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).vorticity)
     (habs :
       ∀ t : NNReal, ∀ y : X,
         |(L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
@@ -428,29 +367,13 @@ theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedAnchoredShiftKern
           L.windowedColeHopfHeatSaturatedCandidate_of_componentwise_abs_le
             (ι := ι) (X := X)
             selector satCoeff c ν hc hν
-            curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-  have hcoeffK :
-      SeedLiveShiftKernel.totalCoeffSum
-        (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff) =
-        satCoeff / (1 + r) := by
-    simpa [SeedLiveShiftKernel.totalCoeffSum, SeedLiveShiftKernel.seedCoeffSum,
-      SeedLiveShiftKernel.liveCoeffSum, anchoredTranslationShiftKernel,
-      Finset.sum_add_distrib, Fin.sum_univ_three, add_assoc, add_left_comm, add_comm]
-      using hcoeff
-  exact
-    L.exists_windowedColeHopfHeatSaturatedShiftKernelBridge_of_stationary_shiftInvariant_constantMagnitude_of_componentwise_abs_le
-      (ι := ι) (X := X)
-      selector (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff)
-      satCoeff r c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-      hcoeffK
-      (by
-        intro i t y
-        fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-      (by
-        intro i t y
-        fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-      hstat habs
+            curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x :=
+  L.exists_windowedColeHopfHeatSaturatedAnchoredShiftKernelBridge_of_stationary_shiftInvariant_constantMagnitude (ι := ι) (X := X)
+    selector s baseCoeff seedCoeff shiftCoeff satCoeff r c ν hc hν
+    curlFrame ((Fintype.card ι : ℝ) * curlComponentBound ^ 2) (by positivity)
+    (fun y => gamma_le_card_mul_sq_of_abs_le (fun i => curlFrame i y)
+      (M := curlComponentBound) hcurlComponentBound_nonneg (hcurl y))
+    x hcoeff hshiftInv hstat habs
 
 end WindowedColeHopfHeatSaturatedAnchoredShiftInvariantFrontier
 

@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+module
+
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
 
 /-!
 # Observation disciplines over proof-relevant event histories
@@ -22,6 +24,8 @@ the same interface without pretending that they share one semiring or
 quantale.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Dynamics
 
 open Mettapedia.GSLT
@@ -43,8 +47,9 @@ def Total {Event : Type uEvent}
     (collector : WitnessCollector Event) : Prop :=
   forall events, Exists fun result => collector.collect events = some result
 
-/-- Independent collectors retain both witness coordinates.  Acceptance is
-componentwise: failure of either coordinate remains visible. -/
+/-- Synchronized product of two collectors on the same history.  It retains
+both witness coordinates on common success; failure of either coordinate
+produces one joint failure and does not retain which coordinate failed. -/
 def prod {Event : Type uEvent}
     (left : WitnessCollector.{uEvent, uContainer} Event)
     (right : WitnessCollector.{uEvent, uOtherContainer} Event) :
@@ -99,6 +104,8 @@ def ofValuation {Event : Type uEvent}
 
 end WitnessCollector
 
+-- The bundled carriers retain independent universe levels through their projections.
+set_option linter.checkUnivs false in
 /-- An observation discipline factors event histories through a witness
 container `S` before reading a value in `V`. -/
 structure ObservationDiscipline (Event : Type uEvent) where
@@ -106,11 +113,15 @@ structure ObservationDiscipline (Event : Type uEvent) where
   Value : Type uValue
   readout : collection.Container -> Value
 
+-- The bundled carriers retain independent universe levels through their projections.
+set_option linter.checkUnivs false in
 /-- A discipline over the proof-relevant one-step occurrences of a GSLT.
 The GSLT remains a parameter, so adding a discipline cannot add a rewrite. -/
 abbrev GSLTObservation (system : GSLT) :=
   ObservationDiscipline system.LabeledStep
 
+-- The bundled carriers retain independent universe levels through their projections.
+set_option linter.checkUnivs false in
 /-- A proof-relevant event presentation over a fixed GSLT, together with an
 observation discipline on those richer events.  Several events may erase to
 the same base step, retaining occurrence identity or authority evidence that
@@ -138,8 +149,9 @@ def mapValue {Event : Type uEvent}
   Value := OtherValue
   readout := translate ∘ discipline.readout
 
-/-- Combine two disciplines without identifying either witness or value
-coordinate. -/
+/-- Synchronized product of two disciplines on the same history.  Witness and
+value coordinates remain distinct on common success, but failure of either
+collection axis produces one joint failure. -/
 def prod {Event : Type uEvent}
     (left : ObservationDiscipline.{uEvent, uContainer, uValue} Event)
     (right : ObservationDiscipline.{uEvent, uOtherContainer, uOtherValue} Event) :
@@ -343,7 +355,6 @@ def chronological {Event : Type uEvent} (eventCost : Event -> WorkSpan) :
     ChronologicalCapability (discipline eventCost).collection :=
   chronologicalCapabilityOfValuation (valuation eventCost)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The same work/span container also has a distinct operation for already
 certified independent branches. -/
 def independentParallel {Event : Type uEvent} (eventCost : Event -> WorkSpan) :
@@ -351,7 +362,9 @@ def independentParallel {Event : Type uEvent} (eventCost : Event -> WorkSpan) :
   algebra := parallelAlgebra
   commutative := by
     intro left right
+    change WorkSpan at left right
     simp [parallelAlgebra, WorkSpan.parallel_comm]
+    rfl
 
 /-- A work-only scheduler score forgets critical-path span. -/
 def workOnly {Event : Type uEvent} (eventCost : Event -> WorkSpan) :

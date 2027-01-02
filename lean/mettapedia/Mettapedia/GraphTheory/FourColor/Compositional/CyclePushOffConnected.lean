@@ -43,7 +43,7 @@ theorem induce_filledCycleSide_connected
     (cut : ExactFaceCut data.toRotationSystem
       (fun edge : G.edgeSet => edge.1 ∈ cycle.edges) F2)
     (selected : F2) :
-    (G.induce (cut.filledCycleSide data cycle selected)).Connected := by
+    (G.induce {v | cut.filledCycleSide data cycle selected v}).Connected := by
   let side : V → Prop := cut.filledCycleSide data cycle selected
   have hbase : side base :=
     cut.mem_filledCycleSide_of_mem_support data cycle selected (by simp)
@@ -58,7 +58,7 @@ theorem induce_filledCycleSide_connected
       intro point hpoint
       exact cut.mem_filledCycleSide_of_mem_support data cycle selected
         (cycle.support_takeUntil_subset_support hvertex hpoint)
-    let insidePath := path.induce side hpathSupport
+    let insidePath := path.induce {v | side v} hpathSupport
     exact ⟨insidePath⟩
   have hall : ∀ vertex, side vertex → component vertex := by
     intro vertex hvertex
@@ -90,7 +90,7 @@ theorem induce_filledCycleSide_connected
       sym2_eq_mk_of_mem_of_mem_of_ne hinnerEdge houterEdge hverticesNe
     have houterNotSide : ¬ side outer := by
       intro houterSide
-      have hadj : (G.induce side).Adj
+      have hadj : (G.induce {v | side v}).Adj
           ⟨inner, inducedReachableSide_mem hinnerOther⟩
           ⟨outer, houterSide⟩ :=
         (SimpleGraph.mem_edgeSet G).1 (by simpa [hedgePair] using edge.2)

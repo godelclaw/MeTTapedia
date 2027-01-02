@@ -1,13 +1,29 @@
-import Algorithms.MeTTa.PeTTa.LegacySessionBridge
-import Algorithms.MeTTa.ProfileChecksum
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Algorithms.MeTTa.PeTTa.LegacySessionBridge
+public import Algorithms.MeTTa.ProfileChecksum
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+
+public meta import Algorithms.MeTTa.PeTTa.LegacySessionBridge
+public meta import Algorithms.MeTTa.ProfileChecksum
+public meta import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public meta import Mettapedia.OSLF.MeTTaIL.Engine
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge
+public meta import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+
+public section
 
 namespace Mettapedia.Conformance.SimplePeTTa
 
 open Algorithms.MeTTa.PeTTa
 open Algorithms.MeTTa.Simple
+open Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge
+  (specToCoreCollType specToCoreTypeExpr specToCoreTermParam)
 
 /-! ## Core/Spec translation layer -/
 
@@ -59,32 +75,16 @@ private def coreToSpecCollType : CCollType → SCollType
   | .hashBag => .hashBag
   | .hashSet => .hashSet
 
-private def specToCoreCollType : SCollType → CCollType
-  | .vec => .vec
-  | .hashBag => .hashBag
-  | .hashSet => .hashSet
-
 private def coreToSpecTypeExpr : CTypeExpr → STypeExpr
   | .base s => .base s
   | .arrow a b => .arrow (coreToSpecTypeExpr a) (coreToSpecTypeExpr b)
   | .multiBinder t => .multiBinder (coreToSpecTypeExpr t)
   | .collection ct t => .collection (coreToSpecCollType ct) (coreToSpecTypeExpr t)
 
-private def specToCoreTypeExpr : STypeExpr → CTypeExpr
-  | .base s => .base s
-  | .arrow a b => .arrow (specToCoreTypeExpr a) (specToCoreTypeExpr b)
-  | .multiBinder t => .multiBinder (specToCoreTypeExpr t)
-  | .collection ct t => .collection (specToCoreCollType ct) (specToCoreTypeExpr t)
-
 private def coreToSpecTermParam : CTermParam → STermParam
   | .simple x t => .simple x (coreToSpecTypeExpr t)
   | .abstraction x t => .abstractionNamed none x (coreToSpecTypeExpr t)
   | .multiAbstraction x t => .multiAbstractionNamed [] x (coreToSpecTypeExpr t)
-
-private def specToCoreTermParam : STermParam → CTermParam
-  | .simple x t => .simple x (specToCoreTypeExpr t)
-  | .abstractionNamed _ x t => .abstraction x (specToCoreTypeExpr t)
-  | .multiAbstractionNamed _ x t => .multiAbstraction x (specToCoreTypeExpr t)
 
 private def coreToSpecSyntaxItem : CSyntaxItem → SSyntaxItem
   | .terminal s => .terminal s
@@ -107,6 +107,14 @@ private def coreToSpecGrammarRule (g : CGrammarRule) : SGrammarRule :=
     syntaxPattern := g.syntaxPattern.map coreToSpecSyntaxItem }
 
 private def specToCoreGrammarRule (g : SGrammarRule) : Except String CGrammarRule := do
+  match g.algebra? with
+  | none => pure ()
+  | some _ =>
+      throw "Cannot lower a collection-algebra declaration to SimplePeTTa core."
+  match g.evalPolicy? with
+  | none | some .rewrite => pure ()
+  | some .fold | some .oracle =>
+      throw "Cannot lower a fold or oracle evaluation policy to SimplePeTTa core."
   let syntaxPattern ← g.syntaxPattern.mapM specToCoreSyntaxItem
   pure
     { label := g.label
@@ -157,6 +165,8 @@ private def coreToSpecPremise : CPremise → SPremise
 private def specToCorePremise : SPremise → Except String CPremise
   | .freshness fc => return .freshness (← specToCoreFreshnessChecked fc)
   | .congruence a b => pure (.congruence (specToCorePattern a) (specToCorePattern b))
+  | .scopedStep _ =>
+      throw "Cannot lower a scoped step premise to SimplePeTTa core; core has no scoped premise form."
   | .relationQuery rel args => pure (.relationQuery rel (args.map specToCorePattern))
   | .forAll collection _ _ =>
       throw s!"Cannot lower forAll premise over collection `{collection}` to SimplePeTTa core; core has no quantified premise form."
@@ -169,6 +179,8 @@ private def coreToSpecEquation (eqn : CEquation) : SEquation :=
     right := coreToSpecPattern eqn.right }
 
 private def specToCoreEquation (eqn : SEquation) : Except String CEquation := do
+  Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge.checkFlatBindings
+    "equation" eqn.name eqn.bindings
   let premises ← eqn.premises.mapM specToCorePremise
   pure
     { name := eqn.name
@@ -185,6 +197,8 @@ private def coreToSpecRewriteRule (r : CRewriteRule) : SRewriteRule :=
     right := coreToSpecPattern r.right }
 
 private def specToCoreRewriteRule (r : SRewriteRule) : Except String CRewriteRule := do
+  Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge.checkFlatBindings
+    "rewrite" r.name r.bindings
   let premises ← r.premises.mapM specToCorePremise
   pure
     { name := r.name
@@ -328,12 +342,12 @@ private def evalSpecAux (cfg : FrozenPeTTaConfig) (fuel : Nat)
               let pending' := enqueueNextSpec rest (depth + 1) reducts
               evalSpecAux cfg fuel pending' normals
 
-private def runSpec (cfg : FrozenPeTTaConfig) (query : CPattern) : List CPattern :=
+def runSpec (cfg : FrozenPeTTaConfig) (query : CPattern) : List CPattern :=
   let querySpec := coreToSpecPattern query
   let outSpec := evalSpecAux cfg cfg.maxNodes [(querySpec, 0)] []
   outSpec.map specToCorePattern
 
-private def runSimple (cfg : FrozenPeTTaConfig) (query : CPattern) : List CPattern :=
+def runSimple (cfg : FrozenPeTTaConfig) (query : CPattern) : List CPattern :=
   let sess := toSession cfg
   Algorithms.MeTTa.Simple.Session.eval sess query
 
@@ -342,7 +356,7 @@ private def runSimple (cfg : FrozenPeTTaConfig) (query : CPattern) : List CPatte
 private def sym (s : String) : CPattern := .apply s []
 private def app (f : String) (args : List CPattern) : CPattern := .apply f args
 
-private def cfgSimple : FrozenPeTTaConfig :=
+def cfgSimple : FrozenPeTTaConfig :=
   { rules := [{ lhs := app "f" [sym "a"], rhs := sym "b" }]
     maxSteps := 16
     maxNodes := 512 }
@@ -355,7 +369,7 @@ private def cfgNested : FrozenPeTTaConfig :=
     maxSteps := 16
     maxNodes := 512 }
 
-private def cfgNondet : FrozenPeTTaConfig :=
+def cfgNondet : FrozenPeTTaConfig :=
   { rules :=
       [ { lhs := app "choose" [], rhs := sym "red" }
       , { lhs := app "choose" [], rhs := sym "blue" }
@@ -363,7 +377,7 @@ private def cfgNondet : FrozenPeTTaConfig :=
     maxSteps := 16
     maxNodes := 512 }
 
-private def cfgRelationPremise : FrozenPeTTaConfig :=
+def cfgRelationPremise : FrozenPeTTaConfig :=
   { rules :=
       [ { lhs := app "fromRel" []
           rhs := .fvar "x"
@@ -399,14 +413,14 @@ private def matchSelfRule2 : FrozenPeTTaRule :=
     rhs := .fvar "tmpl"
     premises := [.relationQuery "spaceMatch" [.fvar "pat", .fvar "tmpl"]] }
 
-private def cfgMatchSelf : FrozenPeTTaConfig :=
+def cfgMatchSelf : FrozenPeTTaConfig :=
   { rules :=
       [matchSelfRule]
     facts := [app "color" [sym "red"], app "color" [sym "blue"]]
     maxSteps := 16
     maxNodes := 512 }
 
-private def cfgMatchSelfFriends : FrozenPeTTaConfig :=
+def cfgMatchSelfFriends : FrozenPeTTaConfig :=
   { rules := [matchSelfRule, matchSelfRule2]
     facts :=
       [ app "friend" [sym "tim", sym "tom"]
@@ -434,7 +448,7 @@ private def cfgMatchSelfTemplateShare : FrozenPeTTaConfig :=
     maxSteps := 16
     maxNodes := 512 }
 
-private def cfgIntrinsicArith : FrozenPeTTaConfig :=
+def cfgIntrinsicArith : FrozenPeTTaConfig :=
   { rules := []
     facts := []
     relationFacts := []
@@ -470,13 +484,13 @@ private def cfgMatchNamedSpace : FrozenPeTTaConfig :=
     maxSteps := 16
     maxNodes := 512 }
 
-private def qSimple : CPattern := app "f" [sym "a"]
+def qSimple : CPattern := app "f" [sym "a"]
 private def qNested : CPattern := app "g" [sym "a"]
-private def qNondet : CPattern := app "choose" []
+def qNondet : CPattern := app "choose" []
 private def qNoReduction : CPattern := app "unknown" [sym "arg"]
-private def qRelationPremise : CPattern := app "fromRel" []
+def qRelationPremise : CPattern := app "fromRel" []
 private def qBuiltinPremise : CPattern := app "fromBuiltin" []
-private def qMatchSelf : CPattern :=
+def qMatchSelf : CPattern :=
   app "match"
     [ app "&self" []
     , app "color" [.fvar "x"]
@@ -494,7 +508,7 @@ private def qMatchSelfFriendsTim : CPattern :=
     , app "friend" [sym "tim", .fvar "b"]
     , .fvar "b"
     ]
-private def qMatchSelf2Arg : CPattern :=
+def qMatchSelf2Arg : CPattern :=
   app "match2"
     [ app "&self" []
     , app "friend" [sym "tim", sym "tom"]
@@ -530,13 +544,13 @@ private def qMatchSelfTemplateShare : CPattern :=
     , app "friend" [sym "tim", .fvar "b"]
     , app "pair" [.fvar "b", .fvar "b"]
     ]
-private def qIntrinsicEqModulo : CPattern :=
+def qIntrinsicEqModulo : CPattern :=
   app "==" [sym "0", app "%" [sym "10", sym "5"]]
-private def qIntrinsicEqNestedAdd : CPattern :=
+def qIntrinsicEqNestedAdd : CPattern :=
   app "==" [app "+" [sym "1", sym "2"], sym "3"]
 private def qIntrinsicNeqNestedSub : CPattern :=
   app "!=" [app "-" [sym "7", sym "3"], sym "5"]
-private def qIntrinsicCmpNested : CPattern :=
+def qIntrinsicCmpNested : CPattern :=
   app "<" [app "+" [sym "1", sym "2"], app "*" [sym "2", sym "2"]]
 private def qMatchConj : CPattern :=
   app "match"
@@ -589,11 +603,11 @@ private def qSessionNestedHideRemove : CPattern :=
         ]
     ]
 
-private def expectedSimple : List CPattern := [sym "b"]
+def expectedSimple : List CPattern := [sym "b"]
 private def expectedNested : List CPattern := [sym "b"]
-private def expectedNondet : List CPattern := [sym "red", sym "blue"]
+def expectedNondet : List CPattern := [sym "red", sym "blue"]
 private def expectedNoReduction : List CPattern := [app "unknown" [sym "arg"]]
-private def expectedRelationPremise : List CPattern := [sym "alpha", sym "beta"]
+def expectedRelationPremise : List CPattern := [sym "alpha", sym "beta"]
 private def expectedBuiltinPremise : List CPattern := [sym "warm", sym "cool"]
 private def expectedMatchSelf : List CPattern := [app "picked" [sym "red"], app "picked" [sym "blue"]]
 private def expectedMatchSelfFriendsAll : List CPattern :=
@@ -606,7 +620,7 @@ private def expectedMatchSelfSharedHit : List CPattern := [app "diag" [sym "bob"
 private def expectedMatchSelfShared2ArgHit : List CPattern := [app "diag2" [.fvar "b"]]
 private def expectedMatchSelfTemplateShare : List CPattern :=
   [app "pair" [sym "tom", sym "tom"], app "pair" [sym "bob", sym "bob"]]
-private def expectedIntrinsicTrue : List CPattern := [sym "True"]
+def expectedIntrinsicTrue : List CPattern := [sym "True"]
 private def expectedIntrinsicFalse : List CPattern := [sym "False"]
 private def expectedMatchConj : List CPattern :=
   [ app "transitive" [sym "tim", sym "tom", sym "tam"]
@@ -629,7 +643,7 @@ private def oracleSpaceMatch (facts : List CPattern) (pat tmpl : CPattern) : Lis
       (coreToSpecPattern pat)
       (coreToSpecPattern tmpl)).map specToCorePattern
 
-private def oracleMatchSelf : List CPattern :=
+def oracleMatchSelf : List CPattern :=
   oracleSpaceMatch cfgMatchSelf.facts
     (app "color" [.fvar "x"])
     (app "picked" [.fvar "x"])
@@ -644,7 +658,7 @@ private def oracleMatchSelfFriendsTim : List CPattern :=
     (app "friend" [sym "tim", .fvar "b"])
     (.fvar "b")
 
-private def oracleMatchSelf2Arg : List CPattern :=
+def oracleMatchSelf2Arg : List CPattern :=
   oracleSpaceMatch cfgMatchSelfFriends.facts
     (app "friend" [sym "tim", sym "tom"])
     (app "friendOnly" [sym "tom"])
@@ -1055,51 +1069,56 @@ def allChecks : List (String × Bool) :=
 def allChecksPass : Bool :=
   allChecks.all (fun c => c.2)
 
--- #eval ("runtimeSimple", runSimple cfgSimple qSimple)
--- #eval ("specSimple", runSpec cfgSimple qSimple)
--- #eval ("runtimeNested", runSimple cfgNested qNested)
--- #eval ("specNested", runSpec cfgNested qNested)
--- #eval ("runtimeNondet", runSimple cfgNondet qNondet)
--- #eval ("specNondet", runSpec cfgNondet qNondet)
--- #eval ("runtimeNoReduction", runSimple cfgSimple qNoReduction)
--- #eval ("specNoReduction", runSpec cfgSimple qNoReduction)
--- #eval ("runtimeRelationPremise", runSimple cfgRelationPremise qRelationPremise)
--- #eval ("specRelationPremise", runSpec cfgRelationPremise qRelationPremise)
--- #eval ("runtimeBuiltinPremise", runSimple cfgBuiltinPremise qBuiltinPremise)
--- #eval ("specBuiltinPremise", runSpec cfgBuiltinPremise qBuiltinPremise)
--- #eval ("runtimeMatchSelf", runSimple cfgMatchSelf qMatchSelf)
--- #eval ("oracleMatchSelf", oracleMatchSelf)
--- #eval ("runtimeMatchSelfFriendsAll", runSimple cfgMatchSelfFriends qMatchSelfFriendsAll)
--- #eval ("oracleMatchSelfFriendsAll", oracleMatchSelfFriendsAll)
--- #eval ("runtimeMatchSelfFriendsTim", runSimple cfgMatchSelfFriends qMatchSelfFriendsTim)
--- #eval ("oracleMatchSelfFriendsTim", oracleMatchSelfFriendsTim)
--- #eval ("runtimeMatchSelf2Arg", runSimple cfgMatchSelfFriends qMatchSelf2Arg)
--- #eval ("oracleMatchSelf2Arg", oracleMatchSelf2Arg)
--- #eval ("runtimeMatchSelfMiss", runSimple cfgMatchSelfFriends qMatchSelfMiss)
--- #eval ("oracleMatchSelfMiss", oracleMatchSelfMiss)
--- #eval ("runtimeMatchSelfSharedMiss", runSimple cfgMatchSelfFriends qMatchSelfSharedMiss)
--- #eval ("oracleMatchSelfSharedMiss", oracleMatchSelfSharedMiss)
--- #eval ("runtimeMatchSelfSharedHit", runSimple cfgMatchSelfShared qMatchSelfSharedHit)
--- #eval ("oracleMatchSelfSharedHit", oracleMatchSelfSharedHit)
--- #eval ("runtimeMatchSelfShared2ArgHit", runSimple cfgMatchSelfShared qMatchSelfShared2ArgHit)
--- #eval ("oracleMatchSelfShared2ArgHit", oracleMatchSelfShared2ArgHit)
--- #eval ("runtimeMatchSelfTemplateShare", runSimple cfgMatchSelfTemplateShare qMatchSelfTemplateShare)
--- #eval ("oracleMatchSelfTemplateShare", oracleMatchSelfTemplateShare)
--- #eval ("runtimeIntrinsicEqModulo", runSimple cfgIntrinsicArith qIntrinsicEqModulo)
--- #eval ("runtimeIntrinsicEqNestedAdd", runSimple cfgIntrinsicArith qIntrinsicEqNestedAdd)
--- #eval ("runtimeIntrinsicNeqNestedSub", runSimple cfgIntrinsicArith qIntrinsicNeqNestedSub)
--- #eval ("runtimeIntrinsicCmpNested", runSimple cfgIntrinsicArith qIntrinsicCmpNested)
--- #eval ("runtimeMatchConj", runSimple cfgMatchConj qMatchConj)
--- #eval ("oracleMatchConj", oracleMatchConj)
--- #eval ("runtimeMatchSingle", runSimple cfgMatchSingle qMatchSingle)
--- #eval ("oracleMatchSingle", oracleMatchSingle)
--- #eval ("runtimeMatchNamedSpace", runSimple cfgMatchNamedSpace qMatchNamedSpace)
--- #eval ("oracleMatchNamedSpace", oracleMatchNamedSpace)
--- #eval ("checksumPairSimple", checksumPair cfgSimple)
--- #eval ("checksumPairNondet", checksumPair cfgNondet)
--- #eval ("checksumPairMatch", checksumPair cfgMatchSelf)
--- #eval ("checksumPairMatchFriends", checksumPair cfgMatchSelfFriends)
--- #eval ("checksumPairMatchShared", checksumPair cfgMatchSelfShared)
--- #eval ("checksumChecksPass", checksumChecksPass)
+#eval ("runtimeSimple", runSimple cfgSimple qSimple)
+#eval ("specSimple", runSpec cfgSimple qSimple)
+#eval ("runtimeNested", runSimple cfgNested qNested)
+#eval ("specNested", runSpec cfgNested qNested)
+#eval ("runtimeNondet", runSimple cfgNondet qNondet)
+#eval ("specNondet", runSpec cfgNondet qNondet)
+#eval ("runtimeNoReduction", runSimple cfgSimple qNoReduction)
+#eval ("specNoReduction", runSpec cfgSimple qNoReduction)
+#eval ("runtimeRelationPremise", runSimple cfgRelationPremise qRelationPremise)
+#eval ("specRelationPremise", runSpec cfgRelationPremise qRelationPremise)
+#eval ("runtimeBuiltinPremise", runSimple cfgBuiltinPremise qBuiltinPremise)
+#eval ("specBuiltinPremise", runSpec cfgBuiltinPremise qBuiltinPremise)
+#eval ("runtimeMatchSelf", runSimple cfgMatchSelf qMatchSelf)
+#eval ("oracleMatchSelf", oracleMatchSelf)
+#eval ("runtimeMatchSelfFriendsAll", runSimple cfgMatchSelfFriends qMatchSelfFriendsAll)
+#eval ("oracleMatchSelfFriendsAll", oracleMatchSelfFriendsAll)
+#eval ("runtimeMatchSelfFriendsTim", runSimple cfgMatchSelfFriends qMatchSelfFriendsTim)
+#eval ("oracleMatchSelfFriendsTim", oracleMatchSelfFriendsTim)
+#eval ("runtimeMatchSelf2Arg", runSimple cfgMatchSelfFriends qMatchSelf2Arg)
+#eval ("oracleMatchSelf2Arg", oracleMatchSelf2Arg)
+#eval ("runtimeMatchSelfMiss", runSimple cfgMatchSelfFriends qMatchSelfMiss)
+#eval ("oracleMatchSelfMiss", oracleMatchSelfMiss)
+#eval ("runtimeMatchSelfSharedMiss", runSimple cfgMatchSelfFriends qMatchSelfSharedMiss)
+#eval ("oracleMatchSelfSharedMiss", oracleMatchSelfSharedMiss)
+#eval ("runtimeMatchSelfSharedHit", runSimple cfgMatchSelfShared qMatchSelfSharedHit)
+#eval ("oracleMatchSelfSharedHit", oracleMatchSelfSharedHit)
+#eval ("runtimeMatchSelfShared2ArgHit", runSimple cfgMatchSelfShared qMatchSelfShared2ArgHit)
+#eval ("oracleMatchSelfShared2ArgHit", oracleMatchSelfShared2ArgHit)
+#eval ("runtimeMatchSelfTemplateShare", runSimple cfgMatchSelfTemplateShare qMatchSelfTemplateShare)
+#eval ("oracleMatchSelfTemplateShare", oracleMatchSelfTemplateShare)
+#eval ("runtimeIntrinsicEqModulo", runSimple cfgIntrinsicArith qIntrinsicEqModulo)
+#eval ("runtimeIntrinsicEqNestedAdd", runSimple cfgIntrinsicArith qIntrinsicEqNestedAdd)
+#eval ("runtimeIntrinsicNeqNestedSub", runSimple cfgIntrinsicArith qIntrinsicNeqNestedSub)
+#eval ("runtimeIntrinsicCmpNested", runSimple cfgIntrinsicArith qIntrinsicCmpNested)
+#eval ("runtimeMatchConj", runSimple cfgMatchConj qMatchConj)
+#eval ("oracleMatchConj", oracleMatchConj)
+#eval ("runtimeMatchSingle", runSimple cfgMatchSingle qMatchSingle)
+#eval ("oracleMatchSingle", oracleMatchSingle)
+#eval ("runtimeMatchNamedSpace", runSimple cfgMatchNamedSpace qMatchNamedSpace)
+#eval ("oracleMatchNamedSpace", oracleMatchNamedSpace)
+#eval ("checksumPairSimple", checksumPair cfgSimple)
+#eval ("checksumPairNondet", checksumPair cfgNondet)
+#eval ("checksumPairMatch", checksumPair cfgMatchSelf)
+#eval ("checksumPairMatchFriends", checksumPair cfgMatchSelfFriends)
+#eval ("checksumPairMatchShared", checksumPair cfgMatchSelfShared)
+#eval ("checksumChecksPass", checksumChecksPass)
+
+#guard checksumChecksPass
+#guard allChecksPass
 
 end Mettapedia.Conformance.SimplePeTTa
+
+end

@@ -278,7 +278,8 @@ lemma testWeight_continuous (b : ℝ) (V : Field n) : Continuous (testWeight b V
   intro i _
   have hc : Continuous (fun U : Field n => ((b^2,quaternion (V i)),U i)) :=
     continuous_const.prodMk (continuous_apply i)
-  exact continuous_rho.comp hc
+  have h := continuous_rho.comp hc
+  exact h
 
 lemma testWeight_pos (b : ℝ) (V U : Field n) : 0 < testWeight b V U :=
   prod_pos fun _ _ => rho_pos _ _ _
@@ -401,10 +402,11 @@ lemma exists_minimum (p : Plaquette 4 n) (g : SU2) :
       loop p V = g ∧ classicalAction 4 V U = c) ∧
       ∀ (V : Field n) (U : Field (doubleIndex n)), loop p V = g → c ≤ classicalAction 4 V U := by
   let f (z : Field n × Field (doubleIndex n)) := classicalAction 4 (pin p g z.1) z.2
-  have hc : Continuous f :=
-    ((SU2WilsonAssembly.ScaleTwo.totalAction _).continuous.comp continuous_snd).add
-      (continuous_const.mul (continuous_softPenalty.comp
-        (((continuous_pin_fixed p g).comp continuous_fst).prodMk continuous_snd)))
+  have hp := (continuous_pin_fixed p g).comp (continuous_fst (Y := Field (doubleIndex n)))
+  have hs := continuous_softPenalty.comp (hp.prodMk continuous_snd)
+  have ht := (SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n)).continuous.comp
+    (continuous_snd (X := Field n))
+  have hc : Continuous f := ht.add (hs.const_mul 4)
   obtain ⟨z,_,hz⟩ := isCompact_univ.exists_isMinOn
     (show (Set.univ : Set (Field n × Field (doubleIndex n))).Nonempty from ⟨(1,1),Set.mem_univ _⟩)
     hc.continuousOn

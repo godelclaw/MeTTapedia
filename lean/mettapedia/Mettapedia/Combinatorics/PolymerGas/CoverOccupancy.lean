@@ -91,7 +91,7 @@ theorem selection_moment (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
       split <;> simp [mul_comm]
     _ ≤ _ := by
       rw [exp_sum]
-      apply prod_le_prod
+      apply prod_le_prod₀
       · exact fun S hS => add_nonneg zero_le_one (mul_nonneg (hw S hS) (pow_nonneg hv _))
       · intro S _
         rw [add_comm]

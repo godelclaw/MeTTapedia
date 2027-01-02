@@ -32,8 +32,12 @@ Everything is generic in the predicate, so the same API serves any future
 property of matcher output.  `StateOpFree` is instantiated at the end, where
 each obligation is discharged by an existing lemma rather than re-proved.
 -/
-import Mettapedia.Languages.MeTTa.HE.StateFreePreservation
-import MettaHyperonFull.Proofs.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.HE.StateFreePreservation
+public import MettaHyperonFull.Proofs.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.MatcherProvenance
 
@@ -340,7 +344,9 @@ theorem addEqRaw_safe {b : Bindings} (hb : BindingsSafe P b) (x y : VarName) :
   unfold Bindings.addEqRaw
   split
   · exact hb
-  · exact bindingsSafe_cons.mpr ⟨trivial, hb⟩
+  · split
+    · exact hb
+    · exact bindingsSafe_cons.mpr ⟨trivial, hb⟩
 
 theorem restoreAlias_safe {b : Bindings} (hb : BindingsSafe P b)
     (edge : VarName × VarName) :

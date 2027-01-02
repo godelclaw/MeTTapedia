@@ -53,8 +53,8 @@ theorem with_seed (many : t+2 ≤ Fintype.card J) (ht : 10 ≤ t) (i : J)
     (gen : Submodule.span F (Set.range fun b => a b i) = ⊤) (z : V) :
     ∃ D, Generates a i D ∧
       (𝔼 x, hit (randomSum a x = z)) ≤ (1/2 : ℝ)^finrank F V * factor t ^ finrank F D := by
-  induction n : finrank F V using Nat.strong_induction_on generalizing V with
-  | h r ih =>
+  induction n : finrank F V using Nat.strongRecOn generalizing V with
+  | ind r ih =>
     by_cases zero : r = 0
     · refine ⟨⊤,fun W le _ => eq_top_iff.mpr le,?_⟩
       rw [finrank_top,n,zero,pow_zero,pow_zero,mul_one]

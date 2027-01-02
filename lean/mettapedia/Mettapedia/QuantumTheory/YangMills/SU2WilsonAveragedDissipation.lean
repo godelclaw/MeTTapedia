@@ -346,7 +346,7 @@ def radialFactor {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4
 
 lemma radialFactor_bounds {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) :
     0≤radialFactor U p ∧ radialFactor U p≤1 :=
-  ⟨prod_nonneg (fun _ _ => norm_nonneg _),prod_le_one (fun _ _ => norm_nonneg _)
+  ⟨prod_nonneg (fun _ _ => norm_nonneg _),prod_le_one₀ (fun _ _ => norm_nonneg _)
     (fun _ _ => norm_mean_le U _)⟩
 
 lemma meanLoop_eq_radial_block {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) :

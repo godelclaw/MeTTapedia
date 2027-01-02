@@ -155,8 +155,8 @@ theorem localized (hq : 0 < q) (hc : 0 ≤ C) (hH : 0 < H)
   have hA : 0 ≤ A := add_nonneg (ha 0 (Nat.zero_le n)) (by positivity)
   have hh (i : ℕ) (hi : i ≤ n) : a i + size P q H i (x i) ≤ r ^ i * A ∧
       size P q H i (x i) ≤ W i := by
-    induction i using Nat.strong_induction_on with
-    | h i ih =>
+    induction i using Nat.strongRecOn with
+    | ind i ih =>
       cases i with
       | zero =>
           rw [pow_zero, one_mul]

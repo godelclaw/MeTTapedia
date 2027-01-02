@@ -118,7 +118,7 @@ private lemma relative_inverse_change (u w v t : SU2) (h : u*w⁻¹=v*t⁻¹) :
   have hh:=conjugation_chord w⁻¹ t⁻¹ (u*w⁻¹)⁻¹
   rw [inv_chord] at hh
   have hn : ‖quaternion (u*w⁻¹)⁻¹-1‖=‖quaternion u-quaternion w‖:=by
-    rw [←quaternion_one,←inv_one,inv_chord,quaternion_one,norm_relative_chord]
+    simpa only [inv_one,quaternion_one,norm_relative_chord] using inv_chord (u*w⁻¹) 1
   rw [hn] at hh
   exact hh
 

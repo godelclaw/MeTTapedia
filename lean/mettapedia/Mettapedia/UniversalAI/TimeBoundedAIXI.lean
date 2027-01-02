@@ -1,24 +1,28 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.List.TakeDrop
-import Mathlib.Data.Nat.Bits
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Logic.Encodable.Basic
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Computability.TuringMachine
-import Mathlib.Computability.TuringMachine.Config
-import Mettapedia.UniversalAI.BayesianAgents
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumerationOracle
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofSystem
-import Mettapedia.UniversalAI.TimeBoundedAIXI.StepCounting
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ToPartrecEncodable
-import Mettapedia.UniversalAI.TimeBoundedAIXI.CodingBits
-import Mettapedia.UniversalAI.SolomonoffPrior
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Data.Nat.Bits
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Logic.Encodable.Basic
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Computability.TuringMachine.PostTuringMachine
+public import Mathlib.Computability.TuringMachine.Config
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumerationOracle
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofSystem
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.StepCounting
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ToPartrecEncodable
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.CodingBits
+public import Mettapedia.UniversalAI.SolomonoffPrior
+import all Mathlib.Tactic.DeriveEncodable
+meta import Mathlib.Tactic.DeriveEncodable
 
 /-!
 # Computational Aspects: Time-Bounded AIXI (Hutter 2005, Chapter 7)
@@ -89,6 +93,9 @@ AIXItl agent:
 Computation time: O(2^l · t) per cycle
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.TimeBoundedAIXI
 
 open BayesianAgents
@@ -118,7 +125,18 @@ structure Program where
   code : List Bool
   /-- Length of the program (Kolmogorov complexity upper bound) -/
   length : ℕ := code.length
-deriving Encodable
+
+namespace ProgramEncoding
+local elab "derive_private_program_encodable" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance #[``Program] do
+      Lean.throwError "Program Encodable derivation failed"
+derive_private_program_encodable
+attribute [-instance] instEncodableProgram
+end ProgramEncoding
+
+@[no_expose] instance instEncodableProgram : Encodable Program :=
+  ProgramEncoding.instEncodableProgram
 
 /-- Time bound function: computable upper bound on computation time. -/
 structure TimeBound where
@@ -1301,7 +1319,18 @@ If either evaluation fails to halt within the time budget or decoding fails, we 
 structure RawToPartrecProgram where
   code : Program
   tm : Turing.ToPartrec.Code
-deriving Encodable
+
+namespace RawToPartrecProgramEncoding
+local elab "derive_private_rawtopartrecprogram_encodable" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance #[``RawToPartrecProgram] do
+      Lean.throwError "RawToPartrecProgram Encodable derivation failed"
+derive_private_rawtopartrecprogram_encodable
+attribute [-instance] instEncodableRawToPartrecProgram
+end RawToPartrecProgramEncoding
+
+@[no_expose] instance instEncodableRawToPartrecProgram : Encodable RawToPartrecProgram :=
+  RawToPartrecProgramEncoding.instEncodableRawToPartrecProgram
 
 namespace RawToPartrecProgram
 
@@ -1501,6 +1530,12 @@ def guardPrefixListNat (pref : List ℕ) (yes no : Turing.ToPartrec.Code) : Turi
    | [], _ => true
    | x :: xs, v => if v.headI = x then prefixHeadI xs v.tail else false
 
+ theorem prefixHeadI_cons_eq_true (x : ℕ) (xs v : List ℕ) :
+     prefixHeadI (x :: xs) v = true ↔
+       v.headI = x ∧ prefixHeadI xs v.tail = true := by
+   rw [prefixHeadI]
+   split <;> simp_all
+
  theorem prefixHeadI_self (pref : List ℕ) : prefixHeadI pref pref = true := by
    induction pref with
    | nil =>
@@ -1508,7 +1543,6 @@ def guardPrefixListNat (pref : List ℕ) (yes no : Turing.ToPartrec.Code) : Turi
    | cons x xs ih =>
        simp [prefixHeadI, ih]
 
- set_option backward.isDefEq.respectTransparency.types false in
  theorem prefixHeadI_encodeHistoryNat_eq (h h' : History)
      (hp : prefixHeadI (Coding.encodeHistoryNat h) (Coding.encodeHistoryNat h') = true) : h = h' := by
    induction h generalizing h' with
@@ -1517,7 +1551,7 @@ def guardPrefixListNat (pref : List ℕ) (yes no : Turing.ToPartrec.Code) : Turi
       | nil => rfl
       | cons e es =>
           have : (Coding.encodeHistElemNat e).1 = 0 := by
-            simpa [Coding.encodeHistoryNat, prefixHeadI] using hp
+            exact ((prefixHeadI_cons_eq_true _ _ _).1 hp).1
           cases e <;> simp [Coding.encodeHistElemNat] at this
   | cons e es ih =>
       cases h' with
@@ -1525,14 +1559,18 @@ def guardPrefixListNat (pref : List ℕ) (yes no : Turing.ToPartrec.Code) : Turi
           have :
               0 = (Coding.encodeHistElemNat e).1 ∧
                 0 = (Coding.encodeHistElemNat e).2 ∧ prefixHeadI (Coding.encodeHistoryNat es) [] = true := by
-            simpa [Coding.encodeHistoryNat, prefixHeadI] using hp
+            have hfirst := (prefixHeadI_cons_eq_true _ _ _).1 hp
+            have hsecond := (prefixHeadI_cons_eq_true _ _ _).1 hfirst.2
+            exact ⟨hfirst.1, hsecond.1, hsecond.2⟩
           cases e <;> simp [Coding.encodeHistElemNat] at this
       | cons e' es' =>
           have hparts :
               (Coding.encodeHistElemNat e').1 = (Coding.encodeHistElemNat e).1 ∧
                 (Coding.encodeHistElemNat e').2 = (Coding.encodeHistElemNat e).2 ∧
                   prefixHeadI (Coding.encodeHistoryNat es) (Coding.encodeHistoryNat es') = true := by
-            simpa [Coding.encodeHistoryNat, prefixHeadI] using hp
+            have hfirst := (prefixHeadI_cons_eq_true _ _ _).1 hp
+            have hsecond := (prefixHeadI_cons_eq_true _ _ _).1 hfirst.2
+            exact ⟨hfirst.1, hsecond.1, hsecond.2⟩
           have hes : es = es' := ih _ hparts.2.2
           have helem' : e' = e := by
             have hdec_e :
@@ -1570,7 +1608,6 @@ theorem constListCode_eval (ns : List ℕ) (v : List ℕ) : (constListCode ns).e
   | cons n ns ih =>
       simp [constListCode, constNatCode_eval, ih]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem dropIfHeadEqNat_eval_constNo (n : ℕ) (yes : Turing.ToPartrec.Code) (outNo : List ℕ) (v : List ℕ) :
     (dropIfHeadEqNat n yes (constListCode outNo)).eval v =
       if v.headI = n then yes.eval v.tail else pure outNo := by
@@ -1589,6 +1626,7 @@ theorem dropIfHeadEqNat_eval_constNo (n : ℕ) (yes : Turing.ToPartrec.Code) (ou
       | succ m =>
           -- The `succ` branch decrements the head and recurses.
           simp [dropIfHeadEqNat, Turing.ToPartrec.Code.case_eval, h, ih, constListCode_eval]
+          rfl
 
 theorem guardPrefixListNat_eval_const (pref : List ℕ) (outYes outNo : List ℕ) (v : List ℕ) :
     (guardPrefixListNat pref (constListCode outYes) (constListCode outNo)).eval v =
@@ -1685,7 +1723,6 @@ def chooseByFlags : List (List ℕ) → List ℕ → List ℕ
   | [], _ => []
   | out :: outs, flags => if flags.headI = 0 then out else chooseByFlags outs flags.tail
 
-set_option backward.isDefEq.respectTransparency false in
 theorem chooseByFlagsCode_eval (outs : List (List ℕ)) (flags : List ℕ) :
     (chooseByFlagsCode outs).eval flags = pure (chooseByFlags outs flags) := by
   induction outs generalizing flags with
@@ -1698,8 +1735,8 @@ theorem chooseByFlagsCode_eval (outs : List (List ℕ)) (flags : List ℕ) :
       | succ m =>
           simp [chooseByFlagsCode, chooseByFlags, Turing.ToPartrec.Code.case_eval, h, ih, Turing.ToPartrec.Code.comp_eval,
             constListCode_eval]
+          exact (Part.bind_some _ _).trans (ih _)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem dispatchHistoryCodes_eval (cases : List (List ℕ × List ℕ)) (default : List ℕ) (v : List ℕ) :
     (dispatchHistoryCodes cases default).eval v =
       pure
@@ -1707,6 +1744,7 @@ theorem dispatchHistoryCodes_eval (cases : List (List ℕ × List ℕ)) (default
           (prefixMatchFlags (cases.map Prod.fst) v)) := by
   simp [dispatchHistoryCodes, prefixMatchFlagsCode_eval, chooseByFlagsCode_eval, prefixMatchFlags,
     Turing.ToPartrec.Code.comp_eval]
+  exact (Part.bind_some _ _).trans (chooseByFlagsCode_eval _ _)
 
 /-- Any `ToPartrec` program of the form `zeroValueActionCode act` always claims value `0`. -/
 theorem computeWithin_fst_eq_zero_of_tm_eq_zeroValueAction (t : ℕ) (p : RawToPartrecProgram) (h : History)
@@ -3801,7 +3839,18 @@ structure OneStepRewardLowerBoundCert where
   idx_false_true : List ℕ
   /-- Indices of environment programs provably yielding percept `(obs=true,reward=true)`. -/
   idx_true_true : List ℕ
-deriving Encodable
+
+namespace OneStepRewardLowerBoundCertEncoding
+local elab "derive_private_onesteprewardlowerboundcert_encodable" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance #[``OneStepRewardLowerBoundCert] do
+      Lean.throwError "OneStepRewardLowerBoundCert Encodable derivation failed"
+derive_private_onesteprewardlowerboundcert_encodable
+attribute [-instance] instEncodableOneStepRewardLowerBoundCert
+end OneStepRewardLowerBoundCertEncoding
+
+@[no_expose] instance instEncodableOneStepRewardLowerBoundCert : Encodable OneStepRewardLowerBoundCert :=
+  OneStepRewardLowerBoundCertEncoding.instEncodableOneStepRewardLowerBoundCert
 
 namespace OneStepRewardLowerBoundCert
 
@@ -4283,7 +4332,18 @@ structure XiTlOneStepRewardLowerBoundCert where
   idx_false_true : List ℕ
   /-- Indices of environment programs provably yielding percept `(obs=true,reward=true)`. -/
   idx_true_true : List ℕ
-deriving Encodable
+
+namespace XiTlOneStepRewardLowerBoundCertEncoding
+local elab "derive_private_xitlonesteprewardlowerboundcert_encodable" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance #[``XiTlOneStepRewardLowerBoundCert] do
+      Lean.throwError "XiTlOneStepRewardLowerBoundCert Encodable derivation failed"
+derive_private_xitlonesteprewardlowerboundcert_encodable
+attribute [-instance] instEncodableXiTlOneStepRewardLowerBoundCert
+end XiTlOneStepRewardLowerBoundCertEncoding
+
+@[no_expose] instance instEncodableXiTlOneStepRewardLowerBoundCert : Encodable XiTlOneStepRewardLowerBoundCert :=
+  XiTlOneStepRewardLowerBoundCertEncoding.instEncodableXiTlOneStepRewardLowerBoundCert
 
 namespace XiTlOneStepRewardLowerBoundCert
 
@@ -5199,12 +5259,12 @@ noncomputable def xi_tlOneStepRewardLowerBoundSoundProofSystemToPartrec (tEnv l 
                     ne_of_lt (lt_of_le_of_lt (by
                       have hle := μ.prob_le_one ha (by simpa using hhaWf)
                       have hterm := ENNReal.le_tsum (f := fun x : Percept => μ.prob ha x) xFT
-                      exact le_trans hterm hle) (by simp))
+                      exact le_trans hterm hle) ENNReal.one_lt_top)
                   have hxTT_ne_top : μ.prob ha xTT ≠ (⊤ : ENNReal) :=
                     ne_of_lt (lt_of_le_of_lt (by
                       have hle := μ.prob_le_one ha (by simpa using hhaWf)
                       have hterm := ENNReal.le_tsum (f := fun x : Percept => μ.prob ha x) xTT
-                      exact le_trans hterm hle) (by simp))
+                      exact le_trans hterm hle) ENNReal.one_lt_top)
                   have hsumENN_ne_top : (μ.prob ha xFT + μ.prob ha xTT) ≠ (⊤ : ENNReal) := by
                     intro htop
                     have : μ.prob ha xFT = (⊤ : ENNReal) ∨ μ.prob ha xTT = (⊤ : ENNReal) := by
@@ -5485,7 +5545,18 @@ structure XiTlTwoStepRewardLowerBoundNumerators where
   n2TFTT : ℕ
   n2TTFT : ℕ
   n2TTTT : ℕ
-deriving Encodable
+
+namespace XiTlTwoStepRewardLowerBoundNumeratorsEncoding
+local elab "derive_private_xitltwosteprewardlowerboundnumerators_encodable" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance #[``XiTlTwoStepRewardLowerBoundNumerators] do
+      Lean.throwError "XiTlTwoStepRewardLowerBoundNumerators Encodable derivation failed"
+derive_private_xitltwosteprewardlowerboundnumerators_encodable
+attribute [-instance] instEncodableXiTlTwoStepRewardLowerBoundNumerators
+end XiTlTwoStepRewardLowerBoundNumeratorsEncoding
+
+@[no_expose] instance instEncodableXiTlTwoStepRewardLowerBoundNumerators : Encodable XiTlTwoStepRewardLowerBoundNumerators :=
+  XiTlTwoStepRewardLowerBoundNumeratorsEncoding.instEncodableXiTlTwoStepRewardLowerBoundNumerators
 
 /-- A certificate for a 2-cycle (i.e. horizon `4`) value lower bound for `ξ^tl`.
 
@@ -5538,7 +5609,18 @@ structure XiTlTwoStepRewardLowerBoundCert where
   idx2_TT_TT : List ℕ
   /-- Cached dyadic numerators for the listed indices. -/
   nums : XiTlTwoStepRewardLowerBoundNumerators
-deriving Encodable
+
+namespace XiTlTwoStepRewardLowerBoundCertEncoding
+local elab "derive_private_xitltwosteprewardlowerboundcert_encodable" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance #[``XiTlTwoStepRewardLowerBoundCert] do
+      Lean.throwError "XiTlTwoStepRewardLowerBoundCert Encodable derivation failed"
+derive_private_xitltwosteprewardlowerboundcert_encodable
+attribute [-instance] instEncodableXiTlTwoStepRewardLowerBoundCert
+end XiTlTwoStepRewardLowerBoundCertEncoding
+
+@[no_expose] instance instEncodableXiTlTwoStepRewardLowerBoundCert : Encodable XiTlTwoStepRewardLowerBoundCert :=
+  XiTlTwoStepRewardLowerBoundCertEncoding.instEncodableXiTlTwoStepRewardLowerBoundCert
 
 namespace XiTlTwoStepRewardLowerBoundCert
 
@@ -5743,9 +5825,9 @@ noncomputable def xi_tlTwoStepRewardLowerBoundSoundProofSystemToPartrec (tEnv l 
                           cases this
                       | some aTT =>
                           -- Unpack `ok`.
-                          rcases (by
-                            simpa [XiTlTwoStepRewardLowerBoundCert.ok, hdecH, hdecA0, hdecAFF, hdecAFT, hdecATF, hdecATT]
-                              using hok) with
+                          have hok_unpacked := hok
+                          simp [XiTlTwoStepRewardLowerBoundCert.ok, hdecH, hdecA0, hdecAFF, hdecAFT, hdecATF, hdecATT] at hok_unpacked
+                          rcases hok_unpacked with
                             ⟨hhEnc, hpTm, hden, hha0Wf, hhaFFWf, hhaFTWf, hhaTFWf, hhaTTWf, hnodup1FF, hnodup1FT,
                               hnodup1TF, hnodup1TT, hnodup2FFFT, hnodup2FFTT, hnodup2FTFT, hnodup2FTTT, hnodup2TFFT,
                               hnodup2TFTT, hnodup2TTFT, hnodup2TTTT, hIdx1FF, hIdx1FT, hIdx1TF, hIdx1TT, hIdx2FFFT,

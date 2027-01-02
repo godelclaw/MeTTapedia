@@ -1,5 +1,8 @@
-import Mettapedia.Languages.Metamath.GroundedSemantics
-import Mettapedia.Languages.Metamath.LanguageDefDSL
+module
+
+public import Mettapedia.Languages.Metamath.GroundedSemantics
+public import Mettapedia.Languages.Metamath.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
 
 /-!
 # Metamath Bridge Conformance Checks
@@ -7,6 +10,8 @@ import Mettapedia.Languages.Metamath.LanguageDefDSL
 These checks assert that mettapedia's Metamath bridge wrappers preserve the
 same acceptance/error/step behavior as direct `mm-lean4` entrypoints.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.BridgeConformance
 
@@ -58,6 +63,19 @@ example (rt : RuntimeState) (label : String) :
 
 example :
     LanguageDef.validate metamathLanguageDef = [] := by
-  native_decide
+  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  · rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · intro rewrite membership
+    apply LanguageDef.validateRewrite_eq_nil_of_plainRewriteOk
+    have rows : metamathLanguageDef.rewrites.all
+        (LanguageDef.plainRewriteOk metamathLanguageDef) = true := by
+      decide +kernel
+    exact List.all_eq_true.mp rows rewrite membership
 
 end Mettapedia.Languages.Metamath.BridgeConformance

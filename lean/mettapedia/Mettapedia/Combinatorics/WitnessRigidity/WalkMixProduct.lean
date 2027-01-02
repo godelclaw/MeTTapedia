@@ -40,7 +40,7 @@ theorem product (h : Fintype.card D ≤ p) (v : D → ZMod p) :
     (p-1) * p^Fintype.card D * (∏ i, (bin (steps p) (v i)).card) ≤
       p * (2^steps p)^Fintype.card D := by
   have hp : 1 ≤ (p:ℚ) := by exact_mod_cast (NeZero.one_le (n := p))
-  have hh := prod_le_prod (s := (univ : Finset D)) (fun _ _ => by positivity) (fun i _ => atom (v i))
+  have hh := prod_le_prod₀ (s := (univ : Finset D)) (fun _ _ => by positivity) (fun i _ => atom (v i))
   have ht := mul_le_mul_of_nonneg_left hh (sub_nonneg.mpr hp)
   rw [prod_mul_distrib,prod_const,prod_const,card_univ,mul_pow,← mul_assoc,
     ← mul_assoc] at ht

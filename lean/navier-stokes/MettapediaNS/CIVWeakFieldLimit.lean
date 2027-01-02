@@ -36,7 +36,7 @@ theorem ae_abs_le_of_eventual_weak_L2 {X : Type*} [MeasurableSpace X] {μ : Meas
   have hvi : Integrable v μ := hv.integrable (by norm_num)
   have hset (s : Set X) (hs : MeasurableSet s) :
       Tendsto (fun n => ∫ x in s, u n x ∂μ) atTop (𝓝 (∫ x in s, v x ∂μ)) := by
-    have h := hweak (s.indicator (fun _ => (1 : ℝ))) ((memLp_const 1).indicator hs)
+    have h := hweak (s.indicator (fun _ => (1 : ℝ))) ((memLp_const 1).indicator hs.nullMeasurableSet)
     simpa only [← indicator_mul_right, mul_one, integral_indicator hs] using h
   have hupper : ∀ᵐ x ∂μ, v x ≤ C := by
     apply ae_le_of_forall_setIntegral_le hvi (integrable_const (C : ℝ))
@@ -142,8 +142,8 @@ theorem ae_eq_on_overlap {X : Type*} [MeasurableSpace X] {μ : Measure X}
   have hA : MeasurableSet A := hs.inter (hK.inter hL)
   have hAK : A ∩ K = A := inter_eq_left.mpr (fun _ h => h.2.1)
   have hAL : A ∩ L = A := inter_eq_left.mpr (fun _ h => h.2.2)
-  have h1 := hwa (A.indicator (fun _ => (1 : ℝ))) ((memLp_const 1).indicator hA)
-  have h2 := hwb (A.indicator (fun _ => (1 : ℝ))) ((memLp_const 1).indicator hA)
+  have h1 := hwa (A.indicator (fun _ => (1 : ℝ))) ((memLp_const 1).indicator hA.nullMeasurableSet)
+  have h2 := hwb (A.indicator (fun _ => (1 : ℝ))) ((memLp_const 1).indicator hA.nullMeasurableSet)
   simp only [← indicator_mul_right, mul_one, integral_indicator hA, Measure.restrict_restrict hA,
     hAK] at h1
   simp only [← indicator_mul_right, mul_one, integral_indicator hA, Measure.restrict_restrict hA,
@@ -245,7 +245,7 @@ theorem exists_common_eventual_subsequence {ι X : Type*} [Countable ι]
     exact ae_eq_on_overlap (hK k).measurableSet (hK l).measurableSet
       (hz (k, i)) (hz (l, i)) (hw (k, i)) (hw (l, i))
   choose v hvm hve using fun i => exists_measurable_gluing K
-    (fun k => (hK k).measurableSet) (fun k => z (k, i)) (fun k => (hz (k, i)).1) (hcompat i)
+    (fun k => (hK k).measurableSet) (fun k => z (k, i)) (fun k => (hz (k, i)).aestronglyMeasurable) (hcompat i)
   refine ⟨v, σ, hσ, hvm, ?_, ?_, ?_⟩
   · exact fun k i => (memLp_congr_ae (hve i k)).mpr (hz (k, i))
   · intro k i

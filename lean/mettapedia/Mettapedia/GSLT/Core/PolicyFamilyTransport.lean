@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
 
 /-!
 # Transport of dependent policy families along state maps
@@ -13,6 +15,8 @@ This is the state-level counterpart of observation pullback.  It does not
 assert that the state map is an admitted language route or that a readout is
 faithful.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -76,7 +80,6 @@ theorem supportsReadout_pullback
   obtain ⟨realization⟩ := supported
   exact ⟨realization.pullback mapState⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A surjective state map makes policy support reflect as well as preserve:
 the source sees every target state on which a policy could distinguish a
 readout collision. -/
@@ -93,15 +96,11 @@ theorem supportsReadout_pullback_iff_of_surjective
       run := sourceRealization.run
       agrees := ?_ }⟩
     intro policy target
+    change family.Policy at policy
     obtain ⟨source, maps⟩ := surjective target
-    calc
-      sourceRealization.run policy (readout target) =
-          sourceRealization.run policy (readout (mapState source)) := by
-        rw [maps]
-      _ = (family.pullback mapState).decide policy source :=
-        sourceRealization.agrees policy source
-      _ = family.decide policy target := by
-        simp [maps]
+    exact (congrArg (sourceRealization.run policy ∘ readout) maps.symm).trans
+      ((sourceRealization.agrees policy source).trans
+        (congrArg (family.decide policy) maps))
   · exact family.supportsReadout_pullback mapState
 
 /-! ## Positive and negative controls -/

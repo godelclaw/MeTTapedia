@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.Languages.MeTTa.HE.Properties
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.Languages.MeTTa.HE.Properties
 
 /-!
 # HE MeTTa Declarative Core Spec (Grammar-Style)
@@ -19,9 +21,11 @@ mirroring the style of `PeTTa/DeclarativeSpec.lean`. It is simultaneously:
 ## 4-Layer HE Spec Pack (Audit View)
 
 1. **Evaluation relations** (`EvalSpec.lean`):
-   Six mutually inductive relations mapping 1:1 to the spec pseudocode:
+   Six evaluation relations and their shared raw-call return judgment:
    `EvalAtom`, `InterpretExpression`, `InterpretFunction`,
-   `InterpretArgs`, `InterpretTuple`, `MettaCall`.
+   `InterpretArgs`, `InterpretTuple`, `MettaCall`, `OrdinaryCallReturnRel`.
+   The last distinguishes a restored invocation, a stopped reply and ordinary
+   recursive evaluation; raw protocol values do not bypass that boundary.
 
 2. **Implementation-refined top-level executable boundary**
    (`ExecutableBoundary.lean`):
@@ -33,6 +37,10 @@ mirroring the style of `PeTTa/DeclarativeSpec.lean`. It is simultaneously:
    `cons-atom`, `decons-atom`, `collapse-bind`, `superpose-bind`,
    `function`/`return`, `metta`, `context-space`, `call-native`.  Host context
    spaces and collapsed binding snapshots have abstract opaque carriers.
+   The shared spec evaluator distinguishes ordinary native emissions from
+   producer-completed values. Ordinary emitted functions execute before the
+   saved return demand; completed values bypass interpretation but retain
+   the existing return cast and binding refinement.
 
    `MinimalMeTTa.lean` is retained only as the legacy structural validation
    relation used by the older small-step development.
@@ -72,14 +80,17 @@ mirroring the style of `PeTTa/DeclarativeSpec.lean`. It is simultaneously:
 - `EvalAtomFiltered` — Success-priority filtering (spec lines 129-136)
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.DeclarativeSpec
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
 open Mettapedia.Languages.MeTTa.HE
 
-/-! ## Clause-Form Definitions
+/-! ## Rule-Form Definitions
 
-Named clause forms for each constructor, matching the PeTTa DeclarativeSpec style.
+Named rule forms for each constructor, matching the PeTTa DeclarativeSpec style.
 These are thin wrappers providing a named, auditable interface.
 
 ### Spec: Evaluate atom (metta) — lines 104-136
@@ -103,20 +114,20 @@ else:
 ```
 -/
 
-/-- Clause: Empty or Error atoms pass through unchanged (spec line 117). -/
+/-- Branch: Empty or Error atoms pass through unchanged (spec line 117). -/
 def emptyOrErrorPassthrough (space : Space) (dispatch : GroundedDispatch)
     (atom type_ : Atom) (b : Bindings) : Prop :=
   isEmptyOrError atom = true ∧
   EvalAtom space dispatch atom type_ b (atom, b)
 
-/-- Clause: Type matches metatype, or metatype is Variable (spec line 119). -/
+/-- Branch: Type matches metatype, or metatype is Variable (spec line 119). -/
 def typePassthrough (space : Space) (dispatch : GroundedDispatch)
     (atom type_ : Atom) (b : Bindings) : Prop :=
   isEmptyOrError atom = false ∧
   (type_ = Atom.atomType ∨ type_ = getMetaType atom ∨ getMetaType atom = Atom.variableType) ∧
   EvalAtom space dispatch atom type_ b (atom, b)
 
-/-- Clause: Symbol/Grounded/unit → typeCast (spec line 123). -/
+/-- Branch: Symbol/Grounded/unit → typeCast (spec line 123). -/
 def typeCastBranch (space : Space) (dispatch : GroundedDispatch)
     (atom type_ : Atom) (b : Bindings) (r : ResultPair) (fuel : Nat) : Prop :=
   isEmptyOrError atom = false ∧
@@ -124,7 +135,7 @@ def typeCastBranch (space : Space) (dispatch : GroundedDispatch)
   r ∈ typeCast atom type_ space b fuel ∧
   EvalAtom space dispatch atom type_ b r
 
-/-- Clause: Expression → interpret, non-error result (spec line 129).
+/-- Branch: Expression → interpret, non-error result (spec line 129).
     Note: the spec filters on `Error` only (not Empty) for success/error split.
     `Empty` is a success result in the metta function. -/
 def interpretSuccessBranch (space : Space) (dispatch : GroundedDispatch)
@@ -167,28 +178,28 @@ else:
 ```
 -/
 
-/-- Clause: Error passthrough in mettaCall (spec line 359). -/
+/-- Branch: Error passthrough in mettaCall (spec line 359). -/
 def mettaCallErrorPassthrough (space : Space) (dispatch : GroundedDispatch)
     (atom type_ : Atom) (b : Bindings) : Prop :=
   isErrorAtom atom = true ∧
   MettaCall space dispatch atom type_ b (atom, b)
 
-/-- Clause: Equation match (spec lines 376-382). -/
-def equationMatchClause (space : Space) (dispatch : GroundedDispatch)
+/-- Branch: Equation match (spec lines 376-382). -/
+def equationMatchBranch (space : Space) (dispatch : GroundedDispatch)
     (atom type_ : Atom) (b : Bindings) (rhs : Atom)
     (queryBindings merged : Bindings) (result : ResultPair) (fuel : Nat) : Prop :=
   isErrorAtom atom = false ∧
-  (rhs, queryBindings) ∈ queryEquations space atom fuel ∧
+  (rhs, queryBindings) ∈ queryEquationsAvoiding (equationScope [] atom type_ b) space atom fuel ∧
   merged ∈ mergeBindings queryBindings b fuel ∧
   merged.hasLoop = false ∧
   EvalAtom space dispatch (merged.applyFull rhs fuel) type_ merged result ∧
   MettaCall space dispatch atom type_ b result
 
-/-- Clause: No equations match (spec lines 383-384). -/
-def noMatchClause (space : Space) (dispatch : GroundedDispatch)
+/-- Branch: No equations match (spec lines 383-384). -/
+def noMatchBranch (space : Space) (dispatch : GroundedDispatch)
     (atom type_ : Atom) (b : Bindings) (fuel : Nat) : Prop :=
   isErrorAtom atom = false ∧
-  queryEquations space atom fuel = [] ∧
+  queryEquationsAvoiding (equationScope [] atom type_ b) space atom fuel = [] ∧
   MettaCall space dispatch atom type_ b (atom, b)
 
 /-! ### Spec: Minimal MeTTa Instructions — lines 84-91
@@ -213,9 +224,9 @@ Note: `add-atom`, `remove-atom`, and `match` are NOT minimal instructions.
 They are higher-level MeTTa built-ins handled by the interpreter layer.
 -/
 
-/-- Active clause: `cons-atom` constructs an expression from its head and
+/-- Active rule: `cons-atom` constructs an expression from its head and
 tail. -/
-def consAtomClause (services : Spec.Eval.Minimal.Services)
+def consAtomRule (services : Spec.Eval.Minimal.Services)
     (dispatch : Spec.Eval.GroundedDispatch) (live : List Atom) (s : Space)
     (typing : Spec.Eval.EvalTypeService)
     (enumeration : Spec.Eval.Minimal.EvalEnumeration dispatch live typing)
@@ -224,8 +235,8 @@ def consAtomClause (services : Spec.Eval.Minimal.Services)
     (.expression [.symbol "cons-atom", hd, .expression tl]) ib
     (.expression (hd :: tl), ib)
 
-/-- Active clause: `decons-atom` splits an expression into head and tail. -/
-def deconsAtomClause (services : Spec.Eval.Minimal.Services)
+/-- Active rule: `decons-atom` splits an expression into head and tail. -/
+def deconsAtomRule (services : Spec.Eval.Minimal.Services)
     (dispatch : Spec.Eval.GroundedDispatch) (live : List Atom) (s : Space)
     (typing : Spec.Eval.EvalTypeService)
     (enumeration : Spec.Eval.Minimal.EvalEnumeration dispatch live typing)
@@ -234,7 +245,7 @@ def deconsAtomClause (services : Spec.Eval.Minimal.Services)
     (.expression [.symbol "decons-atom", .expression (hd :: tl)]) ib
     (.expression [hd, .expression tl], ib)
 
-/-! ## Clause Introduction Theorems -/
+/-! ## Rule-Form Introduction Theorems -/
 
 theorem emptyOrErrorPassthrough_intro (space : Space) (dispatch : GroundedDispatch)
     (atom type_ : Atom) (b : Bindings)
@@ -255,20 +266,20 @@ theorem mettaCallErrorPassthrough_intro (space : Space) (dispatch : GroundedDisp
     mettaCallErrorPassthrough space dispatch atom type_ b :=
   ⟨h, .error_passthrough _ _ _ h⟩
 
-theorem consAtomClause_intro (services : Spec.Eval.Minimal.Services)
+theorem consAtomRule_intro (services : Spec.Eval.Minimal.Services)
     (dispatch : Spec.Eval.GroundedDispatch) (live : List Atom) (s : Space)
     (typing : Spec.Eval.EvalTypeService)
     (enumeration : Spec.Eval.Minimal.EvalEnumeration dispatch live typing)
     (hd : Atom) (tl : List Atom) (ib : Bindings) :
-    consAtomClause services dispatch live s typing enumeration hd tl ib :=
+    consAtomRule services dispatch live s typing enumeration hd tl ib :=
   .consAtom _ _ _ _
 
-theorem deconsAtomClause_intro (services : Spec.Eval.Minimal.Services)
+theorem deconsAtomRule_intro (services : Spec.Eval.Minimal.Services)
     (dispatch : Spec.Eval.GroundedDispatch) (live : List Atom) (s : Space)
     (typing : Spec.Eval.EvalTypeService)
     (enumeration : Spec.Eval.Minimal.EvalEnumeration dispatch live typing)
     (hd : Atom) (tl : List Atom) (ib : Bindings) :
-    deconsAtomClause services dispatch live s typing enumeration hd tl ib :=
+    deconsAtomRule services dispatch live s typing enumeration hd tl ib :=
   .deconsAtom _ _ _ _
 
 /-! ## Positive Examples
@@ -330,13 +341,19 @@ example : MettaCall
     (.expression [.symbol "f", .symbol "a"]) Atom.undefinedType emptyB
     (.symbol "result", emptyB) := by
   apply MettaCall.equation_match (fuel := 50) (rhs := .symbol "result")
-    (queryBindings := emptyB) (merged := emptyB)
+    (queryBindings := emptyB) (merged := emptyB) (avoid := [])
   case h_not_error => rfl
   case h_not_grounded => trivial
+  case h_cover =>
+    intro name h
+    simp [equationScope, atomVariables, atomListVariables, Bindings.names, emptyB, Bindings.empty, Atom.undefinedType] at h
   case h_query => decide
   case h_merge => decide
   case h_no_loop => rfl
   case h_recurse =>
+    apply OrdinaryCallReturnRel.evaluated
+    · decide
+    · rfl
     apply EvalAtom.type_cast (fuel := 50)
     · rfl
     · decide
@@ -348,18 +365,21 @@ example : MettaCall
 example : MettaCall emptySpace noDispatch
     (.expression [.symbol "f", .symbol "a"]) Atom.undefinedType emptyB
     (.expression [.symbol "f", .symbol "a"], emptyB) := by
-  apply MettaCall.no_match (fuel := 50)
+  apply MettaCall.no_match (fuel := 50) (avoid := [])
   case h_not_error => rfl
   case h_not_grounded => trivial
+  case h_cover =>
+    intro name h
+    simp [equationScope, atomVariables, atomListVariables, Bindings.names, emptyB, Bindings.empty, Atom.undefinedType] at h
   case h_no_eqs => rfl
 
 /-- Positive: cons-atom builds expression.
     `(cons-atom a (b))` → `(a b)` -/
 example (services : Spec.Eval.Minimal.Services)
     (enumeration : Spec.Eval.Minimal.EvalEnumeration noSpecDispatch []
-      Spec.Eval.publishedTypeService) :
+      Spec.Eval.storageTypeService) :
     Spec.Eval.Minimal.MinimalStepRel services noSpecDispatch []
-      Spec.Eval.publishedTypeService enumeration emptySpace
+      Spec.Eval.storageTypeService enumeration emptySpace
     (.expression [.symbol "cons-atom", .symbol "a", .expression [.symbol "b"]]) emptyB
     (.expression [.symbol "a", .symbol "b"], emptyB) :=
   .consAtom _ _ _ _
@@ -368,9 +388,9 @@ example (services : Spec.Eval.Minimal.Services)
     `(decons-atom (a b))` → `(a (b))` -/
 example (services : Spec.Eval.Minimal.Services)
     (enumeration : Spec.Eval.Minimal.EvalEnumeration noSpecDispatch []
-      Spec.Eval.publishedTypeService) :
+      Spec.Eval.storageTypeService) :
     Spec.Eval.Minimal.MinimalStepRel services noSpecDispatch []
-      Spec.Eval.publishedTypeService enumeration emptySpace
+      Spec.Eval.storageTypeService enumeration emptySpace
     (.expression [.symbol "decons-atom", .expression [.symbol "a", .symbol "b"]]) emptyB
     (.expression [.symbol "a", .expression [.symbol "b"]], emptyB) :=
   .deconsAtom _ _ _ _
@@ -459,10 +479,10 @@ theorem cons_decons_roundtrip (services : Spec.Eval.Minimal.Services)
       (.expression (hd :: tl), ib) :=
   .consAtom s hd tl ib
 
-/-! ## Operator-to-Clause Audit Index
+/-! ## Operator-to-Rule Audit Index
 
 ### EvalAtom constructors (spec lines 104-136)
-| Constructor         | Spec Line | Clause Def                  |
+| Constructor         | Spec Line | Rule Def                    |
 |--------------------|-----------|-----------------------------|
 | `empty_or_error`    | 117       | `emptyOrErrorPassthrough`   |
 | `type_pass`         | 119       | `typePassthrough`           |
@@ -487,7 +507,7 @@ theorem cons_decons_roundtrip (services : Spec.Eval.Minimal.Services)
 ### InterpretArgs constructors (spec lines 322-347)
 | Constructor          | Spec Line | Description                |
 |---------------------|-----------|----------------------------|
-| `nil`                | (base)    | empty args → unit           |
+| `nil`                | (base)    | empty args → `(Ok ())`      |
 | `head_changed_error` | 338-340   | head error AND changed      |
 | `cons_tail_error`    | 341-346   | head ok, tail error         |
 | `cons_ok`            | 341-346   | head ok, tail ok, combine   |
@@ -504,23 +524,24 @@ theorem cons_decons_roundtrip (services : Spec.Eval.Minimal.Services)
 | Constructor              | Spec Line | Description                  |
 |-------------------------|-----------|------------------------------|
 | `error_passthrough`      | 359       | error passes through          |
-| `grounded_ok`            | 365-368   | grounded dispatch, Ok result  |
+| `grounded_ok`            | 365-368   | grounded dispatch, raw result through ordinary return |
 | `grounded_runtime_error` | 369-370   | grounded dispatch, error      |
 | `grounded_no_reduce`     | 371-372   | grounded dispatch, NoReduce   |
 | `grounded_incorrect_arg` | 373-374   | grounded dispatch, bad arg    |
-| `equation_match`         | 376-382   | equation query match (applies merged bindings to RHS) |
+| `equation_match`         | 376-382   | matched RHS under merged bindings, then ordinary return |
 | `no_match`               | 383-384   | no equations match            |
 | `empty_results`          | 386-387   | all paths empty (non-grounded) |
 | `grounded_empty_results` | 386-387   | grounded dispatch returns empty list |
 
-### MinimalStepRel constructors (spec lines 84-91)
+### Shared CoreStepRel constructors (minimal instructions)
 | Constructor         | Description                          |
 |--------------------|--------------------------------------|
 | `eval`              | `(eval <atom>)` — one step            |
 | `evalc`             | `(evalc <atom> <space>)` — in context |
-| `metta`             | `(metta <atom> <type> <space>)`       |
-| `chain`             | `(chain <atom> <var> <tmpl>)`         |
-| `chainEmpty`        | chain with Empty result               |
+| `metta`             | non-error full typed interpretation result |
+| `mettaAtom`         | exact Atom-demand input passthrough |
+| `mettaError`        | syntactic error input passthrough |
+| `chain`             | minimal source, local binder, minimal template; internal sentinels are data |
 | `unify`             | `(unify ...)` — branch by match       |
 | `consAtom`          | `(cons-atom <hd> <tl>)`              |
 | `deconsAtom`        | `(decons-atom <expr>)`               |

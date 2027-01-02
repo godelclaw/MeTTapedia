@@ -263,7 +263,8 @@ theorem analytic_jet (hβ : 0 < f.β) (z : ℝ) (k : ℕ) :
   have hu : x/f.β ∈ Set.Icc (0:ℝ) 2 := ⟨div_nonneg hx hβ.le,(div_le_iff₀ hβ).mpr
     (le_of_lt hx')⟩
   simp only [logExtension,extension_eq _ _ _ _ hu,extension_eq _ _ _ 0 (by simp),
-    zero_div,hh,logProfile,ContinuousMap.coe_mk]
+    zero_div,hh,logProfile]
+  rfl
 
 theorem analytic_subtraction (hβ : 0 < f.β) (z : ℝ) (x : ℝ) :
     AnalyticAt ℝ (fun s =>

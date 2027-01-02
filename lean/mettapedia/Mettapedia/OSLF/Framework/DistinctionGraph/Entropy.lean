@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Distinction Graph Entropy (Graphtropy)
@@ -14,11 +16,14 @@ graphtropy reduces to logical entropy.
 - Ellerman, "An Introduction to Logical Entropy" (2017)
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.DistinctionGraph.Entropy
 
 open Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
 open Mettapedia.OSLF.Framework.EvidenceSemantics
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.OSLF.Formula
 
 open scoped ENNReal

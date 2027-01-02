@@ -905,7 +905,7 @@ open WilsonReferenceSourceComparison (Noise)
     Continuous (relativeRootedChart n V w) := by
   unfold relativeRootedChart
   apply (SU2WilsonAveragedRooted.continuous_rootedSection n V).comp
-  fun_prop
+  exact continuous_pi fun i => (continuous_expChart.comp (continuous_apply i)).mul continuous_const
 
 lemma totalLocalCompletion_rooted_pairwise {L : ℝ} (hL0 : 0≤L)
     (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))

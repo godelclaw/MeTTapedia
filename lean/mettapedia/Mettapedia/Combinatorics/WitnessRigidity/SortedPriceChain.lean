@@ -58,8 +58,8 @@ theorem Trace.induction [Fintype X] (h : Trace R t) (P : X → X → Prop)
       · exact hxy.not_ge (mem_filter.mp
           (hn (mem_filter.mpr ⟨mem_univ x,le_rfl,(hxy.trans hyz).le⟩))).2.1
   generalize he : size a b = n
-  induction n using Nat.strong_induction_on generalizing a b with
-  | h n ih =>
+  induction n using Nat.strongRecOn generalizing a b with
+  | ind n ih =>
     rw [← he] at ih
     rcases hab.eq_or_lt with rfl|hlt
     · exact self _

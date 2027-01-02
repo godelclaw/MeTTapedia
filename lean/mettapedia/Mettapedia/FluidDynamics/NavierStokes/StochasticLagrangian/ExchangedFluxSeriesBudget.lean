@@ -40,7 +40,7 @@ theorem exchangeMode_eq_zero_of_inner_zero (u : FourierVelocity) (p : TripleInde
 
 theorem tsum_active_exchangeMode (u : FourierVelocity) (hu : ∀ q, modeDot q (u q) = 0) :
     ∑' p : ActiveTriple, exchangeMode u p.val = ∑' p : TripleIndex, exchangeMode u p := by
-  apply tsum_subtype_eq_of_support_subset
+  refine tsum_subtype_eq_of_support_subset (s := {p : TripleIndex | p.2.1 ≠ 0}) (f := exchangeMode u) ?_
   intro p hp
   change p.2.1 ≠ 0
   intro hz

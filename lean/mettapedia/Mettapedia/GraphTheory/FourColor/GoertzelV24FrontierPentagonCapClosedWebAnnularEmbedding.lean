@@ -378,7 +378,7 @@ private theorem openedBoundary_outerBoundaryEdge_eq_edgeOf_openFaceDart
   have hknownEdge : known.edge =
       s(Sum.inl ⟨source.fst, hsourceKeep⟩,
         Sum.inl ⟨source.snd, htargetKeep⟩) := by
-    simp [SimpleGraph.Dart.edge, hknownFst, hknownSnd]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge, hknownFst, hknownSnd]
   have hedgeVal : (frontier.outerBoundaryEdge outer).1 = source.edge := by
     exact (congrArg Subtype.val hedge).symm
   change
@@ -404,7 +404,7 @@ private theorem openedBoundary_outerBoundaryEdge_eq_edgeOf_openFaceDart
     _root_.Mettapedia.GraphTheory.FourColor.GoertzelV24FrontierPentagonCapOpenRegionComparison.FrontierBoundaryData.openingPrimalBoundaryData]
   change Sym2.map _ (frontier.outerBoundaryEdge outer).1 = _
   rw [hedgeVal]
-  simp [SimpleGraph.Dart.edge, hsourceInv, htargetInv]
+  simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge, hsourceInv, htargetInv]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Both graph darts over each old outer-interface edge lie on the completely

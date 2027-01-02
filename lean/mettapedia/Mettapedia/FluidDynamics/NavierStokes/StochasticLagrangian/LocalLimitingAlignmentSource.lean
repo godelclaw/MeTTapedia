@@ -80,11 +80,12 @@ theorem continuous_absoluteSourceBound (chi : Wavevector → ℂ) (modes outputs
     (u : FourierVelocity) (hu : Summable (fourierMoment 1 u)) (delta : ℝ) :
     Continuous (absoluteSourceBound chi modes outputs u delta) := by
   have hw := continuous_fullVorticity u hu
+  have hstretchingContinuous := hw.inner (𝕜 := ℝ) ((continuous_fullStrainOperator u hu).clm_apply hw)
   exact (((continuous_const.mul (continuous_nonviscousRemainder chi modes outputs u).norm).mul
     (hw.norm.pow 2)).add
     (continuous_const.mul ((continuous_residual chi modes u hu).inner
       (continuous_strainMismatch chi modes u hu))).abs).add
-    (continuous_const.mul (hw.inner ((continuous_fullStrainOperator u hu).clm_apply hw))).abs
+    (continuous_const.mul hstretchingContinuous).abs
 
 theorem measurable_limitingForcingEnvelope (chi : Wavevector → ℂ) (modes outputs : Finset Wavevector)
     (u : FourierVelocity) (hu : Summable (fourierMoment 1 u)) (delta : ℝ) :
@@ -130,9 +131,10 @@ theorem continuous_absoluteSourceBound_spaceTime {nu T B : ℝ} {u₀ : FourierV
   have hR := continuous_nonviscousRemainder_parametric _ hc g hg hSum (fun t ↦ hu t t.2)
     chi C hchi modes outputs
   have hS := continuous_fullStrainOperator_parametric _ hc g hSum (fun t ↦ hu t t.2)
+  have hstretchingContinuous := hw.inner (𝕜 := ℝ) (hS.clm_apply hw)
   exact (((continuous_const.mul hR.norm).mul (hw.norm.pow 2)).add
     (continuous_const.mul ((continuous_residual_spaceTime s g hSum hu chi modes).inner
       (continuous_strainMismatch_spaceTime s g hSum hu chi modes))).abs).add
-    (continuous_const.mul (hw.inner (hS.clm_apply hw))).abs
+    (continuous_const.mul hstretchingContinuous).abs
 
 end Mettapedia.FluidDynamics.NavierStokes.LocalLimitingAlignmentSource

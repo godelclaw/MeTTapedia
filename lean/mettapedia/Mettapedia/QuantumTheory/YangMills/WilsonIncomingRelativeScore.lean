@@ -155,7 +155,7 @@ theorem relativeScore_eq_pair (x : Site 4 n) (μ : Fin 4) (a : Frame) (s : ℝ)
     (U : Field n) (X : Field (doubleIndex n)) :
     relativeScore x μ a s U X=(s/8)*⟪star (center x U X)*row x μ U X,generator a⟫_ℝ := by
   unfold relativeScore
-  congr 1
+  refine congrArg (fun y : ℝ => (s/8) * y) ?_
   change ⟪center x U X,-(row x μ U X*generator a)⟫_ℝ=_
   rw [real_inner_comm (-(row x μ U X*generator a)) (center x U X),
     Quaternion.inner_def,Quaternion.inner_def,
@@ -469,7 +469,8 @@ lemma relativeScore_abs_le (x : Site 4 n) (μ : Fin 4) (a : Frame) {s : ℝ}
 @[fun_prop] private lemma continuous_joint_velocity (x : Site 4 n) (μ : Fin 4) (a : Frame) :
     Continuous (fun p : Field n × Field (doubleIndex n)=>turnVelocity x μ a p.1 p.2) := by
   change Continuous (fun p : Field n × Field (doubleIndex n)=>-(row x μ p.1 p.2*generator a))
-  fun_prop
+  have h := ((continuous_row x μ).mul_const (generator a)).neg
+  exact h
 
 def starDeficitMark (x : Site 4 n) : C(Field n × Field (doubleIndex n),ℝ) :=
   ⟨fun p=>starDeficit x p.1 p.2,continuous_starDeficit x⟩

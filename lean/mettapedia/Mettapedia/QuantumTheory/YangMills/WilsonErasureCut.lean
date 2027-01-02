@@ -305,7 +305,7 @@ private theorem holonomy_eq_of_agree_group {n : ℕ} (S : Finset (Plaquette 4 n)
     (hgroup : ∀ i : evenRoots S, (rootLink n (i : RootIndex n)).1 = faceGroup S p → w i = u i) :
     holonomy (fun k ↦ cutField S V y w (linkAt p k)) =
       holonomy (fun k ↦ cutField S V y u (linkAt p k)) := by
-  congr 1
+  refine congrArg holonomy ?_
   funext k
   apply rootedSection_depends
   intro i hi

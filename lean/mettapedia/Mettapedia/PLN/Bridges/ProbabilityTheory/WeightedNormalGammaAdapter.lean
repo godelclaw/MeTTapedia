@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # Weighted Normal-Gamma Adapter
@@ -19,6 +21,8 @@ This is not yet a full EM formalization. It is the additive WM-facing layer
 that a soft-assignment Gaussian mixture would use.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.WeightedNormalGammaAdapter
 
 open scoped ENNReal
@@ -29,7 +33,7 @@ open Mettapedia.PLN.Evidence.EvidenceClass
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma.WeightedNormalGammaEvidence
-open Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
+open Mettapedia.PLN.WorldModel.WorldModelAdditive
 open Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 variable {Obs Query : Type*}
@@ -91,7 +95,6 @@ theorem weightedGaussianStatistic_queryObservationCount
     (responsibility : Obs → Query → NNReal)
     (value : Obs → Query → ℝ)
     (σ : Multiset Obs) (q : Query) :
-    letI : EvidenceType (Multiset Obs) := multisetEvidenceType Obs
     letI : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
       (weightedGaussianStatistic responsibility value).inducedWorldModel
     AdditiveWorldModel.queryObservationCount
@@ -99,8 +102,7 @@ theorem weightedGaussianStatistic_queryObservationCount
       genAdditiveExtension
         (Ev := ℝ≥0∞)
         (fun o q => (responsibility o q : ℝ≥0∞)) σ q := by
-  letI : EvidenceType (Multiset Obs) := multisetEvidenceType Obs
-  letI : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
+  let : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
     (weightedGaussianStatistic responsibility value).inducedWorldModel
   rw [queryObservationCount_inducedWorldModel_eq_aggregate_observationCount
       (S := weightedGaussianStatistic responsibility value)]
@@ -113,15 +115,13 @@ theorem weightedGaussianStatistic_queryObservationConfidence
     (responsibility : Obs → Query → NNReal)
     (value : Obs → Query → ℝ)
     (σ : Multiset Obs) (q : Query) :
-    letI : EvidenceType (Multiset Obs) := multisetEvidenceType Obs
     letI : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
       (weightedGaussianStatistic responsibility value).inducedWorldModel
     AdditiveWorldModel.queryObservationConfidence
         (State := Multiset Obs) (Query := Query) (Ev := WeightedNormalGammaEvidence) κ σ q =
       observationConfidence κ
         (aggregate (weightedGaussianStatistic responsibility value) σ q) := by
-  letI : EvidenceType (Multiset Obs) := multisetEvidenceType Obs
-  letI : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
+  let : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
     (weightedGaussianStatistic responsibility value).inducedWorldModel
   exact
     queryObservationConfidence_inducedWorldModel_eq_aggregate_observationConfidence
@@ -160,7 +160,6 @@ observation count. -/
 theorem weightedGaussianStatistic_one_queryObservationCount
     (value : Obs → Query → ℝ)
     (σ : Multiset Obs) (q : Query) :
-    letI : EvidenceType (Multiset Obs) := multisetEvidenceType Obs
     letI : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
       (weightedGaussianStatistic (fun _ _ => (1 : NNReal)) value).inducedWorldModel
     AdditiveWorldModel.queryObservationCount

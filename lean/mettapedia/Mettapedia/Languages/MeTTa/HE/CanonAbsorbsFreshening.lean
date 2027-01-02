@@ -12,10 +12,14 @@ core (`AlphaEquivalent` = equal `canonicalizeVars`) with no counter-matching.
 Core crux: `canonicalizeVars_renBy_of_injective`. Backbone: a total-function renamer `renBy` that
 composes cleanly (the list-based `Metta.renameVars` does not).
 -/
-import MettaHyperonFull.Core.Alpha
-import MettaHyperonFull.Proofs.Basic
-import MettaHyperonFull.Proofs.Alpha
-import Mathlib
+module
+
+public import MettaHyperonFull.Core.Alpha
+public import MettaHyperonFull.Proofs.Basic
+public import MettaHyperonFull.Proofs.Alpha
+public import Mathlib
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.CanonAbsorbsFreshening
 
@@ -92,14 +96,14 @@ theorem mem_distinctVarsAux (xs seen : List VarName) (v : VarName) :
   | cons x xs ih =>
     rw [distinctVarsAux]
     by_cases hx : x ∈ seen
-    · rw [if_pos (by simpa [List.contains_eq_mem] using hx), ih]
+    · rw [ite_eq_left (by simpa [List.contains_eq_mem] using hx), ih]
       constructor
       · rintro ⟨h1, h2⟩; exact ⟨List.mem_cons_of_mem _ h1, h2⟩
       · rintro ⟨h1, h2⟩
         rcases List.mem_cons.mp h1 with rfl | h1
         · exact absurd hx h2
         · exact ⟨h1, h2⟩
-    · rw [if_neg (by simpa [List.contains_eq_mem] using hx), List.mem_cons, ih]
+    · rw [ite_eq_right (by simpa [List.contains_eq_mem] using hx), List.mem_cons, ih]
       constructor
       · rintro (rfl | ⟨h1, h2⟩)
         · exact ⟨by simp, hx⟩
@@ -117,8 +121,8 @@ theorem distinctVarsAux_nodup (xs seen : List VarName) :
   | cons x xs ih =>
     rw [distinctVarsAux]
     by_cases hx : x ∈ seen
-    · rw [if_pos (by simpa [List.contains_eq_mem] using hx)]; exact ih seen
-    · rw [if_neg (by simpa [List.contains_eq_mem] using hx), List.nodup_cons]
+    · rw [ite_eq_left (by simpa [List.contains_eq_mem] using hx)]; exact ih seen
+    · rw [ite_eq_right (by simpa [List.contains_eq_mem] using hx), List.nodup_cons]
       refine ⟨?_, ih (x :: seen)⟩
       rw [mem_distinctVarsAux]
       rintro ⟨_, h2⟩
@@ -142,7 +146,7 @@ theorem distinctVarsAux_map_injOn {g : VarName → VarName}
       · intro hmem
         exact ⟨x, hmem, rfl⟩
     by_cases hx : seen.contains x = true
-    · rw [if_pos (by rw [hiff]; exact hx), if_pos hx]
+    · rw [ite_eq_left (by rw [hiff]; exact hx), ite_eq_left hx]
       refine ih seen ?_
       intro u hu v hv huv
       exact hg
@@ -155,7 +159,7 @@ theorem distinctVarsAux_map_injOn {g : VarName → VarName}
           · exact Or.inl (List.mem_cons_of_mem _ hv)
           · exact Or.inr hv)
         huv
-    · rw [if_neg (by rw [hiff]; exact hx), if_neg hx, List.map_cons]
+    · rw [ite_eq_right (by rw [hiff]; exact hx), ite_eq_right hx, List.map_cons]
       rw [show (g x :: seen.map g) = (x :: seen).map g from rfl]
       refine congrArg (g x :: ·) (ih (x :: seen) ?_)
       intro u hu v hv huv

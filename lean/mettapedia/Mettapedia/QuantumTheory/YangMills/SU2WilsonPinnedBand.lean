@@ -257,12 +257,13 @@ def localField (β : ℝ) (Y : ι → ℍ) (z : κ → SU2) (i : ι) (x : ι →
 /-- Full Wilson log weight and the linear observations on free links. -/
 def logWeight (β : ℝ) (Y : ι → ℍ) (z : κ → SU2) : C(ι → SU2, ℝ) :=
   ⟨fun x => (∑ i, pairing (x i) (Y i)) - β * ∑ p, (1 - face (L.read z x p)), by
-    refine Continuous.sub (continuous_finsetSum _ fun i _ =>
-      (by unfold pairing; fun_prop))
-      (continuous_const.mul (continuous_finsetSum _ fun p _ => continuous_const.sub ?_))
-    have hc (i : Fin 4) := L.read_continuous z p i
-    simp only [face_eq _ 0, staple, Matrix.cons_val_zero, pairing]
-    fun_prop⟩
+    have hface (p : π) : Continuous (fun x => face (L.read z x p)) := by
+      have hc (i : Fin 4) := L.read_continuous z p i
+      simp only [face_eq _ 0, staple, Matrix.cons_val_zero, pairing]
+      fun_prop
+    exact Continuous.sub (continuous_finsetSum Finset.univ fun i _ =>
+      (show Continuous (fun x : ι → SU2 => pairing (x i) (Y i)) by unfold pairing; fun_prop))
+      (continuous_const.mul (continuous_finsetSum Finset.univ fun p _ => continuous_const.sub (hface p)))⟩
 
 omit [Fintype ι] [Fintype π] in
 private lemma face_change (z : κ → SU2) (x : ι → SU2) (i : ι) (u : SU2) (p : π) :
@@ -544,7 +545,7 @@ theorem central_event [Nonempty ι] (β : ℝ) (Y : ι → ℍ) (z w : κ → SU
   let f (x : ι → SU2) := x i
   have hf : Measurable f := measurable_pi_apply i
   have (a : κ → SU2) : IsProbabilityMeasure ((μ a).map f) :=
-    Measure.isProbabilityMeasure_map hf.aemeasurable
+    (Measure.isProbabilityMeasure_map_iff hf.aemeasurable).mpr inferInstance
   have err (g : C(SU2, ℝ)) (hg : ∀ x, |g x| ≤ 1/2) :
       |(∫ u, g u ∂(μ z).map f) - ∫ u, g u ∂(μ w).map f| ≤ 18 * |β| * (1/4:ℝ)^(r i-1) := by
     rw [integral_map hf.aemeasurable g.continuous.aestronglyMeasurable,

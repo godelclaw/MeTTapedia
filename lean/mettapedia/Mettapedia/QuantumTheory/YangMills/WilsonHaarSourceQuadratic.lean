@@ -583,7 +583,7 @@ lemma blockDerivative_eq_pathScore {n : ℕ} (A U : Link 4 (doubleIndex n)→SU2
   unfold blockDerivative
   rw [leftJet_block_eq_average (leftVariation A D) (contDiffAt_leftVariation A D) ha]
   unfold average
-  congr 1
+  refine congrArg (fun q : ℍ => (1/16 : ℝ) • q) ?_
   apply sum_congr rfl
   intro i _
   unfold leftJet
@@ -628,7 +628,7 @@ lemma actionQuadratic_eq_fieldEnergy {n : ℕ} (A U : Link 4 n→SU2)
     (hflat : SU2WilsonAssembly.ScaleTwo.totalAction n A=0) :
     actionQuadratic A U=(1/2:ℝ)*fieldEnergy A (linkScore U A) := by
   unfold actionQuadratic fieldEnergy
-  congr 1
+  refine congrArg (fun x : ℝ => (1/2 : ℝ) * x) ?_
   apply sum_congr rfl
   intro p _
   rw [plaquetteLinear_eq_flatCurl _ _ (flat_holonomy A hflat p)]

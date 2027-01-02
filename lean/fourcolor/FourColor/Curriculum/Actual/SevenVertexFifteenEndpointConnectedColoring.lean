@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 import FourColor.Curriculum.Actual.SevenVertexFifteenEndpointPaths
 import FourColor.Curriculum.Actual.SevenVertexFifteenIsolatedColoring
@@ -213,7 +213,7 @@ theorem colorable_four_of_compl_path_covering_all_vertices_of_card_eq_seven
         · have hcx : color x = 3 := by simp [color, hx01, hx23, hx45]
           have hcy : color y = 3 := by rw [← hEq, hcx]
           rw [bucket3 hcx, bucket3 hcy] at hxy
-          exact G.loopless a6 hxy
+          exact G.loopless.irrefl a6 hxy
   exact hcolor.colorable
 
 end Generic

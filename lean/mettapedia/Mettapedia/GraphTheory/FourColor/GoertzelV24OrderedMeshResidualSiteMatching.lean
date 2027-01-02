@@ -92,7 +92,7 @@ theorem exists_exchangeRigid_with_central_pairing_at_every_globalMeshStep
         have hfree :=
           (GoertzelV24RotationEdgeBridge.edgeBridgeFree_toRotationSystem_iff
             rotation).1 minimal.edgeBridgeFree dart
-        simpa [dart, SimpleGraph.Dart.edge] using hfree
+        simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, dart, SimpleGraph.Dart.edge] using hfree
   have hfree : ∀ edge : G.edgeSet, ¬ G.IsBridge edge.1 := by
     intro edge
     exact hnoBridge edge.1 edge.2

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelCalculus
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.Framework.VertexTemporalRewriteRules
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.Framework.VertexTemporalRewriteRules
 
 /-!
 # Probabilistic Event Calculus (WM- and Rewrite-Grounded)
@@ -15,11 +17,14 @@ Core ideas:
 - Rewrite integration is explicit via `WMRewriteRule` / `WMRewriteRuleSigma`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped ENNReal
 

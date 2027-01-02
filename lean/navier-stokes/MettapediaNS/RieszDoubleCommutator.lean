@@ -169,7 +169,8 @@ theorem lpNorm_radialMajorant {R : ℝ} (hR : 0 < R) :
   rw [NavierStokesR3.PairedKernelBound.lpNorm_const_smul_of_nonneg
     (Real.rpow_nonneg hR.le _)]
   unfold comparisonLpNorm
-  rw [eLpNorm_norm_rpow _ (by norm_num : (0 : ℝ) < 2 / 3), hexp,
+  rw [eLpNorm_norm_rpow _ (radialCommutatorKernel_memLp hR).aestronglyMeasurable
+    (by norm_num : (0 : ℝ) < 2 / 3), hexp,
     ← ENNReal.toReal_rpow]
   change R ^ (-1 : ℝ) * comparisonLpNorm (4 / 3) (radialCommutatorKernel R) ^ (2 / 3 : ℝ) = _
   have hnorm : 0 ≤ comparisonLpNorm (4 / 3) (radialCommutatorKernel 1) := ENNReal.toReal_nonneg
@@ -207,7 +208,7 @@ theorem integrable_kernel_smul (i j : Fin 3) {φ : Space → ℝ} {L R : ℝ}
     (hLip : ∀ x y, |φ x - φ y| ≤ (L / R) * ‖x - y‖)
     {f : Space → ℂ} (hf : MemLp f 2 volume) (x : Space) :
     Integrable (fun y => kernel i j φ x y • f y) volume :=
-  memLp_one_iff_integrable.mp (hf.smul (kernel_section_memLp i j hR hφm hφ hLip x))
+  memLp_one_iff_integrable.mp ((kernel_section_memLp i j hR hφm hφ hLip x).smul hf)
 
 /-- Uniform `L²`-to-pointwise control, with the improved `R^(-3/2)` scaling.
 This is a spatial estimate; the cutoff's Lipschitz parameter is explicit. -/
@@ -223,7 +224,7 @@ theorem norm_integral_kernel_smul_le (i j : Fin 3) {φ : Space → ℝ} {L R : �
   have hD : 0 ≤ D := mul_nonneg heatKernelTimeConstant_pos.le (sq_nonneg _)
   have hk := kernel_section_memLp i j hR hφm hφ hLip x
   have hkbound : comparisonLpNorm 2 (kernel i j φ x) ≤ D * comparisonLpNorm 2 (radialMajorant R) := by
-    have hb := eLpNorm_mono_ae_real (p := (2 : ℝ≥0∞)) (μ := volume)
+    have hb := eLpNorm_mono_ae_real (p := (2 : ℝ≥0∞)) (μ := volume) hk.aestronglyMeasurable
       (Filter.Eventually.of_forall (norm_kernel_le_radialMajorant i j hR hφ hLip x))
     have hi := ((memLp_radialMajorant hR).const_mul D).comp_measurePreserving
       (volume.measurePreserving_sub_left x)
@@ -235,7 +236,7 @@ theorem norm_integral_kernel_smul_le (i j : Fin 3) {φ : Space → ℝ} {L R : �
         (memLp_radialMajorant hR).aestronglyMeasurable x] at ht
     exact ht
   have hmul := eLpNorm_smul_le_mul_eLpNorm (𝕜 := ℝ) (p := 2) (q := 2) (r := 1)
-    hf.aestronglyMeasurable hk.aestronglyMeasurable
+    hk.aestronglyMeasurable hf.aestronglyMeasurable
   have hnorm := ENNReal.toReal_mono (ENNReal.mul_ne_top hk.eLpNorm_ne_top hf.eLpNorm_ne_top) hmul
   change comparisonLpNorm 1 (fun y => kernel i j φ x y • f y) ≤ _ at hnorm
   rw [NavierStokesR3.PairedKernelBound.lpNorm_one_eq_integral_norm

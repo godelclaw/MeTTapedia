@@ -23,7 +23,7 @@ theorem wire_eval (e : Tag Y ↪ Bits R) {n : ℕ} {a : Scheme Y I}
     ∀ y, sat e n ((wire e n a).bit x) y ↔ a.eval (value x) y = true := by
   have he : (wire e n a).bit x = (a.map (value x)).code e n := by
     rw [wire,realize]
-    unfold code
+    unfold Form.code
     change _ = pack e n ((a.map (value x)).word (value x (.inl false)))
     rw [word_map]
     rfl

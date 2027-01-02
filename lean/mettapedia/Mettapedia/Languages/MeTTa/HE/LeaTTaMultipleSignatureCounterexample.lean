@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import MettaHyperonFull.Proofs.MultipleSignatureSelection
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import MettaHyperonFull.Proofs.MultipleSignatureSelection
+public import Std.Data.HashMap.Lemmas
+
+@[expose] public section
 
 /-!
 # Multiple-signature evaluator counterexample
@@ -19,37 +24,37 @@ open Spec.Match.Merge
 open Spec.Type
 open Spec.Eval
 
-private def arrowA : Atom :=
+def arrowA : Atom :=
   .expression [.symbol "->", .symbol "A", .symbol "RA"]
 
-private def arrowB : Atom :=
+def arrowB : Atom :=
   .expression [.symbol "->", .symbol "B", .symbol "RB"]
 
-private def application : Atom :=
+def application : Atom :=
   .expression [.symbol "f", .symbol "a"]
 
-private def multiSignatureSpace : Space :=
+def multiSignatureSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "f", arrowA],
     .expression [.symbol ":", .symbol "f", arrowB],
     .expression [.symbol ":", .symbol "a", .symbol "A"]]
 
-private def leaArrowA : Metta.Atom :=
+def leaArrowA : Metta.Atom :=
   .expr [.sym "->", .sym "A", .sym "RA"]
 
-private def leaArrowB : Metta.Atom :=
+def leaArrowB : Metta.Atom :=
   .expr [.sym "->", .sym "B", .sym "RB"]
 
-private def leaApplication : Metta.Atom :=
+def leaApplication : Metta.Atom :=
   .expr [.sym "f", .sym "a"]
 
-private def multiSignatureEnv : Metta.Minimal.MinEnv :=
+def multiSignatureEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "f", leaArrowA],
     .expr [.sym ":", .sym "f", leaArrowB],
     .expr [.sym ":", .sym "a", .sym "A"]] []
 
-private def noHostDispatch : GroundedDispatch where
+def noHostDispatch : Spec.Eval.GroundedDispatch where
   executable := fun _ => False
   outcome := fun _ _ _ => False
 
@@ -106,16 +111,16 @@ private theorem RATypeMatch :
   · exact mergeEmptyEmpty
 
 private theorem fTypes :
-    TypesOfRel multiSignatureSpace (.symbol "f") [arrowA, arrowB] := by
-  apply TypesOfRel.symbolKnown
+    StorageTypesRel multiSignatureSpace (.symbol "f") [arrowA, arrowB] := by
+  apply StorageTypesRel.symbolKnown
   · exact AnnotationTypesRel.hit
       (AnnotationTypesRel.hit
         (AnnotationTypesRel.skip (by simp) AnnotationTypesRel.nil))
   · simp
 
 private theorem aTypes :
-    TypesOfRel multiSignatureSpace (.symbol "a") [.symbol "A"] := by
-  apply TypesOfRel.symbolKnown
+    StorageTypesRel multiSignatureSpace (.symbol "a") [.symbol "A"] := by
+  apply StorageTypesRel.symbolKnown
   · exact AnnotationTypesRel.skip (by simp)
       (AnnotationTypesRel.skip (by simp)
         (AnnotationTypesRel.hit AnnotationTypesRel.nil))
@@ -135,8 +140,10 @@ private theorem firstSignatureApplicable :
       (afterArguments := Bindings.empty)
   · rfl
   · rfl
-  · exact ArgumentsApplicableRel.cons aType ATypeMatch
-      (ArgumentsApplicableRel.nil Bindings.empty)
+  · exact ArgumentsApplicableRel.cons
+      (ArgumentKindCut.not_of_ne (by simp [Atom.atomType])
+        (by simp [getMetaType, Atom.symbolType]))
+      aType ATypeMatch (ArgumentsApplicableRel.nil Bindings.empty)
   · exact RATypeMatch
 
 private theorem firstSignatureSelected :
@@ -175,8 +182,8 @@ private theorem aCastToA :
   · simp
   · exact ATypeMatch
 
-private theorem fRaw :
-    EvalAtomRawRel multiSignatureSpace noHostDispatch []
+private theorem fRaw {live : List Atom} {protectedScope : List String} :
+    EvalAtomRawRel multiSignatureSpace noHostDispatch live (protectedScope := protectedScope)
       (.symbol "f") arrowA Bindings.empty
       (.symbol "f", Bindings.empty) := by
   apply EvalAtomRawRel.cast
@@ -187,9 +194,10 @@ private theorem fRaw :
   · simp [arrowA, Atom.atomType, Atom.symbolType, Atom.variableType]
   · exact Or.inl ⟨"f", rfl⟩
   · exact fCastToFirstSignature
+  · exact .same .renew _
 
-private theorem aRaw :
-    EvalAtomRawRel multiSignatureSpace noHostDispatch []
+private theorem aRaw {live : List Atom} {protectedScope : List String} :
+    EvalAtomRawRel multiSignatureSpace noHostDispatch live (protectedScope := protectedScope)
       (.symbol "a") (.symbol "A") Bindings.empty
       (.symbol "a", Bindings.empty) := by
   apply EvalAtomRawRel.cast
@@ -200,21 +208,22 @@ private theorem aRaw :
   · simp [Atom.atomType, Atom.symbolType, Atom.variableType]
   · exact Or.inl ⟨"a", rfl⟩
   · exact aCastToA
+  · exact .same .renew _
 
-private theorem interpretedArguments :
-    InterpretArgsRel multiSignatureSpace noHostDispatch []
+private theorem interpretedArguments {live : List Atom} :
+    InterpretArgsRel multiSignatureSpace noHostDispatch live
       [.symbol "a"] [.symbol "A"] Bindings.empty
-      (.expression [.symbol "a"], Bindings.empty) := by
+      (argumentPacket [.symbol "a"], Bindings.empty) := by
   apply InterpretArgsRel.success
       (.symbol "a") [] (.symbol "A") [] Bindings.empty
-      (.symbol "a", Bindings.empty) (Atom.unit, Bindings.empty)
+      (.symbol "a", Bindings.empty) (argumentPacket [], Bindings.empty)
   · exact aRaw
   · exact Or.inr rfl
   · exact InterpretArgsRel.nil Bindings.empty
-  · simp [IsEmptyOrErrorRel, IsErrorRel, Atom.empty, Atom.unit]
+  · exact ⟨[], rfl⟩
 
-private theorem interpretedFunction :
-    InterpretFunctionRel multiSignatureSpace noHostDispatch []
+private theorem interpretedFunction {live : List Atom} :
+    InterpretFunctionRel multiSignatureSpace noHostDispatch live
       application arrowA (.symbol "RA") Bindings.empty
       (application, Bindings.empty) := by
   apply InterpretFunctionRel.success
@@ -222,13 +231,13 @@ private theorem interpretedFunction :
       (.symbol "RA")
       [.symbol "a"] [.symbol "A"] Bindings.empty
       (.symbol "f", Bindings.empty)
-      (.expression [.symbol "a"], Bindings.empty)
+      (argumentPacket [.symbol "a"], Bindings.empty)
   · rfl
   · rfl
   · exact fRaw
   · simp [IsEmptyOrErrorRel, IsErrorRel, Atom.empty]
   · exact interpretedArguments
-  · simp [IsEmptyOrErrorRel, IsErrorRel, Atom.empty]
+  · exact ⟨[.symbol "a"], rfl⟩
 
 private theorem applicationNoEquation :
     CallRel multiSignatureSpace noHostDispatch []
@@ -236,7 +245,7 @@ private theorem applicationNoEquation :
       (application, Bindings.empty) := by
   apply CallRel.noEquation
   · simp [application, IsErrorRel]
-  · simp [application, noHostDispatch, NonGroundedCallRel]
+  · exact ⟨by simp [Minimal.HostCall, noHostDispatch], by rfl⟩
   · intro freshPattern freshRhs matched ruleMatch
     obtain ⟨rawLhs, rawRhs, ruleMember, _⟩ := ruleMatch
     simp [multiSignatureSpace, Space.ofList] at ruleMember
@@ -247,13 +256,15 @@ private theorem interpretedExpression :
       (application, Bindings.empty) := by
   apply InterpretExpressionRel.functionPath
       application (.symbol "RA") (.symbol "f") [.symbol "a"]
-      [arrowA, arrowB]
+      [arrowA, arrowB] [arrowA, arrowB]
       ⟨arrowA, [.symbol "A"], .symbol "RA", rfl⟩ (.symbol "RA")
       Bindings.empty Bindings.empty
       (application, Bindings.empty) (application, Bindings.empty)
   · rfl
   · exact fTypes
+  · rfl
   · exact firstSignatureSelected
+  · exact .same .renew _
   · simp [Atom.expressionType]
   · exact interpretedFunction
   · exact applicationNoEquation
@@ -318,9 +329,12 @@ theorem runtime_last_signature_rejects_earlier_applicable_call :
   have hmatch : Metta.Minimal.matchType [] (.sym "B") (.sym "A") = none := by
     rfl
   simp [Metta.Minimal.scanFunctionTypeCandidates, leaArrowB,
-    Metta.Minimal.typeCheckArgsOutcome, hprep, htypes,
+    Metta.Minimal.typeCheckArgsDetailedOutcome,
+    Metta.Minimal.typeCheckArgsDetailedOutcomeScoped,
+    Metta.Minimal.scanActualTypes, hprep, htypes,
     Metta.Minimal.freshenTypeCandidate, Metta.Minimal.renameAllVars,
-    Metta.instantiate, hmatch, Metta.Minimal.FunctionTypeScanOutcome.prependError]
+    Metta.instantiate, hmatch, Metta.Minimal.FunctionTypeScanOutcome.prependErrors,
+    Metta.Minimal.TypeCheckArgsError.toFunctionTypeError, Metta.Bindings.resolveAtom]
 
 /-- Positive repair canary: the runtime's sole ordered selection boundary now
 chooses the earlier applicable declaration.  The fork proof module additionally
@@ -346,10 +360,12 @@ theorem repaired_runtime_selects_earlier_applicable_signature :
     simp [Metta.Minimal.typePrep, Metta.Minimal.subTokens.eq_1,
       Metta.Minimal.wrapStates.eq_3, Metta.Minimal.World.empty]
   have hcheck :
-      Metta.Minimal.typeCheckArgsOutcome multiSignatureEnv
+      Metta.Minimal.typeCheckArgsDetailedOutcome multiSignatureEnv
           Metta.Minimal.World.empty [.sym "A"] 0 [] [.sym "a"] =
-        .success [] := by
-    simp [Metta.Minimal.typeCheckArgsOutcome, hprepArg, hatypes,
+        .success [] [] := by
+    simp [Metta.Minimal.typeCheckArgsDetailedOutcome,
+    Metta.Minimal.typeCheckArgsDetailedOutcomeScoped,
+    Metta.Minimal.scanActualTypes, hprepArg, hatypes,
       Metta.Minimal.freshenTypeCandidate, Metta.Minimal.renameAllVars,
       Metta.instantiate, hmatch]
   refine ⟨⟨leaArrowA, [.sym "A"], .sym "RA", []⟩, ?_, rfl⟩

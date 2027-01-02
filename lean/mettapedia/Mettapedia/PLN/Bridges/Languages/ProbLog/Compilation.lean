@@ -1,20 +1,13 @@
-/-
-LLM Context:
-- T_P_K_LP at ℝ≥0∞ ≠ distribution semantics (bag vs set semantics)
-- Correct architecture: total-choice → residual KB → least Herbrand model → queryHolds
-- For function-free signatures: g.groundAtom ga.toAtom = ga (ground atoms are invariant)
-- leastHerbrandModel_least: pre-fixpoint ⊇ least model
-- T_P_LP_le_iff: I is pre-fixpoint ↔ contains EDB + closed under rules
-- worldToAssignment is in Mettapedia.PLN.Core.CompletePLN
--/
-import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
-import Mettapedia.Examples.PLN.BioHypothesisGeneration
-import Mettapedia.Logic.LP.Core
-import Mettapedia.Logic.LP.Semantics
-import Mettapedia.Logic.LP.FunctionFree
-import Mettapedia.Logic.LP.FunctionFreeEvaluation
-import Mettapedia.Logic.LP.Provenance
-import Provenance.Semirings.Which
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
+public import Mettapedia.Examples.PLN.BioHypothesisGeneration
+public import Mettapedia.Logic.LP.Core
+public import Mettapedia.Logic.LP.Semantics
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mettapedia.Logic.LP.FunctionFreeEvaluation
+public import Mettapedia.Logic.LP.Provenance
+public import Provenance.Semirings.Which
 
 /-!
 # ProbLog Syntactic Compilation to WM-PLN
@@ -43,18 +36,26 @@ The correct compilation routes through total-choice → residual model → `quer
 
 ## Scope
 
-This module covers the **finite ground, definite (no negation), OR-pattern** fragment:
+The program and residual least-model definitions accept general definite
+programs. The specialized compilation theorems here cover the
+**finite ground, definite (no negation), OR-pattern** fragment:
 programs where each rule derives a single query atom from a single probabilistic fact.
 This covers the rejuve-bio benchmark and a large class of practical ProbLog programs.
 
-**Not covered**: recursion, negation-as-failure, overlapping non-OR derivations,
-knowledge compilation (BDD/SDD), the provenance polynomial approach.
+These compilation theorems do not provide an executable general recursive
+compiler, negation-as-failure, or BDD/SDD construction. The separate
+`FunctionalExtension` and `ClauseExtension` modules interpret selected
+least-model observations, including recursive programs, through exact finite
+factor and clause semantics. Their semantic construction is not an efficient
+saturation algorithm.
 
 ## References
 
 - De Raedt, Kimmig, Toivonen, "ProbLog: A Probabilistic Prolog", IJCAI 2007
 - Green, Karvounarakis, Tannen, "Provenance Semirings", PODS 2007
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
 
@@ -340,7 +341,7 @@ theorem sum_add_prod_compl_ge_one_finset {α : Type*} [DecidableEq α]
     have hq : q ≤ 1 := hp a (Finset.mem_insert_self a s)
     have hih : 1 ≤ S + P := ih (fun i hi => hp i (Finset.mem_insert_of_mem hi))
     have hP : P ≤ 1 :=
-      Finset.prod_le_one' (fun i _ => tsub_le_self)
+      Finset.prod_le_one (fun i _ => tsub_le_self)
     -- Key: q + P*(1-q) ≥ P, so S + q + P*(1-q) ≥ S + P ≥ 1
     have hP_split : P * (1 - q) + P * q = P := by
       rw [← mul_add, tsub_add_cancel_of_le hq, mul_one]
@@ -432,7 +433,7 @@ theorem sum_add_prod_compl_gt_one {n : ℕ} (p : Fin n → ℝ≥0∞)
   -- S' ≥ P(1 - P'), hence S' + P·P' ≥ P
   have hrest_ge : P ≤ S' + P * P' := by
     have hP' : P' ≤ 1 :=
-      Finset.prod_le_one' (fun i _ => tsub_le_self)
+      Finset.prod_le_one (fun i _ => tsub_le_self)
     have hS'_ge : 1 - P' ≤ S' := by rwa [tsub_le_iff_right]
     have hP1P' : P * (1 - P') ≤ S' :=
       le_trans (mul_le_of_le_one_left zero_le hP_le) hS'_ge
@@ -456,7 +457,7 @@ theorem noisyOr_lt_sum {n : ℕ} (p : Fin n → ℝ≥0∞)
     (ha : 0 < p a) (hb : 0 < p b) :
     1 - Finset.univ.prod (fun i => 1 - p i) < Finset.univ.sum p := by
   set P := Finset.univ.prod (fun i => 1 - p i)
-  have hP_le : P ≤ 1 := Finset.prod_le_one' (fun i _ => tsub_le_self)
+  have hP_le : P ≤ 1 := Finset.prod_le_one (fun i _ => tsub_le_self)
   have hP_ne : P ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hP_le
   rw [ENNReal.sub_lt_iff_lt_right hP_ne hP_le]
   exact sum_add_prod_compl_gt_one p hp a b hab ha hb
@@ -509,7 +510,7 @@ theorem sum_add_prod_ge_one_add_mul {n : ℕ} (p : Fin n → ℝ≥0∞)
   have hboole_rest : 1 ≤ S' + P' :=
     sum_add_prod_compl_ge_one_finset rest p (fun i _ => hp i)
   have hrest_ge : P ≤ S' + P * P' := by
-    have hP' : P' ≤ 1 := Finset.prod_le_one' (fun i _ => tsub_le_self)
+    have hP' : P' ≤ 1 := Finset.prod_le_one (fun i _ => tsub_le_self)
     have hS'_ge : 1 - P' ≤ S' := by rwa [tsub_le_iff_right]
     have hP1P' : P * (1 - P') ≤ S' :=
       le_trans (mul_le_of_le_one_left zero_le hP_le) hS'_ge
@@ -531,7 +532,7 @@ theorem noisyOr_gap_ge_prod_pair {n : ℕ} (p : Fin n → ℝ≥0∞)
   set prod_val := Finset.univ.prod (fun i => 1 - p i)
   set sum_val := Finset.univ.sum p
   set noisyOr := 1 - prod_val
-  have hprod_le : prod_val ≤ 1 := Finset.prod_le_one' (fun i _ => tsub_le_self)
+  have hprod_le : prod_val ≤ 1 := Finset.prod_le_one (fun i _ => tsub_le_self)
   have hnor_ne_top : noisyOr ≠ ⊤ :=
     ne_top_of_le_ne_top ENNReal.one_ne_top tsub_le_self
   have hprod_ne : prod_val ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hprod_le
@@ -668,13 +669,13 @@ private theorem sum_which_singletons_eq_wset {α : Type} [DecidableEq α]
   · intro a s ha ih
     rw [Finset.sum_insert ha, ih]
     have hins : (insert a s).Nonempty := ⟨a, by simp⟩
-    rw [if_pos hins]
+    rw [ite_eq_left hins]
     by_cases hs : s.Nonempty
-    · rw [if_pos hs]
+    · rw [ite_eq_left hs]
       change Which.wset ({a} ∪ s) = Which.wset (insert a s)
       rw [Finset.insert_eq]
     · have hs' : s = ∅ := Finset.not_nonempty_iff_eq_empty.mp hs
-      rw [if_neg hs]
+      rw [ite_eq_right hs]
       subst hs'
       simp [HAdd.hAdd, Add.add]
 
@@ -768,7 +769,7 @@ theorem T_P_K_LP_or_eq_sum {σ : LPSignature} {n : ℕ}
       Finset.univ.sum (fun i : Fin n => prog.probs i) := by
   simp only [T_P_K_LP, ProbLogProgram.toFinKB]
   simp only [show ¬(q ∈ (∅ : Finset (GroundAtom σ))) from by simp, ite_false, zero_add]
-  haveI : Unique (Grounding σ) := uniqueGroundingOfVarsEmpty
+  have : Unique (Grounding σ) := uniqueGroundingOfVarsEmpty
   rw [Fintype.sum_unique]
   have hg : ∀ ga : GroundAtom σ, (default : Grounding σ).groundAtom ga.toAtom = ga :=
     Grounding.groundAtom_toAtom_self default
@@ -805,7 +806,7 @@ theorem T_P_K_LP_or_eq_which_profile {σ : LPSignature} {n : ℕ}
       if active.Nonempty then Which.wset active else 0 := by
   simp only [T_P_K_LP, ProbLogProgram.toFinKB]
   simp only [show ¬(q ∈ (∅ : Finset (GroundAtom σ))) from by simp, ite_false, zero_add]
-  haveI : Unique (Grounding σ) := uniqueGroundingOfVarsEmpty
+  have : Unique (Grounding σ) := uniqueGroundingOfVarsEmpty
   rw [Fintype.sum_unique]
   have hg : ∀ ga : GroundAtom σ, (default : Grounding σ).groundAtom ga.toAtom = ga :=
     Grounding.groundAtom_toAtom_self default
@@ -817,7 +818,7 @@ theorem T_P_K_LP_or_eq_which_profile {σ : LPSignature} {n : ℕ}
         if i ∈ active
         then (Which.wset ({i} : Finset (Fin n)) : Which (Fin n))
         else 0)).sum =
-      _ 
+      _
   · congr 1
     apply List.map_congr_left
     intro i _
@@ -828,19 +829,5 @@ theorem T_P_K_LP_or_eq_which_profile {σ : LPSignature} {n : ℕ}
   · rw [← List.ofFn_eq_map]
     simpa [Finset.sum] using (sum_ite_which_singletons_eq_wset active)
 
-#check @queryHolds_or_pattern
-#check @compilation_or_noisyOr
-#check @compilation_or_toReal
-#check @wm_pln_revision_changes_evidence
-#check @bag_set_separation
-#check @T_P_K_LP_or_eq_sum
-#check @T_P_K_LP_or_eq_which_profile
-#check @noisyOr_gap_ge_prod_pair
-
--- Axiom footprint for key theorems
-#print axioms T_P_K_LP_or_eq_sum
-#print axioms bag_set_separation
-#print axioms compilation_or_noisyOr
-#print axioms noisyOr_gap_ge_prod_pair
 
 end Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation

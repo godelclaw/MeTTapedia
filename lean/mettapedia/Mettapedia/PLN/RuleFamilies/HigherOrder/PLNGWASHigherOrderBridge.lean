@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderDecisionTheorems
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderPosteriorUpdate
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderDecisionTheorems
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderPosteriorUpdate
 
 /-!
 # GWAS Higher-Order Bridge
@@ -19,42 +21,57 @@ and then reuse the certified higher-order chaining / decision theory on top of
 those latent coordinates.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 
 open Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Coarse fine-mapping regimes for GWAS hypotheses. -/
 inductive GWASFineMappingRegime where
   | singleSignal
   | multiSignal
   | diffuseCredibleSet
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype GWASFineMappingRegime where
+  elems := { .singleSignal, .multiSignal, .diffuseCredibleSet }
+  complete x := by cases x <;> simp
+
 /-- Coarse tissue or cell-type regimes. -/
 inductive GWASTissueRegime where
   | tissueSpecific
   | crossTissue
   | unknownTissue
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype GWASTissueRegime where
+  elems := { .tissueSpecific, .crossTissue, .unknownTissue }
+  complete x := by cases x <;> simp
+
 /-- Coarse mechanism-family regimes. -/
 inductive GWASMechanismRegime where
   | coding
   | regulatory
   | splicing
   | pathwayMediated
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype GWASMechanismRegime where
+  elems := { .coding, .regulatory, .splicing, .pathwayMediated }
+  complete x := by cases x <;> simp
+
 /-- Trust / calibration regimes for the evidence-integration layer. -/
 inductive GWASTrustRegime where
   | calibrated
   | uncertain
   | weaklySupported
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype GWASTrustRegime where
+  elems := { .calibrated, .uncertain, .weaklySupported }
+  complete x := by cases x <;> simp
 
 /-- Explicit latent regime for broad GWAS mechanistic reasoning. -/
 structure GWASLatentRegime where
@@ -286,9 +303,8 @@ theorem gwasRevealPreferred_if_cost_lt_betweenVariance
     {cost : ℝ}
     (hcost : cost < gwasBetweenVariance profile) :
     cost < gwasRevealVarianceReduction profile := by
-  exact revealPreferred_if_cost_lt_betweenVariance
-    (step := profile.toEnrichedChainStep)
-    hcost
+  rw [gwasRevealVarianceReduction_eq_betweenVariance]
+  exact hcost
 
 theorem gwasBayesianUpdatePosterior_valid
     (profile : GWASEnrichedHigherOrderProfile)

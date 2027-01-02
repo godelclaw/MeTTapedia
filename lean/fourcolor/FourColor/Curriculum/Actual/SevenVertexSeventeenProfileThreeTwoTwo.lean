@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import FourColor.Curriculum.Actual.SevenVertexSeventeenProfileTwoFourOne
 import FourColor.Curriculum.Actual.SevenVertexCycleCases
 import FourColor.Curriculum.Actual.SevenVertexFifteenEndpointRealization
@@ -613,7 +613,7 @@ theorem colorable_four_of_compl_zero_zero_one_one_profile_of_not_connected_suppo
     calc
       d.supp.ncard ≤ ((Set.univ : Set Gᶜ.support) \ c.supp).ncard := Set.ncard_le_ncard hdsubset
       _ = 5 - c.supp.ncard := by
-        rw [Set.ncard_diff (show c.supp ⊆ (Set.univ : Set Gᶜ.support) by
+        rw [Set.ncard_sdiff (show c.supp ⊆ (Set.univ : Set Gᶜ.support) by
           intro x hx
           simp)]
         simp [Set.ncard_univ, Nat.card_eq_fintype_card, hcard_support]
@@ -628,7 +628,7 @@ theorem colorable_four_of_compl_zero_zero_one_one_profile_of_not_connected_suppo
     calc
       c.supp.ncard ≤ ((Set.univ : Set Gᶜ.support) \ d.supp).ncard := Set.ncard_le_ncard hcsubset
       _ = 5 - d.supp.ncard := by
-        rw [Set.ncard_diff (show d.supp ⊆ (Set.univ : Set Gᶜ.support) by
+        rw [Set.ncard_sdiff (show d.supp ⊆ (Set.univ : Set Gᶜ.support) by
           intro x hx
           simp)]
         simp [Set.ncard_univ, Nat.card_eq_fintype_card, hcard_support]
@@ -687,6 +687,10 @@ theorem colorable_four_of_compl_zero_zero_one_one_profile_of_not_connected_suppo
     simpa [p.getVert_zero, h1eq] using h01
   rcases Set.ncard_eq_three.mp hd3 with ⟨b₀, b₁, b₂, hb₀₁, hb₀₂, hb₁₂, hd_eq⟩
   let K : SimpleGraph d.supp := H.induce d.supp
+  letI : DecidableRel K.Adj := by
+    dsimp [K]
+    infer_instance
+  letI : K.LocallyFinite := fun _vertex => inferInstance
   have hKcard : Fintype.card d.supp = 3 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
     exact hd3
@@ -920,11 +924,11 @@ theorem colorable_four_of_compl_zero_zero_one_one_profile_of_not_connected_suppo
     by_cases hx0 : color x = 0
     · have hy0 : color y = 0 := by rw [← hEq, hx0]
       rw [bucket0 hx0, bucket0 hy0] at hxy
-      exact G.loopless _ hxy
+      exact G.loopless.irrefl _ hxy
     · by_cases hx1 : color x = 1
       · have hy1 : color y = 1 := by rw [← hEq, hx1]
         rw [bucket1 hx1, bucket1 hy1] at hxy
-        exact G.loopless _ hxy
+        exact G.loopless.irrefl _ hxy
       · by_cases hx2 : color x = 2
         · have hy2 : color y = 2 := by rw [← hEq, hx2]
           rcases bucket2 hx2 with rfl | rfl

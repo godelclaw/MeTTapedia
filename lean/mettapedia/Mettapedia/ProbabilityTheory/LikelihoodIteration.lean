@@ -35,8 +35,9 @@ omit [IsProbabilityMeasure μ] in
 private lemma holder {D F : Ω → ℝ} {p q r : ℝ≥0∞} [p.HolderTriple q r]
     (hd : MemLp D p μ) (hf : MemLp F q μ) :
     eLpNorm (D * F) r μ ≤ eLpNorm D p μ * eLpNorm F q μ := by
-  have ht := eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (p := p) (q := q) (r := r) hd.1 hf.1
-    (· * ·) 1 (.of_forall fun x => by simp [nnnorm_mul])
+  have ht := eLpNorm_le_eLpNorm_mul_eLpNorm (p := p) (q := q) (r := r)
+    (· * ·) 1 (continuous_fst.mul continuous_snd) hd.aestronglyMeasurable hf.aestronglyMeasurable
+    (.of_forall fun x => by simp)
   rw [ENNReal.coe_one, one_mul] at ht
   exact ht
 
@@ -49,20 +50,20 @@ theorem step {D F : Ω → ℝ} {m : MeasurableSpace Ω} (hm : m ≤ m₀)
   let : MeasurableSpace Ω := m₀
   have hc : MemLp (1 : Ω → ℝ) p μ := memLp_const _
   have hc' : MemLp (1 : Ω → ℝ) q μ := memLp_const _
-  have he := condExp_sub ((hf.mul hd : MemLp (D * F) r μ).integrable hr)
+  have he := condExp_sub ((hd.mul hf : MemLp (D * F) r μ).integrable hr)
     (hc.integrable hp) m
   rw [show μ[(1 : Ω → ℝ) | m] = 1 from condExp_const hm (1 : ℝ)] at he
   have hprod := holder (r := r) hd (hf.sub hc')
   have hid := holder (r := r) (hd.sub hc) hc'
   rw [mul_one, norm_one hq, mul_one] at hid
   have hD : eLpNorm D p μ ≤ 1 + eLpNorm (D - 1) p μ := by
-    have h := eLpNorm_add_le hc.1 (hd.sub hc).1 hp
+    have h := eLpNorm_add_le (μ := μ) (f := (1 : Ω → ℝ)) (g := D - 1) hp
     rwa [norm_one hp, add_sub_cancel] at h
   have hdec : D * F - 1 = D * (F - 1) + (D - 1) := by ring
   have hsum : eLpNorm (D * F - 1) r μ ≤
       (1 + eLpNorm (D - 1) p μ) * eLpNorm (F - 1) q μ + eLpNorm (D - 1) p μ := by
     rw [hdec]
-    refine (eLpNorm_add_le ((hf.sub hc').mul hd : MemLp _ r μ).1 (hd.sub hc).1 hr).trans ?_
+    refine (eLpNorm_add_le hr).trans ?_
     exact add_le_add (hprod.trans (mul_le_mul' hD le_rfl)) hid
   rw [← eLpNorm_congr_ae he]
   refine le_trans (add_le_add le_rfl ((eLpNorm_condExp_le_eLpNorm (m := m) (μ := μ) (D * F - 1) hr).trans hsum)) ?_
@@ -106,7 +107,7 @@ theorem iterate (m : ℕ → MeasurableSpace Ω) (F : ℕ → Ω → ℝ)
     have := exponent_step q n
     have hf := hF n n.lt_succ_self
     rw [density, prod_range_succ]
-    refine ⟨MemLp.condExp (exponent_ge hn) (hf.mul hd), ?_⟩
+    refine ⟨MemLp.condExp (exponent_ge hn) (hd.mul hf), ?_⟩
     exact (step (hm n n.lt_succ_self) (exponent_ge hn') hq (exponent_ge hn) hd hf).trans
       (mul_le_mul' h le_rfl)
 
@@ -123,7 +124,7 @@ theorem prefix_bound (m : ℕ → MeasurableSpace Ω) (F : ℕ → Ω → ℝ)
     (fun i hi => hm i (hi.trans_le hk)) (fun i hi => hF i (hi.trans_le hk))
   have hs : (∏ i ∈ range k, (1 + eLpNorm (F i - 1) q μ)) ≤
       ∏ i ∈ range k, ENNReal.ofReal (1 + ε i) := by
-    refine prod_le_prod' fun i hi => ?_
+    refine prod_le_prod fun i hi => ?_
     have hi' := (mem_range.mp hi).trans_le hk
     have hf := (hF i hi').sub (show MemLp (1 : Ω → ℝ) q μ from memLp_const _)
     rw [ENNReal.ofReal_add zero_le_one (hε i), ENNReal.ofReal_one, ← ofReal_lpNorm hf]
@@ -165,16 +166,14 @@ theorem pull_error {s : Set Ξ} (hs : MeasurableSet s) {T : Ξ → Ω} (ht : Mea
   let f := s.indicator (fun x => b x * (D (T x) - 1))
   let g := s.indicator (fun x => b x - 1)
   let a := sᶜ.indicator (fun _ => (1 : ℝ))
-  have hf : Measurable f := (hb.mul ((hd.comp ht).sub measurable_const)).indicator hs
   have hg : Measurable g := (hb.sub measurable_const).indicator hs
-  have ha : Measurable a := measurable_const.indicator hs.compl
   have hid : pull s T b D - 1 = (f + g) - a := by
     funext x
     by_cases h : x ∈ s <;> simp [pull, f, g, a, h]
     ring
   have ha' : eLpNorm a p ν = ν sᶜ ^ (1 / p.toReal) := by
     dsimp only [a]
-    rw [eLpNorm_indicator_const hs.compl
+    rw [eLpNorm_indicator_const hs.compl.nullMeasurableSet
       (zero_lt_one.trans_le hp).ne' hfin]
     simp
   have hg' : eLpNorm g p ν ≤ ENNReal.ofReal ε := by
@@ -183,7 +182,7 @@ theorem pull_error {s : Set Ξ} (hs : MeasurableSet s) {T : Ξ → Ω} (ht : Mea
       by_cases h : x ∈ s
       · simpa [g, h] using hε x h
       · simpa [g, h] using he
-    simpa using eLpNorm_le_of_ae_bound (p := p) hu
+    simpa using eLpNorm_le_of_ae_bound (p := p) hg.aestronglyMeasurable hu
   have hf' : eLpNorm f p ν ≤
       ENNReal.ofReal (1 + ε) * c ^ (1 / p.toReal) * eLpNorm (D - 1) p μ := by
     have hmul : ∀ᵐ x ∂ν.restrict s, ‖b x * (D (T x) - 1)‖ ≤
@@ -195,15 +194,16 @@ theorem pull_error {s : Set Ξ} (hs : MeasurableSet s) {T : Ξ → Ω} (ht : Mea
       exact mul_le_mul_of_nonneg_right (h.trans (add_le_add le_rfl (hε x hx))) (norm_nonneg _)
     have hm : Measurable (D - 1) := hd.sub measurable_const
     dsimp only [f]
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hs, mul_assoc]
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hmul p).trans (mul_le_mul' le_rfl ?_)
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet, mul_assoc]
+    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      (hb.mul ((hd.comp ht).sub measurable_const)).aestronglyMeasurable hmul p).trans (mul_le_mul' le_rfl ?_)
     rw [← eLpNorm_map_measure hm.aestronglyMeasurable ht.aemeasurable]
     refine (eLpNorm_mono_measure _ hc).trans ?_
-    rw [eLpNorm_smul_measure_of_ne_top hfin, smul_eq_mul]
+    rw [eLpNorm_smul_measure_of_ne_top hfin _ c hm.aestronglyMeasurable, smul_eq_mul]
     simp
   rw [hid]
-  refine (eLpNorm_sub_le (hf.add hg).aestronglyMeasurable ha.aestronglyMeasurable hp).trans ?_
-  exact add_le_add ((eLpNorm_add_le hf.aestronglyMeasurable hg.aestronglyMeasurable hp).trans
+  refine (eLpNorm_sub_le hp).trans ?_
+  exact add_le_add ((eLpNorm_add_le hp).trans
     (add_le_add hf' hg')) ha'.le
 
 /-- Project the changed joint density, allowing both the reference space
@@ -230,13 +230,12 @@ theorem project_error {s : Set Ξ} (hs : MeasurableSet s) {T : Ξ → Ω} (ht : 
     exact (ENNReal.rpow_le_rpow_of_exponent_le (le_self_add)
       (one_div_le_one_div_of_le zero_lt_one hpt)).trans (by simp)
   have hc' : MemLp (1 : Ω → ℝ) p μ := memLp_const _
-  have hb' : Measurable (pull s T b D) := (hb.mul (hd.comp ht)).indicator hs
   have hf : MemLp (pull s T b D - 1) p ν := by
-    refine ⟨(hb'.sub measurable_const).aestronglyMeasurable, hh.trans_lt ?_⟩
+    refine memLp_iff.mpr (hh.trans_lt ?_)
     have hlt : ENNReal.ofReal (1 + ε) ^ (1 / p.toReal) < ⊤ :=
       hpow.trans_lt (ENNReal.add_lt_top.mpr ⟨ENNReal.one_lt_top, ENNReal.ofReal_lt_top⟩)
     exact ENNReal.add_lt_top.mpr ⟨ENNReal.add_lt_top.mpr
-      ⟨ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hlt) (hdp.sub hc').2,
+      ⟨ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hlt) (hdp.sub hc').eLpNorm_lt_top,
       ENNReal.ofReal_lt_top⟩, ENNReal.rpow_lt_top_of_nonneg (by positivity) (measure_ne_top _ _)⟩
   have hcν : MemLp (1 : Ξ → ℝ) p ν := memLp_const _
   have hi : MemLp (pull s T b D) p ν := by simpa using hf.add hcν
@@ -249,10 +248,10 @@ theorem project_error {s : Set Ξ} (hs : MeasurableSet s) {T : Ξ → Ω} (ht : 
       (show Measurable (D' - 1) from hd'.sub measurable_const).aestronglyMeasurable
       hY.measurable.aemeasurable, eLpNorm_congr_ae hdiff]
     exact eLpNorm_condExp_le_eLpNorm _ hp
-  refine ⟨⟨hd'.aestronglyMeasurable, ?_⟩, ?_⟩
+  refine ⟨memLp_iff.mpr ?_, ?_⟩
   · rw [← hY.map_eq, eLpNorm_map_measure hd'.aestronglyMeasurable hY.measurable.aemeasurable,
       eLpNorm_congr_ae hproj]
-    exact (hi.condExp hp).2
+    exact (hi.condExp hp).eLpNorm_lt_top
   · have hu := add_le_add (le_refl (1 : ℝ≥0∞)) (hbound.trans (hh.trans
       (add_le_add (add_le_add (mul_le_mul' (mul_le_mul' le_rfl hpow) le_rfl) le_rfl) le_rfl)))
     rw [ENNReal.ofReal_add zero_le_one he, ENNReal.ofReal_one] at hu

@@ -151,6 +151,7 @@ lemma rebaseHistory_curvature (n : ℕ) : ∀j (h : History n (j+1)),
 
 def curvatureRate (α : ℝ) : ℝ:=min 1 (localHistoryCoercivity α)
 
+attribute [local irreducible] localHistoryCoercivity in
 lemma curvatureRate_pos {α : ℝ} (hα : 0<α) : 0<curvatureRate α :=
   lt_min zero_lt_one (localHistoryCoercivity_pos hα)
 
@@ -180,6 +181,7 @@ lemma history_curvature_linear {α : ℝ} (hα : 0<α) : ∀(j n : ℕ) (V : Fie
     push_cast at hi
     nlinarith only [hi,hc,hm,hp]
 
+attribute [local irreducible] localHistoryCoercivity in
 lemma historyCurvatureSum_le_linear {α : ℝ} (hα : 0<α) (n j : ℕ) (V : Field n) (h : History n j) :
     historyCurvatureSum n j h≤(((j+1:ℕ):ℝ)/curvatureRate α)*historyAction n j α (V,h) :=by
   rw [div_mul_eq_mul_div]

@@ -46,8 +46,8 @@ theorem fibre_path [Fintype V] (S : Set V) (label : V → ι)
       (∀ x, x ∉ S → C x = D x) →
       ReflTransGen (G.KempeStepAvoiding Sᶜ) C D from this _ C rfl agree
   intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     intro C hcard agree
     by_cases heq : C = D
     · subst C; exact .refl

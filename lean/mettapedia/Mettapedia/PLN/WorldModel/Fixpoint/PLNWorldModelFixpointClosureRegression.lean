@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentRegression
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentRegression
 
 /-!
 # WM Fixpoint Closure Regression Fixture
@@ -11,14 +13,16 @@ rules:
 - negative: with no rules, closure collapses to seed (no new query).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosureRegression
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 open Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
 open Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentRegression
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 abbrev FState := Multiset Hypothesis
@@ -27,7 +31,7 @@ abbrev FQuery := ExperimentQuery Hypothesis Obs
 noncomputable abbrev fixtureRuleOn : WMConsequenceRuleOn FState FQuery :=
   WMConsequenceRuleOn.ofGlobal fixtureBlackwellRule
 
-def fixtureRules : RuleSet FState FQuery := { fixtureRuleOn }
+noncomputable def fixtureRules : RuleSet FState FQuery := { fixtureRuleOn }
 
 def fixtureSeed : Set FQuery := { weakQuery }
 
@@ -102,7 +106,7 @@ theorem fixture_pullback_not_in_emptyRules_closure :
 
 /-! ## Explicit bounded-time stabilization fixture -/
 
-abbrev BState := Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence
+abbrev BState := Mettapedia.PLN.Evidence.BinaryEvidence
 abbrev BQuery := Bool
 
 noncomputable instance : EvidenceType BState := inferInstance

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationOccurrence
-import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationOccurrence
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
 
 /-!
 # Proof-relevant occurrences for a reflection extension
@@ -9,6 +11,9 @@ module adds the independently authored `ReflectionProfile` as an explicit
 index and retains the selected reflective declaration when that extension
 generates the step.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
 
@@ -39,9 +44,28 @@ inductive ReflectiveAuthoredGeneratorWitness
 
 namespace ReflectiveAuthoredGeneratorWitness
 
+/-- Place a retained equation occurrence under an additional one-hole
+context.  This preserves the selected authored equation, derived collection
+law, or reflective declaration as data; only its surrounding position grows. -/
+def inContext {profile : ReflectionProfile} {base : BasePremiseEvaluator}
+    {language : LanguageDef} {left right : Pattern}
+    (outer : OneHoleContext) :
+    ReflectiveAuthoredGeneratorWitness profile base language left right →
+      ReflectiveAuthoredGeneratorWitness profile base language
+        (outer.fill left) (outer.fill right)
+  | .core (.equation inner witness) => by
+      rw [← OneHoleContext.fill_comp, ← OneHoleContext.fill_comp]
+      exact .core (.equation (outer.comp inner) witness)
+  | .core (.derived inner witness) => by
+      rw [← OneHoleContext.fill_comp, ← OneHoleContext.fill_comp]
+      exact .core (.derived (outer.comp inner) witness)
+  | .reflective inner declaration representatives => by
+      rw [← OneHoleContext.fill_comp, ← OneHoleContext.fill_comp]
+      exact .reflective (outer.comp inner) declaration representatives
+
 /-- Forget occurrence identity while retaining the explicit reflection
 profile in the proposition-valued semantics. -/
-def erase {profile : ReflectionProfile} {base : BasePremiseEvaluator}
+theorem erase {profile : ReflectionProfile} {base : BasePremiseEvaluator}
     {language : LanguageDef} {left right : Pattern} :
     ReflectiveAuthoredGeneratorWitness profile base language left right →
       ReflectiveEquationContextStep profile base language left right
@@ -50,10 +74,12 @@ def erase {profile : ReflectionProfile} {base : BasePremiseEvaluator}
       .reflectiveInContext context declaration.2 representatives
 
 /-- Every proposition-valued reflective generator has a proof-relevant
-occurrence above it. -/
+occurrence above it, when plain substitution reads every authored
+equation. -/
 theorem exists_erasing_to {profile : ReflectionProfile}
     {base : BasePremiseEvaluator} {language : LanguageDef}
     {left right : Pattern}
+    (plain : ∀ equation ∈ language.equations, EquationSemantics.keepsPlace equation = true)
     (step : ReflectiveEquationContextStep profile base language left right) :
     ∃ occurrence : ReflectiveAuthoredGeneratorWitness
         profile base language left right,
@@ -61,7 +87,7 @@ theorem exists_erasing_to {profile : ReflectionProfile}
   cases step with
   | core step =>
       obtain ⟨occurrence, erases⟩ :=
-        AuthoredGeneratorWitness.exists_erasing_to step
+        AuthoredGeneratorWitness.exists_erasing_to plain step
       refine ⟨.core occurrence, ?_⟩
       exact Subsingleton.elim _ _
   | @reflectiveInContext context declaration redex contractum membership
@@ -112,7 +138,7 @@ def contractum {profile : ReflectionProfile} {base : BasePremiseEvaluator}
 def isEquation {profile : ReflectionProfile} {base : BasePremiseEvaluator}
     {language : LanguageDef} {left right : Pattern} :
     ReflectiveAuthoredGeneratorWitness profile base language left right → Bool
-  | .core _ => true
+  | .core witness => witness.isEquation
   | .reflective .. => false
 
 end ReflectiveAuthoredGeneratorWitness

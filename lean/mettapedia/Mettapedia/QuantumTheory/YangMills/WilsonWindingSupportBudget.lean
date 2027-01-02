@@ -89,6 +89,7 @@ theorem factorCoefficient_pair_moment_le (j : ℕ) (μ ν : Fin 4) (K H : Finset
   simp only [pairCost, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
   exact h.trans (div_le_div_of_nonneg_right (by norm_num) (by positivity))
 
+attribute [local irreducible] localHistoryCoercivity in
 private lemma sourceRate_div_radius_le : sourceRate / δ^8 ≤ localHistoryCoercivity 4 := by
   have hx : 0 < 1-Real.exp (-(δ/8)) := sub_pos.mpr (Real.exp_lt_one_iff.mpr (by
     linarith [factorDecayRate_pos]))

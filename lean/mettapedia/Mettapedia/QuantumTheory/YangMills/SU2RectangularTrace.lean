@@ -99,7 +99,7 @@ theorem density_split (β : ℝ) (U : ZMod T → Row X) (g : ZMod T → Times X)
   have hs : ∑ t, surface e (U (t+1)) = ∑ t, surface e (U t) :=
     Equiv.sum_comp (Equiv.addRight 1) (fun t => surface e (U t))
   rw [hs]
-  congr 1
+  refine congrArg Real.exp ?_
   ring
 
 

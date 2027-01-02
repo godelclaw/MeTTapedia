@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostElaboratedSection
-import Mettapedia.GSLT.LanguageDef.Cost.Construction
-import Mettapedia.GSLT.LanguageDef.CostSemanticErasure
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaboratedSection
+public import Mettapedia.GSLT.LanguageDef.Cost.Construction
+public import Mettapedia.GSLT.LanguageDef.CostSemanticErasure
 
 /-!
 # The proof-relevant object boundary for cost layer
@@ -17,6 +19,9 @@ overlap proves that such factorization does not survive in general.
 No morphism category is declared here.  Decoration reindexing must be proved
 before these object fibres are assembled into a total category.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -76,6 +81,15 @@ def ofRawNormalizer (source : OrderedCIGSLT)
 theorem compactOutput_theory (object : Cost.Layer) :
     object.compactOutput.toCIGSLT.theory =
       object.source.toCIGSLT.costIGSLT :=
+  rfl
+
+/-- **A layer is a section on a Cost image.**  The compact output of a layer
+is the Cost image of its source as a wrappable theory; the layer supplies
+clause (ii) on it and nothing else. -/
+@[simp]
+theorem compactOutput_toWrappableIGSLT (object : Cost.Layer) :
+    object.compactOutput.toCIGSLT.toWrappableIGSLT =
+      object.source.toCIGSLT.toWrappableIGSLT.cost :=
   rfl
 
 /-- The proof-relevant semantic output over the exact same generated authored

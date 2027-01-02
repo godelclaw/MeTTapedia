@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceBridge
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.OpenEndedAlgorithmicConceptFormationBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceBridge
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.OpenEndedAlgorithmicConceptFormationBridge
 
 /-!
 # Growing finite evidence for algorithmic feature concepts
@@ -22,6 +24,8 @@ stages, the early stage has perfect finite strength, and the later stage adds
 one source that refutes the provisional implication.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
 
 open KolmogorovComplexity
@@ -29,7 +33,7 @@ open Mettapedia.KR.ConceptGeometry.AbstractInheritance
 open Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
 open Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.OpenEndedAlgorithmicConceptFormation
 open Mettapedia.Logic.WorldModel.Algorithmic
-open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormationExamples
+open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
 
 universe u v
 
@@ -250,7 +254,7 @@ namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEv
 open KolmogorovComplexity
 open Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
 open Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
-open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormationExamples
+open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
 
 /-! ## Quantitative strict-growth control -/
 

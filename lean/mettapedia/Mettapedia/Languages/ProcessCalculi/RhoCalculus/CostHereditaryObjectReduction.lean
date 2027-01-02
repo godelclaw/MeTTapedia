@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryReflectiveSupportTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryReflectiveSupportTransport
 
 /-!
 # The rho cost layer object over its two node-local semantic obligations
@@ -29,6 +31,9 @@ No executor, region-tree, or coeffect-boundary reasoning remains in either
 obligation.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
 open Mettapedia.GSLT.LanguageDef
@@ -53,7 +58,7 @@ theorem rhoCostOpenGeneratorTreeAlignable_of_provider
         (provider color)))
 
 /-- The rho cost layer object laws over the two node-local semantic obligations. -/
-def rhoHereditaryCompactOpenNormalizerLaws_ofSemanticLaws
+theorem rhoHereditaryCompactOpenNormalizerLaws_ofSemanticLaws
     (provider : ∀ color,
       RhoCanonicalStaticPair.HasSemanticCut color)
     (staticPreserves :

@@ -1,4 +1,30 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMAffinePressureObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMAffinePressureObstructions
+
+public meta import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMAffinePressureObstructions
+import all Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMAffinePressureObstructions
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Navier-Stokes Finite-Mode Schwartz BKM: ZeroVelocityLocalizedPressure
@@ -29,7 +55,7 @@ theorem schwartzMap_gradient_constant_eq_zero
   let f : NSSpace → ℝ := fun z => q z
   let g : NSSpace := gradient f (0 : NSSpace)
   have hdiff : Differentiable ℝ f := by
-    simpa [f] using q.smooth'.differentiable (by simp)
+    exact q.differentiable
   have hgzero : g = 0 := by
     by_contra hg
     let φ : NSSpace →L[ℝ] ℝ := fderiv ℝ f (0 : NSSpace)
@@ -37,17 +63,15 @@ theorem schwartzMap_gradient_constant_eq_zero
       intro z
       apply ContinuousLinearMap.ext
       intro v
-      have hz : DifferentiableAt ℝ f z := hdiff z
-      have h0 : DifferentiableAt ℝ f (0 : NSSpace) := hdiff 0
       have hgradz : gradient f z = gradient f (0 : NSSpace) := by
         simpa [f] using hconst z
       calc
         (fderiv ℝ f z) v = ⟪gradient f z, v⟫ := by
-          rw [← inner_gradient_left hz]
+          rw [← inner_gradient_left]
         _ = ⟪g, v⟫ := by
           simpa [g] using congrArg (fun w : NSSpace => ⟪w, v⟫) hgradz
         _ = (fderiv ℝ f (0 : NSSpace)) v := by
-          rw [inner_gradient_left h0]
+          exact inner_gradient_left
         _ = φ v := rfl
     let M : ℝ := (SchwartzMap.seminorm ℝ 0 0) q
     have hMnonneg : 0 ≤ M :=
@@ -85,10 +109,9 @@ theorem schwartzMap_gradient_constant_eq_zero
     have hdiff_eq : q (r • g) - q (0 : NSSpace) = φ ((r • g) - 0) := by
       linarith
     have hφg : φ g = ‖g‖ ^ 2 := by
-      have h0 : DifferentiableAt ℝ f (0 : NSSpace) := hdiff 0
       calc
         φ g = ⟪gradient f (0 : NSSpace), g⟫ := by
-          rw [inner_gradient_left h0]
+          rw [inner_gradient_left]
         _ = ⟪g, g⟫ := rfl
         _ = ‖g‖ ^ 2 := real_inner_self_eq_norm_sq g
     have hphi : φ ((r • g) - 0) = r * ‖g‖ ^ 2 := by
@@ -414,3 +437,5 @@ theorem BKMData_zeroVelocity_affineAddScalarSchwartzPressure_iff_initialVelocity
 end NavierStokes
 end FluidDynamics
 end Mettapedia
+
+end

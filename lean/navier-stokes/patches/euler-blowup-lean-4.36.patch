@@ -1,0 +1,1422 @@
+diff --git a/euler-blowup/EulerBlowup/Hypotheses.lean b/euler-blowup/EulerBlowup/Hypotheses.lean
+index 7874b64..28d4f6a 100644
+--- a/euler-blowup/EulerBlowup/Hypotheses.lean
++++ b/euler-blowup/EulerBlowup/Hypotheses.lean
+@@ -535,7 +535,8 @@ theorem biotSavart_sup_aux1 (R : ℝ) (hR : 0 < R) :
+     by_cases h : p.1 < R
+     · rw [if_pos (by nlinarith), indicator_of_mem (by exact ⟨h, mem_univ _⟩)]
+       field_simp
+-    · rw [if_neg (by nlinarith), indicator_of_notMem (fun h' => h h'.1)]
++    · have hnot : p ∉ Iio R ×ˢ (univ : Set ℝ) := fun hp => h (mem_prod.mp hp).1
++      rw [if_neg (by nlinarith), indicator_of_notMem hnot]
+       ring
+   rw [setIntegral_congr_fun polarCoord.open_target.measurableSet hint, htarget,
+     integral_indicator (measurableSet_Iio.prod MeasurableSet.univ), Measure.restrict_restrict
+@@ -854,8 +855,12 @@ theorem biotSavart_decay_two (hP : PotentialTheoryR2) (ρ : ℝ) (hρ : 0 < ρ)
+ 
+ theorem biotSavart_memLp_aux (A : ℝ) : MemLp (fun x : R2 => A / (1 + ‖x‖) ^ 2) 2 volume := by
+   have hcont : Continuous (fun x : R2 => A / (1 + ‖x‖) ^ 2) := by
+-    apply Continuous.div continuous_const (by fun_prop)
+-    intro x; positivity
++    have hden : Continuous (fun x : R2 => (1 + ‖x‖) ^ (2 : ℕ)) :=
++      (continuous_const.add continuous_norm).pow 2
++    refine continuous_const.div hden ?_
++    intro x
++    change (1 + ‖x‖) ^ (2 : ℕ) ≠ 0
++    exact pow_ne_zero 2 (ne_of_gt (zero_lt_one.trans_le (le_add_of_nonneg_right (norm_nonneg x))))
+   rw [memLp_two_iff_integrable_sq hcont.aestronglyMeasurable]
+   have h := (integrable_one_add_norm (E := R2) (μ := volume) (r := 4)
+     (by rw [finrank_euclideanSpace, Fintype.card_fin]; norm_num)).const_mul (A ^ 2)
+@@ -924,7 +929,8 @@ theorem biotSavart_memLp (hP : PotentialTheoryR2) (ρ : ℝ) (hρ : 0 < ρ) :
+     exact hpt x
+   constructor
+   · exact (hh.const_smul M).of_le hmeasB hle
+-  · calc eLpNorm (biotSavart ζ) 2 volume ≤ eLpNorm (M • h) 2 volume := eLpNorm_mono_ae hle
++  · calc eLpNorm (biotSavart ζ) 2 volume ≤ eLpNorm (M • h) 2 volume :=
++        eLpNorm_mono_ae hmeasB hle
+       _ = ‖M‖ₑ * eLpNorm h 2 volume := eLpNorm_const_smul M h 2 volume
+       _ = ((eLpNorm h 2 volume).toNNReal : ℝ≥0∞) * ENNReal.ofReal M := by
+           rw [ENNReal.coe_toNNReal hh.eLpNorm_ne_top, Real.enorm_eq_ofReal hM0, mul_comm]
+@@ -1385,7 +1391,7 @@ theorem iteratedFDeriv_iterPartial (f : R2 → ℝ) (hf : ContDiff ℝ ∞ f) (x
+       intro σ
+       rw [abs_mul, Finset.abs_prod]
+       refine mul_le_mul ?_ (hσ σ) (abs_nonneg _) (Finset.prod_nonneg fun k _ => norm_nonneg _)
+-      exact Finset.prod_le_prod (fun k _ => abs_nonneg _) fun k _ => iteratedFDeriv_iterPartial_aux5 _ _
++      exact Finset.prod_le_prod₀ (fun k _ => abs_nonneg _) fun k _ => iteratedFDeriv_iterPartial_aux5 _ _
+     refine (Finset.sum_le_sum fun σ _ => hterm σ).trans ?_
+     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+     simp only [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Nat.cast_ofNat]
+diff --git a/euler-blowup/EulerBlowup/Kit/Bootstrap.lean b/euler-blowup/EulerBlowup/Kit/Bootstrap.lean
+index a248334..0bae3b7 100644
+--- a/euler-blowup/EulerBlowup/Kit/Bootstrap.lean
++++ b/euler-blowup/EulerBlowup/Kit/Bootstrap.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Mathlib
+ import EulerBlowup.Main
+ import EulerBlowup.Kit.SmoothODE
+@@ -365,7 +366,8 @@ theorem gradient_of_curl_free_param_aux_smooth (c d : ℝ) (hcd : c < d) (v : 
+   have hmaps : MapsTo (fun z : ℝ × R2 => ((1:ℝ), z)) (Icc c d ×ˢ (univ : Set R2))
+       (Icc (0:ℝ) 1 ×ˢ (Icc c d ×ˢ (univ : Set R2))) :=
+     fun z hz => ⟨⟨zero_le_one, le_rfl⟩, hz⟩
+-  exact h0.comp hι hmaps
++  have hcomp := h0.comp hι hmaps
++  exact hcomp
+ 
+ theorem gradient_of_curl_free_param_aux_interval (S : Set ℝ) (hS : Convex ℝ S)
+     (hSo : (interior S).Nonempty) (t0 : ℝ) (ht0 : t0 ∈ S) :
+@@ -622,7 +624,7 @@ theorem iteratedFDerivWithin_eq_zero_of_flat_aux_taylor_zero (a b : ℝ) (hab :
+   intro j
+   induction j using Nat.strong_induction_on with
+   | _ j ih =>
+-  obtain ⟨C₁, hC₁⟩ := exists_taylor_mean_remainder_bound (f := h) (n := j) hab.le (hh.of_le (by exact_mod_cast le_top))
++  obtain ⟨C₁, hC₁⟩ := exists_taylor_mean_remainder_bound (f := h) (n := j) (hh.of_le (by exact_mod_cast le_top))
+   obtain ⟨C₂, δ, hδ, hC₂⟩ := hflat (j + 1)
+   have htay : ∀ t, taylorWithinEval h j (Icc a b) a t =
+       ((j.factorial : ℝ)⁻¹ * (t - a) ^ j) * iteratedDerivWithin j h (Icc a b) a := by
+@@ -684,7 +686,7 @@ theorem iteratedFDerivWithin_eq_zero_of_flat_aux_taylor_flat (a b : ℝ) (hab :
+     obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hh.continuousOn
+     exact ⟨C, fun t ht => by simpa using hC t ht⟩
+   | succ n =>
+-    obtain ⟨C, hC⟩ := exists_taylor_mean_remainder_bound (f := h) (n := n) hab.le (hh.of_le (by exact_mod_cast le_top))
++    obtain ⟨C, hC⟩ := exists_taylor_mean_remainder_bound (f := h) (n := n) (hh.of_le (by exact_mod_cast le_top))
+     refine ⟨C, fun t ht => ?_⟩
+     have e := hC t ht
+     have htay : taylorWithinEval h n (Icc a b) a t = 0 := by
+diff --git a/euler-blowup/EulerBlowup/Kit/MixedBounds.lean b/euler-blowup/EulerBlowup/Kit/MixedBounds.lean
+index 4938a0e..941005f 100644
+--- a/euler-blowup/EulerBlowup/Kit/MixedBounds.lean
++++ b/euler-blowup/EulerBlowup/Kit/MixedBounds.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Mathlib
+ import EulerBlowup.Kit.Bootstrap
+ import Cm24.Kit
+@@ -182,7 +183,7 @@ theorem norm_iteratedFDerivWithin_le_of_mixed (a b : ℝ) (hab : a < b) (F : ℝ
+         (∑ j ∈ Finset.range (n + 1), |M j (n - j)|) * ∏ l, ‖v l‖ := by
+     intro r
+     rw [ContinuousMultilinearMap.map_smul_univ, norm_smul, Real.norm_eq_abs, Finset.abs_prod, mul_comm]
+-    refine mul_le_mul (hbasis r) (Finset.prod_le_prod (fun _ _ => abs_nonneg _)
++    refine mul_le_mul (hbasis r) (Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _)
+       (fun l _ => norm_iteratedFDerivWithin_le_of_mixed_aux_coord (v l) (r l))) (Finset.prod_nonneg fun _ _ => abs_nonneg _) hS0
+   refine (Finset.sum_le_sum (fun r _ => hterm r)).trans ?_
+   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+diff --git a/euler-blowup/EulerBlowup/Kit/SmoothODE.lean b/euler-blowup/EulerBlowup/Kit/SmoothODE.lean
+index cb2c05c..52cb13e 100644
+--- a/euler-blowup/EulerBlowup/Kit/SmoothODE.lean
++++ b/euler-blowup/EulerBlowup/Kit/SmoothODE.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Mathlib
+ import EulerBlowup.S4.Objects
+ 
+@@ -40,7 +41,7 @@ theorem linearODE_contDiffOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
+     ContDiffOn ℝ ∞ Y (Icc a b) := by
+   have hV : ContDiffOn ℝ ∞ (fun z : ℝ × E => A z.1 z.2 + f z.1) (Icc a b ×ˢ univ) := by
+     apply ContDiffOn.add
+-    · exact (hA.comp contDiffOn_fst (fun z hz => hz.1)).clm_apply contDiffOn_snd
++    · exact (hA.comp (s := Icc a b ×ˢ (univ : Set E)) contDiffOn_fst (fun z hz => hz.1)).clm_apply contDiffOn_snd
+     · exact hf.comp contDiffOn_fst (fun z hz => hz.1)
+   exact ode_contDiffOn (fun t y => A t y + f t) a b hV Y hY
+ 
+@@ -50,9 +51,14 @@ theorem linPropagator_contDiffOn_left (A : ℝ → (R2 →L[ℝ] R2)) (t0 t1 : 
+     ∀ s ∈ Icc t0 t1, ContDiffOn ℝ ∞ (fun t => Φ t s) (Icc t0 t1) := by
+   intro s hs
+   have hV : ContDiffOn ℝ ∞ (fun z : ℝ × (R2 →L[ℝ] R2) => (A z.1).comp z.2) (Icc t0 t1 ×ˢ univ) :=
+-    (hA.comp contDiffOn_fst (fun z hz => hz.1)).clm_comp contDiffOn_snd
++    (hA.comp (s := Icc t0 t1 ×ˢ (univ : Set (R2 →L[ℝ] R2))) contDiffOn_fst
++      (fun z hz => hz.1)).clm_comp contDiffOn_snd
+   exact ode_contDiffOn (fun τ Ψ => (A τ).comp Ψ) t0 t1 hV (fun τ => Φ τ s) (fun t ht => hΦ.eqn s hs t ht)
+ 
++private theorem completeEndomorphisms (V : Type) [NormedAddCommGroup V]
++    [NormedSpace ℝ V] [CompleteSpace V] : CompleteSpace (V →L[ℝ] V) :=
++  inferInstance
++
+ theorem linPropagator_contDiffOn_joint (A : ℝ → (R2 →L[ℝ] R2)) (t0 t1 : ℝ)
+     (hA : ContDiffOn ℝ ∞ A (Icc t0 t1)) (Φ : ℝ → ℝ → (R2 →L[ℝ] R2))
+     (hΦ : S4.IsLinPropagator A (Icc t0 t1) Φ) :
+@@ -73,10 +79,11 @@ theorem linPropagator_contDiffOn_joint (A : ℝ → (R2 →L[ℝ] R2)) (t0 t1 :
+   have hinv : ContDiffOn ℝ ∞ (fun s => Ring.inverse (Φ s t0)) (Icc t0 t1) := by
+     intro s hs
+     obtain ⟨u, hu, -⟩ := hunit s hs
++    letI : CompleteSpace (R2 →L[ℝ] R2) := completeEndomorphisms R2
+     have h1 : ContDiffAt ℝ ∞ Ring.inverse (Φ s t0) := by rw [← hu]; exact contDiffAt_ringInverse ℝ u
+     exact h1.comp_contDiffWithinAt s (hleft s hs)
+   have hprod : ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => Φ p.1 t0 * Ring.inverse (Φ p.2 t0)) (Icc t0 t1 ×ˢ Icc t0 t1) :=
+-    (hleft.comp contDiffOn_fst (fun p hp => hp.1)).mul (hinv.comp contDiffOn_snd (fun p hp => hp.2))
++    (hleft.comp (s := Icc t0 t1 ×ˢ Icc t0 t1) contDiffOn_fst (fun p hp => hp.1)).mul (hinv.comp contDiffOn_snd (fun p hp => hp.2))
+   refine hprod.congr ?_
+   rintro ⟨t, s⟩ ⟨ht, hs⟩
+   obtain ⟨u, hu, hu'⟩ := hunit s hs
+@@ -448,7 +455,8 @@ theorem parametricPrimitive_contDiffOn {X E : Type u} [NormedAddCommGroup X] [No
+   have hmaps2 : MapsTo (fun z : ℝ × X => (z.1, (z.1, z.2))) (Icc a b ×ˢ univ)
+       (Icc a b ×ˢ (Icc a b ×ˢ univ)) :=
+     fun z hz => ⟨hz.1, hz.1, mem_univ _⟩
+-  exact hcore.comp hdiag hmaps2
++  have hcomp := hcore.comp hdiag hmaps2
++  exact hcomp
+ 
+ theorem parametricPrimitive_hasDerivWithinAt_aux0 {X E : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X]
+     [FiniteDimensional ℝ X] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+diff --git a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Basic.lean b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Basic.lean
+index 504f0f0..accc2b3 100644
+--- a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Basic.lean
++++ b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Basic.lean
+@@ -2,7 +2,7 @@ import EulerBlowup.Lit.CZ.CZCore.Defs
+ set_option maxSynthPendingDepth 3
+ 
+ open MeasureTheory Set Filter Topology Metric
+-open scoped ContDiff ENNReal NNReal Convolution
++open scoped ContDiff ENNReal NNReal Convolution Pointwise
+ 
+ noncomputable section
+ 
+@@ -189,9 +189,15 @@ theorem kop_L2_of_integrable_aux3 {K f : En n → ℂ} (hK : AEStronglyMeasurabl
+ theorem kop_L2_of_integrable_aux {K : En n → ℂ} (hK : Integrable K volume) {f : En n → ℂ}
+     (hf : AEStronglyMeasurable f volume) (p : ℝ≥0∞) (hp : 1 ≤ p) :
+     eLpNorm (kop K f) p volume ≤ eLpNorm K 1 volume * eLpNorm f p volume := by
+-  rw [eLpNorm_one_eq_lintegral_enorm]
++  have hKf : AEStronglyMeasurable (kop K f) volume := by
++    have h := (hK.aestronglyMeasurable.convolution_integrand (ContinuousLinearMap.mul ℂ ℂ)
++      hf).integral_prod_right'
++    have he : kop K f = fun x => ∫ y, K y * f (x - y) := funext (kop_apply K f)
++    rw [he]
++    simpa only [ContinuousLinearMap.mul_apply'] using h
++  rw [eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable]
+   rcases eq_or_ne p ⊤ with rfl | hptop
+-  · rw [eLpNorm_exponent_top, eLpNorm_exponent_top]
++  · rw [eLpNorm_exponent_top hKf, eLpNorm_exponent_top hf]
+     refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x => ?_)
+     calc ‖kop K f x‖ₑ ≤ ∫⁻ z, ‖K z‖ₑ * ‖f (x - z)‖ₑ := kop_L2_of_integrable_aux1 x
+       _ ≤ ∫⁻ z, ‖K z‖ₑ * eLpNormEssSup f volume := by
+@@ -208,8 +214,8 @@ theorem kop_L2_of_integrable_aux {K : En n → ℂ} (hK : Integrable K volume) {
+       simpa using h
+     have hr0 : 0 < p.toReal := by linarith
+     have h2 : (0 : ℝ) ≤ 1 / p.toReal := one_div_nonneg.mpr hr0.le
+-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hptop,
+-      eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hptop]
++    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hptop hKf,
++      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hptop hf]
+     have hAtop : (∫⁻ z, ‖K z‖ₑ) ≠ ⊤ := (hasFiniteIntegral_iff_enorm.mp hK.hasFiniteIntegral).ne
+     have hArA : (∫⁻ z, ‖K z‖ₑ) ^ (p.toReal - 1) * (∫⁻ z, ‖K z‖ₑ) = (∫⁻ z, ‖K z‖ₑ) ^ p.toReal := by
+       nth_rw 2 [← ENNReal.rpow_one (∫⁻ z, ‖K z‖ₑ)]
+diff --git a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/ConvL2.lean b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/ConvL2.lean
+index 6ff1a55..ab141ac 100644
+--- a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/ConvL2.lean
++++ b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/ConvL2.lean
+@@ -17,9 +17,16 @@ theorem kadj_integrable {K : En n → ℂ} (hK : Integrable K volume) : Integrab
+   · simp only [kadj, RCLike.norm_conj, le_refl]
+ 
+ theorem eLpNorm_kadj (K : En n → ℂ) : eLpNorm (kadj K) 1 volume = eLpNorm K 1 volume := by
+-  rw [eLpNorm_one_eq_lintegral_enorm, eLpNorm_one_eq_lintegral_enorm]
+-  simp only [kadj, RCLike.enorm_conj]
+-  exact lintegral_neg_eq_self (fun z => ‖K z‖ₑ)
++  change eLpNorm (star (K ∘ Neg.neg)) 1 volume = _
++  rw [eLpNorm_star]
++  have hneg := Measure.measurePreserving_neg (volume : Measure (En n))
++  by_cases h : AEStronglyMeasurable K volume
++  · exact eLpNorm_comp_measurePreserving h hneg
++  · have hn : ¬ AEStronglyMeasurable (K ∘ Neg.neg) volume := by
++      intro hm
++      apply h
++      simpa [Function.comp_def] using hm.comp_measurePreserving hneg
++    rw [eLpNorm_of_not_aestronglyMeasurable hn, eLpNorm_of_not_aestronglyMeasurable h]
+ 
+ theorem integrable_kop_of_integrable {K₁ K₂ : En n → ℂ} (h₁ : Integrable K₁ volume)
+     (h₂ : Integrable K₂ volume) : Integrable (kop K₁ K₂) volume := by
+@@ -86,7 +93,7 @@ theorem ae_integrable_kop_integrand {K f : En n → ℂ} (hK : Integrable K volu
+     ∀ᵐ x ∂volume, Integrable (fun z => K z * f (x - z)) volume := by
+   have hKm := hK.aestronglyMeasurable
+   have hint : ∫⁻ x, (∫⁻ z, ‖K z‖ₑ * ‖f (x - z)‖ₑ) ^ 2 ≠ ⊤ := by
+-    refine ne_top_of_le_ne_top ?_ (lintegral_lintegral_kop_enorm_sq_le hKm hf.1)
++    refine ne_top_of_le_ne_top ?_ (lintegral_lintegral_kop_enorm_sq_le hKm hf.aestronglyMeasurable)
+     refine ENNReal.mul_ne_top
+       (ENNReal.pow_ne_top (hasFiniteIntegral_iff_enorm.mp hK.hasFiniteIntegral).ne) ?_
+     have h2 := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top (p := (2 : ℝ≥0∞)) (f := f)
+@@ -97,13 +104,13 @@ theorem ae_integrable_kop_integrand {K f : En n → ℂ} (hK : Integrable K volu
+     have h1 : AEMeasurable (fun p : En n × En n => ‖K p.2‖ₑ) (volume.prod volume) :=
+       hKm.enorm.comp_snd
+     have h2 : AEStronglyMeasurable (fun p : En n × En n => f (p.1 - p.2)) (volume.prod volume) :=
+-      hf.1.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_of_right_invariant volume volume)
++      hf.aestronglyMeasurable.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_of_right_invariant volume volume)
+     exact (h1.mul h2.enorm).lintegral_prod_right'.pow_const 2
+   filter_upwards [ae_lt_top' hmeas hint] with x hx
+   have hlt : ∫⁻ z, ‖K z‖ₑ * ‖f (x - z)‖ₑ < ⊤ := by
+     rw [ENNReal.pow_lt_top_iff] at hx
+     exact hx.resolve_right two_ne_zero
+-  refine ⟨hKm.mul (hf.1.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)), ?_⟩
++  refine ⟨hKm.mul (hf.aestronglyMeasurable.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)), ?_⟩
+   rw [hasFiniteIntegral_iff_enorm]
+   simp_rw [enorm_mul]
+   exact hlt
+@@ -117,10 +124,10 @@ theorem kop_aestronglyMeasurable' {K f : En n → ℂ} (hK : AEStronglyMeasurabl
+ 
+ theorem memLp_two_kop {K : En n → ℂ} (hK : Integrable K volume) {f : En n → ℂ} (hf : MemLp f 2 volume) :
+     MemLp (kop K f) 2 volume ∧ eLpNorm (kop K f) 2 volume ≤ eLpNorm K 1 volume * eLpNorm f 2 volume := by
+-  have hbd := kop_L2_of_integrable_aux hK hf.1 2 one_le_two
+-  refine ⟨⟨kop_aestronglyMeasurable' hK.aestronglyMeasurable hf.1, ?_⟩, hbd⟩
+-  refine lt_of_le_of_lt hbd (ENNReal.mul_lt_top ?_ hf.2)
+-  exact (memLp_one_iff_integrable.2 hK).2
++  have hbd := kop_L2_of_integrable_aux hK hf.aestronglyMeasurable 2 one_le_two
++  refine ⟨?_, hbd⟩
++  refine lt_of_le_of_lt hbd (ENNReal.mul_lt_top ?_ hf.eLpNorm_lt_top)
++  exact (memLp_one_iff_integrable.2 hK).eLpNorm_lt_top
+ 
+ theorem kop_add_ae {K f g : En n → ℂ} (hK : Integrable K volume) (hf : MemLp f 2 volume)
+     (hg : MemLp g 2 volume) : kop K (f + g) =ᵐ[volume] kop K f + kop K g := by
+@@ -173,7 +180,7 @@ theorem norm_convL2_le {K : En n → ℂ} (hK : Integrable K volume) :
+ 
+ theorem integrable_kop_triple_aux {f : En n → ℂ} (hf : MemLp f 2 volume) :
+     ∫⁻ x, ‖f x‖ₑ ^ 2 < ⊤ := by
+-  have h := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hf.2
++  have h := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hf.eLpNorm_lt_top
+   simpa only [ENNReal.toReal_ofNat, ENNReal.rpow_two] using h
+ 
+ theorem integrable_kop_triple {K f g : En n → ℂ} (hK : Integrable K volume) (hf : MemLp f 2 volume)
+@@ -184,22 +191,22 @@ theorem integrable_kop_triple {K f g : En n → ℂ} (hK : Integrable K volume)
+       (fun p : En n × En n => K (p.1 - p.2) * f p.2 * starRingEnd ℂ (g p.1)) (volume.prod volume) := by
+     refine ((hKm.comp_quasiMeasurePreserving
+       (quasiMeasurePreserving_sub_of_right_invariant volume volume)).mul
+-      (hf.1.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)).mul ?_
++      (hf.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)).mul ?_
+     exact Complex.continuous_conj.comp_aestronglyMeasurable
+-      (hg.1.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst)
++      (hg.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst)
+   refine ⟨hasm, ?_⟩
+   have hmeas : AEMeasurable (Function.uncurry fun (x z : En n) => ‖K z‖ₑ * ‖f (x - z)‖ₑ)
+       (volume.prod volume) := by
+     have h1 : AEMeasurable (fun p : En n × En n => ‖K p.2‖ₑ) (volume.prod volume) :=
+       hKm.enorm.comp_snd
+     have h2 : AEStronglyMeasurable (fun p : En n × En n => f (p.1 - p.2)) (volume.prod volume) :=
+-      hf.1.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_of_right_invariant volume volume)
++      hf.aestronglyMeasurable.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_of_right_invariant volume volume)
+     exact h1.mul h2.enorm
+   have hF : AEMeasurable (fun x : En n => ∫⁻ z, ‖K z‖ₑ * ‖f (x - z)‖ₑ) volume :=
+     hmeas.lintegral_prod_right'
+   have hKfin : (∫⁻ z, ‖K z‖ₑ) < ⊤ := hasFiniteIntegral_iff_enorm.mp hK.hasFiniteIntegral
+   have hFsq : ∫⁻ x, (∫⁻ z, ‖K z‖ₑ * ‖f (x - z)‖ₑ) ^ 2 < ⊤ :=
+-    lt_of_le_of_lt (lintegral_lintegral_kop_enorm_sq_le hKm hf.1)
++    lt_of_le_of_lt (lintegral_lintegral_kop_enorm_sq_le hKm hf.aestronglyMeasurable)
+       (ENNReal.mul_lt_top (ENNReal.pow_lt_top hKfin) (integrable_kop_triple_aux hf))
+   have hg2 : ∫⁻ x, ‖g x‖ₑ ^ 2 < ⊤ := integrable_kop_triple_aux hg
+   unfold HasFiniteIntegral
+@@ -216,7 +223,7 @@ theorem integrable_kop_triple {K f g : En n → ℂ} (hK : Integrable K volume)
+         ring
+     _ ≤ (∫⁻ x, ‖g x‖ₑ ^ 2) ^ (1 / (2 : ℝ)) *
+           (∫⁻ x, (∫⁻ z, ‖K z‖ₑ * ‖f (x - z)‖ₑ) ^ 2) ^ (1 / (2 : ℝ)) := by
+-        have := ENNReal.lintegral_mul_le_Lp_mul_Lq volume Real.HolderConjugate.two_two hg.1.enorm hF
++        have := ENNReal.lintegral_mul_le_Lp_mul_Lq volume Real.HolderConjugate.two_two hg.aestronglyMeasurable.enorm hF
+         simpa only [Pi.mul_apply, ENNReal.rpow_two] using this
+     _ < ⊤ := ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (by norm_num) hg2.ne)
+           (ENNReal.rpow_lt_top_of_nonneg (by norm_num) hFsq.ne)
+@@ -311,20 +318,20 @@ theorem kop_kop_ae_aux3 {w : En n → ℝ≥0∞} {f : En n → ℂ} (hw : AEMea
+       (volume.prod volume) := by
+     have h1 : AEMeasurable (fun p : En n × En n => w p.2) (volume.prod volume) := hw.comp_snd
+     have h2 : AEStronglyMeasurable (fun p : En n × En n => f (p.1 - p.2)) (volume.prod volume) :=
+-      hf.1.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_of_right_invariant volume volume)
++      hf.aestronglyMeasurable.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_of_right_invariant volume volume)
+     exact h1.mul h2.enorm
+   have hΦ : AEMeasurable (fun x : En n => ∫⁻ z, w z * ‖f (x - z)‖ₑ) volume :=
+     hmeas.lintegral_prod_right'
+   have hf2 : ∫⁻ x, ‖f x‖ₑ ^ 2 < ⊤ := by
+-    have h := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hf.2
++    have h := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hf.eLpNorm_lt_top
+     simpa only [ENNReal.toReal_ofNat, ENNReal.rpow_two] using h
+   have hsq : ∫⁻ x, (∫⁻ z, w z * ‖f (x - z)‖ₑ) ^ 2 < ⊤ := by
+     calc ∫⁻ x, (∫⁻ z, w z * ‖f (x - z)‖ₑ) ^ 2
+         ≤ ∫⁻ x, (∫⁻ z, w z) * ∫⁻ z, w z * ‖f (x - z)‖ₑ ^ 2 :=
+-          lintegral_mono fun x => kop_kop_ae_aux1 hw hf.1 x
++          lintegral_mono fun x => kop_kop_ae_aux1 hw hf.aestronglyMeasurable x
+       _ = (∫⁻ z, w z) * ∫⁻ x, ∫⁻ z, w z * ‖f (x - z)‖ₑ ^ (2 : ℝ) := by
+           rw [lintegral_const_mul' _ _ hwfin.ne]; simp only [ENNReal.rpow_two]
+-      _ = (∫⁻ z, w z) * ((∫⁻ z, w z) * ∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) := by rw [kop_kop_ae_aux2 hw hf.1 2]
++      _ = (∫⁻ z, w z) * ((∫⁻ z, w z) * ∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) := by rw [kop_kop_ae_aux2 hw hf.aestronglyMeasurable 2]
+       _ < ⊤ := by
+           simp only [ENNReal.rpow_two]
+           exact ENNReal.mul_lt_top hwfin (ENNReal.mul_lt_top hwfin hf2)
+@@ -358,7 +365,7 @@ theorem kop_kop_ae {K₁ K₂ f : En n → ℂ} (h₁ : Integrable K₁ volume)
+     refine ((hK₁m.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd).mul
+       (hK₂m.comp_quasiMeasurePreserving
+         (quasiMeasurePreserving_sub_of_right_invariant volume volume))).mul ?_
+-    exact (hf.1.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)).comp_quasiMeasurePreserving
++    exact (hf.aestronglyMeasurable.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)).comp_quasiMeasurePreserving
+       Measure.quasiMeasurePreserving_fst
+   have hFint : Integrable (Function.uncurry fun (u z : En n) => K₁ z * K₂ (u - z) * f (x - u))
+       (volume.prod volume) := by
+@@ -455,7 +462,7 @@ theorem convL2_sum_aux {K K' : En n → ℂ} (hK : Integrable K volume) (hK' : I
+   subst h; rfl
+ 
+ theorem convL2_sum {ι : Type*} (s : Finset ι) (K : ι → En n → ℂ) (hK : ∀ i, Integrable (K i) volume) :
+-    convL2 (∑ i ∈ s, K i) (integrable_finset_sum' s fun i _ => hK i) = ∑ i ∈ s, convL2 (K i) (hK i) := by
++    convL2 (∑ i ∈ s, K i) (integrable_finsetSum' s fun i _ => hK i) = ∑ i ∈ s, convL2 (K i) (hK i) := by
+   classical
+   refine Finset.induction_on s ?_ ?_
+   · rw [Finset.sum_empty (f := fun i => convL2 (K i) (hK i)),
+@@ -469,8 +476,8 @@ theorem convL2_sum {ι : Type*} (s : Finset ι) (K : ι → En n → ℂ) (hK :
+     simp
+   · intro a s ha ih
+     rw [Finset.sum_insert (f := fun i => convL2 (K i) (hK i)) ha,
+-      convL2_sum_aux _ ((hK a).add (integrable_finset_sum' s fun i _ => hK i))
+-        (Finset.sum_insert (f := K) ha), convL2_add (hK a) (integrable_finset_sum' s fun i _ => hK i), ih]
++      convL2_sum_aux _ ((hK a).add (integrable_finsetSum' s fun i _ => hK i))
++        (Finset.sum_insert (f := K) ha), convL2_add (hK a) (integrable_finsetSum' s fun i _ => hK i), ih]
+ 
+ theorem L2Bound_sum_of_convL2 {ι : Type*} (s : Finset ι) (K : ι → En n → ℂ)
+     (hK : ∀ i, Integrable (K i) volume) {B : ℝ} (hB : 0 ≤ B)
+diff --git a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Dyadic.lean b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Dyadic.lean
+index 6b85d1c..96264ce 100644
+--- a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Dyadic.lean
++++ b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Dyadic.lean
+@@ -213,7 +213,7 @@ theorem czCubes_avg_le {f : En n → ℂ} (hf : BCS f) {t : ℝ} {i : ℤ × (Fi
+     ring
+   have hmono : ∫ x in dcube k m, ‖f x‖ ≤ ∫ x in dcube (k - 1) (dcubeIdx (k - 1) (dcubeCenter k m)), ‖f x‖ :=
+     setIntegral_mono_set hf.integrable.norm.integrableOn (ae_of_all _ fun x => norm_nonneg _)
+-      hsub.eventuallyLE
++      (ae_of_all _ fun _ h => hsub h)
+   calc ∫ x in dcube k m, ‖f x‖ ≤ _ := hmono
+     _ ≤ _ := hgood
+     _ = 2 ^ n * t * (volume (dcube k m)).toReal := by rw [hvol]; ring
+@@ -360,7 +360,7 @@ theorem ae_tendsto_average_dcube_aux2 {g : En n → ℝ} (hg : LocallyIntegrable
+       ≤ ∫ y in closedBall x (Real.sqrt n * (2 : ℝ) ^ (-k)), ‖g y - g x‖ :=
+     (norm_integral_le_integral_norm _).trans
+       (setIntegral_mono_set (hgB.sub (integrableOn_const hBt)).norm
+-        (ae_of_all _ fun _ => norm_nonneg _) hQB.eventuallyLE)
++        (ae_of_all _ fun _ => norm_nonneg _) (ae_of_all _ fun _ h => hQB h))
+   rw [hVB]
+   have hC : 0 < Real.sqrt n ^ n * (volume (ball (0 : En n) 1)).toReal *
+       (volume : Measure (En n)).real (dcube k (dcubeIdx k x)) := by
+@@ -550,7 +550,8 @@ theorem eLpNorm_one_czGood_le {f : En n → ℂ} (hf : BCS f) {t : ℝ} (ht : 0
+     eLpNorm (czGood f t) 1 volume ≤ eLpNorm f 1 volume := by
+   have hU : MeasurableSet (⋃ i ∈ czCubes f t, dcube i.1 i.2) :=
+     MeasurableSet.biUnion (Set.to_countable _) fun i _ => dcube_measurableSet _ _
+-  rw [eLpNorm_one_eq_lintegral_enorm, eLpNorm_one_eq_lintegral_enorm,
++  rw [eLpNorm_one_eq_lintegral_eNorm (czGood_aestronglyMeasurable hf t),
++    eLpNorm_one_eq_lintegral_eNorm hf.1,
+     ← lintegral_add_compl (fun x => ‖czGood f t x‖ₑ) hU, ← lintegral_add_compl (fun x => ‖f x‖ₑ) hU]
+   have hc : ∫⁻ x in (⋃ i ∈ czCubes f t, dcube i.1 i.2)ᶜ, ‖czGood f t x‖ₑ
+       = ∫⁻ x in (⋃ i ∈ czCubes f t, dcube i.1 i.2)ᶜ, ‖f x‖ₑ :=
+@@ -569,7 +570,8 @@ theorem eLpNorm_one_czGood_le {f : En n → ℂ} (hf : BCS f) {t : ℝ} (ht : 0
+ theorem eLpNorm_two_czGood_sq_le {f : En n → ℂ} (hf : BCS f) {t : ℝ} (ht : 0 < t) (hn : 0 < n) :
+     eLpNorm (czGood f t) 2 volume ^ 2 ≤ ENNReal.ofReal (2 ^ n * t) * eLpNorm f 1 volume := by
+   have h2 : eLpNorm (czGood f t) 2 volume ^ 2 = ∫⁻ x, ‖czGood f t x‖ₑ ^ 2 := by
+-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top, ENNReal.toReal_ofNat,
++    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
++      (czGood_aestronglyMeasurable hf t), ENNReal.toReal_ofNat,
+       ← ENNReal.rpow_two, ← ENNReal.rpow_mul]
+     norm_num
+   rw [h2]
+@@ -583,7 +585,7 @@ theorem eLpNorm_two_czGood_sq_le {f : En n → ℂ} (hf : BCS f) {t : ℝ} (ht :
+         exact ENNReal.ofReal_le_ofReal hx
+     _ = ENNReal.ofReal (2 ^ n * t) * ∫⁻ x, ‖czGood f t x‖ₑ := lintegral_const_mul' _ _ hC
+     _ ≤ ENNReal.ofReal (2 ^ n * t) * eLpNorm f 1 volume := by
+-        rw [← eLpNorm_one_eq_lintegral_enorm]
++        rw [← eLpNorm_one_eq_lintegral_eNorm (czGood_aestronglyMeasurable hf t)]
+         gcongr
+         exact eLpNorm_one_czGood_le hf ht
+ 
+diff --git a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Homogeneous.lean b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Homogeneous.lean
+index bd572d8..aa1e40d 100644
+--- a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Homogeneous.lean
++++ b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Homogeneous.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import EulerBlowup.Lit.CZ.CZCore.Basic
+ import EulerBlowup.Lit.CZ.CZCore.WeakType
+ import EulerBlowup.Lit.CZ.CZCore.CotlarStein
+@@ -80,6 +81,7 @@ theorem contDiffOn_homKer_aux2 {z : En n} (hz : z ≠ 0) :
+ 
+ theorem contDiffOn_homKer_aux3 {z : En n} (hz : z ≠ 0) :
+     {w : En n | 1 / 2 < ‖w‖ ∧ ‖w‖ < 2} ∈ 𝓝 (‖z‖⁻¹ • z) := by
++  change ({w : En n | 1 / 2 < ‖w‖} ∩ {w | ‖w‖ < 2}) ∈ 𝓝 (‖z‖⁻¹ • z)
+   refine ((isOpen_lt continuous_const continuous_norm).inter
+     (isOpen_lt continuous_norm continuous_const)).mem_nhds ⟨?_, ?_⟩
+   · show 1 / 2 < ‖‖z‖⁻¹ • z‖
+@@ -520,8 +522,9 @@ theorem shell_integral_fderiv_homogeneous_eq_zero {F : En n → ℂ} (hn : 1 ≤
+   have hKc : IsCompact ({z : En n | 1 ≤ ‖z‖} ∩ closedBall 0 2) :=
+     (isCompact_closedBall (0 : En n) 2).inter_left (isClosed_le continuous_const continuous_norm)
+   have hKm : MeasurableSet ({z : En n | 1 ≤ ‖z‖} ∩ closedBall 0 2) := hKc.measurableSet
+-  have hSm : MeasurableSet {z : En n | 1 < ‖z‖ ∧ ‖z‖ < 2} :=
+-    ((isOpen_lt continuous_const continuous_norm).inter
++  have hSm : MeasurableSet {z : En n | 1 < ‖z‖ ∧ ‖z‖ < 2} := by
++    change MeasurableSet ({z : En n | 1 < ‖z‖} ∩ {z | ‖z‖ < 2})
++    exact ((isOpen_lt continuous_const continuous_norm).inter
+       (isOpen_lt continuous_norm continuous_const)).measurableSet
+   have hK0 : ∀ z ∈ ({z : En n | 1 ≤ ‖z‖} ∩ closedBall 0 2), z ≠ 0 := by
+     intro z hz h0
+@@ -533,10 +536,12 @@ theorem shell_integral_fderiv_homogeneous_eq_zero {F : En n → ℂ} (hn : 1 ≤
+       continuousOn_const
+   have hzero : ∀ k : ℕ, ∫ z, fderiv ℝ F z v *
+       ((Real.smoothTransition (((k:ℝ) + 1) * (‖z‖ - 1)) *
+-        Real.smoothTransition (((k:ℝ) + 1) * (2 - ‖z‖)) : ℝ) : ℂ) = 0 := fun k =>
+-    shell_integral_fderiv_homogeneous_eq_zero_aux1 hF hhom v
++        Real.smoothTransition (((k:ℝ) + 1) * (2 - ‖z‖)) : ℝ) : ℂ) = 0 := by
++    intro k
++    have hz := shell_integral_fderiv_homogeneous_eq_zero_aux1 hF hhom v
+       (shell_integral_fderiv_homogeneous_eq_zero_aux2 k).1
+       (shell_integral_fderiv_homogeneous_eq_zero_aux2 k).2.1
++    exact hz
+   have hoff : ∀ (k : ℕ) (z : En n), z ∉ ({z : En n | 1 ≤ ‖z‖} ∩ closedBall 0 2) →
+       Real.smoothTransition (((k:ℝ) + 1) * (‖z‖ - 1)) *
+         Real.smoothTransition (((k:ℝ) + 1) * (2 - ‖z‖)) = 0 := by
+@@ -601,7 +606,7 @@ theorem lintegral_shell_rpow_le (n : ℕ) {a b : ℝ} (ha : 0 < a) (hab : a ≤
+     _ = ENNReal.ofReal (a ^ (-(n : ℝ))) * volume {x : En n | a ≤ ‖x‖ ∧ ‖x‖ ≤ b} :=
+         setLIntegral_const _ _
+     _ ≤ ENNReal.ofReal (a ^ (-(n : ℝ))) * volume (closedBall (0 : En n) b) :=
+-        mul_le_mul_left' (measure_mono fun x hx => mem_closedBall_zero_iff.mpr hx.2) _
++        mul_le_mul_right (measure_mono fun x (hx : x ∈ {x : En n | a ≤ ‖x‖ ∧ ‖x‖ ≤ b}) => mem_closedBall_zero_iff.mpr hx.2) _
+     _ = ENNReal.ofReal (a ^ (-(n : ℝ))) * (ENNReal.ofReal (b ^ n) * volume (ball (0 : En n) 1)) := by
+         rw [Measure.addHaar_closedBall _ _ (ha.le.trans hab), finrank_euclideanSpace_fin]
+     _ = ENNReal.ofReal ((b / a) ^ n) * volume (ball (0 : En n) 1) := by
+@@ -653,7 +658,7 @@ theorem lintegral_compl_ball_rpow_le (n : ℕ) :
+       have h3 : IntegrableOn (fun y : ℝ => y ^ (n - 1) • g y) (Ioi a) :=
+         (integrableOn_congr_fun (fun y hy => hpt y hy) measurableSet_Ioi).mpr h2
+       have h4 : IntegrableOn (fun y : ℝ => y ^ (n - 1) • g y) (Iic a) :=
+-        (integrableOn_congr_fun (fun y hy => hzero y (fun h => not_lt.mpr hy h))
++        (integrableOn_congr_fun (fun y hy => hzero y (fun h => not_lt.mpr (mem_Iic.mp hy) (mem_Ioi.mp h)))
+           measurableSet_Iic).mpr integrableOn_zero
+       exact (h4.union h3).mono_set fun y _ => (le_or_gt y a).elim Or.inl Or.inr
+     have hint : Integrable (fun x : En n => g ‖x‖) volume := by
+@@ -703,7 +708,7 @@ theorem lintegral_thin_shell_rpow_le (n : ℕ) :
+       _ ≤ ENNReal.ofReal (((c + r) / max (c - r) (2 * r)) ^ n) * volume (ball (0 : En n) 1) :=
+           lintegral_shell_rpow_le n ha hab
+       _ ≤ ENNReal.ofReal (2 ^ n) * volume (ball (0 : En n) 1) :=
+-          mul_le_mul_right' (ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ h1 hba n)) _
++          mul_le_mul_left (ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ h1 hba n)) _
+       _ = ENNReal.ofReal (2 ^ n * (volume (ball (0 : En n) 1)).toReal) := by
+           rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal measure_ball_lt_top.ne]
+ 
+@@ -839,8 +844,9 @@ theorem kadj_aux_fderiv {L : ℝ} {Ω : En n → ℂ} (h : AngularPart L Ω) (z
+     HasFDerivAt (fun z => starRingEnd ℂ (Ω (-z)))
+       ((Complex.conjCLE : ℂ →L[ℝ] ℂ).comp ((fderiv ℝ Ω (-z)).comp
+         (-ContinuousLinearMap.id ℝ (En n)))) z := by
+-  have hopen : IsOpen {z : En n | 1 / 2 < ‖z‖ ∧ ‖z‖ < 2} :=
+-    (isOpen_lt continuous_const continuous_norm).inter (isOpen_lt continuous_norm continuous_const)
++  have hopen : IsOpen {z : En n | 1 / 2 < ‖z‖ ∧ ‖z‖ < 2} := by
++    change IsOpen ({z : En n | 1 / 2 < ‖z‖} ∩ {z | ‖z‖ < 2})
++    exact (isOpen_lt continuous_const continuous_norm).inter (isOpen_lt continuous_norm continuous_const)
+   have hmem : -z ∈ {z : En n | 1 / 2 < ‖z‖ ∧ ‖z‖ < 2} := by
+     refine ⟨?_, ?_⟩ <;> simp [norm_neg, hz] <;> norm_num
+   have hd : DifferentiableAt ℝ Ω (-z) :=
+@@ -853,8 +859,9 @@ theorem kadj_aux_fderiv {L : ℝ} {Ω : En n → ℂ} (h : AngularPart L Ω) (z
+ 
+ theorem AngularPart.kadj {L : ℝ} {Ω : En n → ℂ} (h : AngularPart L Ω) :
+     AngularPart L (fun z => starRingEnd ℂ (Ω (-z))) := by
+-  have hopen : IsOpen {z : En n | 1 / 2 < ‖z‖ ∧ ‖z‖ < 2} :=
+-    (isOpen_lt continuous_const continuous_norm).inter (isOpen_lt continuous_norm continuous_const)
++  have hopen : IsOpen {z : En n | 1 / 2 < ‖z‖ ∧ ‖z‖ < 2} := by
++    change IsOpen ({z : En n | 1 / 2 < ‖z‖} ∩ {z | ‖z‖ < 2})
++    exact (isOpen_lt continuous_const continuous_norm).inter (isOpen_lt continuous_norm continuous_const)
+   refine ⟨?_, ?_, ?_, ?_⟩
+   ·
+     have hneg : ContDiffOn ℝ 1 (fun z : En n => -z) {z : En n | 1 / 2 < ‖z‖ ∧ ‖z‖ < 2} :=
+@@ -885,8 +892,9 @@ theorem AngularPart.kadj {L : ℝ} {Ω : En n → ℂ} (h : AngularPart L Ω) :
+       _ = L := by ring
+   ·
+     set S : Set (En n) := {z : En n | 1 < ‖z‖ ∧ ‖z‖ < 2} with hS
+-    have hSm : MeasurableSet S :=
+-      (measurableSet_lt measurable_const measurable_norm).inter
++    have hSm : MeasurableSet S := by
++      change MeasurableSet ({z : En n | 1 < ‖z‖} ∩ {z | ‖z‖ < 2})
++      exact (measurableSet_lt measurable_const measurable_norm).inter
+         (measurableSet_lt measurable_norm measurable_const)
+     rw [← kadj_homKer]
+     have hind : ∀ z : En n, S.indicator (NS.Lit.CZ.kadj (homKer Ω)) z =
+@@ -922,11 +930,13 @@ theorem eLpNorm_truncate_homKer_le (n : ℕ) (L : ℝ) (hL : 0 ≤ L) :
+   intro Ω hΩ ε R hε hR
+   set S : Set (En n) := {z : En n | ε < ‖z‖ ∧ ‖z‖ < R} with hS
+   set S' : Set (En n) := {z : En n | ε ≤ ‖z‖ ∧ ‖z‖ ≤ 4 * ε} with hS'
+-  have hSm : MeasurableSet S :=
+-    (measurableSet_lt measurable_const measurable_norm).inter
++  have hSm : MeasurableSet S := by
++    change MeasurableSet ({z : En n | ε < ‖z‖} ∩ {z | ‖z‖ < R})
++    exact (measurableSet_lt measurable_const measurable_norm).inter
+       (measurableSet_lt measurable_norm measurable_const)
+   have hSS' : S ⊆ S' := fun z hz => ⟨hz.1.le, hz.2.le.trans hR⟩
+-  rw [eLpNorm_one_eq_lintegral_enorm, truncate_eq_indicator]
++  rw [eLpNorm_one_eq_lintegral_eNorm (truncate_homKer_integrable hΩ hε R).aestronglyMeasurable,
++    truncate_eq_indicator]
+   simp_rw [enorm_indicator_eq_indicator_enorm]
+   rw [lintegral_indicator hSm]
+   have hbd : ∀ z ∈ S, ‖homKer Ω z‖ₑ ≤ ENNReal.ofReal L * ENNReal.ofReal (‖z‖ ^ (-(n : ℝ))) := by
+@@ -968,8 +978,9 @@ theorem integral_truncate_homKer_two_mul {L : ℝ} {Ω : En n → ℂ} (h : Angu
+   rw [hd] at hs
+   simp_rw [integral_truncate_homKer_two_mul_aux_scale Ω hε] at hs
+   rw [integral_const_mul] at hs
+-  have hmeas : MeasurableSet {z : En n | 1 < ‖z‖ ∧ ‖z‖ < 2} :=
+-    (measurableSet_lt measurable_const measurable_norm).inter
++  have hmeas : MeasurableSet {z : En n | 1 < ‖z‖ ∧ ‖z‖ < 2} := by
++    change MeasurableSet ({z : En n | 1 < ‖z‖} ∩ {z | ‖z‖ < 2})
++    exact (measurableSet_lt measurable_const measurable_norm).inter
+       (measurableSet_lt measurable_norm measurable_const)
+   have h12 : ∫ w, truncate (homKer Ω) 1 2 w = 0 := by
+     rw [truncate_eq_indicator, integral_indicator hmeas]
+@@ -1422,9 +1433,13 @@ theorem eLpNorm_shellKer_sub_le (n : ℕ) (hn : 0 < n) (L : ℝ) (hL : 0 ≤ L)
+   set a : ℝ := (2 : ℝ) ^ j with hadef
+   have hshell : shellKer Ω j = truncate (homKer Ω) a (2 * a) := by
+     simp only [shellKer, h2a, hadef]
+-  rw [hshell, eLpNorm_one_eq_lintegral_enorm]
++  rw [hshell]
+   set f := truncate (homKer Ω) a (2 * a) with hf
+   have hfI : Integrable f volume := truncate_homKer_integrable hΩ ha _
++  have hfm := hfI.aestronglyMeasurable
++  rw [eLpNorm_one_eq_lintegral_eNorm (f := fun x => f (x - y) - f x)
++    ((hfm.comp_quasiMeasurePreserving
++    (measurePreserving_sub_right volume y).quasiMeasurePreserving).sub hfm)]
+   have hpos : 0 ≤ (8 * Ct + 2 * Cmv * Ccb + 2 ^ (n + 1) * L * Cv * (1 + 2 ^ (n - 1))) * ‖y‖ / a := by
+     positivity
+   by_cases hy0 : y = 0
+@@ -1434,7 +1449,7 @@ theorem eLpNorm_shellKer_sub_le (n : ℕ) (hn : 0 < n) (L : ℝ) (hL : 0 ≤ L)
+   ·
+     calc ∫⁻ x, ‖f (x - y) - f x‖ₑ ≤ 2 * ∫⁻ x, ‖f x‖ₑ :=
+           eLpNorm_shellKer_sub_le_aux_trivial f hfI.aestronglyMeasurable y
+-      _ = 2 * eLpNorm f 1 volume := by rw [eLpNorm_one_eq_lintegral_enorm]
++      _ = 2 * eLpNorm f 1 volume := by rw [eLpNorm_one_eq_lintegral_eNorm hfm]
+       _ ≤ 2 * ENNReal.ofReal Ct := by
+           gcongr; exact hCt Ω hΩ a (2 * a) ha (by linarith)
+       _ = ENNReal.ofReal (2 * Ct) := by
+@@ -1448,8 +1463,9 @@ theorem eLpNorm_shellKer_sub_le (n : ℕ) (hn : 0 < n) (L : ℝ) (hL : 0 ≤ L)
+           nlinarith
+   ·
+     set S : Set (En n) := {z : En n | a < ‖z‖ ∧ ‖z‖ < 2 * a} with hS
+-    have hSm : MeasurableSet S :=
+-      (measurableSet_lt measurable_const measurable_norm).inter
++    have hSm : MeasurableSet S := by
++      change MeasurableSet ({z : En n | a < ‖z‖} ∩ {z | ‖z‖ < 2 * a})
++      exact (measurableSet_lt measurable_const measurable_norm).inter
+         (measurableSet_lt measurable_norm measurable_const)
+     have hK : AEStronglyMeasurable (homKer Ω) volume := aestronglyMeasurable_homKer hΩ
+     have hqmp := (measurePreserving_sub_right (volume : Measure (En n)) y).quasiMeasurePreserving
+@@ -1520,7 +1536,8 @@ theorem eLpNorm_conv_le_of_integral_right_eq_zero {F g : En n → ℂ} (hF : Int
+         ((volume : Measure (En n)).prod volume) :=
+       hg.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
+     exact (h1.sub h2).enorm.mul h3.enorm
+-  rw [eLpNorm_one_eq_lintegral_enorm]
++  rw [eLpNorm_one_eq_lintegral_eNorm
++    (hF.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) hg).aestronglyMeasurable]
+   calc ∫⁻ x, ‖(F ⋆[ContinuousLinearMap.mul ℂ ℂ, (volume : Measure (En n))] g) x‖ₑ
+       ≤ ∫⁻ x, ∫⁻ y, ‖F (x - y) - F x‖ₑ * ‖g y‖ₑ :=
+         lintegral_mono (fun x => eLpNorm_conv_le_of_integral_right_eq_zero_aux_pt hg hg0 x)
+@@ -1528,7 +1545,9 @@ theorem eLpNorm_conv_le_of_integral_right_eq_zero {F g : En n → ℂ} (hF : Int
+     _ = ∫⁻ y, ‖g y‖ₑ * eLpNorm (fun x => F (x - y) - F x) 1 volume := by
+         congr 1
+         funext y
+-        rw [lintegral_mul_const' _ _ enorm_ne_top, eLpNorm_one_eq_lintegral_enorm, mul_comm]
++        rw [lintegral_mul_const' _ _ enorm_ne_top, eLpNorm_one_eq_lintegral_eNorm
++          (f := fun x => F (x - y) - F x) ((hF.aestronglyMeasurable.comp_quasiMeasurePreserving
++            (measurePreserving_sub_right volume y).quasiMeasurePreserving).sub hF.aestronglyMeasurable), mul_comm]
+ 
+ theorem eLpNorm_conv_le_of_integral_left_eq_zero_aux_pt {F g : En n → ℂ}
+     (hF : Integrable F volume) (hF0 : ∫ t, F t = 0) (x : En n) :
+@@ -1565,7 +1584,8 @@ theorem eLpNorm_conv_le_of_integral_left_eq_zero {F g : En n → ℂ} (hF : Inte
+         ((volume : Measure (En n)).prod volume) :=
+       hF.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
+     exact h3.enorm.mul (h1.sub h2).enorm
+-  rw [eLpNorm_one_eq_lintegral_enorm]
++  rw [eLpNorm_one_eq_lintegral_eNorm
++    (hF.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) hg).aestronglyMeasurable]
+   calc ∫⁻ x, ‖(F ⋆[ContinuousLinearMap.mul ℂ ℂ, (volume : Measure (En n))] g) x‖ₑ
+       ≤ ∫⁻ x, ∫⁻ t, ‖F t‖ₑ * ‖g (x - t) - g x‖ₑ :=
+         lintegral_mono (fun x => eLpNorm_conv_le_of_integral_left_eq_zero_aux_pt hF hF0 x)
+@@ -1573,7 +1593,9 @@ theorem eLpNorm_conv_le_of_integral_left_eq_zero {F g : En n → ℂ} (hF : Inte
+     _ = ∫⁻ t, ‖F t‖ₑ * eLpNorm (fun x => g (x - t) - g x) 1 volume := by
+         congr 1
+         funext t
+-        rw [lintegral_const_mul' _ _ enorm_ne_top, eLpNorm_one_eq_lintegral_enorm]
++        rw [lintegral_const_mul' _ _ enorm_ne_top, eLpNorm_one_eq_lintegral_eNorm
++          (f := fun x => g (x - t) - g x) ((hg.aestronglyMeasurable.comp_quasiMeasurePreserving
++            (measurePreserving_sub_right volume t).quasiMeasurePreserving).sub hg.aestronglyMeasurable)]
+ 
+ theorem eLpNorm_shellKer_conv_shellKer_le_aux_two (j : ℤ) :
+     (0 : ℝ) < (2 : ℝ) ^ j ∧ (2 : ℝ) ^ j ≤ (2 : ℝ) ^ (j + 1) ∧ (2 : ℝ) ^ (j + 1) ≤ 4 * (2 : ℝ) ^ j ∧
+@@ -1631,7 +1653,7 @@ theorem eLpNorm_shellKer_conv_shellKer_le (n : ℕ) (hn : 0 < n) (L : ℝ) (hL :
+             (hCs Ω₂ h₂ j t))
+       _ = eLpNorm (shellKer Ω₁ i) 1 volume *
+             ENNReal.ofReal (Cs * (2 : ℝ) ^ (i + 1) / (2 : ℝ) ^ j) := by
+-          rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, eLpNorm_one_eq_lintegral_enorm]
++          rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, eLpNorm_one_eq_lintegral_eNorm hI1.aestronglyMeasurable]
+       _ ≤ ENNReal.ofReal Ct * ENNReal.ofReal (Cs * (2 : ℝ) ^ (i + 1) / (2 : ℝ) ^ j) := by
+           gcongr
+       _ = ENNReal.ofReal (2 * Ct * Cs * (2 : ℝ) ^ (-|i - j|)) := by
+@@ -1648,7 +1670,7 @@ theorem eLpNorm_shellKer_conv_shellKer_le (n : ℕ) (hn : 0 < n) (L : ℝ) (hL :
+             (hCs Ω₁ h₁ i y))
+       _ = eLpNorm (shellKer Ω₂ j) 1 volume *
+             ENNReal.ofReal (Cs * (2 : ℝ) ^ (j + 1) / (2 : ℝ) ^ i) := by
+-          rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, eLpNorm_one_eq_lintegral_enorm]
++          rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, eLpNorm_one_eq_lintegral_eNorm hI2.aestronglyMeasurable]
+       _ ≤ ENNReal.ofReal Ct * ENNReal.ofReal (Cs * (2 : ℝ) ^ (j + 1) / (2 : ℝ) ^ i) := by
+           gcongr
+       _ = ENNReal.ofReal (2 * Ct * Cs * (2 : ℝ) ^ (-|i - j|)) := by
+@@ -1658,7 +1680,7 @@ theorem eLpNorm_shellKer_conv_shellKer_le (n : ℕ) (hn : 0 < n) (L : ℝ) (hL :
+ 
+ theorem truncate_dyadic_ae_eq_sum (Ω : En n → ℂ) {a b : ℤ} (hab : a ≤ b) :
+     truncate (homKer Ω) ((2 : ℝ) ^ a) ((2 : ℝ) ^ b) =ᵐ[volume] ∑ j ∈ Finset.Ico a b, shellKer Ω j := by
+-  induction b, hab using Int.le_induction with
++  induction b, hab using Int.leInduction with
+   | base =>
+     refine Filter.Eventually.of_forall (fun z => ?_)
+     simp only [Finset.Ico_self, Finset.sum_empty, Pi.zero_apply, truncate]
+@@ -1690,13 +1712,13 @@ theorem LpBound_add {p : ℝ≥0∞} (hp : 1 ≤ p) {C₁ C₂ : ℝ} (hC₁ : 0
+   intro f hf
+   have heq : kop (K₁ + K₂) f = kop K₁ f + kop K₂ f := funext fun x => kop_add_kernel hK₁ hK₂ hf x
+   rw [heq, ENNReal.ofReal_add hC₁ hC₂, add_mul]
+-  exact (eLpNorm_add_le (kop_aestronglyMeasurable hK₁ hf) (kop_aestronglyMeasurable hK₂ hf) hp).trans
++  exact (eLpNorm_add_le hp).trans
+     (add_le_add (h₁ f hf) (h₂ f hf))
+ 
+ theorem LpBound_of_eLpNorm_le {p : ℝ≥0∞} (hp : 1 ≤ p) {C : ℝ} {K : En n → ℂ}
+     (hK : Integrable K volume) (hC : eLpNorm K 1 volume ≤ ENNReal.ofReal C) : LpBound p C K := by
+   intro f hf
+-  exact (kop_Lp_of_integrable hK hf p hp).trans (mul_le_mul_right' hC _)
++  exact (kop_Lp_of_integrable hK hf p hp).trans (mul_le_mul_left hC _)
+ 
+ theorem truncated_L2_dyadic_aux_geom :
+     HasSum (fun k : ℤ => (3 / 4 : ℝ) ^ k.natAbs) (4 + 3) := by
+@@ -2144,7 +2166,10 @@ theorem pvOp_Lp (n : ℕ) (hn : 0 < n) (L p : ℝ) (hL : 0 ≤ L) (hp : 1 < p) :
+     have hKi : LocallyIntegrable (truncate (homKer Ω) (1 / ((k : ℝ) + 2)) ((k : ℝ) + 2)) volume :=
+       (truncate_homKer_integrable hΩ (hεpos k) ((k : ℝ) + 2)).locallyIntegrable
+     exact kop_aestronglyMeasurable hKi (BCS.of_contDiff hφ hc)
+-  refine (Lp.eLpNorm_lim_le_liminf_eLpNorm hmeas (pvOp Ω φ) (Filter.Eventually.of_forall hlim)).trans
++  have hmeasLim : AEStronglyMeasurable (pvOp Ω φ) volume :=
++    aestronglyMeasurable_of_tendsto_ae atTop hmeas (Filter.Eventually.of_forall hlim)
++  refine (Lp.eLpNorm_lim_le_liminf_eLpNorm hmeas (pvOp Ω φ) hmeasLim
++    (Filter.Eventually.of_forall hlim)).trans
+     (Filter.liminf_le_of_frequently_le' (Filter.Eventually.of_forall fun k => ?_).frequently)
+   exact hC Ω hΩ _ _ (hεpos k) (hεR k) φ (BCS.of_contDiff hφ hc)
+ 
+@@ -2229,7 +2254,9 @@ theorem smoothTruncate_sub_truncate (n : ℕ) (L : ℝ) (hL : 0 ≤ L) :
+     hC Ω hΩ (ε / 2) ε (half_pos hε) (by linarith)
+   have hb2 : eLpNorm (truncate (homKer Ω) (R / 2) R) 1 volume ≤ ENNReal.ofReal C :=
+     hC Ω hΩ (R / 2) R (half_pos hR) (by linarith)
+-  rw [eLpNorm_one_eq_lintegral_enorm] at hb1 hb2 ⊢
++  rw [eLpNorm_one_eq_lintegral_eNorm hT1.aestronglyMeasurable] at hb1
++  rw [eLpNorm_one_eq_lintegral_eNorm hT2.aestronglyMeasurable] at hb2
++  rw [eLpNorm_one_eq_lintegral_eNorm hmeas]
+   calc ∫⁻ z, ‖(smoothTruncate χ (homKer Ω) ε R - truncate (homKer Ω) (ε / 2) R) z‖ₑ
+       ≤ ∫⁻ z, (‖truncate (homKer Ω) (ε / 2) ε z‖ₑ + ‖truncate (homKer Ω) (R / 2) R z‖ₑ) := by
+         refine lintegral_mono fun z => ?_
+diff --git a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Marcinkiewicz.lean b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Marcinkiewicz.lean
+index 4ba651d..a4a8ee2 100644
+--- a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Marcinkiewicz.lean
++++ b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/Marcinkiewicz.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import EulerBlowup.Lit.CZ.CZCore.Basic
+ set_option maxSynthPendingDepth 3
+ 
+@@ -75,9 +76,10 @@ theorem lintegral_enorm_rpow_cutBelow (f : En n → ℂ) (s : ℝ) {r : ℝ} (hr
+   · simp [ENNReal.zero_rpow_of_pos hr]
+   · rfl
+ 
+-theorem eLpNorm_top_cutBelow_le (f : En n → ℂ) {s : ℝ} (hs : 0 ≤ s) :
++theorem eLpNorm_top_cutBelow_le (f : En n → ℂ) {s : ℝ} (hs : 0 ≤ s)
++    (hf : AEStronglyMeasurable (cutBelow f s) volume) :
+     eLpNorm (cutBelow f s) ⊤ volume ≤ ENNReal.ofReal s := by
+-  rw [eLpNorm_exponent_top]
++  rw [eLpNorm_exponent_top hf]
+   exact eLpNormEssSup_le_of_ae_bound (Filter.Eventually.of_forall (norm_cutBelow_le f hs))
+ 
+ theorem meas_lt_norm_le_add {u v w : En n → ℂ} (h : ∀ᵐ x ∂volume, ‖u x‖ ≤ ‖v x‖ + ‖w x‖)
+@@ -127,12 +129,13 @@ theorem meas_lt_norm_le_rpow_mul_lintegral {g : En n → ℂ} (hg : AEStronglyMe
+         rw [div_eq_mul_inv, mul_comm, ← ENNReal.rpow_neg, ENNReal.ofReal_rpow_of_pos ht]
+ 
+ theorem lintegral_rpow_le_of_eLpNorm_le {g h : En n → ℂ} {r A : ℝ} (hr : 0 < r) (hA : 0 ≤ A)
++    (hg : AEStronglyMeasurable g volume) (hh : AEStronglyMeasurable h volume)
+     (hle : eLpNorm g (ENNReal.ofReal r) volume ≤
+       ENNReal.ofReal A * eLpNorm h (ENNReal.ofReal r) volume) :
+     ∫⁻ x, ‖g x‖ₑ ^ r ≤ ENNReal.ofReal (A ^ r) * ∫⁻ x, ‖h x‖ₑ ^ r := by
+   have hr0 : ENNReal.ofReal r ≠ 0 := (ENNReal.ofReal_pos.mpr hr).ne'
+-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 ENNReal.ofReal_ne_top,
+-    eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 ENNReal.ofReal_ne_top,
++  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 ENNReal.ofReal_ne_top hg,
++    eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 ENNReal.ofReal_ne_top hh,
+     ENNReal.toReal_ofReal hr.le] at hle
+   have h1 := ENNReal.rpow_le_rpow hle hr.le
+   rwa [← ENNReal.rpow_mul, one_div_mul_cancel hr.ne', ENNReal.rpow_one,
+@@ -140,12 +143,13 @@ theorem lintegral_rpow_le_of_eLpNorm_le {g h : En n → ℂ} {r A : ℝ} (hr : 0
+     ENNReal.rpow_one, ENNReal.ofReal_rpow_of_nonneg hA hr.le] at h1
+ 
+ theorem eLpNorm_le_of_lintegral_rpow_le {g h : En n → ℂ} {p C : ℝ} (hp : 0 < p) (hC : 0 ≤ C)
++    (hg : AEStronglyMeasurable g volume) (hh : AEStronglyMeasurable h volume)
+     (hle : ∫⁻ x, ‖g x‖ₑ ^ p ≤ ENNReal.ofReal C * ∫⁻ x, ‖h x‖ₑ ^ p) :
+     eLpNorm g (ENNReal.ofReal p) volume ≤
+       ENNReal.ofReal (C ^ (1 / p)) * eLpNorm h (ENNReal.ofReal p) volume := by
+   have hp0 : ENNReal.ofReal p ≠ 0 := (ENNReal.ofReal_pos.mpr hp).ne'
+-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top,
+-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hp.le]
++  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top hg,
++    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top hh, ENNReal.toReal_ofReal hp.le]
+   have h1 := ENNReal.rpow_le_rpow hle (z := 1 / p) (by positivity)
+   rwa [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
+     ENNReal.ofReal_rpow_of_nonneg hC (by positivity)] at h1
+@@ -342,14 +346,14 @@ theorem lintegral_rpow_eq_layercake {u : En n → ℝ≥0∞} (hu : AEMeasurable
+     volume {x | ENNReal.ofReal s < u x} * ENNReal.ofReal (s ^ (p - 1))
+   congr 1
+   refine measure_congr (hae.mono fun x hx => ?_)
+-  show (s < g x) = (ENNReal.ofReal s < u x)
++  show (s < g x) ↔ (ENNReal.ofReal s < u x)
+   rw [hx, ENNReal.ofReal_lt_ofReal_iff_of_nonneg hs.le]
+ 
+ theorem ae_ne_top_of_weak {u : En n → ℝ≥0∞} {A : ℝ} {M : ℝ≥0∞} (hM : M ≠ ⊤)
+     (h : ∀ t : ℝ, 0 < t → volume {x | ENNReal.ofReal t < u x} ≤ ENNReal.ofReal (A / t) * M) :
+     ∀ᵐ x ∂volume, u x ≠ ⊤ := by
+   have hsub : ∀ t : ℝ, 0 < t → volume {x | u x = ⊤} ≤ ENNReal.ofReal (A / t) * M := fun t ht =>
+-    (measure_mono fun x (hx : u x = ⊤) =>
++    (measure_mono (s := {x | u x = ⊤}) (t := {x | ENNReal.ofReal t < u x}) fun {x} (hx : u x = ⊤) =>
+       show ENNReal.ofReal t < u x by rw [hx]; exact ENNReal.ofReal_lt_top).trans (h t ht)
+   have htend : Tendsto (fun t : ℝ => ENNReal.ofReal (A / t) * M) atTop (𝓝 0) := by
+     have h1 : Tendsto (fun t : ℝ => A / t) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
+@@ -386,7 +390,7 @@ theorem meas_lt_T_le_weak_add_strong {r A₁ Ar : ℝ} (hr : 0 < r) (hA₁ : 0 
+   have h2 : volume {x | s / 2 < ‖T (cutAbove f s) x‖} ≤
+       ENNReal.ofReal (2 * A₁ / s) * ∫⁻ x, (if s < ‖f x‖ then ‖f x‖ₑ else 0) := by
+     have key := hweak _ hfa (s / 2) hs2
+-    rw [eLpNorm_one_eq_lintegral_enorm, hc] at key
++    rw [eLpNorm_one_eq_lintegral_eNorm hfa.aesm, hc] at key
+     simp_rw [enorm_cutAbove] at key
+     exact key
+   have hreal : (s / 2) ^ (-r) * Ar ^ r = (2 * Ar) ^ r * s ^ (-r) := by
+@@ -403,7 +407,7 @@ theorem meas_lt_T_le_weak_add_strong {r A₁ Ar : ℝ} (hr : 0 < r) (hA₁ : 0 
+       _ ≤ ENNReal.ofReal ((s / 2) ^ (-r)) *
+             (ENNReal.ofReal (Ar ^ r) * ∫⁻ x, ‖cutBelow f s x‖ₑ ^ r) := by
+           gcongr
+-          exact lintegral_rpow_le_of_eLpNorm_le hr hAr (hstrong _ hfb)
++          exact lintegral_rpow_le_of_eLpNorm_le hr hAr (hT _ hfb) hfb.aesm (hstrong _ hfb)
+       _ = ENNReal.ofReal ((2 * Ar) ^ r * s ^ (-r)) *
+             ∫⁻ x, (if s < ‖f x‖ then 0 else ‖f x‖ₑ ^ r) := by
+           rw [lintegral_enorm_rpow_cutBelow f s hr, ← mul_assoc,
+@@ -434,7 +438,7 @@ theorem meas_lt_T_le_weak_of_Linfty {A₁ Ainf γ : ℝ} (hA₁ : 0 ≤ A₁) (h
+     calc ENNReal.ofReal Ainf * eLpNorm (cutBelow f (γ * s)) ⊤ volume
+         ≤ ENNReal.ofReal Ainf * ENNReal.ofReal (γ * s) := by
+           gcongr
+-          exact eLpNorm_top_cutBelow_le f hγs
++          exact eLpNorm_top_cutBelow_le f hγs hfb.aesm
+       _ = ENNReal.ofReal (Ainf * (γ * s)) := (ENNReal.ofReal_mul hAinf).symm
+       _ ≤ ENNReal.ofReal (s / 2) := ENNReal.ofReal_le_ofReal hAs
+   have h1 : volume {x | ENNReal.ofReal s < T f x} ≤
+@@ -515,7 +519,7 @@ theorem marcinkiewicz_weak11_strong_lintegral {p r A₁ Ar : ℝ} (hp : 1 < p) (
+   calc ENNReal.ofReal p * ∫⁻ s in Ioi 0, volume {x | s < ‖T f x‖} * ENNReal.ofReal (s ^ (p - 1))
+       ≤ ENNReal.ofReal p * ∫⁻ s in Ioi 0,
+           (ENNReal.ofReal (2 * A₁) * Ia s + ENNReal.ofReal ((2 * Ar) ^ r) * Ib s) :=
+-        mul_le_mul_left' (lintegral_mono_ae hbound) _
++        mul_le_mul_right (lintegral_mono_ae hbound) _
+     _ = ENNReal.ofReal p * (ENNReal.ofReal (2 * A₁) *
+           (ENNReal.ofReal (1 ^ (1 - p) / (p - 1)) * ∫⁻ x, ‖f x‖ₑ ^ p) +
+           ENNReal.ofReal ((2 * Ar) ^ r) * (ENNReal.ofReal (1 / (r - p)) * ∫⁻ x, ‖f x‖ₑ ^ p)) := by
+@@ -548,7 +552,7 @@ theorem marcinkiewicz_weak11_strong (n : ℕ) (p r A₁ Ar : ℝ) (hp : 1 < p) (
+   have hrp : 0 < r - p := sub_pos.mpr hpr
+   refine ⟨(p * (2 * A₁ / (p - 1) + (2 * Ar) ^ r / (r - p))) ^ (1 / p), by positivity, ?_⟩
+   intro T hT hsub hweak hstrong f hf
+-  exact eLpNorm_le_of_lintegral_rpow_le hp0 (by positivity)
++  exact eLpNorm_le_of_lintegral_rpow_le hp0 (by positivity) (hT f hf) hf.aesm
+     (marcinkiewicz_weak11_strong_lintegral hp hpr hA₁ hAr T hT hsub hweak hstrong hf)
+ 
+ theorem marcinkiewicz_weak11_Linfty_aux {f : En n → ℂ}
+@@ -608,7 +612,7 @@ theorem marcinkiewicz_weak11_Linfty (n : ℕ) (p A₁ Ainf : ℝ) (hp : 1 < p) (
+   calc ENNReal.ofReal p * ∫⁻ s in Ioi 0,
+         volume {x | ENNReal.ofReal s < T f x} * ENNReal.ofReal (s ^ (p - 1))
+       ≤ ENNReal.ofReal p * ∫⁻ s in Ioi 0, ENNReal.ofReal (2 * A₁) * Ia s :=
+-        mul_le_mul_left' (lintegral_mono_ae hbound) _
++        mul_le_mul_right (lintegral_mono_ae hbound) _
+     _ = ENNReal.ofReal p * (ENNReal.ofReal (2 * A₁) *
+           (ENNReal.ofReal (γ ^ (1 - p) / (p - 1)) * ∫⁻ x, ‖f x‖ₑ ^ p)) := by
+         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+diff --git a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/WeakType.lean b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/WeakType.lean
+index e3989b6..6e5916a 100644
+--- a/euler-blowup/EulerBlowup/Lit/CZ/CZCore/WeakType.lean
++++ b/euler-blowup/EulerBlowup/Lit/CZ/CZCore/WeakType.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import EulerBlowup.Lit.CZ.CZCore.Basic
+ import EulerBlowup.Lit.CZ.CZCore.Dyadic
+ import EulerBlowup.Lit.CZ.CZCore.Marcinkiewicz
+@@ -94,7 +95,9 @@ theorem eLpNorm_le_iSup_truncBall {h : En n → ℂ} (hh : AEStronglyMeasurable
+   have hp0 : ENNReal.ofReal p ≠ 0 := by
+     rw [Ne, ENNReal.ofReal_eq_zero, not_le]; exact hp
+   have hpt : ENNReal.ofReal p ≠ ⊤ := ENNReal.ofReal_ne_top
+-  simp only [eLpNorm_eq_lintegral_rpow_enorm hp0 hpt, ENNReal.toReal_ofReal hp.le]
++  simp only [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hh,
++    fun N : ℕ => eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt
++      (truncBall_bcs hh (N : ℝ) (Nat.cast_nonneg N)).aesm, ENNReal.toReal_ofReal hp.le]
+   have hmeas : ∀ N : ℕ, AEMeasurable (fun x => ‖truncBall h N N x‖ₑ ^ p) volume := fun N =>
+     (truncBall_bcs hh (N : ℝ) (Nat.cast_nonneg N)).aesm.enorm.pow_const p
+   have hmono : ∀ᵐ x ∂volume, Monotone fun N : ℕ => ‖truncBall h N N x‖ₑ ^ p :=
+@@ -164,14 +167,14 @@ theorem eLpNorm_dualWitness {φ : En n → ℂ} (hφ : BCS φ) {p q : ℝ} (hpq
+       div_eq_mul_inv, ← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg (φ x)) hp0.le,
+       ofReal_norm_eq_enorm]
+   have hL : ∫⁻ x, ‖φ x‖ₑ ^ p = Np ^ p := by
+-    rw [hNp, eLpNorm_eq_lintegral_rpow_enorm hP0 ENNReal.ofReal_ne_top,
++    rw [hNp, eLpNorm_eq_lintegral_rpow_eNorm_toReal hP0 ENNReal.ofReal_ne_top hφ.aesm,
+       ENNReal.toReal_ofReal hp0.le, ← ENNReal.rpow_mul, one_div_mul_cancel hp0.ne',
+       ENNReal.rpow_one]
+   have h2 : ENNReal.ofReal (Np.toReal ^ p) = Np ^ p := by
+     rw [← ENNReal.ofReal_rpow_of_pos hN, ENNReal.ofReal_toReal htop]
+   have hNp0 : Np ^ p ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 h0) htop).ne'
+   have hNpt : Np ^ p ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hp0.le htop
+-  rw [eLpNorm_eq_lintegral_rpow_enorm hQ0 ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hq0.le]
++  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hQ0 ENNReal.ofReal_ne_top (dualWitness_bcs hφ hp1).aesm, ENNReal.toReal_ofReal hq0.le]
+   simp_rw [hint]
+   rw [lintegral_mul_const' _ _ (ENNReal.inv_ne_top.2 (by rw [h2]; exact hNp0)), hL, h2,
+     ENNReal.mul_inv_cancel hNp0 hNpt, ENNReal.one_rpow]
+@@ -214,8 +217,8 @@ theorem enorm_integral_mul_conj_le {h g : En n → ℂ} {p q : ℝ} (hpq : p.Hol
+       eLpNorm h (ENNReal.ofReal p) volume * eLpNorm g (ENNReal.ofReal q) volume := by
+   have hp0 : ENNReal.ofReal p ≠ 0 := by rw [Ne, ENNReal.ofReal_eq_zero, not_le]; exact hpq.pos
+   have hq0 : ENNReal.ofReal q ≠ 0 := by rw [Ne, ENNReal.ofReal_eq_zero, not_le]; exact hpq.symm.pos
+-  rw [eLpNorm_eq_lintegral_rpow_enorm hp0 ENNReal.ofReal_ne_top,
+-    eLpNorm_eq_lintegral_rpow_enorm hq0 ENNReal.ofReal_ne_top,
++  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top hh,
++    eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 ENNReal.ofReal_ne_top hg,
+     ENNReal.toReal_ofReal hpq.nonneg, ENNReal.toReal_ofReal hpq.symm.nonneg]
+   calc ‖∫ x, h x * starRingEnd ℂ (g x)‖ₑ
+       ≤ ∫⁻ x, ‖h x * starRingEnd ℂ (g x)‖ₑ := enorm_integral_le_lintegral_enorm _
+@@ -316,9 +319,8 @@ def czStar (f : En n → ℂ) (t : ℝ) : Set (En n) :=
+ theorem CZPair.volume_gt_le {A B : ℝ} {T : (En n → ℂ) → (En n → ℂ)} {K : En n → ℂ}
+     (hT : CZPair A B T K) (hB : 0 ≤ B) {g : En n → ℂ} (hg : BCS g) {s : ℝ} (hs : 0 < s) :
+     volume {x : En n | s < ‖T g x‖} ≤ ENNReal.ofReal (B / s) ^ 2 * eLpNorm g 2 volume ^ 2 := by
+-  have hmeas := hT.meas g hg
+   have hε : ENNReal.ofReal s ≠ 0 := by rw [Ne, ENNReal.ofReal_eq_zero, not_le]; exact hs
+-  have hcheb := meas_ge_le_mul_pow_eLpNorm_enorm volume two_ne_zero ENNReal.ofNat_ne_top hmeas hε
++  have hcheb := meas_ge_le_mul_pow_eLpNorm_eNorm volume two_ne_zero ENNReal.ofNat_ne_top (f := T g) hε
+     (fun h => absurd h ENNReal.ofReal_ne_top)
+   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two] at hcheb
+   calc volume {x | s < ‖T g x‖}
+@@ -610,7 +612,8 @@ theorem tendsto_eLpNorm_bad_sub_partial {f : En n → ℂ} (hf : BCS f) {t : ℝ
+   have h2 : ∀ F : Finset (czCubes f t), eLpNorm (b - ∑ i ∈ F, czBad f t i) 2 volume =
+       (∫⁻ x, ‖(b - ∑ i ∈ F, czBad f t i) x‖ₑ ^ (2:ℝ)) ^ (1 / (2:ℝ)) := by
+     intro F
+-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)]
++    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
++      (hb.sub (BCS.finset_sum F fun i _ => czBad_bcs hf ht (i : ℤ × (Fin n → ℤ)))).aesm]
+     have h22 : ENNReal.toReal 2 = (2:ℝ) := by norm_num
+     rw [h22]
+   simp_rw [h2]
+@@ -649,17 +652,13 @@ theorem tendsto_eLpNorm_czPair_sub_partial {A B : ℝ} {T : (En n → ℂ) → (
+ theorem ae_enorm_czPair_bad_le_tsum {A B : ℝ} {T : (En n → ℂ) → (En n → ℂ)} {K : En n → ℂ}
+     (hT : CZPair A B T K) (hB : 0 ≤ B) {f : En n → ℂ} (hf : BCS f) {t : ℝ} (ht : 0 < t) :
+     ∀ᵐ x ∂volume, ‖T (f - czGood f t) x‖ₑ ≤ ∑' i : czCubes f t, ‖T (czBad f t i) x‖ₑ := by
+-  have hb : BCS (f - czGood f t) := czBad_sum_bcs hf ht
+-  have hSmeas : ∀ F : Finset (czCubes f t),
+-      AEStronglyMeasurable (∑ i ∈ F, T (czBad f t i)) volume := fun F =>
+-    Finset.aestronglyMeasurable_sum F (fun i _ => hT.meas _ (czBad_bcs hf ht (i : ℤ × (Fin n → ℤ))))
+   have hlim : Tendsto (fun F : Finset (czCubes f t) =>
+       eLpNorm (∑ i ∈ F, T (czBad f t i) - T (f - czGood f t)) 2 volume) atTop (𝓝 0) := by
+     refine (tendsto_eLpNorm_czPair_sub_partial hT hB hf ht).congr fun F => ?_
+     exact eLpNorm_sub_comm _ _ _ _
+   have hmeasure : TendstoInMeasure volume (fun F : Finset (czCubes f t) => ∑ i ∈ F, T (czBad f t i))
+       atTop (T (f - czGood f t)) :=
+-    tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) hSmeas (hT.meas _ hb) hlim
++    tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) hlim
+   obtain ⟨ns, -, hns⟩ := hmeasure.exists_seq_tendsto_ae'
+   filter_upwards [hns] with x hx
+   have hx' : Tendsto (fun k => ‖(∑ i ∈ ns k, T (czBad f t i)) x‖ₑ) atTop
+@@ -742,7 +741,7 @@ theorem weak11_of_CZPair (n : ℕ) (hn : 0 < n) (A B : ℝ) (hA : 0 ≤ A) (hB :
+     filter_upwards [h] with x hx
+     rw [hx, Pi.add_apply]
+   set L := ∫⁻ x, ‖f x‖ₑ with hL
+-  have hL1 : eLpNorm f 1 volume = L := eLpNorm_one_eq_lintegral_enorm
++  have hL1 : eLpNorm f 1 volume = L := eLpNorm_one_eq_lintegral_eNorm hf.aesm
+   have ht2 : 0 < t / 2 := by linarith
+   have h1 : volume {x | t / 2 < ‖T (czGood f t) x‖} ≤
+       ENNReal.ofReal (2 ^ (n + 2) * B ^ 2 / t) * L := by
+diff --git a/euler-blowup/EulerBlowup/Ring3D/Cyl.lean b/euler-blowup/EulerBlowup/Ring3D/Cyl.lean
+index 333b44f..eff9932 100644
+--- a/euler-blowup/EulerBlowup/Ring3D/Cyl.lean
++++ b/euler-blowup/EulerBlowup/Ring3D/Cyl.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Mathlib
+ import EulerBlowup.Main
+ import EulerBlowup.Ring
+@@ -195,7 +196,7 @@ private theorem s_cyl_0_aux_fderiv_le (f : R3 → ℝ) (hf : ContDiff ℝ ∞ f)
+     intro σ
+     rw [abs_mul, Finset.abs_prod]
+     refine mul_le_mul ?_ (hσ σ) (abs_nonneg _) (Finset.prod_nonneg fun k _ => norm_nonneg _)
+-    exact Finset.prod_le_prod (fun k _ => abs_nonneg _) fun k _ => s_cyl_0_aux_coord_le _ _
++    exact Finset.prod_le_prod₀ (fun k _ => abs_nonneg _) fun k _ => s_cyl_0_aux_coord_le _ _
+   refine (Finset.sum_le_sum fun σ _ => hterm σ).trans ?_
+   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+   simp only [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Nat.cast_ofNat]
+@@ -630,7 +631,7 @@ theorem smoothForce_mixed_bounds (T : ℝ) (F : ℝ × R2 → ℝ) (hF : SmoothF
+     _ ≤ |Mb (w.length + j)| * 1 := by
+         refine mul_le_mul ((hMb _ (t, x) (hsub τ hτT hmem)).trans (le_abs_self _)) ?_
+           (Finset.prod_nonneg (fun _ _ => norm_nonneg _)) (abs_nonneg _)
+-        exact Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun l _ => hm l)
++        exact Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) (fun l _ => hm l)
+     _ ≤ ∑ n ∈ Finset.range (j + k + 1), |Mb n| := by
+         rw [mul_one]
+         exact Finset.single_le_sum (f := fun n => |Mb n|) (fun _ _ => abs_nonneg _)
+@@ -889,7 +890,7 @@ theorem norm_iteratedFDerivWithin_le_of_mixed3 (a b : ℝ) (hab : a < b) (F : 
+         (∑ j ∈ Finset.range (n + 1), |M j (n - j)|) * ∏ l, ‖v l‖ := by
+     intro r
+     rw [ContinuousMultilinearMap.map_smul_univ, norm_smul, Real.norm_eq_abs, Finset.abs_prod, mul_comm]
+-    refine mul_le_mul (hbasis r) (Finset.prod_le_prod (fun _ _ => abs_nonneg _)
++    refine mul_le_mul (hbasis r) (Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _)
+       (fun l _ => norm_iteratedFDerivWithin_le_of_mixed3_aux_coord (v l) (r l)))
+       (Finset.prod_nonneg fun _ _ => abs_nonneg _) hS0
+   refine (Finset.sum_le_sum (fun r _ => hterm r)).trans ?_
+@@ -2559,7 +2560,6 @@ private theorem s_cyl_8_aux_slab (Tst τ : ℝ) (hτ : τ < Tst) (G : ℝ × R3
+   have hopen : Iio τ ×ˢ (univ : Set R3) ∈ 𝓝 z := (isOpen_Iio.prod isOpen_univ).mem_nhds ⟨hz, mem_univ _⟩
+   filter_upwards [hopen] with w hw
+   have hw1 : w.1 < τ := hw.1
+-  simp only [eq_iff_iff]
+   constructor
+   · intro h; exact ⟨⟨h.1.1, hw1.le⟩, mem_univ _⟩
+   · intro h; exact ⟨⟨h.1.1, lt_trans hw1 hτ⟩, mem_univ _⟩
+diff --git a/euler-blowup/EulerBlowup/Ring3D/Lit3/PotentialTheory3.lean b/euler-blowup/EulerBlowup/Ring3D/Lit3/PotentialTheory3.lean
+index ab0c6d0..3041378 100644
+--- a/euler-blowup/EulerBlowup/Ring3D/Lit3/PotentialTheory3.lean
++++ b/euler-blowup/EulerBlowup/Ring3D/Lit3/PotentialTheory3.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Mathlib
+ import EulerBlowup.Ring
+ import EulerBlowup.Ring3D.Cyl
+@@ -1520,7 +1521,7 @@ private theorem s_lit3_6_aux_conv_laplacian (f g : R3 → ℝ) (hf : LocallyInte
+   rw [calc3_kit.1 _ (h2 _ (s_lit3_6_aux_conv_smooth f g hf hg hcg)) x]
+   have hΔ : ∀ z, Δ g z = ∑ i : Fin 3, pd3 i (pd3 i g) z := calc3_kit.1 g (h2 g hg)
+   simp_rw [hΔ, Finset.mul_sum]
+-  rw [integral_finset_sum _ (fun i _ => s_lit3_6_aux_conv_exists f _ hf
++  rw [integral_finsetSum _ (fun i _ => s_lit3_6_aux_conv_exists f _ hf
+     (s_lit3_6_aux_pd_smooth _ (s_lit3_6_aux_pd_smooth g hg i) i).continuous
+     (s_lit3_6_aux_pd_supp _ (s_lit3_6_aux_pd_supp g hcg i) i) x)]
+   refine Finset.sum_congr rfl fun i _ => ?_
+@@ -1613,7 +1614,7 @@ private theorem s_lit3_6_aux_cacc (u η : R3 → ℝ) (hu : ContDiff ℝ ∞ u)
+     rw [e2, integral_add (iC i) (iA i), e3'] at hibp
+     linarith
+   have h3 : ∑ i : Fin 3, ∫ x, η x * pd3 i (pd3 i u) x * u x = 0 := by
+-    rw [← integral_finset_sum _ (fun i _ => iB i)]
++    rw [← integral_finsetSum _ (fun i _ => iB i)]
+     have : ∀ x, ∑ i : Fin 3, η x * pd3 i (pd3 i u) x * u x = 0 := fun x => by
+       have e : ∑ i : Fin 3, η x * pd3 i (pd3 i u) x * u x
+           = η x * u x * ∑ i : Fin 3, pd3 i (pd3 i u) x := by
+@@ -1622,7 +1623,7 @@ private theorem s_lit3_6_aux_cacc (u η : R3 → ℝ) (hu : ContDiff ℝ ∞ u)
+       rw [e, hΔ' x, mul_zero]
+     simp_rw [this, integral_zero]
+   have h4 : ∑ i : Fin 3, ∫ x, pd3 i (pd3 i η) x * u x * u x = ∫ x, u x ^ 2 * Δ η x := by
+-    rw [← integral_finset_sum _ (fun i _ => iC i)]
++    rw [← integral_finsetSum _ (fun i _ => iC i)]
+     congr 1
+     funext x
+     rw [calc3_kit.1 η (hη.of_le (by norm_cast)) x, Finset.mul_sum]
+@@ -1776,7 +1777,7 @@ private theorem s_lit3_6_aux_grad_zero (u : R3 → ℝ) (hu : ContDiff ℝ ∞ u
+   have hΔgc : Continuous (Δ g) := by
+     have : Δ g = fun z => ∑ j : Fin 3, pd3 j (pd3 j g) z := funext hΔg
+     rw [this]
+-    exact continuous_finset_sum _ fun j _ =>
++    exact continuous_finsetSum _ fun j _ =>
+       (s_lit3_6_aux_pd_smooth _ (s_lit3_6_aux_pd_smooth g hgs j) j).continuous
+   have hbd : ∀ j : Fin 3, ∃ C, ∀ z, ‖pd3 j (pd3 j g) z‖ ≤ C := fun j =>
+     (s_lit3_6_aux_pd_smooth _ (s_lit3_6_aux_pd_smooth g hgs j) j).continuous.bounded_above_of_compact_support
+diff --git a/euler-blowup/EulerBlowup/Ring3D/Potential.lean b/euler-blowup/EulerBlowup/Ring3D/Potential.lean
+index b5ebd07..814ff16 100644
+--- a/euler-blowup/EulerBlowup/Ring3D/Potential.lean
++++ b/euler-blowup/EulerBlowup/Ring3D/Potential.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Mathlib
+ import EulerBlowup.Main
+ import EulerBlowup.Ring
+@@ -692,8 +693,9 @@ theorem biotSavart3_decay (hP : PotentialTheoryR3) (ρ : ℝ) (hρ : 0 < ρ) : 
+ 
+ private theorem s_pot_1_aux_memLp_weight (A : ℝ) : MemLp (fun x : R3 => A / (1 + ‖x‖) ^ 2) 2 volume := by
+   have hcont : Continuous (fun x : R3 => A / (1 + ‖x‖) ^ 2) := by
+-    apply Continuous.div continuous_const (by fun_prop)
+-    intro x; positivity
++    have hd : Continuous (fun x : R3 => (1 + ‖x‖) ^ 2) := by fun_prop
++    have hn (x : R3) : (1 + ‖x‖) ^ 2 ≠ 0 := by positivity
++    exact Continuous.div continuous_const hd hn
+   rw [memLp_two_iff_integrable_sq hcont.aestronglyMeasurable]
+   have h := (integrable_one_add_norm (E := R3) (μ := volume) (r := 4)
+     (by rw [finrank_euclideanSpace, Fintype.card_fin]; norm_num)).const_mul (A ^ 2)
+@@ -879,7 +881,7 @@ theorem biotSavart3_cnorm (hP : PotentialTheoryR3) (ρ : ℝ) (hρ : 0 < ρ) (j
+   have hx := hpt w hw x
+   calc (‖iterPartial3 w (fun x => biotSavart3 ξ x i) x‖₊ : ℝ≥0∞)
+       = ENNReal.ofReal |iterPartial3 w (fun x => biotSavart3 ξ x i) x| := by
+-        rw [← Real.enorm_eq_ofReal_abs]; rfl
++        rw [← Real.eNorm_eq_ofReal_abs]; rfl
+     _ ≤ ENNReal.ofReal (2 * C * T) := ENNReal.ofReal_le_ofReal hx
+     _ = ENNReal.ofReal (2 * C) * ENNReal.ofReal T := by rw [ENNReal.ofReal_mul (by positivity)]
+     _ ≤ ENNReal.ofReal (2 * C) * (3 * S) := by gcongr
+@@ -1070,12 +1072,12 @@ theorem biotSavart3_axisymmetric (hP : PotentialTheoryR3) (ξ : R3 → R3) (hξ
+ private theorem s_pot_6_aux1 (ξ : R3 → R3) (x : R3) (i : Fin 3) :
+     vecPot ξ x i = -(newton3 (fun y => ξ y i) x) := by
+   simp only [vecPot, Fin.sum_univ_three, PiLp.add_apply, PiLp.smul_apply, e3,
+-    EuclideanSpace.single_apply, smul_eq_mul]
++    PiLp.single_apply, smul_eq_mul]
+   fin_cases i <;> simp
+ 
+ private theorem s_pot_6_aux2 (r₀ z₀ : ℝ) (f : R2 → ℝ) (y : R3) :
+     liftAzim r₀ z₀ f y 2 = 0 := by
+-  simp [liftAzim, ePhi, e3, PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply, EuclideanSpace.single_apply]
++  simp [liftAzim, ePhi, e3, PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply, PiLp.single_apply]
+ 
+ private theorem s_pot_6_aux3 (r₀ z₀ : ℝ) (f : R2 → ℝ) (p : R3) (hp : p 1 = 0) :
+     newton3 (fun y => liftAzim r₀ z₀ f y 0) p = 0 := by
+@@ -1092,7 +1094,7 @@ private theorem s_pot_6_aux3 (r₀ z₀ : ℝ) (f : R2 → ℝ) (p : R3) (hp : p
+     simp only [merid, hcyl, hσ2]
+   have hξ : ∀ y, liftAzim r₀ z₀ f (σ y) 0 = -(liftAzim r₀ z₀ f y 0) := fun y => by
+     simp only [liftAzim, hmer, ePhi, hcyl, hσ0, hσ1, PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply, e3,
+-      EuclideanSpace.single_apply, smul_eq_mul]
++      PiLp.single_apply, smul_eq_mul]
+     simp; ring
+   have hG : ∀ y, G3 (p - σ y) = G3 (p - y) := fun y => by
+     have : p - σ y = σ (p - y) := by rw [map_sub, hσp]
+@@ -1124,11 +1126,11 @@ theorem vecPot_azimuthal (hP : PotentialTheoryR3) (r₀ z₀ : ℝ) (hr₀ : 0 <
+   have hne : cylR x ≠ 0 := ne_of_gt hr
+   set p : R3 := embed0 r₀ z₀ (merid r₀ z₀ x) with hpdef
+   have hp0 : p 0 = cylR x := by
+-    simp [hpdef, embed0, merid, e3, e, PiLp.add_apply, PiLp.smul_apply, EuclideanSpace.single_apply]
++    simp [hpdef, embed0, merid, e3, e, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply]
+   have hp1 : p 1 = 0 := by
+-    simp [hpdef, embed0, merid, e3, e, PiLp.add_apply, PiLp.smul_apply, EuclideanSpace.single_apply]
++    simp [hpdef, embed0, merid, e3, e, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply]
+   have hp2 : p 2 = x 2 := by
+-    simp [hpdef, embed0, merid, e3, e, PiLp.add_apply, PiLp.smul_apply, EuclideanSpace.single_apply]
++    simp [hpdef, embed0, merid, e3, e, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply]
+   have hA0 : vecPot (liftAzim r₀ z₀ f) p 0 = 0 := by
+     rw [s_pot_6_aux1, s_pot_6_aux3 r₀ z₀ f p hp1, neg_zero]
+   have hA2 : vecPot (liftAzim r₀ z₀ f) p 2 = 0 := by
+@@ -1137,11 +1139,11 @@ theorem vecPot_azimuthal (hP : PotentialTheoryR3) (r₀ z₀ : ℝ) (hr₀ : 0 <
+   have hxp : rotZ φ p = x := by
+     ext i
+     fin_cases i <;> simp [rotZ, hp0, hp1, hp2, hc, hs, e3, PiLp.add_apply, PiLp.smul_apply,
+-      EuclideanSpace.single_apply] <;> field_simp
++      PiLp.single_apply] <;> field_simp
+   have hAx : vecPot (liftAzim r₀ z₀ f) x = rotZ φ (vecPot (liftAzim r₀ z₀ f) p) := by
+     rw [← hxp]; exact hax φ p
+   have hm1 : merid r₀ z₀ x 1 = cylR x - r₀ := by
+-    simp [merid, e, PiLp.add_apply, PiLp.smul_apply, EuclideanSpace.single_apply]
++    simp [merid, e, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply]
+   have hΓ : stokesStream r₀ z₀ f (merid r₀ z₀ x) = cylR x * vecPot (liftAzim r₀ z₀ f) p 1 := by
+     simp only [stokesStream, rr, hm1, ← hpdef]; ring
+   rw [hAx]
+@@ -1149,7 +1151,7 @@ theorem vecPot_azimuthal (hP : PotentialTheoryR3) (r₀ z₀ : ℝ) (hr₀ : 0 <
+   rw [hΓ, mul_div_cancel_left₀ _ hne]
+   ext i
+   fin_cases i <;> simp [rotZ, ePhi, hA0, hA2, hc, hs, e3, PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply,
+-    EuclideanSpace.single_apply] <;> ring
++    PiLp.single_apply] <;> ring
+ 
+ private theorem s_pot_7_aux_merid (r₀ z₀ : ℝ) (x : R3) :
+     (merid r₀ z₀ x) 0 = x 2 - z₀ ∧ (merid r₀ z₀ x) 1 = cylR x - r₀ := by
+diff --git a/euler-blowup/EulerBlowup/S4/Objects.lean b/euler-blowup/EulerBlowup/S4/Objects.lean
+index fd911e9..e6727e0 100644
+--- a/euler-blowup/EulerBlowup/S4/Objects.lean
++++ b/euler-blowup/EulerBlowup/S4/Objects.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Mathlib
+ import EulerBlowup.Main
+ import Cm24.S31.Trunc
+@@ -11,6 +12,10 @@ open scoped ContDiff ENNReal
+ namespace EulerBlowup
+ namespace S4
+ 
++private theorem completeEndomorphisms (V : Type) [NormedAddCommGroup V]
++    [NormedSpace ℝ V] [CompleteSpace V] : CompleteSpace (V →L[ℝ] V) :=
++  inferInstance
++
+ structure IsLinPropagator (A : ℝ → (R2 →L[ℝ] R2)) (J : Set ℝ) (Φ : ℝ → ℝ → (R2 →L[ℝ] R2)) : Prop where
+   init : ∀ s ∈ J, Φ s s = ContinuousLinearMap.id ℝ R2
+   eqn : ∀ s ∈ J, ∀ t ∈ J, HasDerivWithinAt (fun τ => Φ τ s) ((A t).comp (Φ t s)) J t
+@@ -112,6 +117,7 @@ theorem linPropagator_exists_sol_aux (A : ℝ → (R2 →L[ℝ] R2)) (t0 t1 : 
+         show K * Rb * max (t1 - s) (s - t0) ≤ K * Rb * T - 0
+         rw [sub_zero]
+         exact mul_le_mul_of_nonneg_left hmax hKRb }
++  letI : CompleteSpace (R2 →L[ℝ] R2) := completeEndomorphisms R2
+   obtain ⟨α, hα0, hα⟩ := hPL.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
+   have hcont : ContinuousOn α (Icc t0 t1) := fun t ht => (hα t ht).continuousWithinAt
+   have hbd : ∀ t ∈ Icc t0 t1, ∀ y : R2 →L[ℝ] R2,
+@@ -233,6 +239,7 @@ theorem linPropagator_deriv_snd (A : ℝ → (R2 →L[ℝ] R2)) (t0 t1 : ℝ) (h
+   have h1 : HasDerivWithinAt (fun σ => Φ σ s) (A s) (Icc t0 t1) s := by
+     have := hΦ.eqn s hs s hs
+     rwa [hΦ.init s hs, ContinuousLinearMap.comp_id] at this
++  letI : CompleteSpace (R2 →L[ℝ] R2) := completeEndomorphisms R2
+   have h2 := hasFDerivAt_ringInverse (𝕜 := ℝ) (1 : (R2 →L[ℝ] R2)ˣ)
+   have hpt : ((1 : (R2 →L[ℝ] R2)ˣ) : R2 →L[ℝ] R2) = Φ s s := by
+     rw [Units.val_one, ContinuousLinearMap.one_def, hΦ.init s hs]
+@@ -260,7 +267,8 @@ theorem linPropagator_jointly_continuous (A : ℝ → (R2 →L[ℝ] R2)) (t0 t1
+   have h2 : ContinuousOn (fun s => Φ t0 s) (Icc t0 t1) := fun r hr =>
+     (linPropagator_deriv_snd A t0 t1 hA Φ hΦ t0 ht0 r hr).continuousWithinAt
+   have h : ContinuousOn (fun p : ℝ × ℝ => (Φ p.1 t0).comp (Φ t0 p.2)) (Icc t0 t1 ×ˢ Icc t0 t1) :=
+-    (h1.comp continuousOn_fst fun p hp => hp.1).clm_comp (h2.comp continuousOn_snd fun p hp => hp.2)
++    (h1.comp (s := Icc t0 t1 ×ˢ Icc t0 t1) continuousOn_fst fun p hp => hp.1).clm_comp
++      (h2.comp (s := Icc t0 t1 ×ˢ Icc t0 t1) continuousOn_snd fun p hp => hp.2)
+   exact h.congr fun p hp => (hc p.2 hp.2 t0 ht0 p.1 hp.1).symm
+ 
+ def perp (v : R2) : R2 := (-(v 1)) • e 0 + (v 0) • e 1
+diff --git a/euler-blowup/vendor/cm24-r2/Cm24/S2/C0Pos.lean b/euler-blowup/vendor/cm24-r2/Cm24/S2/C0Pos.lean
+index 11c47e9..5ba1813 100644
+--- a/euler-blowup/vendor/cm24-r2/Cm24/S2/C0Pos.lean
++++ b/euler-blowup/vendor/cm24-r2/Cm24/S2/C0Pos.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Cm24.S2.Master
+ 
+ set_option autoImplicit false
+@@ -51,8 +52,8 @@ def halfG0 (A : ℝ) : ℝ := 2 * Real.log (2 * Splus A / |Sminus A|)
+ 
+ theorem L2_6_IV_P0_FP_eq_Fc (c : Cutoff) (lam : ℝ) : FP c lam = Fc c 0 0 1 1 lam := by
+   unfold FP Fc Theta
+-  congr 1
+-  ext h
++  apply integral_congr_ae
++  filter_upwards with h
+   simp only [Nat.sub_self, pow_zero, Nat.factorial_zero, Nat.cast_one, mul_one, div_one, one_mul, add_comm]
+ 
+ theorem L2_6_IV_P0_FP_tendsto (c : Cutoff) : Tendsto (FP c) (𝓝[>] 0) (𝓝 (LP c)) := by
+@@ -1176,7 +1177,7 @@ theorem L2_6_IV_P4_CFrul_converges_formula_le_aux {K₁ K₂ T : ℝ} (hK₁ : 0
+   have hc2 : ContinuousOn (fun K : ℝ => Real.cos (K * T) / K) (uIcc K₁ K₂) :=
+     (by fun_prop : Continuous fun K : ℝ => Real.cos (K * T)).continuousOn.div continuousOn_id hne
+   rw [intervalIntegral.integral_sub hc1.intervalIntegrable hc2.intervalIntegrable, integral_inv h0]
+-  congr 1
++  apply congrArg (fun y => Real.log (K₂ / K₁) - y)
+   have hsub := intervalIntegral.integral_comp_mul_right (fun u => Real.cos u / u) hT.ne' (a := K₁) (b := K₂)
+   have hpt2 : ∀ K : ℝ, Real.cos (K * T) / K = T * (Real.cos (K * T) / (K * T)) := by
+     intro K
+@@ -1929,7 +1930,9 @@ theorem L2_6_IV_P7_dominator_integrable :
+     unfold Splus
+     nlinarith
+   have hcontP : ContinuousOn (fun A : ℝ => Real.sin A * Real.cos A * (2 * Real.log (2 * Splus A))) (Icc 0 (Real.pi / 2)) := by
+-    refine ContinuousOn.mul (by fun_prop) (ContinuousOn.mul continuousOn_const ?_)
++    have hsc : Continuous (fun A : ℝ => Real.sin A * Real.cos A) :=
++      Real.continuous_sin.mul Real.continuous_cos
++    refine hsc.continuousOn.mul (continuousOn_const.mul ?_)
+     refine ContinuousOn.log (by unfold Splus; fun_prop) (fun A hA => ?_)
+     have := hSp A hA
+     positivity
+diff --git a/euler-blowup/vendor/cm24-r2/Cm24/S2/FarField.lean b/euler-blowup/vendor/cm24-r2/Cm24/S2/FarField.lean
+index 62ccf9a..9047c2a 100644
+--- a/euler-blowup/vendor/cm24-r2/Cm24/S2/FarField.lean
++++ b/euler-blowup/vendor/cm24-r2/Cm24/S2/FarField.lean
+@@ -47,6 +47,7 @@ theorem partialDeriv_Vfar_locInt_aux {K : E2 → ℝ} (hKm : Measurable K) (hK :
+   locallyIntegrable_kerV.mono hKm.aestronglyMeasurable
+     (Filter.Eventually.of_forall fun h => by simpa only [Real.norm_eq_abs] using hK h)
+ 
++set_option maxHeartbeats 1200000 in
+ theorem partialDeriv_Vfar_kernel_aux {K : E2 → ℝ} (hKm : Measurable K) (hK : ∀ h, |K h| ≤ |kerV h|)
+     (f : E2 → ℝ) (hf : ContDiff ℝ 1 f) (hfc : HasCompactSupport f) (i : Fin 2) :
+     partialDeriv i (fun x => ∫ h, K h * f (x + h)) = fun x => ∫ h, K h * partialDeriv i f (x + h) := by
+diff --git a/euler-blowup/vendor/cm24-r2/Cm24/S2/Master.lean b/euler-blowup/vendor/cm24-r2/Cm24/S2/Master.lean
+index 730ef16..3d68b8b 100644
+--- a/euler-blowup/vendor/cm24-r2/Cm24/S2/Master.lean
++++ b/euler-blowup/vendor/cm24-r2/Cm24/S2/Master.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Cm24.S2.Taylor
+ import Cm24.S2.FarField
+ 
+@@ -16,8 +17,8 @@ theorem D2_5_cS_neg (c : Cutoff) (i j : ℕ) (a b : ℝ) : cS c i j (-a) (-b) =
+   have hF : Fs c i j (-a) (-b) = Fs c i j a b := by
+     funext lam
+     unfold Fs
+-    congr 1
+-    funext h
++    apply integral_congr_ae
++    filter_upwards with h
+     rw [show -a * h 1 + -b * h 0 = -(a * h 1 + b * h 0) by ring, Real.cos_neg]
+   unfold cS
+   rw [hF]
+@@ -28,8 +29,8 @@ theorem D2_5_cC_neg (c : Cutoff) (i j : ℕ) (hij : j ≤ i) (a b : ℝ) (hab :
+     funext lam
+     unfold Fc
+     rw [← integral_neg]
+-    congr 1
+-    funext h
++    apply integral_congr_ae
++    filter_upwards with h
+     rw [show -a * h 1 + -b * h 0 = -(a * h 1 + b * h 0) by ring, Real.sin_neg]
+     ring
+   have hmax : 1 / 2 ≤ max |a| |b| := L2_4_tendsto_max_aux hab
+@@ -529,6 +530,7 @@ private lemma locallyIntegrable_ker2_auxIII :
+     calc |h 1| ≤ ‖h‖ := h0
+       _ = ‖h‖⁻¹ * ‖h‖ ^ 2 := by field_simp
+ 
++set_option backward.isDefEq.respectTransparency.types false in
+ theorem L2_6_III_Fc (c : Cutoff) (a b : ℝ) (hab : a ^ 2 + b ^ 2 = 1) (lam : ℝ) (hlam : 0 < lam) :
+     Fc c 0 0 a b lam = b * Fc c 0 0 0 1 lam := by
+   set ψ : ℂ ≃ₗᵢ[ℝ] E2 := Complex.orthonormalBasisOneI.repr with hψ
+diff --git a/euler-blowup/vendor/cm24-r2/Cm24/S2/Parity.lean b/euler-blowup/vendor/cm24-r2/Cm24/S2/Parity.lean
+index 7536e91..22816c8 100644
+--- a/euler-blowup/vendor/cm24-r2/Cm24/S2/Parity.lean
++++ b/euler-blowup/vendor/cm24-r2/Cm24/S2/Parity.lean
+@@ -123,6 +123,7 @@ theorem R3_V_odd_of_even (f : E2 → ℝ) (hf : Continuous f) (hfc : HasCompactS
+   rw [hR, neg_neg] at h
+   exact h
+ 
++set_option maxHeartbeats 1200000 in
+ theorem R3_partialDeriv_V (f : E2 → ℝ) (hf : ContDiff ℝ 1 f) (hfc : HasCompactSupport f) (i : Fin 2) :
+     partialDeriv i (V f) = V (partialDeriv i f) := by
+   have hd : Differentiable ℝ f := hf.differentiable (by norm_num)
+diff --git a/euler-blowup/vendor/cm24-r2/Cm24/S2/Taylor.lean b/euler-blowup/vendor/cm24-r2/Cm24/S2/Taylor.lean
+index 06ce113..ff1882c 100644
+--- a/euler-blowup/vendor/cm24-r2/Cm24/S2/Taylor.lean
++++ b/euler-blowup/vendor/cm24-r2/Cm24/S2/Taylor.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Cm24.S2.Profile
+ 
+ set_option autoImplicit false
+@@ -167,7 +168,7 @@ theorem E14_taylor_remainder (K : ℕ) :
+             exact_mod_cast Nat.sum_range_choose (K + 1)
+           rw [hs]
+           ring
+-  have htaylor := taylor_mean_remainder_bound (f := φ) (a := 0) (b := 1) (x := 1) (n := K) zero_le_one
++  have htaylor := taylor_mean_remainder_bound (f := φ) (a := 0) (b := 1) (x := 1) (n := K)
+     hφC.contDiffOn (right_mem_Icc.mpr zero_le_one) hbound
+   have hT : taylorWithinEval φ K (Icc 0 1) 0 1 = taylorBracket K f x h := by
+     rw [taylor_within_apply]
+@@ -515,9 +516,9 @@ theorem TK_contDiff (c : Cutoff) {ε : ℝ} (hε : 0 < ε ∧ ε < 1) (K n : ℕ
+             ((Nat.factorial (i - j) : ℝ) * (Nat.factorial j : ℝ))) *
+               Real.sin (r.N * (r.b * h 0 + r.a * h 1)) * c.g (r.N ^ ε * ‖h‖)))) := fun i j =>
+       (((hIA i j).const_mul _).add ((hIB i j).const_mul _)).const_mul _
+-    rw [integral_finset_sum _ fun i _ => integrable_finset_sum _ fun j _ => hint i j]
++    rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint i j]
+     refine Finset.sum_congr rfl fun i _ => ?_
+-    rw [integral_finset_sum _ fun j _ => hint i j]
++    rw [integral_finsetSum _ fun j _ => hint i j]
+     refine Finset.sum_congr rfl fun j _ => ?_
+     rw [integral_const_mul, integral_add ((hIA i j).const_mul _) ((hIB i j).const_mul _),
+       integral_const_mul, integral_const_mul]
+@@ -615,8 +616,8 @@ theorem RKN_contDiff (c : Cutoff) {ε : ℝ} (hε : 0 < ε ∧ ε < 1) (K J : 
+     exact (hGc.contDiff_convolution_right (ContinuousLinearMap.mul ℝ ℝ) hkloc hGs).neg
+   refine hQ.contDiffAt.congr_of_eventuallyEq ?_
+   filter_upwards [Metric.ball_mem_nhds x₀ one_pos] with x hx
+-  congr 1
+-  funext h
++  apply integral_congr_ae
++  filter_upwards with h
+   by_cases hh : ρ ≤ ‖h‖
+   · simp [hk0 h hh]
+   · push_neg at hh
+@@ -773,6 +774,7 @@ private lemma iterPartial_slice_auxCJ {m : ℕ} :
+         rw [show iterPartial γ (fun y => Ψ (y, h)) = fun y => Ψ' (y, h) from hfun,
+           partialDeriv_slice_auxCJ hd]
+ 
++set_option maxHeartbeats 1200000 in
+ private lemma partialDeriv_integral_auxCJ {k : E2 → ℝ} {ρ : ℝ} (hk : Integrable k volume)
+     (hk0 : ∀ h : E2, ρ < ‖h‖ → k h = 0) {Θ : E2 × E2 → ℝ} (hΘ : ContDiff ℝ 1 Θ) (i : Fin 2) (x₀ : E2) :
+     partialDeriv i (fun x => ∫ h, k h * Θ (x, h)) x₀ = ∫ h, k h * fderiv ℝ Θ (x₀, h) (e i, 0) := by
+diff --git a/euler-blowup/vendor/cm24-r2/Cm24/S31/Trunc.lean b/euler-blowup/vendor/cm24-r2/Cm24/S31/Trunc.lean
+index 6c06e0a..479af7a 100644
+--- a/euler-blowup/vendor/cm24-r2/Cm24/S31/Trunc.lean
++++ b/euler-blowup/vendor/cm24-r2/Cm24/S31/Trunc.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Cm24.Kernel
+ import Cm24.Kit
+ 
+@@ -507,14 +508,18 @@ theorem D3_2_field_continuous (k l : ℕ) (u : ℝ → E2 → E2) (J : Set ℝ)
+     split_ifs with h
+     · exact ((continuous_apply _).comp continuous_snd).continuousOn
+     · exact continuousOn_const
+-  simp only [truncField, Poly.ofFn]
+-  refine ContinuousOn.sub (ContinuousOn.neg ?_) ?_
+-  · refine continuousOn_finsetSum _ fun a ha => continuousOn_finsetSum _ fun b hb => ?_
+-    simp only [Finset.mem_range] at ha hb
+-    exact (((htj 0 a b (by omega)).mul continuousOn_const).mul (hco _ _)).div_const _
+-  · refine continuousOn_finsetSum _ fun a ha => continuousOn_finsetSum _ fun b hb => ?_
++  let term (m : Fin 2) (c d : ℕ) (p : ℝ × Poly l) :=
++    ∑ a ∈ Finset.range (i.val + 1), ∑ b ∈ Finset.range (j.val + 1),
++      truncJet k (u p.1) m a b *
++        ((Nat.factorial i.val : ℝ) * Nat.factorial j.val / (Nat.factorial a * Nat.factorial b)) *
++        p.2.coeff (i.val - a + c) (j.val - b + d) /
++        ((Nat.factorial (i.val - a) : ℝ) * Nat.factorial (j.val - b))
++  have hterm (m : Fin 2) (c d : ℕ) : ContinuousOn (term m c d) (J ×ˢ univ) := by
++    unfold term
++    refine continuousOn_finsetSum _ fun a ha => continuousOn_finsetSum _ fun b hb => ?_
+     simp only [Finset.mem_range] at ha hb
+-    exact (((htj 1 a b (by omega)).mul continuousOn_const).mul (hco _ _)).div_const _
++    exact (((htj m a b (by omega)).mul continuousOn_const).mul (hco _ _)).div_const _
++  exact (hterm 0 1 0).neg.sub (hterm 1 0 1)
+ 
+ private def D3_2_exists_auxP {l : ℕ} (R : ℝ) (x : Poly l) : Poly l := fun i => max (-R) (min R (x i))
+ 
+diff --git a/euler-blowup/vendor/cm24-r2/Cm24/S32a/L310.lean b/euler-blowup/vendor/cm24-r2/Cm24/S32a/L310.lean
+index 1532674..8d36758 100644
+--- a/euler-blowup/vendor/cm24-r2/Cm24/S32a/L310.lean
++++ b/euler-blowup/vendor/cm24-r2/Cm24/S32a/L310.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Cm24.Kernel
+ import Cm24.S2.C0Pos
+ import Cm24.S31.Trunc
+@@ -1012,10 +1013,12 @@ theorem L3_10 (c : Cutoff) (lam : ℝ) (hlam : 0 < lam ∧ lam ≤ c.consts.Ctil
+     show ContinuousOn (fun s => ∑ l, (∑ k, R.transpose i k * (jacTop ρ p s).transpose k l) * R l j) (Icc a 1)
+     apply continuousOn_finsetSum
+     intro l _
+-    apply ContinuousOn.mul _ continuousOn_const
+-    apply continuousOn_finsetSum
+-    intro k _
+-    exact continuousOn_const.mul (hAc l k)
++    have hs : ContinuousOn
++        (fun s => ∑ k, R.transpose i k * (jacTop ρ p s).transpose k l) (Icc a 1) := by
++      apply continuousOn_finsetSum
++      intro k _
++      exact continuousOn_const.mul (hAc l k)
++    exact hs.mul continuousOn_const
+   have hEtc : ∀ i j : Fin 2, ContinuousOn (fun s => Et s i j) (Icc a 1) := by
+     intro i j
+     have h : ContinuousOn (fun s => -((R.transpose * (jacTop ρ p s).transpose * R) i j) - q s * P i j) (Icc a 1) :=
+diff --git a/euler-blowup/vendor/cm24-r2/Cm24/S32b/R10Size.lean b/euler-blowup/vendor/cm24-r2/Cm24/S32b/R10Size.lean
+index 44f98ed..b9aa458 100644
+--- a/euler-blowup/vendor/cm24-r2/Cm24/S32b/R10Size.lean
++++ b/euler-blowup/vendor/cm24-r2/Cm24/S32b/R10Size.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Cm24.S32b.SolOp
+ import Cm24.S32b.L314
+ import Cm24.S32b.L315_316
+@@ -103,6 +104,14 @@ theorem R10_iii_size_aux_coeff {l : ℕ} (G : Poly l) (ij : Idx l) : G.coeff ij.
+   unfold Poly.coeff
+   rw [dif_pos ij.2]
+ 
++private theorem abs_mul_coeff_le {x y U V : ℝ} {a M : ℕ} (hx : |x| ≤ U) (hy : |y| ≤ V)
++    (ha : (a : ℝ) ≤ M) : |x| * (|y| * a) ≤ M * U * V := by
++  calc
++    _ ≤ U * (V * M) := mul_le_mul hx
++      (mul_le_mul hy ha (Nat.cast_nonneg _) ((abs_nonneg _).trans hy))
++      (mul_nonneg (abs_nonneg _) (Nat.cast_nonneg _)) ((abs_nonneg _).trans hx)
++    _ = _ := by rw [← mul_assoc, mul_comm _ (M : ℝ), mul_assoc]
++
+ theorem R10_iii_size_aux_RX {c : Cutoff} {βp β : ℝ} (S : ConstructionSetting c βp β)
+     (D : SolOpData S) (t : ℝ) (U V : ℝ) (hU0 : 0 ≤ U) (hV0 : 0 ≤ V)
+     (hU : ∀ (m : Fin 2) (a b : ℕ), a + b ≤ S.M →
+@@ -220,9 +229,7 @@ theorem R10_iii_size_aux_RX {c : Cutoff} {βp β : ℝ} (S : ConstructionSetting
+     have hf : |f0 k| ≤ S.M * U * V := by
+       simp only [hf0]
+       rw [abs_mul, abs_mul, Nat.abs_cast]
+-      calc |A 0 k.1| * (|B k.2| * (k.2.1.1 : ℕ)) ≤ U * (V * S.M) := by
+-            gcongr <;> first | exact hAb _ _ | exact hBb _
+-        _ = S.M * U * V := by ring
++      exact abs_mul_coeff_le (hAb 0 k.1) (hBb k.2) hk
+     beta_reduce
+     split_ifs
+     · exact hf
+@@ -232,9 +239,7 @@ theorem R10_iii_size_aux_RX {c : Cutoff} {βp β : ℝ} (S : ConstructionSetting
+     have hf : |f1 k| ≤ S.M * U * V := by
+       simp only [hf1]
+       rw [abs_mul, abs_mul, Nat.abs_cast]
+-      calc |A 1 k.1| * (|B k.2| * (k.2.1.2 : ℕ)) ≤ U * (V * S.M) := by
+-            gcongr <;> first | exact hAb _ _ | exact hBb _
+-        _ = S.M * U * V := by ring
++      exact abs_mul_coeff_le (hAb 1 k.1) (hBb k.2) hk
+     beta_reduce
+     split_ifs
+     · exact hf
+diff --git a/euler-blowup/vendor/cm24-r2/Cm24/S32b/SolOp.lean b/euler-blowup/vendor/cm24-r2/Cm24/S32b/SolOp.lean
+index b30610a..1251b87 100644
+--- a/euler-blowup/vendor/cm24-r2/Cm24/S32b/SolOp.lean
++++ b/euler-blowup/vendor/cm24-r2/Cm24/S32b/SolOp.lean
+@@ -1,3 +1,4 @@
++-- Lean 4.36 compatibility changes by MeTTapedia contributors.
+ import Cm24.Kernel
+ import Cm24.Kit
+ import Cm24.S2.Approx
+@@ -2179,7 +2180,7 @@ theorem R10_u0_form {c : Cutoff} {βp β : ℝ} (S : ConstructionSetting c βp 
+     rw [MonoRep.w, MonoRep.w, hf2, hf1, hP1, Real.sin_add_pi_div_two, present, ← hP, Real.sin_add]
+     ring
+   simp only [SolOpData.ukClass, e2, e1, ← add_smul, ← hsum]
+-  congr 1
++  refine congrArg (fun y : ℝ => y • !₂[Real.sin (D.αn t), -Real.cos (D.αn t)]) ?_
+   show C0 c * _ * _ + C0 c * _ * _ = c.consts.C0 * _ * _
+   simp only [Cutoff.consts]
+   ring

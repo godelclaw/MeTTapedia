@@ -88,7 +88,7 @@ theorem mixedMode_eq_zero_of_inner_zero (u v w : FourierVelocity) (p : TripleInd
 
 theorem tsum_active_variationMode (u v : FourierVelocity) :
     (∑' p : ActiveTriple, variationMode u v p.val) = ∑' p : TripleIndex, variationMode u v p := by
-  apply tsum_subtype_eq_of_support_subset
+  refine tsum_subtype_eq_of_support_subset (s := {p : TripleIndex | p.2.1 ≠ 0}) (f := variationMode u v) ?_
   intro p hp
   change p.2.1 ≠ 0
   intro hz

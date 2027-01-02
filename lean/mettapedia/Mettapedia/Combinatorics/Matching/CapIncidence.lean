@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.EdgeColoring
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.EdgeColoring
 
 /-!
 # The cap-incidence form is supported on neighbouring pairs
@@ -25,6 +27,8 @@ leaves exactly one surviving pair — the two outer neighbours — so a star cen
 either annihilates the system and every contraction is integrable; contracting along
 a chord leaves several, and no single centre covers them.
 -/
+
+@[expose] public section
 
 namespace CapIncidence
 
@@ -120,7 +124,7 @@ theorem weightOf_eq_zero_of_none (ec : V → V → Option C) (hsymm : ∀ u v, e
     {u v : V} (h : ec u v = none) (i j : C) :
     weightOf ec hsymm s((u, i), (v, j)) = 0 := by
   rw [weightOf_apply]
-  refine if_neg ?_
+  refine ite_eq_right ?_
   rintro ⟨-, h2⟩
   rw [h] at h2
   simp at h2

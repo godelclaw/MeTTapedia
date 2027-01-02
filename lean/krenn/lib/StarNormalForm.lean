@@ -65,7 +65,7 @@ theorem starPerturb_star (W : Sym2 (V × Fin 3) → ℂ) {u v : V} (hvu : v ≠ 
     (A : V → Fin 3 → Fin 3 → ℂ) {w : V} (hwu : w ≠ u) (hwv : w ≠ v) (a b : Fin 3) :
     starPerturb W u v A s((u, a), (w, b)) = W s((u, a), (w, b)) + A w a b := by
   have hne : Sym2.map Prod.fst (s((u, a), (w, b))) ≠ s(u, v) := by
-    simp only [Sym2.map_pair_eq]
+    simp only [Sym2.map_mk]
     intro h
     rcases Sym2.eq_iff.mp h with ⟨-, h2⟩ | ⟨h1, -⟩
     · exact hwv h2
@@ -78,7 +78,7 @@ theorem starPerturb_off (W : Sym2 (V × Fin 3) → ℂ) (u v : V) (A : V → Fin
     {x y : V} (hxu : x ≠ u) (hyu : y ≠ u) (a b : Fin 3) :
     starPerturb W u v A s((x, a), (y, b)) = W s((x, a), (y, b)) := by
   have hne : Sym2.map Prod.fst (s((x, a), (y, b))) ≠ s(u, v) := by
-    simp only [Sym2.map_pair_eq]
+    simp only [Sym2.map_mk]
     intro h
     rcases Sym2.eq_iff.mp h with ⟨h1, -⟩ | ⟨-, h2⟩
     · exact hxu h1
@@ -91,7 +91,7 @@ theorem starPerturb_loop (W : Sym2 (V × Fin 3) → ℂ) {u v : V} (hvu : v ≠ 
     (A : V → Fin 3 → Fin 3 → ℂ) (a b : Fin 3) :
     starPerturb W u v A s((u, a), (u, b)) = W s((u, a), (u, b)) := by
   have hne : Sym2.map Prod.fst (s((u, a), (u, b))) ≠ s(u, v) := by
-    simp only [Sym2.map_pair_eq]
+    simp only [Sym2.map_mk]
     intro h
     rcases Sym2.eq_iff.mp h with ⟨-, h2⟩ | ⟨h2, -⟩ <;> exact hvu h2.symm
   unfold starPerturb

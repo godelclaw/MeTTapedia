@@ -79,7 +79,7 @@ theorem block_decay (a : (b : B) → J b → V) (f : V →ₗ[F] F) :
   simp_rw [eq]
   rw [independent (A := fun b => Masks (J b)) (fun b y =>
     wave (∑ i, spin F (y.val i) * f (a b i))),norm_prod,mass,← prod_pow_eq_pow_sum]
-  exact prod_le_prod (fun _ _ => norm_nonneg _) fun b _ => wave_block (fun i => f (a b i))
+  exact prod_le_prod₀ (fun _ _ => norm_nonneg _) fun b _ => wave_block (fun i => f (a b i))
 
 theorem capacity_bound (ht : 0 < t) (bound : ∀ W : Submodule F V,
     t * (finrank F V - finrank F W) ≤ capacity a W) (z : V) :

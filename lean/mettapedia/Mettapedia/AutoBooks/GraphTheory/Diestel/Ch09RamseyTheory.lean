@@ -11,7 +11,7 @@ Formalization of definitions and results from Chapter 9 of:
 - Lower bound R(k, k) > 2^(k/2) (Erdős 1947, probabilistic method)
 -/
 
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Combinatorics.SimpleGraph.Maps
 

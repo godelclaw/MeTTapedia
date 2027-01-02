@@ -100,8 +100,9 @@ lemma maskedEnergyTerm_eq_pairs {n : ℕ} (j : ℕ) (χ : Site 4 n → ℝ)
   unfold maskedEnergyTerm maskedRow pairTerm pairCoefficient
   simp only [hs, Bool.false_eq_true, ↓reduceIte, mul_add,
     Finset.mul_sum, Finset.sum_add_distrib, add_mul]
-  congr 1
-  congr 1 <;> (apply sum_congr rfl; intro y _; apply sum_congr rfl; intro z _; ring)
+  refine congrArg₂ (fun x y : ℝ => x + y) rfl ?_
+  refine congrArg₂ (fun x y : ℝ => x + y) ?_ ?_ <;>
+    (apply sum_congr rfl; intro y _; apply sum_congr rfl; intro z _; ring)
 
 /-- The partition defect is nonnegative and vanishes on diagonal pairs. -/
 def partitionDefect {ι : Type*} [Fintype ι] {n : ℕ}

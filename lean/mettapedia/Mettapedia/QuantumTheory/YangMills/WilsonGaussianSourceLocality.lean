@@ -716,6 +716,7 @@ lemma sourceGramBudget_energy_upper {η : ℝ} (hη : η≤1/2) :
     (4*Real.exp η*(Real.sqrt wilsonReserve+kernelBudget))≤12288*(wilsonReserve+kernelBudget^2)
   nlinarith only [hh]
 
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity in
 lemma sourceRate_sourceCovariance_small :
     2*WilsonKineticResponse.sourceRate+WilsonKineticResponse.sourceRate^2*sourceCovarianceBudget≤1 := by
   have hσ:=WilsonKineticResponse.sourceRate_pos.le
@@ -819,6 +820,7 @@ lemma sourcePrecision_weighted_row (n j : ℕ) (T : Finset (Plaquette 4 (doubleI
 def sourcePrecisionRate (t : ℝ) : ℝ:=
   inverseDecayRate (1-t) 1 sourceCovarianceRate (1+t*sourceCovarianceBudget)
 
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity in
 lemma sourcePrecisionRate_lower {t : ℝ} (ht : 0<t) (htσ : t≤WilsonKineticResponse.sourceRate) :
     sourceCovarianceRate/4≤sourcePrecisionRate t := by
   have ht1 : t<1 := htσ.trans_lt (WilsonKineticResponse.sourceRate_le_seed.trans_lt (by norm_num))
@@ -832,6 +834,7 @@ lemma sourcePrecisionRate_lower {t : ℝ} (ht : 0<t) (htσ : t≤WilsonKineticRe
   have hh:=mul_le_mul_of_nonneg_right hf sourceCovarianceRate_pos.le
   simpa only [one_div,mul_comm,←div_eq_mul_inv,add_assoc] using hh
 
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity in
 lemma sourcePrecision_inverse_entry (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
     {t : ℝ} (ht : 0<t) (htσ : t≤WilsonKineticResponse.sourceRate) (r s : T×Fin 3) :
     ‖(sourcePrecision (generatedConditional n j 4 (fun _ _=>1)) (rootSource j T) t)⁻¹ r s‖≤
@@ -925,6 +928,7 @@ lemma frozenSourceBudget_nonneg : 0≤frozenSourceBudget := by
   have hS : 0≤sourcePrecisionInverseBudget := (by norm_num : (0:ℝ)≤1).trans sourcePrecisionInverseBudget_ge_one
   positivity
 
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity in
 /-- The same fixed source and spatial rates work at every volume and prior
 Gaussian depth. The bound includes diagonal and overlapping coefficients. -/
 theorem retainedSourceMatrix_frozen_spatial_total (n j : ℕ)

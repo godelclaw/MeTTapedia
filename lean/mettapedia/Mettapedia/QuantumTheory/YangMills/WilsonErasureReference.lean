@@ -244,13 +244,8 @@ theorem reference_fiber_le (n j k : ℕ) {β b t a ξ E : ℝ}
       dsimp only [A]
       linarith only [hc', hs, ht, hl, hkin u]
     simpa only [Real.exp_add, Real.exp_log (hpos u), Real.exp_log (hpos w)] using Real.exp_le_exp.mpr he
-  have hi := integral_mono
-    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume R.continuous)
-    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (show Continuous
-      (fun u : D → SU2 ↦ R w * Real.exp A * Real.exp (-(a / 2 * β) * distanceCost u w)) by
-      unfold distanceCost
-      fun_prop)) hbound
-  rw [integral_const_mul, integral_exp_distanceCost, Fintype.card_coe] at hi
+  have hi := WilsonGeneratedPeak.haar_cap_upper R (a / 2 * β) (R w * Real.exp A) w hbound
+  rw [Fintype.card_coe] at hi
   apply (div_le_iff₀ (hpos w)).mpr
   exact hi.trans_eq (by change R w * Real.exp A * _ = Real.exp A * _ * R w; ring)
 

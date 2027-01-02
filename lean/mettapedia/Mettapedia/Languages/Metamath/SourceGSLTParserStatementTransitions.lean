@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.SourceGSLTParserPrefixBisimulation
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTParserPrefixBisimulation
 
 /-!
 # Ordinary Metamath statement transitions in the shipped reader
@@ -8,6 +10,8 @@ state operations they implement.  Token positions remain available for
 diagnostics while successful database insertion is compared through its
 position-independent semantic result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -711,7 +715,7 @@ theorem retainedCall_djTerminator
   have arity' : 2 ≤ prior.length := by simpa using arity
   refine ⟨arity', ?_⟩
   rw [call.after_eq]
-  have notTooShort : ¬ prior.length ≤ 1 := by omega
+  have notTooShort : ¬ prior.length < 2 := by omega
   simp [ParserState.feedToken, beforeDb, beforeMode, notComment,
     notInclude, isEnd, notTooShort, parserObservedState,
     observedSemanticState, parserSemanticState, logicalTokenMode]
@@ -1658,13 +1662,13 @@ private def singletonDisjointSource : String :=
 private def binaryDisjointSource : String :=
   "$v x y $. $d x y $."
 
-#guard (checkBytes emptyDisjointSource.toUTF8 .soundDefault).parseErrorCode? =
+#guard (checkBytes emptyDisjointSource.toUTF8 .sound).parseErrorCode? =
   some .disjointStatementTooShort
 
 #guard (checkBytes singletonDisjointSource.toUTF8
-    .soundDefault).parseErrorCode? =
+    .sound).parseErrorCode? =
   some .disjointStatementTooShort
 
-#guard (checkBytes binaryDisjointSource.toUTF8 .soundDefault).error?.isNone
+#guard (checkBytes binaryDisjointSource.toUTF8 .sound).error?.isNone
 
 end Mettapedia.Languages.Metamath.SourceGSLTParserPrefixBisimulation

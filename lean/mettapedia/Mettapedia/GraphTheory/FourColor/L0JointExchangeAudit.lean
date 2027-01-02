@@ -279,7 +279,7 @@ run_cmd do
       [``FacialSixPortPlanarity.outside_matching_noncrossing,
        ``FacialMatchingPreparation.primal_colours]),
     (``FacialMatchingPreparation.preparation_or_odd_walk,
-      [``SimpleGraph.two_colorable_iff_forall_loop_even,
+      [``SimpleGraph.isBipartite_iff_forall_walk_even_length,
        ``FacialMatchingPreparation.prepared_pattern]),
     (``FacialMatchingPreparation.even_region_matching_flip,
       [``EvenFaceRegionBipartition.colorable,

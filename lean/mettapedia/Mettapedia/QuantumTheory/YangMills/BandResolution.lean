@@ -252,9 +252,11 @@ theorem signed_pair [SFinite μ] {Y : Type*} [MeasurableSpace Y]
       Measure.quasiMeasurePreserving_snd.ae ((Lp.coeFn_nonneg v).mpr hv)]
       with p hp hq ha hb
     exact cross_point (x := fun i => x i p.1) (y := fun i => y i p.2) ha hb hp hq
-  rw [integral_const_mul, integral_add (Integrable.mul_prod (iprod u u) (iprod v v))
-    (integrable_finsetSum _ fun i _ => Integrable.mul_prod (iprod u (x i)) (iprod v (y i))),
-    integral_finsetSum _ (fun i _ => Integrable.mul_prod (iprod u (x i)) (iprod v (y i))),
+  have h₀ := Integrable.mul_prod (iprod u u) (iprod v v)
+  have h₁ (i : ι) := Integrable.mul_prod (iprod u (x i)) (iprod v (y i))
+  have h₂ := integrable_finsetSum Finset.univ (fun i _ => h₁ i)
+  have he := integral_finsetSum Finset.univ (fun i _ => h₁ i)
+  rw [integral_const_mul, integral_add h₀ h₂, he,
     integral_prod_mul (fun a => u a*u a) (fun b => v b*v b)] at est
   have idu (r : H) : (∫ a, u a*r a ∂μ) = ⟪u,r⟫_ℝ := by
     rw [real_inner_comm, L2.inner_def]
@@ -266,7 +268,7 @@ theorem signed_pair [SFinite μ] {Y : Type*} [MeasurableSpace Y]
       (∫ p, (u p.1*x i p.1)*(v p.2*y i p.2) ∂μ.prod ν) =
       (‖u‖ * ⟪z,x i⟫_ℝ)*(‖v‖ * ⟪w,y i⟫_ℝ) := by
     rw [integral_prod_mul (fun a => u a*x i a) (fun b => v b*y i b), idu, idv]
-    congr 1
+    refine congrArg₂ (fun a b : ℝ => a * b) ?_ ?_
     · rw [← real_inner_smul_left, ← ez]
     · rw [← real_inner_smul_left, ← ew]
   simp_rw [idu, idv, real_inner_self_eq_norm_sq, eq] at est

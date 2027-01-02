@@ -65,8 +65,8 @@ def joint (W : C(Field n, ℝ)) (p q r : Pin n) : C(Triple, ℝ) where
 
 theorem joint_pos (W : C(Field n, ℝ)) (hW : ∀ V, 0 < W V) (p q r : Pin n) (z : Triple) :
     0 < joint W p q r z := by
-  have hc : Continuous (impose p q r z) :=
-    by unfold impose WilsonTwoPin.impose Pin.solve; fun_prop
+  have hx : Continuous (fun V : Field n => (z,V)) := continuous_const.prodMk continuous_id
+  have hc := (continuous_impose p q r).comp hx
   exact partition_pos volume ⟨_, W.continuous.comp hc⟩ (fun V => hW (impose p q r z V))
 
 theorem integral_joint (W : C(Field n, ℝ)) (p q r : Pin n) :
@@ -76,7 +76,9 @@ theorem integral_joint (W : C(Field n, ℝ)) (p q r : Pin n) :
       (HasCompactSupport.of_compactSpace _)), ← p.haar W]
   apply integral_congr_ae
   filter_upwards with a
-  exact WilsonTwoPin.integral_joint ⟨fun V => W (p.solve a V), by unfold Pin.solve; fun_prop⟩ q r
+  have hx : Continuous (fun V : Field n => (a,V)) := continuous_const.prodMk continuous_id
+  have hc := W.continuous.comp (p.continuous_solve.comp hx)
+  exact WilsonTwoPin.integral_joint ⟨fun V => W (p.solve a V), hc⟩ q r
 
 theorem integral_joint_mul (W : C(Field n, ℝ)) (p q r : Pin n) (h : Clear p q r)
     (F : C(Triple, ℝ)) :

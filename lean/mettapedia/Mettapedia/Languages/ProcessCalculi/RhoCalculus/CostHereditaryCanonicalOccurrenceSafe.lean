@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAvailability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAvailability
 
 /-!
 # Exact reflective safety at canonical rho occurrences
@@ -7,6 +9,9 @@ The static-plan proof retains the authored occurrence that supplied each
 semantic atom.  This module first recovers its exact quote-local availability,
 then transports that evidence along the typed canonical occurrence trace.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -112,17 +117,17 @@ mutual
       CostStaticSemanticLeafSafeAt support
         (rhoCanonicalOccurrenceAvailable reflectiveAvailable context)
           binderImage parameter := by
-    cases plan with
-    | bvar sourceIndex lookup correspondence availableScope =>
+    match (generalizing := true) pattern, sourceType, plan with
+    | _, _, .bvar sourceIndex lookup correspondence availableScope =>
         cases planOccurrence
-    | @fvar sourceBound targetBound sourceAvailable thinning outer sourceName
+    | _, _, @CostStaticRegionPlan.fvar _ _ _ sourceBound targetBound sourceAvailable thinning outer sourceName
         sourceType targetLookup =>
         cases planOccurrence with
         | sourceFVar =>
             simpa [rhoCanonicalOccurrenceAvailable] using
               sourceLeafSemanticSafeAt targetLookup targetSafe parameter
                 nameEquality
-    | boundaryApplication constructor rendered outsideCurrent certified
+    | _, _, .boundaryApplication constructor rendered outsideCurrent certified
         certifies =>
         cases planOccurrence with
         | boundaryApplication =>
@@ -134,7 +139,7 @@ mutual
               boundaryLeafSemanticSafeAt certified.typed globalMembership
                 certified.content_eq certified.targetType_eq targetSafe
                   childrenPreserve parameter nameEquality
-    | application constructor rendered current preimage notBare children =>
+    | _, _, .application constructor rendered current preimage notBare children =>
         obtain ⟨before, child, after, inner, decomposition, contextEquality,
             ⟨nested⟩⟩ :=
           planOccurrence_application_split_context planOccurrence
@@ -153,12 +158,12 @@ mutual
                 nameEquality childrenPreserve
         rw [contextEquality]
         simpa [rhoCanonicalOccurrenceAvailable] using leafSafe
-    | lambda bodyPlan =>
+    | _, _, .lambda bodyPlan =>
         simp [CostStaticRegionPlan.abstractPattern] at frameFree
-    | multiLambda bodyPlan =>
+    | _, _, .multiLambda bodyPlan =>
         simp [CostStaticRegionPlan.abstractPattern,
           WellSorted.ReflectiveSubstitutionBinderFree] at frameFree
-    | collection choice selected children =>
+    | _, _, .collection choice selected children =>
         obtain ⟨before, child, after, inner, decomposition, contextEquality,
             ⟨nested⟩⟩ :=
           planOccurrence_collection_split_context planOccurrence
@@ -178,7 +183,7 @@ mutual
                 nameEquality childrenPreserve
         rw [contextEquality]
         simpa [rhoCanonicalOccurrenceAvailable] using leafSafe
-    | boundaryCollection currentRejected oppositeChoice oppositeSelected
+    | _, _, .boundaryCollection currentRejected oppositeChoice oppositeSelected
         certified certifies =>
         cases planOccurrence with
         | boundaryCollection =>
@@ -190,7 +195,7 @@ mutual
               boundaryLeafSemanticSafeAt certified.typed globalMembership
                 certified.content_eq certified.targetType_eq targetSafe
                   childrenPreserve parameter nameEquality
-  termination_by 3 * sizeOf pattern + 2
+  termination_by structural plan
 
   /-- Ordered-argument companion to exact quote-local leaf safety. -/
   theorem CostStaticArgumentPlan.semanticLeafSafeAt_quoteLocal
@@ -239,9 +244,9 @@ mutual
       CostStaticSemanticLeafSafeAt support
         (rhoCanonicalOccurrenceAvailable reflectiveAvailable inner)
           binderImage parameter := by
-    cases plan with
-    | nil => simp [CostStaticArgumentPlan.decorations] at decomposition
-    | cons representation parameterType head tail =>
+    match (generalizing := true) arguments, parameters, plan with
+    | _, _, .nil => simp [CostStaticArgumentPlan.decorations] at decomposition
+    | _, _, .cons representation parameterType head tail =>
         obtain ⟨_, _, headSafe, tailSafe⟩ :=
           argumentsSafeAt_cons_map (source := rhoCIGSLT) (color := color)
             parameterType argumentsSafe
@@ -290,7 +295,7 @@ mutual
               tail freeParts.2 collectionDeterministic globalTable values
                 tailSubset tailSafe decomposition.2 nested parameter
                   nameEquality childrenPreserve
-  termination_by 3 * sizeOf arguments + 1
+  termination_by structural plan
 
   /-- Homogeneous-collection companion to exact quote-local leaf safety. -/
   theorem CostStaticElementPlan.semanticLeafSafeAt_quoteLocal
@@ -340,9 +345,9 @@ mutual
       CostStaticSemanticLeafSafeAt support
         (rhoCanonicalOccurrenceAvailable reflectiveAvailable inner)
           binderImage parameter := by
-    cases plan with
-    | nil => simp [CostStaticElementPlan.decorations] at decomposition
-    | cons head tail =>
+    match (generalizing := true) elements, sourceElementType, plan with
+    | _, _, .nil => simp [CostStaticElementPlan.decorations] at decomposition
+    | _, _, .cons head tail =>
         obtain ⟨_, _, headSafe, tailSafe⟩ :=
           elementsSafeAt_cons (source := rhoCIGSLT) elementsSafe
         have freeParts :
@@ -390,10 +395,7 @@ mutual
               tail freeParts.2 collectionDeterministic globalTable values
                 tailSubset tailSafe decomposition.2 nested parameter
                   nameEquality childrenPreserve
-  termination_by 3 * sizeOf elements + 1
-  decreasing_by
-    all_goals subst_vars
-    all_goals simp <;> omega
+  termination_by structural plan
 end
 
 /-- Every selected semantic atom is safe at the quote-local availability of
@@ -525,8 +527,8 @@ theorem rhoCanonicalOccurrence_atomSafeAt_targetAvailable
             rfl
           cases color <;>
             simp [declaration, costStaticReflectivePresentationDecl_eq_map,
-              mapReflectivePresentation, CostStaticColor.symbols,
-              costBaseStaticSymbols, costBasePresentationSymbols,
+              mapReflectivePresentation, CostStaticColor.symbols, CostStaticColor.symbolsOf,
+              costBaseStaticSymbols, costBaseLanguageDefSymbolMap,
               costWrappedStaticSymbols, rhoReflectivePresentation,
               mapTypeExpr, TypeExpr.name, TypeExpr.baseType,
               interactingName, show "Name" ≠ "Proc" by decide]
@@ -592,6 +594,39 @@ theorem rhoCanonicalListOccurrenceSupportBounded_of_collection
     CostStaticFVarListOccurrence.inCollection,
     rhoCanonicalOccurrenceAvailable] using selected
 
+/-- Recover support bounds for an application from the exact argument selected
+by its occurrence. A quote starts the selected argument with empty availability. -/
+private theorem rhoCanonicalOccurrenceSupportBounded_apply
+    {support : ContextSupport.Support} {available : List TypeExpr}
+    {constructor : String} {arguments : List Pattern}
+    (bounded : RhoCanonicalListOccurrenceSupportBounded support
+      (if ReflectiveContextSupport.isQuoteConstructor rhoReflectionProfile
+        constructor then [] else available) arguments) :
+    RhoCanonicalOccurrenceSupportBounded support available (.apply constructor arguments) := by
+  intro occurrence
+  let view := Classical.choice (CostApplyOccurrenceView.nonempty constructor arguments occurrence)
+  have selected := bounded (applyOccurrenceArgument constructor arguments occurrence)
+  change support occurrence.name <:+ rhoCanonicalOccurrenceAvailable
+    (if ReflectiveContextSupport.isQuoteConstructor rhoReflectionProfile
+      constructor then [] else available) view.inner at selected
+  rw [view.context_eq]
+  by_cases quoted : ReflectiveContextSupport.isQuoteConstructor rhoReflectionProfile constructor = true <;>
+    simpa [rhoCanonicalOccurrenceAvailable, rhoCIGSLT_reflection_eq_rhoReflectionProfile, quoted]
+      using selected
+
+/-- Recover support bounds for a collection from its selected finite position. -/
+private theorem rhoCanonicalOccurrenceSupportBounded_collection
+    {support : ContextSupport.Support} {available : List TypeExpr}
+    {collectionType : CollType} {elements : List Pattern} {rest : Option String}
+    (bounded : RhoCanonicalListOccurrenceSupportBounded support available elements) :
+    RhoCanonicalOccurrenceSupportBounded support available (.collection collectionType elements rest) := by
+  intro occurrence
+  let view := collectionOccurrenceView collectionType elements rest occurrence
+  have selected := bounded (collectionOccurrenceMember collectionType elements rest occurrence)
+  change support occurrence.name <:+ rhoCanonicalOccurrenceAvailable available view.inner at selected
+  rw [view.context_eq]
+  simpa only [rhoCanonicalOccurrenceAvailable] using selected
+
 theorem rhoCanonicalOccurrenceSupportBounded_head
     (support : ContextSupport.Support) (available : List TypeExpr)
     (head : Pattern) (tail : List Pattern)
@@ -631,9 +666,9 @@ mutual
       (bounded : RhoCanonicalOccurrenceSupportBounded support available pattern) :
       typed.ReflectiveSupportSafeAt rhoReflectionProfile support available
         binderImage := by
-    cases typed with
-    | bvar lookup => exact .bvar lookup available
-    | @fvar bound name type lookup =>
+    match (generalizing := true) pattern, type, typed with
+    | _, _, .bvar lookup => exact .bvar lookup available
+    | _, _, @WellSorted.HasType.fvar _ _ bound name type lookup =>
         have suffix := bounded
           ({ name := name
              context := .hole
@@ -641,7 +676,7 @@ mutual
         exact .fvar lookup available (by
           exact List.suffix_iff_exists_eq_append.mp
             (by simpa [rhoCanonicalOccurrenceAvailable] using suffix))
-    | @constructor bound rule arguments membership notBare argumentsTyped =>
+    | _, _, @WellSorted.HasType.constructor _ _ bound rule arguments membership notBare argumentsTyped =>
         have argumentsFree : WellSorted.ReflectiveSubstitutionBinderFreeList
             arguments = true := by
           simpa [WellSorted.ReflectiveSubstitutionBinderFree] using frameFree
@@ -668,13 +703,13 @@ mutual
                 (by simpa [ordinary] using argumentsBounded)
           exact .constructorOrdinary (membership := membership)
             (notBare := notBare) ordinary argumentsSafe
-    | lambda bodyTyped =>
+    | _, _, .lambda bodyTyped =>
         simp [WellSorted.ReflectiveSubstitutionBinderFree] at frameFree
-    | multiLambda bodyTyped =>
+    | _, _, .multiLambda bodyTyped =>
         simp [WellSorted.ReflectiveSubstitutionBinderFree] at frameFree
-    | subst bodyTyped replacementTyped =>
+    | _, _, .subst bodyTyped replacementTyped =>
         simp [WellSorted.ReflectiveSubstitutionBinderFree] at frameFree
-    | @collection bound collectionType elements rest elementType elementsTyped =>
+    | _, _, @WellSorted.HasType.collection _ _ bound collectionType elements rest elementType elementsTyped =>
         have elementsFree : WellSorted.ReflectiveSubstitutionBinderFreeList
             elements = true := by
           simpa [WellSorted.ReflectiveSubstitutionBinderFree] using frameFree
@@ -684,7 +719,7 @@ mutual
         exact .collection
           (WellSorted.ElementsHaveType.rhoCanonicalFrame_supportSafe_of_occurrences
             elementsTyped elementsFree elementsBounded)
-    | @collectionConstructor bound rule parameterName collectionType elements
+    | _, _, @WellSorted.HasType.collectionConstructor _ _ bound rule parameterName collectionType elements
         rest elementType membership parameterShape elementsTyped =>
         have elementsFree : WellSorted.ReflectiveSubstitutionBinderFreeList
             elements = true := by
@@ -696,7 +731,7 @@ mutual
           (parameterShape := parameterShape)
           (WellSorted.ElementsHaveType.rhoCanonicalFrame_supportSafe_of_occurrences
             elementsTyped elementsFree elementsBounded)
-  termination_by 3 * sizeOf pattern + 2
+  termination_by structural typed
 
   /-- Ordered-argument companion to canonical occurrence reconstruction. -/
   theorem WellSorted.ArgumentsHaveTypes.rhoCanonicalFrame_supportSafe_of_occurrences
@@ -712,9 +747,9 @@ mutual
         arguments) :
       typed.ReflectiveSupportSafeAt rhoReflectionProfile support available
         binderImage := by
-    cases typed with
-    | nil => exact .nil bound available
-    | @cons bound argument arguments parameter parameters expected
+    match (generalizing := true) arguments, parameters, typed with
+    | _, _, .nil => exact .nil bound available
+    | _, _, @WellSorted.ArgumentsHaveTypes.cons _ _ bound argument arguments parameter parameters expected
         representation parameterType argumentTyped argumentsTyped =>
         have freeParts :
             WellSorted.ReflectiveSubstitutionBinderFree argument = true ∧
@@ -731,7 +766,7 @@ mutual
             argumentsTyped freeParts.2
               (rhoCanonicalListOccurrenceSupportBounded_tail support available
                 argument arguments bounded))
-  termination_by 3 * sizeOf arguments + 1
+  termination_by structural typed
 
   /-- Homogeneous-element companion to canonical occurrence reconstruction. -/
   theorem WellSorted.ElementsHaveType.rhoCanonicalFrame_supportSafe_of_occurrences
@@ -747,9 +782,9 @@ mutual
         elements) :
       typed.ReflectiveSupportSafeAt rhoReflectionProfile support available
         binderImage := by
-    cases typed with
-    | nil => exact .nil bound elementType available
-    | @cons bound element elements elementType elementTyped elementsTyped =>
+    match (generalizing := true) elements, elementType, typed with
+    | _, _, .nil bound elementType => exact .nil bound elementType available
+    | _, _, @WellSorted.ElementsHaveType.cons _ _ bound element elements elementType elementTyped elementsTyped =>
         have freeParts :
             WellSorted.ReflectiveSubstitutionBinderFree element = true ∧
               WellSorted.ReflectiveSubstitutionBinderFreeList
@@ -764,10 +799,157 @@ mutual
             elementsTyped freeParts.2
               (rhoCanonicalListOccurrenceSupportBounded_tail support available
                 element elements bounded))
-  termination_by 3 * sizeOf elements + 1
-  decreasing_by
-    all_goals subst_vars
-    all_goals simp <;> omega
+  termination_by structural typed
+end
+
+set_option maxRecDepth 2000 in
+set_option maxHeartbeats 800000 in
+mutual
+  /-- Support safety of a binder-free rho frame bounds every exact occurrence: the
+  support of its spelling is a suffix of the occurrence's own quote-local availability.
+  This is the converse of `rhoCanonicalFrame_supportSafe_of_occurrences`. -/
+  theorem WellSorted.HasType.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+      {free : WellSorted.FreeTypeContext} {bound : List TypeExpr}
+      {pattern : Pattern} {type : TypeExpr}
+      {typed : WellSorted.HasType rhoCalc free bound pattern type}
+      {support : ContextSupport.Support} {available : List TypeExpr}
+      {binderImage : TypeExpr → TypeExpr}
+      (safe : typed.ReflectiveSupportSafeAt rhoReflectionProfile support
+        available binderImage)
+      (frameFree : WellSorted.ReflectiveSubstitutionBinderFree pattern = true) :
+      RhoCanonicalOccurrenceSupportBounded support available pattern := by
+    match (generalizing := true) pattern, type, typed, available, binderImage, safe with
+    | _, _, _, _, _, .bvar _ _ =>
+        intro occurrence
+        rcases occurrence with ⟨name, context, selected⟩
+        cases selected
+    | _, _, _, _, _, @WellSorted.HasType.ReflectiveSupportSafeAt.fvar _ _ _ _ bound name type lookup currentAvailable binderImage shape =>
+        intro occurrence
+        rcases occurrence with ⟨occurrenceName, context, selected⟩
+        cases selected
+        simpa [rhoCanonicalOccurrenceAvailable] using
+          List.suffix_iff_exists_eq_append.mpr shape
+    | _, _, _, _, _, @WellSorted.HasType.ReflectiveSupportSafeAt.constructorQuote _ _ _ _ bound rule arguments membership notBare argumentsTyped
+        currentAvailable binderImage quoted argumentsSafe =>
+        intro occurrence
+        have argumentsFree : WellSorted.ReflectiveSubstitutionBinderFreeList
+            arguments = true := by
+          simpa [WellSorted.ReflectiveSubstitutionBinderFree] using frameFree
+        have argumentsBounded :=
+          WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+            argumentsSafe argumentsFree
+        exact rhoCanonicalOccurrenceSupportBounded_apply
+          (by simpa [quoted] using argumentsBounded) occurrence
+    | _, _, _, _, _, @WellSorted.HasType.ReflectiveSupportSafeAt.constructorOrdinary _ _ _ _ bound rule arguments membership notBare
+        argumentsTyped currentAvailable binderImage ordinary argumentsSafe =>
+        intro occurrence
+        have argumentsFree : WellSorted.ReflectiveSubstitutionBinderFreeList
+            arguments = true := by
+          simpa [WellSorted.ReflectiveSubstitutionBinderFree] using frameFree
+        have argumentsBounded :=
+          WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+            argumentsSafe argumentsFree
+        exact rhoCanonicalOccurrenceSupportBounded_apply
+          (by simpa [ordinary] using argumentsBounded) occurrence
+    | _, _, _, _, _, .lambda _ =>
+        simp [WellSorted.ReflectiveSubstitutionBinderFree] at frameFree
+    | _, _, _, _, _, .multiLambda _ =>
+        simp [WellSorted.ReflectiveSubstitutionBinderFree] at frameFree
+    | _, _, _, _, _, .subst _ _ =>
+        simp [WellSorted.ReflectiveSubstitutionBinderFree] at frameFree
+    | _, _, _, _, _, @WellSorted.HasType.ReflectiveSupportSafeAt.collection _ _ _ _ bound collectionType elements rest elementType elementsTyped
+        currentAvailable binderImage elementsSafe =>
+        intro occurrence
+        have elementsFree : WellSorted.ReflectiveSubstitutionBinderFreeList
+            elements = true := by
+          simpa [WellSorted.ReflectiveSubstitutionBinderFree] using frameFree
+        have elementsBounded :=
+          WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+            elementsSafe elementsFree
+        exact rhoCanonicalOccurrenceSupportBounded_collection elementsBounded occurrence
+    | _, _, _, _, _, @WellSorted.HasType.ReflectiveSupportSafeAt.collectionConstructor _ _ _ _ bound rule parameterName collectionType elements
+        rest elementType membership parameterShape elementsTyped
+        currentAvailable binderImage elementsSafe =>
+        intro occurrence
+        have elementsFree : WellSorted.ReflectiveSubstitutionBinderFreeList
+            elements = true := by
+          simpa [WellSorted.ReflectiveSubstitutionBinderFree] using frameFree
+        have elementsBounded :=
+          WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+            elementsSafe elementsFree
+        exact rhoCanonicalOccurrenceSupportBounded_collection elementsBounded occurrence
+  termination_by structural safe
+
+  /-- Ordered-argument companion of `rhoCanonicalFrame_supportBounded`. -/
+  theorem WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+      {free : WellSorted.FreeTypeContext} {bound : List TypeExpr}
+      {arguments : List Pattern} {parameters : List TermParam}
+      {typed : WellSorted.ArgumentsHaveTypes rhoCalc free bound arguments
+        parameters}
+      {support : ContextSupport.Support} {available : List TypeExpr}
+      {binderImage : TypeExpr → TypeExpr}
+      (safe : typed.ReflectiveSupportSafeAt rhoReflectionProfile support
+        available binderImage)
+      (frameFree : WellSorted.ReflectiveSubstitutionBinderFreeList arguments = true) :
+      RhoCanonicalListOccurrenceSupportBounded support available arguments := by
+    match (generalizing := true) arguments, parameters, typed, available, binderImage, safe with
+    | _, _, _, _, _, .nil _ _ =>
+        intro occurrence
+        exact Fin.elim0 occurrence.position
+    | _, _, _, _, _, @WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.cons _ _ _ _ bound argument arguments parameter parameters expected
+        representation parameterType argumentTyped argumentsTyped
+        currentAvailable binderImage argumentSafe argumentsSafe =>
+        intro occurrence
+        have freeParts : WellSorted.ReflectiveSubstitutionBinderFree argument = true ∧
+            WellSorted.ReflectiveSubstitutionBinderFreeList arguments = true := by
+          simpa [WellSorted.ReflectiveSubstitutionBinderFreeList] using frameFree
+        have headBounded :=
+          WellSorted.HasType.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+            argumentSafe freeParts.1
+        have tailBounded :=
+          WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+            argumentsSafe freeParts.2
+        rcases occurrence with ⟨position, nested⟩
+        cases position using Fin.cases with
+        | zero => exact headBounded nested
+        | succ tailPosition =>
+            exact tailBounded ⟨tailPosition, nested⟩
+  termination_by structural safe
+
+  /-- Collection-element companion of `rhoCanonicalFrame_supportBounded`. -/
+  theorem WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+      {free : WellSorted.FreeTypeContext} {bound : List TypeExpr}
+      {elements : List Pattern} {elementType : TypeExpr}
+      {typed : WellSorted.ElementsHaveType rhoCalc free bound elements
+        elementType}
+      {support : ContextSupport.Support} {available : List TypeExpr}
+      {binderImage : TypeExpr → TypeExpr}
+      (safe : typed.ReflectiveSupportSafeAt rhoReflectionProfile support
+        available binderImage)
+      (frameFree : WellSorted.ReflectiveSubstitutionBinderFreeList elements = true) :
+      RhoCanonicalListOccurrenceSupportBounded support available elements := by
+    match (generalizing := true) elements, elementType, typed, available, binderImage, safe with
+    | _, _, _, _, _, .nil _ _ _ =>
+        intro occurrence
+        exact Fin.elim0 occurrence.position
+    | _, _, _, _, _, @WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.cons _ _ _ _ bound element elements elementType elementTyped elementsTyped
+        currentAvailable binderImage elementSafe elementsSafe =>
+        intro occurrence
+        have freeParts : WellSorted.ReflectiveSubstitutionBinderFree element = true ∧
+            WellSorted.ReflectiveSubstitutionBinderFreeList elements = true := by
+          simpa [WellSorted.ReflectiveSubstitutionBinderFreeList] using frameFree
+        have headBounded :=
+          WellSorted.HasType.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+            elementSafe freeParts.1
+        have tailBounded :=
+          WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.rhoCanonicalFrame_supportBounded
+            elementsSafe freeParts.2
+        rcases occurrence with ⟨position, nested⟩
+        cases position using Fin.cases with
+        | zero => exact headBounded nested
+        | succ tailPosition =>
+            exact tailBounded ⟨tailPosition, nested⟩
+  termination_by structural safe
 end
 
 /-! ## Exact occurrence support quotient -/
@@ -962,7 +1144,7 @@ mutual
   /-- Static symbol mapping changes labels and sorts but never introduces a
   binder or an explicit substitution node. -/
   theorem rhoReflectiveSubstitutionBinderFree_mapPattern
-      (symbols : PresentationSymbols) : ∀ pattern,
+      (symbols : LanguageDefSymbolMap) : ∀ pattern,
       WellSorted.ReflectiveSubstitutionBinderFree (mapPattern symbols pattern) =
         WellSorted.ReflectiveSubstitutionBinderFree pattern
     | .bvar _ => rfl
@@ -980,11 +1162,11 @@ mutual
         simp only [mapPattern, WellSorted.ReflectiveSubstitutionBinderFree]
         exact rhoReflectiveSubstitutionBinderFreeList_mapPattern symbols
           elements
-  termination_by pattern => 3 * sizeOf pattern + 2
+  termination_by structural pattern => pattern
 
   /-- List companion to binder-freedom under static symbol mapping. -/
   theorem rhoReflectiveSubstitutionBinderFreeList_mapPattern
-      (symbols : PresentationSymbols) : ∀ patterns,
+      (symbols : LanguageDefSymbolMap) : ∀ patterns,
       WellSorted.ReflectiveSubstitutionBinderFreeList
           (mapPatternList symbols patterns) =
         WellSorted.ReflectiveSubstitutionBinderFreeList patterns
@@ -994,10 +1176,7 @@ mutual
           WellSorted.ReflectiveSubstitutionBinderFreeList,
           rhoReflectiveSubstitutionBinderFree_mapPattern symbols pattern,
           rhoReflectiveSubstitutionBinderFreeList_mapPattern symbols patterns]
-  termination_by patterns => 3 * sizeOf patterns + 1
-
-  decreasing_by
-    all_goals simp_wf <;> omega
+  termination_by structural patterns => patterns
 end
 
 mutual
@@ -1012,30 +1191,30 @@ mutual
           (thinning.thickenAmbientBVars depth pattern) =
         WellSorted.ReflectiveSubstitutionBinderFree pattern
     | .bvar _ => by
-        simp [CostStaticBinderThinning.thickenAmbientBVars,
+        simp [CostStaticTypeThinning.thickenAmbientBVars_bvar,
           WellSorted.ReflectiveSubstitutionBinderFree]
     | .fvar _ => by
-        simp [CostStaticBinderThinning.thickenAmbientBVars]
+        simp [CostStaticTypeThinning.thickenAmbientBVars_fvar]
     | .apply constructor arguments => by
-        simp only [CostStaticBinderThinning.thickenAmbientBVars,
+        simp only [CostStaticTypeThinning.thickenAmbientBVars_apply,
           WellSorted.ReflectiveSubstitutionBinderFree]
         exact rhoReflectiveSubstitutionBinderFreeList_thickenAmbientBVars
           thinning depth arguments
     | .lambda _ _ => by
-        simp [CostStaticBinderThinning.thickenAmbientBVars,
+        simp [CostStaticTypeThinning.thickenAmbientBVars_lambda,
           WellSorted.ReflectiveSubstitutionBinderFree]
     | .multiLambda _ _ _ => by
-        simp [CostStaticBinderThinning.thickenAmbientBVars,
+        simp [CostStaticTypeThinning.thickenAmbientBVars_multiLambda,
           WellSorted.ReflectiveSubstitutionBinderFree]
     | .subst _ _ => by
-        simp [CostStaticBinderThinning.thickenAmbientBVars,
+        simp [CostStaticTypeThinning.thickenAmbientBVars_subst,
           WellSorted.ReflectiveSubstitutionBinderFree]
     | .collection collectionType elements rest => by
-        simp only [CostStaticBinderThinning.thickenAmbientBVars,
+        simp only [CostStaticTypeThinning.thickenAmbientBVars_collection,
           WellSorted.ReflectiveSubstitutionBinderFree]
         exact rhoReflectiveSubstitutionBinderFreeList_thickenAmbientBVars
           thinning depth elements
-  termination_by pattern => 3 * sizeOf pattern + 2
+  termination_by structural pattern => pattern
 
   /-- List companion to binder-freedom under ambient-binder reinsertion. -/
   theorem rhoReflectiveSubstitutionBinderFreeList_thickenAmbientBVars
@@ -1054,10 +1233,7 @@ mutual
             thinning depth pattern,
           rhoReflectiveSubstitutionBinderFreeList_thickenAmbientBVars
             thinning depth patterns]
-  termination_by patterns => 3 * sizeOf patterns + 1
-
-  decreasing_by
-    all_goals simp_wf <;> omega
+  termination_by structural patterns => patterns
 end
 
 /-- The mapped and ambient-thickened target canonical frame retains the
@@ -1288,7 +1464,7 @@ theorem exists_sourceOccurrence_of_mappedThickenedOccurrence
       thinning 0 targetOccurrence.selected
   have mappedPayloadShape : mappedPayload = .fvar targetOccurrence.name := by
     cases mappedPayload <;>
-      simp_all [CostStaticBinderThinning.thickenAmbientBVars]
+      simp_all [CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection]
   subst mappedPayload
   obtain ⟨sourcePayload, sourceContext, sourceSelected,
       sourceContextEquality, sourcePayloadEquality⟩ :=

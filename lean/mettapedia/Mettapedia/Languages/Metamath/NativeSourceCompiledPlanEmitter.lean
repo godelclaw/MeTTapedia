@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.NativeSourceCompiledPlan
+module
+
+public import Mettapedia.Languages.Metamath.NativeSourceCompiledPlan
 
 /-!
 # Emit the admitted native-source compiled-plan canary
@@ -9,11 +11,14 @@ part of emission: an unsupported or malformed compiler result produces no
 packet and exits with an error.
 -/
 
+
+@[expose] public section
+
 open Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
 open Mettapedia.Languages.Metamath.NativeSourceCalculus
 
 def main : IO Unit := do
-  match compileValidatedBytes? validatedPresentation with
+  match compileValidatedBytes? validatedDefinition with
   | none =>
       throw (IO.userError "compiled packet failed structural admission")
   | some bytes =>

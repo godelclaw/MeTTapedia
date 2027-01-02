@@ -247,6 +247,7 @@ lemma fractionalLoad_sum_le {n : ℕ} (T : Finset (Plaquette 4 n)) :
   apply (div_le_iff₀ energyUpper_pos).mpr
   simpa only [mul_comm] using mul_le_mul_of_nonneg_right integerEnergyUpper_le (Nat.cast_nonneg T.card)
 
+attribute [local irreducible] sourceRate in
 /-- Complete integer-path sources retain selected-set entropy under the same current law. -/
 theorem reference_source_of_wilson_sources (n j : ℕ) (μ : Measure (Field n))
     [IsProbabilityMeasure μ] {β u H : ℝ} (hβ : 0≤β) (hH : 0≤H)
@@ -298,6 +299,7 @@ theorem reference_source_of_wilson_sources (n j : ℕ) (μ : Measure (Field n))
       simpa only [w,mul_comm] using mul_le_mul_of_nonneg_right (fractionalLoad_sum_le T) hH
 
 open SU2WilsonAveragedStability
+attribute [local irreducible] localHistoryRadius localHistorySoft localHistoryCoercivity in
 lemma localHistoryCoercivity_four_le_radius : localHistoryCoercivity 4≤localHistoryRadius := by
   have hv : 1≤exponentialVolumeBound 4 1 := by
     have hd : 0<1-Real.exp (-(1:ℝ)/4) := by
@@ -350,6 +352,7 @@ theorem initial_short_source (n j : ℕ) {β : ℝ} (hβ : 0<β)
   intro A
   simpa only [mul_comm] using SU2WilsonAssembly.ScaleTwo.FullSource.plaquette_set_source_le n hβ A
 
+attribute [local irreducible] sourceRate in
 /-- A thermal first moment with selected-anchor entropy and every winding connector retained. -/
 theorem initial_mean (n j : ℕ) {β : ℝ} (hβ : 0<β)
     (T : Finset (Plaquette 4 (doubleIndex n))) :
@@ -391,6 +394,7 @@ theorem partition_source_of_wilson_sources (n j : ℕ) (W : C(Field n,ℝ))
   have hl := (Real.log_le_iff_le_exp (div_pos hN hD)).mpr hm
   rwa [Real.log_div hN.ne' hD.ne'] at hl
 
+attribute [local irreducible] sourceRate in
 lemma frozen_source_le_completed {n : ℕ} (j : ℕ) (T : Finset (Plaquette 4 n)) (U : Field n) :
     2*sourceRate*WilsonKineticReference.energy j T U≤ integerEnergy j univ U := by
   have hσ : 2*sourceRate*energyUpper≤wilsonReserve := by
@@ -405,6 +409,7 @@ lemma frozen_source_le_completed {n : ℕ} (j : ℕ) (T : Finset (Plaquette 4 n)
   exact h.trans (integerEnergy_lower j U)
 
 open SU2WilsonAveragedRooted WilsonRegionalNormalization
+attribute [local irreducible] sourceRate in
 /-- The frozen short-connector source is paid by the full winding reference
 at a flat retained field. Entropy still counts every integrated coordinate. -/
 theorem completed_regional_frozen_source {n : ℕ} (j : ℕ) {β s δ : ℝ} (hβ : 0<β)

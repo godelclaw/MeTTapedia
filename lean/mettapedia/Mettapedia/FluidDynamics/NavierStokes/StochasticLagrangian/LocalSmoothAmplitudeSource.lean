@@ -54,7 +54,7 @@ theorem intervalIntegrable_retainedSource (n N : ℕ) (L : ℝ) (hL : 0 < L)
     (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) T) :
     IntervalIntegrable (fun τ ↦ retainedSource n L N (s.coefficients τ)) volume 0 t :=
   ((continuousOn_retainedSource s g hSum hu n N L hL).mono
-    (fun _ hτ ↦ ⟨hτ.1, hτ.2.trans ht.2⟩)).intervalIntegrable_of_Icc ht.1
+    (Set.Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1
 
 theorem integral_stretching_le_of_retained_integral_le (hnu : 0 < nu)
     (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) T) (remainder : ℝ)

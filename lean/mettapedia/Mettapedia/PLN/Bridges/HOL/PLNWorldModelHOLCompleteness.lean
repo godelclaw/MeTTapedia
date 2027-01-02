@@ -1,22 +1,34 @@
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore
-import Mettapedia.Logic.HOL.TermModel.HenkinCompleteness
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+public import Mettapedia.Logic.HOL.TermModel.HenkinCompleteness
+public import Mettapedia.Logic.HOL.SevenVirtues.Completeness
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
-# HOL WM Consequence-Closure Wrappers
+# Classical HOL theories over the Henkin world model
 
-Public PLN-facing aliases for the real Church-style HOL consequence bridge.
-
-Despite the legacy filename, "completeness" here means WM-side
-consequence closure/transport, not a separate HOL metatheoretic completeness
-theorem.
+Theory-relative consequence for the Henkin world model
+(`PLNWorldModelHOLCore`): pointwise implication on the models of a classical
+HOL theory is singleton-strength consequence there, finite derivability
+transports to it, and classical Henkin completeness turns it back into
+provability and supplies singleton states of consistent theories:
+- over `WithParams Const` (for parameter-free theories that prove every
+  excluded-middle instance), and
+- directly over the original signature `Const` via `SevenVirtues.Completeness`
+  (for countable signatures with a closed inhabitant at each base type and the
+  single excluded-middle axiom `SevenVirtues.excludedMiddle`).
+The theory-free consequence theorems are the generic ones of
+`PLNWorldModelCrispSpecialization` at `holSatisfies`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
-open Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelHyperdoctrine
+open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
 open Mettapedia.Logic.HOL
 open Mettapedia.Logic.HOL.WithParams
 open scoped ENNReal
@@ -24,100 +36,6 @@ open scoped ENNReal
 universe u v w
 
 variable {Base : Type u} {Const : Ty Base → Type v}
-
-/-- Public HOL query alias. -/
-abbrev HOLQuery := @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.HOLQuery
-
-/-- Public pointed HOL model alias. -/
-abbrev PointedHOL := @Mettapedia.Logic.HOL.HenkinModel
-
-/-- Public HOL state alias. -/
-abbrev HOLState := @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.HOLState
-
-/-- Public categorical endpoint alias for HOL world-model states. -/
-abbrev WMCategoricalEndpointContract :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.WMCategoricalEndpointContract
-
-/-- Public pointwise implication relation for closed HOL formulas. -/
-abbrev pointwiseImplies (φ ψ : HOLQuery (Base := Base) Const) : Prop :=
-  ∀ M : Mettapedia.Logic.HOL.HenkinModel.{u, v, w} Base Const,
-    Mettapedia.Logic.HOL.holSatisfies (Base := Base) (Const := Const) M φ →
-      Mettapedia.Logic.HOL.holSatisfies (Base := Base) (Const := Const) M ψ
-
-/-- Public singleton-strength relation for closed HOL formulas. -/
-abbrev singletonStrengthLE (φ ψ : HOLQuery (Base := Base) Const) : Prop :=
-  ∀ M : Mettapedia.Logic.HOL.HenkinModel.{u, v, w} Base Const,
-    BinaryWorldModel.queryStrength
-        (State := HOLState (Base := Base) Const)
-        (Query := HOLQuery (Base := Base) Const)
-        ({M} : HOLState (Base := Base) Const) φ ≤
-      BinaryWorldModel.queryStrength
-        (State := HOLState (Base := Base) Const)
-        (Query := HOLQuery (Base := Base) Const)
-        ({M} : HOLState (Base := Base) Const) ψ
-
-/-- Naming alias for the singleton-strength consequence relation. -/
-abbrev singletonConsequence (φ ψ : HOLQuery (Base := Base) Const) : Prop :=
-  ∀ M : Mettapedia.Logic.HOL.HenkinModel.{u, v, w} Base Const,
-    BinaryWorldModel.queryStrength
-        (State := HOLState (Base := Base) Const)
-        (Query := HOLQuery (Base := Base) Const)
-        ({M} : HOLState (Base := Base) Const) φ ≤
-      BinaryWorldModel.queryStrength
-        (State := HOLState (Base := Base) Const)
-        (Query := HOLQuery (Base := Base) Const)
-        ({M} : HOLState (Base := Base) Const) ψ
-
-abbrev pointwiseImplies_iff_singletonStrengthLE :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.pointwiseImplies_iff_singletonStrengthLE
-
-abbrev pointwiseImplies_iff_singletonConsequence :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.pointwiseImplies_iff_singletonConsequence
-
-abbrev pointwiseIff_iff_queryEq :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.pointwiseIff_iff_queryEq
-
-abbrev multiset_strength_le_of_pointwise :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.multiset_strength_le_of_pointwise
-
-abbrev multiset_consequence_of_pointwise :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.multiset_consequence_of_pointwise
-
-abbrev multiset_strength_le_of_pointwise_categorical :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.multiset_strength_le_of_pointwise_categorical
-
-abbrev multiset_strength_le_of_singletonStrengthLE :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.multiset_strength_le_of_singletonStrengthLE
-
-abbrev multiset_consequence_of_singletonConsequence :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.multiset_consequence_of_singletonConsequence
-
-abbrev externalImplication_iff_singletonConsequence_of_sound_complete :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.externalImplication_iff_singletonConsequence_of_sound_complete
-
-abbrev multiset_consequence_of_externalImplication_sound :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.multiset_consequence_of_externalImplication_sound
-
-abbrev multiset_strength_le_of_singletonStrengthLE_categorical :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.multiset_strength_le_of_singletonStrengthLE_categorical
-
-abbrev wmConsequenceRule_of_pointwise :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.wmConsequenceRule_of_pointwise
-
-abbrev wmConsequenceRule_of_singletonStrengthLE :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.wmConsequenceRule_of_singletonStrengthLE
-
-noncomputable abbrev wmConsequenceRuleOn_of_pointwise :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.wmConsequenceRuleOn_of_pointwise
-
-noncomputable abbrev wmConsequenceRuleOn_of_pointwise_categorical :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.wmConsequenceRuleOn_of_pointwise_categorical
-
-noncomputable abbrev wmConsequenceRuleOn_of_singletonStrengthLE :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.wmConsequenceRuleOn_of_singletonStrengthLE
-
-noncomputable abbrev wmConsequenceRuleOn_of_singletonStrengthLE_categorical :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.wmConsequenceRuleOn_of_singletonStrengthLE_categorical
 
 /-!
 ## Classical theory-model states for HO WM-PLN
@@ -129,13 +47,15 @@ theory-model abstraction:
 - states are multisets of pointed Henkin models satisfying such a theory,
 - pointwise implication on those theory-model states transports to WM strength
   inequalities, and
-- classical consistency yields a concrete singleton WM state by Henkin
-  completeness.
+- a consistent theory in which no parameter occurs and which proves every
+  excluded-middle instance yields a concrete singleton WM state, by
+  `ClosedTheorySet.henkin_model_exists_of_consistent_classical`.
 
-This makes the landed completeness theorem load-bearing for WM-PLN at the
-model-class grounding layer, even before the stronger proof-theoretic
-`provable ↔ consequence` bridge is finished for the public no-assumptions
-interface.
+The completeness theorems below take a surjective enumeration of the one-variable
+bodies (a countable signature), parameter-freeness of the theory and of the query,
+and provability of the excluded-middle schema.
+`PLNHigherOrderHOLCompletenessControls` instantiates each of them with the single
+excluded-middle axiom over the propositional signature.
 -/
 
 /-- The actual classical Henkin theory interface used by HO WM-PLN. -/
@@ -150,114 +70,16 @@ abbrev ClassicalHOLPointed := Mettapedia.Logic.HOL.HenkinModel.{u, v, v} Base (W
 /-- WM states built from classical Henkin models of a higher-order theory. -/
 abbrev ClassicalHOLState := Multiset (Mettapedia.Logic.HOL.HenkinModel.{u, v, v} Base (WithParams Const))
 
+/-- A pointed Henkin model is a model of a classical theory. -/
+def modelsTheory (T : ClosedTheorySet (WithParams Const))
+    (M : ClassicalHOLPointed (Base := Base) (Const := Const)) : Prop :=
+  ∀ χ ∈ T, HenkinModel.models M χ
+
 /-- State-side condition: every pointed Henkin model in `W` satisfies `T`. -/
 def stateModelsTheory
     (T : ClosedTheorySet (WithParams Const))
     (W : ClassicalHOLState (Base := Base) (Const := Const)) : Prop :=
   ∀ M ∈ W, ∀ ψ ∈ T, HenkinModel.models M ψ
-
-/-- Pointwise HOL implication restricted to pointed models of a classical theory. -/
-def pointwiseImpliesOnTheory
-    (T : ClosedTheorySet (WithParams Const))
-    (φ ψ : HOLQuery (Base := Base) (WithParams Const)) : Prop :=
-  ∀ M : ClassicalHOLPointed (Base := Base) (Const := Const),
-    (∀ χ ∈ T, HenkinModel.models M χ) →
-      HenkinModel.models M φ →
-        HenkinModel.models M ψ
-
-/-- Singleton-strength consequence restricted to pointed models of a classical theory. -/
-def singletonStrengthLEOnTheory
-    (T : ClosedTheorySet (WithParams Const))
-    (φ ψ : HOLQuery (Base := Base) (WithParams Const)) : Prop :=
-  ∀ M : ClassicalHOLPointed (Base := Base) (Const := Const),
-    (∀ χ ∈ T, HenkinModel.models M χ) →
-      BinaryWorldModel.queryStrength
-          (State := ClassicalHOLState (Base := Base) (Const := Const))
-          (Query := HOLQuery (Base := Base) (WithParams Const))
-          ({M} : ClassicalHOLState (Base := Base) (Const := Const)) φ ≤
-        BinaryWorldModel.queryStrength
-          (State := ClassicalHOLState (Base := Base) (Const := Const))
-          (Query := HOLQuery (Base := Base) (WithParams Const))
-          ({M} : ClassicalHOLState (Base := Base) (Const := Const)) ψ
-
-/-- Fixed-structure singleton WM consequence is equivalent to semantic implication there. -/
-theorem singletonStrengthLE_singleton_iff_imp
-    (M : ClassicalHOLPointed (Base := Base) (Const := Const))
-    (φ ψ : HOLQuery (Base := Base) (WithParams Const)) :
-    (BinaryWorldModel.queryStrength
-        (State := ClassicalHOLState (Base := Base) (Const := Const))
-        (Query := HOLQuery (Base := Base) (WithParams Const))
-        ({M} : ClassicalHOLState (Base := Base) (Const := Const)) φ ≤
-      BinaryWorldModel.queryStrength
-        (State := ClassicalHOLState (Base := Base) (Const := Const))
-        (Query := HOLQuery (Base := Base) (WithParams Const))
-        ({M} : ClassicalHOLState (Base := Base) (Const := Const)) ψ) ↔
-      (HenkinModel.models M φ → HenkinModel.models M ψ) := by
-  constructor
-  · intro hle hφ
-    by_contra hψ
-    have h1 :
-        BinaryWorldModel.queryStrength
-            (State := ClassicalHOLState (Base := Base) (Const := Const))
-            (Query := HOLQuery (Base := Base) (WithParams Const))
-            ({M} : ClassicalHOLState (Base := Base) (Const := Const)) φ = 1 :=
-      Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.queryStrength_singleton_of_satisfies
-        (Base := Base) (Const := WithParams Const) M φ hφ
-    have h0 :
-        BinaryWorldModel.queryStrength
-            (State := ClassicalHOLState (Base := Base) (Const := Const))
-            (Query := HOLQuery (Base := Base) (WithParams Const))
-            ({M} : ClassicalHOLState (Base := Base) (Const := Const)) ψ = 0 :=
-      Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.queryStrength_singleton_of_not_satisfies
-        (Base := Base) (Const := WithParams Const) M ψ hψ
-    have h10 : (1 : ℝ≥0∞) ≤ 0 := by
-      have h10' := hle
-      rw [h1, h0] at h10'
-      exact h10'
-    exact (not_le_of_gt (by simp : (0 : ℝ≥0∞) < 1)) h10
-  · intro himp
-    by_cases hφ : HenkinModel.models M φ
-    · have hψ : HenkinModel.models M ψ := himp hφ
-      rw [Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.queryStrength_singleton_of_satisfies
-            (Base := Base) (Const := WithParams Const) M φ hφ]
-      rw [Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.queryStrength_singleton_of_satisfies
-            (Base := Base) (Const := WithParams Const) M ψ hψ]
-    · rw [Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.queryStrength_singleton_of_not_satisfies
-            (Base := Base) (Const := WithParams Const) M φ hφ]
-      exact zero_le
-
-/-- Naming alias: singleton consequence on models of a classical HOL theory. -/
-abbrev singletonConsequenceOnTheory
-    (T : ClosedTheorySet (WithParams Const))
-    (φ ψ : HOLQuery (Base := Base) (WithParams Const)) : Prop :=
-  singletonStrengthLEOnTheory T φ ψ
-
-/-- Model-restricted pointwise implication iff model-restricted singleton WM consequence. -/
-theorem pointwiseImpliesOnTheory_iff_singletonStrengthLEOnTheory
-    (T : ClosedTheorySet (WithParams Const))
-    (φ ψ : HOLQuery (Base := Base) (WithParams Const)) :
-    pointwiseImpliesOnTheory T φ ψ ↔
-      singletonStrengthLEOnTheory T φ ψ := by
-  constructor
-  · intro himp M hT
-    exact
-      (singletonStrengthLE_singleton_iff_imp
-        (Base := Base) (Const := Const) (M := M) (φ := φ) (ψ := ψ)).2
-        (himp M hT)
-  · intro hsing M hT hφ
-    exact
-      (singletonStrengthLE_singleton_iff_imp
-        (Base := Base) (Const := Const) (M := M) (φ := φ) (ψ := ψ)).1
-        (hsing M hT) hφ
-
-/-- Naming alias for the same bridge with `singletonConsequence` terminology. -/
-theorem pointwiseImpliesOnTheory_iff_singletonConsequenceOnTheory
-    (T : ClosedTheorySet (WithParams Const))
-    (φ ψ : HOLQuery (Base := Base) (WithParams Const)) :
-    pointwiseImpliesOnTheory T φ ψ ↔
-      singletonConsequenceOnTheory T φ ψ :=
-  pointwiseImpliesOnTheory_iff_singletonStrengthLEOnTheory
-    T φ ψ
 
 /-- Sound theory-relative implication interface for HO WM-PLN:
 a finite higher-order derivation of `φ → ψ` from assumptions drawn from `T`. -/
@@ -270,11 +92,11 @@ def derivableImpOnTheory
 
 /-- Finite theory-relative HOL derivability transports to pointwise implication
 on classical theory-model states. -/
-theorem derivableImpOnTheory_implies_pointwiseImpliesOnTheory
+theorem derivableImpOnTheory_implies_pointwiseImpliesOn
     {T : ClosedTheorySet (WithParams Const)}
     {φ ψ : HOLQuery (Base := Base) (WithParams Const)}
     (hprov : derivableImpOnTheory (Base := Base) (Const := Const) T φ ψ) :
-    pointwiseImpliesOnTheory T φ ψ := by
+    pointwiseImpliesOn holSatisfies (modelsTheory T) φ ψ := by
   rcases hprov with ⟨Γ, hΓ, d⟩
   intro M hT hφ
   have hImp : HenkinModel.models M (.imp φ ψ) := by
@@ -292,28 +114,24 @@ theorem derivableImpOnTheory_implies_pointwiseImpliesOnTheory
 
 /-- Finite theory-relative HOL derivability transports directly to singleton WM
 consequence on classical theory-model states. -/
-theorem derivableImpOnTheory_implies_singletonStrengthLEOnTheory
+theorem derivableImpOnTheory_implies_singletonStrengthLEOn
     {T : ClosedTheorySet (WithParams Const)}
     {φ ψ : HOLQuery (Base := Base) (WithParams Const)}
     (hprov : derivableImpOnTheory (Base := Base) (Const := Const) T φ ψ) :
-    singletonStrengthLEOnTheory T φ ψ :=
-  (pointwiseImpliesOnTheory_iff_singletonStrengthLEOnTheory
-    (Base := Base) (Const := Const) T φ ψ).mp
-    (derivableImpOnTheory_implies_pointwiseImpliesOnTheory
+    singletonStrengthLEOn holSatisfies (modelsTheory T) φ ψ :=
+  (pointwiseImpliesOn_iff_singletonStrengthLEOn holSatisfies (modelsTheory T) φ ψ).mp
+    (derivableImpOnTheory_implies_pointwiseImpliesOn
       (Base := Base) (Const := Const) hprov)
 
 private theorem provable_of_provable_notnot_closed_em
     {T : ClosedTheorySet (WithParams Const)}
     {χ : HOLQuery (Base := Base) (WithParams Const)}
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ)
     (hnn : ClosedTheorySet.Provable (Const := WithParams Const) T (.not (.not χ))) :
     ClosedTheorySet.Provable (Const := WithParams Const) T χ := by
   have hem :
       ClosedTheorySet.Provable (Const := WithParams Const) T (.or χ (.not χ)) :=
-    ClosedTheorySet.provable_of_mem
-      (Const := WithParams Const)
-      (T := T)
-      (hEM _ (emClosed_mem (Const := Const) χ))
+    hEM _ (emClosed_mem (Const := Const) χ)
   have hswap :
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (.imp (.or χ (.not χ)) (.or (.not χ) χ)) :=
@@ -339,13 +157,13 @@ private theorem provable_of_provable_notnot_closed_em
       hemSwap
       hnn
 
-/-- If a classical EM-closed theory does not prove `χ`, adjoining `¬χ`
-remains consistent. This is the public countermodel-preparation lemma used by
+/-- If a theory that proves every excluded-middle instance does not prove `χ`,
+adjoining `¬χ` remains consistent. This is the public countermodel-preparation lemma used by
 the completeness-tight HO-PLN credal envelope. -/
 theorem consistent_insert_not_of_not_provable_classical
     {T : ClosedTheorySet (WithParams Const)}
     {χ : HOLQuery (Base := Base) (WithParams Const)}
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ)
     (hNotProv : ¬ ClosedTheorySet.Provable (Const := WithParams Const) T χ) :
     ClosedTheorySet.Consistent (Const := WithParams Const) (insert (.not χ) T) := by
   intro hIncon
@@ -367,14 +185,15 @@ theorem consistent_insert_not_of_not_provable_classical
           hIncon))
 
 /-- Classical Henkin completeness gives an actual `T`-model refuting any
-param-free query that `T` does not prove. -/
+param-free query that `T` does not prove, for a parameter-free `T` that proves
+every excluded-middle instance. -/
 theorem exists_model_not_models_of_not_provable_classical
     {T : ClosedTheorySet (WithParams Const)}
     {χ : HOLQuery (Base := Base) (WithParams Const)}
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ)
     (hχ0 : ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) χ)
     (hNotProv : ¬ ClosedTheorySet.Provable (Const := WithParams Const) T χ) :
     ∃ M : ClassicalHOLPointed (Base := Base) (Const := Const),
@@ -399,7 +218,7 @@ theorem exists_model_not_models_of_not_provable_classical
         · exact hT0 ψ hψT σ k)
       (by
         intro ψ hψ
-        exact Set.mem_insert_iff.mpr (.inr (hEM ψ hψ)))
+        exact ClosedTheorySet.provable_mono (fun h => Set.mem_insert_of_mem _ h) (hEM ψ hψ))
   refine ⟨M, ?_, ?_⟩
   · intro ψ hψ
     exact hM ψ (Set.mem_insert_iff.mpr (.inr hψ))
@@ -416,7 +235,7 @@ theorem exists_extensional_model_not_models_of_not_provable_classical
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ)
     (hχ0 : ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) χ)
     (hNotProv : ¬ ClosedTheorySet.Provable (Const := WithParams Const) T χ) :
     ∃ M : ClassicalHOLPointed (Base := Base) (Const := Const),
@@ -443,7 +262,7 @@ theorem exists_extensional_model_not_models_of_not_provable_classical
         · exact hT0 ψ hψT σ k)
       (by
         intro ψ hψ
-        exact Set.mem_insert_iff.mpr (.inr (hEM ψ hψ)))
+        exact ClosedTheorySet.provable_mono (fun h => Set.mem_insert_of_mem _ h) (hEM ψ hψ))
   refine ⟨M, ?_, ?_, hExt⟩
   · intro ψ hψ
     exact hM ψ (Set.mem_insert_iff.mpr (.inr hψ))
@@ -459,7 +278,7 @@ theorem exists_model_models_of_not_provable_not_classical
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ)
     (hχ0 : ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) χ)
     (hNotProvNot : ¬ ClosedTheorySet.Provable (Const := WithParams Const) T (.not χ)) :
     ∃ M : ClassicalHOLPointed (Base := Base) (Const := Const),
@@ -491,7 +310,7 @@ theorem exists_extensional_model_models_of_not_provable_not_classical
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ)
     (hχ0 : ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) χ)
     (hNotProvNot : ¬ ClosedTheorySet.Provable (Const := WithParams Const) T (.not χ)) :
     ∃ M : ClassicalHOLPointed (Base := Base) (Const := Const),
@@ -518,15 +337,15 @@ theorem exists_extensional_model_models_of_not_provable_not_classical
 
 /-- Classical completeness closes the theory-relative higher-order
 provability/consequence bridge for implication queries over `T`-models. -/
-theorem provable_imp_onTheory_of_pointwiseImpliesOnTheory_classical
+theorem provable_imp_onTheory_of_pointwiseImpliesOn_classical
     {T : ClosedTheorySet (WithParams Const)}
     {φ ψ : HOLQuery (Base := Base) (WithParams Const)}
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hT0 : ∀ χ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) χ)
-    (hEM : ∀ χ ∈ EMSchema Const, χ ∈ T)
+    (hEM : ∀ χ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T χ)
     (hImp0 : ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) (.imp φ ψ))
-    (himp : pointwiseImpliesOnTheory T φ ψ) :
+    (himp : pointwiseImpliesOn holSatisfies (modelsTheory T) φ ψ) :
     ClosedTheorySet.Provable (Const := WithParams Const) T (.imp φ ψ) := by
   by_cases hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T
   · by_contra hNotProv
@@ -555,7 +374,7 @@ theorem provable_imp_onTheory_of_pointwiseImpliesOnTheory_classical
           · exact hT0 χ hχT σ k)
         (by
           intro χ hχ
-          exact Set.mem_insert_iff.mpr (.inr (hEM χ hχ)))
+          exact ClosedTheorySet.provable_mono (fun h => Set.mem_insert_of_mem _ h) (hEM χ hχ))
     have hMT : ∀ χ ∈ T, HenkinModel.models M χ := by
       intro χ hχ
       exact hM χ (Set.mem_insert_iff.mpr (.inr hχ))
@@ -580,19 +399,19 @@ theorem provable_imp_onTheory_of_pointwiseImpliesOnTheory_classical
 
 /-- Classical completeness closes the semantic-to-proof direction for the
 extensional closed-theory proof relation used by HOL completeness. -/
-theorem provable_imp_onTheory_of_singletonStrengthLEOnTheory_classical
+theorem provable_imp_onTheory_of_singletonStrengthLEOn_classical
     {T : ClosedTheorySet (WithParams Const)}
     {φ ψ : HOLQuery (Base := Base) (WithParams Const)}
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hT0 : ∀ χ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) χ)
-    (hEM : ∀ χ ∈ EMSchema Const, χ ∈ T)
+    (hEM : ∀ χ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T χ)
     (hImp0 : ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) (.imp φ ψ)) :
-    singletonStrengthLEOnTheory T φ ψ →
+    singletonStrengthLEOn holSatisfies (modelsTheory T) φ ψ →
       ClosedTheorySet.Provable (Const := WithParams Const) T (.imp φ ψ) := by
   intro hsing
   exact
-    provable_imp_onTheory_of_pointwiseImpliesOnTheory_classical
+    provable_imp_onTheory_of_pointwiseImpliesOn_classical
       (Base := Base)
       (Const := Const)
       enum
@@ -600,165 +419,7 @@ theorem provable_imp_onTheory_of_singletonStrengthLEOnTheory_classical
       hT0
       hEM
       hImp0
-      ((pointwiseImpliesOnTheory_iff_singletonStrengthLEOnTheory
-        (Base := Base)
-        (Const := Const)
-        T
-        φ
-        ψ).mpr hsing)
-
-/-- Naming alias: classical singleton consequence implies provability in the
-extensional closed-theory proof relation used by HOL completeness. -/
-theorem provable_imp_onTheory_of_singletonConsequenceOnTheory_classical
-    {T : ClosedTheorySet (WithParams Const)}
-    {φ ψ : HOLQuery (Base := Base) (WithParams Const)}
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hT0 : ∀ χ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) χ)
-    (hEM : ∀ χ ∈ EMSchema Const, χ ∈ T)
-    (hImp0 : ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) (.imp φ ψ)) :
-    singletonConsequenceOnTheory T φ ψ →
-      ClosedTheorySet.Provable (Const := WithParams Const) T (.imp φ ψ) :=
-  provable_imp_onTheory_of_singletonStrengthLEOnTheory_classical
-    (Base := Base)
-    (Const := Const)
-    enum
-    henum
-    hT0
-    hEM
-    hImp0
-
-private theorem countP_le_countP_of_imp_on
-    (W : HOLState (Base := Base) (WithParams Const))
-    {p q : HenkinModel Base (WithParams Const) → Prop}
-    [DecidablePred p] [DecidablePred q]
-    (himp : ∀ M ∈ W, p M → q M) :
-    Multiset.countP p W ≤ Multiset.countP q W := by
-  induction W using Multiset.induction_on with
-  | empty =>
-      simp
-  | @cons a W ih =>
-      have himp_tail : ∀ M ∈ W, p M → q M := by
-        intro M hmem hp
-        exact himp M (by simp [hmem]) hp
-      by_cases hp : p a
-      · have hq : q a := himp a (by simp) hp
-        simpa [Multiset.countP_cons_of_pos, hp, hq] using Nat.succ_le_succ (ih himp_tail)
-      · by_cases hq : q a
-        · have hstep : Multiset.countP p W ≤ Multiset.countP q W + 1 :=
-            le_trans (ih himp_tail) (Nat.le_succ _)
-          simpa [Multiset.countP_cons_of_neg, hp, Multiset.countP_cons_of_pos, hq]
-            using hstep
-        · simpa [Multiset.countP_cons_of_neg, hp, hq] using ih himp_tail
-
-private theorem holEvidence_total
-    (W : ClassicalHOLState (Base := Base) (Const := Const))
-    (φ : HOLQuery (Base := Base) (WithParams Const)) :
-    (Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence
-      (Base := Base) (Const := WithParams Const) W φ).total = (W.card : ℝ≥0∞) := by
-  classical
-  have hcardNat :
-      W.card =
-        Multiset.countP
-            (fun M : HenkinModel Base (WithParams Const) =>
-              Mettapedia.Logic.HOL.holSatisfies
-                (Base := Base) (Const := WithParams Const) M φ) W +
-          Multiset.countP
-            (fun M : HenkinModel Base (WithParams Const) =>
-              ¬ Mettapedia.Logic.HOL.holSatisfies
-                (Base := Base) (Const := WithParams Const) M φ) W := by
-    simpa using
-      (Multiset.card_eq_countP_add_countP
-        (p := fun M : HenkinModel Base (WithParams Const) =>
-          Mettapedia.Logic.HOL.holSatisfies
-            (Base := Base) (Const := WithParams Const) M φ) W)
-  have hcard :
-      (W.card : ℝ≥0∞) =
-        (Multiset.countP
-            (fun M : HenkinModel Base (WithParams Const) =>
-              Mettapedia.Logic.HOL.holSatisfies
-                (Base := Base) (Const := WithParams Const) M φ) W : ℝ≥0∞) +
-          (Multiset.countP
-            (fun M : HenkinModel Base (WithParams Const) =>
-              ¬ Mettapedia.Logic.HOL.holSatisfies
-                (Base := Base) (Const := WithParams Const) M φ) W : ℝ≥0∞) := by
-    exact_mod_cast hcardNat
-  unfold Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence
-  unfold Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.total
-  simpa using hcard.symm
-
-/-- Multiset WM strength inequality from pointwise implication on models of a classical theory. -/
-theorem queryStrength_le_of_pointwise_onTheory
-    (T : ClosedTheorySet (WithParams Const))
-    (W : ClassicalHOLState (Base := Base) (Const := Const))
-    (φ ψ : HOLQuery (Base := Base) (WithParams Const))
-    (hW : stateModelsTheory T W)
-    (himp : pointwiseImpliesOnTheory T φ ψ) :
-    BinaryWorldModel.queryStrength
-        (State := ClassicalHOLState (Base := Base) (Const := Const))
-        (Query := HOLQuery (Base := Base) (WithParams Const))
-        W φ ≤
-      BinaryWorldModel.queryStrength
-        (State := ClassicalHOLState (Base := Base) (Const := Const))
-        (Query := HOLQuery (Base := Base) (WithParams Const))
-        W ψ := by
-  let pφ : HenkinModel Base (WithParams Const) → Prop :=
-    fun M => Mettapedia.Logic.HOL.holSatisfies
-      (Base := Base) (Const := WithParams Const) M φ
-  let pψ : HenkinModel Base (WithParams Const) → Prop :=
-    fun M => Mettapedia.Logic.HOL.holSatisfies
-      (Base := Base) (Const := WithParams Const) M ψ
-  letI : DecidablePred pφ := Classical.decPred pφ
-  letI : DecidablePred pψ := Classical.decPred pψ
-  have hφ :
-      BinaryWorldModel.queryStrength
-          (State := ClassicalHOLState (Base := Base) (Const := Const))
-          (Query := HOLQuery (Base := Base) (WithParams Const))
-          W φ =
-        if (W.card : ℝ≥0∞) = 0 then 0 else (Multiset.countP pφ W : ℝ≥0∞) / (W.card : ℝ≥0∞) := by
-    unfold BinaryWorldModel.queryStrength
-    unfold Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.toStrength
-    change (if (Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence
-        (Base := Base) (Const := WithParams Const) W φ).total = 0 then 0
-      else (Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence
-        (Base := Base) (Const := WithParams Const) W φ).pos /
-        (Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence
-          (Base := Base) (Const := WithParams Const) W φ).total) =
-        if (W.card : ℝ≥0∞) = 0 then 0 else (Multiset.countP pφ W : ℝ≥0∞) / (W.card : ℝ≥0∞)
-    rw [holEvidence_total (W := W) (φ := φ)]
-    simp [Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence, pφ]
-  have hψ :
-      BinaryWorldModel.queryStrength
-          (State := ClassicalHOLState (Base := Base) (Const := Const))
-          (Query := HOLQuery (Base := Base) (WithParams Const))
-          W ψ =
-        if (W.card : ℝ≥0∞) = 0 then 0 else (Multiset.countP pψ W : ℝ≥0∞) / (W.card : ℝ≥0∞) := by
-    unfold BinaryWorldModel.queryStrength
-    unfold Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.toStrength
-    change (if (Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence
-        (Base := Base) (Const := WithParams Const) W ψ).total = 0 then 0
-      else (Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence
-        (Base := Base) (Const := WithParams Const) W ψ).pos /
-        (Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence
-          (Base := Base) (Const := WithParams Const) W ψ).total) =
-        if (W.card : ℝ≥0∞) = 0 then 0 else (Multiset.countP pψ W : ℝ≥0∞) / (W.card : ℝ≥0∞)
-    rw [holEvidence_total (W := W) (φ := ψ)]
-    simp [Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.holEvidence, pψ]
-  by_cases hcard : (W.card : ℝ≥0∞) = 0
-  · rw [hφ, hψ, hcard]
-    simp
-  · rw [hφ, hψ]
-    simp [hcard]
-    have hcountNat :
-        Multiset.countP pφ W ≤ Multiset.countP pψ W :=
-      countP_le_countP_of_imp_on (W := W) (p := pφ) (q := pψ) (by
-        intro M hmem hp
-        exact himp M (hW M hmem) hp)
-    have hcount :
-        (Multiset.countP pφ W : ℝ≥0∞) ≤
-          (Multiset.countP pψ W : ℝ≥0∞) := by
-      exact_mod_cast hcountNat
-    exact ENNReal.div_le_div_right hcount (W.card : ℝ≥0∞)
+      ((pointwiseImpliesOn_iff_singletonStrengthLEOn holSatisfies (modelsTheory T) φ ψ).mpr hsing)
 
 /-- Package sound finite theory-relative HOL derivability as a state-indexed WM
 consequence rule on classical theory-model states. -/
@@ -775,29 +436,11 @@ def wmConsequenceRuleOn_of_derivableImpOnTheory
   sound := by
     intro W hW
     exact
-      queryStrength_le_of_pointwise_onTheory
-        T W φ ψ hW
-        (derivableImpOnTheory_implies_pointwiseImpliesOnTheory
+      queryStrength_le_of_pointwise_on holSatisfies (modelsTheory T) W φ ψ hW
+        (derivableImpOnTheory_implies_pointwiseImpliesOn
           (Base := Base)
           (Const := Const)
           hprov)
-
-/-- Package theory-restricted semantic implication as a state-indexed WM consequence rule. -/
-def wmConsequenceRuleOn_of_pointwiseOnTheory
-    (T : ClosedTheorySet (WithParams Const))
-    (φ ψ : HOLQuery (Base := Base) (WithParams Const))
-    (himp : pointwiseImpliesOnTheory T φ ψ) :
-    WMConsequenceRuleOn
-      (ClassicalHOLState (Base := Base) (Const := Const))
-      (HOLQuery (Base := Base) (WithParams Const)) where
-  side := stateModelsTheory T
-  premise := φ
-  conclusion := ψ
-  sound := by
-    intro W hW
-    exact
-      queryStrength_le_of_pointwise_onTheory
-        T W φ ψ hW himp
 
 /-- Classical Henkin completeness yields a concrete pointed model of `T`. -/
 theorem exists_model_of_consistent_classicalTheory
@@ -806,7 +449,7 @@ theorem exists_model_of_consistent_classicalTheory
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ) :
     ∃ M : ClassicalHOLPointed (Base := Base) (Const := Const), ∀ ψ ∈ T, HenkinModel.models M ψ := by
   exact
     ClosedTheorySet.henkin_model_exists_of_consistent_classical
@@ -821,7 +464,7 @@ theorem exists_extensional_model_of_consistent_classicalTheory
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ) :
     ∃ M : ClassicalHOLPointed (Base := Base) (Const := Const),
       (∀ ψ ∈ T, HenkinModel.models M ψ) ∧
         HenkinModel.FunctionsRespectEqv M := by
@@ -836,7 +479,7 @@ theorem exists_singletonStateModelsTheory_of_consistent_classicalTheory
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T) :
+    (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ) :
     ∃ W : ClassicalHOLState (Base := Base) (Const := Const),
       stateModelsTheory T W := by
   obtain ⟨M, hM⟩ :=
@@ -856,7 +499,7 @@ theorem exists_singletonState_with_member_strength_one_of_consistent_classicalTh
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ∀ ψ ∈ T, ∀ (σ : Ty Base) (k : Nat), NoConstOccurrence (param σ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hEM : ∀ ψ ∈ EMSchema Const, ClosedTheorySet.Provable (Const := WithParams Const) T ψ)
     (hφ : φ ∈ T) :
     ∃ W : ClassicalHOLState (Base := Base) (Const := Const),
       stateModelsTheory T W ∧
@@ -873,7 +516,75 @@ theorem exists_singletonState_with_member_strength_one_of_consistent_classicalTh
     subst hNM
     exact hM ψ hψ
   · exact
-      Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore.queryStrength_singleton_of_satisfies
-        (Base := Base) (Const := WithParams Const) M φ (hM φ hφ)
+      queryStrength_singleton_of_satisfies holSatisfies M φ (hM φ hφ)
+
+/-! ## Original-signature classical completeness via `SevenVirtues`
+
+Over a countable signature `Const` with a closed term at every base type,
+`SevenVirtues.Completeness` proves classical Henkin completeness directly over
+`Const` with the single axiom `SevenVirtues.excludedMiddle`, avoiding the
+parameter signature `WithParams Const` and manual `NoConstOccurrence` side
+conditions. -/
+
+/-- Extensional pointed Henkin models of a theory `T` over the original signature `Const`. -/
+def modelsExtTheoryOrig (T : ClosedTheorySet Const)
+    (M : HenkinModel.{u, v, v} Base Const) : Prop :=
+  M.FunctionsRespectEqv ∧ ∀ χ ∈ T, HenkinModel.models M χ
+
+/-- Multiset world-model state of extensional Henkin models over `Const`. -/
+def stateModelsExtTheoryOrig (T : ClosedTheorySet Const)
+    (W : Multiset (HenkinModel.{u, v, v} Base Const)) : Prop :=
+  ∀ M ∈ W, modelsExtTheoryOrig T M
+
+/-- `SevenVirtues.exists_model_of_consistent` yields a concrete extensional
+pointed Henkin model of `T` over the original signature `Const`. -/
+theorem exists_extensional_model_of_consistent_orig
+    [Countable Base] [∀ τ, Countable (Const τ)]
+    (inh : ∀ b : Base, ClosedTerm Const (.base b))
+    {T : ClosedTheorySet Const}
+    (hCons : ClosedTheorySet.Consistent (Const := Const) (insert SevenVirtues.excludedMiddle T)) :
+    ∃ M : HenkinModel.{u, v, v} Base Const, modelsExtTheoryOrig T M :=
+  SevenVirtues.exists_model_of_consistent inh hCons
+
+/-- Over a countable signature with closed base inhabitants, provability of
+`φ → ψ` from `insert SevenVirtues.excludedMiddle T` is equivalent to singleton
+world-model consequence over extensional Henkin models of `T`. -/
+theorem provable_imp_iff_singletonStrengthLEOn_orig
+    [Countable Base] [∀ τ, Countable (Const τ)]
+    (inh : ∀ b : Base, ClosedTerm Const (.base b))
+    (T : ClosedTheorySet Const)
+    (φ ψ : HOLQuery Const) :
+    ClosedTheorySet.Provable (Const := Const) (insert SevenVirtues.excludedMiddle T) (.imp φ ψ) ↔
+      singletonStrengthLEOn holSatisfies (modelsExtTheoryOrig T) φ ψ := by
+  rw [← pointwiseImpliesOn_iff_singletonStrengthLEOn holSatisfies (modelsExtTheoryOrig T) φ ψ]
+  rw [SevenVirtues.provable_iff_valid inh T (.imp φ ψ)]
+  constructor
+  · intro hValid M ⟨hExt, hT⟩ hφ
+    exact (HenkinModel.models_imp M).mp (hValid M hExt hT) hφ
+  · intro hImp M hExt hT
+    exact (HenkinModel.models_imp M).mpr (hImp M ⟨hExt, hT⟩)
+
+/-- A consistent classical theory over the original signature `Const` yields a
+singleton WM state in which every theory member has strength `1`. -/
+theorem exists_singletonState_with_member_strength_one_of_consistent_orig
+    [Countable Base] [∀ τ, Countable (Const τ)]
+    (inh : ∀ b : Base, ClosedTerm Const (.base b))
+    {T : ClosedTheorySet Const}
+    {φ : HOLQuery Const}
+    (hCons : ClosedTheorySet.Consistent (Const := Const) (insert SevenVirtues.excludedMiddle T))
+    (hφ : φ ∈ T) :
+    ∃ W : Multiset (HenkinModel.{u, v, v} Base Const),
+      stateModelsExtTheoryOrig T W ∧
+        BinaryWorldModel.queryStrength
+            (State := Multiset (HenkinModel.{u, v, v} Base Const))
+            (Query := HOLQuery Const)
+            W φ = 1 := by
+  obtain ⟨M, hExt, hM⟩ := exists_extensional_model_of_consistent_orig inh hCons
+  refine ⟨({M} : Multiset (HenkinModel.{u, v, v} Base Const)), ?_, ?_⟩
+  · intro N hN
+    have hNM : N = M := by simpa using hN
+    subst hNM
+    exact ⟨hExt, hM⟩
+  · exact queryStrength_singleton_of_satisfies holSatisfies M φ (hM φ hφ)
 
 end Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness

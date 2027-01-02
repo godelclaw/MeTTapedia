@@ -72,7 +72,7 @@ theorem edge_product (hm : Distribution m)
   rw [hd.edgeProduct hm he hf,hd.edgeProduct hm he hs,hd.edgeProduct hm he hr,
     ← footprint hd,pow_add,cost_product,cost_product,← prod_const,activeEdges,prod_filter]
   simp only [← prod_mul_distrib]
-  apply prod_le_prod
+  apply prod_le_prod₀
   · intro j _
     have hp (i) : 0 ≤ zeroPrice t S T i := by
       unfold zeroPrice

@@ -684,10 +684,8 @@ lemma mean_selectedProfile_local_split {r : ℝ} (hr : 0≤r) (n j : ℕ) (β α
   have hi : Integrable (selectedProfile n j S A) (law H):=
     WilsonHaarCorrectionMoments.integrable_continuous H _ (continuous_selectedProfile n j S A)
   have hb:=badProfile_integrable n j β α r S A
-  have hm:=integral_mono hi ((integrable_const (67*r^2*mass A)).add hb)
+  have hm:=integral_mono hi ((integrable_const (67*r^2*mass A)).fun_add hb)
     (fun B=>selectedProfile_local_split hr n j S A B)
-  change (∫B,selectedProfile n j S A B ∂law H)≤
-    ∫B,(67*r^2*mass A+badProfile n j S A r B) ∂law H at hm
   have hbi : Integrable (badProfile n j S A r) (law H):=hb
   rw [integral_add (integrable_const _) hbi,integral_const,probReal_univ,one_smul] at hm
   exact hm
@@ -789,10 +787,8 @@ lemma mean_hessianRemainder_local_split (n j : ℕ) {α β r : ℝ}
     unfold mass
     exact continuous_finsetSum _ (fun i _=>((((continuous_apply i).comp (axisFieldL c).continuous).comp (C c).continuous).norm).pow 2)
   have hb:=badCorrectionEnergy_integrable n j β α S C r c
-  have hh:=integral_mono hR ((hm.const_mul _).add hb)
+  have hh:=integral_mono hR ((hm.const_mul _).fun_add hb)
     (fun B=>current_hessianRemainder_local_split n j hα0 hα8 hβ hr hr66 S C c B)
-  change _≤∫B,((201*β*factorFourthBudget*r^2-4/3)*mass (axisField c (C c B))+
-    badCorrectionEnergy n j β α S C r c B) ∂law H at hh
   rw [integral_add (hm.const_mul _) hb,integral_const_mul] at hh
   exact hh
 

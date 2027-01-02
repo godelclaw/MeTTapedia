@@ -207,12 +207,10 @@ theorem weak_vector_identity_on {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
       (directional_compact hc _)).restrict K
   have hia (i j : Coordinate) :
       Integrable (fun x => a (i, none) x * directional (basisVector j) φ x) (μ.restrict K) := by
-    convert (ha (i, none)).integrable_mul (hdφ j) using 1
-    rfl
+    exact (ha (i, none)).integrable_mul (hdφ j)
   have hib (i j : Coordinate) :
       Integrable (fun x => a (i, some j) x * φ x) (μ.restrict K) := by
-    convert (ha (i, some j)).integrable_mul hφ2 using 1
-    rfl
+    exact (ha (i, some j)).integrable_mul hφ2
   let term (i j : Coordinate) (x : LiftSpace) : ℝ :=
     a (i, none) x * directional (basisVector j) φ x + a (i, some j) x * φ x
   have hit (i j : Coordinate) : Integrable (term i j) (μ.restrict K) := (hia i j).add (hib i j)

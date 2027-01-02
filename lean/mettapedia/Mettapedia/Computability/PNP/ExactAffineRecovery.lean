@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.AffineDecisionListFamily
-import Mettapedia.Computability.PNP.SparseThresholdAffineFamily
-import Mettapedia.Computability.PNP.SameRouteInterface
+module
+
+public import Mettapedia.Computability.PNP.AffineDecisionListFamily
+public import Mettapedia.Computability.PNP.SparseThresholdAffineFamily
+public import Mettapedia.Computability.PNP.SameRouteInterface
 
 /-!
 # P vs NP grassroots: exact-data domain recovery bounds for affine candidate classes
@@ -21,6 +23,8 @@ and show that once the target lies in one of those classes, the weighted exact
 recovery theorem from `SameRouteInterface.lean` applies immediately with the
 matching bit budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -67,8 +71,7 @@ noncomputable def exactAffineDecisionListBitFamily (Z : Type*) (r k : ℕ) :
     (exactAffineColumnBitFamily Z k).decode (encodeAffineColumnIndex idx)
       = fun u : ExactVisiblePostSwitchData Z k => affineColumnPredict idx.1 idx.2 u.a := by
   funext u
-  have h := congrFun (affineColumnBitFamily_decode_encodeAffineColumnIndex (k := k) idx) u.a
-  simp [exactAffineColumnBitFamily, IndexedPredictorFamily.pullbackBitFamily, h]
+  exact congrFun (affineColumnBitFamily_decode_encodeAffineColumnIndex (k := k) idx) u.a
 
 @[simp] theorem exactAffineFeatureBitFamily_decode_code
     (code : AffineFeatureCode r k) :

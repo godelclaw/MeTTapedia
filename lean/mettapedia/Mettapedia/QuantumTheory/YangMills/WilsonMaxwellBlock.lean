@@ -298,11 +298,14 @@ theorem sum_curl_axialField_sq {n : ℕ} (f : Site 3 n → ℝ) :
   rw [Fintype.sum_prod_type]
   change (∑ x,∑ p : Plane 4,curlAt (axialField f) x p.1.1 p.1.2^2)=_
   simp_rw [hp]
-  change (∑ x : Site 4 n,(fun y : Site 3 n => ∑ μ : Fin 3,(f (y+Pi.single μ 1)-f y)^2) (Fin.tail x))=_
-  calc
-    _ = ((n+3:ℕ):ℝ)*(∑ y : Site 3 n,∑ μ : Fin 3,(f (y+Pi.single μ 1)-f y)^2) :=
-      sum_tail (M:=n+3) (k:=3) (fun y : Site 3 n => ∑ μ : Fin 3,(f (y+Pi.single μ 1)-f y)^2)
-    _ = _ := by rw [sum_comm]; simp only [Nat.cast_add, Nat.cast_ofNat, scalarEnergy]
+  have htail (x : Site 4 n) : transverseSite x = Fin.tail x := rfl
+  simp_rw [htail]
+  have h := sum_tail (M := n + 3) (k := 3)
+    (fun y : Site 3 n => ∑ μ : Fin 3, (f (y + Pi.single μ 1) - f y)^2)
+  conv_rhs =>
+    rhs
+    rw [scalarEnergy, sum_comm]
+  simpa only [Nat.cast_add, Nat.cast_ofNat] using h
 
 
 
@@ -1098,7 +1101,7 @@ def law (n : ℕ) (β : ℝ) : Measure (physicalSubspace n) :=
 
 instance (n : ℕ) (β : ℝ) : IsProbabilityMeasure (law n β) := by
   unfold law
-  exact Measure.isProbabilityMeasure_map (by fun_prop)
+  exact (Measure.isProbabilityMeasure_map_iff (by fun_prop)).mpr inferInstance
 
 instance (n : ℕ) (β : ℝ) : IsGaussian (law n β) := by
   change IsGaussian ((multivariateGaussian 0 (covarianceMatrix n β)).map

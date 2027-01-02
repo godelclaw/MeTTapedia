@@ -176,6 +176,8 @@ lemma freeEnergyRay_contDiff (n j : ℕ) (β α : ℝ) (V : Field n) (A : Coarse
   let ν : Measure (HistoryTangent n j) := Measure.pi (fun _ : NoiseIndex n j=>logHaar)
   let : MeasureSpace (HistoryTangent n j) := {toMeasurableSpace:=inferInstance,volume:=ν}
   let : IsFiniteMeasure (volume : Measure (HistoryTangent n j)) := by change IsFiniteMeasure ν;infer_instance
+  let : IsLocallyFiniteMeasure (volume : Measure (HistoryTangent n j)) :=
+    IsFiniteMeasure.toIsLocallyFiniteMeasure _
   have hs : ν.restrict (Metric.closedBall (0 : HistoryTangent n j) Real.pi)=ν :=
     Measure.restrict_eq_self_of_ae_mem pi_logHaar_ae_closedBall
   have he : freeEnergyRay n j β α V A=fun t=>-Real.log
@@ -205,6 +207,8 @@ lemma hessian_actual (n j : ℕ) (β α : ℝ) (V : Field n) (A : CoarseTangent 
   let ν : Measure (HistoryTangent n j) := Measure.pi (fun _ : NoiseIndex n j=>logHaar)
   let : MeasureSpace (HistoryTangent n j) := {toMeasurableSpace:=inferInstance,volume:=ν}
   let : IsFiniteMeasure (volume : Measure (HistoryTangent n j)) := by change IsFiniteMeasure ν;infer_instance
+  let : IsLocallyFiniteMeasure (volume : Measure (HistoryTangent n j)) :=
+    IsFiniteMeasure.toIsLocallyFiniteMeasure _
   have hs : ν.restrict (Metric.closedBall (0 : HistoryTangent n j) Real.pi)=ν :=
     Measure.restrict_eq_self_of_ae_mem pi_logHaar_ae_closedBall
   have hpos (t : ℝ) : 0<∫b in Metric.closedBall (0 : HistoryTangent n j) Real.pi,

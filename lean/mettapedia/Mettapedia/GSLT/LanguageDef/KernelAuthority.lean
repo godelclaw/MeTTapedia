@@ -1,9 +1,12 @@
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Computability.Halting
-import Mathlib.Data.Fintype.Basic
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Computability.Halting
+public import Mathlib.Data.Fintype.Basic
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Certificate replay and kernel authority
@@ -30,6 +33,8 @@ Infinitary claims require an additional, orthogonal global condition.  The
 CertificateGSLT recurrent-trace development supplies the concrete Buechi instance;
 cyclic local replay alone is deliberately not treated as authority here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.KernelAuthority
 
@@ -99,6 +104,17 @@ def DecisionKernel.toChecker {Claim : Type uClaim} {Meaning : Claim -> Prop}
     (kernel : DecisionKernel Claim Meaning) : Checker Claim Unit where
   check := fun claim _ => kernel.decide claim
 
+/-- A computable direct decision procedure remains computable when exposed as
+a checker with a trivial certificate. -/
+theorem DecisionKernel.toChecker_computable
+    {Claim : Type uClaim} [Primcodable Claim]
+    {Meaning : Claim -> Prop}
+    (kernel : DecisionKernel Claim Meaning)
+    (kernelComputable : Computable kernel.decide) :
+    Computable (fun input : Claim × Unit =>
+      kernel.toChecker.check input.1 input.2) :=
+  kernelComputable.comp Computable.fst
+
 /-- Direct decision eliminates informative boundary evidence without losing
 exact authority. -/
 theorem DecisionKernel.authority
@@ -158,7 +174,7 @@ theorem haltingTrustBoundaryChecker_complete :
   simp [haltingTrustBoundaryChecker, evaluated]
 
 /-- The same computable checker is sound and certificate-complete. -/
-def haltingTrustBoundaryAuthority :
+theorem haltingTrustBoundaryAuthority :
     haltingTrustBoundaryChecker.Authority HaltingMeaning where
   sound := haltingTrustBoundaryChecker_sound
   complete := haltingTrustBoundaryChecker_complete
@@ -282,6 +298,176 @@ def sum
     | .inr claim, .inr certificate => right.check claim certificate
     | .inl _, .inr _ => false
     | .inr _, .inl _ => false
+
+/-- Tagged dispatch preserves executable replay.  The theorem is stated for
+the paired trust-boundary interface so it composes directly with machine
+realizations of checkers. -/
+theorem sum_computable
+    {LeftClaim : Type uClaim} {RightClaim : Type uJudgment}
+    {LeftCertificate : Type uCertificate}
+    {RightCertificate : Type uAxiom}
+    [Primcodable LeftClaim] [Primcodable RightClaim]
+    [Primcodable LeftCertificate] [Primcodable RightCertificate]
+    (left : Checker LeftClaim LeftCertificate)
+    (right : Checker RightClaim RightCertificate)
+    (leftComputable : Computable
+      (fun input : LeftClaim × LeftCertificate =>
+        left.check input.1 input.2))
+    (rightComputable : Computable
+      (fun input : RightClaim × RightCertificate =>
+        right.check input.1 input.2)) :
+    Computable (fun input :
+      Sum LeftClaim RightClaim × Sum LeftCertificate RightCertificate =>
+      (sum left right).check input.1 input.2) := by
+  have hLeft :
+      Computable₂
+        (fun input :
+            Sum LeftClaim RightClaim ×
+              Sum LeftCertificate RightCertificate =>
+          fun claim : LeftClaim =>
+            match input.2 with
+            | .inl certificate => left.check claim certificate
+            | .inr _certificate => false) := by
+    change Computable
+      (fun pair :
+          (Sum LeftClaim RightClaim ×
+            Sum LeftCertificate RightCertificate) × LeftClaim =>
+        match pair.1.2 with
+        | .inl certificate => left.check pair.2 certificate
+        | .inr _certificate => false)
+    have hCertificate : Computable
+        (fun pair :
+          (Sum LeftClaim RightClaim ×
+            Sum LeftCertificate RightCertificate) × LeftClaim =>
+          pair.1.2) := by
+      exact Computable.snd.comp Computable.fst
+    have hRaw : Computable
+        (fun pair :
+          (Sum LeftClaim RightClaim ×
+            Sum LeftCertificate RightCertificate) × LeftClaim =>
+          Sum.elim
+            (fun certificate : LeftCertificate =>
+              left.check pair.2 certificate)
+            (fun _certificate : RightCertificate => false)
+            pair.1.2) := by
+      refine @Computable.sumCasesOn
+        ((Sum LeftClaim RightClaim ×
+          Sum LeftCertificate RightCertificate) × LeftClaim)
+        LeftCertificate RightCertificate Bool _ _ _ _
+        (fun pair => pair.1.2)
+        (fun pair certificate => left.check pair.2 certificate)
+        (fun _pair _certificate => false)
+        hCertificate ?_ ?_
+      · have hInput : Computable
+            (fun args :
+              (((Sum LeftClaim RightClaim ×
+                Sum LeftCertificate RightCertificate) × LeftClaim) ×
+                  LeftCertificate) =>
+              (args.1.2, args.2)) := by
+          exact (Computable.snd.comp Computable.fst).pair Computable.snd
+        exact (leftComputable.comp hInput).to₂
+      · exact (Computable.const false :
+          Computable (fun _args :
+            ((Sum LeftClaim RightClaim ×
+              Sum LeftCertificate RightCertificate) × LeftClaim) ×
+                RightCertificate =>
+            false)).to₂
+    exact hRaw.of_eq (by
+      intro pair
+      cases pair.1.2 <;> rfl)
+  have hRight :
+      Computable₂
+        (fun input :
+            Sum LeftClaim RightClaim ×
+              Sum LeftCertificate RightCertificate =>
+          fun claim : RightClaim =>
+            match input.2 with
+            | .inl _certificate => false
+            | .inr certificate => right.check claim certificate) := by
+    change Computable
+      (fun pair :
+          (Sum LeftClaim RightClaim ×
+            Sum LeftCertificate RightCertificate) × RightClaim =>
+        match pair.1.2 with
+        | .inl _certificate => false
+        | .inr certificate => right.check pair.2 certificate)
+    have hCertificate : Computable
+        (fun pair :
+          (Sum LeftClaim RightClaim ×
+            Sum LeftCertificate RightCertificate) × RightClaim =>
+          pair.1.2) := by
+      exact Computable.snd.comp Computable.fst
+    have hRaw : Computable
+        (fun pair :
+          (Sum LeftClaim RightClaim ×
+            Sum LeftCertificate RightCertificate) × RightClaim =>
+          Sum.elim
+            (fun _certificate : LeftCertificate => false)
+            (fun certificate : RightCertificate =>
+              right.check pair.2 certificate)
+            pair.1.2) := by
+      refine @Computable.sumCasesOn
+        ((Sum LeftClaim RightClaim ×
+          Sum LeftCertificate RightCertificate) × RightClaim)
+        LeftCertificate RightCertificate Bool _ _ _ _
+        (fun pair => pair.1.2)
+        (fun _pair _certificate => false)
+        (fun pair certificate => right.check pair.2 certificate)
+        hCertificate ?_ ?_
+      · exact (Computable.const false :
+          Computable (fun _args :
+            ((Sum LeftClaim RightClaim ×
+              Sum LeftCertificate RightCertificate) × RightClaim) ×
+                LeftCertificate =>
+            false)).to₂
+      · have hInput : Computable
+            (fun args :
+              (((Sum LeftClaim RightClaim ×
+                Sum LeftCertificate RightCertificate) × RightClaim) ×
+                  RightCertificate) =>
+              (args.1.2, args.2)) := by
+          exact (Computable.snd.comp Computable.fst).pair Computable.snd
+        exact (rightComputable.comp hInput).to₂
+    exact hRaw.of_eq (by
+      intro pair
+      cases pair.1.2 <;> rfl)
+  have hClaim : Computable
+      (fun input :
+        Sum LeftClaim RightClaim ×
+          Sum LeftCertificate RightCertificate =>
+        input.1) :=
+    Computable.fst
+  have hRaw : Computable
+      (fun input :
+        Sum LeftClaim RightClaim ×
+          Sum LeftCertificate RightCertificate =>
+        Sum.elim
+          (fun claim : LeftClaim =>
+            match input.2 with
+            | .inl certificate => left.check claim certificate
+            | .inr _certificate => false)
+          (fun claim : RightClaim =>
+            match input.2 with
+            | .inl _certificate => false
+            | .inr certificate => right.check claim certificate)
+          input.1) := by
+    exact @Computable.sumCasesOn
+      (Sum LeftClaim RightClaim ×
+        Sum LeftCertificate RightCertificate)
+      LeftClaim RightClaim Bool _ _ _ _
+      (fun input => input.1)
+      (fun input claim =>
+        match input.2 with
+        | .inl certificate => left.check claim certificate
+        | .inr _certificate => false)
+      (fun input claim =>
+        match input.2 with
+        | .inl _certificate => false
+        | .inr certificate => right.check claim certificate)
+      hClaim hLeft hRight
+  exact hRaw.of_eq (by
+    intro input
+    cases input.1 <;> cases input.2 <;> rfl)
 
 @[simp] theorem sum_check_left
     {LeftClaim : Type uClaim} {RightClaim : Type uJudgment}
@@ -409,7 +595,7 @@ theorem AuthorityProjection.sound
 
 /-- Exact authority is the special case whose certificate scope and guest
 meaning coincide. -/
-def Authority.toProjection
+theorem Authority.toProjection
     {Claim : Type uClaim} {Certificate : Type uCertificate}
     {checker : Checker Claim Certificate} {Meaning : Claim -> Prop}
     (authority : checker.Authority Meaning) :
@@ -435,7 +621,7 @@ theorem AuthorityProjection.not_target_authority_of_gap
 
 /-- Independent authority projections compose by pairing their evidence and
 conjoining both their exact and projected meanings. -/
-def AuthorityProjection.conjunction
+theorem AuthorityProjection.conjunction
     {Claim : Type uClaim} {LeftCertificate : Type uCertificate}
     {RightCertificate : Type uJudgment}
     {left : Checker Claim LeftCertificate}
@@ -457,7 +643,7 @@ def AuthorityProjection.conjunction
 
 /-- Authority projections for distinct judgment families compose through the
 same fail-closed tagged dispatch. -/
-def AuthorityProjection.sum
+theorem AuthorityProjection.sum
     {LeftClaim : Type uClaim} {RightClaim : Type uJudgment}
     {LeftCertificate : Type uCertificate}
     {RightCertificate : Type uAxiom}
@@ -551,7 +737,7 @@ theorem onWire_authority
 
 /-- Fail-closed wire decoding preserves both the exact certificate scope and
 its semantic projection. -/
-def AuthorityProjection.onWire
+theorem AuthorityProjection.onWire
     {Claim : Type uClaim} {Certificate : Type uCertificate}
     {Wire : Type uJudgment}
     {checker : Checker Claim Certificate}
@@ -894,14 +1080,14 @@ def ExplicitCertificate.depth
   | .base _ => 0
   | .convert _ prior _ => prior.depth + 1
 
-private def evidenceTheory : Theory Bool where
+def evidenceTheory : Theory Bool where
   axioms := fun judgment => judgment = false
   conversion := fun source target => source = false /\ target = true
 
-private def evidenceAxiomChecker : Checker Bool Unit where
+def evidenceAxiomChecker : Checker Bool Unit where
   check := fun judgment _ => decide (judgment = false)
 
-private def evidenceConversionChecker : Checker (ConversionClaim Bool) Bool where
+def evidenceConversionChecker : Checker (ConversionClaim Bool) Bool where
   check := fun claim _ => decide (claim.source = false /\ claim.target = true)
 
 private theorem evidenceAxiomChecker_authority :
@@ -939,7 +1125,7 @@ private theorem evidenceExplicitChecker_authority :
   explicitChecker_authority evidenceAxiomChecker_authority
     evidenceConversionChecker_authority
 
-private def evidenceCertificate (evidence : Bool) :
+def evidenceCertificate (evidence : Bool) :
     ExplicitCertificate Bool Unit Bool :=
   .convert false (.base ()) evidence
 
@@ -988,10 +1174,10 @@ def ExplicitCertificate.valuation
   | .convert _ prior evidence =>
       prior.valuation axiomValue conversionValue + conversionValue evidence
 
-private def evidenceCost : ExplicitCertificate Bool Unit Bool -> Nat :=
+def evidenceCost : ExplicitCertificate Bool Unit Bool -> Nat :=
   ExplicitCertificate.valuation (fun _ => 0) (fun evidence => if evidence then 1 else 0)
 
-private theorem evidenceCosts_differ :
+theorem evidenceCosts_differ :
     evidenceCost (evidenceCertificate false) ≠
       evidenceCost (evidenceCertificate true) := by
   decide
@@ -1023,10 +1209,10 @@ private def successorTheory : Theory Nat where
   axioms := fun judgment => judgment = 0
   conversion := fun source target => target = source + 1
 
-private def successorAxiomChecker : Checker Nat Unit where
+def successorAxiomChecker : Checker Nat Unit where
   check := fun judgment _ => decide (judgment = 0)
 
-private def successorConversionChecker : Checker (ConversionClaim Nat) Unit where
+def successorConversionChecker : Checker (ConversionClaim Nat) Unit where
   check := fun claim _ => decide (claim.target = claim.source + 1)
 
 /-- The certificate for `n` has exactly `n` conversion nodes. -/
@@ -1063,24 +1249,16 @@ theorem accepted_certificates_have_unbounded_depth (bound : Nat) :
 /-! ## Equations and rewrites are independent checking obligations -/
 
 /-- A GSLT whose two terms are equated although it has no rewrite edges. -/
-def equationOnlyGSLT : GSLT where
-  Term := Bool
-  equations :=
+def equationOnlyGSLT : GSLT :=
+  GSLT.equationOnly Bool
     { r := fun _ _ => True
       iseqv := ⟨fun _ => trivial, fun _ => trivial, fun _ _ => trivial⟩ }
-  rewrites := fun _ _ => False
-  rewrites_resp_left := by
-    intro _ _ _ _ step
-    exact step.elim
-  rewrites_resp_right := by
-    intro _ _ _ step _
-    exact step.elim
 
 theorem equationOnlyGSLT_false_true_equivalent :
     equationOnlyGSLT.Equiv false true :=
   trivial
 
-private def equationOnlyGSLT_reachable_eq :
+private theorem equationOnlyGSLT_reachable_eq :
     {source target : Bool} ->
       equationOnlyGSLT.MultiStep source target -> source = target
   | _, _, .refl _ => rfl
@@ -1130,6 +1308,8 @@ theorem no_straddling_authority
 /-! ## Axiom audit for the elimination/necessity doctrine -/
 
 #print axioms Checker.DecisionKernel.authority
+#print axioms Checker.DecisionKernel.toChecker_computable
+#print axioms Checker.sum_computable
 #print axioms Checker.haltingTrustBoundaryChecker_computable
 #print axioms Checker.haltingTrustBoundaryChecker_sound
 #print axioms Checker.haltingTrustBoundaryChecker_complete

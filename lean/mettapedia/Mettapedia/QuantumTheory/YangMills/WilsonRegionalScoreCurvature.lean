@@ -155,6 +155,7 @@ theorem flat_outgoing_face_witness (s : ℝ) :
     simpa only [Real.sin_pi_div_two, one_pow, mul_one] using
       (hasDerivAt_flat_outgoing_face s (Real.pi / 2)).deriv⟩
 
+attribute [local irreducible] SU2WilsonAveragedBlock.density in
 /-- The cubic obstruction persists in the symmetric log-density ratio
 with any positive gauge-invariant prior, including a gauge-invariant
 source factor. Differentiability of that prior is unnecessary. -/

@@ -195,7 +195,8 @@ theorem integral_law_split (T : Finset I) (H F : (I → Vector) → ℝ) (hH : C
   have hE : MeasurePreserving E.symm (ρ.prod τ) μ := by
     have h := (measurePreserving_piEquivPiSubtypeProd (fun _ : I => logHaar)
       (fun i => i ∈ T)).symm E
-    convert! h using 1; congr!
+    rw [Subsingleton.elim (Subtype.fintype (fun i => i ∈ T)) (inferInstance : Fintype T)] at h
+    exact h
   have hD : Integrable (fun B => Real.exp (-H B)) μ :=
     integrable_productLogHaar _ (Real.continuous_exp.comp hH.continuous.neg)
   have hD' := hE.integrable_comp_of_integrable hD
@@ -232,7 +233,7 @@ theorem map_law_restrict (T : Finset I) (H : (I → Vector) → ℝ) (hH : ContD
   let _ : IsProbabilityMeasure (law (logMarginalCost T H)) :=
     law_probability _ (contDiff_logMarginalCost T H hH).continuous
   let _ : IsProbabilityMeasure ((law H).map P) :=
-    Measure.isProbabilityMeasure_map hP.measurable.aemeasurable
+    (Measure.isProbabilityMeasure_map_iff hP.measurable.aemeasurable).mpr inferInstance
   let μ : FiniteMeasure (T → Vector) := ⟨(law H).map P, inferInstance⟩
   let ν : FiniteMeasure (T → Vector) := ⟨law (logMarginalCost T H), inferInstance⟩
   suffices h : μ = ν from congrArg (fun p : FiniteMeasure (T → Vector) => p.val) h

@@ -17,8 +17,14 @@ counts). The bridge identifies the two transition-count notions and
 characterizes evidence equality by head + list transition counts.
 -/
 
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorDictionary
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorDictionary
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
+import Mathlib.Data.List.GetD
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorArrayPE
 
@@ -149,7 +155,7 @@ theorem exists_getD_pos_of_lt_rowSuccessors_length (i d : Fin k) (w : List (Fin 
           intro n hn
           by_cases hai : a = i
           · have hrow : rowSuccessors i (a :: b :: t') = b :: rowSuccessors i (b :: t') := by
-              rw [rowSuccessors_cons_cons, if_pos hai]
+              rw [rowSuccessors_cons_cons, ite_eq_left hai]
             cases n with
             | zero =>
                 refine ⟨0, ?_, ?_, ?_, ?_⟩
@@ -169,12 +175,12 @@ theorem exists_getD_pos_of_lt_rowSuccessors_length (i d : Fin k) (w : List (Fin 
                 · rw [Nat.count_succ']
                   show Nat.count (fun m => (b :: t').getD m d = i) t
                       + (if a = i then 1 else 0) = n' + 1
-                  rw [if_pos hai]
+                  rw [ite_eq_left hai]
                   omega
                 · simp only [hrow, List.getElem_cons_succ]
                   exact ht4
           · have hrow : rowSuccessors i (a :: b :: t') = rowSuccessors i (b :: t') := by
-              rw [rowSuccessors_cons_cons, if_neg hai]
+              rw [rowSuccessors_cons_cons, ite_eq_right hai]
             have hn' : n < (rowSuccessors i (b :: t')).length := by
               rw [hrow] at hn
               exact hn
@@ -185,7 +191,7 @@ theorem exists_getD_pos_of_lt_rowSuccessors_length (i d : Fin k) (w : List (Fin 
             · rw [Nat.count_succ']
               show Nat.count (fun m => (b :: t').getD m d = i) t
                   + (if a = i then 1 else 0) = n
-              rw [if_neg hai]
+              rw [ite_eq_right hai]
               omega
             · simp only [hrow]
               exact ht4
@@ -207,7 +213,7 @@ theorem nthVisitTime_prefixExtend_of_lt_rowLength {N : ℕ} (xs : Fin (N + 1) �
     have hmN : m ≤ N := by omega
     have hmlen : m < (List.ofFn xs).length := by omega
     simp only [prefixExtend]
-    rw [dif_pos hmN, List.getD_eq_getElem (l := List.ofFn xs) (d := xs 0) hmlen,
+    rw [dite_eq_left hmN, List.getD_eq_getElem (l := List.ofFn xs) (d := xs 0) hmlen,
       List.getElem_ofFn]
   have hwvi : wordVisitIndex (List.ofFn xs) (xs 0) t = n := by
     have hcongr := congrArg
@@ -224,7 +230,7 @@ theorem nthVisitTime_prefixExtend_of_lt_rowLength {N : ℕ} (xs : Fin (N + 1) �
     have ht1N : t + 1 ≤ N := by omega
     have ht1len : t + 1 < (List.ofFn xs).length := by omega
     simp only [successorAt, prefixExtend]
-    rw [dif_pos ht1N, List.getD_eq_getElem (l := List.ofFn xs) (d := xs 0) ht1len,
+    rw [dite_eq_left ht1N, List.getD_eq_getElem (l := List.ofFn xs) (d := xs 0) ht1len,
       List.getElem_ofFn]
   exact ⟨t, htN, hNth, hsucc⟩
 
@@ -308,7 +314,7 @@ noncomputable def jointPrefixCarrier (W : Fin k → Finset ℕ) (v : Fin k → �
     (N : ℕ) : Finset (Fin (N + 1) → Fin k) := by
   classical
   exact (Finset.univ : Finset (Fin (N + 1) → Fin k)).filter
-    (fun xs => jointRowVisitCylinderEventUpTo W v N (prefixExtend (k := k) N xs))
+    (fun xs => prefixExtend (k := k) N xs ∈ jointRowVisitCylinderEventUpTo W v N)
 
 lemma jointRowVisitCylinderEventUpTo_eq_iUnion_cylinder
     (W : Fin k → Finset ℕ) (v : Fin k → ℕ → Fin k) (N : ℕ) :
@@ -331,7 +337,7 @@ lemma jointRowVisitCylinderEventUpTo_eq_iUnion_cylinder
   · intro hω
     rcases Set.mem_iUnion.mp hω with ⟨xs, hω⟩
     rcases Set.mem_iUnion.mp hω with ⟨hxs, hmem⟩
-    have hxs' : jointRowVisitCylinderEventUpTo W v N (prefixExtend (k := k) N xs) := by
+    have hxs' : prefixExtend (k := k) N xs ∈ jointRowVisitCylinderEventUpTo W v N := by
       simpa [jointPrefixCarrier] using (Finset.mem_filter.mp hxs).2
     have hprefix : ∀ m ≤ N, ω m = prefixExtend (k := k) N xs m :=
       eq_prefixExtend_of_mem_cylinder (k := k) ω N xs hmem
@@ -562,7 +568,7 @@ theorem lt_rowLength_of_visit_witness {N : ℕ} (xs : Fin (N + 1) → Fin k) (i 
   obtain ⟨hvis, hcount⟩ := hvisit
   have hstep : visitCountBefore (k := k) (prefixExtend N xs) i (t + 1) = n + 1 := by
     rw [visitCountBefore, Finset.sum_range_succ, ← visitCountBefore, hcount,
-      if_pos hvis]
+      ite_eq_left hvis]
   have hmono : visitCountBefore (k := k) (prefixExtend N xs) i (t + 1)
       ≤ visitCountBefore (k := k) (prefixExtend N xs) i N := by
     rw [visitCountBefore, visitCountBefore]
@@ -576,7 +582,7 @@ theorem lt_rowLength_of_visit_witness {N : ℕ} (xs : Fin (N + 1) → Fin k) (i 
     intro u _
     have hpe : prefixExtend (k := k) N xs u.1 = xs u.castSucc := by
       simp only [prefixExtend]
-      rw [dif_pos (Nat.le_of_lt u.2)]
+      rw [dite_eq_left (Nat.le_of_lt u.2)]
       rfl
     rw [hpe]
   rw [rowSuccessors_length_eq_visit_count]
@@ -592,7 +598,7 @@ theorem mem_jointPrefixCarrier_iff {W : Fin k → Finset ℕ} {v' : Fin k → �
   classical
   constructor
   · intro h
-    have hmem : jointRowVisitCylinderEventUpTo W v' N (prefixExtend (k := k) N xs) := by
+    have hmem : prefixExtend (k := k) N xs ∈ jointRowVisitCylinderEventUpTo W v' N := by
       simpa [jointPrefixCarrier] using (Finset.mem_filter.mp h).2
     intro i
     exact Set.mem_iInter.mp hmem i
@@ -922,14 +928,14 @@ theorem count_ofFn_eq_zero_iff_prefixExtend_ne {N : ℕ} (xs : Fin (N + 1) → F
   · intro h t ht hcon
     have hpe : prefixExtend (k := k) N xs t = xs ⟨t, Nat.lt_succ_of_le ht⟩ := by
       simp only [prefixExtend]
-      rw [dif_pos ht]
+      rw [dite_eq_left ht]
     exact h (List.mem_ofFn.mpr ⟨⟨t, Nat.lt_succ_of_le ht⟩, by rw [← hpe]; exact hcon⟩)
   · intro h hmem
     rw [List.mem_ofFn] at hmem
     obtain ⟨j, hj⟩ := hmem
     have hje : prefixExtend (k := k) N xs j.1 = xs j := by
       simp only [prefixExtend]
-      rw [dif_pos (Nat.le_of_lt_succ j.2)]
+      rw [dite_eq_left (Nat.le_of_lt_succ j.2)]
     exact h j.1 (Nat.le_of_lt_succ j.2) (by rw [hje]; exact hj)
 
 lemma jointRowVisitCylinderEventUpToAvoid_eq_iUnion_cylinder
@@ -1029,7 +1035,7 @@ lemma restrict_start_cylinder_apply (P : Measure (ℕ → Fin k)) {N : ℕ} (j :
         exact hω.2
       · intro hω
         exact ⟨hsubset hω, hω⟩
-    rw [if_pos hxs]
+    rw [ite_eq_left hxs]
     calc
       (P.restrict {ω : ℕ → Fin k | ω 0 = j}) (cylinder (k := k) (List.ofFn xs))
           = P (cylinder (k := k) (List.ofFn xs) ∩ {ω : ℕ → Fin k | ω 0 = j}) :=
@@ -1047,7 +1053,7 @@ lemma restrict_start_cylinder_apply (P : Measure (ℕ → Fin k)) {N : ℕ} (j :
         exact absurd (by simpa [h0] using hω.2) hxs
       · intro hω
         cases hω
-    rw [if_neg hxs]
+    rw [ite_eq_right hxs]
     calc
       (P.restrict {ω : ℕ → Fin k | ω 0 = j}) (cylinder (k := k) (List.ofFn xs))
           = P (cylinder (k := k) (List.ofFn xs) ∩ {ω : ℕ → Fin k | ω 0 = j}) :=
@@ -1249,7 +1255,7 @@ lemma cylinder_inter_avoidBand_eq_biUnion (w : List (Fin k)) (A : Finset (Fin k)
       ⋃ f ∈ avoidTuples (k := k) A M, cylinder (k := k) (w ++ List.ofFn f) := by
   classical
   ext ω
-  simp only [Set.mem_inter_iff, Set.mem_iUnion, avoidBand, Set.mem_setOf_eq]
+  simp only [Set.mem_inter_iff, Set.mem_iUnion, avoidBand, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨hcyl, hband⟩
     refine ⟨fun j => ω (w.length + j.1), ?_, ?_⟩
@@ -1371,7 +1377,7 @@ lemma measure_cylinder_inter_avoidTail_eq_of_evidence
     intro x
     ext ω
     simp only [Set.mem_inter_iff, Set.mem_iInter, avoidTail, avoidBand,
-      Set.mem_setOf_eq]
+      Set.mem_ofPred_eq]
     constructor
     · rintro ⟨hc, ha⟩ M
       exact ⟨hc, fun t ht _ => ha t ht⟩
@@ -1516,7 +1522,7 @@ lemma sum_cylinderProb_avoidTail_eq_of_rowPerms [NeZero k]
     have hhead := jointCarrierMapFun_head σ (N := N) xs
     rw [hhead]
     by_cases hj : xs 0 = j
-    · rw [if_pos hj, if_pos hj]
+    · rw [ite_eq_left hj, ite_eq_left hj]
       have hev := evidenceOf_jointCarrierMapFun σ hσ hcar
       obtain ⟨hhead', htc⟩ := (evidenceOf_eq_iff xs (jointCarrierMapFun σ xs)).mp hev
       have h := measure_cylinder_inter_avoidTail_eq_of_evidence μ hμ P hExt
@@ -1526,7 +1532,7 @@ lemma sum_cylinderProb_avoidTail_eq_of_rowPerms [NeZero k]
         (jointCarrierMapFun_getLast σ hσ hcar).symm htc A
       simp only [List.length_ofFn] at h
       exact h
-    · rw [if_neg hj, if_neg hj]
+    · rw [ite_eq_right hj, ite_eq_right hj]
 
 /-! ## Toward the un-truncated joint FDD equality: multiJRE and profiles -/
 
@@ -1544,7 +1550,7 @@ lemma jointRowSuccEvent_inter_notVisited (i : Fin k) (S : Finset ℕ)
     jointRowSuccEvent (k := k) i S v' ∩ {ω | ∀ t, ω t ≠ i} =
       {_ω : ℕ → Fin k | ∀ n ∈ S, v' n = i} ∩ {ω | ∀ t, ω t ≠ i} := by
   ext ω
-  simp only [Set.mem_inter_iff, Set.mem_setOf_eq, jointRowSuccEvent,
+  simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, jointRowSuccEvent,
     Set.mem_iInter, rowSuccessorValueEvent]
   have hall : (∀ t, ω t ≠ i) → ∀ n, rowSuccessorAtNthVisit (k := k) i n ω = i := by
     intro hNV n
@@ -1696,7 +1702,7 @@ lemma multiJRE_inter_profileEvent_of_good (m : Fin k → ℕ) (v' : Fin k → �
         ∩ avoidTail (C \ T) 0 := by
   ext ω
   simp only [multiJRE, profileEvent, jointRowSuccEvent, rowSuccessorValueEvent,
-    avoidTail, Set.mem_inter_iff, Set.mem_iInter, Set.mem_setOf_eq]
+    avoidTail, Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨hJ, hV, hNV⟩
     exact ⟨fun i hi => ⟨fun n hn => hJ i n hn, hV i hi⟩,
@@ -1823,7 +1829,7 @@ lemma avoidTail_zero_eq_band_inter (A : Finset (Fin k)) (N : ℕ) :
     avoidTail (k := k) A 0 =
       {ω : ℕ → Fin k | ∀ i ∈ A, ∀ t ≤ N, ω t ≠ i} ∩ avoidTail A (N + 1) := by
   ext ω
-  simp only [avoidTail, Set.mem_setOf_eq, Set.mem_inter_iff]
+  simp only [avoidTail, Set.mem_ofPred_eq, Set.mem_inter_iff]
   constructor
   · intro h
     exact ⟨fun i hi t ht hcon => h t (Nat.zero_le t) (by rw [hcon]; exact hi),
@@ -1843,17 +1849,17 @@ lemma biInter_upTo_eq_jointUpTo [DecidableEq (Fin k)] (m : Fin k → ℕ)
         (fun i => Finset.range (if i ∈ T then m i else 0)) v' N := by
   ext ω
   simp only [jointRowVisitCylinderEventUpTo, Set.mem_iInter,
-    rowVisitCylinderEventUpTo, Set.mem_setOf_eq]
+    rowVisitCylinderEventUpTo, Set.mem_ofPred_eq]
   constructor
   · intro h i n hn
     by_cases hi : i ∈ T
-    · rw [if_pos hi] at hn
+    · rw [ite_eq_left hi] at hn
       exact h i hi n hn
-    · rw [if_neg hi] at hn
+    · rw [ite_eq_right hi] at hn
       simp at hn
   · intro h i hi n hn
     have hn' : n ∈ Finset.range (if i ∈ T then m i else 0) := by
-      rw [if_pos hi]
+      rw [ite_eq_left hi]
       exact hn
     exact h i n hn'
 
@@ -1907,7 +1913,7 @@ lemma measure_start_inter_jointAvoid_inter_avoidTail_eq_sum
       (measurableSet_avoidTail A (N + 1)))]
   refine Finset.sum_congr rfl fun xs _ => ?_
   by_cases hxs : xs 0 = j
-  · rw [if_pos hxs]
+  · rw [ite_eq_left hxs]
     congr 1
     ext ω
     constructor
@@ -1918,7 +1924,7 @@ lemma measure_start_inter_jointAvoid_inter_avoidTail_eq_sum
         have hω' := (mem_cylinder_ofFn_iff (k := k) ω N xs).1 hcyl
         simpa using hω' ⟨0, Nat.succ_pos _⟩
       exact ⟨⟨h0.trans hxs, hcyl⟩, htail⟩
-  · rw [if_neg hxs]
+  · rw [ite_eq_right hxs]
     have hempty : ({ω : ℕ → Fin k | ω 0 = j} ∩ cylinder (k := k) (List.ofFn xs))
         ∩ avoidTail A (N + 1) = (∅ : Set (ℕ → Fin k)) := by
       refine Set.eq_empty_iff_forall_notMem.mpr fun ω hω => ?_
@@ -1967,16 +1973,16 @@ theorem measure_start_inter_avoidTail_inter_biInter_upTo_perm_eq [NeZero k]
       (if i ∈ T then σ i else Equiv.refl ℕ) n = n := by
     intro i n hn
     by_cases hi : i ∈ T
-    · rw [if_pos hi] at hn ⊢
+    · rw [ite_eq_left hi] at hn ⊢
       exact hσ i n hn
-    · rw [if_neg hi]
+    · rw [ite_eq_right hi]
       rfl
   have hvcongr : ∀ i, ∀ n ∈ Finset.range (if i ∈ T then m i else 0),
       v i (σ i n) = v i ((if i ∈ T then σ i else Equiv.refl ℕ) n) := by
     intro i n hn
     by_cases hi : i ∈ T
-    · rw [if_pos hi]
-    · rw [if_neg hi] at hn
+    · rw [ite_eq_left hi]
+    · rw [ite_eq_right hi] at hn
       simp at hn
   have hwork := sum_cylinderProb_avoidTail_eq_of_rowPerms (k := k) μ hμ P hExt
     (N := N) (fun i => if i ∈ T then m i else 0)
@@ -2186,7 +2192,7 @@ def gridVal (M : ℕ) (g : Fin k → Fin M → Fin k) : Fin k → ℕ → Fin k 
   fun i n => if h : n < M then g i ⟨n, h⟩ else i
 
 theorem gridVal_of_lt {M : ℕ} (g : Fin k → Fin M → Fin k) (i : Fin k) {n : ℕ}
-    (h : n < M) : gridVal M g i n = g i ⟨n, h⟩ := dif_pos h
+    (h : n < M) : gridVal M g i n = g i ⟨n, h⟩ := dite_eq_left h
 
 /-- Grid assignments consistent with the read constraints. -/
 noncomputable def gridCarrier {m' : ℕ} (M : ℕ) (anchor : Fin m' → Fin k)
@@ -2359,7 +2365,7 @@ lemma measure_start_inter_biInter_rsp_perm_eq [NeZero k]
       · rw [gridVal_of_lt _ _ (hltM i ⟨n, hn⟩), gridVal_of_lt _ _ hn]
       · have hfix : σ' i n = n := hsuppM i n (by omega)
         rw [hfix, gridVal, gridVal]
-        simp only [dif_neg hn]
+        simp only [dite_eq_right hn]
     have hkey := measure_start_inter_multiJRE_perm_eq μ hμ P hExt hStrRec
       (fun _ => M) σ' (fun i n hn => hσ' i n hn) (gridVal M g) a
     rw [hcomp] at hkey
@@ -2417,14 +2423,14 @@ theorem successorMatrixPartialExchangeable_of_markovExchangeable_strongRecurrenc
     fun i => measurable_rowSuccessorVisitProcess (k := k) i
   have hf : Measurable (fun ω : ℕ → Fin k => fun j : Fin m' =>
       rowSuccessorVisitProcess (k := k) (anchor j) ω (σ' (anchor j) (idx j))) := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro j
     show Measurable (fun ω : ℕ → Fin k =>
       rowSuccessorVisitProcess (k := k) (anchor j) ω (σ' (anchor j) (idx j)))
     exact (measurable_pi_apply (σ' (anchor j) (idx j))).comp (hmeas_rsp (anchor j))
   have hg : Measurable (fun ω : ℕ → Fin k => fun j : Fin m' =>
       rowSuccessorVisitProcess (k := k) (anchor j) ω (idx j)) := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro j
     show Measurable (fun ω : ℕ → Fin k =>
       rowSuccessorVisitProcess (k := k) (anchor j) ω (idx j))
@@ -2441,7 +2447,7 @@ theorem successorMatrixPartialExchangeable_of_markovExchangeable_strongRecurrenc
     intro readIdx
     ext ω
     simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_iInter,
-      Set.mem_setOf_eq, funext_iff]
+      Set.mem_ofPred_eq, funext_iff]
     exact Iff.rfl
   rw [hpre (fun j => σ' (anchor j) (idx j)), hpre idx]
   have hmeasE : ∀ readIdx : Fin m' → ℕ,
@@ -2464,12 +2470,12 @@ theorem successorMatrixPE_of_markovExchangeable_strongRecurrence_holds (k : ℕ)
   intro μ P hP hμ hExt hStrRec
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · exfalso
-    haveI : IsEmpty (ℕ → Fin 0) := ⟨fun f => (f 0).elim0⟩
+    have : IsEmpty (ℕ → Fin 0) := ⟨fun f => (f 0).elim0⟩
     have h1 : P Set.univ = 1 := hP.measure_univ
     rw [Set.univ_eq_empty_iff.mpr inferInstance, measure_empty] at h1
     exact zero_ne_one h1
-  · haveI : NeZero k := NeZero.of_pos hk
-    haveI : IsProbabilityMeasure P := hP
+  · have : NeZero k := NeZero.of_pos hk
+    have : IsProbabilityMeasure P := hP
     exact successorMatrixPartialExchangeable_of_markovExchangeable_strongRecurrence
       μ hμ P hExt hStrRec
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceInventoryBridge
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportTwoAvailabilitySubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryOccurrenceSupportProfile
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceInventoryBridge
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportTwoAvailabilitySubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryOccurrenceSupportProfile
 
 /-!
 # Quote-local availability for canonical rho occurrences
@@ -11,6 +13,9 @@ This module gives its zipper the rho-specific availability interpretation used
 by the support-preservation proof.  The only operation that changes that
 availability is crossing an authored quote constructor.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -478,7 +483,7 @@ theorem rhoCanonicalOccurrenceAvailable_flatMapOccurrenceSource
   | cons head tail inductionHypothesis =>
       rw [CostStaticFVarListOccurrence.flatMapOccurrenceSource]
       by_cases inHead : occurrence.position.val < (expand head).length
-      · rw [dif_pos inHead]
+      · rw [dite_eq_left inHead]
         have elementEquality :
             (expand head).get ⟨occurrence.position.val, inHead⟩ =
               ((head :: tail).flatMap expand).get occurrence.position := by
@@ -486,7 +491,7 @@ theorem rhoCanonicalOccurrenceAvailable_flatMapOccurrenceSource
           exact List.getElem_append_left inHead
         exact rhoCanonicalOccurrenceAvailable_castOccurrence
           elementEquality occurrence.occurrence ambient
-      · rw [dif_neg inHead]
+      · rw [dite_eq_right inHead]
         let tailPosition : Fin (tail.flatMap expand).length :=
           ⟨occurrence.position.val - (expand head).length, by
             have bound : occurrence.position.val <
@@ -554,7 +559,7 @@ theorem rhoCanonicalOccurrenceAvailable_parallelSpliceOccurrenceSource
                     (.collection collectionType elements none) =
                   [.collection collectionType elements none] := by
               simp [parallelSplice, parallel]
-            simpa only [parallelSpliceOccurrenceSource, dif_neg parallel] using
+            simpa only [parallelSpliceOccurrenceSource, dite_eq_right parallel] using
               (rhoCanonicalOccurrenceAvailable_singletonListOccurrenceRoot
                 (occurrence.castPatterns spliceEquality) ambient).trans
               (rhoCanonicalOccurrenceAvailable_castPatterns spliceEquality
@@ -1148,7 +1153,7 @@ mutual
             by_cases parallel :
                 collectionType = rhoReflectivePresentation.parallelCollection
             · subst collectionType
-              rw [canonicalizeByDepthsOccurrenceSource, dif_pos rfl]
+              rw [canonicalizeByDepthsOccurrenceSource, dite_eq_left rfl]
               let phaseEquality :
                   canonicalizeByDepths key rhoReflectivePresentation
                       availableDepth scopeDepth
@@ -1191,7 +1196,7 @@ mutual
                   (rhoCanonicalOccurrenceAvailable_castRoot phaseEquality
                     occurrence ambient))
               · exact Or.inr nestedName
-            · rw [canonicalizeByDepthsOccurrenceSource, dif_neg parallel]
+            · rw [canonicalizeByDepthsOccurrenceSource, dite_eq_right parallel]
               let phaseEquality :
                   canonicalizeByDepths key rhoReflectivePresentation
                       availableDepth scopeDepth
@@ -1677,7 +1682,7 @@ mutual
               _checked⟩ := bare
           have ruleEquality : rule = rhoCalc.terms[3] :=
             CostCanonicalLaws.rho_rule_eq_parallel_of_bare_shape membership
-              parameterShape
+              ((GrammarRule.bareParams_cons_iff _ _ _).mp parameterShape).2
           subst rule
           simp [rhoCalc, TypeExpr.bag, TypeExpr.proc,
             TypeExpr.baseType] at parameterShape

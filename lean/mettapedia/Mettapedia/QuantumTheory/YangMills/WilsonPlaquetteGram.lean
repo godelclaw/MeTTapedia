@@ -140,8 +140,16 @@ def factor (p : Plaquette 4 n) (k : Channel) (U : Field n) : ℝ :=
   component k.1 (face p U) * (sign k.2.1 * sign k.2.2)
 
 lemma continuous_factor (p : Plaquette 4 n) (k : Channel) : Continuous (factor p k) := by
-  unfold factor component face holonomy
-  fun_prop
+  have hf : Continuous (face p) := by
+    unfold face holonomy
+    fun_prop
+  have hc : Continuous (component k.1) := by
+    have hm := (continuous_const (y := pure.turn (leftAxis k.1) true)).mul
+      (continuous_id (X := SU2))
+    have ht := continuous_traceScore.comp (hm.mul
+      (continuous_const (y := (pure.turn (rightAxis k.1) true)⁻¹)))
+    exact ht
+  exact (hc.comp hf).mul continuous_const
 
 lemma factor_bound (p : Plaquette 4 n) (k : Channel) (U : Field n) : |factor p k U| ≤ 1 := by
   have hs (x : Bool) : |sign x| = 1 := by cases x <;> norm_num [sign]
@@ -196,9 +204,13 @@ def law (s : ℝ) (m : Link 4 n → ℍ) (U : Field n) : ℝ :=
 lemma law_pos (s : ℝ) (m : Link 4 n → ℍ) (U : Field n) : 0 < law s m U :=
   prod_pos fun _ _ => rho_pos _ _ _
 
-lemma continuous_law (s : ℝ) (m : Link 4 n → ℍ) : Continuous (law s m) :=
-  continuous_finsetProd _ fun l _ => continuous_rho.comp
-    ((continuous_const (y := (s,m l))).prodMk (continuous_apply l))
+lemma continuous_law (s : ℝ) (m : Link 4 n → ℍ) : Continuous (law s m) := by
+  apply continuous_finsetProd
+  intro l _
+  have h : Continuous (fun U : Field n => ((s, m l), U l)) :=
+    continuous_const.prodMk (continuous_apply l)
+  have hr := continuous_rho.comp h
+  exact hr
 
 lemma ratio_local (R : Rotation) (p : Plaquette 4 n) (k : Channel)
     (s : ℝ) (m : Link 4 n → ℍ) :
@@ -283,7 +295,7 @@ lemma law_mid {s : ℝ} (hs : 0 ≤ s)
   have hn : linkAt p 0 ≠ linkAt p 3 := (linkAt_injective p).ne (by decide)
   unfold law
   rw [hc,← prod_pow,← prod_mul_distrib,← prod_mul_distrib]
-  refine prod_le_prod (fun l _ => sq_nonneg _) fun l _ => ?_
+  refine prod_le_prod₀ (fun l _ => sq_nonneg _) fun l _ => ?_
   by_cases h : l = linkAt p 0
   · subst l
     simpa [t,hn,Pi.mul_apply,shift] using

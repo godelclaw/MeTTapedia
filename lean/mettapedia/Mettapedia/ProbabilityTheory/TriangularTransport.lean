@@ -34,7 +34,7 @@ theorem measurePreserving_triangular (μ : ι → Measure X) [∀ i, SigmaFinite
     change MeasurePreserving e (Measure.pi μ) (a.prod b) at pe
     let act (x : Subtype P → X) (y : J → X) (j : J) := f j.val (e.symm (x,y)) (y j)
     have hm : Measurable (Function.uncurry act) := by
-      exact measurable_pi_lambda _ fun j =>
+      exact Measurable.of_eval fun j =>
         (meas j.val).comp (e.symm.measurable.prodMk ((measurable_pi_apply j).comp measurable_snd))
     have both : MeasurePreserving (fun p => (p.1, act p.1 p.2)) (a.prod b) (a.prod b) := by
       refine (MeasurePreserving.id a).skew_product hm (Filter.Eventually.of_forall ?_)

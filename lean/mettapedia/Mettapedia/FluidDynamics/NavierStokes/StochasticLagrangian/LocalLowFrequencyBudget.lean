@@ -107,8 +107,10 @@ theorem continuousOn_pressureHessianAmplitude {nu T B : ℝ} {u₀ : FourierVelo
   apply continuousOn_finsetSum
   intro q _
   simp only [norm_pressureHessianOperator]
-  exact continuousOn_const.mul
-    (continuousOn_iff_continuous_restrict.mpr (continuous_infinitePressureCoeff s hB q)).norm
+  have hc : ContinuousOn (fun t ↦ infinitePressureCoeff (s.coefficients t) q)
+      (Set.Icc (0 : ℝ) T) :=
+    continuousOn_iff_continuous_restrict.mpr (continuous_infinitePressureCoeff s hB q)
+  exact continuousOn_const.mul hc.norm
 
 /-- A sufficient pressure-anisotropy cost, using the full receiver enstrophy. -/
 def lowPressureCost (outputs : Finset Wavevector) (u : FourierVelocity) : ℝ :=

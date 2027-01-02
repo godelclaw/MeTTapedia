@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBESTCore
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBESTCore
 
 /-! LLM primer:
 - `edgeTok G = Σ a : Fin k, Σ b : Fin k, Fin (G a b)` — one token per parallel edge copy.
@@ -22,6 +24,8 @@ import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBESTCore
 - `edgePairCount_of_isEulerTrail` : transition `(a,b)` appears `G a b` times
 - `transCount_trailVertexSeq` : `transCount` of vertex sequence equals `G a b`
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -188,7 +192,6 @@ lemma card_filter_comp_bijective {α β : Type*} [Fintype α] [Fintype β] [Deci
 
 /-! ## Token count invariant -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The number of edge tokens from `a` to `b` in the multigraph is `G a b`. -/
 lemma card_tokens_ab (G : EulerGraph k) (a b : Fin k) :
     (Finset.univ.filter (fun (e : edgeTok G) => edgeSrc e = a ∧ edgeTgt e = b)).card =
@@ -202,11 +205,11 @@ lemma card_tokens_ab (G : EulerGraph k) (a b : Fin k) :
   -- Show the image equals S
   have himg : (Finset.univ : Finset (Fin (G a b))).map emb = S := by
     ext ⟨a', b', c'⟩
-    simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_filter, edgeSrc, edgeTgt,
-      hS_def, emb]
+    change _ ∈ Finset.map emb Finset.univ ↔ _ ∈ Finset.filter _ Finset.univ
+    simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and]
+    change (∃ c, (⟨a, b, c⟩ : edgeTok G) = ⟨a', b', c'⟩) ↔ a' = a ∧ b' = b
     constructor
     · rintro ⟨c, hc⟩
-      simp only [Function.Embedding.coeFn_mk] at hc
       have h1 : a = a' := congrArg Sigma.fst hc
       have h2 : b = b' := by
         subst h1
@@ -220,7 +223,6 @@ lemma card_tokens_ab (G : EulerGraph k) (a b : Fin k) :
     _ = (Finset.univ : Finset (Fin (G a b))).card := Finset.card_map _
     _ = G a b := Fintype.card_fin _
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- In an Euler trail, transition `(a, b)` appears exactly `G a b` times. -/
 theorem edgePairCount_of_isEulerTrail (G : EulerGraph k) (s t : Fin k)
     (f : Fin (totalEdgeTokens G) → edgeTok G) (hf : IsEulerTrail G s t f)
@@ -230,7 +232,7 @@ theorem edgePairCount_of_isEulerTrail (G : EulerGraph k) (s t : Fin k)
   -- Rewrite as a filter through f, then use bijectivity
   have heq : (Finset.univ.filter (fun i => edgeSrc (f i) = a ∧ edgeTgt (f i) = b)) =
       (Finset.univ.filter ((fun e => edgeSrc e = a ∧ edgeTgt e = b) ∘ f)) := by
-    ext i; simp [Function.comp]
+    rfl
   rw [heq, card_filter_comp_bijective f hf.bijective, card_tokens_ab]
 
 /-! ## Fin-level source/target lemmas -/

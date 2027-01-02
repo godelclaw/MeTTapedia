@@ -303,6 +303,7 @@ theorem generatedFreeEnergy_lower_per_volume {α ε β : ℝ} (hα : 0<α) (hε 
 def curvatureDensityThreshold (α θ : ℝ) (j : ℕ) : ℝ:=
   vacuumThreshold α (localHistoryCoercivity α*θ/2) j
 
+attribute [local irreducible] localHistoryCoercivity in
 /-- Actual nonlinear free-energy coercivity for a fixed positive curvature
 density. This excludes neither isolated defects nor nontrivial flat holonomy. -/
 theorem generatedFreeEnergy_lower_of_density {α θ β : ℝ} (hα : 0<α) (hθ : 0<θ)

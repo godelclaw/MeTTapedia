@@ -1,13 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesLeafClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProvenancedFVarRestoration
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarSelection
-import Mettapedia.GSLT.LanguageDef.CostCertifiedBoundaryShape
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryView
-import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
-import Mettapedia.GSLT.LanguageDef.ColourTagSeparation
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanProducers
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesLeafClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProvenancedFVarRestoration
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarSelection
+public import Mettapedia.GSLT.LanguageDef.CostCertifiedBoundaryShape
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryView
+public import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
+public import Mettapedia.GSLT.LanguageDef.ColourTagSeparation
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanProducers
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
 
 /-!
 # Provenanced construction of matched rho frame alignment
@@ -17,6 +19,9 @@ restoration interface.  Membership-certified free variables are discharged
 by the common source-or-boundary theorem; the caller supplies only the
 semantic interpretation of an exact reached-plan stop.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -432,7 +437,7 @@ theorem not_quoteStatusAgrees_rho (color : CostStaticColor) :
   not_quoteStatusAgrees_costStatic color (by
     show rhoReflectivePresentation.toReflectivePresentationDecl ∈
       rhoReflectionProfile.presentations
-    simp [rhoReflectionProfile])
+    simp [rhoReflectionProfile]) rfl
 
 /-- Migration: an existing one-index apex transports to the separated form
 at the diagonal, wherever the two quotation disciplines agree.
@@ -467,7 +472,7 @@ namespace RhoReachedPlanPairCommonApex
 /-- Turn an actual alignment of reached-plan abstracts into the exact root
 cospan apex.  The two callbacks are precisely the recursive plan stops and
 rigid variables exposed by that alignment. -/
-noncomputable def ofAlignedAbstracts
+theorem ofAlignedAbstracts
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -568,7 +573,7 @@ noncomputable def ofAlignedAbstracts
         rightView.node.thinning.thickenAmbientBVars depth pattern := by
     simpa only [CostStaticRegionNode.thinning] using congrArg
       (fun targetBound =>
-        (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT color targetBound)
+        (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory color targetBound)
           |>.thickenAmbientBVars depth pattern)
       (leftView.targetBound_eq_targetBound rightView)
   have apex :=
@@ -623,7 +628,7 @@ quotation disciplines agree, and so — unlike `RhoReachedPlanPairCommonApex.toT
 (`not_quoteStatusAgrees_rho`).  The two callbacks are again the recursive plan
 stops and the rigid variables exposed by the alignment, each now stated at an
 arbitrary independent pair of depths. -/
-noncomputable def ofAlignedAbstracts
+theorem ofAlignedAbstracts
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -726,7 +731,7 @@ noncomputable def ofAlignedAbstracts
         rightView.node.thinning.thickenAmbientBVars depth pattern := by
     simpa only [CostStaticRegionNode.thinning] using congrArg
       (fun targetBound =>
-        (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT color targetBound)
+        (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory color targetBound)
           |>.thickenAmbientBVars depth pattern)
       (leftView.targetBound_eq_targetBound rightView)
   have apex :=
@@ -969,7 +974,7 @@ def RhoCanonicalPairRecursiveStep (declarationColor : CostStaticColor) : Prop :=
 /-- Close a proof-relevant recursive step by the same well-founded measure as
 the ordinary paired elaborator.  Parent-cospan parameters occur only inside the
 retained semantic action and do not alter termination. -/
-noncomputable def RhoCanonicalPairRecursiveResult.nonempty_of_step
+theorem RhoCanonicalPairRecursiveResult.nonempty_of_step
     {declarationColor : CostStaticColor}
     (step : RhoCanonicalPairRecursiveStep declarationColor)
     {targetFree : WellSorted.FreeTypeContext}
@@ -1236,7 +1241,7 @@ theorem rho_foreign_quoteHead_configuration
         rhoReflectivePresentation).quoteConstructor ≠
         (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
           rhoReflectivePresentation).quoteConstructor := by
-  refine ⟨isQuoteConstructor_costStaticReflectivePresentationDecl color _ ?_,
+  refine ⟨isQuoteConstructor_costStaticReflectivePresentationDecl color _ ?_ rfl,
     costStaticReflectivePresentationDecl_quoteConstructor_ne
       (Ne.symm foreign) _⟩
   show rhoReflectivePresentation.toReflectivePresentationDecl ∈
@@ -1369,7 +1374,7 @@ theorem RhoCanonicalRawStop.foreign_sourceQuoteArguments_alignedBelow
               (leftRendered.trans rightRendered.symm)
           subst rightConstructor
           have preimageEq : leftPreimage = rightPreimage :=
-            CostStaticConstructorPreimage.eq _ _
+            Subsingleton.elim _ _
           subst rightPreimage
           have leftRawArgumentsEq : leftRawArguments =
               leftGeneratedArguments :=
@@ -1516,7 +1521,7 @@ theorem RhoCanonicalRawStop.foreign_sourceQuoteArguments_alignedBelow
                   leftConstructor
             · intro targetBare
               exact leftNotBare
-                (leftPreimage.source_usesBareCollection leftCurrent targetBare)
+                (leftPreimage.usesBareCollection_iff.mp targetBare)
             · rw [leftPreimage.parametersMap]
               exact List.mem_map_of_mem parameterMembership
             · simp [WellSorted.parameterType?_mapTermParam,
@@ -1606,25 +1611,10 @@ theorem RhoCanonicalPairRecursiveResult.reachedApex_of_rawStop_sameColor
     {parentMeasure : Nat}
     (stopped : RhoCanonicalRawStop color parentMeasure leftPayload
       rightPayload)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT color
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT color
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild < parentMeasure →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (@RhoCanonicalPairRecursiveResult color targetFree
-          childAvailable childOuter leftChild rightChild childType)) :
+    (closeSmaller : rhoCanonicalRecursiveTypeDomain.ClosePairsBelow
+      (costStaticReflectivePresentationDecl rhoCIGSLT color rhoReflectivePresentation)
+      targetFree (parentMeasure)
+      (@RhoCanonicalPairRecursiveResult color targetFree)) :
     RhoReachedPlanPairCommonApex leftView rightView callbackAvailable
       callbackScope callbackRoot leftAbstract rightAbstract := by
   obtain ⟨rightRoute⟩ := rightRoute
@@ -1730,7 +1720,7 @@ namespace RhoStaticPlanStopCommonApex
 thickened, and common-reified restoration apex at one requested depth.  This
 bridge is used only after a case-specific proof has earned the stronger
 depth-uniform leaf relation. -/
-noncomputable def ofSourcePatternLeafAligned
+theorem ofSourcePatternLeafAligned
     {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
     {leftValues : TypedCostRegionBoundaryTable.Values rhoCIGSLT color
@@ -1790,7 +1780,7 @@ noncomputable def ofSourcePatternLeafAligned
         rightNode.thinning.thickenAmbientBVars depth pattern := by
     simpa only [CostStaticRegionNode.thinning] using congrArg
       (fun targetBound =>
-        (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT color
+        (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory color
           targetBound).thickenAmbientBVars depth pattern) sameBound
   have targetAligned : PatternLeafAligned
       (fun leftLeaf rightLeaf =>
@@ -1949,7 +1939,7 @@ def AfterSameColorAlignedLeaf
 actually delegated a same-colour leaf.  This also catches a collapsing stop
 whose producer selected the structural-eligibility tag; the proof-relevant
 alignment, rather than that tag, determines whether recursion is required. -/
-noncomputable def preferSameColorAlignedLeaf
+theorem preferSameColorAlignedLeaf
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -1964,26 +1954,10 @@ noncomputable def preferSameColorAlignedLeaf
     (rightRootAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       (mapTypeExpr (color.symbols rhoCIGSLT)
         (.base rightView.node.sourceSort.1)))
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (@RhoCanonicalPairRecursiveResult declarationColor targetFree
-          childAvailable childOuter leftChild rightChild childType))
+    (closeSmaller : rhoCanonicalRecursiveTypeDomain.ClosePairsBelow
+      (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor rhoReflectivePresentation)
+      targetFree (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1)
+      (@RhoCanonicalPairRecursiveResult declarationColor targetFree))
     (fallback : AfterSameColorAlignedLeaf leftView rightView
       declarationColor) :
     RhoStaticNonBoundaryPlanStopCommonApex leftView rightView declarationColor
@@ -2093,7 +2067,7 @@ def AfterSameColorQuotePair
 /-- Consume a hidden or explicit same-colour Quote stop from the rich recursive
 result.  The `stopReason` tag need not have chosen the raw-stop disjunct:
 `CanonicalStopAligned` itself identifies the collapsing leaf. -/
-noncomputable def ofRecursiveSameColorQuotePair
+theorem ofRecursiveSameColorQuotePair
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -2108,26 +2082,10 @@ noncomputable def ofRecursiveSameColorQuotePair
     (rightRootAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       (mapTypeExpr (color.symbols rhoCIGSLT)
         (.base rightView.node.sourceSort.1)))
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (@RhoCanonicalPairRecursiveResult declarationColor targetFree
-          childAvailable childOuter leftChild rightChild childType))
+    (closeSmaller : rhoCanonicalRecursiveTypeDomain.ClosePairsBelow
+      (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor rhoReflectivePresentation)
+      targetFree (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1)
+      (@RhoCanonicalPairRecursiveResult declarationColor targetFree))
     (remaining : AfterSameColorQuotePair leftView rightView declarationColor) :
     AfterSameColorAlignedLeaf leftView rightView declarationColor := by
   intro callbackAvailable callbackScope callbackRoot leftAbstract rightAbstract
@@ -2373,7 +2331,7 @@ theorem sameColor_parallelRoots_of_residual
 same-colour mixed stop whenever either reached plan is a certified boundary.
 The strict side comes from the boundary occurrence; the other side contributes
 only its retained weak root bound. -/
-noncomputable def ofRecursiveSameColorBoundarySide
+theorem ofRecursiveSameColorBoundarySide
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -2388,26 +2346,10 @@ noncomputable def ofRecursiveSameColorBoundarySide
     (rightRootAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       (mapTypeExpr (color.symbols rhoCIGSLT)
         (.base rightView.node.sourceSort.1)))
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (@RhoCanonicalPairRecursiveResult declarationColor targetFree
-          childAvailable childOuter leftChild rightChild childType))
+    (closeSmaller : rhoCanonicalRecursiveTypeDomain.ClosePairsBelow
+      (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor rhoReflectivePresentation)
+      targetFree (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1)
+      (@RhoCanonicalPairRecursiveResult declarationColor targetFree))
     (remaining : AfterSameColorBoundarySide leftView rightView
       declarationColor) :
     AfterSameColorQuotePair leftView rightView declarationColor := by
@@ -2483,7 +2425,7 @@ end RhoStaticNonBoundaryPlanStopCommonApex
 
 namespace RhoStaticPlanBoundaryRestoration
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Close one pair of reached boundary roots as a semantic leaf.
 
 The reached-plan producer supplies equality of the active availability fibre.
@@ -2491,7 +2433,7 @@ The two singleton boundary certificates then select exact atoms in the root
 environments. Recursive closure is invoked only for their strictly smaller
 contents; the resulting depth-indexed apex is compressed to the uniform leaf
 relation consumed by keyed canonical congruence. -/
-noncomputable def boundaryPair_sourcePatternLeafAligned_of_closeSmaller
+theorem boundaryPair_sourcePatternLeafAligned_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -2538,22 +2480,9 @@ noncomputable def boundaryPair_sourcePatternLeafAligned_of_closeSmaller
           sizeOf rightStopped.certified.typed.boundary.content < parentMeasure)
     (rightAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       rightStopped.certified.typed.boundary.targetType)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild < parentMeasure →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (parentMeasure))
     {Key : Type} [LinearOrder Key]
     (leftKey rightKey : Nat → Nat → Pattern → Key)
     (availableDepth scopeDepth : Nat) :
@@ -2644,7 +2573,7 @@ noncomputable def boundaryPair_sourcePatternLeafAligned_of_closeSmaller
             simpa [leftAtRoot, rightAtRoot] using smaller) (by
             simpa [rightAtRoot] using rightAdmissible) closeSmaller depth)
   simpa [relation, cospan, mapPattern,
-    CostStaticBinderThinning.thickenAmbientBVars,
+    CostStaticTypeThinning.thickenAmbientBVars_fvar,
     CostStaticAtomEnvironment.reifyName,
     CostStaticPlanStopped.boundaryOccurrence_name,
     leftSelectedBoundary, rightSelectedBoundary] using restores
@@ -2653,7 +2582,7 @@ noncomputable def boundaryPair_sourcePatternLeafAligned_of_closeSmaller
 boundary views have been exposed.  Applications and collections share this
 semantic proof: the views identify the singleton entries, while the retained
 type route supplies admissibility of the reached target fibre. -/
-noncomputable def boundaryViews_sourcePatternLeafAligned_of_closeSmaller
+theorem boundaryViews_sourcePatternLeafAligned_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -2702,23 +2631,9 @@ noncomputable def boundaryViews_sourcePatternLeafAligned_of_closeSmaller
       rightPayload)
     (stopCanonical : ∀ {left right}, rawStop left right →
       canonicalize childDeclaration left = canonicalize childDeclaration right)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftNode.term.1 + sizeOf rightNode.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (sizeOf leftNode.term.1 + sizeOf rightNode.term.1))
     {Key : Type} [LinearOrder Key]
     (leftKey rightKey : Nat → Nat → Pattern → Key)
     (availableDepth scopeDepth : Nat) :
@@ -2805,7 +2720,7 @@ At a foreign application the reached payload is itself the sole certified
 boundary content, while the plan abstraction is the boundary atom.  The
 retained application typing forces a base target fibre, so recursive-domain
 admissibility is local and does not require a route witness from the root. -/
-noncomputable def boundaryApplications_sourcePatternLeafAligned_of_closeSmaller
+theorem boundaryApplications_sourcePatternLeafAligned_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -2849,23 +2764,9 @@ noncomputable def boundaryApplications_sourcePatternLeafAligned_of_closeSmaller
       rightPayload)
     (stopCanonical : ∀ {left right}, rawStop left right →
       canonicalize childDeclaration left = canonicalize childDeclaration right)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftNode.term.1 + sizeOf rightNode.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (sizeOf leftNode.term.1 + sizeOf rightNode.term.1))
     {Key : Type} [LinearOrder Key]
     (leftKey rightKey : Nat → Nat → Pattern → Key)
     (availableDepth scopeDepth : Nat) :
@@ -2996,7 +2897,7 @@ either a structural collection fibre or an authored bare-collection base
 fibre.  The retained type route is therefore the authoritative admissibility
 witness: it transports the admissible root fibre to the exact reached source
 type, and certification identifies that type with the boundary target. -/
-noncomputable def boundaryCollections_sourcePatternLeafAligned_of_closeSmaller
+theorem boundaryCollections_sourcePatternLeafAligned_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -3045,23 +2946,9 @@ noncomputable def boundaryCollections_sourcePatternLeafAligned_of_closeSmaller
       rightPayload)
     (stopCanonical : ∀ {left right}, rawStop left right →
       canonicalize childDeclaration left = canonicalize childDeclaration right)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize childDeclaration leftChild =
-          canonicalize childDeclaration rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftNode.term.1 + sizeOf rightNode.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType))
+    (closeSmaller : CostCanonicalPairElaboration.CloseBelow
+      rhoCanonicalRecursiveTypeDomain rhoHereditaryNormalizationKernel
+      childDeclaration targetFree (sizeOf leftNode.term.1 + sizeOf rightNode.term.1))
     {Key : Type} [LinearOrder Key]
     (leftKey rightKey : Nat → Nat → Pattern → Key)
     (availableDepth scopeDepth : Nat) :
@@ -3197,7 +3084,7 @@ namespace RhoStaticPlanStopCommonApex
 /-- Extend an apex-aware callback for stops with at least one authored-source
 root to every plan stop.  Certified-boundary pairs retain their already-proved
 uniform leaf relation and are lifted only at the requested apex depth. -/
-noncomputable def of_nonBoundaryRemainder
+theorem of_nonBoundaryRemainder
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -3220,26 +3107,10 @@ noncomputable def of_nonBoundaryRemainder
         canonicalize
           (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
             rhoReflectivePresentation) right)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (@RhoCanonicalPairRecursiveResult declarationColor targetFree
-          childAvailable childOuter leftChild rightChild childType))
+    (closeSmaller : rhoCanonicalRecursiveTypeDomain.ClosePairsBelow
+      (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor rhoReflectivePresentation)
+      targetFree (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1)
+      (@RhoCanonicalPairRecursiveResult declarationColor targetFree))
     (remaining : RhoStaticNonBoundaryPlanStopCommonApex leftView rightView
       declarationColor rawStop) :
     RhoStaticPlanStopCommonApex leftView rightView declarationColor rawStop := by
@@ -3305,7 +3176,7 @@ noncomputable def of_nonBoundaryRemainder
 milestones.  It closes the certified-boundary quadrant, consumes every
 delegated same-colour raw leaf, proves the same-colour Quote terminal, and
 recurses on any remaining same-colour stop with one certified-boundary side. -/
-noncomputable def ofRecursiveSameColorQuotePair
+theorem ofRecursiveSameColorQuotePair
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -3320,26 +3191,10 @@ noncomputable def ofRecursiveSameColorQuotePair
     (rightRootAdmissible : rhoCanonicalRecursiveTypeDomain.Admissible
       (mapTypeExpr (color.symbols rhoCIGSLT)
         (.base rightView.node.sourceSort.1)))
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation) rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1 →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (@RhoCanonicalPairRecursiveResult declarationColor targetFree
-          childAvailable childOuter leftChild rightChild childType))
+    (closeSmaller : rhoCanonicalRecursiveTypeDomain.ClosePairsBelow
+      (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor rhoReflectivePresentation)
+      targetFree (sizeOf leftView.node.term.1 + sizeOf rightView.node.term.1)
+      (@RhoCanonicalPairRecursiveResult declarationColor targetFree))
     (remaining :
       RhoStaticNonBoundaryPlanStopCommonApex.AfterSameColorBoundarySide leftView
         rightView declarationColor) :
@@ -3366,7 +3221,7 @@ namespace RhoMatchedStaticFramesApex
 /-- Construct the exact matched-frame apex from raw canonical descent.
 Membership-certified source variables are discharged internally; plan stops
 remain as the sole semantic callback. -/
-noncomputable def ofProvenancedRawAlignment
+theorem ofProvenancedRawAlignment
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
@@ -3420,7 +3275,7 @@ noncomputable def ofProvenancedRawAlignment
               leftEnvironment rightEnvironment name leftMembership
               rightMembership targetDeclaration callbackRoot
             simpa [canonicalizeByDepths, mapPattern,
-              CostStaticBinderThinning.thickenAmbientBVars,
+              CostStaticTypeThinning.thickenAmbientBVars_fvar,
               CostStaticAtomKeyCospan.reifyLeft,
               CostStaticAtomKeyCospan.reifyRight, targetDeclaration,
               costStaticReflectivePresentationDecl_eq_map] using apex)

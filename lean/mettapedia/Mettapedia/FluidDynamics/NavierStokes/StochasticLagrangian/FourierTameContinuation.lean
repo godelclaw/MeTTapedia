@@ -53,7 +53,10 @@ theorem continuousOn_velocityEnergy_galerkin (m : ℕ) (F : Finset Wavevector)
     ContinuousOn (fun t ↦ velocityEnergy m F (s.coefficients t)) (Icc (0 : ℝ) T) := by
   have hc := continuousOn_coefficient s
   simp only [velocityEnergy_eq, coefficientEnergy]
-  fun_prop
+  have hi (k : Wavevector) : ContinuousOn
+      (fun t ↦ ∑ i : Fin 3, Complex.normSq (s.coefficients t k i)) (Icc (0 : ℝ) T) :=
+    continuousOn_finsetSum Finset.univ fun i _ ↦ Complex.continuous_normSq.comp_continuousOn (hc k i)
+  exact continuousOn_finsetSum F fun k _ ↦ continuousOn_const.mul (hi k)
 
 theorem continuousOn_velocityDissipation_galerkin (m : ℕ) (F : Finset Wavevector)
     {M : Finset Wavevector} {nu T : ℝ} {u₀ : FourierVelocity}
@@ -61,7 +64,10 @@ theorem continuousOn_velocityDissipation_galerkin (m : ℕ) (F : Finset Wavevect
     ContinuousOn (fun t ↦ velocityDissipation m F (s.coefficients t)) (Icc (0 : ℝ) T) := by
   have hc := continuousOn_coefficient s
   simp only [velocityDissipation_eq, coefficientEnergy]
-  fun_prop
+  have hi (k : Wavevector) : ContinuousOn
+      (fun t ↦ ∑ i : Fin 3, Complex.normSq (s.coefficients t k i)) (Icc (0 : ℝ) T) :=
+    continuousOn_finsetSum Finset.univ fun i _ ↦ Complex.continuous_normSq.comp_continuousOn (hc k i)
+  exact continuousOn_finsetSum F fun k _ ↦ continuousOn_const.mul (hi k)
 
 /-- The integrated order-`m` dissipation of a Galerkin solution on its window. -/
 theorem galerkin_dissipation_le (m : ℕ) (hm : 2 ≤ m) {M : Finset Wavevector} {nu T : ℝ}

@@ -54,7 +54,7 @@ theorem fraction_power_optimum (hp : Fractional P) (hu : NoSignal U)
     ∀ Q, Fractional Q → cost Q (tensor J A) ≤ r^Fintype.card J := by
   refine ⟨hp.power J,by rw [tensor_cost,hv],fun Q hq => ?_⟩
   have hb := hq.bound (hu.tensor J) (A := tensor J A)
-    (fun _ _ => prod_le_prod (fun _ _ => ha _ _) fun _ _ => hu' _ _) (fun ji => d ji.2)
+    (fun _ _ => prod_le_prod₀ (fun _ _ => ha _ _) fun _ _ => hu' _ _) (fun ji => d ji.2)
   have he := parallel_mass J (fun _ => d) U
   rw [ht] at he
   refine hb.trans_eq ?_

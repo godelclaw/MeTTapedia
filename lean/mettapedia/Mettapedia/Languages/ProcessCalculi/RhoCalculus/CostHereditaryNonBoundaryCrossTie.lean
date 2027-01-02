@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
 
 /-!
 # Atom-shape dispatch for the nonboundary cross-tie inversion
@@ -12,6 +14,9 @@ whose free variables are fixed by the assignment.  It also records why the
 abstract bare-bound-variable counterexample normal can never satisfy the
 certified closure invariant.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 namespace NonBoundaryCrossTie
@@ -58,7 +63,7 @@ theorem substituteAt_eq_self_of_assignment_fixed
       intro argument membership
       exact inductionHypothesis argument membership _ (fun name nameMembership =>
         fixed name (by
-          simp only [Pattern.freeFvarNames, List.mem_flatMap]
+          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
           exact ⟨argument, membership, nameMembership⟩))
   | hlambda binder body inductionHypothesis =>
       intro depth fixed
@@ -92,7 +97,7 @@ theorem substituteAt_eq_self_of_assignment_fixed
       intro element membership
       exact inductionHypothesis element membership _ (fun name nameMembership =>
         fixed name (by
-          simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
           exact Or.inl ⟨element, membership, nameMembership⟩))
 
 /-- **Shape dispatch.**  The three lawful semantic-atom value shapes induce

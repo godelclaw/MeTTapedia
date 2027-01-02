@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeBridge
+module
+
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeBridge
 
 /-!
 # First Concrete PeTTa Runtime-to-WM Instance
@@ -13,11 +15,14 @@ The side condition `PeTTaStepMonotone` cleanly separates:
 - "a specific WM satisfies monotonicity" (future theorem, separate file)
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeInstance
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeBridge
 open Mettapedia.Languages.MeTTa.RuntimeSpec

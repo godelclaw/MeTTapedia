@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.CredalFormation
-import Mettapedia.PLN.TruthValues.PLNTruthTower
+module
+
+public import Mettapedia.KR.ConceptOntology.CredalFormation
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
 
 /-!
 # Credal Concept Formation as PLN Width-Complement ITVs
@@ -11,6 +13,8 @@ It is deliberately finite and projective: the uncertainty is over the finite
 gate family already used by `gateCredalProjectiveSpec`. It does not assert a
 full de-Finetti process semantics for formed concepts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
 
@@ -69,7 +73,7 @@ noncomputable def conceptFormationTypedWidthComplementITVOfSpec
     (S : ObservationEncoder Obs Obj Attr Q)
     (Γ : Gate → EvidenceGate Q) (σ : Multiset Obs)
     (A : DualConcept Obj Attr) :
-    TypedITV (projectiveCredalWidthComplementITVSemantics Window Gate) :=
+    TypedITV (projectiveCredalWidthComplementITVConstructor Window Gate) :=
   TypedITV.fromProjectiveCredalWidthComplement
     (conceptFormationWidthComplementITVSourceOfSpec spec compatible S Γ σ A)
 
@@ -99,7 +103,7 @@ noncomputable def conceptFormationTypedWidthComplementITV
     (S : ObservationEncoder Obs Obj Attr Q)
     (Γ : Gate → EvidenceGate Q) (σ : Multiset Obs)
     (A : DualConcept Obj Attr) :
-    TypedITV (projectiveCredalWidthComplementITVSemantics PUnit Gate) :=
+    TypedITV (projectiveCredalWidthComplementITVConstructor PUnit Gate) :=
   TypedITV.fromProjectiveCredalWidthComplement
     (conceptFormationWidthComplementITVSource S Γ σ A)
 
@@ -399,7 +403,7 @@ theorem conceptFormationTypedWidthComplementITVOfSpec_width_pos_of_strictWidth
       if A ∈ ObservationEncoder.upperConceptFamily S Γ σ then 1 else 0 := by
   unfold conceptFormationTypedWidthComplementITV conceptFormationWidthComplementITVSource
   dsimp [TypedITV.fromProjectiveCredalWidthComplement, TypedITV.upper,
-    TypedITV.value, projectiveCredalWidthComplementITVSemantics,
+    TypedITV.value, projectiveCredalWidthComplementITVConstructor,
     projectiveCredalWidthComplementITV,
     ProjectiveCredalWidthComplementITVSource.finite]
   simpa [gateCredalProjectiveSpec,
@@ -1192,7 +1196,7 @@ structure ConceptFormationITVBridgeProfile where
 
 /-- Public profile for the finite/projective PLN ITV bridge over credal concept
 formation. -/
-noncomputable def conceptFormationITVBridgeProfile :
+theorem conceptFormationITVBridgeProfile :
     ConceptFormationITVBridgeProfile where
   untypedReadout := conceptFormationWidthComplementITV_readout
   typedReadout := conceptFormationTypedWidthComplementITV_readout

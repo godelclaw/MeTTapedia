@@ -33,7 +33,8 @@ theorem bound (u : Orbit → ℝ) (h : ∀ r, bill profile u (mult r) ≤ 1) :
   simp only [mul_one] at e
   rw [← Nat.cast_sum,cost] at e
   norm_num at e
-  constructor <;> linarith
+  generalize evaluate demandVector u = x at e ⊢
+  constructor <;> linarith only [e]
 
 theorem transfer {B C G : Type*} [Fintype B] [Fintype C] [Fintype G] [Nonempty G]
     {id : B → Orbit} {legal : Finset B → Prop} {move : G → Equiv.Perm B}

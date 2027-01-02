@@ -286,6 +286,7 @@ section TwoRegion
 variable {w : V → ℂ} {c : V → ℝ} (hD : DobrushinCondition G w c)
 include hD
 
+set_option maxHeartbeats 600000 in
 /-- **Two-region decay.**  If `Φ` is a supersolution of the influence recursion
 for removing `B`, then for every finite `Λ` and every finite `A` disjoint from
 `B`, the ratio `Z(Λ) Z(Λ ∖ (A ∪ B)) / (Z(Λ ∖ A) Z(Λ ∖ B))` differs from `1` by at

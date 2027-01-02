@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicClauseSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
 
 /-!
 # Clause-Scope Factor Graphs for Ground MLNs
@@ -15,6 +17,8 @@ clause-scope factor graph:
 This repairs the main semantic-scope gap in the earlier extensional factor-graph bridge.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovLogicClauseFactorGraph
 
 open scoped ENNReal BigOperators
@@ -27,7 +31,7 @@ open Mettapedia.ProbabilityTheory.BayesianNetworks
 abbrev ConstraintQuery (Atom : Type*) := List (Sigma fun _ : Atom => Bool)
 
 /-- A Boolean valuation satisfies a finite constraint list if it matches every listed atom value. -/
-def satisfiesConstraints {Atom : Type*} (W : AtomValuation Atom) (constraints : ConstraintQuery Atom) : Prop :=
+abbrev satisfiesConstraints {Atom : Type*} (W : AtomValuation Atom) (constraints : ConstraintQuery Atom) : Prop :=
   ∀ c ∈ constraints, W c.1 = c.2
 
 instance satisfiesConstraintsDecidable {Atom : Type*}
@@ -55,21 +59,21 @@ noncomputable def compiledClauseFactorGraph
   scope i := (M.clauseData i.1).clause.atoms
   potential i := (M.clauseData i.1).evalOnScope
 
-private instance compiledClauseFactorGraphFactorsFintype
+instance compiledClauseFactorGraphFactorsFintype
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId) :
     Fintype (compiledClauseFactorGraph M support).factors := by
   dsimp [compiledClauseFactorGraph, ActiveClause]
   infer_instance
 
-private instance compiledClauseFactorGraphStateFintype
+instance compiledClauseFactorGraphStateFintype
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId) (a : Atom) :
     Fintype ((compiledClauseFactorGraph M support).stateSpace a) := by
   dsimp [compiledClauseFactorGraph]
   infer_instance
 
-private instance compiledClauseFactorGraphStateDecidableEq
+instance compiledClauseFactorGraphStateDecidableEq
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId) (a : Atom) :
     DecidableEq ((compiledClauseFactorGraph M support).stateSpace a) := by
@@ -90,7 +94,6 @@ theorem compiledClauseFactorGraph_unnormalizedJoint_eq_worldWeight
   exact WeightedGroundClause.evalOnScope_eq_eval _ W
 
 omit [DecidableEq ClauseId] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- VE-style constraint event for the compiled clause factor graph. -/
 lemma weightOfConstraints_eq_worldWeight_sum
     [Fintype Atom]
@@ -127,7 +130,6 @@ lemma weightOfConstraints_eq_worldWeight_sum
   · rfl
 
 omit [DecidableEq ClauseId] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The countable query mass for finite constraint queries agrees with VE constraint weight. -/
 lemma weightOfConstraints_eq_queryMass
     [Fintype Atom]
@@ -140,17 +142,17 @@ lemma weightOfConstraints_eq_queryMass
         constraints := by
   classical
   rw [weightOfConstraints_eq_worldWeight_sum]
-  unfold CountableMLNSemantics.queryMass constraintQueryHolds satisfiesConstraints
+  unfold CountableMLNSemantics.queryMass
+  dsimp only [toCountableMLNSemantics]
+  unfold constraintQueryHolds
   rw [tsum_eq_sum (s := (Finset.univ : Finset (AtomValuation Atom)))
     (fun W hW => (hW (Finset.mem_univ W)).elim)]
   refine Finset.sum_congr rfl ?_
   intro W _
   -- Structure projections + Decidable instance mismatch
-  simp only [toCountableMLNSemantics]
-  split_ifs <;> rfl
+  congr 1
 
 omit [DecidableEq ClauseId] in
-set_option backward.isDefEq.respectTransparency.types false in
 lemma veQueryWeight_eq_worldWeight_sum
     [Fintype Atom]
     (M : GroundMLN Atom ClauseId)
@@ -159,10 +161,10 @@ lemma veQueryWeight_eq_worldWeight_sum
     VariableElimination.veQueryWeight (fg := compiledClauseFactorGraph M support) constraints =
       ∑ W : AtomValuation Atom,
         if satisfiesConstraints W constraints then M.worldWeight support W else 0 := by
-  simpa using weightOfConstraints_eq_worldWeight_sum M support constraints
+  exact (VariableElimination.veQueryWeight_eq_weightOfConstraints (compiledClauseFactorGraph M support) constraints).trans
+    (weightOfConstraints_eq_worldWeight_sum M support constraints)
 
 omit [DecidableEq ClauseId] in
-set_option backward.isDefEq.respectTransparency.types false in
 lemma veQueryWeight_eq_queryMass
     [Fintype Atom]
     (M : GroundMLN Atom ClauseId)
@@ -172,7 +174,8 @@ lemma veQueryWeight_eq_queryMass
       CountableMLNSemantics.queryMass
         (M.toCountableMLNSemantics (Query := ConstraintQuery Atom) support constraintQueryHolds)
         constraints := by
-  simpa using weightOfConstraints_eq_queryMass M support constraints
+  exact (VariableElimination.veQueryWeight_eq_weightOfConstraints (compiledClauseFactorGraph M support) constraints).trans
+    (weightOfConstraints_eq_queryMass M support constraints)
 
 omit [DecidableEq ClauseId] in
 /-- The compiled clause factor-graph partition function agrees with total MLN mass. -/

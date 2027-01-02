@@ -1,56 +1,58 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanCanonicalAlignment
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanProvenancedReification
-import Mettapedia.GSLT.LanguageDef.Cost.Construction
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Category
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Path
-import Mettapedia.GSLT.LanguageDef.QuoteBoundaryDivergence
-import Mettapedia.GSLT.LanguageDef.ColourTagSeparation
-import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
-import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.Algebra.WorkSpanInformationLoss
-import Mettapedia.Algebra.ResourceValuations
-import Mettapedia.Algebra.ReceiptSchemaAdequacy
-import Mettapedia.Algebra.OccurrenceIdentity
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesProvenancedAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationPolicyCorollary
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanCanonicalAlignment
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanProvenancedReification
+public import Mettapedia.GSLT.LanguageDef.Cost.Construction
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Category
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Path
+public import Mettapedia.GSLT.LanguageDef.QuoteBoundaryDivergence
+public import Mettapedia.GSLT.LanguageDef.ColourTagSeparation
+public import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
+public import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.Algebra.WorkSpanInformationLoss
+public import Mettapedia.Algebra.ResourceValuations
+public import Mettapedia.Algebra.ReceiptSchemaAdequacy
+public import Mettapedia.Algebra.OccurrenceIdentity
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesProvenancedAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationPolicyCorollary
 -- The cost layer endgame: the provider and seal over the four restoration obligations,
 -- together with the modules that reduce or refute the routes into them.
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderObligations
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBichromaticClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorRestoration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureBridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignBoundaryWitness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorQuadrantCanary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorLeafHinge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorCallbackCanary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorProCanary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryDescent
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryVariableLeafRoutes
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorLeafExposure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorExposureProvider
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingPlanStopRestoration
-import Mettapedia.GSLT.LanguageDef.CostAuthoredAtom
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNonBoundaryPlanStop
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryQuoteParallelCells
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundarySideCell
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryQuoteBoundaryAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryResidualSwitchboard
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalStopFvarAbsorption
-import Mettapedia.GSLT.LanguageDef.CostRestorationFvarPairLeaf
-import Mettapedia.GSLT.LanguageDef.CostSourceVariableKeyAgreement
-import Mettapedia.GSLT.LanguageDef.CostBoundaryNameAgreement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignResidualSpine
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostInhabitationLedger
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderObligations
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBichromaticClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorRestoration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureBridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignBoundaryWitness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorQuadrantCanary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorLeafHinge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorCallbackCanary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorProCanary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryDescent
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryVariableLeafRoutes
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorLeafExposure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorExposureProvider
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingPlanStopRestoration
+public import Mettapedia.GSLT.LanguageDef.CostAuthoredAtom
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNonBoundaryPlanStop
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryQuoteParallelCells
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundarySideCell
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryQuoteBoundaryAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryResidualSwitchboard
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalStopFvarAbsorption
+public import Mettapedia.GSLT.LanguageDef.CostRestorationFvarPairLeaf
+public import Mettapedia.GSLT.LanguageDef.CostSourceVariableKeyAgreement
+public import Mettapedia.GSLT.LanguageDef.CostBoundaryNameAgreement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignResidualSpine
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostInhabitationLedger
 
 /-!
-# The Cost production surface
+# The Cost theory, one import
 
 One import for consumers of the Cost theory.  This is the *intended* API:
-importing anything else from the lane means reaching past the surface, and
-is a signal either that the surface is missing something or that the
+importing anything else from the lane means reaching past this module, and
+is a signal either that it is missing something or that the
 consumer is depending on an internal.
 
 ```
@@ -83,17 +85,12 @@ apex embedded as its diagonal under the agreement hypothesis.
 
 ## Deliberate exclusions
 
-`CostHereditaryCanonicalOccurrenceSupport` (4,644 lines) is **not**
-imported.  It is the superseded hereditary monolith; the provenanced
-alignment path replaces it.  Anything still reaching for it should be
-migrated, and the file retired once no consumer remains.
-
 The uncorrected reified-stop path (`CostStaticPlanCanonicalReifiedStop`
-and its congruence) is likewise **not** re-exported: its replacement is
+and its congruence) is **not** re-exported: its replacement is
 `CostStaticPlanProvenancedStop`, whose `sourceFVar` arm carries membership
 evidence on both sides.  No compatibility alias is provided, deliberately.
 
-## Status of the surface
+## Status
 
 Green as imported here.  The umbrella exports the unconditional,
 proof-relevant `rhoHereditaryCostLayer : Cost.Layer`.
@@ -149,3 +146,5 @@ canonicalization depth; `TwoDepthRestorationApex` supplies it there.
 `CommonRestorationApex.toTwoDepth` is **not** a migration route over Cost:
 its `QuoteStatusAgrees` premise is refuted by `not_quoteStatusAgrees_costStatic`.
 -/
+
+@[expose] public section

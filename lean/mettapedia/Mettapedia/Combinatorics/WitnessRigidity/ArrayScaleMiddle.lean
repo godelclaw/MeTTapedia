@@ -57,7 +57,8 @@ theorem middle_relative (ha : 0 < α)
   have hh : Tendsto (fun i => forecast (N i) (W i)) atTop (𝓝 (curve α)) := by
     rw [← joint_one]
     have he : Continuous (fun x : ℝ × ℝ => joint x.1 x.2) := by unfold joint; fun_prop
-    exact (he.tendsto (1,α)).comp ((factor_limit hx hf ha hl).prodMk_nhds hl)
+    have ht := (he.tendsto (1,α)).comp ((factor_limit hx hf ha hl).prodMk_nhds hl)
+    simpa only [Function.comp_def,forecast] using ht
   have he := (crossover ha hx hl hf).div hh hc
   rwa [div_self hc] at he
 

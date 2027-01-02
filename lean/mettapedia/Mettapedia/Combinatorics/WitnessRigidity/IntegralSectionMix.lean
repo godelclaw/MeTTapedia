@@ -45,7 +45,7 @@ theorem observe_mix (w : Law V A) (s : Finset V) (a : V → A) :
     observe (mix m w) s a = ∑ d, (m d : ℤ) *
       observe (anchored d (boundary univ) w) s a := by
   simp only [observe,mix_apply,
-    sum_apply,Pi.smul_apply,mul_sum]
+    Finset.sum_apply,Pi.smul_apply,mul_sum]
   simp only [nsmul_eq_mul]
   exact sum_comm
 
@@ -65,7 +65,7 @@ theorem mix_scaled : Scaled (boundary univ) (total m) (mix m) := by
 theorem mix_deficit (a : V → A) :
     deficit (total m) (mix m) a = loadAt m a := by
   unfold deficit total loadAt
-  simp only [mix_apply,sum_apply,Pi.smul_apply,← sum_sub_distrib]
+  simp only [mix_apply,Finset.sum_apply,Pi.smul_apply,← sum_sub_distrib]
   simp only [nsmul_eq_mul]
   apply sum_congr rfl
   intro d _

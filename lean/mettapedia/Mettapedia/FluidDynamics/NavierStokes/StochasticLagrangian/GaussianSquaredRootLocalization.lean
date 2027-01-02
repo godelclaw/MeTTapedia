@@ -66,7 +66,8 @@ theorem ae_coordinate_differentiable_rootPatch_sq (gamma : ℝ) (hg : 0 < gamma)
     (tau : ℝ) (i : ↑centers) (j : Fin 3) :
     ∀ᵐ x : T3, DifferentiableAt ℝ
       (fun h ↦ rootPatch gamma chi modes u centers tau i (x + coordinateShift j h) ^ 2) 0 :=
-  PancakePeriodicWeakDerivative.ae_coordinate_differentiable _ j
+  PancakePeriodicWeakDerivative.ae_coordinate_differentiable
+    (fun x : T3 ↦ rootPatch gamma chi modes u centers tau i x ^ 2) j
     ((continuous_rootPatch gamma hg chi modes u
       (summable_fourierMoment_of_le u (by omega : 1 ≤ 2) hu) centers hc tau i).pow 2)
     (locallyLipschitz_rootPatch_sq gamma hg chi modes u hu centers hc tau i)

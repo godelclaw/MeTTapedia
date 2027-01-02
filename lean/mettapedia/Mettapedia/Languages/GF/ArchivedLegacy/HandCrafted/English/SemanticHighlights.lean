@@ -1,12 +1,16 @@
-import Mettapedia.Languages.GF.ArchivedLegacy.HandCrafted.English.InterfaceContrast
-import Mettapedia.Languages.GF.ArchivedLegacy.Examples.ScopeAmbiguity
-import Mettapedia.Languages.GF.WorldModelVisibleBridge
-import Mettapedia.Languages.GF.VisibleLayer
-import Mettapedia.Languages.GF.WorldModelSemantics
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.QuantifiedFormula2
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.Languages.GF.ArchivedLegacy.HandCrafted.English.InterfaceContrast
+public import Mettapedia.Languages.GF.ArchivedLegacy.Examples.ScopeAmbiguity
+public import Mettapedia.Languages.GF.WorldModelVisibleBridge
+public import Mettapedia.Languages.GF.VisibleLayer
+public import Mettapedia.Languages.GF.WorldModelSemantics
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.QuantifiedFormula2
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+
+@[expose] public section
 
 /-!
 # GF English Semantic Highlights
@@ -19,7 +23,7 @@ namespace Mettapedia.Languages.GF.HandCrafted.English.SemanticHighlights
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.QuantifiedFormula2
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.Languages.GF.VisibleLayer
 open Mettapedia.Languages.GF.WorldModelSemantics
 open Mettapedia.Languages.GF.WorldModelVisibleBridge
@@ -131,3 +135,5 @@ theorem temporal_progress_with_policy_edge
   present_can_progress_of_temporalStep step cl hstep I
 
 end Mettapedia.Languages.GF.HandCrafted.English.SemanticHighlights
+
+end

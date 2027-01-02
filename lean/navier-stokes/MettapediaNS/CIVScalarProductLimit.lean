@@ -140,7 +140,7 @@ theorem tendsto_weighted_observation_product_L2 {T : ℝ} {Q : ℕ → Profile}
   have hp := tendsto_observation_product_L2 hQ hlim hK hKT M (C * L) hq
     (fun n => (ha n).mul hφ) hab' (hb.mul hφ) hbb' (fun v hv => by
       have hmem : MemLp (fun p => v p * φ p) 2 (volume.restrict K) := by
-        apply (hv.norm.const_mul (L : ℝ)).mono' (hv.1.mul hφ)
+        apply (hv.norm.const_mul (L : ℝ)).mono' (hv.aestronglyMeasurable.mul hφ)
         filter_upwards [hφb] with p hfp
         simpa only [Pi.mul_apply, norm_mul, Real.norm_eq_abs, mul_comm] using
           mul_le_mul_of_nonneg_left hfp (abs_nonneg (v p))

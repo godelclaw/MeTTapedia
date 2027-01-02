@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromBlockStability
-import Mathlib.LinearAlgebra.Eigenspace.Pi
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromBlockStability
+public import Mathlib.LinearAlgebra.Eigenspace.Pi
 
 /-!
 # Routed CAROM: simultaneous generalized-eigenspace blocks
@@ -13,6 +15,9 @@ This is the algebraic decomposition needed before constructing and assembling
 local Lyapunov metrics.  It does not yet transport a complex block metric back
 to a real coordinate basis.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
@@ -161,7 +166,6 @@ theorem simultaneousBlockResidual_commute
     (mapsTo_simultaneousGenBlock_residual transition commutes character second)
 
 omit [FiniteDimensional K V] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Exact scalar-plus-residual decomposition on each simultaneous block. -/
 theorem simultaneousBlockTransition_eq_scalar_add_residual
     (transition : Command → Module.End K V)
@@ -175,6 +179,9 @@ theorem simultaneousBlockTransition_eq_scalar_add_residual
         simultaneousBlockResidual transition commutes character command := by
   ext state
   simp [simultaneousBlockTransition, simultaneousBlockResidual]
+  change transition command state.val = character command • state.val +
+    (transition command state.val - character command • state.val)
+  abel
 
 /-- Over an algebraically closed field, the simultaneous generalized blocks
 of a commuting family span the whole finite-dimensional state space. -/

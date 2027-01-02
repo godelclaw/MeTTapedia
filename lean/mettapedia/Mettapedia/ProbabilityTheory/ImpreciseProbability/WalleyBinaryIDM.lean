@@ -1,5 +1,7 @@
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
+module
+
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
 
 /-!
 # Walley's Binary IDM as a Finite Credal Set
@@ -15,6 +17,8 @@ predictive credal set contains all Bernoulli predictive distributions
 The lower and upper expectations of the true-event gamble are then derived as
 the familiar Walley endpoints.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -194,7 +198,7 @@ theorem upperProb_trueGamble_eq
 
 /-! ## Bridge to the existing `ITV.fromWalleyIDMPredictive` constructor -/
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 /-- The binary IDM credal set induced by existing `BinaryEvidence` counts. -/
 noncomputable def credalSetOfEvidence (e : BinaryEvidence) (s : ℝ) (hs : 0 < s) :

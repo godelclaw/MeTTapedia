@@ -184,23 +184,27 @@ theorem actual_interval_payment {ν T : ℝ} {hT : 0 ≤ T} (U : NSEvolution ν 
     dsimp [ρ, loss]
     apply ContinuousOn.neg
     apply ContinuousOn.div
-    · fun_prop
-    · fun_prop
+    · exact (continuous_const.mul (he.add
+        ((continuous_const.mul (continuous_const.sub continuous_id)).mul hd))).continuousOn
+    · exact ((continuous_const.mul (continuous_const.sub continuous_id).sqrt).mul he.sqrt).continuousOn
     · intro s hs
       have hh : 0 < H - s := sub_pos.mpr (hs.2.trans_lt hH)
       have hps := hep s
-      positivity
+      have htwo : (0 : ℝ) < 2 := by norm_num
+      exact (mul_pos (mul_pos (mul_pos htwo
+        (Real.sqrt_pos.mpr (mul_pos htwo hν))) (Real.sqrt_pos.mpr hh))
+          (Real.sqrt_pos.mpr hps)).ne'
   have hcR : ContinuousOn (energyReserve U C H ε) (Icc a b) := by
     change ContinuousOn (fun s ↦ reserve C ν (H - s) (e s)) _
     unfold reserve
-    fun_prop
+    exact ((continuous_const.mul (continuous_const.sub continuous_id).sqrt).mul he.sqrt).continuousOn
   have hder (s : ℝ) (hs : s ∈ Ioo a b) :
       HasDerivAt (energyReserve U C H ε) (ρ s) s := by
     have hs0 : s ∈ Ioo (0 : ℝ) T := ⟨ha.trans_lt hs.1, hs.2.trans_le hb⟩
     have hdR := actual_reserve_derivative U C H ε s hν hε hs0 (hs.2.trans hH)
     simpa only [ρ, e, d, extendPath, projIcc_of_mem hT (Ioo_subset_Icc_self hs0),
       NSEvolution.orderEnergyPath, ContinuousMap.coe_mk] using hdR
-  have hcost : Continuous (fun s ↦ C * Real.sqrt (d s)) := by fun_prop
+  have hcost : Continuous (fun s ↦ C * Real.sqrt (d s)) := continuous_const.mul hd.sqrt
   have hpayment (s : ℝ) (hs : s ∈ Icc a b) : ρ s + C * Real.sqrt (d s) ≤ (0 : ℝ) := by
     have hp := observation_paid C ν (H - s) (e s) (d s) hC hν
       (sub_pos.mpr (hs.2.trans_lt hH)) (hep s) (hdp s)

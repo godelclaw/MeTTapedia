@@ -1,16 +1,51 @@
-import Mettapedia.Ethics.Core
-import Mettapedia.Ethics.Theory
-import Mettapedia.Ethics.FOETCore
-import Mettapedia.Ethics.Dignity
-import Mettapedia.Ethics.ChoicePoint
-import Mettapedia.Ethics.StructuredSentence
-import Mettapedia.Ethics.StructuredParadigms
-import Mettapedia.Ethics.Translation
-import Mettapedia.Ethics.CredalValueAttributionCaseTable
-import Mettapedia.Ethics.CredalValueAttributionExample
-import Mettapedia.Ethics.GewirthTheory
-import Mettapedia.Ethics.GewirthPGC
-import Mettapedia.Ethics.GewirthBridge
-import Mettapedia.Ethics.UtilitarianToValue
-import Mettapedia.Ethics.UtilitarianToVirtue
-import Mettapedia.Ethics.VirtueToValue
+module
+
+public import Mettapedia.Ethics.Core
+public import Mettapedia.Ethics.Theory
+public import Mettapedia.Ethics.FOETCore
+public import Mettapedia.Ethics.Dignity
+public import Mettapedia.Ethics.ChoicePoint
+public import Mettapedia.Ethics.DeonticValueDivergence
+public import Mettapedia.Ethics.NormativeGrades
+public import Mettapedia.Ethics.StructuredSentence
+public import Mettapedia.Ethics.StructuredParadigms
+public import Mettapedia.Ethics.Translation
+public import Mettapedia.Ethics.CredalValueAttributionCaseTable
+public import Mettapedia.Ethics.CredalValueAttributionExample
+public import Mettapedia.Ethics.MoralUndecidability
+public import Mettapedia.Ethics.NativeParadigmCapabilities
+public import Mettapedia.Ethics.VirtuePossessionUndecidability
+public import Mettapedia.Ethics.HostVirtuePossession
+public import Mettapedia.Ethics.ChoicePointParadigms
+public import Mettapedia.Ethics.ChoicePolicySections
+public import Mettapedia.Ethics.ReciprocalVisitChoice
+public import Mettapedia.Ethics.AsymptoticChoice
+public import Mettapedia.Ethics.VirtueLearning
+public import Mettapedia.Ethics.LiberalParadox
+public import Mettapedia.Ethics.EncodedEthicsLimits
+public import Mettapedia.Ethics.CommunicationLanguage
+public import Mettapedia.Ethics.MetaEthicsOntology
+public import Mettapedia.Ethics.SourceHierarchyConcordance
+public import Mettapedia.Ethics.SourceTaxonomyInference
+public import Mettapedia.Ethics.FormalEthicsNativeConsequences
+public import Mettapedia.Ethics.EthicalCommunicationBisimulation
+public import Mettapedia.Ethics.EthicalCommunicationConceptFormation
+public import Mettapedia.Ethics.EthicalCommunicationTrinity
+public import Mettapedia.Ethics.TargetCenteredVirtue
+public import Mettapedia.Ethics.RecipientCenteredCare
+public import Mettapedia.Ethics.CareScopeDynamics
+public import Mettapedia.Ethics.MoralParadigmEquivalence
+public import Mettapedia.Ethics.ParadigmPluralism
+public import Mettapedia.Ethics.OptimizerVirtueBridge
+public import Mettapedia.Ethics.EthicalLearningApproximation
+public import Mettapedia.Ethics.EthicalConceptFormation
+public import Mettapedia.Ethics.MultiAgentOperationalEthics
+public import Mettapedia.Ethics.GewirthTheory
+public import Mettapedia.Ethics.GewirthPGC
+public import Mettapedia.Ethics.GewirthBridge
+public import Mettapedia.Ethics.UtilitarianToValue
+public import Mettapedia.Ethics.UtilitarianToVirtue
+public import Mettapedia.Ethics.VirtueToValue
+public import Mettapedia.Ethics.ConsentfulApproach
+
+@[expose] public section

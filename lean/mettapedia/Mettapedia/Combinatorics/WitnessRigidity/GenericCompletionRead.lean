@@ -45,11 +45,11 @@ theorem Reader.scalar (q : Reader h) (u v : Places s) (b : K) :
   simp [same,q.other u v same]
 
 theorem Reader.coefficient (q : Reader h) (u : Places s) :
-    eval (q.read u) M.det = coeff (h.weight u) M.det := by
+    eval (q.read u) M.det = M.det.coeff (h.weight u) := by
   have sum := congrArg (eval (q.read u)) M.det.as_sum
   rw [map_sum] at sum
   rw [sum,Finset.sum_eq_single (h.weight u)]
-  · simpa using q.scalar u u (coeff (h.weight u) M.det)
+  · simpa using q.scalar u u (M.det.coeff (h.weight u))
   · intro l hl ne
     obtain ⟨p,hp,_⟩ := h.realized hl
     have diff : u ≠ assign sᶜ p := fun e => ne (hp.symm.trans (congrArg h.weight e.symm))

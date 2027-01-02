@@ -1,8 +1,10 @@
-import Mettapedia.Ethics.Core
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.KR.ConceptGeometry.AbstractInheritance
-import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
-import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
+module
+
+public import Mettapedia.Ethics.Core
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritance
+public import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
+public import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
 
 /-!
 # Credal Value Attribution from Case Tables
@@ -11,17 +13,20 @@ Tiny reusable interface for case-driven moral-value attribution over the
 uncertainty-native credal concept-formation interface.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Ethics
 
 open Mettapedia.KR.ConceptOntology
 open Mettapedia.KR.ConceptGeometry
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.KR.ConceptGeometry.AbstractInheritance
 
 universe u v
 
-set_option backward.isDefEq.respectTransparency.types false in
-deriving instance Fintype for MoralValueAttribute
+instance : Fintype MoralValueAttribute where
+  elems := {.MorallyGood, .MorallyBad, .MorallyPermissible}
+  complete value := by cases value <;> simp
 
 /-- A direct case/value evidence table for value attribution. -/
 structure CredalValueAttributionCaseTable (Case : Type u) where

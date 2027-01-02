@@ -1,9 +1,11 @@
-import Mettapedia.CategoryTheory.LambdaTheory
-import Mettapedia.CategoryTheory.PLNInstance
-import Mettapedia.CategoryTheory.NativeTypeTheory
-import Mettapedia.CategoryTheory.PLNTerms
-import Mettapedia.CategoryTheory.ModalTypes
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.CategoryTheory.LambdaTheory
+public import Mettapedia.CategoryTheory.PLNInstance
+public import Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
+public import Mettapedia.CategoryTheory.PLNTerms
+public import Mettapedia.CategoryTheory.ModalTypes
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # The Hypercube Construction H_Σ
@@ -43,15 +45,17 @@ which is exactly the PLN deduction formula!
 - Section 3.5: Dependent Product as β-generated modality
 -/
 
+@[expose] public section
+
 
 namespace Mettapedia.CategoryTheory.Hypercube
 
 open Mettapedia.CategoryTheory.LambdaTheories
 open Mettapedia.CategoryTheory.PLNInstance
-open Mettapedia.CategoryTheory.NativeTypeTheory
+open Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
 open Mettapedia.CategoryTheory.PLNTerms
 open Mettapedia.CategoryTheory.ModalTypes
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 /-! ## Section 3.1: Per-Object Enrichment
 

@@ -123,8 +123,8 @@ theorem axial_step (U : Field Site G) (hx : a ≤ x) (hi : ∀ j, i < j → x j 
 private theorem axial_error (hd : Invariant d) (hc : Control d U (Set.Icc a b) δ) (hn : 0 ≤ δ)
     (hx : a ≤ x) (hi : x + basis i ≤ b) :
     d (axial a U x * U (x,i)) (axial a U (x + basis i)) ≤ height a x * δ := by
-  induction hnx : height a x using Nat.strong_induction_on generalizing x with
-  | h n ih =>
+  induction hnx : height a x using Nat.strongRecOn generalizing x with
+  | ind n ih =>
     by_cases h : ∀ j, i < j → x j = a j
     · rw [axial_step U hx h,hd.self]; positivity
     have hh : (raised a x).Nonempty := by
@@ -197,8 +197,8 @@ theorem Aligned.rebase (hg : Aligned d U X g ε) (hd : Invariant d) (p : Site) (
 private theorem from_base (hd : Invariant d) (hg : Aligned d U (Set.Icc a b) g ε)
     (hh : Aligned d U (Set.Icc a b) h ε) (hx : x ∈ Set.Icc a b) :
     |d (g a) (h a) - d (g x) (h x)| ≤ height a x * (2*ε) := by
-  induction hnx : height a x using Nat.strong_induction_on generalizing x with
-  | h n ih =>
+  induction hnx : height a x using Nat.strongRecOn generalizing x with
+  | ind n ih =>
     by_cases hr : (raised a x).Nonempty
     · obtain ⟨y,i,hy,rfl,_⟩ := last_step hr hx.1
       rw [next a hy] at hnx

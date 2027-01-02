@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicIndividuation
+module
+
+public import Mettapedia.Logic.MarkovLogicIndividuation
 
 /-!
 # Self-Transcendence: Coherent Growth of Individuated Subsystems
@@ -41,6 +43,9 @@ p-bits and non-dual motivational architecture.
   Systems via Paraconsistency and Nonlinear Resonance*, 2026.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovLogicSelfTranscendence
 
 open Mettapedia.Logic.MarkovLogicClauseSemantics
@@ -52,7 +57,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteUniqueness.ClassicalInfiniteGroundMLNSp
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicOntologyGrowth
 open Mettapedia.Logic.MarkovLogicIndividuation
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open MeasureTheory

@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzQuantifiedTopologicalFragment
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzQuantifiedTopologicalFragment
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -196,7 +200,6 @@ def mkPred {Γ : List (SimpleTy Base)}
     funext γ
     simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem mkPred_val
     {Γ : List (SimpleTy Base)}
     (f : ((simpleInterp M).ctxSpace Γ).Carrier → M.Carrier .prop)
@@ -204,6 +207,7 @@ set_option backward.isDefEq.respectTransparency.types false in
     pointCarrierVal (M := M)
       ((mkPred (M := M) f).toContinuousMap γ) = f γ := by
   simp [mkPred]
+  rfl
 
 @[simp] theorem lift_apply_consCtx
     {Γ Δ : List (SimpleTy Base)} {τ : SimpleTy Base}
@@ -281,35 +285,32 @@ end CtxTerm
 
 end SimpleTopologicalInterpretation
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem top_val
     {Γ : List (SimpleTy Base)}
     (γ : ((simpleInterp M).ctxSpace Γ).Carrier) :
     pointCarrierVal (M := M)
       (((quantInterp M).toPropositional.top Γ).toContinuousMap γ) = M.topP := by
   unfold SimplePropositionalInterpretation.top
-  rw [SimpleTopologicalInterpretation.CtxTerm.reindex_apply]
+  erw [SimpleTopologicalInterpretation.CtxTerm.reindex_apply]
   change pointCarrierVal (M := M)
       (((mkPred (M := M) fun _ => M.topP).toContinuousMap)
         ((SimpleTopologicalInterpretation.CtxHom.terminal (simpleInterp M) Γ).toContinuousMap γ)) =
     M.topP
-  rw [mkPred_val]
+  erw [mkPred_val]
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem bot_val
     {Γ : List (SimpleTy Base)}
     (γ : ((simpleInterp M).ctxSpace Γ).Carrier) :
     pointCarrierVal (M := M)
       (((quantInterp M).toPropositional.bot Γ).toContinuousMap γ) = M.botP := by
   unfold SimplePropositionalInterpretation.bot
-  rw [SimpleTopologicalInterpretation.CtxTerm.reindex_apply]
+  erw [SimpleTopologicalInterpretation.CtxTerm.reindex_apply]
   change pointCarrierVal (M := M)
       (((mkPred (M := M) fun _ => M.botP).toContinuousMap)
         ((SimpleTopologicalInterpretation.CtxHom.terminal (simpleInterp M) Γ).toContinuousMap γ)) =
     M.botP
-  rw [mkPred_val]
+  erw [mkPred_val]
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem conj_val
     {Γ : List (SimpleTy Base)}
     (p q : SimpleTopologicalInterpretation.Pred (simpleInterp M) Γ)
@@ -320,7 +321,7 @@ set_option backward.isDefEq.respectTransparency.types false in
         (pointCarrierVal (M := M) (p.toContinuousMap γ))
         (pointCarrierVal (M := M) (q.toContinuousMap γ)) := by
   unfold SimplePropositionalInterpretation.conj
-  rw [SimpleTopologicalInterpretation.CtxTerm.reindex_apply]
+  erw [SimpleTopologicalInterpretation.CtxTerm.reindex_apply]
   change pointCarrierVal (M := M)
       (((mkPred (M := M) fun (δ : ((simpleInterp M).ctxSpace [.prop, .prop]).Carrier) =>
           M.andP (headVal (M := M) δ)
@@ -329,7 +330,7 @@ set_option backward.isDefEq.respectTransparency.types false in
       M.andP
         (pointCarrierVal (M := M) (p.toContinuousMap γ))
         (pointCarrierVal (M := M) (q.toContinuousMap γ))
-  rw [mkPred_val]
+  erw [mkPred_val]
   unfold SimplePropositionalInterpretation.pairSubst
   have hhead :
       headVal (M := M)
@@ -405,7 +406,6 @@ set_option backward.isDefEq.respectTransparency.types false in
       hhead₂
   exact h1.trans (h2.trans h3)
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem disj_val
     {Γ : List (SimpleTy Base)}
     (p q : SimpleTopologicalInterpretation.Pred (simpleInterp M) Γ)
@@ -416,7 +416,7 @@ set_option backward.isDefEq.respectTransparency.types false in
         (pointCarrierVal (M := M) (p.toContinuousMap γ))
         (pointCarrierVal (M := M) (q.toContinuousMap γ)) := by
   unfold SimplePropositionalInterpretation.disj
-  rw [SimpleTopologicalInterpretation.CtxTerm.reindex_apply]
+  erw [SimpleTopologicalInterpretation.CtxTerm.reindex_apply]
   change pointCarrierVal (M := M)
       (((mkPred (M := M) fun (δ : ((simpleInterp M).ctxSpace [.prop, .prop]).Carrier) =>
           M.orP (headVal (M := M) δ)
@@ -425,7 +425,7 @@ set_option backward.isDefEq.respectTransparency.types false in
       M.orP
         (pointCarrierVal (M := M) (p.toContinuousMap γ))
         (pointCarrierVal (M := M) (q.toContinuousMap γ))
-  rw [mkPred_val]
+  erw [mkPred_val]
   unfold SimplePropositionalInterpretation.pairSubst
   have hhead :
       headVal (M := M)
@@ -501,7 +501,6 @@ set_option backward.isDefEq.respectTransparency.types false in
       hhead₂
   exact h1.trans (h2.trans h3)
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem impl_val
     {Γ : List (SimpleTy Base)}
     (p q : SimpleTopologicalInterpretation.Pred (simpleInterp M) Γ)
@@ -512,7 +511,7 @@ set_option backward.isDefEq.respectTransparency.types false in
         (pointCarrierVal (M := M) (p.toContinuousMap γ))
         (pointCarrierVal (M := M) (q.toContinuousMap γ)) := by
   unfold SimplePropositionalInterpretation.impl
-  rw [SimpleTopologicalInterpretation.CtxTerm.reindex_apply]
+  erw [SimpleTopologicalInterpretation.CtxTerm.reindex_apply]
   change pointCarrierVal (M := M)
       (((mkPred (M := M) fun (δ : ((simpleInterp M).ctxSpace [.prop, .prop]).Carrier) =>
           M.impP (headVal (M := M) δ)
@@ -521,7 +520,7 @@ set_option backward.isDefEq.respectTransparency.types false in
       M.impP
         (pointCarrierVal (M := M) (p.toContinuousMap γ))
         (pointCarrierVal (M := M) (q.toContinuousMap γ))
-  rw [mkPred_val]
+  erw [mkPred_val]
   unfold SimplePropositionalInterpretation.pairSubst
   have hhead :
       headVal (M := M)
@@ -732,7 +731,6 @@ end SimpleTopologicalInterpretation
 
 namespace SimpleQuantifiedFormula
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem eval_val_decode
     {Γ : List (SimpleTy Base)}
     (φ : SimpleQuantifiedFormula Base Const Γ)
@@ -912,25 +910,11 @@ set_option backward.isDefEq.respectTransparency.types false in
               ApplicativeStructure.Env.extend M.toApplicativeStructure
                 (simpleInterp.decodeEnv (M := M) γ) x v :=
         simpleInterp.decodeEnv_consCtx_apply (M := M) x γ
-      calc
-        pointCarrierVal (M := M)
-            ((Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.SimpleQuantifiedInterpretation.eval
-                (quantInterp M) φ).toContinuousMap
-              (simpleInterp.consCtx (M := M) x γ))
-            =
-          SemilocalModel.eval M.toSemilocalModel
-            (simpleInterp.decodeEnv (M := M) (simpleInterp.consCtx (M := M) x γ))
-            (Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.toFormula φ) := by
-            exact ih (simpleInterp.consCtx (M := M) x γ)
-        _ =
-          SemilocalModel.eval M.toSemilocalModel
-            (ApplicativeStructure.Env.extend M.toApplicativeStructure
-              (simpleInterp.decodeEnv (M := M) γ) x)
-            (Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.toFormula φ) := by
-            exact SemilocalModel.eval_env_ext
-              (S := M.toSemilocalModel)
-              (t := Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.toFormula φ)
-              (hρ := henv)
+      exact (ih (simpleInterp.consCtx (M := M) x γ)).trans
+        (SemilocalModel.eval_env_ext
+          (S := M.toSemilocalModel)
+          (t := Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.toFormula φ)
+          (hρ := henv))
   | @ex Γ τ φ ih =>
       rw [Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.SimpleQuantifiedInterpretation.eval,
         Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.toFormula,
@@ -947,25 +931,11 @@ set_option backward.isDefEq.respectTransparency.types false in
               ApplicativeStructure.Env.extend M.toApplicativeStructure
                 (simpleInterp.decodeEnv (M := M) γ) x v :=
         simpleInterp.decodeEnv_consCtx_apply (M := M) x γ
-      calc
-        pointCarrierVal (M := M)
-            ((Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.SimpleQuantifiedInterpretation.eval
-                (quantInterp M) φ).toContinuousMap
-              (simpleInterp.consCtx (M := M) x γ))
-            =
-          SemilocalModel.eval M.toSemilocalModel
-            (simpleInterp.decodeEnv (M := M) (simpleInterp.consCtx (M := M) x γ))
-            (Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.toFormula φ) := by
-            exact ih (simpleInterp.consCtx (M := M) x γ)
-        _ =
-          SemilocalModel.eval M.toSemilocalModel
-            (ApplicativeStructure.Env.extend M.toApplicativeStructure
-              (simpleInterp.decodeEnv (M := M) γ) x)
-            (Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.toFormula φ) := by
-            exact SemilocalModel.eval_env_ext
-              (S := M.toSemilocalModel)
-              (t := Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.toFormula φ)
-              (hρ := henv)
+      exact (ih (simpleInterp.consCtx (M := M) x γ)).trans
+        (SemilocalModel.eval_env_ext
+          (S := M.toSemilocalModel)
+          (t := Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SimpleQuantifiedFormula.toFormula φ)
+          (hρ := henv))
 
 theorem truth_eval_eq_formulaTruth
     {Γ : List (SimpleTy Base)}

@@ -460,8 +460,9 @@ def withinDefect (U : Field (doubleIndex n)) (l : Link 4 n) : ℝ :=
     exact continuous_const.sub (Quaternion.continuous_re.comp (continuous_quaternion.comp
       ((continuous_apply e).comp WilsonBlockGauge.continuous_gaugeFix)))
   unfold withinDefect
-  exact continuous_const.mul (continuous_finsetSum _ fun ε _ =>
-    (hp (withinLink l ε)).add (hp (withinLink (l.1+step l.2,l.2) ε)))
+  have h := continuous_finsetSum (univ : Finset (CrossingOffset l.2)) fun ε _ =>
+    (hp (withinLink l ε)).add (hp (withinLink (l.1+step l.2,l.2) ε))
+  exact h.const_mul (1/16:ℝ)
 
 theorem withinDefect_nonneg (U : Field (doubleIndex n)) (l : Link 4 n) :
     0 ≤ withinDefect U l :=
@@ -801,7 +802,7 @@ private lemma correctionCurve_quaternion (U : Field (doubleIndex n)) (a : Link 4
   change quaternion (crossingRightMul (correctionFactor (fun l => expChart (t • a l))) U e) = _
   rw [crossingRightMul, ite_eq_left he, correctionFactor, coordinateGauge_within,
     gaugeFix_within U _ (crossing_head_noncrossing e he), ← quaternion_mul, ← quaternion_mul]
-  congr 1
+  refine congrArg quaternion ?_
   group
 
 theorem contDiff_correctionMultiplier (B : SU2) (a : Vector) :
@@ -1630,8 +1631,19 @@ theorem tendsto_wilsonPinned_crossingCovariance (h : ℕ) (β : ℝ) (V : Field 
     let π := normalizedLaw (volume.prod volume) W
     let U (b : {i : RootIndex n // i ∉ S} → SU2) := rootedSection n V (fillRoots S u b)
     let F : C(_,ℝ) := ⟨fun p => incomingPinScore (4*β) (U p.1) a p.2+O p.1, by
-      unfold incomingPinScore
-      fun_prop⟩
+      let B := {i : RootIndex n // i ∉ S} → SU2
+      let X := Field (doubleIndex (doubleIndex n))
+      have hu : Continuous U := by dsimp only [U]; fun_prop
+      have hU (l : Link 4 (doubleIndex n)) : Continuous (fun p : B × X => quaternion (U p.1 l)) := by
+        have h := continuous_quaternion.comp ((continuous_apply l).comp
+          (hu.comp (show Continuous (fun p : B × X => p.1) from continuous_fst)))
+        exact h
+      have hM (l : Link 4 (doubleIndex n)) : Continuous (fun p : B × X => mean p.2 l) :=
+        (SU2WilsonAveragedPaths.continuous_mean l).comp continuous_snd
+      have h := continuous_finsetSum (univ : Finset (Link 4 (doubleIndex n))) fun l _ =>
+        ((hU l).mul_const (imaginary (a l))).inner (hM l) (𝕜 := ℝ)
+      have hh := (h.const_mul (-(4 * β))).add (O.continuous.comp continuous_fst)
+      exact hh⟩
     let T (t : ℝ) := (MeasurableEquiv.refl _).prodCongr
       (correctCrossings (fun l => expChart (t • a l)))
     Tendsto (fun t => _root_.ProbabilityTheory.covariance F (displacementScore W (T t) t) π)

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelationalRouteSemantics
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import Mettapedia.GSLT.Core.RelationalRouteSemantics
+public import Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Compatible premise executions as relational routes
@@ -12,7 +14,21 @@ it does not identify list order or the multiplicity of identical answers.
 The generic context theorem justifies deleting a repeated freshness check
 inside any premise sequence. Conflicting relation queries illustrate why
 separate success is insufficient for compatible composition.
+
+## Main statements
+
+* `supports_engine_iff`: route support is exactly membership in the result of
+  `applyPremisesWithEnv`.
+* `replacement_preserves_engine`: a witness transport on a middle block of
+  premises preserves the engine's answers in every prefix and suffix.
+* `deduplicate_freshness_iff`: adjacent repeated freshness checks may be
+  merged without changing the possible final bindings.
+* `SharedBinding.conflicting_route`: two relation queries that succeed
+  separately need not compose.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.PremiseRouteSemantics
 

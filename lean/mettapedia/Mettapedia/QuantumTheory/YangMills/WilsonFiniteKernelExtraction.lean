@@ -304,7 +304,7 @@ lemma remainder_mean_two_jet {n : ℕ} (U : ℝ → Field (doubleIndex n))
     rw [hx]
     exact norm_mean_le (U t) l
   have hd:=hm.deriv_eq_zero
-  have hfirst:=((hasDerivAt_radial s ‖mean (U x) l‖).comp x
+  have hfirst:=((hasDerivAt_radial s ‖mean (U x) l‖).comp x (h := fun t => ‖mean (U t) l‖)
     (hr.differentiableAt (by norm_num)).hasDerivAt)
   have hsecond:=radial_curve_second hr s
   change HasDerivAt (fun t=>radial s ‖mean (U t) l‖) _ x at hfirst

@@ -78,8 +78,8 @@ theorem Grid.low_factor (K : Type*) [Field K] (p w n : ℕ) :
 
 theorem Grid.factor (K : Type*) [Field K] (p : ℕ) [hp : Fact p.Prime] [CharP K p]
     (w n : ℕ) : Factor (cube K w n) ((compress p w n).table K) := by
-  induction n using Nat.strong_induction_on generalizing w with
-  | h n ih =>
+  induction n using Nat.strongRecOn generalizing w with
+  | ind n ih =>
     rw [compress]
     by_cases h : 1 < p ∧ p-1+p ≤ n
     · rw [dite_eq_left h]

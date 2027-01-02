@@ -146,7 +146,9 @@ def responseWeightMass : ℝ :=49*exponentialVolumeBound 4 rate
 lemma responseWeightMass_pos : 0<responseWeightMass := by
   unfold responseWeightMass exponentialVolumeBound
   have h : 0<1-Real.exp (-(rate/4)):=sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith only [rate_pos]))
-  positivity
+  push_cast
+  exact mul_pos (by norm_num)
+    (mul_pos (by norm_num) (pow_pos (mul_pos (by norm_num) (inv_pos.mpr h)) _))
 
 lemma weights_column (R : Chart) (i : R.region) :
     (∑o : R.region,weights R.n o.val i.val)≤responseWeightMass := by

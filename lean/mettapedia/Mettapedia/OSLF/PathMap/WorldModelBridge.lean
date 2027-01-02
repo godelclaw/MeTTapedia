@@ -1,12 +1,14 @@
-import Mettapedia.OSLF.PathMap.PLNBridge
-import Mettapedia.PLN.WorldModel.PLNWorldModel
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mettapedia.OSLF.PathMap.PLNBridge
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # PathMap → BinaryWorldModel Bridge
 
 This module shows how PathMap evidence connects to the `BinaryWorldModel` typeclass
-(`PLNWorldModel.lean`) — overcoming the obstacle that `Finset α` union is idempotent.
+(`BinaryWorldModel.lean`) — overcoming the obstacle that `Finset α` union is idempotent.
 
 ## The Obstacle
 
@@ -38,21 +40,17 @@ is `α →₀ ℝ≥0∞` (finitely-supported weight functions with pointwise `+
 extension is future work; the Multiset case covers the counting evidence.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.PathMap.WorldModelBridge
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.OSLF.PathMap.PLNBridge
 open scoped ENNReal
 
 /-! ## Section 1: Multiset EvidenceType -/
-
-/-- `Multiset α` is an `EvidenceType` (additive commutative monoid) under multiset sum.
-    The `+` operation represents **independent store revision**: combining two independent
-    sets of PathMap paths into a single (potentially non-deduplicated) multiset store. -/
-instance {α : Type*} : EvidenceType (Multiset α) where
-  toAddCommMonoid := inferInstance
 
 /-! ## Section 2: BinaryEvidence Extraction from Multiset -/
 
@@ -118,6 +116,7 @@ noncomputable instance multisetPathWorldModel {α : Type*} [DecidableEq α] :
     BinaryWorldModel (Multiset α) (Finset α) where
   evidence := multisetPathEvidence
   evidence_add := multisetPathEvidence_additive
+  evidence_zero := multisetPathEvidence_zero
 
 /-! ## Section 5: Embedding Finset into the BinaryWorldModel -/
 

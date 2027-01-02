@@ -28,10 +28,15 @@ This file lives under the umbrella on purpose: the descent is the
 recursive argument every hereditary-cost apex obligation consumes.
 -/
 
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorLeafHinge
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorLeafHinge
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.StructuralMorphism
@@ -98,7 +103,7 @@ everything else. -/
 theorem costStaticColor_symbols_sort_wrapped (t : String) :
     (CostStaticColor.symbols rhoCIGSLT .wrapped).sort t =
       (if t = "Proc" then costWrappedSortName else costBaseSortName t) := by
-  simp only [CostStaticColor.symbols, costWrappedStaticSymbols,
+  simp only [CostStaticColor.symbols, CostStaticColor.symbolsOf, costWrappedStaticSymbols,
     rho_interactingSort_name]
 
 theorem mapTypeExpr_cross_base_eq_of_ne_interacting (color : CostStaticColor)
@@ -133,7 +138,7 @@ theorem rho_drop_mem_wrappedConstructors :
     (⟨rhoCalc.terms[1], by
         change rhoCalc.terms[1] ∈ rhoCalc.terms
         exact List.getElem_mem (by simp [rhoCalc])⟩ :
-      AuthoredConstructor rhoIGSLT.presentation.presentation) ∈
+      DeclaredConstructor rhoIGSLT.presentation.presentation) ∈
       rhoContinuationRetyping.wrappedConstructors := by
   rw [rhoContinuationRetyping.mem_wrappedConstructors_iff]
   constructor <;> decide
@@ -143,7 +148,7 @@ theorem rho_quote_mem_wrappedConstructors :
     (⟨rhoCalc.terms[2], by
         change rhoCalc.terms[2] ∈ rhoCalc.terms
         exact List.getElem_mem (by simp [rhoCalc])⟩ :
-      AuthoredConstructor rhoIGSLT.presentation.presentation) ∈
+      DeclaredConstructor rhoIGSLT.presentation.presentation) ∈
       rhoContinuationRetyping.wrappedConstructors := by
   rw [rhoContinuationRetyping.mem_wrappedConstructors_iff]
   constructor <;> decide
@@ -163,16 +168,16 @@ theorem rho_costWhole_rule_category_of_dropWire (color : CostStaticColor)
             ⟨CostConstructor.base ⟨rhoCalc.terms[1],
                 List.getElem_mem (by simp [rhoCalc])⟩, True.intro⟩).label =
             (CostStaticColor.symbols rhoCIGSLT .base).constructor "PDrop" := by
-        simp [CIGSLT.materializeDeclaredCostConstructor, costBaseConstructor,
-          rhoCalc, CostStaticColor.symbols, costBaseStaticSymbols,
-          costBasePresentationSymbols]
+        simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costBaseConstructor_def,
+          rhoCalc, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+          costBaseLanguageDefSymbolMap]
       have materialized :=
         CIGSLT.materializeDeclaredCostConstructor_eq_of_mem_of_label rhoCIGSLT
           rule membership _ (labelRendered.trans labelEq.symm)
       subst rule
-      simp [CIGSLT.materializeDeclaredCostConstructor, costBaseConstructor,
-        rhoCalc, mapTypeExpr, CostStaticColor.symbols, costBaseStaticSymbols,
-        costBasePresentationSymbols]
+      simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costBaseConstructor_def,
+        rhoCalc, mapTypeExpr, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+        costBaseLanguageDefSymbolMap]
   | wrapped =>
       have labelRendered :
           (rhoCIGSLT.materializeDeclaredCostConstructor
@@ -180,14 +185,14 @@ theorem rho_costWhole_rule_category_of_dropWire (color : CostStaticColor)
                 List.getElem_mem (by simp [rhoCalc])⟩,
               rho_drop_mem_wrappedConstructors⟩).label =
             (CostStaticColor.symbols rhoCIGSLT .wrapped).constructor "PDrop" := by
-        simp [CIGSLT.materializeDeclaredCostConstructor, costWrappedConstructor,
-          rhoCalc, CostStaticColor.symbols, costWrappedStaticSymbols]
+        simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costWrappedConstructor,
+          rhoCalc, CostStaticColor.symbols, CostStaticColor.symbolsOf, costWrappedStaticSymbols]
       have materialized :=
         CIGSLT.materializeDeclaredCostConstructor_eq_of_mem_of_label rhoCIGSLT
           rule membership _ (labelRendered.trans labelEq.symm)
       subst rule
-      simp [CIGSLT.materializeDeclaredCostConstructor, costWrappedConstructor,
-        rhoCalc, mapTypeExpr, CostStaticColor.symbols,
+      simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costWrappedConstructor,
+        rhoCalc, mapTypeExpr, CostStaticColor.symbols, CostStaticColor.symbolsOf,
         costWrappedStaticSymbols, rho_interactingSort_name]
 
 /-- The whole-language rule behind a colour-static quote wire is rho's
@@ -205,16 +210,16 @@ theorem rho_costWhole_rule_category_of_quoteWire (color : CostStaticColor)
             ⟨CostConstructor.base ⟨rhoCalc.terms[2],
                 List.getElem_mem (by simp [rhoCalc])⟩, True.intro⟩).label =
             (CostStaticColor.symbols rhoCIGSLT .base).constructor "NQuote" := by
-        simp [CIGSLT.materializeDeclaredCostConstructor, costBaseConstructor,
-          rhoCalc, CostStaticColor.symbols, costBaseStaticSymbols,
-          costBasePresentationSymbols]
+        simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costBaseConstructor_def,
+          rhoCalc, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+          costBaseLanguageDefSymbolMap]
       have materialized :=
         CIGSLT.materializeDeclaredCostConstructor_eq_of_mem_of_label rhoCIGSLT
           rule membership _ (labelRendered.trans labelEq.symm)
       subst rule
-      simp [CIGSLT.materializeDeclaredCostConstructor, costBaseConstructor,
-        rhoCalc, mapTypeExpr, CostStaticColor.symbols, costBaseStaticSymbols,
-        costBasePresentationSymbols]
+      simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costBaseConstructor_def,
+        rhoCalc, mapTypeExpr, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+        costBaseLanguageDefSymbolMap]
   | wrapped =>
       have labelRendered :
           (rhoCIGSLT.materializeDeclaredCostConstructor
@@ -222,14 +227,14 @@ theorem rho_costWhole_rule_category_of_quoteWire (color : CostStaticColor)
                 List.getElem_mem (by simp [rhoCalc])⟩,
               rho_quote_mem_wrappedConstructors⟩).label =
             (CostStaticColor.symbols rhoCIGSLT .wrapped).constructor "NQuote" := by
-        simp [CIGSLT.materializeDeclaredCostConstructor, costWrappedConstructor,
-          rhoCalc, CostStaticColor.symbols, costWrappedStaticSymbols]
+        simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costWrappedConstructor,
+          rhoCalc, CostStaticColor.symbols, CostStaticColor.symbolsOf, costWrappedStaticSymbols]
       have materialized :=
         CIGSLT.materializeDeclaredCostConstructor_eq_of_mem_of_label rhoCIGSLT
           rule membership _ (labelRendered.trans labelEq.symm)
       subst rule
-      simp [CIGSLT.materializeDeclaredCostConstructor, costWrappedConstructor,
-        rhoCalc, mapTypeExpr, CostStaticColor.symbols,
+      simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costWrappedConstructor,
+        rhoCalc, mapTypeExpr, CostStaticColor.symbols, CostStaticColor.symbolsOf,
         costWrappedStaticSymbols, rho_interactingSort_name]
 
 /-- The interacting sort never coincides across the two colour actions. -/
@@ -241,7 +246,7 @@ theorem mapTypeExpr_cross_proc_ne (color : CostStaticColor) (t : String)
   | base =>
       simp only [CostStaticColor.flip, mapTypeExpr,
         costStaticColor_symbols_sort_base, costStaticColor_symbols_sort_wrapped]
-      rw [if_neg notInteracting] at *
+      rw [ite_eq_right notInteracting] at *
       intro equality
       have inner := TypeExpr.base.inj equality
       exact notInteracting (costBaseSortName_injective inner).symm
@@ -311,14 +316,14 @@ theorem not_eq_iterDrop_of_escape {color : CostStaticColor} {level : Nat}
       exact notApply _ _ equation
 
 /-- The opposite colour cannot read this colour's tagging of the interacting
-sort.  Flipped instance of `rho_decodeCostStaticTypeExpr_flip_process_eq_none`. -/
+sort.  Flipped instance of `rho_costStaticTypeDecode_flip_process_eq_none`. -/
 theorem rho_decode_flipProcess_eq_none (color : CostStaticColor) :
-    decodeCostStaticTypeExpr rhoCIGSLT color
+    CostStaticTypeImage.decode rhoCIGSLT.theory color
         (.base
           (costStaticReflectivePresentationDecl rhoCIGSLT color.flip
             rhoReflectivePresentation.toReflectivePresentationDecl
             ).processSort) = none := by
-  have flipped := rho_decodeCostStaticTypeExpr_flip_process_eq_none color.flip
+  have flipped := rho_costStaticTypeDecode_flip_process_eq_none color.flip
   simpa [CostStaticColor.flip_flip] using flipped
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus
@@ -334,8 +339,8 @@ theorem mapTypeExpr_flipProc_ne (color : CostStaticColor) (sourceType : TypeExpr
     mapTypeExpr (color.flip.symbols rhoCIGSLT) (.base "Proc") ≠
       mapTypeExpr (color.symbols rhoCIGSLT) sourceType := by
   intro equation
-  have decoded := congrArg (decodeCostStaticTypeExpr rhoCIGSLT color) equation
-  rw [decodeCostStaticTypeExpr_mapTypeExpr] at decoded
+  have decoded := congrArg (CostStaticTypeImage.decode rhoCIGSLT.theory color) equation
+  rw [CostStaticTypeImage.decode_mapTypeExpr] at decoded
   rw [show mapTypeExpr (color.flip.symbols rhoCIGSLT) (TypeExpr.base "Proc") =
       .base (costStaticReflectivePresentationDecl rhoCIGSLT color.flip
         rhoReflectivePresentation.toReflectivePresentationDecl).processSort from
@@ -413,15 +418,15 @@ theorem rho_boundaryCollection_choices_absurd (color : CostStaticColor)
         (mapTypeExpr (color.symbols rhoCIGSLT) sourceType) = []) :
     False := by
   unfold costStaticCollectionTypingChoices at oppositeSelected currentRejected
-  rw [decodeCostStaticTypeExpr_mapTypeExpr] at currentRejected
-  cases flipDecoded : decodeCostStaticTypeExpr rhoCIGSLT color.flip
+  rw [CostStaticTypeImage.decode_mapTypeExpr] at currentRejected
+  cases flipDecoded : CostStaticTypeImage.decode rhoCIGSLT.theory color.flip
       (mapTypeExpr (color.symbols rhoCIGSLT) sourceType) with
   | none =>
       rw [flipDecoded] at oppositeSelected
       simp at oppositeSelected
   | some flipExpected =>
       rw [flipDecoded] at oppositeSelected
-      have back := mapTypeExpr_decodeCostStaticTypeExpr rhoCIGSLT color.flip
+      have back := CostStaticTypeImage.mapTypeExpr_decode rhoCIGSLT.theory color.flip
         flipDecoded
       cases flipExpected with
       | base sort =>
@@ -463,9 +468,9 @@ theorem rho_boundaryCollection_choices_absurd (color : CostStaticColor)
                   WellSorted.checkElementsHaveType rhoCIGSLT.costWholeLanguage
                     targetFree targetBound elements
                     (mapTypeExpr (color.symbols rhoCIGSLT) currentElement) = true
-              · rw [if_pos (by simp [fires.1, fires.2])] at currentRejected
+              · rw [ite_eq_left (by simp [fires.1, fires.2])] at currentRejected
                 simp at currentRejected
-              · rw [if_neg (by simpa using fires)] at oppositeSelected
+              · rw [ite_eq_right (by simpa using fires)] at oppositeSelected
                 simp at oppositeSelected
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus
@@ -568,7 +573,7 @@ theorem bare_whole_rule_category {rule : GrammarRule}
         (usesBareCollection_costBaseConstructor_iff rhoInteractionCut
           sourceConstructor.1).mp bare
       left
-      simp [CIGSLT.materializeDeclaredCostConstructor, costBaseConstructor,
+      simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costBaseConstructor_def,
         rho_bare_src_category sourceConstructor.1 sourceConstructor.2
           sourceBare]
   | wrapped sourceConstructor =>
@@ -576,18 +581,11 @@ theorem bare_whole_rule_category {rule : GrammarRule}
         (usesBareCollection_costWrappedConstructor_iff sourceConstructor.1
           ).mp bare
       right
-      simp [CIGSLT.materializeDeclaredCostConstructor, costWrappedConstructor,
+      simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costWrappedConstructor,
         rho_bare_src_category sourceConstructor.1 sourceConstructor.2
           sourceBare, rho_interactingSort_name]
   | apparatus kind =>
-      obtain ⟨parameterName, collectionType, elementType, shape⟩ := bare
-      cases kind <;>
-        simp [CIGSLT.materializeDeclaredCostConstructor,
-          CostApparatusConstructor.grammarRule,
-          costSignatureUnitConstructor, costSignatureProductConstructor,
-          costSignedConstructor, costTokenStackEmptyConstructor,
-          costTokenStackConsConstructor, costFundingConstructor,
-          costContactConstructor] at shape
+      exact False.elim (kind.grammarRule_notBare _ bare)
 
 /-- Canonical units filter out of parallel contents. -/
 theorem parallelContents_units_eq_nil
@@ -1058,7 +1056,7 @@ theorem all_units_of_collapsed_unit
       refine List.mem_flatMap.mpr ⟨canonicalize declaration e,
         List.mem_map.mpr ⟨e, emem, rfl⟩, ?_⟩
       rw [bareEq]
-      simp only [parallelSplice, beq_self_eq_true, if_true]
+      simp only [parallelSplice, beq_self_eq_true, ite_true]
       exact innerFirstMem
     have inContents : innerFirst ∈ parallelContents declaration
         (elements.map (canonicalize declaration)) :=
@@ -1473,7 +1471,6 @@ theorem plan_abstract_iterDropUnit_of_iterDropUnit
                               rhoCIGSLT color (rhoReflectivePresentation.toReflectivePresentationDecl)).parallelCollection
                               elements none) := by
                           simp_wf
-                          omega
                         omega
                       have unitSource := allUnits (getElem elements i iLen)
                         ((List.mem_iff_getElem.mpr ⟨_, iLen, rfl⟩))
@@ -1599,7 +1596,6 @@ theorem plan_abstract_iterDropUnit_of_iterDropUnit
                                 color (rhoReflectivePresentation.toReflectivePresentationDecl)
                                 ).parallelCollection elements none) := by
                           simp_wf
-                          omega
                         omega
                       have elemCases :=
                         parallelCollapse_members_result_or_unit
@@ -1666,7 +1662,6 @@ theorem plan_abstract_iterDropUnit_of_iterDropUnit
                               color (rhoReflectivePresentation.toReflectivePresentationDecl)
                               ).parallelCollection elements none) := by
                         simp_wf
-                        omega
                       omega
                     have carrierTower := inductionHypothesis pC
                       (innerLevel + 1) measureCarrier carrierCanon
@@ -1702,9 +1697,9 @@ theorem plan_abstract_iterDropUnit_of_iterDropUnit
                       rw [List.getElem?_take] at ib
                       have iLtK : i < contextBefore.length := by
                         by_contra h
-                        rw [if_neg (by omega)] at ib
+                        rw [ite_eq_right (by omega)] at ib
                         simp at ib
-                      rw [if_pos iLtK] at ib
+                      rw [ite_eq_left iLtK] at ib
                       obtain ⟨_, iBound⟩ := List.getElem?_eq_some_iff.mp ib
                       have iAbs : i < children.abstractPatterns.length := by
                         omega
@@ -1919,7 +1914,7 @@ theorem plan_abstract_iterDropUnit_of_iterDropUnit
                   (.apply ((rhoReflectivePresentation.toReflectivePresentationDecl)
                     ).parallelUnitConstructor []) from rfl]
               simp only [finishNormalizeReflectiveApply, beq_self_eq_true,
-                if_true]
+                ite_true]
             · rw [resultEq] at towerCanonical
               cases level with
               | zero =>
@@ -2175,9 +2170,9 @@ theorem rho_dropTower_typed_chain
               with ⟨inner, mappedEq, resultEq⟩ | resultEq
             · rw [typeEquality.trans categoryForm]
               cases color <;>
-                simp [CostStaticColor.symbols, mapTypeExpr,
+                simp [CostStaticColor.symbols, CostStaticColor.symbolsOf, mapTypeExpr,
                   costBaseStaticSymbols, costWrappedStaticSymbols,
-                  costBasePresentationSymbols, rho_interactingSort_name]
+                  costBaseLanguageDefSymbolMap, rho_interactingSort_name]
               · exact .nameLeaf
               · exact .nameLeaf
             · rw [resultEq] at canonicalElement
@@ -2198,11 +2193,11 @@ theorem rho_dropTower_typed_chain
             rw [typeEquality.trans categoryForm]
             cases color with
             | base =>
-                simp [CostStaticColor.symbols, mapTypeExpr,
-                  costBaseStaticSymbols, costBasePresentationSymbols]
+                simp [CostStaticColor.symbols, CostStaticColor.symbolsOf, mapTypeExpr,
+                  costBaseStaticSymbols, costBaseLanguageDefSymbolMap]
                 exact .procLeafBase
             | wrapped =>
-                simp [CostStaticColor.symbols, mapTypeExpr,
+                simp [CostStaticColor.symbols, CostStaticColor.symbolsOf, mapTypeExpr,
                   costWrappedStaticSymbols, rho_interactingSort_name]
                 exact .procLeafWrapped
       | collection collectionType elements rest =>
@@ -2257,7 +2252,6 @@ theorem rho_dropTower_typed_chain
                             sizeOf (Pattern.collection collectionType
                               elements none) := by
                           simp_wf
-                          omega
                         omega)
                       memberTyped memberCanonical
                   rw [parallelType, rhoDeclC_parallelCollection_hashBag]
@@ -2677,7 +2671,6 @@ theorem rhoDescend {color : CostStaticColor} {targetFree : FreeTypeContext} :
                       sizeOf elements < sizeOf
                         (Pattern.collection collectionType elements none) := by
                     simp_wf
-                    omega
                   omega
                 obtain ⟨payload, ⟨childState, childCollapse, ⟨childEmbedding⟩,
                     childCanonical⟩⟩ :=
@@ -2705,7 +2698,6 @@ theorem rhoDescend {color : CostStaticColor} {targetFree : FreeTypeContext} :
                     sizeOf elements < sizeOf
                       (Pattern.collection collectionType elements none) := by
                   simp_wf
-                  omega
                 have beforeUnits : ∀ b ∈ active.beforeAbstracts,
                     canonicalize rhoReflectivePresentation.toReflectivePresentationDecl b =
                       Pattern.apply rhoReflectivePresentation.toReflectivePresentationDecl.parallelUnitConstructor

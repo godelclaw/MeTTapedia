@@ -471,7 +471,7 @@ theorem positiveReferenceHamiltonian_chart_lower (n j : Nat) {β α θ r : ℝ}
     exact contDiffAt_hamiltonian n (β*wilsonReserve) (α/wilsonReserve) V B hr hrs hB
   have hcr : ContDiffAt ℝ 2 (fun t : ℝ => reserveLogHamiltonian n β α V (B+t • A)) 0 := by
     have hc' : ContDiffAt ℝ 2 (reserveLogHamiltonian n β α V) (B+(0:ℝ) • A) := by simpa using hc
-    exact hc'.comp 0 ((contDiff_const.add (contDiff_id.smul_const A)).contDiffAt)
+    exact hc'.comp (f := fun t : ℝ => B + t • A) 0 ((contDiff_const.add (contDiff_id.smul_const A)).contDiffAt)
   have hcp : ContDiffAt ℝ 2 (fun t : ℝ => pairEnergy n j V univ (B+t • A)) 0 :=
     (((contDiff_pairEnergy n j V univ).of_le (by simp)).comp
       (contDiff_const.add (contDiff_id.smul_const A))).contDiffAt
@@ -688,7 +688,7 @@ lemma positiveSourceHamiltonian_chart_gap (n j : Nat) {β α θ t : ℝ}
   have hpos' : ContDiffAt ℝ 2 (positiveReferenceHamiltonian n j (β*(1-t)) (α/(1-t)) V)
       (B+(0:ℝ) • A) := by simpa using hpos
   have hpcurve : ContDiffAt ℝ 2 (fun u : ℝ => positiveReferenceHamiltonian n j (β*(1-t)) (α/(1-t)) V (B+u • A)) 0 :=
-    hpos'.comp 0 ((contDiff_const.add (contDiff_id.smul_const A)).contDiffAt)
+    hpos'.comp (f := fun u : ℝ => B + u • A) 0 ((contDiff_const.add (contDiff_id.smul_const A)).contDiffAt)
   have hEcurve : ContDiffAt ℝ 2 (fun u : ℝ => energy j (univ\T) (rootedChart n V (B+u • A))) 0 :=
     (((contDiff_energy n j V (univ\T)).of_le (by simp)).comp
       (contDiff_const.add (contDiff_id.smul_const A))).contDiffAt

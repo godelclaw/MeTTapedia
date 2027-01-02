@@ -78,8 +78,11 @@ def shear (e : Link 4 n) (g : SU2) (U : Field (doubleIndex n)) :=
 @[fun_prop] lemma continuous_shear (e : Link 4 n) (g : SU2) : Continuous (shear e g) := by
   apply continuous_pi
   intro l
-  simp only [shear,Pi.mul_apply,shift]
-  split_ifs <;> fun_prop
+  have h : Continuous (fun U : Field (doubleIndex n) => shift e g U l) := by
+    unfold shift
+    split_ifs <;> first | exact continuous_const |
+      exact (((continuous_apply (prev l)).inv).mul continuous_const).mul (continuous_apply (prev l))
+  exact h.mul (continuous_apply l)
 
 lemma shift_keep (e : Link 4 n) (g : SU2) (U X : Field (doubleIndex n))
     (l : Link 4 (doubleIndex n)) :
@@ -190,8 +193,10 @@ theorem remove_isolated (hw : Invariant W) (V : Field n) (he : e ∈ S)
       rho (s l) (mean (rooted U) l) (Function.update V e v l)
     have hF : Continuous F := by
       refine (W.continuous.comp continuous_rooted).mul (continuous_finsetProd _ fun l _ => ?_)
-      exact continuous_rho.comp ((continuous_const.prodMk
-        ((continuous_mean _).comp continuous_rooted)).prodMk continuous_const)
+      have hm := (continuous_mean l).comp continuous_rooted
+      have h := continuous_rho.comp (((continuous_const (y := s l)).prodMk hm).prodMk
+        (continuous_const (y := Function.update V e v l)))
+      exact h
     rw [observed_rooted hw,observed_rooted hw]
     change (∫ U, F U) = _
     rw [← integral_shear e g F hF]

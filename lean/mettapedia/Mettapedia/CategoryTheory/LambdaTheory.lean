@@ -1,9 +1,15 @@
-import Mathlib.Order.Heyting.Basic
-import Mathlib.Order.CompleteLattice.Basic
-import Mathlib.Order.CompleteBooleanAlgebra
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mathlib.Order.Heyting.Basic
+public import Mathlib.Order.CompleteLattice.Basic
+public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
 
 /-!
 # Lambda Theories and Fibered Categories
@@ -30,10 +36,12 @@ This provides the missing structure for quantales: we get sSup/sInf for free.
 * Lawvere, "Metric spaces, generalized logic, and closed categories" (1973)
 -/
 
+@[expose] public section
+
 
 namespace Mettapedia.CategoryTheory.LambdaTheories
 
-open CategoryTheory
+open _root_.CategoryTheory
 
 /-! ## Subobject Fibrations
 

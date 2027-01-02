@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForestSaturation
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForestSaturation
 
 /-!
 # Strong global-saturation qualification of a native packed forest
@@ -14,8 +16,11 @@ The saturation checker consumes the pure semantic forest decoded from the
 native arrays.  The proof below shows that passing this strong condition is
 sufficient for parser completeness.  Live GLL/GLR forests intentionally omit
 irrelevant local consequences and do not pass it; this is not their final
-qualification contract.
+qualification criterion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

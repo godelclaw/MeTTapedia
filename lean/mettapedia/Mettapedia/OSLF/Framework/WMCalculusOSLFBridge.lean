@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.OSLF.Framework.WMCalculusGSLTVertex
-import Mettapedia.OSLF.Framework.WMCalculusContextClosure
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.OSLF.Framework.WMCalculusGSLTVertex
+public import Mettapedia.OSLF.Framework.WMCalculusContextClosure
 
 /-!
 # WM Calculus ↔ OSLF Bridge
@@ -10,8 +12,9 @@ the BinaryWorldModel typeclass properties from the PLN book.
 
 ## Architecture — Two Layers
 
-**Layer 1 (Syntactic):** Define predicates on Pattern terms (`isCombined`,
-`isDecomposable`, `isCommuted`, `isReassociated`) and prove ◇ theorems
+**Layer 1 (Presented):** Define observations on authored Pattern terms
+(`isCombined`, `isDecomposable`, `isCommuted`, `isReassociated`), prove their
+equation invariance, and prove ◇ theorems
 by composing `langDiamond_spec` with existing step lemmas from
 `WMCalculusLanguageDef.lean`.
 
@@ -32,9 +35,12 @@ backward safety (□) properties for free.
 - `TypeSynthesis.lean` — `langDiamond`, `langBox`, `langGalois`, `langDiamond_spec`, `langBox_spec`
 - `WMCalculusLanguageDef.lean` — pattern vocabulary, step lemmas
 - `WMCalculusGSLTVertex.lean` — vertex OSLF, transport
-- `PLNWorldModel.lean` — `BinaryWorldModel` class, `evidence_add`
+- `BinaryWorldModel.lean` — `BinaryWorldModel` class, `evidence_add`
 - `PLNSelectorLanguageDef.lean` — `ExprEncodes` (relational encoding pattern)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
 
@@ -76,6 +82,52 @@ def isFixpoint (p : Pattern) : Prop :=
 def isZeroEvidence (p : Pattern) : Prop :=
   p = pEvidenceZero
 
+/-! ## Semantic predicate packaging
+
+The current WM presentations declare no structural equations.  Consequently
+every authored observation descends to their equation classes.  These
+constructors expose that theorem explicitly: if a WM presentation later gains
+an equation, the `rfl` witness disappears and every affected observation must
+be revalidated. -/
+
+/-- Equation-respecting observation at a six-axis WM vertex. -/
+def wmExtPredicate (v : WMExtVertex) (predicate : Pattern → Prop) :
+    GSLTTypeSynthesis.EquationPredicate (langGSLT (wmExtVertexLanguageDef v)) :=
+  equationPredicateOfEquationFree (by
+    rcases v with ⟨base, overlap, forgetting⟩
+    cases overlap <;> cases forgetting <;> rfl) predicate
+
+/-- Equation-respecting observation at a full WM vertex. -/
+def wmFullPredicate (v : WMFullVertex) (predicate : Pattern → Prop) :
+    GSLTTypeSynthesis.EquationPredicate (langGSLT (wmFullVertexLanguageDef v)) :=
+  equationPredicateOfEquationFree (by
+    rcases v with ⟨base, overlap, forgetting, provenance, fixpoint, cost,
+      conservation, experiment, kripke, carrier⟩
+    cases overlap <;> cases forgetting <;> rfl) predicate
+
+/-- Equation-respecting observation for a six-axis WM vertex under a relation
+environment. -/
+def wmExtPredicateUsing
+    (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (v : WMExtVertex)
+    (predicate : Pattern → Prop) :
+    GSLTTypeSynthesis.EquationPredicate
+      (langGSLTUsing relEnv (wmExtVertexLanguageDef v)) :=
+  equationPredicateUsingOfEquationFree relEnv (by
+    rcases v with ⟨base, overlap, forgetting⟩
+    cases overlap <;> cases forgetting <;> rfl) predicate
+
+/-- Equation-respecting observation for a full WM vertex under a relation
+environment. -/
+def wmFullPredicateUsing
+    (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (v : WMFullVertex)
+    (predicate : Pattern → Prop) :
+    GSLTTypeSynthesis.EquationPredicate
+      (langGSLTUsing relEnv (wmFullVertexLanguageDef v)) :=
+  equationPredicateUsingOfEquationFree relEnv (by
+    rcases v with ⟨base, overlap, forgetting, provenance, fixpoint, cost,
+      conservation, experiment, kripke, carrier⟩
+    cases overlap <;> cases forgetting <;> rfl) predicate
+
 /-! ## Section 2: Diamond Theorems (Layer 1)
 
 Each ◇ theorem composes `langDiamond_spec` with a step lemma to prove that
@@ -87,33 +139,34 @@ Curry-Howard reading of the step-future modality. -/
     Witness: the evidence-add step lemma. -/
 theorem diamond_isCombined_at_decomposable (v : WMExtVertex)
     (pw₁ pw₂ pq : Pattern) :
-    langDiamond (wmExtVertexLanguageDef v) isCombined
+    langDiamond (wmExtVertexLanguageDef v) (wmExtPredicate v isCombined)
       (pExtract (pRevise pw₁ pw₂) pq) := by
   rw [langDiamond_spec]
   exact ⟨pCombine (pExtract pw₁ pq) (pExtract pw₂ pq),
-         wmLangReduces_evidenceAdd v pw₁ pw₂ pq,
+         langReduces_to_semantic _ (wmLangReduces_evidenceAdd v pw₁ pw₂ pq),
          ⟨_, _, rfl⟩⟩
 
 /-- ◇(isRevision) holds at any `Revise(W₁,W₂)` — the commuted form is reachable.
     Witness: the revision-commutativity step lemma. -/
 theorem diamond_isCommuted (v : WMExtVertex)
     (pw₁ pw₂ : Pattern) :
-    langDiamond (wmExtVertexLanguageDef v) isRevision
+    langDiamond (wmExtVertexLanguageDef v) (wmExtPredicate v isRevision)
       (pRevise pw₁ pw₂) := by
   rw [langDiamond_spec]
   exact ⟨pRevise pw₂ pw₁,
-         wmLangReduces_revisionComm v pw₁ pw₂,
+         langReduces_to_semantic _ (wmLangReduces_revisionComm v pw₁ pw₂),
          ⟨_, _, rfl⟩⟩
 
 /-- ◇(isRightAssocRevision) holds at any `Revise(Revise(W₁,W₂), W₃)`.
     Witness: the revision-associativity step lemma. -/
 theorem diamond_isReassociated (v : WMExtVertex)
     (pw₁ pw₂ pw₃ : Pattern) :
-    langDiamond (wmExtVertexLanguageDef v) isRightAssocRevision
+    langDiamond (wmExtVertexLanguageDef v)
+      (wmExtPredicate v isRightAssocRevision)
       (pRevise (pRevise pw₁ pw₂) pw₃) := by
   rw [langDiamond_spec]
   exact ⟨pRevise pw₁ (pRevise pw₂ pw₃),
-         wmLangReduces_revisionAssoc v pw₁ pw₂ pw₃,
+         langReduces_to_semantic _ (wmLangReduces_revisionAssoc v pw₁ pw₂ pw₃),
          ⟨_, _, _, rfl⟩⟩
 
 /-- ◇(isCombined) at a decomposable pattern implies the conclusion of `evidence_add`:
@@ -121,9 +174,11 @@ theorem diamond_isReassociated (v : WMExtVertex)
     is extracted from a single source. -/
 theorem diamond_isCombined_yields_per_source (v : WMExtVertex)
     (pw₁ pw₂ pq : Pattern) :
-    ∃ q, langReduces (wmExtVertexLanguageDef v) (pExtract (pRevise pw₁ pw₂) pq) q ∧
+    ∃ q, langSemanticReduces (wmExtVertexLanguageDef v)
+      (pExtract (pRevise pw₁ pw₂) pq) q ∧
          q = pCombine (pExtract pw₁ pq) (pExtract pw₂ pq) := by
-  exact ⟨_, wmLangReduces_evidenceAdd v pw₁ pw₂ pq, rfl⟩
+  exact ⟨_, langReduces_to_semantic _
+    (wmLangReduces_evidenceAdd v pw₁ pw₂ pq), rfl⟩
 
 /-! ## Section 3: Galois Connection Instantiation
 
@@ -151,21 +206,33 @@ theorem wmFullCalc_galois (v : WMFullVertex) :
 
     This is the adjunction `◇(isCombined) ≤ ψ ↔ isCombined ≤ □ψ`
     specialized to the WM calculus. -/
-theorem wmCalc_decomposability_safety (v : WMExtVertex) (ψ : Pattern → Prop) :
-    (∀ p, langDiamond (wmExtVertexLanguageDef v) isCombined p → ψ p) ↔
-    (∀ p, isCombined p → langBox (wmExtVertexLanguageDef v) ψ p) :=
+theorem wmCalc_decomposability_safety (v : WMExtVertex)
+    (ψ : GSLTTypeSynthesis.EquationPredicate
+      (langGSLT (wmExtVertexLanguageDef v))) :
+    (∀ p, langDiamond (wmExtVertexLanguageDef v)
+      (wmExtPredicate v isCombined) p → ψ p) ↔
+    (∀ p, isCombined p → langBox (wmExtVertexLanguageDef v)
+      ψ p) :=
   (wmCalc_galois v).le_iff_le
 
 /-- Commutativity adjunction: ◇(isRevision) ≤ ψ ↔ isRevision ≤ □ψ. -/
-theorem wmCalc_commutativity_safety (v : WMExtVertex) (ψ : Pattern → Prop) :
-    (∀ p, langDiamond (wmExtVertexLanguageDef v) isRevision p → ψ p) ↔
-    (∀ p, isRevision p → langBox (wmExtVertexLanguageDef v) ψ p) :=
+theorem wmCalc_commutativity_safety (v : WMExtVertex)
+    (ψ : GSLTTypeSynthesis.EquationPredicate
+      (langGSLT (wmExtVertexLanguageDef v))) :
+    (∀ p, langDiamond (wmExtVertexLanguageDef v)
+      (wmExtPredicate v isRevision) p → ψ p) ↔
+    (∀ p, isRevision p → langBox (wmExtVertexLanguageDef v)
+      ψ p) :=
   (wmCalc_galois v).le_iff_le
 
 /-- Associativity adjunction: ◇(isRightAssocRevision) ≤ ψ ↔ isRightAssocRevision ≤ □ψ. -/
-theorem wmCalc_associativity_safety (v : WMExtVertex) (ψ : Pattern → Prop) :
-    (∀ p, langDiamond (wmExtVertexLanguageDef v) isRightAssocRevision p → ψ p) ↔
-    (∀ p, isRightAssocRevision p → langBox (wmExtVertexLanguageDef v) ψ p) :=
+theorem wmCalc_associativity_safety (v : WMExtVertex)
+    (ψ : GSLTTypeSynthesis.EquationPredicate
+      (langGSLT (wmExtVertexLanguageDef v))) :
+    (∀ p, langDiamond (wmExtVertexLanguageDef v)
+      (wmExtPredicate v isRightAssocRevision) p → ψ p) ↔
+    (∀ p, isRightAssocRevision p → langBox (wmExtVertexLanguageDef v)
+      ψ p) :=
   (wmCalc_galois v).le_iff_le
 
 /-! ## Section 4: WMTerm Inductive (Layer 2)
@@ -231,11 +298,11 @@ theorem wm_evidence_add_sound (v : WMExtVertex)
     {pw₁ pw₂ pq : Pattern} {tw₁ tw₂ : WMTerm .state} {tq : WMTerm .query}
     (hw₁ : WMTermEncodes pw₁ tw₁) (hw₂ : WMTermEncodes pw₂ tw₂)
     (hq : WMTermEncodes pq tq) :
-    ∃ q, langReduces (wmExtVertexLanguageDef v)
+    ∃ q, langSemanticReduces (wmExtVertexLanguageDef v)
       (pExtract (pRevise pw₁ pw₂) pq) q ∧
       WMTermEncodes q (.combine (.extract tw₁ tq) (.extract tw₂ tq)) :=
   ⟨pCombine (pExtract pw₁ pq) (pExtract pw₂ pq),
-   wmLangReduces_evidenceAdd v pw₁ pw₂ pq,
+   langReduces_to_semantic _ (wmLangReduces_evidenceAdd v pw₁ pw₂ pq),
    WMTermEncodes.combine
      (WMTermEncodes.extract hw₁ hq)
      (WMTermEncodes.extract hw₂ hq)⟩
@@ -245,11 +312,11 @@ theorem wm_evidence_add_sound (v : WMExtVertex)
 theorem wm_revision_comm_sound (v : WMExtVertex)
     {pw₁ pw₂ : Pattern} {tw₁ tw₂ : WMTerm .state}
     (hw₁ : WMTermEncodes pw₁ tw₁) (hw₂ : WMTermEncodes pw₂ tw₂) :
-    ∃ q, langReduces (wmExtVertexLanguageDef v)
+    ∃ q, langSemanticReduces (wmExtVertexLanguageDef v)
       (pRevise pw₁ pw₂) q ∧
       WMTermEncodes q (.revise tw₂ tw₁) :=
   ⟨pRevise pw₂ pw₁,
-   wmLangReduces_revisionComm v pw₁ pw₂,
+   langReduces_to_semantic _ (wmLangReduces_revisionComm v pw₁ pw₂),
    WMTermEncodes.revise hw₂ hw₁⟩
 
 /-- Revision-associativity soundness: reduction fires and result encodes
@@ -258,11 +325,11 @@ theorem wm_revision_assoc_sound (v : WMExtVertex)
     {pw₁ pw₂ pw₃ : Pattern} {tw₁ tw₂ tw₃ : WMTerm .state}
     (hw₁ : WMTermEncodes pw₁ tw₁) (hw₂ : WMTermEncodes pw₂ tw₂)
     (hw₃ : WMTermEncodes pw₃ tw₃) :
-    ∃ q, langReduces (wmExtVertexLanguageDef v)
+    ∃ q, langSemanticReduces (wmExtVertexLanguageDef v)
       (pRevise (pRevise pw₁ pw₂) pw₃) q ∧
       WMTermEncodes q (.revise tw₁ (.revise tw₂ tw₃)) :=
   ⟨pRevise pw₁ (pRevise pw₂ pw₃),
-   wmLangReduces_revisionAssoc v pw₁ pw₂ pw₃,
+   langReduces_to_semantic _ (wmLangReduces_revisionAssoc v pw₁ pw₂ pw₃),
    WMTermEncodes.revise hw₁ (WMTermEncodes.revise hw₂ hw₃)⟩
 
 /-! ## Section 7: Bridge Composition
@@ -275,7 +342,7 @@ theorem diamond_isCombined_of_encoded (v : WMExtVertex)
     {pw₁ pw₂ pq : Pattern} {tw₁ tw₂ : WMTerm .state} {tq : WMTerm .query}
     (_hw₁ : WMTermEncodes pw₁ tw₁) (_hw₂ : WMTermEncodes pw₂ tw₂)
     (_hq : WMTermEncodes pq tq) :
-    langDiamond (wmExtVertexLanguageDef v) isCombined
+    langDiamond (wmExtVertexLanguageDef v) (wmExtPredicate v isCombined)
       (pExtract (pRevise pw₁ pw₂) pq) :=
   diamond_isCombined_at_decomposable v pw₁ pw₂ pq
 
@@ -283,7 +350,7 @@ theorem diamond_isCombined_of_encoded (v : WMExtVertex)
 theorem diamond_isCommuted_of_encoded (v : WMExtVertex)
     {pw₁ pw₂ : Pattern} {tw₁ tw₂ : WMTerm .state}
     (_hw₁ : WMTermEncodes pw₁ tw₁) (_hw₂ : WMTermEncodes pw₂ tw₂) :
-    langDiamond (wmExtVertexLanguageDef v) isRevision
+    langDiamond (wmExtVertexLanguageDef v) (wmExtPredicate v isRevision)
       (pRevise pw₁ pw₂) :=
   diamond_isCommuted v pw₁ pw₂
 
@@ -292,8 +359,10 @@ theorem diamond_isCombined_transport
     {v w : WMFullVertex}
     (heq : wmFullVertexLanguageDef v = wmFullVertexLanguageDef w)
     {p : Pattern}
-    (h : langDiamond (wmFullVertexLanguageDef v) isCombined p) :
-    langDiamond (wmFullVertexLanguageDef w) isCombined p := by
+    (h : langDiamond (wmFullVertexLanguageDef v)
+      (wmFullPredicate v isCombined) p) :
+    langDiamond (wmFullVertexLanguageDef w)
+      (wmFullPredicate w isCombined) p := by
   rw [langDiamond_spec] at h ⊢
   obtain ⟨q, hred, hcomb⟩ := h
   exact ⟨q, heq ▸ hred, hcomb⟩
@@ -308,13 +377,16 @@ If vertex `v` is weaker than `w` (fewer rules), then ◇ at `w` implies ◇ at `
     in terms of modal logic. -/
 theorem diamond_monotone_of_rules_subset
     {L₁ L₂ : LanguageDef}
-    (hsub : ∀ p q, langReduces L₁ p q → langReduces L₂ p q)
-    {φ : Pattern → Prop} {p : Pattern}
-    (h : langDiamond L₁ φ p) :
-    langDiamond L₂ φ p := by
+    (hsub : ∀ p q, langSemanticReduces L₁ p q →
+      langSemanticReduces L₂ p q)
+    {φ₁ : GSLTTypeSynthesis.EquationPredicate (langGSLT L₁)}
+    {φ₂ : GSLTTypeSynthesis.EquationPredicate (langGSLT L₂)}
+    (predicate_mono : ∀ q, φ₁ q → φ₂ q) {p : Pattern}
+    (h : langDiamond L₁ φ₁ p) :
+    langDiamond L₂ φ₂ p := by
   rw [langDiamond_spec] at h ⊢
   obtain ⟨q, hred, hφ⟩ := h
-  exact ⟨q, hsub p q hred, hφ⟩
+  exact ⟨q, hsub p q hred, predicate_mono q hφ⟩
 
 /-! ## Section 9: Full-Vertex Diamond Theorems
 
@@ -323,24 +395,28 @@ Each axiom fires only when the corresponding axis is enabled. -/
 
 /-- ◇(isCombined) at any full vertex (core evidence-add). -/
 theorem full_diamond_isCombined (v : WMFullVertex) (pw₁ pw₂ pq : Pattern) :
-    langDiamond (wmFullVertexLanguageDef v) isCombined
+    langDiamond (wmFullVertexLanguageDef v) (wmFullPredicate v isCombined)
       (pExtract (pRevise pw₁ pw₂) pq) := by
   rw [langDiamond_spec]
-  exact ⟨_, wmFullLangReduces_evidenceAdd v pw₁ pw₂ pq, ⟨_, _, rfl⟩⟩
+  exact ⟨_, langReduces_to_semantic _
+    (wmFullLangReduces_evidenceAdd v pw₁ pw₂ pq), ⟨_, _, rfl⟩⟩
 
 /-- ◇(isRevision) at any full vertex (core commutativity). -/
 theorem full_diamond_isCommuted (v : WMFullVertex) (pw₁ pw₂ : Pattern) :
-    langDiamond (wmFullVertexLanguageDef v) isRevision
+    langDiamond (wmFullVertexLanguageDef v) (wmFullPredicate v isRevision)
       (pRevise pw₁ pw₂) := by
   rw [langDiamond_spec]
-  exact ⟨_, wmFullLangReduces_revisionComm v pw₁ pw₂, ⟨_, _, rfl⟩⟩
+  exact ⟨_, langReduces_to_semantic _
+    (wmFullLangReduces_revisionComm v pw₁ pw₂), ⟨_, _, rfl⟩⟩
 
 /-- ◇(isRightAssocRevision) at any full vertex (core associativity). -/
 theorem full_diamond_isReassociated (v : WMFullVertex) (pw₁ pw₂ pw₃ : Pattern) :
-    langDiamond (wmFullVertexLanguageDef v) isRightAssocRevision
+    langDiamond (wmFullVertexLanguageDef v)
+      (wmFullPredicate v isRightAssocRevision)
       (pRevise (pRevise pw₁ pw₂) pw₃) := by
   rw [langDiamond_spec]
-  exact ⟨_, wmFullLangReduces_revisionAssoc v pw₁ pw₂ pw₃, ⟨_, _, _, rfl⟩⟩
+  exact ⟨_, langReduces_to_semantic _
+    (wmFullLangReduces_revisionAssoc v pw₁ pw₂ pw₃), ⟨_, _, _, rfl⟩⟩
 
 /-- "The pattern is an `OverlapCorrect(...)` term." -/
 def isOverlapCorrected (p : Pattern) : Prop :=
@@ -349,52 +425,67 @@ def isOverlapCorrected (p : Pattern) : Prop :=
 /-- ◇(isOverlapCorrected) at overlap-aware vertices. -/
 theorem full_diamond_overlapCorrected (v : WMFullVertex)
     (hov : v.overlap = .overlapAware) (pw₁ pw₂ pq : Pattern) :
-    langDiamond (wmFullVertexLanguageDef v) isOverlapCorrected
+    langDiamond (wmFullVertexLanguageDef v)
+      (wmFullPredicate v isOverlapCorrected)
       (pExtract (pOverlapMerge pw₁ pw₂) pq) := by
   rw [langDiamond_spec]
-  exact ⟨_, wmFullLangReduces_overlapExtract v hov pw₁ pw₂ pq, ⟨_, _, _, rfl⟩⟩
+  exact ⟨_, langReduces_to_semantic _
+    (wmFullLangReduces_overlapExtract v hov pw₁ pw₂ pq), ⟨_, _, _, rfl⟩⟩
 
 /-- ◇(isFixpoint) at fixpoint-enabled vertices: the closure absorbs one step. -/
 theorem full_diamond_closureFixpoint (v : WMFullVertex)
     (hfp : v.fixpoint = .closureOnly ∨ v.fixpoint = .policyDriven ∨ v.fixpoint = .cascade)
     (pR pw pseed : Pattern) :
-    langDiamond (wmFullVertexLanguageDef v) isFixpoint
+    langDiamond (wmFullVertexLanguageDef v) (wmFullPredicate v isFixpoint)
       (pImmediateStep pR pw pseed (pLeastClosure pR pw pseed)) := by
   rw [langDiamond_spec]
-  exact ⟨_, wmFullLangReduces_closureFixpoint v hfp pR pw pseed, ⟨_, _, _, rfl⟩⟩
+  exact ⟨_, langReduces_to_semantic _
+    (wmFullLangReduces_closureFixpoint v hfp pR pw pseed), ⟨_, _, _, rfl⟩⟩
 
-/-- ◇(isZeroEvidence) at conserving vertices: anti-hallucination. -/
-theorem full_diamond_antiHallucination (v : WMFullVertex)
-    (hcons : v.conservation = .conserving) (pD pq : Pattern) :
-    langDiamond (wmFullVertexLanguageDef v) isZeroEvidence
+/-- ◇(isZeroEvidence) at conserving vertices: anti-hallucination, when
+the relation environment certifies that forgetting a scope erases the revision
+and that the query lies outside that scope. -/
+theorem full_diamond_antiHallucination_of_rows
+    (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (v : WMFullVertex)
+    (hcons : v.conservation = .conserving) (pS pD pq : Pattern)
+    (erases : [pS, pD] ∈ relEnv.tuples "erasesInScope" [.fvar "S", pD])
+    (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
+    langDiamondUsing relEnv (wmFullVertexLanguageDef v)
+      (wmFullPredicateUsing relEnv v isZeroEvidence)
       (pExtract pD pq) := by
-  rw [langDiamond_spec]
-  exact ⟨_, wmFullLangReduces_antiHallucination v hcons pD pq, rfl⟩
+  rw [langDiamondUsing_spec]
+  exact ⟨_, langReducesUsing_to_semantic relEnv _
+    (wmFullLangReducesUsing_antiHallucination relEnv v hcons pS pD pq erases outside), rfl⟩
+
+#print axioms full_diamond_antiHallucination_of_rows
 
 /-- ◇(isCombined) for experiment evidence at experiment-enabled vertices. -/
 theorem full_diamond_experimentDecomposable (v : WMFullVertex)
     (hexp : v.experiment = .deterministic ∨ v.experiment = .stochastic)
     (pw₁ pw₂ pq : Pattern) :
-    langDiamond (wmFullVertexLanguageDef v) isCombined
+    langDiamond (wmFullVertexLanguageDef v) (wmFullPredicate v isCombined)
       (pExperimentEvidence (pRevise pw₁ pw₂) pq) := by
   rw [langDiamond_spec]
-  exact ⟨_, wmFullLangReduces_experimentEvidenceAdd v hexp pw₁ pw₂ pq, ⟨_, _, rfl⟩⟩
+  exact ⟨_, langReduces_to_semantic _
+    (wmFullLangReduces_experimentEvidenceAdd v hexp pw₁ pw₂ pq), ⟨_, _, rfl⟩⟩
 
 /-- ◇(isCombined) for Kripke evidence at Kripke-enabled vertices. -/
 theorem full_diamond_kripkeDecomposable (v : WMFullVertex)
     (hkr : v.kripke = .pointedKripke) (pw₁ pw₂ pphi : Pattern) :
-    langDiamond (wmFullVertexLanguageDef v) isCombined
+    langDiamond (wmFullVertexLanguageDef v) (wmFullPredicate v isCombined)
       (pKripkeEvidence (pRevise pw₁ pw₂) pphi) := by
   rw [langDiamond_spec]
-  exact ⟨_, wmFullLangReduces_kripkeEvidenceAdd v hkr pw₁ pw₂ pphi, ⟨_, _, rfl⟩⟩
+  exact ⟨_, langReduces_to_semantic _
+    (wmFullLangReduces_kripkeEvidenceAdd v hkr pw₁ pw₂ pphi), ⟨_, _, rfl⟩⟩
 
 /-- ◇(isCombined) for generic evidence at generic-carrier vertices. -/
 theorem full_diamond_genericDecomposable (v : WMFullVertex)
     (hca : v.carrier = .generic) (pw₁ pw₂ pq : Pattern) :
-    langDiamond (wmFullVertexLanguageDef v) isCombined
+    langDiamond (wmFullVertexLanguageDef v) (wmFullPredicate v isCombined)
       (pGenericEvidence (pRevise pw₁ pw₂) pq) := by
   rw [langDiamond_spec]
-  exact ⟨_, wmFullLangReduces_genericEvidenceAdd v hca pw₁ pw₂ pq, ⟨_, _, rfl⟩⟩
+  exact ⟨_, langReduces_to_semantic _
+    (wmFullLangReduces_genericEvidenceAdd v hca pw₁ pw₂ pq), ⟨_, _, rfl⟩⟩
 
 /-! ## Section 10: Diamond Chaining (Multi-Step)
 
@@ -421,7 +512,8 @@ theorem chain_evidence_add_nested (v : WMExtVertex) (pw₁ pw₂ pw₃ pq : Patt
     LangReducesStar (wmExtVertexLanguageDef v)
       (pExtract (pRevise (pRevise pw₁ pw₂) pw₃) pq)
       (pCombine (pExtract (pRevise pw₁ pw₂) pq) (pExtract pw₃ pq)) :=
-  LangReducesStar.single (wmLangReduces_evidenceAdd v (pRevise pw₁ pw₂) pw₃ pq)
+  LangReducesStar.single (langReduces_to_semantic _
+    (wmLangReduces_evidenceAdd v (pRevise pw₁ pw₂) pw₃ pq))
 
 /-- Two-step revision chain: `Revise(Revise(W₁,W₂),W₃)` can be reassociated
     then the inner revision can be commuted, reaching
@@ -430,14 +522,16 @@ theorem chain_assoc_then_comm (v : WMExtVertex) (pw₁ pw₂ pw₃ : Pattern) :
     LangReducesStar (wmExtVertexLanguageDef v)
       (pRevise (pRevise pw₁ pw₂) pw₃)
       (pRevise pw₁ (pRevise pw₂ pw₃)) :=
-  LangReducesStar.single (wmLangReduces_revisionAssoc v pw₁ pw₂ pw₃)
+  LangReducesStar.single (langReduces_to_semantic _
+    (wmLangReduces_revisionAssoc v pw₁ pw₂ pw₃))
 
 /-- Full-vertex version of two-step evidence-add chain. -/
 theorem full_chain_evidence_add_nested (v : WMFullVertex) (pw₁ pw₂ pw₃ pq : Pattern) :
     LangReducesStar (wmFullVertexLanguageDef v)
       (pExtract (pRevise (pRevise pw₁ pw₂) pw₃) pq)
       (pCombine (pExtract (pRevise pw₁ pw₂) pq) (pExtract pw₃ pq)) :=
-  LangReducesStar.single (wmFullLangReduces_evidenceAdd v (pRevise pw₁ pw₂) pw₃ pq)
+  LangReducesStar.single (langReduces_to_semantic _
+    (wmFullLangReduces_evidenceAdd v (pRevise pw₁ pw₂) pw₃ pq))
 
 /-! ## Section 10b: Fully Nested Chain via Context Closure
 
@@ -450,14 +544,14 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
-/-- BinaryEvidence-add fires in the cong-extended calculus (lifting raw step). -/
+/-- BinaryEvidence-add fires in the cong-extended calculus (lifting a root step). -/
 theorem wmCongLangReduces_evidenceAdd (v : WMExtVertex) (pw₁ pw₂ pq : Pattern) :
     langReduces (wmExtVertexLanguageDefWithCong v)
       (pExtract (pRevise pw₁ pw₂) pq)
       (pCombine (pExtract pw₁ pq) (pExtract pw₂ pq)) :=
-  congReduces_of_rawReduces_ext v _ _ (wmLangReduces_evidenceAdd v pw₁ pw₂ pq)
+  congReduces_of_reduces_ext v _ _ (wmLangReduces_evidenceAdd v pw₁ pw₂ pq)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Congruence on left Combine argument using `ruleCombineCongLeft`.
     The authored contextual premise is discharged by the evidence-add step
     in the same least contextual relation. -/
@@ -492,34 +586,36 @@ theorem wmLangReduces_combineCongLeft_evidenceAdd (v : WMExtVertex)
   · simp [matchPattern]
   · simp [bs, bs0, mergeBindings]
   · -- Applying the rule contractum yields the contextual target.
-    simp [bs, ruleCombineCongLeft, pCombine,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
-      applyBindings]
+    rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_applyBindings
+      _ ruleCombineCongLeft bs (by decide +kernel)]
+    simp [bs, ruleCombineCongLeft, pCombine, applyBindings]
 
 /-- Fully nested two-step chain:
     `Extract(Revise(Revise(W₁,W₂), W₃), q)` reduces in two steps to
     `Combine(Combine(Extract(W₁,q), Extract(W₂,q)), Extract(W₃,q))`
     in the cong-extended calculus.
 
-    Step 1: evidence-add on outer Revise (raw rule, lifted).
+    Step 1: evidence-add on outer Revise (a root step, lifted).
     Step 2: `ruleCombineCongLeft` with inner evidence-add as witness. -/
 theorem chain_evidence_add_fully_nested (v : WMExtVertex) (pw₁ pw₂ pw₃ pq : Pattern) :
     LangReducesStar (wmExtVertexLanguageDefWithCong v)
       (pExtract (pRevise (pRevise pw₁ pw₂) pw₃) pq)
       (pCombine (pCombine (pExtract pw₁ pq) (pExtract pw₂ pq)) (pExtract pw₃ pq)) :=
   LangReducesStar.step
-    (wmCongLangReduces_evidenceAdd v (pRevise pw₁ pw₂) pw₃ pq)
+    (langReduces_to_semantic _
+      (wmCongLangReduces_evidenceAdd v (pRevise pw₁ pw₂) pw₃ pq))
     (LangReducesStar.single
-      (wmLangReduces_combineCongLeft_evidenceAdd v pw₁ pw₂ pw₃ pq))
+      (langReduces_to_semantic _
+        (wmLangReduces_combineCongLeft_evidenceAdd v pw₁ pw₂ pw₃ pq)))
 
 /-- Full-vertex: evidence-add in cong-extended calculus. -/
 theorem wmCongFullLangReduces_evidenceAdd (v : WMFullVertex) (pw₁ pw₂ pq : Pattern) :
     langReduces (wmFullVertexLanguageDefWithCong v)
       (pExtract (pRevise pw₁ pw₂) pq)
       (pCombine (pExtract pw₁ pq) (pExtract pw₂ pq)) :=
-  congReduces_of_rawReduces_full v _ _ (wmFullLangReduces_evidenceAdd v pw₁ pw₂ pq)
+  congReduces_of_reduces_full v _ _ (wmFullLangReduces_evidenceAdd v pw₁ pw₂ pq)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Full-vertex: congruence on left Combine via evidence-add. -/
 theorem wmFullLangReduces_combineCongLeft_evidenceAdd (v : WMFullVertex)
     (pw₁ pw₂ pw₃ pq : Pattern) :
@@ -549,9 +645,9 @@ theorem wmFullLangReduces_combineCongLeft_evidenceAdd (v : WMFullVertex)
       (wmCongFullLangReduces_evidenceAdd v pw₁ pw₂ pq)
   · simp [matchPattern]
   · simp [bs, bs0, mergeBindings]
-  · simp [bs, ruleCombineCongLeft, pCombine,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
-      applyBindings]
+  · rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_applyBindings
+      _ ruleCombineCongLeft bs (by decide +kernel)]
+    simp [bs, ruleCombineCongLeft, pCombine, applyBindings]
 
 /-- Full-vertex: fully nested two-step chain via context closure. -/
 theorem full_chain_evidence_add_fully_nested (v : WMFullVertex) (pw₁ pw₂ pw₃ pq : Pattern) :
@@ -559,38 +655,40 @@ theorem full_chain_evidence_add_fully_nested (v : WMFullVertex) (pw₁ pw₂ pw�
       (pExtract (pRevise (pRevise pw₁ pw₂) pw₃) pq)
       (pCombine (pCombine (pExtract pw₁ pq) (pExtract pw₂ pq)) (pExtract pw₃ pq)) :=
   LangReducesStar.step
-    (wmCongFullLangReduces_evidenceAdd v (pRevise pw₁ pw₂) pw₃ pq)
+    (langReduces_to_semantic _
+      (wmCongFullLangReduces_evidenceAdd v (pRevise pw₁ pw₂) pw₃ pq))
     (LangReducesStar.single
-      (wmFullLangReduces_combineCongLeft_evidenceAdd v pw₁ pw₂ pw₃ pq))
+      (langReduces_to_semantic _
+        (wmFullLangReduces_combineCongLeft_evidenceAdd v pw₁ pw₂ pw₃ pq)))
 
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Guarded+cong: evidence-add fires (core rule, premises = []). -/
-theorem wmGuardedCongLangReduces_evidenceAdd (relEnv : RelationEnv)
+set_option backward.isDefEq.respectTransparency false in
+/-- With congruence, under any relation environment: evidence-add fires (core rule, premises = []). -/
+theorem wmCongLangReducesUsing_evidenceAdd (relEnv : RelationEnv)
     (v : WMExtVertex) (pw₁ pw₂ pq : Pattern) :
-    langReducesUsing relEnv (wmExtVertexLanguageDefGuardedWithCong v)
+    langReducesUsing relEnv (wmExtVertexLanguageDefWithCong v)
       (pExtract (pRevise pw₁ pw₂) pq)
       (pCombine (pExtract pw₁ pq) (pExtract pw₂ pq)) := by
   unfold langReducesUsing
   let bs : Bindings := [("q", pq), ("W2", pw₂), ("W1", pw₁)]
   refine step_of_rule
-    (relEnv := relEnv) (lang := wmExtVertexLanguageDefGuardedWithCong v)
+    (relEnv := relEnv) (lang := wmExtVertexLanguageDefWithCong v)
     (rule := ruleEvidenceAdd) (initialBindings := bs) (finalBindings := bs)
     ?hr ?hmatch (by exact .nil) ?hprem ?happly
-  · exact guardedRules_subset_guardedCongRules_ext v _
-      (coreRules_subset_wmExtVertexGuarded v _ (by simp [coreRules]))
+  · exact rules_subset_congRules_ext v _
+      (coreRules_subset_wmExtVertex v _ (by simp [coreRules]))
   · simp [bs, ruleEvidenceAdd, pExtract, pRevise,
       Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule,
       matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleEvidenceAdd, applyPremisesWithEnv]
-  · simp [bs, ruleEvidenceAdd, pExtract, pCombine,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
-      applyBindings]
+  · rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_applyBindings
+      _ ruleEvidenceAdd bs (by decide +kernel)]
+    simp [bs, ruleEvidenceAdd, pExtract, pCombine, applyBindings]
 
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Guarded+cong: congruence on left Combine via evidence-add. -/
-theorem wmGuardedCongLangReduces_combineCongLeft_evidenceAdd (relEnv : RelationEnv)
+set_option backward.isDefEq.respectTransparency false in
+/-- With congruence, under any relation environment: congruence on left Combine via evidence-add. -/
+theorem wmCongLangReducesUsing_combineCongLeft_evidenceAdd (relEnv : RelationEnv)
     (v : WMExtVertex) (pw₁ pw₂ pw₃ pq : Pattern) :
-    langReducesUsing relEnv (wmExtVertexLanguageDefGuardedWithCong v)
+    langReducesUsing relEnv (wmExtVertexLanguageDefWithCong v)
       (pCombine (pExtract (pRevise pw₁ pw₂) pq) (pExtract pw₃ pq))
       (pCombine (pCombine (pExtract pw₁ pq) (pExtract pw₂ pq)) (pExtract pw₃ pq)) := by
   unfold langReducesUsing
@@ -599,7 +697,7 @@ theorem wmGuardedCongLangReduces_combineCongLeft_evidenceAdd (relEnv : RelationE
                          ("e2", pExtract pw₃ pq),
                          ("e1", pExtract (pRevise pw₁ pw₂) pq)]
   refine step_of_single_congruence_rule
-    (lang := wmExtVertexLanguageDefGuardedWithCong v)
+    (lang := wmExtVertexLanguageDefWithCong v)
     (rule := ruleCombineCongLeft)
     (initialBindings := bs0) (finalBindings := bs)
     (premiseBindings :=
@@ -607,33 +705,37 @@ theorem wmGuardedCongLangReduces_combineCongLeft_evidenceAdd (relEnv : RelationE
     (premiseSource := .fvar "e1") (premiseTarget := .fvar "e1p")
     (candidate := pCombine (pExtract pw₁ pq) (pExtract pw₂ pq))
     ?hr ?hmatch rfl ?hrecursive ?hpremiseMatch ?hmerge ?happly
-  · simp only [wmExtVertexLanguageDefGuardedWithCong, List.mem_append]
+  · simp only [wmExtVertexLanguageDefWithCong, List.mem_append]
     right; simp [coreCongruenceRules]
   · simp [bs0, ruleCombineCongLeft, pCombine,
       Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule,
       matchPattern, matchArgs, mergeBindings]
   · simpa [bs0, applyBindings, langReducesUsing] using
-      (wmGuardedCongLangReduces_evidenceAdd relEnv v pw₁ pw₂ pq)
+      (wmCongLangReducesUsing_evidenceAdd relEnv v pw₁ pw₂ pq)
   · simp [matchPattern]
   · simp [bs, bs0, mergeBindings]
-  · simp [bs, ruleCombineCongLeft, pCombine,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
-      applyBindings]
+  · rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_applyBindings
+      _ ruleCombineCongLeft bs (by decide +kernel)]
+    simp [bs, ruleCombineCongLeft, pCombine, applyBindings]
 
-/-- Guarded+cong: fully nested two-step chain via context closure.
+/-- With congruence: fully nested two-step chain via context closure.
     Both evidence-add (core rule, empty premises) and the congruence premise
     are `relEnv`-independent, so the chain fires at `RelationEnv.empty` too.
-    This gives a `LangReducesStar` (plain multi-step) in the guarded+cong
+    This gives a `LangReducesStar` (plain multi-step) in the congruence-extended
     calculus. -/
-theorem guarded_chain_evidence_add_fully_nested
+theorem chain_evidence_add_fully_nested_using
     (v : WMExtVertex) (pw₁ pw₂ pw₃ pq : Pattern) :
-    LangReducesStar (wmExtVertexLanguageDefGuardedWithCong v)
+    LangReducesStar (wmExtVertexLanguageDefWithCong v)
       (pExtract (pRevise (pRevise pw₁ pw₂) pw₃) pq)
       (pCombine (pCombine (pExtract pw₁ pq) (pExtract pw₂ pq)) (pExtract pw₃ pq)) :=
   LangReducesStar.step
-    (wmGuardedCongLangReduces_evidenceAdd RelationEnv.empty v (pRevise pw₁ pw₂) pw₃ pq)
+    (langReducesUsing_to_semantic RelationEnv.empty _
+      (wmCongLangReducesUsing_evidenceAdd
+        RelationEnv.empty v (pRevise pw₁ pw₂) pw₃ pq))
     (LangReducesStar.single
-      (wmGuardedCongLangReduces_combineCongLeft_evidenceAdd RelationEnv.empty v pw₁ pw₂ pw₃ pq))
+      (langReducesUsing_to_semantic RelationEnv.empty _
+        (wmCongLangReducesUsing_combineCongLeft_evidenceAdd
+          RelationEnv.empty v pw₁ pw₂ pw₃ pq)))
 
 /-! ## Section 11: WM Barbs (Process-Algebraic Observables)
 
@@ -644,7 +746,7 @@ when `Extract(W, q)` can reduce to a non-zero combined result. -/
 /-- A WM state exhibits evidence for query `q` when it can be extracted
     and combined into non-zero evidence. -/
 def wmHasEvidenceBarb (lang : LanguageDef) (p : Pattern) (q : Pattern) : Prop :=
-  ∃ e, langReduces lang (pExtract p q) e ∧ ¬ isZeroEvidence e
+  ∃ e, langSemanticReduces lang (pExtract p q) e ∧ ¬ isZeroEvidence e
 
 /-- Weak evidence barb: reachable via multi-step reduction. -/
 def wmHasWeakEvidenceBarb (lang : LanguageDef) (p : Pattern) (q : Pattern) : Prop :=
@@ -657,7 +759,7 @@ theorem wmRevisedState_evidenceBarb (v : WMExtVertex) (pw₁ pw₂ pq : Pattern)
     (hne : ¬ isZeroEvidence (pCombine (pExtract pw₁ pq) (pExtract pw₂ pq))) :
     wmHasEvidenceBarb (wmExtVertexLanguageDef v) (pRevise pw₁ pw₂) pq :=
   ⟨pCombine (pExtract pw₁ pq) (pExtract pw₂ pq),
-   wmLangReduces_evidenceAdd v pw₁ pw₂ pq, hne⟩
+   langReduces_to_semantic _ (wmLangReduces_evidenceAdd v pw₁ pw₂ pq), hne⟩
 
 /-! ## Section 12: Full-Vertex Galois Adjunction Corollaries
 
@@ -666,88 +768,108 @@ extension-specific predicates. -/
 
 /-- Overlap adjunction at overlap-aware vertices. -/
 theorem wmFullCalc_overlap_safety (v : WMFullVertex)
-    (_hov : v.overlap = .overlapAware) (ψ : Pattern → Prop) :
-    (∀ p, langDiamond (wmFullVertexLanguageDef v) isOverlapCorrected p → ψ p) ↔
-    (∀ p, isOverlapCorrected p → langBox (wmFullVertexLanguageDef v) ψ p) :=
+    (_hov : v.overlap = .overlapAware)
+    (ψ : GSLTTypeSynthesis.EquationPredicate
+      (langGSLT (wmFullVertexLanguageDef v))) :
+    (∀ p, langDiamond (wmFullVertexLanguageDef v)
+      (wmFullPredicate v isOverlapCorrected) p → ψ p) ↔
+    (∀ p, isOverlapCorrected p → langBox (wmFullVertexLanguageDef v)
+      ψ p) :=
   (wmFullCalc_galois v).le_iff_le
 
 /-- Fixpoint adjunction at fixpoint-enabled vertices. -/
-theorem wmFullCalc_fixpoint_safety (v : WMFullVertex) (ψ : Pattern → Prop) :
-    (∀ p, langDiamond (wmFullVertexLanguageDef v) isFixpoint p → ψ p) ↔
-    (∀ p, isFixpoint p → langBox (wmFullVertexLanguageDef v) ψ p) :=
+theorem wmFullCalc_fixpoint_safety (v : WMFullVertex)
+    (ψ : GSLTTypeSynthesis.EquationPredicate
+      (langGSLT (wmFullVertexLanguageDef v))) :
+    (∀ p, langDiamond (wmFullVertexLanguageDef v)
+      (wmFullPredicate v isFixpoint) p → ψ p) ↔
+    (∀ p, isFixpoint p → langBox (wmFullVertexLanguageDef v)
+      ψ p) :=
   (wmFullCalc_galois v).le_iff_le
 
 /-- Anti-hallucination adjunction at conserving vertices. -/
-theorem wmFullCalc_conservation_safety (v : WMFullVertex) (ψ : Pattern → Prop) :
-    (∀ p, langDiamond (wmFullVertexLanguageDef v) isZeroEvidence p → ψ p) ↔
-    (∀ p, isZeroEvidence p → langBox (wmFullVertexLanguageDef v) ψ p) :=
+theorem wmFullCalc_conservation_safety (v : WMFullVertex)
+    (ψ : GSLTTypeSynthesis.EquationPredicate
+      (langGSLT (wmFullVertexLanguageDef v))) :
+    (∀ p, langDiamond (wmFullVertexLanguageDef v)
+      (wmFullPredicate v isZeroEvidence) p → ψ p) ↔
+    (∀ p, isZeroEvidence p → langBox (wmFullVertexLanguageDef v)
+      ψ p) :=
   (wmFullCalc_galois v).le_iff_le
 
 /-- Full decomposability adjunction. -/
-theorem wmFullCalc_decomposability_safety (v : WMFullVertex) (ψ : Pattern → Prop) :
-    (∀ p, langDiamond (wmFullVertexLanguageDef v) isCombined p → ψ p) ↔
-    (∀ p, isCombined p → langBox (wmFullVertexLanguageDef v) ψ p) :=
+theorem wmFullCalc_decomposability_safety (v : WMFullVertex)
+    (ψ : GSLTTypeSynthesis.EquationPredicate
+      (langGSLT (wmFullVertexLanguageDef v))) :
+    (∀ p, langDiamond (wmFullVertexLanguageDef v)
+      (wmFullPredicate v isCombined) p → ψ p) ↔
+    (∀ p, isCombined p → langBox (wmFullVertexLanguageDef v)
+      ψ p) :=
   (wmFullCalc_galois v).le_iff_le
 
-/-! ## Section 13: Guarded Calculus — Galois Connections
+/-! ## Section 13: Galois Connections under a Relation Environment
 
-The guarded calculus uses `langReducesUsing relEnv` instead of `langReduces`
-(which is `langReducesUsing RelationEnv.empty`). The Galois connection
+Under a relation environment the calculus uses the modulo-equations semantic relation generated
+from `langReducesUsing relEnv`. The Galois connection
 ◇ ⊣ □ holds automatically at any RelationEnv via `langGaloisUsing`. -/
 
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.Match
 
-/-- Galois connection for the guarded 6-axis WM calculus. -/
-theorem wmGuardedCalc_galois (relEnv : RelationEnv) (v : WMExtVertex) :
+/-- Galois connection for the 6-axis WM calculus under a relation environment. -/
+theorem wmCalcUsing_galois (relEnv : RelationEnv) (v : WMExtVertex) :
     GaloisConnection
-      (langDiamondUsing relEnv (wmExtVertexLanguageDefGuarded v))
-      (langBoxUsing relEnv (wmExtVertexLanguageDefGuarded v)) :=
-  langGaloisUsing relEnv (wmExtVertexLanguageDefGuarded v)
+      (langDiamondUsing relEnv (wmExtVertexLanguageDef v))
+      (langBoxUsing relEnv (wmExtVertexLanguageDef v)) :=
+  langGaloisUsing relEnv (wmExtVertexLanguageDef v)
 
-/-- Galois connection for the guarded 13-axis WM calculus. -/
-theorem wmGuardedFullCalc_galois (relEnv : RelationEnv) (v : WMFullVertex) :
+/-- Galois connection for the 13-axis WM calculus under a relation environment. -/
+theorem wmFullCalcUsing_galois (relEnv : RelationEnv) (v : WMFullVertex) :
     GaloisConnection
-      (langDiamondUsing relEnv (wmFullVertexLanguageDefGuarded v))
-      (langBoxUsing relEnv (wmFullVertexLanguageDefGuarded v)) :=
-  langGaloisUsing relEnv (wmFullVertexLanguageDefGuarded v)
+      (langDiamondUsing relEnv (wmFullVertexLanguageDef v))
+      (langBoxUsing relEnv (wmFullVertexLanguageDef v)) :=
+  langGaloisUsing relEnv (wmFullVertexLanguageDef v)
 
-/-- OSLF type system for guarded 6-axis WM vertex. -/
-noncomputable def wmExtVertexOSLFGuarded (relEnv : RelationEnv) (v : WMExtVertex) :=
-  langOSLFUsing relEnv (wmExtVertexLanguageDefGuarded v)
+/-- OSLF type system for a 6-axis WM vertex under a relation environment. -/
+noncomputable def wmExtVertexOSLFUsing (relEnv : RelationEnv) (v : WMExtVertex) :=
+  langOSLFUsing relEnv (wmExtVertexLanguageDef v)
 
-/-- OSLF type system for guarded 13-axis WM vertex. -/
-noncomputable def wmFullVertexOSLFGuarded (relEnv : RelationEnv) (v : WMFullVertex) :=
-  langOSLFUsing relEnv (wmFullVertexLanguageDefGuarded v)
+/-- OSLF type system for a 13-axis WM vertex under a relation environment. -/
+noncomputable def wmFullVertexOSLFUsing (relEnv : RelationEnv) (v : WMFullVertex) :=
+  langOSLFUsing relEnv (wmFullVertexLanguageDef v)
 
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Core rules fire in the guarded calculus (at any RelationEnv),
+set_option backward.isDefEq.respectTransparency false in
+/-- Core rules fire under any RelationEnv,
     since core rules have `premises = []`. -/
-theorem wmGuardedLangReduces_evidenceAdd (relEnv : RelationEnv)
+theorem wmLangReducesUsing_evidenceAdd (relEnv : RelationEnv)
     (v : WMExtVertex) (pw₁ pw₂ pq : Pattern) :
-    langReducesUsing relEnv (wmExtVertexLanguageDefGuarded v)
+    langReducesUsing relEnv (wmExtVertexLanguageDef v)
       (pExtract (pRevise pw₁ pw₂) pq)
       (pCombine (pExtract pw₁ pq) (pExtract pw₂ pq)) := by
   unfold langReducesUsing
   let bs : Bindings := [("q", pq), ("W2", pw₂), ("W1", pw₁)]
   refine step_of_rule
-    (relEnv := relEnv) (lang := wmExtVertexLanguageDefGuarded v)
+    (relEnv := relEnv) (lang := wmExtVertexLanguageDef v)
     (rule := ruleEvidenceAdd) (initialBindings := bs) (finalBindings := bs)
     ?hr ?hmatch (by exact .nil) ?hprem ?happly
-  · exact coreRules_subset_wmExtVertexGuarded v _ (by simp [coreRules])
+  · exact coreRules_subset_wmExtVertex v _ (by simp [coreRules])
   · simp [bs, ruleEvidenceAdd, pExtract, pRevise,
       Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule,
       matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleEvidenceAdd, applyPremisesWithEnv]
-  · simp [bs, ruleEvidenceAdd, pExtract, pCombine,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
-      applyBindings]
+  · rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_applyBindings
+      _ ruleEvidenceAdd bs (by decide +kernel)]
+    simp [bs, ruleEvidenceAdd, pExtract, pCombine, applyBindings]
 
-/-- Guarded decomposability adjunction. -/
-theorem wmGuardedCalc_decomposability_safety (relEnv : RelationEnv)
-    (v : WMExtVertex) (ψ : Pattern → Prop) :
-    (∀ p, langDiamondUsing relEnv (wmExtVertexLanguageDefGuarded v) isCombined p → ψ p) ↔
-    (∀ p, isCombined p → langBoxUsing relEnv (wmExtVertexLanguageDefGuarded v) ψ p) :=
-  (wmGuardedCalc_galois relEnv v).le_iff_le
+/-- Decomposability adjunction under a relation environment. -/
+theorem wmCalcUsing_decomposability_safety (relEnv : RelationEnv)
+    (v : WMExtVertex)
+    (ψ : GSLTTypeSynthesis.EquationPredicate
+      (langGSLTUsing relEnv (wmExtVertexLanguageDef v))) :
+    (∀ p, langDiamondUsing relEnv (wmExtVertexLanguageDef v)
+      (wmExtPredicateUsing relEnv v isCombined) p → ψ p) ↔
+    (∀ p, isCombined p → langBoxUsing relEnv (wmExtVertexLanguageDef v)
+      ψ p) :=
+  (wmCalcUsing_galois relEnv v).le_iff_le
 
 end Mettapedia.OSLF.Framework.WMCalculusOSLFBridge

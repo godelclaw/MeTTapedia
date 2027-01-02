@@ -1,10 +1,12 @@
-import Mettapedia.KR.ConceptGeometry.EmpiricalIntensionalInformation
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.KR.ConceptOntology.Formation
-import Mettapedia.KR.ConceptOntology.CredalFormation
-import Mettapedia.KR.ConceptOntology.WMBridge
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassing
+module
+
+public import Mettapedia.KR.ConceptGeometry.EmpiricalIntensionalInformation
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.KR.ConceptOntology.Formation
+public import Mettapedia.KR.ConceptOntology.CredalFormation
+public import Mettapedia.KR.ConceptOntology.WMBridge
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassing
 
 /-!
 # Empirical Intensional Information ↔ Tiny Factor-Graph Bridge
@@ -20,18 +22,23 @@ one-factor Boolean factor graph and prove that:
 * the corresponding BP messages and factor belief recover the same local counts.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.KR.ConceptGeometry.IntensionalInheritance
 
 open scoped Classical BigOperators
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.ProbabilityTheory.BayesianNetworks
 
 namespace MembershipCounts
 
-set_option backward.isDefEq.respectTransparency.types false in
-inductive EmpiricalFactor
+inductive EmpiricalFactor where
   | joint
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype EmpiricalFactor where
+  elems := {.joint}
+  complete x := by cases x ; simp
 
 /-- The joint factor scope for the empirical 2x2 table. -/
 def pairScope : Finset MembershipConcept :=
@@ -70,29 +77,11 @@ def pairPotential (c : MembershipCounts) (x : ∀ v ∈ pairScope, Bool) : Nat :
 
 /-- The one-factor graph whose joint potential is exactly the empirical 2x2
 table. -/
-def factorGraph (c : MembershipCounts) : FactorGraph MembershipConcept Nat where
+abbrev factorGraph (c : MembershipCounts) : FactorGraph MembershipConcept Nat where
   stateSpace := fun _ => Bool
   factors := EmpiricalFactor
   scope := fun _ => pairScope
   potential := fun _ => pairPotential c
-
-instance (c : MembershipCounts) : ∀ v : MembershipConcept, Fintype ((factorGraph c).stateSpace v) := by
-  intro _
-  dsimp [factorGraph]
-  infer_instance
-
-instance (c : MembershipCounts) : ∀ v : MembershipConcept, DecidableEq ((factorGraph c).stateSpace v) := by
-  intro _
-  dsimp [factorGraph]
-  infer_instance
-
-instance (c : MembershipCounts) : Fintype (factorGraph c).factors := by
-  dsimp [factorGraph]
-  infer_instance
-
-instance (c : MembershipCounts) : DecidableEq (factorGraph c).factors := by
-  dsimp [factorGraph]
-  infer_instance
 
 instance (c : MembershipCounts) : Fintype (factorGraph c).FullConfig := by
   dsimp [FactorGraph.FullConfig, factorGraph]
@@ -151,7 +140,6 @@ theorem combinedFactor_apply (c : MembershipCounts) (x : (factorGraph c).FullCon
         VariableElimination.FactorGraph.restrict, factorGraph, pairPotential, rawPotential,
         pairScope, hFeature, hWitness]
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem veWeight_eq_pairWeight
     (c : MembershipCounts) (constraints : List (Σ _ : MembershipConcept, Bool)) :
     veWeight c constraints = pairWeight c constraints := by
@@ -184,7 +172,7 @@ theorem veWeight_eq_pairWeight
           · intro hx q hq
             rcases q with ⟨v, b⟩
             cases v <;> exact hx ⟨_, b⟩ hq
-        simp [hSat, combinedFactor_apply, fullConfigEquiv])
+        exact ite_congr (propext hSat) (fun _ => combinedFactor_apply c x) (fun _ => rfl))
   rw [veWeight, VariableElimination.veQueryWeightList_eq_weightOfConstraintsList]
   exact hsum
 
@@ -207,25 +195,21 @@ theorem pairWeight_feature_witness_true (c : MembershipCounts) :
     pairWeight c [⟨MembershipConcept.feature, true⟩, ⟨MembershipConcept.witness, true⟩] = c.both := by
   simp [pairWeight, pairSatisfies, rawPotential, Fintype.sum_prod_type]
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem veWeight_nil (c : MembershipCounts) :
     veWeight c [] = total c := by
   rw [veWeight_eq_pairWeight]
   exact pairWeight_nil c
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem veWeight_witness_true (c : MembershipCounts) :
     veWeight c [⟨MembershipConcept.witness, true⟩] = witnessSupport c := by
   rw [veWeight_eq_pairWeight]
   exact pairWeight_witness_true c
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem veWeight_feature_true (c : MembershipCounts) :
     veWeight c [⟨MembershipConcept.feature, true⟩] = featureSupport c := by
   rw [veWeight_eq_pairWeight]
   exact pairWeight_feature_true c
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem veWeight_feature_witness_true (c : MembershipCounts) :
     veWeight c [⟨MembershipConcept.feature, true⟩, ⟨MembershipConcept.witness, true⟩] = c.both := by
   rw [veWeight_eq_pairWeight]
@@ -303,7 +287,7 @@ noncomputable def witnessMessage (c : MembershipCounts) : Bool → Nat :=
     (MessagePassing.unitVarToFactor (fg := factorGraph c))
     EmpiricalFactor.joint
     MembershipConcept.witness
-    (by simp [factorGraph, pairScope])
+    (by simp [pairScope])
 
 noncomputable def featureMessage (c : MembershipCounts) : Bool → Nat :=
   MessagePassing.factorToVarUpdate
@@ -311,9 +295,8 @@ noncomputable def featureMessage (c : MembershipCounts) : Bool → Nat :=
     (MessagePassing.unitVarToFactor (fg := factorGraph c))
     EmpiricalFactor.joint
     MembershipConcept.feature
-    (by simp [factorGraph, pairScope])
+    (by simp [pairScope])
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem witnessMessage_eq (c : MembershipCounts) :
     witnessMessage c = fun b => if b then witnessSupport c else c.neither + c.featureOnly := by
   funext b
@@ -324,7 +307,7 @@ theorem witnessMessage_eq (c : MembershipCounts) :
       (f := EmpiricalFactor.joint)
       (v := MembershipConcept.witness)
       (u := MembershipConcept.feature)
-      (hv := by simp [factorGraph, pairScope])
+      (hv := by simp [pairScope])
       (hSingle := pairScope_erase_witness)
   have hsum :
       ∀ x_v : Bool,
@@ -335,9 +318,8 @@ theorem witnessMessage_eq (c : MembershipCounts) :
     refine h2.trans ?_
     refine Fintype.sum_congr _ _ ?_
     intro x_u
-    simp [MessagePassing.unitVarToFactor, factorGraph, pairPotential, rawPotential, pairScope,
-      VariableElimination.Factor.extend_apply_eq, VariableElimination.Factor.extend_apply_ne,
-      MessagePassing.singletonOtherScopeAssign]
+    simp [MessagePassing.unitVarToFactor, factorGraph, pairPotential, rawPotential, pairScope]
+    rfl
   cases b with
   | false =>
       rw [hsum]
@@ -346,7 +328,6 @@ theorem witnessMessage_eq (c : MembershipCounts) :
       rw [hsum]
       simp [rawPotential, witnessSupport, add_comm]
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem featureMessage_eq (c : MembershipCounts) :
     featureMessage c = fun b => if b then featureSupport c else c.neither + c.witnessOnly := by
   funext b
@@ -357,7 +338,7 @@ theorem featureMessage_eq (c : MembershipCounts) :
       (f := EmpiricalFactor.joint)
       (v := MembershipConcept.feature)
       (u := MembershipConcept.witness)
-      (hv := by simp [factorGraph, pairScope])
+      (hv := by simp [pairScope])
       (hSingle := pairScope_erase_feature)
   have hsum :
       ∀ x_v : Bool,
@@ -368,9 +349,8 @@ theorem featureMessage_eq (c : MembershipCounts) :
     refine h2.trans ?_
     refine Fintype.sum_congr _ _ ?_
     intro x_u
-    simp [MessagePassing.unitVarToFactor, factorGraph, pairPotential, rawPotential, pairScope,
-      VariableElimination.Factor.extend_apply_eq, VariableElimination.Factor.extend_apply_ne,
-      MessagePassing.singletonOtherScopeAssign]
+    simp [MessagePassing.unitVarToFactor, factorGraph, pairPotential, rawPotential, pairScope]
+    rfl
   cases b with
   | false =>
       rw [hsum]
@@ -587,7 +567,6 @@ theorem witnessPrior_eq_bpMessage_ratio (t : FiniteWitnessFeatureTable) :
     witnessPrior t = (witnessMessage t true : ℝ) / veWeight t [] := by
   exact MembershipCounts.priorProbWitness_eq_bpMessage_ratio (toMembershipCounts t)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Generic finite-table BP bridge: the feature-to-witness conditional strength
 is recovered by the BP factor-belief/message ratio on the translated graph. -/
 theorem featureToWitnessStrength_eq_bp_ratio (t : FiniteWitnessFeatureTable) :
@@ -596,9 +575,7 @@ theorem featureToWitnessStrength_eq_bp_ratio (t : FiniteWitnessFeatureTable) :
         0
       else
         (jointFactorBelief t (ttJointAssign t) : ℝ) / featureMessage t true := by
-  simpa [featureToWitnessStrength, featureMessage, jointFactorBelief,
-    ttJointAssign, toMembershipCounts] using
-    MembershipCounts.extensionalInheritance_eq_bp_ratio (toMembershipCounts t)
+  exact MembershipCounts.extensionalInheritance_eq_bp_ratio (toMembershipCounts t)
 
 end FiniteWitnessFeatureTable
 
@@ -614,10 +591,13 @@ namespace FiniteFeatureWitnessCountTable
 
 variable {Feature Witness : Type} [Fintype Feature] [Fintype Witness]
 
-set_option backward.isDefEq.respectTransparency.types false in
-inductive CountFactor
+inductive CountFactor where
   | joint
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype CountFactor where
+  elems := {.joint}
+  complete x := by cases x ; simp
 
 /-- Total mass of the finite feature/witness count table. -/
 noncomputable def total (t : FiniteFeatureWitnessCountTable Feature Witness) : Nat :=
@@ -762,13 +742,12 @@ theorem combinedFactor_apply
     VariableElimination.Factor.ofGraph, VariableElimination.FactorGraph.fullAssign,
     VariableElimination.FactorGraph.restrict, factorGraph, MembershipCounts.pairScope]
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem veWeight_eq_pairWeight
     (t : FiniteFeatureWitnessCountTable Feature Witness)
     (constraints : List (Σ v : MembershipConcept, (factorGraph t).stateSpace v)) :
     veWeight t constraints = pairWeight t constraints := by
   classical
-  letI : Fintype (factorGraph t).FullConfig :=
+  let : Fintype (factorGraph t).FullConfig :=
     t.instFintypeFullConfigMembershipConceptNatFactorGraph
   have hsum :
       (∑ x : (factorGraph t).FullConfig,
@@ -812,8 +791,8 @@ theorem veWeight_eq_pairWeight
           (if pairSatisfies t constraints ((fullConfigEquiv t) x) then
             t.count ((fullConfigEquiv t) x).1 ((fullConfigEquiv t) x).2
           else 0)
-      rw [if_pos hRaw, if_pos hp']
-      simpa [fullConfigEquiv] using hpot
+      rw [ite_eq_left hRaw, ite_eq_left hp']
+      exact hpot
     · have hp' : ¬ pairSatisfies t constraints ((fullConfigEquiv t) x) :=
         fun hp' => hRaw (hSat.mpr hp')
       change
@@ -825,7 +804,7 @@ theorem veWeight_eq_pairWeight
           (if pairSatisfies t constraints ((fullConfigEquiv t) x) then
             t.count ((fullConfigEquiv t) x).1 ((fullConfigEquiv t) x).2
           else 0)
-      rw [if_neg hRaw, if_neg hp']
+      rw [ite_eq_right hRaw, ite_eq_right hp']
   simpa [veWeight, pairWeight, combinedFactor, factors] using hsum
 
 theorem pairWeight_nil (t : FiniteFeatureWitnessCountTable Feature Witness) :
@@ -842,7 +821,6 @@ theorem pairWeight_witness
     pairWeight t [⟨MembershipConcept.witness, witness⟩] = witnessSupport t witness := by
   simp [pairWeight, pairSatisfies, witnessSupport, Fintype.sum_prod_type]
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem pairWeight_feature_witness
     (t : FiniteFeatureWitnessCountTable Feature Witness)
     (feature : Feature) (witness : Witness) :
@@ -863,7 +841,8 @@ theorem pairWeight_feature_witness
       · exact hx ⟨MembershipConcept.witness, witness⟩ (by simp)
     · rintro ⟨rfl, rfl⟩ q hq
       rcases q with ⟨v, y⟩
-      cases v <;> simp at hq <;> simp [hq]
+      cases v <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+      all_goals rcases hq with hq | hq <;> cases hq ; rfl
   rw [pairWeight, Fintype.sum_prod_type]
   simp_rw [hSat]
   have hInner :
@@ -963,7 +942,6 @@ noncomputable def featureMessage
     MembershipConcept.feature
     (by simp [factorGraph, MembershipCounts.pairScope])
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem witnessMessage_eq
     (t : FiniteFeatureWitnessCountTable Feature Witness) :
     witnessMessage t = fun witness => witnessSupport t witness := by
@@ -981,11 +959,9 @@ theorem witnessMessage_eq
   refine (congrArg (fun φ => φ witness) h).trans ?_
   refine Fintype.sum_congr _ _ ?_
   intro feature
-  simp [MessagePassing.unitVarToFactor, factorGraph, MembershipCounts.pairScope,
-    VariableElimination.Factor.extend_apply_eq, VariableElimination.Factor.extend_apply_ne,
-    MessagePassing.singletonOtherScopeAssign]
+  simp [MessagePassing.unitVarToFactor, factorGraph, MembershipCounts.pairScope]
+  rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem featureMessage_eq
     (t : FiniteFeatureWitnessCountTable Feature Witness) :
     featureMessage t = fun feature => featureSupport t feature := by
@@ -1003,9 +979,8 @@ theorem featureMessage_eq
   refine (congrArg (fun φ => φ feature) h).trans ?_
   refine Fintype.sum_congr _ _ ?_
   intro witness
-  simp [MessagePassing.unitVarToFactor, factorGraph, MembershipCounts.pairScope,
-    VariableElimination.Factor.extend_apply_eq, VariableElimination.Factor.extend_apply_ne,
-    MessagePassing.singletonOtherScopeAssign]
+  simp [MessagePassing.unitVarToFactor, factorGraph, MembershipCounts.pairScope]
+  rfl
 
 theorem witnessMessage_value
     (t : FiniteFeatureWitnessCountTable Feature Witness) (witness : Witness) :
@@ -1088,22 +1063,22 @@ section FinitePairBridge
 
 variable {Carrier Obj Attr : Type*} [Fintype Obj] [Nonempty Obj]
 
-private abbrev NeitherRegion
+abbrev NeitherRegion
     (I : Mettapedia.KR.ConceptGeometry.AbstractInheritance.Interpretation Carrier Obj Attr)
     (feature witness : Carrier) :=
   {x : Obj // x ∉ (I.meaning feature).extent ∧ x ∉ (I.meaning witness).extent}
 
-private abbrev WitnessOnlyRegion
+abbrev WitnessOnlyRegion
     (I : Mettapedia.KR.ConceptGeometry.AbstractInheritance.Interpretation Carrier Obj Attr)
     (feature witness : Carrier) :=
   {x : Obj // x ∉ (I.meaning feature).extent ∧ x ∈ (I.meaning witness).extent}
 
-private abbrev FeatureOnlyRegion
+abbrev FeatureOnlyRegion
     (I : Mettapedia.KR.ConceptGeometry.AbstractInheritance.Interpretation Carrier Obj Attr)
     (feature witness : Carrier) :=
   {x : Obj // x ∈ (I.meaning feature).extent ∧ x ∉ (I.meaning witness).extent}
 
-private abbrev BothRegion
+abbrev BothRegion
     (I : Mettapedia.KR.ConceptGeometry.AbstractInheritance.Interpretation Carrier Obj Attr)
     (feature witness : Carrier) :=
   {x : Obj // x ∈ (I.meaning feature).extent ∧ x ∈ (I.meaning witness).extent}
@@ -1843,7 +1818,6 @@ theorem formedConceptInheritance_exact_via_table
       finitePointwiseLogRatioBits_formedConceptInterpretation_eq_toFiniteWitnessFeatureTable
         (G := G) (M := M) (feature := subConcept) (witness := superConcept)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The same supported formed-concept extensional slice, re-expressed through
 VE and BP on the generated finite witness/feature table. Mixed ASSOC/PAT
 channels are not packaged by this theorem. -/
@@ -1916,22 +1890,22 @@ theorem formedConceptInheritance_exact_via_ve_bp
           FiniteWitnessFeatureTable.featureMessage
             (formedConceptInheritanceTable G M subConcept superConcept) true) := by
   constructor
-  · simpa [formedConceptInheritanceTable] using
+  · exact
       finiteInheritancePrior_formedConceptInterpretation_eq_veWeight_ratio
         (G := G) (M := M) (subConcept := subConcept) (superConcept := superConcept)
   constructor
-  · simpa [formedConceptInheritanceTable] using
+  · exact
       finiteInheritanceStrength_formedConceptInterpretation_eq_veWeight_ratio
         (G := G) (M := M) (subConcept := subConcept) (superConcept := superConcept)
   constructor
-  · simpa [formedConceptInheritanceTable] using
+  · exact
       finiteInheritanceLogRatioBits_formedConceptInterpretation_eq_veQueryScore
         (G := G) (M := M) (subConcept := subConcept) (superConcept := superConcept)
   constructor
-  · simpa [formedConceptInheritanceTable] using
+  · exact
       finiteInheritancePrior_formedConceptInterpretation_eq_bpRatio
         (G := G) (M := M) (subConcept := subConcept) (superConcept := superConcept)
-  · simpa [formedConceptInheritanceTable] using
+  · exact
       finiteInheritanceStrength_formedConceptInterpretation_eq_bpRatio
         (G := G) (M := M) (subConcept := subConcept) (superConcept := superConcept)
 
@@ -2189,7 +2163,6 @@ theorem lowerFormedConceptInheritance_exact_via_table
         (Γ := Γ) (M := M) (feature := subConcept) (witness := superConcept)
 
 omit [Fintype Gate] [Nonempty Gate] in
-set_option backward.isDefEq.respectTransparency.types false in
 theorem lowerFormedConceptInheritance_exact_via_ve_bp
     (Γ : Gate → Mettapedia.KR.ConceptOntology.EvidenceGate Q)
     (M : Obj → Attr → Q)
@@ -2260,22 +2233,22 @@ theorem lowerFormedConceptInheritance_exact_via_ve_bp
           FiniteWitnessFeatureTable.featureMessage
             (lowerCredalConceptInheritanceTable Γ M subConcept superConcept) true) := by
   constructor
-  · simpa [lowerCredalConceptInheritanceTable] using
+  · exact
       finiteInheritancePrior_lowerFormedConceptInterpretation_eq_veWeight_ratio
         (Γ := Γ) (M := M) (subConcept := subConcept) (superConcept := superConcept)
   constructor
-  · simpa [lowerCredalConceptInheritanceTable] using
+  · exact
       finiteInheritanceStrength_lowerFormedConceptInterpretation_eq_veWeight_ratio
         (Γ := Γ) (M := M) (subConcept := subConcept) (superConcept := superConcept)
   constructor
-  · simpa [lowerCredalConceptInheritanceTable] using
+  · exact
       finiteInheritanceLogRatioBits_lowerFormedConceptInterpretation_eq_veQueryScore
         (Γ := Γ) (M := M) (subConcept := subConcept) (superConcept := superConcept)
   constructor
-  · simpa [lowerCredalConceptInheritanceTable] using
+  · exact
       finiteInheritancePrior_lowerFormedConceptInterpretation_eq_bpRatio
         (Γ := Γ) (M := M) (subConcept := subConcept) (superConcept := superConcept)
-  · simpa [lowerCredalConceptInheritanceTable] using
+  · exact
       finiteInheritanceStrength_lowerFormedConceptInterpretation_eq_bpRatio
         (Γ := Γ) (M := M) (subConcept := subConcept) (superConcept := superConcept)
 
@@ -2576,7 +2549,6 @@ theorem upperFormedConceptInheritance_exact_via_table
         (Γ := Γ) (M := M) (feature := subConcept) (witness := superConcept)
 
 omit [Fintype Gate] [Nonempty Gate] in
-set_option backward.isDefEq.respectTransparency.types false in
 theorem upperFormedConceptInheritance_exact_via_ve_bp
     (Γ : Gate → EvidenceGate Q)
     (M : Obj → Attr → Q)
@@ -2646,22 +2618,22 @@ theorem upperFormedConceptInheritance_exact_via_ve_bp
           FiniteWitnessFeatureTable.featureMessage
             (upperCredalConceptInheritanceTable Γ M subConcept superConcept) true) := by
   constructor
-  · simpa [upperCredalConceptInheritanceTable] using
+  · exact
       finiteInheritancePrior_upperFormedConceptInterpretation_eq_veWeight_ratio
         (Γ := Γ) (M := M) (subConcept := subConcept) (superConcept := superConcept)
   constructor
-  · simpa [upperCredalConceptInheritanceTable] using
+  · exact
       finiteInheritanceStrength_upperFormedConceptInterpretation_eq_veWeight_ratio
         (Γ := Γ) (M := M) (subConcept := subConcept) (superConcept := superConcept)
   constructor
-  · simpa [upperCredalConceptInheritanceTable] using
+  · exact
       finiteInheritanceLogRatioBits_upperFormedConceptInterpretation_eq_veQueryScore
         (Γ := Γ) (M := M) (subConcept := subConcept) (superConcept := superConcept)
   constructor
-  · simpa [upperCredalConceptInheritanceTable] using
+  · exact
       finiteInheritancePrior_upperFormedConceptInterpretation_eq_bpRatio
         (Γ := Γ) (M := M) (subConcept := subConcept) (superConcept := superConcept)
-  · simpa [upperCredalConceptInheritanceTable] using
+  · exact
       finiteInheritanceStrength_upperFormedConceptInterpretation_eq_bpRatio
         (Γ := Γ) (M := M) (subConcept := subConcept) (superConcept := superConcept)
 
@@ -2944,7 +2916,7 @@ theorem lowerEnvelope_credalInheritanceGamble_eq
   by_cases hPrecise : credallyPreciseInheritance Γ M subConcept superConcept
   · rcases hPrecise with ⟨hSubLower, hSuperLower⟩
     apply le_antisymm
-    · rw [if_pos ⟨hSubLower, hSuperLower⟩]
+    · rw [ite_eq_left ⟨hSubLower, hSuperLower⟩]
       obtain ⟨g₀⟩ := ‹Nonempty Gate›
       have hmem :
           PrecisePrevision.dirac (g₀, g₀) ∈ gateCredalSet (Gate := Gate × Gate) :=
@@ -2963,7 +2935,7 @@ theorem lowerEnvelope_credalInheritanceGamble_eq
         (credalInheritanceGamble Γ M subConcept superConcept)
       intro P hP
       rcases hP with ⟨gs, rfl⟩
-      rw [if_pos ⟨hSubLower, hSuperLower⟩]
+      rw [ite_eq_left ⟨hSubLower, hSuperLower⟩]
       simp [credalInheritanceGamble, hSubLower gs.1, hSuperLower gs.2]
   · have hWitness :
         ∃ gs : Gate × Gate,
@@ -2975,7 +2947,7 @@ theorem lowerEnvelope_credalInheritanceGamble_eq
       exact ⟨fun g => (hNoWitness (g, Classical.choice ‹Nonempty Gate›)).1,
         fun g => (hNoWitness (Classical.choice ‹Nonempty Gate›, g)).2⟩
     apply le_antisymm
-    · rw [if_neg hPrecise]
+    · rw [ite_eq_right hPrecise]
       rcases hWitness with ⟨gs₀, hgs₀⟩
       have hmem :
           PrecisePrevision.dirac gs₀ ∈ gateCredalSet (Gate := Gate × Gate) :=
@@ -3005,7 +2977,7 @@ theorem lowerEnvelope_credalInheritanceGamble_eq
         (credalInheritanceGamble Γ M subConcept superConcept)
       intro P hP
       rcases hP with ⟨gs, rfl⟩
-      rw [if_neg hPrecise]
+      rw [ite_eq_right hPrecise]
       by_cases hgsClosed :
           AbstractInheritance.DualConcept.IsClosed (crispRelation (Γ gs.1) M)
               subConcept ∧
@@ -3034,7 +3006,7 @@ theorem upperEnvelope_credalInheritanceGamble_eq
         (credalInheritanceGamble Γ M subConcept superConcept)
       intro P hP
       rcases hP with ⟨gs, rfl⟩
-      rw [if_pos ⟨⟨gSub, hSub⟩, ⟨gSuper, hSuper⟩⟩]
+      rw [ite_eq_left ⟨⟨gSub, hSub⟩, ⟨gSuper, hSuper⟩⟩]
       by_cases hgsClosed :
           AbstractInheritance.DualConcept.IsClosed (crispRelation (Γ gs.1) M)
               subConcept ∧
@@ -3051,7 +3023,7 @@ theorem upperEnvelope_credalInheritanceGamble_eq
           (finite_credalRange_bddAbove (gateCredalSet (Gate := Gate × Gate))
             (credalInheritanceGamble Γ M subConcept superConcept))
           hmem
-      rw [if_pos ⟨⟨gSub, hSub⟩, ⟨gSuper, hSuper⟩⟩]
+      rw [ite_eq_left ⟨⟨gSub, hSub⟩, ⟨gSuper, hSuper⟩⟩]
       simpa [gateCredalSet, credalInheritanceGamble, hSub, hSuper] using hge
   · have hAllClosed :
         ∀ gs : Gate × Gate,
@@ -3073,7 +3045,7 @@ theorem upperEnvelope_credalInheritanceGamble_eq
         (credalInheritanceGamble Γ M subConcept superConcept)
       intro P hP
       rcases hP with ⟨gs, rfl⟩
-      rw [if_neg hJudgment]
+      rw [ite_eq_right hJudgment]
       simp [credalInheritanceGamble, AbstractInheritance.mem_finiteConceptFamily_iff,
         hAllClosed gs]
     · obtain ⟨g₀⟩ := ‹Nonempty Gate›
@@ -3087,7 +3059,7 @@ theorem upperEnvelope_credalInheritanceGamble_eq
           (finite_credalRange_bddAbove (gateCredalSet (Gate := Gate × Gate))
             (credalInheritanceGamble Γ M subConcept superConcept))
           hmem
-      rw [if_neg hJudgment]
+      rw [ite_eq_right hJudgment]
       simpa [gateCredalSet, credalInheritanceGamble,
         AbstractInheritance.mem_finiteConceptFamily_iff, hAllClosed gs₀] using hge
 
@@ -3105,11 +3077,11 @@ theorem credalEnvelopeWidth_credalInheritanceGamble_eq
       credallyPreciseInheritance_imp_judgment Γ M subConcept superConcept hPrecise
     have hNotImprecise :=
       not_credallyImpreciseInheritance_of_precise Γ M subConcept superConcept hPrecise
-    rw [if_neg hNotImprecise]
+    rw [ite_eq_right hNotImprecise]
     unfold credalEnvelopeWidth
     rw [lowerEnvelope_credalInheritanceGamble_eq,
       upperEnvelope_credalInheritanceGamble_eq]
-    rw [if_pos hPrecise, if_pos hJudgment]
+    rw [ite_eq_left hPrecise, ite_eq_left hJudgment]
     ring
   · by_cases hJudgment : credalInheritanceJudgment Γ M subConcept superConcept
     · have hImprecise : credallyImpreciseInheritance Γ M subConcept superConcept := by
@@ -3122,22 +3094,22 @@ theorem credalEnvelopeWidth_credalInheritanceGamble_eq
           intro hSuperLower
           exact hPrecise ⟨hSubLower, hSuperLower⟩
         · exact Or.inl hSubLower
-      rw [if_pos hImprecise]
+      rw [ite_eq_left hImprecise]
       unfold credalEnvelopeWidth
       rw [lowerEnvelope_credalInheritanceGamble_eq,
         upperEnvelope_credalInheritanceGamble_eq]
-      rw [if_neg hPrecise, if_pos hJudgment]
+      rw [ite_eq_right hPrecise, ite_eq_left hJudgment]
       ring
     · have hNotImprecise :
         ¬ credallyImpreciseInheritance Γ M subConcept superConcept := by
         intro hImprecise
         exact hJudgment
           (credallyImpreciseInheritance_imp_judgment Γ M subConcept superConcept hImprecise)
-      rw [if_neg hNotImprecise]
+      rw [ite_eq_right hNotImprecise]
       unfold credalEnvelopeWidth
       rw [lowerEnvelope_credalInheritanceGamble_eq,
         upperEnvelope_credalInheritanceGamble_eq]
-      rw [if_neg hPrecise, if_neg hJudgment]
+      rw [ite_eq_right hPrecise, ite_eq_right hJudgment]
       ring
 
 omit [Nonempty Obj] in
@@ -3150,13 +3122,13 @@ theorem credalEnvelopeWidthComplement_credalInheritanceGamble_eq
       if credallyImpreciseInheritance Γ M subConcept superConcept then 0 else 1 := by
   classical
   by_cases hImprecise : credallyImpreciseInheritance Γ M subConcept superConcept
-  · rw [if_pos hImprecise]
+  · rw [ite_eq_left hImprecise]
     rw [credalEnvelopeWidthComplement,
-      credalEnvelopeWidth_credalInheritanceGamble_eq, if_pos hImprecise]
+      credalEnvelopeWidth_credalInheritanceGamble_eq, ite_eq_left hImprecise]
     ring
-  · rw [if_neg hImprecise]
+  · rw [ite_eq_right hImprecise]
     rw [credalEnvelopeWidthComplement,
-      credalEnvelopeWidth_credalInheritanceGamble_eq, if_neg hImprecise]
+      credalEnvelopeWidth_credalInheritanceGamble_eq, ite_eq_right hImprecise]
     ring
 
 omit [Nonempty Obj] in
@@ -3176,18 +3148,18 @@ theorem credalEnvelopeMidpoint_credalInheritanceGamble_eq
     unfold credalEnvelopeMidpoint
     rw [lowerEnvelope_credalInheritanceGamble_eq,
       upperEnvelope_credalInheritanceGamble_eq]
-    rw [if_pos hPrecise, if_pos hJudgment, if_pos hPrecise]
+    rw [ite_eq_left hPrecise, ite_eq_left hJudgment, ite_eq_left hPrecise]
     ring
   · by_cases hJudgment : credalInheritanceJudgment Γ M subConcept superConcept
     · unfold credalEnvelopeMidpoint
       rw [lowerEnvelope_credalInheritanceGamble_eq,
         upperEnvelope_credalInheritanceGamble_eq]
-      rw [if_neg hPrecise, if_pos hJudgment, if_neg hPrecise, if_pos hJudgment]
+      rw [ite_eq_right hPrecise, ite_eq_left hJudgment, ite_eq_right hPrecise, ite_eq_left hJudgment]
       ring
     · unfold credalEnvelopeMidpoint
       rw [lowerEnvelope_credalInheritanceGamble_eq,
         upperEnvelope_credalInheritanceGamble_eq]
-      rw [if_neg hPrecise, if_neg hJudgment, if_neg hPrecise, if_neg hJudgment]
+      rw [ite_eq_right hPrecise, ite_eq_right hJudgment, ite_eq_right hPrecise, ite_eq_right hJudgment]
       ring
 
 omit [Nonempty Obj] in
@@ -3277,10 +3249,10 @@ theorem credalInheritanceTruthCoordinate
     globalEnvelopeMidpoint_credalInheritanceGamble_eq Γ M subConcept superConcept
   imprecise_width_eq_one := by
     intro hImprecise
-    rw [globalEnvelopeWidth_credalInheritanceGamble_eq, if_pos hImprecise]
+    rw [globalEnvelopeWidth_credalInheritanceGamble_eq, ite_eq_left hImprecise]
   imprecise_widthComplement_eq_zero := by
     intro hImprecise
-    rw [globalEnvelopeWidthComplement_credalInheritanceGamble_eq, if_pos hImprecise]
+    rw [globalEnvelopeWidthComplement_credalInheritanceGamble_eq, ite_eq_left hImprecise]
   imprecise_midpoint_eq_half := by
     intro hImprecise
     have hJudgment :=
@@ -3291,12 +3263,12 @@ theorem credalInheritanceTruthCoordinate
       exact not_credallyImpreciseInheritance_of_precise
         Γ M subConcept superConcept hPrecise hImprecise
     rw [globalEnvelopeMidpoint_credalInheritanceGamble_eq,
-      if_neg hNotPrecise, if_pos hJudgment]
+      ite_eq_right hNotPrecise, ite_eq_left hJudgment]
   precise_widthComplement_eq_one := by
     intro hPrecise
     have hNotImprecise :=
       not_credallyImpreciseInheritance_of_precise Γ M subConcept superConcept hPrecise
-    rw [globalEnvelopeWidthComplement_credalInheritanceGamble_eq, if_neg hNotImprecise]
+    rw [globalEnvelopeWidthComplement_credalInheritanceGamble_eq, ite_eq_right hNotImprecise]
 
 end RobustCredalFinitePairBridge
 
@@ -3432,7 +3404,7 @@ namespace MembershipQueryBuilderBridge
 
 variable {State Obj Con Srt : Type*} {Query : Srt → Type*}
 variable [Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType State]
-variable [Mettapedia.PLN.WorldModel.PLNWorldModel.WorldModelSigma State Srt Query]
+variable [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
 variable [Fintype Obj] [Nonempty Obj]
 
 theorem finitePriorProb_toEvidenceMembershipContext_eq_veWeight_ratio
@@ -3557,8 +3529,6 @@ theorem finitePriorProb_inducedContext_eq_veWeight_ratio
     (S : Mettapedia.KR.ConceptOntology.ObservationEncoder Obs Obj Con BinaryEvidence)
     (G : Mettapedia.KR.ConceptOntology.EvidenceGate BinaryEvidence)
     (σ : Multiset Obs) (feature witness : Con) :
-    letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset Obs) :=
-      Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType Obs
     Interpretation.finitePriorProb
         (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.EvidenceMembershipContext.crispInterpretationAt
           (Mettapedia.KR.ConceptOntology.ObservationEncoder.inducedContext S) G σ) witness =
@@ -3573,8 +3543,6 @@ theorem finitePriorProb_inducedContext_eq_veWeight_ratio
             (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.EvidenceMembershipContext.crispInterpretationAt
               (Mettapedia.KR.ConceptOntology.ObservationEncoder.inducedContext S) G σ)
             feature witness) [] := by
-  letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset Obs) :=
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType Obs
   simpa using
     EvidenceMembershipContext.finitePriorProb_crispInterpretationAt_eq_veWeight_ratio
       (M := Mettapedia.KR.ConceptOntology.ObservationEncoder.inducedContext S)
@@ -3584,8 +3552,6 @@ theorem finiteExtensionalProb_inducedContext_eq_bp_ratio
     (S : Mettapedia.KR.ConceptOntology.ObservationEncoder Obs Obj Con BinaryEvidence)
     (G : Mettapedia.KR.ConceptOntology.EvidenceGate BinaryEvidence)
     (σ : Multiset Obs) (feature witness : Con) :
-    letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset Obs) :=
-      Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType Obs
     Interpretation.finiteExtensionalProb
         (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.EvidenceMembershipContext.crispInterpretationAt
           (Mettapedia.KR.ConceptOntology.ObservationEncoder.inducedContext S) G σ)
@@ -3612,8 +3578,6 @@ theorem finiteExtensionalProb_inducedContext_eq_bp_ratio
               (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.EvidenceMembershipContext.crispInterpretationAt
                 (Mettapedia.KR.ConceptOntology.ObservationEncoder.inducedContext S) G σ)
               feature witness) true := by
-  letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset Obs) :=
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType Obs
   simpa using
     EvidenceMembershipContext.finiteExtensionalProb_crispInterpretationAt_eq_bp_ratio
       (M := Mettapedia.KR.ConceptOntology.ObservationEncoder.inducedContext S)
@@ -3623,8 +3587,6 @@ theorem finitePointwiseLogRatioBits_inducedContext_eq_ve_query_score
     (S : Mettapedia.KR.ConceptOntology.ObservationEncoder Obs Obj Con BinaryEvidence)
     (G : Mettapedia.KR.ConceptOntology.EvidenceGate BinaryEvidence)
     (σ : Multiset Obs) (feature witness : Con) :
-    letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset Obs) :=
-      Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType Obs
     Interpretation.finitePointwiseLogRatioBits
         (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.EvidenceMembershipContext.crispInterpretationAt
           (Mettapedia.KR.ConceptOntology.ObservationEncoder.inducedContext S) G σ)
@@ -3661,8 +3623,6 @@ theorem finitePointwiseLogRatioBits_inducedContext_eq_ve_query_score
                 (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.EvidenceMembershipContext.crispInterpretationAt
                   (Mettapedia.KR.ConceptOntology.ObservationEncoder.inducedContext S) G σ)
                 feature witness) []) := by
-  letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset Obs) :=
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType Obs
   simpa using
     EvidenceMembershipContext.finitePointwiseLogRatioBits_crispInterpretationAt_eq_ve_query_score
       (M := Mettapedia.KR.ConceptOntology.ObservationEncoder.inducedContext S)

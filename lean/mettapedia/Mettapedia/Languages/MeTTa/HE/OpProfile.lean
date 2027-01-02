@@ -1,3 +1,6 @@
+module
+
+meta import Mettapedia.Tools.ExposedRepr
 /-!
 # HE MeTTa Operator Classification
 
@@ -28,6 +31,8 @@ rewrite rules in HELanguageDef.lean — they must NOT be handwritten in Rust.
 - MeTTaMinimalInstance.lean — OSLF minimal instruction set
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.OpProfile
 
 /-- Classification of how an HE MeTTa operator is implemented. -/
@@ -42,7 +47,8 @@ inductive OpCategory where
   | minimalInstruction
   /-- Dispatched via MC_Grounded (executable grounded atoms). -/
   | groundedBuiltin
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.OpProfile.OpCategory
 
 /-- An operator's formal classification entry. -/
 structure OpEntry where
@@ -54,7 +60,7 @@ structure OpEntry where
   interpreterRef : String
   /-- Which HELanguageDef rule (if any) currently covers this. -/
   languageDefRule : Option String := none
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.OpProfile.OpEntry
 
 /-- Complete classification of HE MeTTa Tier 1 operators.
 
@@ -98,12 +104,14 @@ def tier1Ops : List OpEntry :=
       interpreterRef := "Interpreter.lean:372-384"
       languageDefRule := some "MC_Assert_Start, MC_Assert_True, MC_Assert_NotTrue" }
 
+    -- Explicit MettaCall rewrite in HELanguageDef (not a MinimalMeTTa instruction)
+  , { name := "match"
+      category := .mettaCallControl
+      interpreterRef := "HELanguageDef.lean:962-991 (MC_Match, MC_Match_Empty)"
+      languageDefRule := some "MC_Match, MC_Match_Empty" }
+
     -- Minimal instructions: also have HELanguageDef rules for export,
     -- though they also correspond to OSLF MeTTaMinimalInstance layer
-  , { name := "match"
-      category := .minimalInstruction
-      interpreterRef := "MeTTaMinimalInstance.lean (space query + pattern match)"
-      languageDefRule := some "MC_Match, MC_Match_Empty" }
   , { name := "unify"
       category := .minimalInstruction
       interpreterRef := "MeTTaMinimalInstance.lean:48-49 (Unify instruction)"

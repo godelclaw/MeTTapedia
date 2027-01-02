@@ -760,6 +760,7 @@ lemma boundaryPartitionRowConstant_pos : 0<boundaryPartitionRowConstant := by
   have he : Real.exp (-(spatialRate/4))<1 := Real.exp_lt_one_iff.mpr (by linarith)
   have hd : 0<1-Real.exp (-(spatialRate/4)) := by linarith
   unfold boundaryPartitionRowConstant exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
   positivity
 
 /-- An actual compact product-coordinate density, with a colour map and spatial locations. -/
@@ -4610,6 +4611,7 @@ def boundaryPatchCoefficient : ℝ := boundaryPartitionCoefficient*exponentialVo
 lemma boundaryPatchCoefficient_pos : 0<boundaryPatchCoefficient := by
   have h : 0<1-Real.exp (-(boundaryRate/4)) := sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith [boundaryRate_pos]))
   unfold boundaryPatchCoefficient exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
   positivity [boundaryPartitionCoefficient_pos]
 def boundaryPatchDecay (R : ℝ) : ℝ := boundaryPatchCoefficient*Real.exp (-boundaryRate*R)
 lemma boundaryPatchDecay_pos (R : ℝ) : 0<boundaryPatchDecay R := mul_pos boundaryPatchCoefficient_pos (Real.exp_pos _)
@@ -5442,6 +5444,7 @@ def boundaryPatchCoefficient : ℝ := boundaryPartitionCoefficient*exponentialVo
 lemma boundaryPatchCoefficient_pos : 0<boundaryPatchCoefficient := by
   have h : 0<1-Real.exp (-(boundaryRate/4)) := sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith [boundaryRate_pos]))
   unfold boundaryPatchCoefficient exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
   positivity [boundaryPartitionCoefficient_pos]
 def boundaryPatchDecay (R : ℝ) : ℝ := boundaryPatchCoefficient*Real.exp (-boundaryRate*R)
 lemma boundaryPatchDecay_pos (R : ℝ) : 0<boundaryPatchDecay R := mul_pos boundaryPatchCoefficient_pos (Real.exp_pos _)

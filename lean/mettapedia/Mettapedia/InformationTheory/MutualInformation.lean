@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mettapedia.InformationTheory.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mettapedia.InformationTheory.Basic
 
 /-!
 # Mutual Information and Log-Ratio Information Gain
@@ -13,6 +15,8 @@ The former is the scalar that fits identities of the form
 `posterior = prior * 2^score`.
 The latter is an expectation of log-ratio terms across a whole joint distribution.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory
 
@@ -37,7 +41,7 @@ theorem logRatioInformationGainBits_eq_logBase2_ratio
     (hPosterior : 0 < posterior) (hPrior : 0 < prior) :
     logRatioInformationGainBits posterior prior = logBase2 (posterior / prior) := by
   unfold logRatioInformationGainBits
-  rw [if_pos ⟨hPosterior, hPrior⟩]
+  rw [ite_eq_left ⟨hPosterior, hPrior⟩]
 
 theorem logRatioInformationGainBits_eq_log2_ratio
     {posterior prior : ℝ}

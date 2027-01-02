@@ -48,8 +48,8 @@ noncomputable def crossingSideDartEquivLocalCrossingEdge (side : V → Prop) :
       ⟨⟨dart.1.edge, dart.1.edge_mem⟩,
         (mem_localCrossingEdgeFinset_iff side _).2
           ⟨dart.1.fst, dart.1.snd,
-            (by change dart.1.fst ∈ s(dart.1.fst, dart.1.snd); simp),
-            (by change dart.1.snd ∈ s(dart.1.fst, dart.1.snd); simp),
+            Sym2.mem_mk_left dart.1.fst dart.1.snd,
+            Sym2.mem_mk_right dart.1.fst dart.1.snd,
             dart.2.1, dart.2.2⟩⟩
   have hinjective : Function.Injective toCrossing := by
     intro left right heq

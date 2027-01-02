@@ -1,6 +1,8 @@
-import Mettapedia.Logic.MarkovLogicCountable
-import Mathlib.Data.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Logic.MarkovLogicCountable
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Finite Restriction for Countable MLNs
@@ -10,6 +12,8 @@ This module proves the first exact reduction theorem for the infinite-first MLN 
 if the countable semantics has finite live support, then the full countable query
 probability equals the probability of the finite restriction induced by that support.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicFiniteRestriction
 
@@ -82,7 +86,7 @@ theorem totalMass_eq_restrictedTotalMass_of_finiteSupport
 /-- The finite restriction inherits a mass semantics structure. -/
 noncomputable def restrictedMassSemantics
     (M : CountableMLNSemantics World Query Feature)
-    {support : Finset World} (hs : FiniteSupportWitness M support) : MassSemantics Query where
+    {support : Finset World} (hs : FiniteSupportWitness M support) : Mettapedia.ProbabilityTheory.MassSemantics Query where
   queryMass := restrictedQueryMass M support
   totalMass := restrictedTotalMass M support
   queryMass_le_total := by
@@ -94,7 +98,6 @@ noncomputable def restrictedMassSemantics
     rw [← totalMass_eq_restrictedTotalMass_of_finiteSupport M hs]
     exact M.totalMass_ne_top
 
-set_option backward.isDefEq.respectTransparency false in
 theorem restricted_queryProb_eq_full_queryProb_of_finite_support
     (M : CountableMLNSemantics World Query Feature)
     {support : Finset World} (hs : FiniteSupportWitness M support) (q : Query) :
@@ -108,6 +111,7 @@ theorem restricted_queryProb_eq_full_queryProb_of_finite_support
     symm
     exact totalMass_eq_restrictedTotalMass_of_finiteSupport M hs
   simp [restrictedMassSemantics, CountableMLNSemantics.toMassSemantics,
-    MassSemantics.queryProb, hmass, htotal]
+    Mettapedia.ProbabilityTheory.MassSemantics.queryProb, hmass, htotal]
+  rfl
 
 end Mettapedia.Logic.MarkovLogicFiniteRestriction

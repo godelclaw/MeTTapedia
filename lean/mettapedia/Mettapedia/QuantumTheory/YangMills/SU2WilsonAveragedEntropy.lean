@@ -136,6 +136,8 @@ def curvatureAmplification (α : ℝ) : ℕ → ℝ
   | 0=>1
   | j+1=>1+(1+1/localHistoryCoercivity α)*curvatureAmplification α j
 
+attribute [local irreducible] localHistoryCoercivity
+
 lemma curvatureAmplification_pos {α : ℝ} (hα : 0<α) (j : ℕ) : 0<curvatureAmplification α j := by
   have hk:=localHistoryCoercivity_pos hα
   induction j with

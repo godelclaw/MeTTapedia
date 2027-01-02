@@ -1,6 +1,8 @@
-import Mettapedia.Examples.PLN.MapleCourtDemo
-import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
-import Mettapedia.OSLF.Framework.WMCalculusEncoding
+module
+
+public import Mettapedia.Examples.PLN.MapleCourtDemo
+public import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
+public import Mettapedia.OSLF.Framework.WMCalculusEncoding
 
 /-!
 # Maple Court Conformance: Algebraic Model ↔ Typed Rewrite Calculus
@@ -30,6 +32,9 @@ as typed rewrite steps in the WM calculus.  The algebra and the
 operational semantics agree.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Conformance.MapleCourtConformance
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -55,7 +60,9 @@ private theorem wmCoreLangReduces_evidenceAdd (pw₁ pw₂ pq : Pattern) :
   · simp [wmCoreLanguageDef, coreRules]
   · simp [bs, ruleEvidenceAdd, pExtract, pRevise, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleEvidenceAdd, applyPremisesWithEnv]
-  · simp [bs, ruleEvidenceAdd, pExtract, pCombine, applyBindings]
+  · rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_syntactic,
+      applyRuleBindings_eq_applyBindings _ _ (by decide)]
+    simp [bs, ruleEvidenceAdd, pExtract, pCombine, applyBindings]
 
 private theorem wmCoreLangReduces_revisionComm (pw₁ pw₂ : Pattern) :
     langReduces wmCoreLanguageDef
@@ -70,7 +77,9 @@ private theorem wmCoreLangReduces_revisionComm (pw₁ pw₂ : Pattern) :
   · simp [wmCoreLanguageDef, coreRules]
   · simp [bs, ruleRevisionComm, pRevise, matchPattern, matchArgs, mergeBindings]
   · simp [bs, ruleRevisionComm, applyPremisesWithEnv]
-  · simp [bs, ruleRevisionComm, pRevise, applyBindings]
+  · rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_syntactic,
+      applyRuleBindings_eq_applyBindings _ _ (by decide)]
+    simp [bs, ruleRevisionComm, pRevise, applyBindings]
 
 /-! ## WM Calculus Encoding of Maple Court Terms
 

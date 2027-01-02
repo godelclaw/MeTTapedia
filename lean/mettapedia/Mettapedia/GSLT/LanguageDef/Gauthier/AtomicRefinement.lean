@@ -5,10 +5,13 @@ Gauthier has one continuation hole.  Refining it with an operator token is the
 sealed mask step itself.  EOS is not an atomic action: completion is observed
 by the existing depth-one terminal predicate.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.AtomicRefinement
-import Mettapedia.GSLT.LanguageDef.Gauthier.RefinementInstance
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.AtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.Gauthier.RefinementInstance
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierAtomicRefinement
 
@@ -70,7 +73,7 @@ theorem orgMemo_legalTokens_nodup (state : MaskState) :
     exact (hids.filter _).map Int.ofNat_injective
   by_cases hterminal : state.depth = 1 ∧ state.tokensEmitted ≤ state.maxLen
   · unfold legalTokens
-    rw [if_pos hterminal]
+    rw [ite_eq_left hterminal]
     apply List.Nodup.append (by simp) hops
     rw [List.disjoint_left]
     intro token htoken hmem
@@ -79,7 +82,7 @@ theorem orgMemo_legalTokens_nodup (state : MaskState) :
     rcases List.mem_map.mp hmem with ⟨id, _hid, heq⟩
     exact ofNat_ne_eos id heq
   · unfold legalTokens
-    rw [if_neg hterminal]
+    rw [ite_eq_right hterminal]
     exact hops
 
 /-- Gauthier exposes either the unique continuation hole or no hole. -/

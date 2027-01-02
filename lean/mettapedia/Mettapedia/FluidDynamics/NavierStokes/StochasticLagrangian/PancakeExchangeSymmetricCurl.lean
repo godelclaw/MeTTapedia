@@ -86,8 +86,6 @@ theorem zero_mode_curl_hypothesis_is_needed :
     norm_num [fullStretch, unitTorusStrainStretchAmp, unitTorusBiotSavartAmp,
       complexBiotSavartAmp, coefficientCross, wavevectorCoefficient, modeSquare,
       modeDot, coefficientDot, Fin.sum_univ_three] at he2
-    change (1 : ℂ) = 0 at he2
-    exact one_ne_zero he2
 
 theorem sum_cross_eq_zero (pairs : Finset (Wavevector × Wavevector))
     (omega : FourierVelocity)

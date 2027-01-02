@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Probability.Distributions.Uniform
-import Mettapedia.PLN.Bridges.HOL.ProbHOLWorldModelBridge
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Probability.Distributions.Uniform
+public import Mettapedia.PLN.Bridges.HOL.ProbHOLWorldModelBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
 
 /-!
 # Empirical Special Case of Probabilistic HOL
@@ -19,6 +21,8 @@ layer motivated by Garrabrant, Benson-Tilsen, Critch, Soares, and Taylor,
 *Logical Induction*, arXiv:1609.03543v5 (2020).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 
 open Mettapedia.Logic.HOL.Probabilistic
@@ -26,8 +30,9 @@ open Mettapedia.Logic.HOL.Probabilistic
 open Mettapedia.Logic.HOL
 open Mettapedia.PLN.Bridges.HOL.ProbHOLWorldModelBridge
 open Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
 open scoped ENNReal
 
 universe u v w
@@ -45,7 +50,7 @@ local instance instEmpiricalDecidableHolSatisfies (φ : ClosedFormula Const) :
 
 /-- Empirical `ProbHOL` model space induced by the raw model type itself, equipped
 with the discrete measurable structure in which every set is measurable. -/
-noncomputable def empiricalModelSpace
+noncomputable abbrev empiricalModelSpace
     (_W : Multiset (HenkinModel.{u, v, w} Base Const)) :
     ModelSpace Base Const where
   Idx := HenkinModel.{u, v, w} Base Const
@@ -54,30 +59,6 @@ noncomputable def empiricalModelSpace
   measurable_sentence_event := by
     intro φ
     trivial
-
-private theorem holEvidence_total_eq_card
-    (W : Multiset (HenkinModel.{u, v, w} Base Const))
-    (φ : ClosedFormula Const) :
-    (holEvidence (Base := Base) (Const := Const) W φ).total = (W.card : ℝ≥0∞) := by
-  classical
-  have hcardNat :
-      W.card =
-        Multiset.countP
-            (fun M : HenkinModel.{u, v, w} Base Const => holSatisfies M φ) W +
-          Multiset.countP
-            (fun M : HenkinModel.{u, v, w} Base Const => ¬ holSatisfies M φ) W := by
-    simpa using
-      (Multiset.card_eq_countP_add_countP
-        (p := fun M : HenkinModel.{u, v, w} Base Const => holSatisfies M φ) W)
-  have hcard :
-      (W.card : ℝ≥0∞) =
-        (Multiset.countP
-            (fun M : HenkinModel.{u, v, w} Base Const => holSatisfies M φ) W : ℝ≥0∞) +
-          (Multiset.countP
-            (fun M : HenkinModel.{u, v, w} Base Const => ¬ holSatisfies M φ) W : ℝ≥0∞) := by
-    exact_mod_cast hcardNat
-  unfold holEvidence BinaryEvidence.total
-  simpa using hcard.symm
 
 private theorem staticQueryStrength_eq_count_ratio
     (W : Multiset (HenkinModel.{u, v, w} Base Const))
@@ -99,21 +80,35 @@ private theorem staticQueryStrength_eq_count_ratio
     exact_mod_cast hcardNat
   unfold BinaryWorldModel.queryStrength BinaryEvidence.toStrength
   change
-    (if (holEvidence (Base := Base) (Const := Const) W φ).total = 0 then 0
-      else (holEvidence (Base := Base) (Const := Const) W φ).pos /
-        (holEvidence (Base := Base) (Const := Const) W φ).total) =
+    (if (crispEvidence holSatisfies W φ).total = 0 then 0
+      else (crispEvidence holSatisfies W φ).pos /
+        (crispEvidence holSatisfies W φ).total) =
       (Multiset.countP p W : ℝ≥0∞) / (W.card : ℝ≥0∞)
-  rw [holEvidence_total_eq_card (Base := Base) (Const := Const) W φ, if_neg hcardENN]
-  simp [holEvidence, p]
+  rw [crispEvidence_total holSatisfies W _, ite_eq_right hcardENN]
+  simp [crispEvidence, p]
+
+/-- The uniform empirical measure induced by a nonempty multiset is a probability measure. -/
+theorem isProbabilityMeasure_ofMultiset
+    {α : Type*} [MeasurableSpace α]
+    (W : Multiset α) (hW : W ≠ 0) :
+    MeasureTheory.IsProbabilityMeasure (MeasureTheory.Measure.ofMultiset W) := by
+  classical
+  refine ⟨?_⟩
+  rw [MeasureTheory.Measure.ofMultiset]
+  simp [MeasureTheory.Measure.dirac_apply' _ MeasurableSet.univ, div_eq_mul_inv]
+  rw [← Finset.sum_mul, ← Nat.cast_sum, Multiset.toFinset_sum_count_eq, ← div_eq_mul_inv]
+  have hcard : (W.card : ℝ≥0∞) ≠ 0 := by
+    exact_mod_cast (Multiset.card_eq_zero.not.mpr hW)
+  exact ENNReal.div_self hcard (ENNReal.natCast_ne_top W.card)
 
 /-- Semantic `ProbHOL` sentence probability of the empirical multiset sample. -/
 theorem empiricalSentenceProb_eq_count_ratio
     (W : Multiset (HenkinModel.{u, v, w} Base Const))
-    (hW : W ≠ 0)
+    (_hW : W ≠ 0)
     (φ : ClosedFormula Const) :
     sentenceProb
         (empiricalModelSpace (Base := Base) (Const := Const) W)
-        (PMF.ofMultiset W hW).toMeasure
+        (MeasureTheory.Measure.ofMultiset W)
         φ =
       (Multiset.countP
           (fun M : HenkinModel.{u, v, w} Base Const => holSatisfies M φ) W : ℝ≥0∞) /
@@ -126,45 +121,28 @@ theorem empiricalSentenceProb_eq_count_ratio
         ((empiricalModelSpace (Base := Base) (Const := Const) W).sentenceEvent φ) := by
     change MeasurableSet {i : HenkinModel.{u, v, w} Base Const | holSatisfies i φ}
     trivial
-  have hmeasure' :
-      (PMF.ofMultiset W hW).toMeasure
-          ((empiricalModelSpace (Base := Base) (Const := Const) W).sentenceEvent φ) =
-        (∑' x : HenkinModel.{u, v, w} Base Const, ((W.filter p).count x : ℝ≥0∞)) /
-          (W.card : ℝ≥0∞) := by
-    have htmp :=
-      (PMF.toMeasure_ofMultiset_apply (s := W) (hs := hW)
-        (t := (empiricalModelSpace (Base := Base) (Const := Const) W).sentenceEvent φ) hmeas)
-    simp [empiricalModelSpace, ModelSpace.sentenceEvent, p] at htmp ⊢
-  have hsum :
-      (∑' x : HenkinModel.{u, v, w} Base Const, ((W.filter p).count x : ℝ≥0∞)) =
-        ((W.filter p).card : ℝ≥0∞) := by
-    calc
-      (∑' x : HenkinModel.{u, v, w} Base Const, ((W.filter p).count x : ℝ≥0∞))
-          = ∑ x ∈ (W.filter p).toFinset, ((W.filter p).count x : ℝ≥0∞) := by
-              exact tsum_eq_sum fun a ha =>
-                Nat.cast_eq_zero.2 <| by
-                  rwa [Multiset.count_eq_zero, ← Multiset.mem_toFinset]
-      _ = ((W.filter p).card : ℝ≥0∞) := by
-          rw [← Nat.cast_sum, Multiset.toFinset_sum_count_eq]
-  calc
-    sentenceProb
-        (empiricalModelSpace (Base := Base) (Const := Const) W)
-        (PMF.ofMultiset W hW).toMeasure
-        φ
-        =
-          (PMF.ofMultiset W hW).toMeasure
-            ((empiricalModelSpace (Base := Base) (Const := Const) W).sentenceEvent φ) := by
-              rfl
-    _ = (∑' x : HenkinModel.{u, v, w} Base Const, ((W.filter p).count x : ℝ≥0∞)) /
-          (W.card : ℝ≥0∞) := hmeasure'
-    _ = ((W.filter p).card : ℝ≥0∞) / (W.card : ℝ≥0∞) := by rw [hsum]
-    _ = (Multiset.countP p W : ℝ≥0∞) / (W.card : ℝ≥0∞) := by
-          rw [Multiset.countP_eq_card_filter]
-    _ =
-        (Multiset.countP
-          (fun M : HenkinModel.{u, v, w} Base Const => holSatisfies M φ) W : ℝ≥0∞) /
-          (W.card : ℝ≥0∞) := by
-            simp [p]
+  change MeasureTheory.Measure.ofMultiset W
+      ((empiricalModelSpace (Base := Base) (Const := Const) W).sentenceEvent φ) = _
+  rw [MeasureTheory.Measure.ofMultiset]
+  simp [MeasureTheory.Measure.dirac_apply' _ hmeas, Set.indicator_apply]
+  rw [← Finset.sum_filter]
+  simp only [div_eq_mul_inv]
+  rw [← Finset.sum_mul, ← Nat.cast_sum, ← div_eq_mul_inv]
+  have hfilter :
+      ∑ x ∈ W.toFinset.filter
+          (fun x => x ∈ (empiricalModelSpace (Base := Base) (Const := Const) W).sentenceEvent φ),
+          W.count x =
+        (W.filter p).card := by
+    rw [← Multiset.toFinset_sum_count_eq (W.filter p)]
+    refine Finset.sum_congr ?_ ?_
+    · ext x
+      rw [Finset.mem_filter, Multiset.mem_toFinset, Multiset.mem_toFinset, Multiset.mem_filter]
+      rfl
+    · intro x hx
+      have hpx : p x := (Multiset.mem_filter.mp (Multiset.mem_toFinset.mp hx)).2
+      exact (Multiset.count_filter_of_pos hpx).symm
+  rw [hfilter, Multiset.countP_eq_card_filter]
+  rfl
 
 /-- The old static HOL-WM strength is the empirical special case of semantic
 sentence probability over multisets of pointed Henkin models. -/
@@ -174,7 +152,7 @@ theorem empiricalSentenceProb_eq_staticQueryStrength
     (φ : ClosedFormula Const) :
     sentenceProb
         (empiricalModelSpace (Base := Base) (Const := Const) W)
-        (PMF.ofMultiset W hW).toMeasure
+        (MeasureTheory.Measure.ofMultiset W)
         φ =
       BinaryWorldModel.queryStrength
         (State := Multiset (HenkinModel.{u, v, w} Base Const))
@@ -191,7 +169,7 @@ theorem empiricalProbQueryStrength_eq_staticQueryStrength
     (φ : ClosedFormula Const) :
     probQueryStrength
         (empiricalModelSpace (Base := Base) (Const := Const) W)
-        (PMF.ofMultiset W hW).toMeasure
+        (MeasureTheory.Measure.ofMultiset W)
         φ =
       BinaryWorldModel.queryStrength
         (State := Multiset (HenkinModel.{u, v, w} Base Const))
@@ -199,8 +177,8 @@ theorem empiricalProbQueryStrength_eq_staticQueryStrength
         W φ := by
   rw [probQueryStrength_eq_sentenceProb
       (S := empiricalModelSpace (Base := Base) (Const := Const) W)
-      (μ := (PMF.ofMultiset W hW).toMeasure)
-      (hμ := PMF.toMeasure.isProbabilityMeasure _)]
+      (μ := MeasureTheory.Measure.ofMultiset W)
+      (hμ := isProbabilityMeasure_ofMultiset W hW)]
   exact empiricalSentenceProb_eq_staticQueryStrength (Base := Base) (Const := Const) W hW φ
 
 /-- Singleton empirical semantic probability agrees with the old singleton
@@ -212,14 +190,14 @@ theorem empiricalSentenceProb_singleton_of_satisfies
     sentenceProb
         (empiricalModelSpace (Base := Base) (Const := Const)
           ({M} : Multiset (HenkinModel.{u, v, w} Base Const)))
-        (PMF.ofMultiset ({M} : Multiset (HenkinModel.{u, v, w} Base Const))
-          (by simp)).toMeasure
+        (MeasureTheory.Measure.ofMultiset
+          ({M} : Multiset (HenkinModel.{u, v, w} Base Const)))
         φ = 1 := by
   rw [empiricalSentenceProb_eq_staticQueryStrength
       (Base := Base) (Const := Const)
       ({M} : Multiset (HenkinModel.{u, v, w} Base Const))
       (by simp) φ]
-  exact queryStrength_singleton_of_satisfies (Base := Base) (Const := Const) M φ hφ
+  exact queryStrength_singleton_of_satisfies holSatisfies M φ hφ
 
 /-- Singleton empirical semantic probability agrees with the old singleton
 adequacy theorem on non-satisfying queries. -/
@@ -230,14 +208,14 @@ theorem empiricalSentenceProb_singleton_of_not_satisfies
     sentenceProb
         (empiricalModelSpace (Base := Base) (Const := Const)
           ({M} : Multiset (HenkinModel.{u, v, w} Base Const)))
-        (PMF.ofMultiset ({M} : Multiset (HenkinModel.{u, v, w} Base Const))
-          (by simp)).toMeasure
+        (MeasureTheory.Measure.ofMultiset
+          ({M} : Multiset (HenkinModel.{u, v, w} Base Const)))
         φ = 0 := by
   rw [empiricalSentenceProb_eq_staticQueryStrength
       (Base := Base) (Const := Const)
       ({M} : Multiset (HenkinModel.{u, v, w} Base Const))
       (by simp) φ]
-  exact queryStrength_singleton_of_not_satisfies (Base := Base) (Const := Const) M φ hφ
+  exact queryStrength_singleton_of_not_satisfies holSatisfies M φ hφ
 
 end
 

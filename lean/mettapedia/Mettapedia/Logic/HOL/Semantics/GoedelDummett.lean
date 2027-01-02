@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
+module
+
+public import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
 
 /-!
 # Gödel–Dummett HOL: the prelinearity extension and its Lindenbaum route
@@ -13,6 +15,8 @@ implication from finitely many schema members over `T` alone, generalized
 there by a fresh parameter, and recombined through derivable quantifier
 distribution facts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace HeytingSem
@@ -164,19 +168,6 @@ theorem ExtDerivation.cut_hyps {Γ : Ctx Base}
         (ih dimp (fun ξ hξ => e ξ (List.mem_cons_of_mem _ hξ)))
         (e ψ List.mem_cons_self)
 
-/-- Instantiating a weakened one-variable formula at the bound variable is the
-identity. -/
-theorem instantiate_var_vz_rename_lift_weaken {σ' : Ty Base}
-    (A : Formula (WithParams Const) [σ']) :
-    instantiate (Base := Base) (.var .vz)
-        (rename (Rename.lift (Rename.weaken (Base := Base) (Γ := ([] : Ctx Base)) (σ := σ'))) A)
-      = A := by
-  unfold instantiate
-  rw [subst_rename (Base := Base) (Const := WithParams Const)]
-  exact ((subst_ext (fun v => by cases v with
-    | vz => rfl
-    | vs v => cases v) A).trans (subst_id (Base := Base) A))
-
 /-- **The crux**: fresh-parameter universal introduction over a parameter-free
 theory extended by the prelinearity schema.  The witnessing derivation is
 abstracted wholesale; parameter-free hypotheses become weakenings, and schema
@@ -213,10 +204,10 @@ theorem lc_all_intro_of_instances
   · intro ξ hξ
     rcases List.mem_map.mp hξ with ⟨ψ, hψ, rfl⟩
     by_cases hs : PrelinShape (Base := Base) ψ
-    · simp only [hs, if_true]
+    · simp only [hs, ite_true]
       exact Set.mem_insert_of_mem _ (Set.mem_union_right _
         (PrelinShape.all (PrelinShape.abstract c₀ [] hs)))
-    · simp only [hs, if_false]
+    · simp only [hs, ite_false]
       exact hΓ ψ hψ
   · refine ExtDerivation.allI ?_
     refine ExtDerivation.cut_hyps (Δ₁ := Γ.map (abstractConstAt (Base := Base) c₀ [])) key' ?_
@@ -232,13 +223,13 @@ theorem lc_all_intro_of_instances
             then .all (abstractConstAt (Base := Base) c₀ [] ψ) else ψ)) := by
         unfold weakenHyps
         refine List.mem_map.mpr ⟨_, List.mem_map.mpr ⟨ψ, hψ, ?_⟩, rfl⟩
-        simp only [hs, if_true]
+        simp only [hs, ite_true]
       have hall := ExtDerivation.allE (Const := WithParams Const)
         (φ := rename (Rename.lift (Rename.weaken (Base := Base)
             (Γ := ([] : Ctx Base)) (σ := σ')))
           (abstractConstAt (Base := Base) c₀ [] ψ))
         (.var .vz) (ExtDerivation.hyp hmem)
-      rwa [instantiate_var_vz_rename_lift_weaken] at hall
+      rwa [instantiate_vz_rename_lift_weaken] at hall
     · -- parameter-free hypothesis: its abstraction is its weakening
       have hfresh : NoConstOccurrence c₀ ψ := by
         rcases Set.mem_insert_iff.mp (hΓ ψ hψ) with rfl | hTS
@@ -253,7 +244,7 @@ theorem lc_all_intro_of_instances
       refine ExtDerivation.hyp ?_
       unfold weakenHyps
       refine List.mem_map.mpr ⟨_, List.mem_map.mpr ⟨ψ, hψ, ?_⟩, rfl⟩
-      simp only [hs, if_false]
+      simp only [hs, ite_false]
 
 /-- Substitution preserves prelinearity shapes. -/
 theorem PrelinShape.subst_preserve {Γall : Ctx Base}
@@ -304,7 +295,7 @@ noncomputable def lindenbaumLCModel (T : ClosedTheorySet (WithParams Const))
     HeytingGeneralModel Base (WithParams Const) :=
   Lindenbaum.lindenbaumModelOfAllIntro (Base := Base)
     (T ∪ lcSchema (Base := Base) Const)
-    (fun {σ' φb ω} h => lc_all_intro_of_instances (Base := Base) hT0 h)
+    (fun {_σ' _φb _ω} h => lc_all_intro_of_instances (Base := Base) hT0 h)
 
 /-- The Lindenbaum-LC model is prelinear: prelinearity instances are schema
 members. -/

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Hereditary semantic-atom normalization of Cost frames
@@ -17,6 +19,9 @@ reified frame agrees exactly with evaluating the original finite parameter
 environment.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -24,7 +29,7 @@ open Mettapedia.OSLF.MeTTaIL.Substitution
 open Mettapedia.OSLF.MeTTaIL.ScopedPattern
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
-namespace CostStaticBinderThinning
+namespace CostStaticTypeThinning
 
 /-- Ambient binder insertion changes de Bruijn indices but preserves every
 ordinary free-variable name. -/
@@ -38,25 +43,25 @@ theorem freeFvarNames_thickenAmbientBVars
       pattern.freeFvarNames := by
   induction pattern using Pattern.inductionOn generalizing depth with
   | hbvar index =>
-      simp [thickenAmbientBVars, Pattern.freeFvarNames]
+      simp [thickenAmbientBVars_bvar, Pattern.freeFvarNames]
   | hfvar name =>
-      simp [thickenAmbientBVars, Pattern.freeFvarNames]
+      simp [thickenAmbientBVars_fvar, Pattern.freeFvarNames]
   | happly constructor arguments inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.freeFvarNames,
+      simp only [thickenAmbientBVars_apply, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
         List.flatMap_map]
       exact List.flatMap_congr fun argument membership =>
         inductionHypothesis argument membership depth
   | hlambda binder body inductionHypothesis =>
-      simpa [thickenAmbientBVars, Pattern.freeFvarNames] using
+      simpa [thickenAmbientBVars_bvar, thickenAmbientBVars_fvar, thickenAmbientBVars_apply, thickenAmbientBVars_lambda, thickenAmbientBVars_multiLambda, thickenAmbientBVars_subst, thickenAmbientBVars_collection, Pattern.freeFvarNames] using
         inductionHypothesis (depth + 1)
   | hmultiLambda arity binders body inductionHypothesis =>
-      simpa [thickenAmbientBVars, Pattern.freeFvarNames] using
+      simpa [thickenAmbientBVars_bvar, thickenAmbientBVars_fvar, thickenAmbientBVars_apply, thickenAmbientBVars_lambda, thickenAmbientBVars_multiLambda, thickenAmbientBVars_subst, thickenAmbientBVars_collection, Pattern.freeFvarNames] using
         inductionHypothesis (depth + arity)
   | hsubst body replacement bodyInduction replacementInduction =>
-      simp [thickenAmbientBVars, Pattern.freeFvarNames,
+      simp [thickenAmbientBVars_subst, Pattern.freeFvarNames,
         bodyInduction (depth + 1), replacementInduction depth]
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.freeFvarNames,
+      simp only [thickenAmbientBVars_collection, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
         List.flatMap_map]
       rw [List.flatMap_congr fun element membership =>
         inductionHypothesis element membership depth]
@@ -73,30 +78,30 @@ theorem constructorsWithin_thickenAmbientBVars
     (supported : ConstructorsWithin allowed pattern) (depth : Nat) :
     ConstructorsWithin allowed (thinning.thickenAmbientBVars depth pattern) := by
   induction pattern using Pattern.inductionOn generalizing depth with
-  | hbvar index => simp [thickenAmbientBVars]
-  | hfvar name => simp [thickenAmbientBVars]
+  | hbvar index => simp [thickenAmbientBVars_bvar]
+  | hfvar name => simp [thickenAmbientBVars_fvar]
   | happly constructor arguments inductionHypothesis =>
-      simp only [thickenAmbientBVars, constructorsWithin_apply]
+      simp only [thickenAmbientBVars_apply, constructorsWithin_apply]
       exact ⟨supported.1, supported.2.map fun argument membership =>
         inductionHypothesis argument membership
           (supported.2.of_mem membership) depth⟩
   | hlambda binder body inductionHypothesis =>
-      simpa only [thickenAmbientBVars, constructorsWithin_lambda] using
+      simpa only [thickenAmbientBVars_bvar, thickenAmbientBVars_fvar, thickenAmbientBVars_apply, thickenAmbientBVars_lambda, thickenAmbientBVars_multiLambda, thickenAmbientBVars_subst, thickenAmbientBVars_collection, constructorsWithin_lambda] using
         inductionHypothesis supported (depth + 1)
   | hmultiLambda arity binders body inductionHypothesis =>
-      simpa only [thickenAmbientBVars, constructorsWithin_multiLambda] using
+      simpa only [thickenAmbientBVars_bvar, thickenAmbientBVars_fvar, thickenAmbientBVars_apply, thickenAmbientBVars_lambda, thickenAmbientBVars_multiLambda, thickenAmbientBVars_subst, thickenAmbientBVars_collection, constructorsWithin_multiLambda] using
         inductionHypothesis supported (depth + arity)
   | hsubst body replacement bodyInduction replacementInduction =>
-      simpa only [thickenAmbientBVars, constructorsWithin_subst] using
+      simpa only [thickenAmbientBVars_bvar, thickenAmbientBVars_fvar, thickenAmbientBVars_apply, thickenAmbientBVars_lambda, thickenAmbientBVars_multiLambda, thickenAmbientBVars_subst, thickenAmbientBVars_collection, constructorsWithin_subst] using
         And.intro (bodyInduction supported.1 (depth + 1))
           (replacementInduction supported.2 depth)
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [thickenAmbientBVars, constructorsWithin_collection]
+      simp only [thickenAmbientBVars_collection, constructorsWithin_collection]
       exact supported.map fun element membership =>
         inductionHypothesis element membership
           (supported.of_mem membership) depth
 
-end CostStaticBinderThinning
+end CostStaticTypeThinning
 
 namespace CostStaticAtomEnvironment
 
@@ -117,6 +122,21 @@ def reifyName {source : CIGSLT} {color : CostStaticColor}
   match environment.slotOfName? name with
   | some slot => environment.atomName slot
   | none => name
+
+/-- At a name the inventory selects, reification is that slot's atom name. -/
+theorem reifyName_of_slotOfName?_eq_some {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {occurrences : List CostRegionOccurrence}
+    {table : TypedCostRegionBoundaryTable source color targetFree occurrences}
+    {values : TypedCostRegionBoundaryTable.Values source color targetFree table}
+    {root : Pattern}
+    {inventory : CostStaticParameterInventory source color targetFree table
+      values root}
+    (environment : CostStaticAtomEnvironment source color targetFree inventory)
+    {name : String} {slot : Fin environment.atomCount}
+    (selected : environment.slotOfName? name = some slot) :
+    environment.reifyName name = environment.atomName slot := by
+  simp [reifyName, selected]
 
 /-- Structural assignment underlying atom reification.  Its values are rigid
 free variables, so de Bruijn weakening and quote-depth resets leave them
@@ -328,7 +348,7 @@ theorem reify_mapPattern
     {inventory : CostStaticParameterInventory source color targetFree table
       values root}
     (environment : CostStaticAtomEnvironment source color targetFree inventory)
-    (symbols : PresentationSymbols) (pattern : Pattern) :
+    (symbols : LanguageDefSymbolMap) (pattern : Pattern) :
     environment.reify (mapPattern symbols pattern) =
       mapPattern symbols (environment.reify pattern) := by
   induction pattern using Pattern.inductionOn with
@@ -373,26 +393,26 @@ theorem reify_thickenAmbientBVars
       thinning.thickenAmbientBVars depth (environment.reify pattern) := by
   induction pattern using Pattern.inductionOn generalizing depth with
   | hbvar index =>
-      simp [CostStaticBinderThinning.thickenAmbientBVars, reify]
+      simp [CostStaticTypeThinning.thickenAmbientBVars_bvar, reify]
   | hfvar name =>
-      simp [CostStaticBinderThinning.thickenAmbientBVars, reify]
+      simp [CostStaticTypeThinning.thickenAmbientBVars_fvar, reify]
   | happly constructor arguments inductionHypothesis =>
-      simp only [CostStaticBinderThinning.thickenAmbientBVars, reify,
+      simp only [CostStaticTypeThinning.thickenAmbientBVars_apply, reify,
         List.map_map, Pattern.apply.injEq, true_and]
       apply List.map_congr_left
       intro argument membership
       exact inductionHypothesis argument membership depth
   | hlambda binder body inductionHypothesis =>
-      simp [CostStaticBinderThinning.thickenAmbientBVars, reify,
+      simp [CostStaticTypeThinning.thickenAmbientBVars_lambda, reify,
         inductionHypothesis]
   | hmultiLambda arity binders body inductionHypothesis =>
-      simp [CostStaticBinderThinning.thickenAmbientBVars, reify,
+      simp [CostStaticTypeThinning.thickenAmbientBVars_multiLambda, reify,
         inductionHypothesis]
   | hsubst body replacement bodyInduction replacementInduction =>
-      simp [CostStaticBinderThinning.thickenAmbientBVars, reify,
+      simp [CostStaticTypeThinning.thickenAmbientBVars_subst, reify,
         bodyInduction, replacementInduction]
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [CostStaticBinderThinning.thickenAmbientBVars, reify,
+      simp only [CostStaticTypeThinning.thickenAmbientBVars_collection, reify,
         List.map_map, Pattern.collection.injEq, true_and]
       exact ⟨List.map_congr_left (fun element membership =>
         inductionHypothesis element membership depth), trivial⟩
@@ -1566,7 +1586,7 @@ theorem restoreAt_reify_eq_substituteAt
       apply inductionHypothesis argument membership
       intro name nameMembership
       apply covered name
-      simp only [Pattern.freeFvarNames, List.mem_flatMap]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
       exact ⟨argument, membership, nameMembership⟩
   | hlambda binder body inductionHypothesis =>
       simp only [reify, restoreAt, ReflectiveContextSupport.substituteAt]
@@ -1602,7 +1622,7 @@ theorem restoreAt_reify_eq_substituteAt
       apply inductionHypothesis element membership
       intro name nameMembership
       apply covered name
-      simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
       exact Or.inl ⟨element, membership, nameMembership⟩
 
 end CostStaticAtomEnvironment
@@ -1742,9 +1762,10 @@ def reifiedSourceFrame
     · rw [environment.isObjectPattern_reify]
       exact node.skeleton.2.1.2.2.1
   refine ⟨core.1, core.2, ?_⟩
-  intro declaration membership
+  refine node.skeleton.2.2.map (fun quoteConstructor sealed => ?_) (fun _ => core.2.2.2.2)
+  change binderSafeAt quoteConstructor node.sourceBound.length (environment.reify node.skeleton.1) = true
   rw [environment.binderSafeAt_reify]
-  exact node.skeleton.2.2 declaration membership
+  exact sealed
 
 @[simp]
 theorem reifiedSourceFrame_pattern
@@ -1957,7 +1978,7 @@ def reificationSupportedOpenAssignment
   reflectiveScopeSafe := by
     intro name type lookup presentation membership
     simp [CostStaticAtomEnvironment.reificationAssignment,
-      CostStaticAtomEnvironment.reifyName, binderSafeAt]
+      CostStaticAtomEnvironment.reifyName]
 
 /-- The atomized target frame is a genuine open object in the same generated
 Cost language and sort.  Its sole free context is the finite semantic-atom

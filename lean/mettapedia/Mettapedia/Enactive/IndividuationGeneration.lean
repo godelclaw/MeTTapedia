@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.Individuation
-import Mettapedia.Enactive.PrimeGeneration
+module
+
+public import Mettapedia.Cybernetics.Individuation
+public import Mettapedia.Enactive.ScopedGeneration
 
 /-!
 # When an individuation process warrants a task generation
@@ -10,6 +12,8 @@ each system state and proves that every selected individuation step is a
 strict child-to-parent step.  Only then does a proof-relevant process induce a
 task generation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,7 +42,7 @@ variable {System : Type uSystem} {Boundary : Type uBoundary}
   {World : Type uWorld} {layer : AbstractionLayer World}
 
 /-- The exact process length becomes the Bennett generation length. -/
-def processGeneration (interpretation : TaskInterpretation theory layer)
+theorem processGeneration (interpretation : TaskInterpretation theory layer)
     {steps : Nat} {first last : System}
     (process : Individuation.Process theory steps first last) :
     Task.Generation steps
@@ -72,27 +76,27 @@ def theory : Individuation.Theory Bool Unit where
 def interpretation : TaskInterpretation theory
     (AbstractionLayer.full Bool) where
   task
-    | false => PrimeGeneration.Canary.childTask
-    | true => PrimeGeneration.Canary.parentTask
+    | false => ScopedGeneration.Canary.childTask
+    | true => ScopedGeneration.Canary.parentTask
   step_isChild := by
     intro first last step
     cases step
-    exact PrimeGeneration.Canary.child_isChild_parent
+    exact ScopedGeneration.Canary.child_isChild_parent
 
 @[simp] theorem interpretation_task_false :
-    interpretation.task false = PrimeGeneration.Canary.childTask := rfl
+    interpretation.task false = ScopedGeneration.Canary.childTask := rfl
 
 @[simp] theorem interpretation_task_true :
-    interpretation.task true = PrimeGeneration.Canary.parentTask := rfl
+    interpretation.task true = ScopedGeneration.Canary.parentTask := rfl
 
 def process : Individuation.Process theory 1 false true :=
   .snoc (.refl false) .grow
 
 /-- A real interpreted individuation step yields the existing nontrivial
 Bennett generation witness. -/
-def interpretedGeneration :
-    Task.Generation 1 PrimeGeneration.Canary.childTask
-      PrimeGeneration.Canary.parentTask := by
+theorem interpretedGeneration :
+    Task.Generation 1 ScopedGeneration.Canary.childTask
+      ScopedGeneration.Canary.parentTask := by
   simpa [process,
     interpretation_task_false, interpretation_task_true] using
     interpretation.processGeneration process

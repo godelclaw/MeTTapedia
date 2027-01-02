@@ -1,7 +1,11 @@
-import Mathlib.Order.LatticeIntervals
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.HeytingAlgebra
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ApplicativeStructure
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Sequent
+module
+
+public import Mathlib.Order.LatticeIntervals
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.HeytingAlgebra
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ApplicativeStructure
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Sequent
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -505,11 +509,10 @@ noncomputable def relativize (M : SemilocalModel Base Const) (u : M.Omega) :
       exact eval_relativize M u
         (ApplicativeStructure.Env.extend M.toApplicativeStructure ρ x) φ
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem formulaTruth_relativize (M : SemilocalModel Base Const)
     (u : M.Omega) (ρ : Env M Γ) (φ : Formula Const Γ) :
     formulaTruth (M.relativize u) ρ φ = IicFrame.cut u (formulaTruth M ρ φ) := by
-  rw [formulaTruth, formulaTruth, eval_relativize]
+  erw [formulaTruth, formulaTruth, eval_relativize]
   rfl
 
 @[simp] theorem coe_formulaTruth_relativize (M : SemilocalModel Base Const)
@@ -519,7 +522,6 @@ set_option backward.isDefEq.respectTransparency false in
   rw [formulaTruth_relativize]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem antecedentTruth_relativize (M : SemilocalModel Base Const)
     (u : M.Omega) (ρ : Env M Γ) (Δ : List (Formula Const Γ)) :
     antecedentTruth (M.relativize u) ρ Δ = IicFrame.cut u (antecedentTruth M ρ Δ) := by
@@ -527,7 +529,7 @@ set_option backward.isDefEq.respectTransparency false in
   | nil =>
       exact (IicFrame.cut_top u).symm
   | cons φ Δ ih =>
-      rw [antecedentTruth, antecedentTruth, formulaTruth_relativize, ih]
+      erw [antecedentTruth, antecedentTruth, formulaTruth_relativize, ih]
       exact (IicFrame.cut_inf u (formulaTruth M ρ φ) (antecedentTruth M ρ Δ)).symm
 
 @[simp] theorem coe_antecedentTruth_relativize (M : SemilocalModel Base Const)
@@ -574,7 +576,6 @@ every relativized model `D_u` satisfies the semilocal environment-extension clau
 def SupportsUniformRelativization (M : SemilocalModel Base Const) : Prop :=
   ∀ u : M.Omega, SupportsRelativization (M.relativize u)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem supportsLowerBoundExtension_relativize
     (M : SemilocalModel Base Const)
     (h : SupportsLowerBoundExtension M) (u : M.Omega) :
@@ -587,25 +588,21 @@ theorem supportsLowerBoundExtension_relativize
       exact hρ t
     have hv' : v.1 ≤ M.extent ((M.relativize u).eval ρ t) :=
       le_trans hv inf_le_left
-    simpa [eval_relativize] using hv'
+    exact (congrArg (fun value => v.1 ≤ M.extent value)
+      (eval_relativize M u ρ t)).mp hv'
   have hstep :
       M.extent d ⊓ v.1 ≤
         M.extent
           (eval M (ApplicativeStructure.Env.extend M.toApplicativeStructure ρ d) t) := by
     exact h v.1 ρ d hρbase t
-  show
-      (((M.relativize u).extent d ⊓ v : Set.Iic u).1 ≤
-        ((M.relativize u).extent
-          ((M.relativize u).eval
-            (ApplicativeStructure.Env.extend M.toApplicativeStructure ρ d) t)).1)
-  rw [eval_relativize]
-  simp [relativize, IicFrame.cut, inf_left_comm, inf_comm]
-  calc
-    u ⊓ (v.1 ⊓ M.extent d) ≤ v.1 ⊓ M.extent d := inf_le_right
-    _ = M.extent d ⊓ v.1 := by ac_rfl
-    _ ≤
-        M.extent
-          (eval M (ApplicativeStructure.Env.extend M.toApplicativeStructure ρ d) t) := hstep
+  change (M.extent d ⊓ u) ⊓ v.1 ≤
+    M.extent (eval (M.relativize u)
+      (ApplicativeStructure.Env.extend M.toApplicativeStructure ρ d) t) ⊓ u
+  apply le_inf
+  · rw [eval_relativize M u
+      (ApplicativeStructure.Env.extend M.toApplicativeStructure ρ d) t]
+    exact (inf_le_inf_right v.1 inf_le_left).trans hstep
+  · exact inf_le_left.trans inf_le_right
 
 theorem supportsUniformRelativization_of_supportsLowerBoundExtension
     (M : SemilocalModel Base Const)

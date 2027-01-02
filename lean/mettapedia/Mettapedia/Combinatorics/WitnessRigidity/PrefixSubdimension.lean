@@ -14,7 +14,7 @@ variable {v n t k : ℕ}
 
 theorem ceil_bound {x : ℕ} (hx : 1 < x) : 2^Nat.clog 2 x < 2*x := by
   have hp := Nat.clog_pos (by decide : 1 < 2) hx
-  have h := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) hx
+  have h := Nat.pow_pred_clog_lt_self 2 hx
   calc
     _ = 2^(Nat.clog 2 x).pred * 2 := by
       rw [← pow_succ]

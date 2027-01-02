@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzOperations
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzOperations
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -49,10 +53,11 @@ theorem pulledIdSection_apply_snd (b : Bool) :
     Function.Pullback.snd (pulledIdSection.toContinuousMap b) = true := by
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 theorem pulledIdSection_apply_snd_ne_false (b : Bool) :
     Function.Pullback.snd (pulledIdSection.toContinuousMap b) ≠ false := by
-  simp [pulledIdSection_apply_snd]
+  rw [pulledIdSection_apply_snd]
+  intro impossible
+  cases impossible
 
 end AwodeyButzOperationsRegression
 

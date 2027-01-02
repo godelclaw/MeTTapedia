@@ -1,11 +1,13 @@
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Probability.Kernel.Composition.CompProd
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mathlib.Analysis.Normed.Group.InfiniteSum
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Ring
+module
+
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.Kernel.Composition.CompProd
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 /-!
 # Infinite-history interaction core
@@ -23,6 +25,8 @@ Negative example: if `reward` is unbounded or `w n = 1` (not summable), then the
 trajectory utility need not be integrable, so `value` is not defined without
 extra assumptions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.InfiniteHistory
 
@@ -239,7 +243,7 @@ theorem measurable_discountedUtilityTrunc
   intro n hn
   have h_at := measurable_reward_at (Action := Action) (Percept := Percept)
     (reward := reward) (k := n) h_reward
-  simpa [discountedUtilityTrunc] using (measurable_const.fun_mul h_at)
+  exact measurable_const.mul h_at
 
 omit [MeasurableSpace Action] [MeasurableSpace Percept] in
 theorem summable_discountedUtility_of_bound

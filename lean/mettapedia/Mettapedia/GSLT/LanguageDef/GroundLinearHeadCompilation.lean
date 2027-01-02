@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.Languages.MeTTa.LeafPatchViewKernel
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.Logic.Unification.BinaryPatternViews
 
 /-!
 # Ground linear-head compilation
@@ -16,9 +19,11 @@ check succeed.  Nonlinear patterns fail admission and remain on the general
 matcher path.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.GroundLinearHeadCompilation
 
-open Mettapedia.Languages.MeTTa.LeafPatchViewKernel
+open Mettapedia.Logic.Unification.BinaryPatternViews
 
 variable {Symbol : Type} [DecidableEq Symbol]
 
@@ -32,7 +37,8 @@ structure AdmittedLinearHead (Symbol : Type) [DecidableEq Symbol] where
 The rigid skeleton is checked while traversing the ground input. -/
 structure LinearHeadPlan where
   variableOrder : List Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.GroundLinearHeadCompilation.LinearHeadPlan
 
 /-- Decide whether the source head licenses the positional matcher. -/
 def admit? (source : Pat Symbol) : Option (AdmittedLinearHead Symbol) :=
@@ -41,11 +47,11 @@ def admit? (source : Pat Symbol) : Option (AdmittedLinearHead Symbol) :=
   else
     none
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Admission is exactly the source pattern's no-duplicate-slots property. -/
 theorem admit?_isSome_iff (source : Pat Symbol) :
     (admit? source).isSome = true ↔ Linear source := by
-  simp [admit?, Linear]
+  unfold admit?
+  split <;> simp_all [Linear]
 
 /-- Compile an admitted source head to its positional slot program. -/
 def compile (source : AdmittedLinearHead Symbol) : LinearHeadPlan :=

@@ -1,5 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
-import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+public import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 /-!
 # Semantic completeness of the spec HE matcher/merge relation
@@ -12,11 +22,11 @@ matchers and both executable binding mergers.
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
 
 open Mettapedia.Languages.MeTTa.HE
-open Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
-open Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private abbrev Spec.Match := Spec.Match.Merge.MatchRel
+abbrev Spec.Match := Spec.Match.Merge.MatchRel
   Spec.Match.Merge.equalityGroundedSemantic
 
 private theorem assignmentsNonVariable_empty :
@@ -39,41 +49,41 @@ theorem bothExpressions_of_ne_nonvariable_solution
       cases right with
       | symbol rightName =>
           have : leftName = rightName := by
-            simpa [HEAtomEquationSatisfied, toLeaTTaAtom,
+            simpa [HEAtomEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation
           exact (hne (congrArg Atom.symbol this)).elim
       | var rightName => simp [DeclMatchSpec.Atom.isVarB] at hright
       | grounded rightGround =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
       | expression rightAtoms =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
   | var leftName => simp [DeclMatchSpec.Atom.isVarB] at hleft
   | grounded leftGround =>
       cases right with
       | symbol rightName =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
       | var rightName => simp [DeclMatchSpec.Atom.isVarB] at hright
       | grounded rightGround =>
           have : leftGround = rightGround := by
             cases leftGround <;> cases rightGround <;>
-              simp [HEAtomEquationSatisfied, toLeaTTaAtom,
-                toLeaTTaGround, applyClassSolution] at hequation ⊢ <;>
+              simp [HEAtomEquationSatisfied, encodeModelAtom,
+                encodeModelGround, applyClassSolution] at hequation ⊢ <;>
               simp_all
           exact (hne (congrArg Atom.grounded this)).elim
       | expression rightAtoms =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
   | expression leftAtoms =>
       cases right with
       | symbol rightName =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
       | var rightName => simp [DeclMatchSpec.Atom.isVarB] at hright
       | grounded rightGround =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
       | expression rightAtoms => exact ⟨leftAtoms, rightAtoms, rfl, rfl⟩
 
@@ -82,7 +92,7 @@ private theorem specVarNonVar_of_solution
     {bound : Nat}
     (hnonvar : Spec.Match.Merge.isVariableB value = false)
     (hequation : valuation varName =
-      applyClassSolution valuation (toLeaTTaAtom value))
+      applyClassSolution valuation (encodeModelAtom value))
     (hvarBound : (valuation varName).size < bound)
     (hvalueBound : HESolutionAtomSize valuation value < bound) :
     ∃ out, Spec.Match (.var varName) value out ∧
@@ -102,7 +112,8 @@ private theorem specVarNonVar_of_solution
   have hnonvariable : HEAssignmentsNonVariable out :=
     assignmentsNonVariable_empty.assign hdeclNonvar
   have hadmissible : Spec.Match.Merge.SemanticLoopFree out :=
-    semanticLoopFree_of_satisfied_nonvariable hsatisfied hnonvariable
+    Spec.Match.ModelTheory.semanticLoopFree_of_satisfied_nonvariable hsatisfied
+      (fun _ _ stored => hnonvariable.isVarB_eq_false_of_assignment stored)
   have hbound : HEBindingSolutionSizeBound valuation out bound :=
     (heBindingSolutionSizeBound_empty valuation bound).assign
       hvarBound hvalueBound
@@ -113,7 +124,7 @@ private theorem specNonVarVar_of_solution
     {valuation : String → Metta.Atom} {value : Atom} {varName : String}
     {bound : Nat}
     (hnonvar : Spec.Match.Merge.isVariableB value = false)
-    (hequation : applyClassSolution valuation (toLeaTTaAtom value) =
+    (hequation : applyClassSolution valuation (encodeModelAtom value) =
       valuation varName)
     (hvalueBound : HESolutionAtomSize valuation value < bound)
     (hvarBound : (valuation varName).size < bound) :
@@ -134,7 +145,8 @@ private theorem specNonVarVar_of_solution
   have hnonvariable : HEAssignmentsNonVariable out :=
     assignmentsNonVariable_empty.assign hdeclNonvar
   have hadmissible : Spec.Match.Merge.SemanticLoopFree out :=
-    semanticLoopFree_of_satisfied_nonvariable hsatisfied hnonvariable
+    Spec.Match.ModelTheory.semanticLoopFree_of_satisfied_nonvariable hsatisfied
+      (fun _ _ stored => hnonvariable.isVarB_eq_false_of_assignment stored)
   have hbound : HEBindingSolutionSizeBound valuation out bound :=
     (heBindingSolutionSizeBound_empty valuation bound).assign
       hvarBound hvalueBound
@@ -158,7 +170,7 @@ theorem exists_specMatch_leaf_of_solution
       cases right with
       | symbol rightName =>
           have hname : leftName = rightName := by
-            simpa [HEAtomEquationSatisfied, toLeaTTaAtom,
+            simpa [HEAtomEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation
           subst rightName
           exact ⟨Bindings.empty,
@@ -168,21 +180,21 @@ theorem exists_specMatch_leaf_of_solution
       | var rightName =>
           exact specNonVarVar_of_solution
             (by simp [Spec.Match.Merge.isVariableB])
-            (by simpa [HEAtomEquationSatisfied, toLeaTTaAtom,
+            (by simpa [HEAtomEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation)
             hleftBound (by simpa [HESolutionAtomSize] using hrightBound)
       | grounded rightGround =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
       | expression rightAtoms =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
   | var leftName =>
       cases right with
       | symbol rightName =>
           exact specVarNonVar_of_solution
             (by simp [Spec.Match.Merge.isVariableB])
-            (by simpa [HEAtomEquationSatisfied, toLeaTTaAtom,
+            (by simpa [HEAtomEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation)
             (by simpa [HESolutionAtomSize] using hleftBound) hrightBound
       | var rightName =>
@@ -190,7 +202,7 @@ theorem exists_specMatch_leaf_of_solution
           have hsatisfied : HEBindingSatisfied valuation out := by
             apply (hesat_addEquality valuation).mpr
             exact ⟨hesat_empty valuation, by
-              simpa [HEAtomEquationSatisfied, toLeaTTaAtom,
+              simpa [HEAtomEquationSatisfied, encodeModelAtom,
                 applyClassSolution] using hequation⟩
           have hnonvariable : HEAssignmentsNonVariable out :=
             assignmentsNonVariable_empty.addEquality leftName rightName
@@ -200,36 +212,36 @@ theorem exists_specMatch_leaf_of_solution
               (by simpa [HESolutionAtomSize] using hrightBound)
           exact ⟨out, .varVar leftName rightName
               (semanticLoopFree_of_satisfied_nonvariable
-                hsatisfied hnonvariable),
+                hsatisfied (fun _ _ stored => hnonvariable.isVarB_eq_false_of_assignment stored)),
             hsatisfied, hnonvariable, hbound⟩
       | grounded rightGround =>
           exact specVarNonVar_of_solution
             (by simp [Spec.Match.Merge.isVariableB])
-            (by simpa [HEAtomEquationSatisfied, toLeaTTaAtom,
+            (by simpa [HEAtomEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation)
             (by simpa [HESolutionAtomSize] using hleftBound) hrightBound
       | expression rightAtoms =>
           exact specVarNonVar_of_solution
             (by simp [Spec.Match.Merge.isVariableB])
-            (by simpa [HEAtomEquationSatisfied, toLeaTTaAtom,
+            (by simpa [HEAtomEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation)
             (by simpa [HESolutionAtomSize] using hleftBound) hrightBound
   | grounded leftGround =>
       cases right with
       | symbol rightName =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
       | var rightName =>
           exact specNonVarVar_of_solution
             (by simp [Spec.Match.Merge.isVariableB])
-            (by simpa [HEAtomEquationSatisfied, toLeaTTaAtom,
+            (by simpa [HEAtomEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation)
             hleftBound (by simpa [HESolutionAtomSize] using hrightBound)
       | grounded rightGround =>
           have hground : leftGround = rightGround := by
             cases leftGround <;> cases rightGround <;>
-              simp [HEAtomEquationSatisfied, toLeaTTaAtom,
-                toLeaTTaGround, applyClassSolution] at hequation ⊢ <;>
+              simp [HEAtomEquationSatisfied, encodeModelAtom,
+                encodeModelGround, applyClassSolution] at hequation ⊢ <;>
               simp_all
           subst rightGround
           exact ⟨Bindings.empty,
@@ -240,21 +252,21 @@ theorem exists_specMatch_leaf_of_solution
             hesat_empty valuation, assignmentsNonVariable_empty,
             heBindingSolutionSizeBound_empty valuation bound⟩
       | expression rightAtoms =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
   | expression leftAtoms =>
       cases right with
       | symbol rightName =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
       | var rightName =>
           exact specNonVarVar_of_solution
             (by simp [Spec.Match.Merge.isVariableB])
-            (by simpa [HEAtomEquationSatisfied, toLeaTTaAtom,
+            (by simpa [HEAtomEquationSatisfied, encodeModelAtom,
               applyClassSolution] using hequation)
             hleftBound (by simpa [HESolutionAtomSize] using hrightBound)
       | grounded rightGround =>
-          simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+          simp [HEAtomEquationSatisfied, encodeModelAtom,
             applyClassSolution] at hequation
       | expression rightAtoms =>
           exact (hleaf ⟨leftAtoms, rightAtoms, rfl, rfl⟩).elim
@@ -297,7 +309,7 @@ private theorem specBoundedMatcherPack
       HEAssignmentsNonVariable seed →
       HEBindingSolutionSizeBound valuation seed bound →
       MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) →
+        (encodeModelAtoms lefts) (encodeModelAtoms rights) →
       HESolutionAtomsSizeBound valuation lefts bound →
       HESolutionAtomsSizeBound valuation rights bound →
       ∃ out,
@@ -322,7 +334,7 @@ private theorem specBoundedMatcherPack
       HEAssignmentsNonVariable seed →
       HEBindingSolutionSizeBound valuation seed bound →
       MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) →
+        (encodeModelAtoms lefts) (encodeModelAtoms rights) →
       HESolutionAtomsSizeBound valuation lefts bound →
       HESolutionAtomsSizeBound valuation rights bound →
       ∃ out,
@@ -356,9 +368,9 @@ private theorem specBoundedMatcherPack
             (by simp [BothExpressions]) hleft hright
       | expression rights =>
           have hlists : MettaAtomListsSatisfied valuation
-              (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
+              (encodeModelAtoms lefts) (encodeModelAtoms rights) := by
             simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-              toLeaTTaAtom, applyClassSolution] using hequation
+              encodeModelAtom, applyClassSolution] using hequation
           obtain ⟨out, hitems, hsatisfied, hnonvariable, hbound⟩ :=
             hlefts (seed := Bindings.empty)
               (hesat_empty valuation) assignmentsNonVariable_empty
@@ -368,26 +380,26 @@ private theorem specBoundedMatcherPack
               (heSolutionAtomsSizeBound_of_expression_lt valuation hright)
           exact ⟨out, .expression hitems
               (semanticLoopFree_of_satisfied_nonvariable
-                hsatisfied hnonvariable),
+                hsatisfied (fun _ _ stored => hnonvariable.isVarB_eq_false_of_assignment stored)),
             hsatisfied, hnonvariable, hbound⟩
     · intro rights seed hseed hseedNonvariable hseedBound hlists
         hleftBound hrightBound
       cases rights with
       | nil => exact ⟨seed, .nil, hseed, hseedNonvariable, hseedBound⟩
       | cons right rights =>
-          simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
+          simp [MettaAtomListsSatisfied, encodeModelAtoms] at hlists
     · intro left lefts hleft hlefts rights seed hseed hseedNonvariable
         hseedBound hlists hleftBound hrightBound
       cases rights with
       | nil =>
-          simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
+          simp [MettaAtomListsSatisfied, encodeModelAtoms] at hlists
       | cons right rights =>
           have hequations :
               HEAtomEquationSatisfied valuation left right ∧
               MettaAtomListsSatisfied valuation
-                (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
+                (encodeModelAtoms lefts) (encodeModelAtoms rights) := by
             simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-              toLeaTTaAtoms] using hlists
+              encodeModelAtoms] using hlists
           obtain ⟨matched, hmatched, hmatchedSatisfied,
               hmatchedNonvariable, hmatchedBound⟩ :=
             hleft hequations.1 hleftBound.head hrightBound.head
@@ -411,18 +423,18 @@ private theorem specBoundedMatcherPack
         cases rights with
         | nil => exact ⟨seed, .nil, hseed, hseedNonvariable, hseedBound⟩
         | cons right rights =>
-            simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
+            simp [MettaAtomListsSatisfied, encodeModelAtoms] at hlists
     | cons left lefts ih =>
         cases rights with
         | nil =>
-            simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
+            simp [MettaAtomListsSatisfied, encodeModelAtoms] at hlists
         | cons right rights =>
             have hequations :
                 HEAtomEquationSatisfied valuation left right ∧
                 MettaAtomListsSatisfied valuation
-                  (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
+                  (encodeModelAtoms lefts) (encodeModelAtoms rights) := by
               simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-                toLeaTTaAtoms] using hlists
+                encodeModelAtoms] using hlists
             obtain ⟨matched, hmatched, hmatchedSatisfied,
                 hmatchedNonvariable, hmatchedBound⟩ :=
               hrec left hequations.1 hleftBound.head hrightBound.head
@@ -450,7 +462,7 @@ private theorem specMergeCompleteBelow_of_adds
       HEAssignmentsNonVariable seed →
       HEBindingSolutionSizeBound valuation seed ambientBound →
       DeclMatchSpec.Atom.isVarB value = false →
-      valuation key = applyClassSolution valuation (toLeaTTaAtom value) →
+      valuation key = applyClassSolution valuation (encodeModelAtom value) →
       (valuation key).size < bound →
       HESolutionAtomSize valuation value < bound →
       ∃ out,
@@ -614,9 +626,9 @@ private theorem exists_specExpressionMatch_at_solutionSize
       HEAssignmentsNonVariable out ∧
       HEBindingSolutionSizeBound valuation out bound := by
   have hlists : MettaAtomListsSatisfied valuation
-      (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
+      (encodeModelAtoms lefts) (encodeModelAtoms rights) := by
     simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-      toLeaTTaAtom, applyClassSolution] using hequation
+      encodeModelAtom, applyClassSolution] using hequation
   have hleftBound : HESolutionAtomsSizeBound valuation lefts bound := by
     intro atom hmem
     rw [← hleftSize]
@@ -632,7 +644,8 @@ private theorem exists_specExpressionMatch_at_solutionSize
       (heBindingSolutionSizeBound_empty valuation bound)
       hlists hleftBound hrightBound
   exact ⟨out, .expression hitems
-      (semanticLoopFree_of_satisfied_nonvariable hsatisfied hnonvariable),
+      (Spec.Match.ModelTheory.semanticLoopFree_of_satisfied_nonvariable hsatisfied
+      (fun _ _ stored => hnonvariable.isVarB_eq_false_of_assignment stored)),
     hsatisfied, hnonvariable, hbound⟩
 
 /-- Equal scalar heads close immediately; every unequal co-satisfied
@@ -688,7 +701,7 @@ private theorem exists_specNonvariableMatchList_at_solutionSize
       HEAssignmentsNonVariable seed →
       HEBindingSolutionSizeBound valuation seed bound →
       MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) →
+        (encodeModelAtoms lefts) (encodeModelAtoms rights) →
       (∀ atom ∈ lefts,
         DeclMatchSpec.Atom.isVarB atom = false ∧
           HESolutionAtomSize valuation atom = bound) →
@@ -709,20 +722,20 @@ private theorem exists_specNonvariableMatchList_at_solutionSize
       cases rights with
       | nil => exact ⟨seed, .nil, hseed, hseedNonvariable, hseedBound⟩
       | cons right rights =>
-          simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
+          simp [MettaAtomListsSatisfied, encodeModelAtoms] at hlists
   | cons left lefts ih =>
       intro rights seed hseed hseedNonvariable hseedBound hlists
         hleftData hrightData
       cases rights with
       | nil =>
-          simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
+          simp [MettaAtomListsSatisfied, encodeModelAtoms] at hlists
       | cons right rights =>
           have hequations :
               HEAtomEquationSatisfied valuation left right ∧
               MettaAtomListsSatisfied valuation
-                (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
+                (encodeModelAtoms lefts) (encodeModelAtoms rights) := by
             simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-              toLeaTTaAtoms] using hlists
+              encodeModelAtoms] using hlists
           have hleftHead := hleftData left (by simp)
           have hrightHead := hrightData right (by simp)
           obtain ⟨matched, hmatched, hmatchedSatisfied,
@@ -762,7 +775,7 @@ theorem specSatisfiedMergeRelCompleteBelow
     ∀ bound, SatisfiedMergeRelCompleteBelow valuation bound := by
   intro bound
   induction bound using Nat.strong_induction_on with
-  | h bound ih =>
+  | ind bound ih =>
       apply specMergeCompleteBelow_of_adds
       · intro ambientBound seed key value hboundAmbient
           hseed hseedNonvariable hseedBound hvalueNonvariable hvalue
@@ -775,7 +788,7 @@ theorem specSatisfiedMergeRelCompleteBelow
                 seed key value out := .fresh hclass
             have houtSatisfied : HEBindingSatisfied valuation out := by
               apply (hesat_assign_of_not_isBound
-                (isBound_eq_false_of_classValues_nil hclass) valuation).mpr
+                (EqualityClosure.isBound_eq_false_of_classValues_nil hclass) valuation).mpr
               exact ⟨hseed, hvalue⟩
             have houtNonvariable : HEAssignmentsNonVariable out :=
               hseedNonvariable.assign hvalueNonvariable
@@ -1090,7 +1103,7 @@ example : ∃ out, Spec.Match
     (valuation := valuation)
     (left := .expression [.var "x", .symbol "a"])
     (right := .expression [.symbol "b", .var "y"])
-    (by simp [HEAtomEquationSatisfied, valuation, toLeaTTaAtom,
+    (by simp [HEAtomEquationSatisfied, valuation, encodeModelAtom,
       applyClassSolution])
   exact ⟨out, hmatch⟩
 
@@ -1101,7 +1114,147 @@ example : ¬∃ valuation : String → Metta.Atom,
     HEAtomEquationSatisfied valuation (.symbol "a") (.symbol "b") := by
   intro h
   rcases h with ⟨valuation, hequation⟩
-  simp [HEAtomEquationSatisfied, toLeaTTaAtom,
+  simp [HEAtomEquationSatisfied, encodeModelAtom,
     applyClassSolution] at hequation
+
+
+open Spec.Match.Merge Spec.Match.SolutionTheory
+
+/-- Reversing a satisfiable source merge constructs a new derivation with
+exactly the same complete solution theory. Row layout and class representatives
+are not asserted equal. The nonvariable input condition is the existing finite
+source presentation discipline. -/
+theorem exists_swapped_specMerge_of_satisfied
+    {left right out : Bindings}
+    (merged : MergeRel equalityGroundedSemantic left right out)
+    (leftShape : HEAssignmentsNonVariable left)
+    (rightShape : HEAssignmentsNonVariable right)
+    (model : ∃ valuation, HEBindingSatisfied valuation out) :
+    ∃ swapped,
+      MergeRel equalityGroundedSemantic right left swapped ∧
+      HEAssignmentsNonVariable swapped ∧
+      (∃ valuation, HEBindingSatisfied valuation swapped) ∧
+      ∀ valuation, HEBindingSatisfied valuation out ↔ HEBindingSatisfied valuation swapped := by
+  obtain ⟨valuation, satisfied⟩ := model
+  have inputs := (mergeRel_solution_iff merged valuation).mp satisfied
+  obtain ⟨swapped, reversed, swappedModel, swappedShape⟩ :=
+    exists_specMerge_of_solution inputs.2 rightShape inputs.1 leftShape
+  refine ⟨swapped, reversed, swappedShape, ⟨valuation, swappedModel⟩, ?_⟩
+  intro observer
+  rw [mergeRel_solution_iff merged observer, mergeRel_solution_iff reversed observer]
+  exact and_comm
+
+namespace MergeSwapControls
+open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
+
+def left : Bindings := ⟨[("left", .symbol "A")], []⟩
+def right : Bindings := ⟨[("right", .symbol "A")], []⟩
+
+private theorem leftShape : HEAssignmentsNonVariable left := by
+  intro key name stored
+  simp [left] at stored
+
+private theorem rightShape : HEAssignmentsNonVariable right := by
+  intro key name stored
+  simp [right] at stored
+
+/-- Both orientations are constructed from one common model, and all other
+models agree at their resulting endpoints. -/
+theorem both_orders_constructed :
+    ∃ original swapped,
+      MergeRel equalityGroundedSemantic left right original ∧
+      MergeRel equalityGroundedSemantic right left swapped ∧
+      ∀ valuation, HEBindingSatisfied valuation original ↔ HEBindingSatisfied valuation swapped := by
+  let model : String → Metta.Atom := fun _ => .sym "A"
+  have leftModel : HEBindingSatisfied model left := by
+    simp [HEBindingSatisfied, left, model, encodeModelAtom, applyClassSolution]
+  have rightModel : HEBindingSatisfied model right := by
+    simp [HEBindingSatisfied, right, model, encodeModelAtom, applyClassSolution]
+  obtain ⟨original, merged, satisfied, _shape⟩ :=
+    exists_specMerge_of_solution leftModel leftShape rightModel rightShape
+  obtain ⟨swapped, reversed, _shape, _model, theory⟩ :=
+    exists_swapped_specMerge_of_satisfied merged leftShape rightShape ⟨model, satisfied⟩
+  exact ⟨original, swapped, merged, reversed, theory⟩
+
+def inconsistent : Bindings := ⟨[("x", .symbol "A"), ("x", .symbol "B")], []⟩
+
+/-- A source merge alone does not supply the model required above: even an
+already inconsistent seed can pass through the empty constraint list. -/
+theorem inconsistent_seed_merges_empty :
+    MergeRel equalityGroundedSemantic inconsistent Bindings.empty inconsistent := by
+  apply MergeRel.mk (order := [])
+  · simp [constraints, Bindings.empty]
+  · exact .nil
+
+theorem inconsistent_seed_has_no_model :
+    ¬∃ valuation, HEBindingSatisfied valuation inconsistent := by
+  rintro ⟨valuation, satisfied⟩
+  have first := satisfied.1 "x" (.symbol "A") (by simp [inconsistent])
+  have second := satisfied.1 "x" (.symbol "B") (by simp [inconsistent])
+  have impossible := first.symm.trans second
+  simp [encodeModelAtom, applyClassSolution] at impossible
+
+end MergeSwapControls
+end Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+
+namespace Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
+open Mettapedia.Languages.MeTTa.HE
+open Spec.Type.Presentation Spec.Type.Presentation.BindingTheory
+open Spec.Type.RuntimeRefinement Spec.Bindings.ScopeObservation
+open Spec.Match.Merge Spec.Match.ModelTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
+/-- Exposing bare aliases constructs an old finite merge implementing the
+logical contract. The resulting representative is not prescribed by this law. -/
+theorem exists_alias_specMerge_of_common_model {left right : Bindings}
+    (common : ∃ valuation : String → Atom,
+      TypeBindingSatisfied valuation left ∧ TypeBindingSatisfied valuation right) :
+    ∃ output, MergeRel equalityGroundedSemantic
+        (aliasConstraints left) (aliasConstraints right) output ∧
+      LogicalMergeRel left right output ∧ AssignmentsNonVariable output ∧ SemanticLoopFree output := by
+  have noBare (bindings : Bindings) : HEAssignmentsNonVariable (aliasConstraints bindings) := by
+    intro key other stored
+    have shape := aliasConstraints_nonvariable bindings key (.var other) stored
+    simp [isVariableB] at shape
+  obtain ⟨valuation, leftModel, rightModel⟩ := common
+  obtain ⟨output, merged, satisfied, nonvariable⟩ :=
+    Spec.Match.Completeness.exists_specMerge_of_solution
+      (heBindingSatisfied_of_specTypeBindingSatisfied
+        ((aliasConstraints_models left valuation).mpr leftModel)) (noBare left)
+      (heBindingSatisfied_of_specTypeBindingSatisfied
+        ((aliasConstraints_models right valuation).mpr rightModel)) (noBare right)
+  have shape : AssignmentsNonVariable output := by
+    intro key value present
+    cases value with
+    | var other => exact (nonvariable key other present).elim
+    | symbol | grounded | expression => rfl
+  have agreement : BindingSourceAgreement output
+      ⟨left.assignments ++ right.assignments, left.equalities ++ right.equalities⟩ := by
+    constructor
+    · intro observer
+      rw [bindingSatisfied_append_iff, ← aliasConstraints_models left observer,
+        ← aliasConstraints_models right observer]
+      simp only [specTypeBindingSatisfied_iff_heBindingSatisfied_translated]
+      exact Spec.Match.SolutionTheory.mergeRel_solution_iff merged _
+    · intro name
+      rw [mem_specBindingVars_append, QueryBindingProjection.SourceSupport.merge_support merged,
+        aliasConstraints_support, aliasConstraints_support]
+  refine ⟨output, merged, ⟨agreement, valuation, ?_⟩, shape,
+    semanticLoopFree_of_satisfied_nonvariable satisfied shape⟩
+  exact (agreement.solutions valuation).mpr
+    ((bindingSatisfied_append_iff valuation left right).mpr ⟨leftModel, rightModel⟩)
+
+theorem alias_specMerge_exists_iff_common_model (left right : Bindings) :
+    (∃ output, MergeRel equalityGroundedSemantic
+        (aliasConstraints left) (aliasConstraints right) output ∧ LogicalMergeRel left right output) ↔
+      ∃ valuation : String → Atom,
+        TypeBindingSatisfied valuation left ∧ TypeBindingSatisfied valuation right := by
+  constructor
+  · rintro ⟨output, _merged, logical⟩
+    exact logical.common_model
+  · intro common
+    obtain ⟨output, merged, logical, _shape, _loopFree⟩ := exists_alias_specMerge_of_common_model common
+    exact ⟨output, merged, logical⟩
+
 
 end Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness

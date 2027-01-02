@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Syntax derived from a reflective presentation
@@ -8,7 +10,13 @@ reflective process calculus inside its authored `LanguageDef`.  The judgments
 below provide the corresponding induction principle on the shared `Pattern`
 carrier.  They are indexed by the proof-oriented signature data; they are not
 a second term syntax and contain no hard-coded rho constructor names.
+
+Sorting is structural: a quotation is a name whenever its code is a process in
+the same context. Whether a substitution policy admits a quotation is a separate
+judgment (`ReflectiveQuoteAdmission`) and no premise of sorting.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
 
@@ -175,6 +183,58 @@ theorem ProcListWellSorted.eraseIdx
       | zero => exact tailTyped
       | succ index => exact .cons headTyped (inductionHypothesis tailTyped index)
 
+/-! ## Scope -/
+
+mutual
+  /-- A derived name uses only the indices of its sort context. -/
+  theorem NameWellSorted.isWellScopedAt
+      {presentation : ReflectiveProcessSignature} {free : FreeSortContext}
+      {bound : List String} {name : Pattern}
+      (typed : NameWellSorted presentation free bound name) :
+      name.isWellScopedAt bound.length = true := by
+    cases typed with
+    | bvar lookup =>
+        simpa [Pattern.isWellScopedAt] using (List.getElem?_eq_some_iff.mp lookup).1
+    | fvar _ => rfl
+    | quote processTyped =>
+        simpa [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] using processTyped.isWellScopedAt
+
+  /-- A derived process uses only the indices of its sort context. -/
+  theorem ProcWellSorted.isWellScopedAt
+      {presentation : ReflectiveProcessSignature} {free : FreeSortContext}
+      {bound : List String} {process : Pattern}
+      (typed : ProcWellSorted presentation free bound process) :
+      process.isWellScopedAt bound.length = true := by
+    cases typed with
+    | bvar lookup =>
+        simpa [Pattern.isWellScopedAt] using (List.getElem?_eq_some_iff.mp lookup).1
+    | fvar _ => rfl
+    | unit => rfl
+    | drop nameTyped =>
+        simpa [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] using nameTyped.isWellScopedAt
+    | output channelTyped payloadTyped =>
+        simp [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, channelTyped.isWellScopedAt,
+          payloadTyped.isWellScopedAt]
+    | input channelTyped bodyTyped =>
+        have body := bodyTyped.isWellScopedAt
+        simp only [List.length_cons] at body
+        simp [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, channelTyped.isWellScopedAt, body]
+    | parallel processesTyped =>
+        simpa [Pattern.isWellScopedAt] using processesTyped.isWellScopedListAt
+
+  /-- List form. -/
+  theorem ProcListWellSorted.isWellScopedListAt
+      {presentation : ReflectiveProcessSignature} {free : FreeSortContext}
+      {bound : List String} {processes : List Pattern}
+      (typed : ProcListWellSorted presentation free bound processes) :
+      Pattern.isWellScopedListAt bound.length processes = true := by
+    cases typed with
+    | nil => rfl
+    | cons processTyped processesTyped =>
+        simp [Pattern.isWellScopedListAt, processTyped.isWellScopedAt,
+          processesTyped.isWellScopedListAt]
+end
+
 /-! ## Presentation-parametric examples -/
 
 section Examples
@@ -191,6 +251,25 @@ example : NameWellSorted presentation FreeSortContext.empty []
     (.apply presentation.quoteConstructor
       [.apply presentation.parallelUnitConstructor []]) :=
   .quote .unit
+
+/-- Positive: a quotation is a name also when its code mentions an enclosing
+binder, whatever substitution later does with that code. -/
+theorem quoted_binder_name_wellSorted :
+    NameWellSorted presentation FreeSortContext.empty [presentation.nameSort]
+      (.apply presentation.quoteConstructor
+        [.apply presentation.outputConstructor
+          [.bvar 0, .apply presentation.parallelUnitConstructor []]]) :=
+  .quote (.output (.bvar rfl) .unit)
+
+/-- Negative: quoting does not bind, so code that mentions an unbound index does
+not become a name by being quoted. -/
+theorem quoted_unbound_not_name_wellSorted_empty :
+    ¬ NameWellSorted presentation FreeSortContext.empty []
+      (.apply presentation.quoteConstructor
+        [.apply presentation.dropConstructor [.bvar 0]]) := by
+  intro typed
+  have inScope := typed.isWellScopedAt
+  simp [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] at inScope
 
 /-- Negative: a top-level bound variable is rejected in an empty context. -/
 theorem bvar_zero_not_name_wellSorted_empty :

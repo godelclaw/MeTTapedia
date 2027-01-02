@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
 
 /-!
 # Foundational Meaning / Agency Example on the Trust Triangle
@@ -20,6 +22,9 @@ Hyperseed frontier, and then inherit the proved protected-goal stability
 results without going through a SUMO-level semantics.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 
 open Mettapedia.Hyperseed
@@ -31,7 +36,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicInfiniteVariableNeighborhoodWorldOfViews
 open Mettapedia.Logic.MarkovLogicTrustTriangleExample
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservation

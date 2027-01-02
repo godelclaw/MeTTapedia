@@ -1,8 +1,10 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mettapedia.UniversalAI.BayesianAgents
-import Mettapedia.UniversalAI.SimplicityUncertainty
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mettapedia.UniversalAI.SimplicityUncertainty
 
 /-!
 # Universal Intelligence: Definition and Properties
@@ -28,6 +30,8 @@ measure Υ(π) is exactly the value of policy π in a universal mixture environm
   arXiv:0712.3329
 - Hutter, M. (2005). "Universal Artificial Intelligence" Chapter 5 (AIXI)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.Intelligence
 
@@ -217,7 +221,7 @@ noncomputable def kpfWeight (prog : BinString) : ENNReal :=
   2 ^ (-(Kpf[U](prog) : ℤ))
 
 -- Already proven in SimplicityUncertainty.lean:
-theorem tsum_kpfWeight_le_one (U : PrefixFreeMachine) [UniversalPFM U] :
+theorem tsum_kpfWeight_le_one (U : PrefixFreeMachine) [OutputComplete U] :
     (∑' x, kpfWeight U x) ≤ 1 :=
   tsum_two_pow_neg_Kpf_le_one U
 ```

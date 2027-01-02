@@ -1,7 +1,12 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ESOUpperShard
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
-import Mettapedia.Logic.DDLPlus.WMBridge
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ESOUpperShard
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
+public import Mettapedia.Logic.DDLPlus.WMBridge
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +46,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicInfiniteVariableNeighborhoodWorldOfViews
 open Mettapedia.Logic.MarkovLogicOntologyGrowth
 open Mettapedia.Logic.MarkovLogicTrustTriangleExample
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open Mettapedia.UniversalAI.GodelMachine
@@ -113,7 +118,7 @@ theorem trustTriangleUpperShardClaim_supportedOn_coreTriangle
             EthicalAnchor.supportedOn, trustTriangleUpperShardEncoder, coreTriangle]
   | normative n =>
       cases n with
-      | presentedValue s =>
+      | valueJudgment s =>
           cases s with
           | mk agent label sentence =>
               cases label <;>
@@ -121,7 +126,7 @@ theorem trustTriangleUpperShardClaim_supportedOn_coreTriangle
                   NormativeClaim.toAnchor, EthicalAnchor.supportedOn,
                   LabeledValueJudgmentSentence.toAnchor,
                   trustTriangleUpperShardEncoder, coreTriangle]
-      | presentedDeontic s =>
+      | deonticJudgment s =>
           cases s with
           | mk agent label sentence =>
               cases label <;>

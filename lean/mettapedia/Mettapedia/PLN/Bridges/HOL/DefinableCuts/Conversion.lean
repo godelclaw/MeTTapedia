@@ -1,4 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.AnalogyTransfer
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.AnalogyTransfer
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 
@@ -29,8 +33,8 @@ theorem predicateVocabularySimilarityGeOneCut_forwardInheritanceRuleImpCut_lower
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (τ : Ty Base) (k : Nat), NoConstOccurrence (param τ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T)
     (σ : Ty Base)
     {Pred : Type w}
     (decode : Pred →
@@ -95,8 +99,8 @@ theorem predicateVocabularySimilarityGeOneCut_reverseInheritanceRuleImpCut_lower
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (τ : Ty Base) (k : Nat), NoConstOccurrence (param τ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T)
     (σ : Ty Base)
     {Pred : Type w}
     (decode : Pred →
@@ -166,8 +170,8 @@ theorem predicateVocabularySimilarityGeOneCut_of_mutualInheritanceRuleImpCut_low
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (τ : Ty Base) (k : Nat), NoConstOccurrence (param τ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T)
     (σ : Ty Base)
     {Pred : Type w}
     (decode : Pred →
@@ -253,8 +257,8 @@ theorem predicateVocabularyFullInheritanceGeOneCut_forward_lower_eq_one_of_simil
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (τ : Ty Base) (k : Nat), NoConstOccurrence (param τ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T)
     (σ : Ty Base)
     {Pred : Type w}
     (decode : Pred →
@@ -320,8 +324,8 @@ theorem predicateVocabularyFullInheritanceGeOneCut_reverse_lower_eq_one_of_simil
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (τ : Ty Base) (k : Nat), NoConstOccurrence (param τ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T)
     (σ : Ty Base)
     {Pred : Type w}
     (decode : Pred →
@@ -392,8 +396,8 @@ theorem predicateVocabularySimilarityGeOneCut_lower_eq_one_of_mutualInheritance_
     (enum : Nat → Body Const)
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ∀ ψ ∈ T, ∀ (τ : Ty Base) (k : Nat), NoConstOccurrence (param τ k) ψ)
-    (hEM : ∀ ψ ∈ EMSchema Const, ψ ∈ T)
+    (hT0 : ParameterFreeTheory T)
+    (hEM : TheoryProvesExcludedMiddle T)
     (σ : Ty Base)
     {Pred : Type w}
     (decode : Pred →

@@ -166,14 +166,23 @@ theorem continuous_arbitraryDataSquareDyadicPancakeMisalignmentEnergyTimeProfile
         S hSsymm N omega) := by
   unfold arbitraryDataSquareDyadicPancakeMisalignmentEnergyTimeProfile
     arbitraryDataSquareDyadicPancakeMisalignmentEnergy
-    complexEuclideanNormSq complexMisalignmentChartComponent
-    complexCoherentChartProject complexCoherentChartCoeff
   apply continuous_finsetSum
-  intro k hk
-  apply Continuous.add
-  · apply Continuous.add <;>
-      exact Complex.continuous_normSq.comp (by fun_prop)
-  · exact Complex.continuous_normSq.comp (by fun_prop)
+  intro k _
+  let F := fullStrainFrame S hSsymm
+  let q := orientedFrameWavevectorCoordinates F k
+  let u := fun t => orientedFrameComplexLinearMap F (omega t k)
+  have hu : Continuous u :=
+    (orientedFrameComplexLinearMap F).continuous_of_finiteDimensional.comp
+      (continuous_pi (homega k))
+  have hc : Continuous (fun t => complexCoherentChartCoeff q (u t)) := by
+    unfold complexCoherentChartCoeff
+    apply continuous_finsetSum
+    intro j _
+    exact continuous_const.mul ((continuous_apply j).comp hu)
+  have hm : Continuous (fun t => complexMisalignmentChartComponent q (u t)) :=
+    hu.sub (hc.smul continuous_const)
+  have hi (i : Fin 3) := Complex.continuous_normSq.comp ((continuous_apply i).comp hm)
+  exact ((hi 0).add (hi 1)).add (hi 2)
 
 /-- Consequently every frozen-frame complete-block misalignment profile is
 integrable on a finite time interval. -/

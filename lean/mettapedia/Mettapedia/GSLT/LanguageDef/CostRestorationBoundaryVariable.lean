@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomTreeAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomTreeAlignment
 
 /-!
 # Common restoration of finite boundary variables
@@ -10,6 +12,9 @@ an occurrence.  Equal complete atom keys then place the two endpoint names in
 one slot of the common semantic-key cospan and yield a restoration apex at
 every depth.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -114,7 +119,7 @@ theorem boundaryVariable_key_eq
 
 /-- Equal endpoint semantic keys give a common-restoration apex for their
 canonical internal atom names. -/
-noncomputable def atomNames_commonRestorationApex_of_key_eq
+theorem atomNames_commonRestorationApex_of_key_eq
     {source : CIGSLT} {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     {leftOccurrences rightOccurrences : List CostRegionOccurrence}

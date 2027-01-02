@@ -237,7 +237,7 @@ theorem covector_constant (W : Sym2 (V × Fin 3) → ℂ)
       ψ w = fun y => if y = Amplitude.const (V := V) k w then (1 : ℂ) else 0 := by
     intro w hw
     have hwv : w ≠ v := (Finset.mem_erase.mp hw).1
-    funext y; rw [hψdef]; simp [hwv, Amplitude.const]
+    funext y; rw [hψdef]; by_cases h : y = k <;> simp [hwv, Amplitude.const, h]
   have hψv : ∀ y, ψ v y = x y := by intro y; rw [hψdef]; simp
   have hann' : ∀ w ∈ (Finset.univ.erase u).erase v,
       (∑ a : Fin 3, ρ a * (∑ b : Fin 3, ψ w b * W s((u, a), (w, b)))) = 0 := by
@@ -246,7 +246,11 @@ theorem covector_constant (W : Sym2 (V × Fin 3) → ℂ)
     refine Finset.sum_congr rfl fun a _ => ?_
     congr 1
     rw [hψS w hw]
-    simp [Amplitude.const]
+    rw [Finset.sum_eq_single k]
+    · simp [Amplitude.const]
+    · intro b _ hb
+      simp [Amplitude.const, hb]
+    · simp
   have hkey := covector_spared W hzero hv ρ ψ hann'
   have hvmem : v ∈ Finset.univ.erase u := Finset.mem_erase.mpr ⟨hv, Finset.mem_univ v⟩
   have hprod : ∀ a : Fin 3, ∏ w ∈ Finset.univ.erase u, ψ w a

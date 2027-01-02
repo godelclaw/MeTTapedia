@@ -261,8 +261,9 @@ theorem grid_bound [Fintype X] {u : Axis → X → ℍ} (hu : ∀ i x, ‖u i x�
       refine le_trans ?_ (plane (chord (u i) (u j) (e i) (e j) (s i j))
         (e i) (e j) x (m i) (m j))
       exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (h.trans hr) 2)
-    exact hd.trans (single_le_sum (f := fun p : Plane 4 => A p.val.1 p.val.2 x)
-      (fun _ _ => ha _ _ _) (mem_univ ⟨(i,j),hij⟩))
+    have hb := single_le_sum (f := fun p : Plane 4 => A p.val.1 p.val.2 x)
+      (fun p _ => ha p.val.1 p.val.2 x) (mem_univ (⟨(i,j),hij⟩ : Plane 4))
+    exact hd.trans hb
   have hb := sum_le_sum (s := univ) (fun x _ => hx x)
   rw [sum_const, card_univ, nsmul_eq_mul, ← mul_div_assoc, mul_one, sum_comm] at hb
   refine hb.trans_eq ?_

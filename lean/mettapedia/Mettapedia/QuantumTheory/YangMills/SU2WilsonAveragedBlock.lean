@@ -26,11 +26,16 @@ abbrev Field (n : ℕ) := Link 4 n → SU2
 
 def density (n : ℕ) (s : ℝ) : C(Field n × Field (doubleIndex n), ℝ) :=
   ⟨fun p => ∏ l : Link 4 n, rho s (mean p.2 l) (p.1 l), by
-    apply continuous_finsetProd
-    intro l _
-    exact continuous_rho.comp
-      ((continuous_const.prodMk ((continuous_mean l).comp continuous_snd)).prodMk
-        ((continuous_apply l).comp continuous_fst))⟩
+    have hc (l : Link 4 n) : Continuous (fun p : Field n × Field (doubleIndex n) =>
+        rho s (mean p.2 l) (p.1 l)) := by
+      have hm : Continuous (fun p : Field n × Field (doubleIndex n) => mean p.2 l) :=
+        (continuous_mean l).comp continuous_snd
+      have hu : Continuous (fun p : Field n × Field (doubleIndex n) => p.1 l) :=
+        (continuous_apply l).comp continuous_fst
+      have h := continuous_rho.comp (((continuous_const (y := s)).prodMk hm).prodMk hu)
+      exact h
+    have h := continuous_finsetProd (Finset.univ : Finset (Link 4 n)) fun l _ => hc l
+    exact h⟩
 
 theorem density_pos (n : ℕ) (s : ℝ) (p : Field n × Field (doubleIndex n)) :
     0 < density n s p := Finset.prod_pos fun _ _ => rho_pos _ _ _
@@ -196,10 +201,10 @@ theorem density_bounds (n : ℕ) {s : ℝ} (hs : 0 ≤ s) (p : Field n × Field 
   have hb (l : Link 4 n) := rho_bounds hs (norm_mean_le p.2 l) (p.1 l)
   constructor
   · simpa only [density, ContinuousMap.coe_mk, Finset.prod_const, Finset.card_univ] using
-      Finset.prod_le_prod (fun l (_ : l ∈ (univ : Finset (Link 4 n))) => (Real.exp_pos (-2*s)).le)
+      Finset.prod_le_prod₀ (fun l (_ : l ∈ (univ : Finset (Link 4 n))) => (Real.exp_pos (-2*s)).le)
         (fun l _ => (hb l).1)
   · simpa only [density, ContinuousMap.coe_mk, Finset.prod_const, Finset.card_univ] using
-      Finset.prod_le_prod (fun l (_ : l ∈ (univ : Finset (Link 4 n))) => (rho_pos s (mean p.2 l) (p.1 l)).le)
+      Finset.prod_le_prod₀ (fun l (_ : l ∈ (univ : Finset (Link 4 n))) => (rho_pos s (mean p.2 l) (p.1 l)).le)
         (fun l _ => (hb l).2)
 
 theorem referenceDensity_bounds (n : ℕ) {s : ℝ} (hs : 0 ≤ s) (V : Field n) :

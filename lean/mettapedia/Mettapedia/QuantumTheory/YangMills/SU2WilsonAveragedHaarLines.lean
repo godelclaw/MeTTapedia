@@ -161,7 +161,10 @@ lemma observed_rooted (hw : Invariant W) (s : Link 4 n → ℝ)
   let F : Field (doubleIndex n) → ℝ := fun U => W U * ∏ e ∈ S, rho (s e) (mean U e) (V e)
   have hc : Continuous F := by
     refine W.continuous.mul (continuous_finsetProd _ fun e _ => ?_)
-    exact continuous_rho.comp ((continuous_const.prodMk (continuous_mean _)).prodMk continuous_const)
+    have hm := continuous_mean e
+    have ht := continuous_rho.comp (((continuous_const (y := s e)).prodMk hm).prodMk
+      (continuous_const (y := V e)))
+    exact ht
   have he : ∀ U, F (gaugeFix U) = F U := by
     intro U
     simp only [F,mean_gaugeFix,show W (gaugeFix U) = W U from hw _ U]
@@ -247,20 +250,26 @@ lemma observed_update (e : Link 4 n) (he : e ∈ S) (V : Field n) :
   let G := fun U => W U * ∏ l ∈ S.erase e, rho (s l) (mean U l) (V l)
   have hc : Continuous G := by
     refine W.continuous.mul (continuous_finsetProd _ fun l _ => ?_)
-    exact continuous_rho.comp ((continuous_const.prodMk (continuous_mean _)).prodMk continuous_const)
+    have hm := continuous_mean l
+    have ht := continuous_rho.comp (((continuous_const (y := s l)).prodMk hm).prodMk
+      (continuous_const (y := V l)))
+    exact ht
   have h (v : SU2) : observed s S W (Function.update V e v) =
       ∫ U, G U * rho (s e) (mean U e) v := by
     unfold observed
     refine integral_congr_ae (ae_of_all _ fun U => ?_)
     dsimp only [G]
     rw [← prod_erase_mul _ _ he, Function.update_self, ← mul_assoc]
-    congr 2
-    exact prod_congr rfl fun l hl => by rw [Function.update_of_ne (mem_erase.mp hl).1]
+    refine congrArg (fun y : ℝ => W U * y * rho (s e) (mean U e) v) ?_
+    apply prod_congr rfl
+    intro l hl
+    rw [Function.update_of_ne (mem_erase.mp hl).1]
   have hc' : Continuous (fun z : SU2 × Field (doubleIndex n) =>
-      G z.2 * rho (s e) (mean z.2 e) z.1) :=
-    (hc.comp continuous_snd).mul
-      (continuous_rho.comp ((continuous_const.prodMk
-        ((continuous_mean e).comp continuous_snd)).prodMk continuous_fst))
+      G z.2 * rho (s e) (mean z.2 e) z.1) := by
+    have hm : Continuous (fun z : SU2 × Field (doubleIndex n) => mean z.2 e) :=
+      (continuous_mean e).comp continuous_snd
+    have ht := continuous_rho.comp (((continuous_const (y := s e)).prodMk hm).prodMk continuous_fst)
+    exact (hc.comp continuous_snd).mul ht
   have hi := hc'.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
     (μ := volume.prod volume)
   simp_rw [h]

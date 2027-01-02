@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTFiniteAdmission
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTFiniteAdmission
 
 /-!
 # Exact finite admission of the rewarded-choice canary
@@ -17,20 +19,25 @@ the generic recurrent-class admission gate rejects the shipped learner and
 admits the reward-sensitive control.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTCanaryAdmission
 
 open WeightedGSLTBehavioralAdequacy
 open WeightedGSLTFiniteAdmission
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive CanaryPhase where
   | start
   | afterTargetOne
   | afterDistractorOne
   | afterTargetTwo
   | done
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype CanaryPhase where
+  elems := {.start, .afterTargetOne, .afterDistractorOne, .afterTargetTwo, .done}
+  complete := by intro phase; cases phase <;> simp
 
 def phaseNext : CanaryPhase → CanaryPhase
   | .start => .afterTargetOne

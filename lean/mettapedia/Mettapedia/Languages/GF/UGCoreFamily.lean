@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.UGCoreSelected
-import Mettapedia.Languages.GF.WorldModelSemantics
+module
+
+public import Mettapedia.Languages.GF.UGCoreSelected
+public import Mettapedia.Languages.GF.WorldModelSemantics
 
 /-!
 # Family-Indexed UG Core
@@ -11,6 +13,9 @@ Strengthens the selected-core story in three ways:
 3. a formal trivialization criterion, plus a concrete nontrivial English/Czech
    witness for the currently selected invariant package.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.UGCoreFamily
 
@@ -28,7 +33,7 @@ open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.QuantifiedFormula2
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 
 universe u v
 
@@ -197,8 +202,9 @@ private theorem english_langReduces_UseN (p : Pattern) :
       Mettapedia.OSLF.MeTTaIL.Match.matchArgs,
       Mettapedia.OSLF.MeTTaIL.Match.mergeBindings]
   · simp [bindings, useNElimRewrite, applyPremisesWithEnv]
-  · simp [bindings, englishGFLanguageDef, gfLegacySemanticLanguageDef,
-      useNElimRewrite, Mettapedia.OSLF.MeTTaIL.Match.applyBindings]
+  · rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_syntactic,
+      applyRuleBindings_eq_applyBindings _ _ (by decide)]
+    simp [bindings, useNElimRewrite, Mettapedia.OSLF.MeTTaIL.Match.applyBindings]
 
 theorem english_useNHouse_dia_is_house :
     sem (langReduces englishGFLanguageDef) (gfAtomSem_isName "house")
@@ -206,7 +212,7 @@ theorem english_useNHouse_dia_is_house :
   refine ⟨.fvar "house", ?_, ?_⟩
   · simpa [gfAbstractToPattern, FunctionSig.UseN] using
       (english_langReduces_UseN (.fvar "house"))
-  · simp [gfAtomSem_isName, sem]
+  · simp [gfAtomSem_isName, semEnv]
 
 theorem english_bareHouse_not_dia_is_house :
     ¬ sem (langReduces englishGFLanguageDef) (gfAtomSem_isName "house")
@@ -229,7 +235,7 @@ theorem english_bareHouse_not_dia_is_house :
     simpa [englishGFLanguageDef, gfLegacySemanticLanguageDef,
       allIdentityRewrites, allSemanticRewrites, allTenseRewrites] using ruleMember
   rcases ruleCases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    rw [matchPatternForRule_eq_syntactic_of_no_presentations (by rfl)] <;>
+    rw [matchPatternForRule_eq_syntactic] <;>
     simp [bareHouseTree, useNElimRewrite,
       positAElimRewrite, useCompElimRewrite, useVElimRewrite,
       useN2ElimRewrite, useA2ElimRewrite, activePassiveRewrite,
@@ -279,12 +285,12 @@ theorem activeClause_pattern_ne_passiveClause_pattern :
 theorem passiveClause_passiveAtom_true :
     sem (langReduces englishGFLanguageDef) passiveClauseAtomSem
       (.atom "is_passive_clause") (gfAbstractToPattern passiveClauseTree) := by
-  simp [sem, passiveClauseAtomSem]
+  simp [sem, semEnv, passiveClauseAtomSem]
 
 theorem activeClause_passiveAtom_false :
     ¬ sem (langReduces englishGFLanguageDef) passiveClauseAtomSem
       (.atom "is_passive_clause") (gfAbstractToPattern activeClauseTree) := by
-  simp [sem, passiveClauseAtomSem, activeClauseTree, passiveClauseTree,
+  simp [sem, semEnv, passiveClauseAtomSem, activeClauseTree, passiveClauseTree,
     activeSubjCatTree, activeObjDogTree, FunctionSig.PredVP, FunctionSig.DetCN,
     FunctionSig.UseN, FunctionSig.ComplSlash, FunctionSig.SlashV2a,
     FunctionSig.PassV2]

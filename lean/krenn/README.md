@@ -69,7 +69,7 @@ ordinals, and that coverage is not complete.
 
 ## Build
 
-Lean `4.31.0` with Mathlib pinned in `lake-manifest.json`; no other dependency.
+Lean `4.36.0` with Mathlib pinned in `lake-manifest.json`. The original checks used Lean `4.31.0`.
 
 | Target | Command | Contents |
 |---|---|---|

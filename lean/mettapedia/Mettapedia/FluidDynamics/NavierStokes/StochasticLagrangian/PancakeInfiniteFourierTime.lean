@@ -48,10 +48,13 @@ theorem hasDerivAt_fullFourierField_time (u du : ℝ → FourierVelocity)
     (hb : ∀ τ ∈ I, ∀ q, ‖du τ q‖ ≤ g q)
     (t : ℝ) (ht : t ∈ I) (hu : Summable (fun q ↦ ‖u t q‖)) :
     HasDerivAt (fun τ ↦ fullFourierField id (u τ)) (fullFourierField id (du t)) t := by
-  exact hasDerivAt_tsum_of_isPreconnected hSum hI hc
+  have h := hasDerivAt_tsum_of_isPreconnected
+    (g := fun q τ ↦ modeField q (u τ q))
+    (g' := fun q τ ↦ modeField q (du τ q)) hSum hI hc
     (fun q τ hτ ↦ hasDerivAt_modeField u (du τ) q τ (hd τ hτ q))
     (fun q τ hτ ↦ (norm_modeField_le q _).trans (hb τ hτ q))
     ht (summable_modeField id (u t) hu) ht
+  exact h
 
 theorem spatialField_hasDerivAt {nu T B : ℝ} {u₀ : FourierVelocity}
     (s : LocalInfiniteVelocitySolution nu u₀ T B)

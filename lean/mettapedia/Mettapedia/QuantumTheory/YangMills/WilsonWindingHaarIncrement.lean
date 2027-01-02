@@ -120,7 +120,7 @@ lemma integerChord_response_zero (n : ℕ) (U : Field (doubleIndex n)) (p : Plaq
   rw [(lift n).iteratedFDeriv_comp_right hf 0 (by simp),map_zero]
   apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
   have hprod : (∏_i : Fin r,‖lift n‖)≤1 := by
-    simpa only [Finset.prod_const_one] using Finset.prod_le_prod (fun _ _=>norm_nonneg (lift n)) (fun _ _=>lift_norm n)
+    simpa only [Finset.prod_const_one] using Finset.prod_le_prod₀ (fun _ _=>norm_nonneg (lift n)) (fun _ _=>lift_norm n)
   have hb := WilsonKineticWinding.integerChord_response U p k 0 r
   simp only [norm_zero,mul_zero,Real.exp_zero,mul_one] at hb
   exact (mul_le_of_le_one_right (norm_nonneg _) hprod).trans hb
@@ -223,7 +223,7 @@ lemma integerChord_response (n : ℕ) (U : Field (doubleIndex n)) (p : Plaquette
   change ‖iteratedFDeriv ℝ r (f ∘ lift n) B‖≤_
   rw [(lift n).iteratedFDeriv_comp_right hf B (by simp)]
   have hprod : (∏_i : Fin r,‖lift n‖)≤1 := by
-    simpa only [Finset.prod_const_one] using Finset.prod_le_prod (fun _ _=>norm_nonneg (lift n)) (fun _ _=>lift_norm n)
+    simpa only [Finset.prod_const_one] using Finset.prod_le_prod₀ (fun _ _=>norm_nonneg (lift n)) (fun _ _=>lift_norm n)
   have hb' := mul_le_mul_of_nonneg_right (lift_norm n) (norm_nonneg B)
   have hb := ((lift n).le_opNorm B).trans (by simpa only [one_mul] using hb')
   apply ((ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
@@ -696,7 +696,7 @@ lemma selected_force_supported (n : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} 
       have heq : (fun t : ℝ=>potential (holonomy (fun i=>c t (linkAt p i))))=
           (fun _ : ℝ=>potential (holonomy (fun i=>U (linkAt p i)))) := by
         funext t
-        congr 2
+        refine congrArg (fun x => potential (holonomy x)) ?_
         funext i
         exact he t _ (mem_image.mpr ⟨i,mem_univ _,rfl⟩)
       have hh:=hd.deriv

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import GFCore
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import GFCore
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.PGFWitnessIR
 
@@ -10,7 +15,7 @@ instance : Nonempty AbstractNode := ⟨.leaf "" (.base "")⟩
 
 inductive ExportedTree where
   | node : String → List ExportedTree → ExportedTree
-  deriving Repr
+  deriving Repr, BEq
 
 instance : Inhabited ExportedTree := ⟨.node "" []⟩
 instance : Nonempty ExportedTree := ⟨.node "" []⟩
@@ -20,7 +25,7 @@ instance : Nonempty ExportedTree := ⟨.node "" []⟩
 -- ============================================================
 
 /-- Build a Category arrow type from a GFCore.FunDecl. -/
-private def arrowTypeOfDecl (d : GFCore.FunDecl) : Category :=
+def arrowTypeOfDecl (d : GFCore.FunDecl) : Category :=
   d.argCats.foldr (init := Category.base d.resultCat) fun argCat acc =>
     Category.arrow (Category.base argCat) acc
 
@@ -60,7 +65,7 @@ structure WitnessBundle where
 namespace ExportedTree
 
 mutual
-  private def toRawTermList : List ExportedTree → List GFCore.RawTerm
+  def toRawTermList : List ExportedTree → List GFCore.RawTerm
     | [] => []
     | t :: ts => toRawTerm t :: toRawTermList ts
 

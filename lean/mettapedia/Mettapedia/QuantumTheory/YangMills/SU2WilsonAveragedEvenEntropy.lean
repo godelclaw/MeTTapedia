@@ -175,7 +175,7 @@ theorem canonicalDeterminantProduct_time_le_even (α : ℝ) (hα : 0<α)
       (spatialFinePhases L ζ σ) N 1)≤
     ∏σ : Fin 3 → AddChar (ZMod N) ℂ,cyclicGeometricProduct L α A B
       (spatialFinePhases L ζ σ) N (ζ 0)
-  apply Finset.prod_le_prod
+  apply Finset.prod_le_prod₀
   · intro σ _
     exact (cyclicGeometricProduct_pos L α A B hα hB hAB _ (spatialFinePhases_norm L ζ σ)
       (spatialFinePhases_generic L N ζ hz hsp σ) N 1).le

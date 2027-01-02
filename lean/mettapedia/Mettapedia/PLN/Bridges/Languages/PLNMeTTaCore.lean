@@ -1,13 +1,15 @@
-import Mettapedia.PLN.Evidence.EvidenceSTVBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness
-import Mettapedia.PLN.TruthValues.PLNTruthTower
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
-import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceSTVBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness
+public import Mettapedia.PLN.TruthValues.PLNBinaryCounts
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+public import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
 
 /-!
 # PLN-MeTTaCore Bridge
@@ -51,7 +53,12 @@ We prove these are equivalent under valid inputs, giving a single source of trut
 - lib_pln.metta: MeTTa PLN implementation
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
+
+open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction (STV)
 
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
@@ -59,8 +66,6 @@ open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
 open Mettapedia.PLN.TruthValues.PLNConfidenceWeight.EvidenceWeightCoordinate
 open Mettapedia.Languages.MeTTa.OSLFCore
 
-/-- Canonical STV view for this bridge module. -/
-abbrev STV := Mettapedia.PLN.Evidence.EvidenceSTVBridge.DeductionSTV
 
 /-! ## Count-backed STV views -/
 
@@ -91,10 +96,10 @@ noncomputable def semanticPLNCountSTV
 /-- Decoding the PLN odds confidence display recovers the evidence weight. -/
 private theorem c2w_semanticPLNOddsCoordinate_encode
     {w : ℝ} (hw : 0 ≤ w) :
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w
+    Mettapedia.PLN.TruthValues.PLNWeightTV.c2w
         (semanticPLNOddsCoordinate.encode w) = w := by
   unfold semanticPLNOddsCoordinate
-  unfold Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w plnOddsCoordinate
+  unfold Mettapedia.PLN.TruthValues.PLNWeightTV.c2w plnOddsCoordinate
   have hden_pos : 0 < w + 1 := by linarith
   have hlt : w / (w + 1) < 1 := by
     rw [div_lt_one hden_pos]
@@ -104,9 +109,9 @@ private theorem c2w_semanticPLNOddsCoordinate_encode
   ring
 
 /-- Encoding evidence weight as PLN odds is the same display as
-`PLNInferenceCalculus.w2c` at prior weight one. -/
+`PLNWeightTV.w2c` at prior weight one. -/
 private theorem w2c_eq_semanticPLNOddsCoordinate_encode {w : ℝ} :
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.w2c w =
+    Mettapedia.PLN.TruthValues.PLNWeightTV.w2c w =
       semanticPLNOddsCoordinate.encode w :=
   rfl
 
@@ -281,7 +286,7 @@ theorem semantic_pln_deduction_measure_sound
     simpa [plnDeductionStrength] using hraw
   have hmem :
       μ.real (C ∩ A) / μ.real A ∈ Set.Icc (0 : ℝ) 1 :=
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.condProb_mem_unit
+    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.condProb_mem_unit
       (μ := μ) (A := A) (C := C) ctx.hA_pos
   unfold semanticPLNDeduction deductionFormulaSTV
   simp only [h_consistency]
@@ -350,35 +355,35 @@ theorem semantic_pln_induction_measure_sound
   let wBA := Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV tvBA
   let wBC := Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV tvBC
   have hs :=
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.truth_sourceRule_sound
+    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.truth_sourceRule_sound
       (μ := μ) (interp := id) (A := A) (B := B) (C := C)
       (tA := wA) (tB := wB) (tC := wC) (tBA := wBA) (tBC := wBC)
       ctx
       (by
-        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsTerm,
+        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsTerm,
           Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wA] using hA)
       (by
-        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsTerm,
+        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsTerm,
           Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wB] using hB)
       (by
-        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsTerm,
+        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsTerm,
           Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wC] using hC)
       (by
-        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsLink,
+        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsLink,
           Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wBA] using hBA)
       (by
-        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsLink,
+        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsLink,
           Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wBC] using hBC)
   have hsource :
       (Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Truth.sourceRule wA wB wC wBA wBC).strength =
         μ.real (C ∩ A) / μ.real A := by
-    simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsLink] using hs
+    simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsLink] using hs
   calc
     (semanticPLNInduction tvA tvB tvC tvBA tvBC).strength
         = (Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Truth.sourceRule wA wB wC wBA wBC).strength := by
             simp [semanticPLNInduction, Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Truth.sourceRule,
               Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wA, wB, wC, wBA, wBC,
-              plnSourceRuleStrength, plnInductionStrength]
+              plnInductionStrength]
     _ = μ.real (C ∩ A) / μ.real A := hsource
 
 /-! ## PLN Abduction
@@ -440,29 +445,29 @@ theorem semantic_pln_abduction_measure_sound
   let wAB := Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV tvAB
   let wCB := Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV tvCB
   have hs :=
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.truth_sinkRule_sound
+    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.truth_sinkRule_sound
       (μ := μ) (interp := id) (A := A) (B := B) (C := C)
       (tA := wA) (tB := wB) (tC := wC) (tAB := wAB) (tCB := wCB)
       ctx
       (by
-        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsTerm,
+        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsTerm,
           Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wA] using hA)
       (by
-        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsTerm,
+        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsTerm,
           Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wB] using hB)
       (by
-        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsTerm,
+        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsTerm,
           Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wC] using hC)
       (by
-        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsLink,
+        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsLink,
           Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wAB] using hAB)
       (by
-        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsLink,
+        simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsLink,
           Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.ofCTV, wCB] using hCB)
   have hsink :
       (Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Truth.sinkRule wA wB wC wAB wCB).strength =
         μ.real (C ∩ A) / μ.real A := by
-    simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness.holdsLink] using hs
+    simpa [Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness.holdsLink] using hs
   calc
     (semanticPLNAbduction tvA tvB tvC tvAB tvCB).strength
         = (Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Truth.sinkRule wA wB wC wAB wCB).strength := by
@@ -488,7 +493,7 @@ theorem negation_sound (tv : STV) :
 
 /-! ## PLN Revision
 
-Revision combines independent evidence sources by adding the latent evidence
+Revision combines evidence from disjoint observations by adding the latent evidence
 weights decoded from their confidence coordinates.  This delegates to the
 canonical `PLNInferenceCalculus.revisionTV` rule, so the MeTTaCore operational
 interface remains a view of the shared evidence-addition semantics rather than a
@@ -510,23 +515,23 @@ noncomputable def semanticPLNRevision (tv1 tv2 : STV) : STV :=
 weights, not by raw displayed confidences.** -/
 theorem revision_weighted_average (tv1 tv2 : STV)
     (h_w_pos :
-      Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w tv1.confidence +
-        Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w tv2.confidence ≠ 0) :
+      Mettapedia.PLN.TruthValues.PLNWeightTV.c2w tv1.confidence +
+        Mettapedia.PLN.TruthValues.PLNWeightTV.c2w tv2.confidence ≠ 0) :
     (semanticPLNRevision tv1 tv2).strength =
     clamp01
-      ((Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w tv1.confidence * tv1.strength +
-          Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w tv2.confidence * tv2.strength) /
-        (Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w tv1.confidence +
-          Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w tv2.confidence)) := by
+      ((Mettapedia.PLN.TruthValues.PLNWeightTV.c2w tv1.confidence * tv1.strength +
+          Mettapedia.PLN.TruthValues.PLNWeightTV.c2w tv2.confidence * tv2.strength) /
+        (Mettapedia.PLN.TruthValues.PLNWeightTV.c2w tv1.confidence +
+          Mettapedia.PLN.TruthValues.PLNWeightTV.c2w tv2.confidence)) := by
   exact Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.revision_weighted_average
     tv1 tv2 h_w_pos
 
 /-- **Revision confidence is the display of the added evidence weights.** -/
 theorem revision_confidence_formula (tv1 tv2 : STV) :
     (semanticPLNRevision tv1 tv2).confidence =
-      Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.w2c
-        (Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w tv1.confidence +
-          Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w tv2.confidence) := by
+      Mettapedia.PLN.TruthValues.PLNWeightTV.w2c
+        (Mettapedia.PLN.TruthValues.PLNWeightTV.c2w tv1.confidence +
+          Mettapedia.PLN.TruthValues.PLNWeightTV.c2w tv2.confidence) := by
   exact Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.revision_confidence_formula
     tv1 tv2
 
@@ -547,17 +552,17 @@ theorem semanticPLNRevision_countSTV_eq_added_count_view
         semanticPLNOddsCoordinate.encode (e₁.add e₂).total := by
   dsimp
   have hw₁ :
-      Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w
+      Mettapedia.PLN.TruthValues.PLNWeightTV.c2w
           (semanticPLNCountSTV e₁ h₁).confidence = e₁.total := by
     exact c2w_semanticPLNOddsCoordinate_encode e₁.total_nonneg
   have hw₂ :
-      Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w
+      Mettapedia.PLN.TruthValues.PLNWeightTV.c2w
           (semanticPLNCountSTV e₂ h₂).confidence = e₂.total := by
     exact c2w_semanticPLNOddsCoordinate_encode e₂.total_nonneg
   have hWeightSum :
-      Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w
+      Mettapedia.PLN.TruthValues.PLNWeightTV.c2w
           (semanticPLNCountSTV e₁ h₁).confidence +
-        Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w
+        Mettapedia.PLN.TruthValues.PLNWeightTV.c2w
           (semanticPLNCountSTV e₂ h₂).confidence ≠ 0 := by
     simpa [hw₁, hw₂] using hSum
   have hAddTotal : (e₁.add e₂).total ≠ 0 := by
@@ -856,8 +861,8 @@ theorem semanticPLNRevision_half_half_canary :
   norm_num [
     semanticPLNRevision,
     Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.revisionTV,
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w,
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.w2c,
+    Mettapedia.PLN.TruthValues.PLNWeightTV.c2w,
+    Mettapedia.PLN.TruthValues.PLNWeightTV.w2c,
     clamp01]
 
 /-- Revision canary matching the CeTTa asymmetric witness:
@@ -871,8 +876,8 @@ theorem semanticPLNRevision_asymmetric_canary :
   norm_num [
     semanticPLNRevision,
     Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.revisionTV,
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w,
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.w2c,
+    Mettapedia.PLN.TruthValues.PLNWeightTV.c2w,
+    Mettapedia.PLN.TruthValues.PLNWeightTV.w2c,
     clamp01]
 
 /-- Formula definitions are aliases (definitional equality). -/

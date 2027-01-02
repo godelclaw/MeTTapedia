@@ -1,5 +1,9 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Core
-import Mettapedia.PLN.WorldModel.WMReadout
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Core
+public import Mettapedia.PLN.WorldModel.WMReadout
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 
@@ -245,8 +249,7 @@ theorem certifiedCutFamilySeparatingWMReadouts_separates
 theorem formulaIndicatorPositiveThresholdCut_fragmentOrderTight
     {T : ClosedTheorySet (WithParams Const)}
     (formula : ClosedFormula (WithParams Const))
-    (hFormula0 : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ k) formula)
+    (hFormula0 : ParameterFree formula)
     (threshold : ℝ)
     (hThresholdPos : 0 < threshold)
     (hThresholdLe : threshold ≤ 1) :

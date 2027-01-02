@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.DeFinettiPerNDiagram
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.GroupTheory.Perm.Support
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiPerNDiagram
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.GroupTheory.Perm.Support
 
 /-!
 # Global Finitary-Permutation Index for de Finetti Diagrams
@@ -19,6 +21,8 @@ the extension construction `extendFinPermToNat` follows the same idea as
 `Mettapedia/external/exchangeability`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 noncomputable section
@@ -26,7 +30,7 @@ noncomputable section
 namespace Mettapedia.CategoryTheory
 
 open MeasureTheory
-open CategoryTheory
+open _root_.Mettapedia.CategoryTheory
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 

@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Core.RouteWitness
+module
+
+public import Mettapedia.GSLT.Core.RouteWitness
+
+@[expose] public section
 
 /-!
 # Transport along finite routes

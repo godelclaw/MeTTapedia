@@ -52,7 +52,7 @@ theorem balanced (h : Apart a b c d e f) (total : a+b+c = d+e+f) :
   obtain ⟨rfl,rfl⟩ := constant_of_apart K h eq
   obtain ⟨rfl,rfl⟩ := constant_of_apart K h.flip eq.symm
   apply h.1
-  apply nsmul_right_injective (by decide : (3 : ℕ) ≠ 0)
+  apply ((show AddCommute a d from add_comm a d).nsmul_right_inj (by decide : (3 : ℕ) ≠ 0)).mp
   simpa only [succ_nsmul, zero_smul, zero_add] using total
 
 abbrev Frac (K Γ : Type*) [Field K] [AddCommGroup Γ] :=

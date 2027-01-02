@@ -89,7 +89,7 @@ omit [BorelSpace E] in
 private lemma integrable_three {f g h : E → ℝ} (hf : MemLp f 4 μ) (hg : MemLp g 4 μ)
     (hh : MemLp h 4 μ) : Integrable (fun x => f x * g x * h x) μ := by
   let : ENNReal.HolderTriple 4 4 2 := holder44
-  exact (show MemLp (f*g) 2 μ from hg.mul hf).integrable_mul
+  exact (show MemLp (f*g) 2 μ from hf.mul hg).integrable_mul
     (hh.mono_exponent (by norm_num : (2:ℝ≥0∞) ≤ 4))
 
 private lemma six_integrable (L : E →L[ℝ] ℝ) : Integrable (fun x => L x ^ 6) μ := by

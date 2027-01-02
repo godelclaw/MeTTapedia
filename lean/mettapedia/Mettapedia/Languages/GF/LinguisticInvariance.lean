@@ -27,7 +27,12 @@ property of the formalism.
 - Williams & Stay, "Native Type Theory" (ACT 2021)
 -/
 
-import Mettapedia.Languages.GF.Typing
+module
+
+public import Mettapedia.Languages.GF.Typing
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.LinguisticInvariance
 
@@ -37,6 +42,7 @@ open Mettapedia.Languages.GF.OSLFBridge
 open Mettapedia.Languages.GF.Typing
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Formula
 
 /-! ## Lexical Containment
@@ -78,14 +84,14 @@ theorem containsLexical_fvar_ne (name other : String) (h : name ≠ other) :
 -/
 
 -- "the cat sleeps" = PredVP(DetCN(the, UseN(cat)), UseV(sleep))
-private def theCatSleeps := mkApp2 "PredVP" "NP" "VP" "Cl"
+def theCatSleeps := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp2 "DetCN" "Det" "CN" "NP"
     (mkLeaf "the_Det" "Det")
     (mkApp1 "UseN" "N" "CN" (mkLeaf "cat" "N")))
   (mkApp1 "UseV" "V" "VP" (mkLeaf "sleep" "V"))
 
 -- "the big old cat sleeps"
-private def theBigOldCatSleeps := mkApp2 "PredVP" "NP" "VP" "Cl"
+def theBigOldCatSleeps := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp2 "DetCN" "Det" "CN" "NP"
     (mkLeaf "the_Det" "Det")
     (mkApp2 "AdjCN" "AP" "CN" "CN"
@@ -191,7 +197,7 @@ disambiguation.
 -/
 
 -- Parse 1: "the old man walks" (adj + noun + intransitive verb)
-private def gp_parse1 := mkApp2 "PredVP" "NP" "VP" "Cl"
+def gp_parse1 := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp2 "DetCN" "Det" "CN" "NP"
     (mkLeaf "the_Det" "Det")
     (mkApp2 "AdjCN" "AP" "CN" "CN"
@@ -200,7 +206,7 @@ private def gp_parse1 := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp1 "UseV" "V" "VP" (mkLeaf "walk" "V"))
 
 -- Parse 2: "the old man the boats" (noun + transitive verb + object)
-private def gp_parse2 := mkApp2 "PredVP" "NP" "VP" "Cl"
+def gp_parse2 := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp2 "DetCN" "Det" "CN" "NP"
     (mkLeaf "the_Det" "Det")
     (mkApp1 "UseN" "N" "CN" (mkLeaf "old" "N")))
@@ -282,19 +288,17 @@ theorem cross_ling_lexical_invariance :
     simp [containsLexical, containsLexical.go,
           theCat_pair, theBigHouse_pair, mkApp2, mkApp1, mkLeaf]
 
-/-- Montague's thesis: meaning is preserved under translation because
-    it is computed from the shared abstract tree.
-
-    For ANY abstract tree, ALL OSLF predicates (including lexical
-    containment, constructor type, modal properties) are identical
-    regardless of which language linearizes it.
-
-    The proof is `rfl` because `gfAbstractToPattern` takes no language
-    parameter.  The trivial proof IS the content — it shows the GF
-    architecture guarantees this by construction. -/
-theorem montague_thesis (tree : AbstractNode) (φ : Pattern → Prop) :
-    φ (gfAbstractToPattern tree) ↔ φ (gfAbstractToPattern tree) :=
-  Iff.rfl
+/-- A translation represented by equality of GF abstract trees preserves every
+equation-invariant semantic observation.  Concrete linearization agreement is
+a separate premise, rather than being asserted by a reflexive proposition. -/
+theorem abstract_translation_preserves_semantic_observation
+    (sourceTree targetTree : AbstractNode)
+    (sameAbstractTree : sourceTree = targetTree)
+    (φ : EquationPredicate (langGSLT gfLegacySemanticLanguageDef)) :
+    φ (gfAbstractToPattern sourceTree) ↔
+      φ (gfAbstractToPattern targetTree) := by
+  subst targetTree
+  exact Iff.rfl
 
 /-! ### OSLF-Level Cross-Lingual Invariance
 
@@ -386,17 +390,11 @@ theorem english_czech_reduces_iff (p q : Pattern) :
     · simpa [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule]
         using targetEq
 
-theorem english_czech_diamond_eq (φ : Pattern → Prop) :
-    langDiamond englishGFLanguageDef φ =
-    langDiamond czechGFLanguageDef φ := by
-  funext p
-  simp [langDiamond_spec, english_czech_reduces_iff]
-
-theorem english_czech_box_eq (φ : Pattern → Prop) :
-    langBox englishGFLanguageDef φ =
-    langBox czechGFLanguageDef φ := by
-  funext p
-  simp [langBox_spec, english_czech_reduces_iff]
+/-- English and Czech linearizations select the same abstract semantic
+presentation.  Consequently all dependent OSLF constructions are shared,
+rather than compared after duplicating the language. -/
+theorem english_czech_semantic_language_eq :
+    englishGFLanguageDef = czechGFLanguageDef := rfl
 
 theorem english_czech_sem_iff
     (I : String → Pattern → Prop) (φ : OSLFFormula) (p : Pattern) :
@@ -426,10 +424,10 @@ accessible — it's not just a syntactic tag.
 -/
 
 -- VP from intransitive verb: "UseV(walk)"
-private def vp_intransitive := mkApp1 "UseV" "V" "VP" (mkLeaf "walk" "V")
+def vp_intransitive := mkApp1 "UseV" "V" "VP" (mkLeaf "walk" "V")
 
 -- VP from transitive verb + object: "ComplSlash(SlashV2a(love), her)"
-private def vp_transitive := mkApp2 "ComplSlash" "VPSlash" "NP" "VP"
+def vp_transitive := mkApp2 "ComplSlash" "VPSlash" "NP" "VP"
   (mkApp1 "SlashV2a" "V2" "VPSlash" (mkLeaf "love" "V2"))
   (mkLeaf "her" "NP")
 

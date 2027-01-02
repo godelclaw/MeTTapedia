@@ -988,8 +988,10 @@ theorem currentRows_color_decomposition {α : ℝ} (hα : 0<α) (n j : ℕ)
   have he : (fun i=>joinColor (r i) (z i))=neutralNoise n 0 r+chargedNoise n 0 z := by
     funext i
     exact joinColor_eq (r i) (z i)
-  erw [he,currentRows_color_split hα.le hα.le n j b hb,currentRows_neutral_same hα n j b hb,
-    currentRows_charged_same hα n j b hb]
+  erw [he]
+  exact (currentRows_color_split hα.le hα.le n j b hb r z).trans
+    (congrArg₂ (fun x y : ℝ => x + y) (currentRows_neutral_same hα n j b hb r)
+      (currentRows_charged_same hα n j b hb z))
 
 
 /-! ## Local color coordinates and exact Gaussian normalization -/
@@ -1124,7 +1126,7 @@ theorem currentGaussianLaw_cartan (n j : ℕ) {β : ℝ} (hβ : 0<β)
   refine ⟨(cartanCoordinates n b).measurable,?_⟩
   simp only [currentGaussianLaw,conditionalColorGaussianLaw,conditionalNeutralGaussianLaw,
     conditionalGaussianLaw,realLaw,law]
-  rw [Measure.map_smul,hraw.map_eq,Measure.prod_smul_left,Measure.prod_smul_right,smul_smul,
+  rw [Measure.map_smul (hf := (cartanCoordinates n b).measurable.aemeasurable),hraw.map_eq,Measure.prod_smul_left,Measure.prod_smul_right,smul_smul,
     currentRows_partition_split (by norm_num : (0:ℝ)<4) n j β b hb,
     ENNReal.ofReal_mul hp.le,ENNReal.mul_inv] <;> simp
 
@@ -1185,7 +1187,7 @@ theorem currentGaussianLaw_gauge {α δ : ℝ} (hα : 0≤α) (hδ : 0≤δ) (n 
   refine ⟨(gaugeCoordinates n g).measurable,?_⟩
   change ((ENNReal.ofReal (∫a,w1 a))⁻¹ • volume.withDensity (fun a=>ENNReal.ofReal (w1 a))).map
     (gaugeCoordinates n g)=(ENNReal.ofReal (∫a,w0 a))⁻¹ • volume.withDensity (fun a=>ENNReal.ofReal (w0 a))
-  rw [Measure.map_smul,hraw.map_eq,hz]
+  rw [Measure.map_smul (hf := (gaugeCoordinates n g).measurable.aemeasurable),hraw.map_eq,hz]
 
 theorem currentGaussianLaw_isProbability {α δ β : ℝ} (hα : 4≤α) (hδ : 4≤δ) (hβ : 0<β)
     (n j : ℕ) (V : Field n) (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0) :

@@ -381,6 +381,7 @@ lemma centerResponseBudget_nonneg : 0≤centerResponseBudget :=
   mul_nonneg responseBudget_nonneg
     ((by norm_num : (0:ℝ)≤1).trans sourcePrecisionInverseBudget_ge_one)
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 /-- The exact displaced Gaussian center has a source-sized L1 budget.
 The fixed inverse-source bound is used in source space, where its gap
 survives even when an absolute Neumann test fails. -/
@@ -446,6 +447,7 @@ def regularEntropyBudget (R M : ℝ) : ℝ:=9*(1+
   3*(R*responseBudget/128)+(R*responseBudget/128)^2+
   2*WilsonKineticResponse.sourceRate*centerResponseBudget*M*R)
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 lemma regularEntropyBudget_nonneg {R M : ℝ} (hR : 0≤R) (hM : 0≤M) :
     0≤regularEntropyBudget R M := by
   unfold regularEntropyBudget

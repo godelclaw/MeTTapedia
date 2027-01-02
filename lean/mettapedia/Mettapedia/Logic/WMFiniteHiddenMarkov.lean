@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
-import Mettapedia.Logic.WMMarkov
+module
+
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+public import Mettapedia.Logic.WMMarkov
 
 /-!
 # Finite Hidden Markov Complete-Data Statistics as a WM Bridge
@@ -22,6 +24,8 @@ Negative example:
   alone, so it is not a Baum-Welch layer.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.WMFiniteHiddenMarkov
@@ -30,7 +34,7 @@ open Mettapedia.Logic
 open Mettapedia.PLN.Evidence.EvidenceClass
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
 open Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
-open Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
+open Mettapedia.PLN.WorldModel.WorldModelAdditive
 open Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
@@ -104,17 +108,10 @@ theorem aggregate_emissionMultiset_eq_emissionRowEvidenceOfWord
       (emissionMultiset (latent := latent) (obs := obs) zs) q =
       emissionRowEvidenceOfWord (latent := latent) (obs := obs) zs q := by
   induction zs with
-  | nil =>
-      simp [emissionRowStatistic]
+  | nil => simp [emissionRowStatistic]
   | cons z zs ih =>
-      rw [emissionMultiset_cons, aggregate_add, aggregate_singleton]
-      simpa [emissionRowStatistic, emissionObservationEvidence,
-        emissionRowEvidenceOfWord_cons] using congrArg
-        (fun e => emissionObservationEvidence (latent := latent) (obs := obs) z q + e) ih
-
-instance instEvidenceTypeEmissionWMState :
-    EvidenceType (Multiset (EmissionObservation latent obs)) :=
-  multisetEvidenceType (EmissionObservation latent obs)
+      rw [emissionMultiset_cons, aggregate_add, aggregate_singleton, ih]
+      rfl
 
 noncomputable instance instAdditiveWorldModelEmissionWMState :
     AdditiveWorldModel (Multiset (EmissionObservation latent obs)) (Fin latent) (MultiEvidence obs) :=

@@ -614,7 +614,10 @@ theorem continuous_plaquettePotential (p : BlockPlaquette) :
 
 theorem continuous_wilsonAction (β : ℝ) : Continuous (wilsonAction β) := by
   unfold wilsonAction
-  exact continuous_const.mul (continuous_finsetSum _ (fun p _ => continuous_plaquettePotential p))
+  have h := continuous_finsetSum (Finset.univ : Finset BlockPlaquette)
+    (fun p _ => continuous_plaquettePotential p)
+  have hβ := h.const_mul β
+  exact hβ
 
 theorem continuous_assembleField :
     Continuous (fun p : BoundaryField × InternalField => assembleField p.1 p.2) := by

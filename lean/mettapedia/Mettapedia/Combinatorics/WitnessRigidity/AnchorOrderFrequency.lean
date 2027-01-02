@@ -43,7 +43,7 @@ theorem bounds (hs : Primes S) : 0 ≤ density S ∧ density S ≤ 1 := by
   have hh (p : ℕ) (hp : p ∈ S) : 0 ≤ 1 - 1/(p:ℝ) := by
     have hu : (1:ℝ) ≤ p := by exact_mod_cast (hs p hp).pos
     exact sub_nonneg.mpr (div_le_one_of_le₀ hu (Nat.cast_nonneg _))
-  exact ⟨prod_nonneg hh,prod_le_one hh (fun _ _ => sub_le_self _ (by positivity))⟩
+  exact ⟨prod_nonneg hh,prod_le_one₀ hh (fun _ _ => sub_le_self _ (by positivity))⟩
 
 theorem primes (r : ℕ) : Primes (Nat.primesLE r) := fun _ h => Nat.prime_of_mem_primesLE h
 

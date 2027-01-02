@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryContextRoute
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrenceAbsorption
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryContextRoute
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrenceAbsorption
 
 /-!
 # Root classification for hereditary rho Cost generators
@@ -14,6 +16,9 @@ cospan or an asymmetric one-atom join.  Exact normalized equality is derived
 from that certificate; it is not stored as a field.  Structural lifting away
 from the redex remains the generic tree-alignment problem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -57,7 +62,7 @@ namespace RhoCostGeneratorRootAlignment
 
 /-- The declaration/root comparison is exhaustive because Cost has exactly
 two static colours. -/
-def positionCases
+theorem positionCases
     {kernel : CostStaticNormalizationKernel rhoCIGSLT}
     {targetFree : FreeTypeContext} {targetBound : List TypeExpr}
     {targetSort : LangSort rhoCIGSLT.costWholeLanguage}

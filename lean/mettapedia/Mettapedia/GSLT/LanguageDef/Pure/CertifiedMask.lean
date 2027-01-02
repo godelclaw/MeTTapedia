@@ -12,11 +12,14 @@ same boundary shape.  Real DTTBench authentication must remain on an explicitly
 proved conversion-capable LF/MIK route; neither acceptance nor traces are
 weakened here.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.CertifiedMask
-import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRoot
-import Mettapedia.GSLT.LanguageDef.Pure.EtaDeliveryBoundary
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.CertifiedMask
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRoot
+public import Mettapedia.GSLT.LanguageDef.Pure.EtaDeliveryBoundary
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureCertifiedMask
 
@@ -187,14 +190,12 @@ theorem identityCostFits :
     (betaAtomicRoot betaRootIdentityGoal).programCost betaRootIdentityTerm ≤ 1 := by
   decide
 
-set_option backward.isDefEq.respectTransparency false in
 theorem identityInitialNode_completes :
     identityInitialNode.Completes betaRootIdentityTerm := by
   refine ⟨identityInitialNode_reached,
     (betaAtomicRoot betaRootIdentityGoal).encode betaRootIdentityTerm, ?_⟩
-  simpa [identityInitialNode] using
-    betaRoot_wellFormed_reachable identityBudgetOK
-      betaRootIdentity_wellFormed identityCostFits
+  exact betaRoot_wellFormed_reachable identityBudgetOK
+    betaRootIdentity_wellFormed identityCostFits
 
 theorem betaViabilityStateTest_negative :
     (betaViabilityStateTest betaRootIdentityGoal).test identityInitialNode = false := by

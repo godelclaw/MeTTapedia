@@ -1,5 +1,7 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PartitionedPriorNB
-import Mettapedia.PLN.InferenceControl.PremiseSelection.SelectorSpec
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PartitionedPriorNB
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.SelectorSpec
 
 /-!
 # Best-PLN Premise Selector (Draft, Proof-Driven)
@@ -21,10 +23,13 @@ This matches the operator-role discipline and preserves the
 local-mixture + normalization semantics proved elsewhere.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 
 open scoped Classical ENNReal BigOperators
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
 
 variable {Goal Fact Bin : Type*}

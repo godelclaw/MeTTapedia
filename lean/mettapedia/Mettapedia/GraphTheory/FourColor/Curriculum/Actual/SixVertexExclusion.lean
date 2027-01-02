@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Data.Fintype.Option
 import Mettapedia.GraphTheory.FourColor.Curriculum.Actual.SixVertexComplement
 

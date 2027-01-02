@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyAntiProfile
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyGlobal
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDivergenceFreeData
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyAntiProfile
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyGlobal
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDivergenceFreeData
 
 /-!
 # Finite-Mode Bridge to Schwartz Divergence-Free Data
@@ -12,6 +14,8 @@ momentum equation and the profile-level divergence conditions, the repaired
 whole-space clauses on `ℝ^3` restrict immediately to the corresponding
 Schwartz divergence-free clauses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -63,7 +67,7 @@ theorem
       (u₀ := twoModeSchwartzDivergenceFreeInitialVelocity
         (a 0) (b 0) f g hfDiv hgDiv)).2 <|
       by
-        simpa [twoModeSchwartzDivergenceFreeInitialVelocity, twoModeSchwartzInitialVelocity] using
+        exact
           (ExplicitFiniteEnergyAdmissibleNavierStokesRegularityClause_twoModeSchwartzInitialVelocity_of_momentumEquation
             ha hb f g A B c π ρ q hc hπ hρ haBound hbBound hfDiv hgDiv heq)
 

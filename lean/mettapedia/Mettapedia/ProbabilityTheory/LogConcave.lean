@@ -2670,6 +2670,12 @@ lemma measurePreserving_split_closedBall (s : Finset ι) {r : ℝ} (hr : 0≤r) 
       (volume.restrict (Metric.closedBall (0 : ι → V) r))
       ((volume.restrict (Metric.closedBall (0 : s → V) r)).prod
         (volume.restrict (Metric.closedBall (0 : {i // i∉s} → V) r))) := by
+  let subBall (fs : Fintype s) : Measure (s → V) :=
+    letI := fs
+    volume.restrict (Metric.closedBall (0 : s → V) r)
+  change MeasurePreserving _ _ ((subBall inferInstance).prod _)
+  rw [show (inferInstance : Fintype s) = Subtype.fintype (fun i => i∈s) from Subsingleton.elim _ _]
+  letI : Fintype s := Subtype.fintype (fun i => i∈s)
   let e := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι => V) (fun i => i∈s)
   have hpre : e ⁻¹' (Metric.closedBall (0 : s → V) r ×ˢ Metric.closedBall (0 : {i // i∉s} → V) r)=
       Metric.closedBall (0 : ι → V) r := by
@@ -2688,8 +2694,7 @@ lemma measurePreserving_split_closedBall (s : Finset ι) {r : ℝ} (hr : 0≤r) 
     e.measurableEmbedding (Metric.closedBall (0 : s → V) r ×ˢ Metric.closedBall (0 : {i // i∉s} → V) r)
   rw [hpre] at h
   simp only [Measure.volume_eq_prod,←Measure.prod_restrict] at h
-  convert! h using 1
-  all_goals congr!
+  exact h
 
 end SplitClosedBall
 
@@ -3808,8 +3813,8 @@ lemma coordinateVarianceBudget_congr_on_ball {r : ℝ} (hr : 0≤r)
   filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le
     (ae_restrict_mem measurableSet_ball)] with b hb
   have hb' : ‖b‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hb
-  unfold coordinateVariance
-  congr 1
+  refine congrArg (fun μ : Measure (s → V) =>
+    variance (fun x => F (freezeCoordinates s b x)) μ) ?_
   apply tilted_congr
   filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
   have hA' : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
@@ -3916,12 +3921,15 @@ theorem euclideanBlock_variance_condExp_bitPartition_le_of_local {r R : ℝ} (hr
     filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
     have hx' : ‖x‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hx
     rw [(heq x (by linarith)).self_of_nhds]
-  have hF' : MemLp F 2 ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -J x)) := hμ ▸ hF
+  have hF' : MemLp F 2 ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -J x)) := by
+    rw [hμ]
+    exact hF
   have h := euclideanBlock_variance_condExp_bitPartition_le hr J hJ hc hC
     (by intro x hx w;rw [(heq x hx).fderiv.fderiv_eq];exact hcurv x hx w)
     (by intro x hx w;rw [(heq x hx).fderiv.fderiv_eq];exact hupper x hx w) k colour F hF'
   dsimp only at h ⊢
-  simpa only [hμ] using h
+  rw [hμ] at h
+  exact h
 
 /-- Any finite colour labelling of cardinality `2^k` uses exactly `k`
 balanced levels, independently of the number of underlying coordinates. -/

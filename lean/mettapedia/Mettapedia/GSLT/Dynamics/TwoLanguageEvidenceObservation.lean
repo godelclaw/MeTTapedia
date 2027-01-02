@@ -1,5 +1,7 @@
-import Mettapedia.Evidence.TwoLanguage
-import Mettapedia.GSLT.Dynamics.ObservationTransport
+module
+
+public import Mettapedia.Evidence.TwoLanguage
+public import Mettapedia.GSLT.Dynamics.ObservationTransport
 
 /-!
 # Two-language evidence along operational observation transport
@@ -16,7 +18,12 @@ witnesses, and any scalar degree remains a readout chosen by the evidential
 layer.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
+
+-- Record coordinates retain their independent universe parameters.
+set_option linter.checkUnivs false
 
 namespace Mettapedia.GSLT.Dynamics.TwoLanguageEvidenceObservation
 

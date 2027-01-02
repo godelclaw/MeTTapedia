@@ -1,11 +1,13 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mettapedia.UniversalAI.BayesianAgents.Core
-import Mettapedia.UniversalAI.UniversalPrediction
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mettapedia.UniversalAI.BayesianAgents.Core
+public import Mettapedia.UniversalAI.UniversalPrediction
 /-!
 # Universal Bayesian Agents (Hutter 2005, Chapter 4)
 
@@ -44,19 +46,24 @@ Following Hutter's notation:
 - `V` for value functions, `Q` for action-values
 -/
 
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.BayesianAgents
 
 open scoped Classical
 
 -- Basic Types
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Actions available to the agent (finite for simplicity). -/
 inductive Action : Type
   | left : Action
   | right : Action
   | stay : Action
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype Action where
+  elems := {.left, .right, .stay}
+  complete := by intro x; cases x <;> simp
 
 /-- Observations from the environment (binary for simplicity). -/
 abbrev Observation := Bool
@@ -1973,7 +1980,7 @@ theorem mixture_prob_ge_weighted (ξ : BayesianMixture) (h : History) (x : Perce
   simp only [mixtureEnvironment]
   -- (∑' j, ξ.weights j * (ξ.envs j).prob h x) ≥ ξ.weights i * (ξ.envs i).prob h x
   -- This follows from non-negativity: the i-th term is in the sum
-  exact ENNReal.le_tsum i
+  exact le_tsum (fun j => ξ.weights j * (ξ.envs j).prob h x) i
 
 /-- AIXI Dominance Theorem (Theorem 5.21 consequence): The Bayes-optimal agent's value
     under the mixture equals the optimal value for the mixture.

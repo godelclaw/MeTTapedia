@@ -54,7 +54,7 @@ private theorem mul_memLp_of_bound {X : Type*} [MeasurableSpace X] {μ : Measure
     {f w : X → ℝ} (hf : AEStronglyMeasurable f μ) (hw : MemLp w 2 μ)
     (C : ℝ≥0) (hb : ∀ᵐ x ∂μ, |f x| ≤ C) :
     MemLp (fun x => f x * w x) 2 μ := by
-  apply (hw.norm.const_mul (C : ℝ)).mono' (hf.mul hw.1)
+  apply (hw.norm.const_mul (C : ℝ)).mono' (hf.mul hw.aestronglyMeasurable)
   filter_upwards [hb] with x hx
   simpa only [Pi.mul_apply, norm_mul, Real.norm_eq_abs] using
     mul_le_mul_of_nonneg_right hx (abs_nonneg (w x))
@@ -212,7 +212,7 @@ theorem curl_limit {B W Q : ℕ → Profile}
   let φ : (ℝ × LiftSpace) → ℝ := s.indicator (fun _ => 1)
   let ψ : (ℝ × LiftSpace) → ℝ := fun p => f p * φ p
   have hφm : AEStronglyMeasurable φ μ := (measurable_const.indicator hs).aestronglyMeasurable
-  have hφ2 : MemLp φ 2 μ := (memLp_const (1 : ℝ)).indicator hs
+  have hφ2 : MemLp φ 2 μ := (memLp_const (1 : ℝ)).indicator hs.nullMeasurableSet
   have hφb (p : ℝ × LiftSpace) : |φ p| ≤ 1 := by
     by_cases hp : p ∈ s <;> simp [φ, hp]
   have hψm : AEStronglyMeasurable ψ μ := hfm.mul hφm

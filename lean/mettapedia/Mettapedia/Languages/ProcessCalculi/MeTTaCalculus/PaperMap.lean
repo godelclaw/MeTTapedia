@@ -1,60 +1,134 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Interoperability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Interoperability
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReduction
+
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Interoperability
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReduction
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
-# MeTTa-Calculus Paper Clause Map
+# MeTTa-Calculus Paper Map
 
-Theorem-level index mapping clauses in:
+Theorem-level index mapping the equations and rules in:
 
 - `hyperon/rho4u/metta-calculus/metta-calculus.core.tex`
 
 to concrete Lean theorem names in this repository.
+
+The reduction canaries below concern the corrected step `Corrected.cstep`:
+COMM opens both inputs apart, unifies their patterns by the principal,
+idempotent unifier and applies the dot once; REFL is recursive. The canary's
+reduct is `@0 | a`; the naive reading's capturing reduct `@0 | @0` is the
+subject of the separating theorems in `Corrected.Controls`. The shared-fragment
+bridges retain their stated source restrictions.
 -/
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
 
-/-! ## Structural equivalence clauses (`equiv`) -/
+/-! ## Structural equivalence equations (`equiv`) -/
 
-/-- Paper clause: `P | 0 ≡ P` (left form). -/
+/-- Paper equation: `P | 0 ≡ P` (left form). -/
 theorem paper_equiv_par_nil_left (p : Proc) :
     pPar [pZero, p] ≈ₘ p := nil_left p
 
-/-- Paper clause: `P | 0 ≡ P` (right form). -/
+/-- Paper equation: `P | 0 ≡ P` (right form). -/
 theorem paper_equiv_par_nil_right (p : Proc) :
     pPar [p, pZero] ≈ₘ p := nil_right p
 
-/-- Paper clause: `P | Q ≡ Q | P`. -/
+/-- Paper equation: `P | Q ≡ Q | P`. -/
 theorem paper_equiv_par_comm (p q : Proc) :
     pPar [p, q] ≈ₘ pPar [q, p] := comm p q
 
-/-- Paper clause: associativity of parallel composition. -/
+/-- Paper equation: associativity of parallel composition. -/
 theorem paper_equiv_par_assoc (p q r : Proc) :
     pPar [pPar [p, q], r] ≈ₘ pPar [p, pPar [q, r]] := assoc p q r
 
-/-! ## Reduction clauses (`COMM`, `REFL`) -/
+/-! ## Reduction rules (`COMM`, `REFL`) -/
+
+/-- The canary's `COMM` reduct `@0 | a`: the second input's free `a` stays free. -/
+def demoCommReduct : Proc := par (nQuote pZero) (.fvar "a")
+
+/-- The listener `REFL` emits for the canary. -/
+def demoReflectReduct : Proc := pFor (tProc demoCommReduct) demoChan pZero
 
 /-- Paper `COMM` canary (positive): a concrete symmetric rendezvous step. -/
 theorem paper_comm_positive :
-    demoCommTarget ∈ step demoCommSource := by
-  simpa using (show demoCommTarget ∈ step demoCommSource from by native_decide)
+    Corrected.cstep demoCommSource = [demoCommReduct] := by
+  decide +kernel
 
 /-- Paper `COMM` canary (negative): mismatched terms block rendezvous. -/
 theorem paper_comm_negative :
-    step demoBlocked = [] := by
-  simpa using (show step demoBlocked = [] from by native_decide)
+    Corrected.cstep demoBlocked = [] := by
+  decide +kernel
 
-/-- Paper `REFL` canary (positive): one-step reflection emits future state. -/
+/-- Paper `REFL` canary (positive): reflection emits the future state. -/
 theorem paper_refl_positive :
-    demoReflectTarget ∈ step demoReflectSource := by
-  simpa using (show demoReflectTarget ∈ step demoReflectSource from by native_decide)
+    Corrected.cstep demoReflectSource = [demoReflectReduct] := by
+  decide +kernel
 
 /-- Paper `REFL` canary (negative): no future step means no reflection output. -/
 theorem paper_refl_negative :
-    step (pReflect demoChan demoBlocked) = [] := by
-  simpa using (show step (pReflect demoChan demoBlocked) = [] from by native_decide)
+    Corrected.cstep (pReflect demoChan demoBlocked) = [] := by
+  decide +kernel
 
-/-! ## Shared-fragment bridge clauses -/
+/-- Paper `COMM` is a step of the relational rules: the corrected reduct is
+related to the canary under the variable convention. -/
+theorem paper_comm_relational :
+    Corrected.Step Corrected.conventional demoCommSource demoCommReduct :=
+  Corrected.cstep_sound (by decide +kernel) (by rw [paper_comm_positive]; exact List.mem_singleton_self _)
 
-/-- Shared fragment clause map:
+/-! ## The corrected `COMM` and its metatheory -/
+
+/-- Soundness: every reduct of the corrected step of a calculus process is a
+step of the relational rules under the variable convention. -/
+theorem paper_comm_sound {p q : Proc} (inCalc : Corrected.calcTerm p = true)
+    (reduct : q ∈ Corrected.cstep p) : Corrected.Step Corrected.conventional p q :=
+  Corrected.cstep_sound inCalc reduct
+
+/-- Completeness up to alpha on the closing fragment. -/
+theorem paper_comm_complete {p q : Proc} (step : Corrected.Step Corrected.closing p q) :
+    ∃ q' ∈ Corrected.cstep p, Corrected.AlphaEq q' q :=
+  Corrected.cstep_complete step
+
+/-- Alpha-invariance: alpha-equivalent processes have the same reducts. -/
+theorem paper_comm_alpha_invariant {p p' : Proc} (alpha : Corrected.AlphaEq p p') :
+    Corrected.cstep p = Corrected.cstep p' :=
+  Corrected.cstep_alpha_invariant alpha
+
+/-- The unifier `COMM` uses is principal. -/
+theorem paper_comm_unifier_principal {t u : Term} {bs : Mettapedia.OSLF.MeTTaIL.Match.Bindings}
+    (found : Corrected.unify t u = some bs) : Corrected.Principal t u bs :=
+  Corrected.unify_principal found
+
+/-! ## Shared-fragment bridge theorems -/
+
+/-- Shared fragment map:
 successful MeTTa→ρ translation yields a canonical open-map path-bisim witness
 at the translated image. -/
 theorem paper_shared_to_rho_openmap_self {p : Proc} {rp : Proc}
@@ -145,3 +219,5 @@ theorem paper_shared_to_rho_stepStar_bisimulation
   sharedCore_stepStar_bisimulation htr
 
 end Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
+
+end

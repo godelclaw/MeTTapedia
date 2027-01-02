@@ -11,16 +11,19 @@ not just metadata strings. Each example is proven to satisfy (or not satisfy) th
 §3. Non-Archimedean example: ℕ ×ₗ ℕ (imported from ProductFailsSeparation.lean)
 §4. Kolmogorov probability space: Fair 6-sided die
 -/
+module
 
-import Mathlib.Data.Nat.Basic
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Probability.Distributions.Uniform
-import Mathlib.Tactic
-import KnuthSkilling.Additive.Axioms.SandwichSeparation
-import KnuthSkilling.Additive.Counterexamples.ProductFailsSeparation
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.Tactic
+public import KnuthSkilling.Additive.Axioms.SandwichSeparation
+public import KnuthSkilling.Additive.Counterexamples.ProductFailsSeparation
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.Examples
 
@@ -241,12 +244,13 @@ abstraction for discrete probability distributions on finite sets.
 -/
 
 /-- The uniform PMF on Fin 6: each outcome has probability 1/6. -/
-noncomputable def diePMF : PMF DieOutcome := PMF.uniformOfFintype DieOutcome
+noncomputable def diePMF : PMF DieOutcome :=
+  PMF.ofFintype (fun _ : DieOutcome => (Fintype.card DieOutcome : ENNReal)⁻¹) (by
+    simp [Fintype.card_fin, ENNReal.mul_inv_cancel])
 
 /-- Each outcome has probability 1/6. -/
 theorem diePMF_apply (k : DieOutcome) : diePMF k = 1 / 6 := by
-  simp only [diePMF, PMF.uniformOfFintype_apply, Fintype.card_fin]
-  norm_num
+  simp [diePMF, Fintype.card_fin]
 
 /-- The PMF sums to 1 (this is automatic from the PMF definition). -/
 theorem diePMF_tsum_eq_one : ∑' k : DieOutcome, diePMF k = 1 := by

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCausalCreditConcurrency
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCausalCreditConcurrency
 
 /-!
 # Slot-renaming symmetry for conserved causal credit
@@ -13,6 +15,8 @@ The closing counterexample records the boundary: relabeling state without
 relabeling its action is not a symmetry.  Slot names are unobservable only
 under coherent renaming of the whole operational presentation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTCausalCreditSymmetry
@@ -279,7 +283,7 @@ theorem integratedStep_relabel {Synapse Neuron : Type*}
       simp only [relabelCoreAction, integratedStep, relabelCore_receipt]
       by_cases hnone : state.receipts receiptSlot = none
       · simp [hnone]
-      · simp_all only [ite_not, if_false, Option.map_some]
+      · simp_all only [ite_not, ite_false, Option.map_some]
         rw [relabelCore_consumeReceipt]
 
 /-! ## Equivariance of steps and runs -/
@@ -338,7 +342,7 @@ theorem causalIntegratedStep_relabel {Synapse Neuron : Type*}
       simp only [relabelAction, causalIntegratedStep, relabelState_signal]
       by_cases hnone : state.signals signalSlot = none
       · simp [hnone]
-      · simp_all only [ite_not, if_false, Option.map_some]
+      · simp_all only [ite_not, ite_false, Option.map_some]
         rw [relabelState_consumeSignal]
 
 /-- The labelled step relation is equivariant. -/

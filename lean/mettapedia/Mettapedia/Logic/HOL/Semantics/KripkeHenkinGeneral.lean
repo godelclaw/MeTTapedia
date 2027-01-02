@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Syntax.Closed
-import Mettapedia.Logic.HOL.Derivation
-import Mettapedia.Logic.HOL.DerivationExtensionality
-import Mettapedia.Logic.HOL.LindenbaumSet
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Closed
+public import Mettapedia.Logic.HOL.Derivation
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+public import Mettapedia.Logic.HOL.LindenbaumSet
 
 /-!
 # Kripke-Henkin general models
@@ -18,6 +20,8 @@ here interpret quantifiers over their own admissible domains, so concrete
 structural recursion, while term-generated canonical models arise as the
 instance whose admissible elements are (denotations of) closed terms.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 
@@ -246,7 +250,6 @@ Denotation commutes with renaming and substitution; these are the semantic
 analogues of the syntactic `subst`/`rename` lemmas and carry the quantifier
 and equality soundness cases. -/
 
-set_option backward.isDefEq.respectTransparency false in
 theorem denote_ext {Γ : Ctx Base} {τ : Ty Base} (t : Term Const Γ τ) :
     ∀ {ρ₁ ρ₂ : M.Valuation Γ},
       (∀ {σ} (v : Var Γ σ), ρ₁ v = ρ₂ v) →
@@ -282,6 +285,7 @@ theorem denote_ext {Γ : Ctx Base} {τ : Ty Base} (t : Term Const Γ τ) :
         | vz => rfl
         | vs v => exact h v
       simp only [hbody]
+      rfl
   | ex φ ihφ =>
       intro ρ₁ ρ₂ h
       simp only [denote]
@@ -293,8 +297,8 @@ theorem denote_ext {Γ : Ctx Base} {τ : Ty Base} (t : Term Const Γ τ) :
         | vz => rfl
         | vs v => exact h v
       simp only [hbody]
+      rfl
 
-set_option backward.isDefEq.respectTransparency false in
 theorem denote_rename {Γ : Ctx Base} {τ : Ty Base}
     (t : Term Const Γ τ) :
     ∀ {Δ : Ctx Base} (r : Rename Base Γ Δ) (ρ : M.Valuation Δ),
@@ -317,14 +321,19 @@ theorem denote_rename {Γ : Ctx Base} {τ : Ty Base}
   | bot => intro Δ r ρ; rfl
   | and φ ψ ihφ ihψ =>
       intro Δ r ρ; simp only [rename, denote, ihφ r ρ, ihψ r ρ]
+      rfl
   | or φ ψ ihφ ihψ =>
       intro Δ r ρ; simp only [rename, denote, ihφ r ρ, ihψ r ρ]
+      rfl
   | imp φ ψ ihφ ihψ =>
       intro Δ r ρ; simp only [rename, denote, ihφ r ρ, ihψ r ρ]
+      rfl
   | not φ ihφ =>
       intro Δ r ρ; simp only [rename, denote, ihφ r ρ]
+      rfl
   | eq t u iht ihu =>
       intro Δ r ρ; simp only [rename, denote, iht r ρ, ihu r ρ]
+      rfl
   | all φ ihφ =>
       intro Δ r ρ
       have hbody : ∀ d, M.denote (rename (Rename.lift r) φ) (M.extend ρ d)
@@ -336,6 +345,7 @@ theorem denote_rename {Γ : Ctx Base} {τ : Ty Base}
           _ = M.denote φ (M.extend (fun v => ρ (r v)) d) :=
               M.denote_ext φ (by intro σ' v; cases v <;> rfl)
       simp only [rename, denote, hbody]
+      rfl
   | ex φ ihφ =>
       intro Δ r ρ
       have hbody : ∀ d, M.denote (rename (Rename.lift r) φ) (M.extend ρ d)
@@ -347,6 +357,7 @@ theorem denote_rename {Γ : Ctx Base} {τ : Ty Base}
           _ = M.denote φ (M.extend (fun v => ρ (r v)) d) :=
               M.denote_ext φ (by intro σ' v; cases v <;> rfl)
       simp only [rename, denote, hbody]
+      rfl
 
 /-- Weakened terms ignore the newest valuation entry. -/
 theorem denote_weaken {Γ : Ctx Base} {σ τ : Ty Base}
@@ -358,7 +369,6 @@ theorem denote_weaken {Γ : Ctx Base} {σ τ : Ty Base}
       (M.extend ρ d)).trans
     (M.denote_ext t (by intro σ' v; rfl))
 
-set_option backward.isDefEq.respectTransparency false in
 theorem denote_subst {Γ : Ctx Base} {τ : Ty Base}
     (t : Term Const Γ τ) :
     ∀ {Δ : Ctx Base} (σs : Subst Const Γ Δ) (ρ : M.Valuation Δ),
@@ -385,14 +395,19 @@ theorem denote_subst {Γ : Ctx Base} {τ : Ty Base}
   | bot => intro Δ σs ρ; rfl
   | and φ ψ ihφ ihψ =>
       intro Δ σs ρ; simp only [subst, denote, ihφ σs ρ, ihψ σs ρ]
+      rfl
   | or φ ψ ihφ ihψ =>
       intro Δ σs ρ; simp only [subst, denote, ihφ σs ρ, ihψ σs ρ]
+      rfl
   | imp φ ψ ihφ ihψ =>
       intro Δ σs ρ; simp only [subst, denote, ihφ σs ρ, ihψ σs ρ]
+      rfl
   | not φ ihφ =>
       intro Δ σs ρ; simp only [subst, denote, ihφ σs ρ]
+      rfl
   | eq t u iht ihu =>
       intro Δ σs ρ; simp only [subst, denote, iht σs ρ, ihu σs ρ]
+      rfl
   | all φ ihφ =>
       intro Δ σs ρ
       have hbody : ∀ d, M.denote (subst (Subst.lift σs) φ) (M.extend ρ d)
@@ -408,6 +423,7 @@ theorem denote_subst {Γ : Ctx Base} {τ : Ty Base}
               | vz => rfl
               | vs v => exact M.denote_weaken (σs v) ρ d
       simp only [subst, denote, hbody]
+      rfl
   | ex φ ihφ =>
       intro Δ σs ρ
       have hbody : ∀ d, M.denote (subst (Subst.lift σs) φ) (M.extend ρ d)
@@ -423,6 +439,7 @@ theorem denote_subst {Γ : Ctx Base} {τ : Ty Base}
               | vz => rfl
               | vs v => exact M.denote_weaken (σs v) ρ d
       simp only [subst, denote, hbody]
+      rfl
 
 /-- The single substitution-denotation lemma: instantiating the top variable
 denotes to extending the valuation by the denoted term. -/

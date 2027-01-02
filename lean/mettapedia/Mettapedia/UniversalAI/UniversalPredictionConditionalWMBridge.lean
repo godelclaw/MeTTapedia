@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalPredictionApproximationWMBridge
-import Mettapedia.PLN.WorldModel.WorldModelProfiles
+module
+
+public import Mettapedia.UniversalAI.UniversalPredictionApproximationWMBridge
+public import Mettapedia.PLN.WorldModel.WorldModelProfiles
 
 /-!
 # Universal-Mixture Conditional Queries as WM Queries
@@ -23,12 +25,14 @@ Negative example:
   approximation budget; only the exact WM interpretation is provided here.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.UniversalPrediction
 
 open scoped Classical
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
-open Mettapedia.PLN.WorldModel.PLNWorldModelProfiles
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.WorldModel.WorldModelProfiles
 
 /-- A conditional prefix query `target | context`. -/
 structure ConditionalPrefixQuery where
@@ -66,9 +70,9 @@ theorem conditionalProfile_queryStrength_eq_conditionalENN
   change BinaryEvidence.toStrength (conditionalEvidence μ q) =
     conditionalENN μ q.target q.context
   by_cases hx : μ q.context = 0
-  · rw [BinaryEvidence.toStrength, conditionalEvidence_total, hx, if_pos rfl]
+  · rw [BinaryEvidence.toStrength, conditionalEvidence_total, hx, ite_eq_left rfl]
     exact (conditionalENN_eq_zero_of_eq_zero μ q.context q.target hx).symm
-  · rw [BinaryEvidence.toStrength, conditionalEvidence_total, if_neg hx]
+  · rw [BinaryEvidence.toStrength, conditionalEvidence_total, ite_eq_right hx]
     rfl
 
 /-- Conditional-query profile for a finite-prefix universal-mixture

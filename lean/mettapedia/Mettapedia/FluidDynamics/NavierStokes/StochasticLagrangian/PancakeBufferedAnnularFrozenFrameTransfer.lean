@@ -66,7 +66,7 @@ theorem fourier_anisotropicLocalizationTensorKernel
     (localizationFourChartTensorKernel delta).integrable hdelta
     (rescaledBilinearKernel_kernelInBilinearCoordinates_integrable
       delta hdelta.ne' (localizationFourChartTensorKernel delta))]
-  congr 1
+  refine congrArg (fun y : CoherentBilinearOperator => ((delta : ℝ) : ℂ) • y) ?_
   change FourierTransform.fourier
       ((localizationFourChartTensorKernel delta :
         SchwartzMap EuclideanFrequencyPair CoherentBilinearOperator) :
@@ -351,9 +351,10 @@ theorem unitTorusRotatedLocalizationSquareDyadic_action_eq_coherent
   intro k hk
   apply Finset.sum_congr rfl
   intro l hl
-  congr 1
+  refine congrArg (fun y : ComplexVec3 =>
+    (UnitAddTorus.mFourier k x * UnitAddTorus.mFourier l x) • y) ?_
   rw [applyCoherentBilinearOperator_smul_tensor]
-  congr 1
+  refine congrArg (fun y : ComplexVec3 => (((1 : ℝ) / N) : ℂ) • y) ?_
   exact apply_localizationFourChartTensorSymbol_eq_coherent
     ((1 : ℝ) / N)
     (frozenFrameSquareDyadicEuclideanFrequencyPair R N k l)

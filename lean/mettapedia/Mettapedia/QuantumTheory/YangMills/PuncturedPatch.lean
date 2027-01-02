@@ -170,8 +170,8 @@ theorem anchor (hd : Invariant d) (he : 0 ≤ ε) (f : Box n → G)
   obtain ⟨z,hz,rfl⟩ := P.covers hy
   have hh (v : Site) (hv : v ∈ P.zone) :
       d (f (shift P.center v)) (f (shift P.center (top P.side))) ≤ height v (top P.side)*ε := by
-    induction hn : height v (top P.side) using Nat.strong_induction_on generalizing v with
-    | h n ih =>
+    induction hn : height v (top P.side) using Nat.strongRecOn generalizing v with
+    | ind n ih =>
       by_cases hl : v = top P.side
       · subst v
         rw [hd.self]

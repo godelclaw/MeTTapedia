@@ -148,7 +148,7 @@ lemma prod_exp_sub_one_le_source {I W : Type*} [Fintype I] [DecidableEq I] [Deci
     convert h using 1;field_simp
   have hp : 0≤∏i : I,(2*D*a i/t) :=
     Finset.prod_nonneg (fun i _ => div_nonneg (mul_nonneg (by positivity) (ha i)) ht.le)
-  apply (Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => hi i)).trans
+  apply (Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => hi i)).trans
   rw [Finset.prod_mul_distrib,←Real.exp_sum,←Finset.mul_sum]
   apply mul_le_mul_of_nonneg_left _ hp
   apply Real.exp_le_exp.mpr
@@ -198,9 +198,9 @@ lemma prod_sum_le_incidence_factorials {I W : Type*} [Fintype I] [DecidableEq I]
   have hp : (∏i : I,t*x (f i))≤
       (∏w∈U,((Fintype.card {i : I // w∈N i}).factorial:ℝ))*Real.exp (t*(∑w∈U,x w)) := by
     rw [hprod]
-    apply (Finset.prod_le_prod (fun w _ => pow_nonneg (mul_nonneg ht.le (hx w)) _) (fun w _ => hpow w)).trans_eq
+    apply (Finset.prod_le_prod₀ (fun w _ => pow_nonneg (mul_nonneg ht.le (hx w)) _) (fun w _ => hpow w)).trans_eq
     rw [Finset.prod_mul_distrib,←Real.exp_sum,←Finset.mul_sum]
-  apply (Finset.prod_le_prod (fun i _ => Finset.sum_nonneg (fun w _ => hx w)) (fun i _ => hi i)).trans
+  apply (Finset.prod_le_prod₀ (fun i _ => Finset.sum_nonneg (fun w _ => hx w)) (fun i _ => hi i)).trans
   rw [Finset.prod_mul_distrib,Finset.prod_const,Finset.card_univ]
   apply (mul_le_mul_of_nonneg_left hp (pow_nonneg (by positivity) _)).trans_eq
   ring
@@ -246,7 +246,7 @@ lemma prod_exp_sub_one_le_weighted_source {I W : Type*} [Fintype I] [DecidableEq
       (mul_le_mul_of_nonneg_right (hz i) (Real.exp_nonneg _))
   have hp := prod_sum_le_incidence_factorials N hN hcard x hx (show 0<t/2 by positivity)
   have hnn : 0≤(∏i : I,a i) := Finset.prod_nonneg (fun i _ => ha i)
-  apply (Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => hi i)).trans
+  apply (Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => hi i)).trans
   rw [Finset.prod_mul_distrib,Finset.prod_mul_distrib,←Real.exp_sum]
   apply (mul_le_mul
     (mul_le_mul_of_nonneg_left hp hnn)
@@ -526,7 +526,7 @@ lemma activationWeight_nonneg {p : I → ℝ} (hp : ∀i,0≤p i) (hp1 : ∀i,p 
   · exact sub_nonneg.mpr (hp1 i)
 lemma activationWeight_le_one {p : I → ℝ} (hp : ∀i,0≤p i) (hp1 : ∀i,p i≤1) (a : I → Bool) :
     activationWeight p a≤1 := by
-  apply Finset.prod_le_one
+  apply Finset.prod_le_one₀
   · intro i hi
     split_ifs
     · exact hp i
@@ -571,7 +571,7 @@ lemma sum_forced_activationWeight_le {p b : I → ℝ} (hp : ∀i,0≤p i)
     (hb : ∀i,p i≤b i) (J : Finset I) :
     (∑a : I → Bool,if ∀i∈J,a i=true then activationWeight p a else 0)≤∏i∈J,b i := by
   rw [sum_forced_activationWeight]
-  exact Finset.prod_le_prod (fun i _ => hp i) (fun i _ => hb i)
+  exact Finset.prod_le_prod₀ (fun i _ => hp i) (fun i _ => hb i)
 
 /-- A nonnegative relative factor gives an exact bounded activation probability. -/
 def factorActivation (f : ℝ) : ℝ := f/(1+f)
@@ -616,14 +616,14 @@ theorem integral_forced_activation_le {Ω : Type*} [MeasurableSpace Ω]
   have hm : Measurable (fun x => ∏i∈J,p i x) := by fun_prop
   have hpn (x : Ω) : 0≤∏i∈J,p i x := Finset.prod_nonneg (fun i _ => hp0 i x)
   have hpbound (x : Ω) : (∏i∈J,p i x)≤1 :=
-    Finset.prod_le_one (fun i _ => hp0 i x) (fun i _ => hp1 i x)
+    Finset.prod_le_one₀ (fun i _ => hp0 i x) (fun i _ => hp1 i x)
   have hi : Integrable (fun x => ∏i∈J,p i x) μ := by
     apply (integrable_const (1:ℝ)).mono' hm.aestronglyMeasurable
     filter_upwards [] with x
     simpa only [Real.norm_eq_abs,abs_of_nonneg (hpn x)] using hpbound x
   calc
     _ ≤ ∫_x in E,∏i∈J,b i ∂μ := integral_mono_ae (μ := μ.restrict E) hi.integrableOn
-      (integrable_const _) (ae_of_all _ (fun x => Finset.prod_le_prod (fun i _ => hp0 i x) (fun i _ => hb i x)))
+      (integrable_const _) (ae_of_all _ (fun x => Finset.prod_le_prod₀ (fun i _ => hp0 i x) (fun i _ => hb i x)))
     _ = _ := by rw [setIntegral_const,smul_eq_mul];ring
 
 end FiniteActivation
@@ -778,9 +778,9 @@ theorem coupled_union_tail_le {Ω X : Type*} [MeasurableSpace Ω] [Fintype X] [D
       · exact hc
   have hE (U : A) : μ.real (E U)≤ρ^S.card := by
     have h1 : μ.real (E U)≤ρ^(2*U.val.card) :=
-      (measureReal_mono (fun _ h => h.1)).trans (hB U.val)
+      (measureReal_mono (fun x (h : x ∈ E U) => h.1)).trans (hB U.val)
     have h2 : μ.real (E U)≤ρ^(2*(S\U.val).card) :=
-      (measureReal_mono (fun _ h => h.2)).trans (hC (S\U.val))
+      (measureReal_mono (fun x (h : x ∈ E U) => h.2)).trans (hC (S\U.val))
     have hp := mul_le_mul h1 h2 (measureReal_nonneg) (pow_nonneg hρ _)
     have he : ρ^(2*U.val.card)*ρ^(2*(S\U.val).card)=(ρ^S.card)^2 := by
       rw [←pow_add,←pow_mul]

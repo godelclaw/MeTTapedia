@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
 
 /-!
 # Static-root inversion for proof-relevant Cost trees
@@ -16,6 +18,9 @@ These statements expose the colour already retained by the tree.  They do
 not rerun the executable planner or promote its enumeration order to
 semantic data.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -305,9 +310,8 @@ theorem CIGSLT.exists_static_role_of_isQuoteConstructor_of_decode
     (quoted : ReflectiveContextSupport.isQuoteConstructor
       source.costWholeReflectionProfile wireName = true) :
     ∃ color, source.declaredCostConstructorRole constructor = .static color := by
-  simp only [ReflectiveContextSupport.isQuoteConstructor,
-    List.any_eq_true] at quoted
-  obtain ⟨targetDeclaration, targetMembership, targetQuote⟩ := quoted
+  obtain ⟨targetDeclaration, targetMembership, -, targetQuoteEq⟩ :=
+    ReflectiveContextSupport.isQuoteConstructor_eq_true_iff.mp quoted
   have targetStaticMembership : targetDeclaration ∈
       source.costStaticReflectivePresentations := by
     simpa only [source.costWholeReflectionProfile_presentations] using
@@ -329,10 +333,6 @@ theorem CIGSLT.exists_static_role_of_isQuoteConstructor_of_decode
           sourceDeclaration.quoteConstructor := by
     simp [costStaticReflectivePresentationDecl_eq_map,
       mapReflectivePresentation]
-  have targetQuoteEq :
-      (costStaticReflectivePresentationDecl source color sourceDeclaration
-        ).quoteConstructor = wireName :=
-    beq_iff_eq.mp targetQuote
   have staticDecoded : decodeDeclaredCostStaticConstructor source color
       wireName = some sourceDeclaration.quoteConstructor := by
     rw [← targetQuoteEq, quoteEq]

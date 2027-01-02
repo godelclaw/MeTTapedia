@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Lean.Lean4LeanEnvironmentGrowth
-import Mettapedia.GSLT.Core.ProofRelevantPresentation
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.OSLF.Framework.IndexedModalFunctor
-import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
+module
+
+public import Mettapedia.Languages.Lean.Lean4LeanEnvironmentGrowth
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.OSLF.Framework.IndexedModalFunctor
+public import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
 
 /-!
 # Directed Lean reduction as a GSLT and OSLF/NTT input
@@ -25,12 +27,15 @@ depend on unfinished metatheory, so they are comparison candidates rather
 than imported authority here.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.Lean.Lean4LeanDirectedReduction
 
 open Lean4Lean
 open Mettapedia.GSLT
 open Mettapedia.GSLT.IndexedOperational
-open Mettapedia.GSLT.ProofRelevantPresentation
+open Mettapedia.GSLT.ProofRelevant
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 open Mettapedia.OSLF.Framework.IndexedModalFunctor
@@ -149,7 +154,7 @@ def toRaw : forall {expectedType source target : VExpr},
 
 /-- Every directed event is sound for Lean4Lean's independently authored
 declarative conversion judgment. -/
-def defEq : forall {expectedType source target : VExpr},
+theorem defEq : forall {expectedType source target : VExpr},
     CoreHeadEvent environment universeParameters context
       expectedType source target ->
     environment.IsDefEq universeParameters context source target expectedType
@@ -222,18 +227,18 @@ def coreRawHeadGSLT (environment : VEnv) (universeParameters : Nat) : GSLT where
   Iff.rfl
 
 /-- Exact raw event fibres present the evaluator-facing GSLT. -/
-def coreRawHeadStepPresentation (environment : VEnv) (universeParameters : Nat) :
-    StepPresentation (coreRawHeadGSLT environment universeParameters) where
+def coreRawHeadStepEvidence (environment : VEnv) (universeParameters : Nat) :
+    StepEvidence (coreRawHeadGSLT environment universeParameters) where
   Evidence := CoreRawHeadEvent environment universeParameters
   erases_iff := by
     intro source target
     rfl
 
 /-- The evaluator-facing core bundled with raw event occurrences. -/
-def coreRawHeadPresentedGSLT (environment : VEnv) (universeParameters : Nat) :
-    PresentedGSLT where
+def coreRawHeadProofRelevantGSLT (environment : VEnv) (universeParameters : Nat) :
+    ProofRelevantGSLT where
   theory := coreRawHeadGSLT environment universeParameters
-  steps := coreRawHeadStepPresentation environment universeParameters
+  steps := coreRawHeadStepEvidence environment universeParameters
 
 /-- The proposition-valued typed refinement obtained by forgetting exact
 typed-event identity.  Structural equations are syntactic equality; typed
@@ -264,9 +269,9 @@ def coreHeadGSLT (environment : VEnv) (universeParameters : Nat)
   Iff.rfl
 
 /-- The authored event fibres present exactly the extensional GSLT steps. -/
-def coreHeadStepPresentation (environment : VEnv) (universeParameters : Nat)
+def coreHeadStepEvidence (environment : VEnv) (universeParameters : Nat)
     (context : List VExpr) (expectedType : VExpr) :
-    StepPresentation
+    StepEvidence
       (coreHeadGSLT environment universeParameters context expectedType) where
   Evidence := CoreHeadEvent environment universeParameters context expectedType
   erases_iff := by
@@ -274,10 +279,10 @@ def coreHeadStepPresentation (environment : VEnv) (universeParameters : Nat)
     rfl
 
 /-- The directed core bundled with its proof-relevant event presentation. -/
-def coreHeadPresentedGSLT (environment : VEnv) (universeParameters : Nat)
-    (context : List VExpr) (expectedType : VExpr) : PresentedGSLT where
+def coreHeadProofRelevantGSLT (environment : VEnv) (universeParameters : Nat)
+    (context : List VExpr) (expectedType : VExpr) : ProofRelevantGSLT where
   theory := coreHeadGSLT environment universeParameters context expectedType
-  steps := coreHeadStepPresentation environment universeParameters context expectedType
+  steps := coreHeadStepEvidence environment universeParameters context expectedType
 
 /-- The typed operational refinement embeds into the evaluator-facing raw
 calculus by erasing only typing evidence. -/
@@ -304,8 +309,8 @@ abbrev exactCoreRawHeadTargetType
     CoreRawHeadNativeType environment universeParameters :=
   exactTargetNativeType (coreRawHeadGSLT environment universeParameters) target
 
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Raw OSLF exact-target inhabitation is exactly one evaluator-facing event. -/
+/-- OSLF exact-target inhabitation for the raw-head evaluator GSLT is exactly
+one evaluator-facing event. -/
 theorem satisfies_exactCoreRawHeadTargetType_iff_event
     (environment : VEnv) (universeParameters : Nat)
     (source target : VExpr) :
@@ -313,10 +318,9 @@ theorem satisfies_exactCoreRawHeadTargetType_iff_event
         source
         (exactCoreRawHeadTargetType environment universeParameters target).pred <->
       Nonempty (CoreRawHeadEvent environment universeParameters source target) := by
-  rw [satisfies_exactTargetNativeType_iff_step]
+  erw [satisfies_exactTargetNativeType_iff_step]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Exact raw-step decision is the first executable comparison contract.  A
 Lean4Lean realization inhabits it only by deciding precisely the GSLT relation,
 not by agreeing on selected examples. -/
@@ -329,7 +333,7 @@ theorem rawStepDecision_accepts_iff_exactCoreRawHeadTargetType
       (gsltOSLF (coreRawHeadGSLT environment universeParameters)).satisfies
         source
         (exactCoreRawHeadTargetType environment universeParameters target).pred := by
-  rw [decision.correct]
+  erw [decision.correct]
   exact (satisfies_exactCoreRawHeadTargetType_iff_event environment
     universeParameters source target).symm
 
@@ -341,7 +345,6 @@ abbrev exactCoreRawHeadClosureTargetType
   exactTargetNativeType
     (coreRawHeadGSLT environment universeParameters).closure target
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Any proved executable normalizer lands in the OSLF type generated from
 the finite-reduction closure.  This is the comparison contract for
 Lean4Lean-style weak-head normalization. -/
@@ -354,7 +357,7 @@ theorem reductionNormalizer_result_inhabits_closure_ntt
       source
       (exactCoreRawHeadClosureTargetType environment universeParameters
         (normalizer.normalize source)).pred := by
-  rw [satisfies_exactTargetNativeType_iff_step]
+  erw [satisfies_exactTargetNativeType_iff_step]
   exact ⟨normalizer.normalize source, normalizer.reduces source, rfl⟩
 
 /-- The same realization contract exposes terminality separately from
@@ -393,7 +396,6 @@ def coreHeadNativeClaim
     (coreHeadGSLT environment universeParameters context expectedType)
     source target
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Unlike the declarative-relation presentation, this exact-target modality
 means the existence of an oriented beta/delta/head-application occurrence. -/
 theorem satisfies_exactCoreHeadTargetType_iff_event
@@ -406,7 +408,7 @@ theorem satisfies_exactCoreHeadTargetType_iff_event
           expectedType target).pred <->
       Nonempty (CoreHeadEvent environment universeParameters context
         expectedType source target) := by
-  rw [satisfies_exactTargetNativeType_iff_step]
+  erw [satisfies_exactTargetNativeType_iff_step]
   rfl
 
 /-- Any inhabitant of the typed exact-target type also inhabits the raw
@@ -430,7 +432,6 @@ theorem exactCoreHeadTargetType_to_raw
   exact (satisfies_exactCoreRawHeadTargetType_iff_event environment
     universeParameters source target).mpr ⟨event.toRaw⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The generic OSLF native claim is extensionally complete for the authored
 directed event relation.  This is the exact comparison point for a future
 Lean4Lean step checker. -/
@@ -442,7 +443,7 @@ theorem coreHeadNativeClaim_meaning_iff_event
       Nonempty (CoreHeadEvent environment universeParameters context
         expectedType source target) := by
   unfold coreHeadNativeClaim
-  rw [exactStepNativeClaim_meaning_iff_step]
+  erw [exactStepNativeClaim_meaning_iff_step]
   rfl
 
 /-- The load-bearing OSLF-to-Lean4Lean comparison: every inhabitant of the
@@ -478,7 +479,6 @@ theorem exactCoreHeadTargetType_endpoints_typed
   (exactCoreHeadTargetType_sound_defEq environment universeParameters context
     expectedType source target inhabited).hasType
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Exact step decision is the algorithmic contract required of any proposed
 Lean4Lean realization of this GSLT fragment.  The theorem compares a checker
 result to OSLF/NTT meaning without identifying the checker with that meaning. -/
@@ -493,7 +493,7 @@ theorem stepDecision_accepts_iff_exactCoreHeadTargetType
           source
           (exactCoreHeadTargetType environment universeParameters context
             expectedType target).pred := by
-  rw [decision.correct]
+  erw [decision.correct]
   exact (satisfies_exactCoreHeadTargetType_iff_event environment
     universeParameters context expectedType source target).symm
 
@@ -554,8 +554,8 @@ def coreRawHeadIndexedOSLF
         (coreRawHeadGSLT (growth.stage stage) universeParameters) :=
   rfl
 
-/-- Raw OSLF/NTT exact-target inhabitation transports across environment
-growth. -/
+/-- OSLF/NTT exact-target inhabitation for the raw-head evaluator GSLT
+transports across environment growth. -/
 theorem environment_growth_preserves_coreRawHead_type
     {environment extended : VEnv} (extension : environment <= extended)
     (universeParameters : Nat) (source target : VExpr)
@@ -572,10 +572,10 @@ theorem environment_growth_diamond_lax
     {environment extended : VEnv} (extension : environment <= extended)
     (universeParameters : Nat)
     (predicate : Set (coreRawHeadGSLT extended universeParameters).Term) :
-    gsltDiamond (coreRawHeadGSLT environment universeParameters)
-        (Set.preimage id predicate) <=
+    Set.ofPred (gsltDiamond (coreRawHeadGSLT environment universeParameters)
+        (· ∈ Set.preimage id predicate)) <=
       Set.preimage id
-        (gsltDiamond (coreRawHeadGSLT extended universeParameters) predicate) :=
+        (Set.ofPred (gsltDiamond (coreRawHeadGSLT extended universeParameters) (· ∈ predicate))) :=
   Mettapedia.OSLF.Framework.IndexedModalFunctor.OperationalTranslation.preimage_diamond_le
     (coreRawHeadEnvironmentTranslation extension universeParameters) predicate
 
@@ -585,9 +585,9 @@ theorem environment_growth_box_lax
     (universeParameters : Nat)
     (predicate : Set (coreRawHeadGSLT extended universeParameters).Term) :
     Set.preimage id
-        (gsltBox (coreRawHeadGSLT extended universeParameters) predicate) <=
-      gsltBox (coreRawHeadGSLT environment universeParameters)
-        (Set.preimage id predicate) :=
+        (Set.ofPred (gsltBox (coreRawHeadGSLT extended universeParameters) (· ∈ predicate))) <=
+      Set.ofPred (gsltBox (coreRawHeadGSLT environment universeParameters)
+        (· ∈ Set.preimage id predicate)) :=
   Mettapedia.OSLF.Framework.IndexedModalFunctor.OperationalTranslation.preimage_box_le
     (coreRawHeadEnvironmentTranslation extension universeParameters) predicate
 
@@ -749,9 +749,9 @@ theorem addDefEq_diamond_lax_is_not_exact :
     Not (forall predicate : Set
         (coreRawHeadGSLT afterFreshDefEq 0).Term,
       Set.preimage id
-          (gsltDiamond (coreRawHeadGSLT afterFreshDefEq 0) predicate) =
-        gsltDiamond (coreRawHeadGSLT VEnv.empty 0)
-          (Set.preimage id predicate)) := by
+          (Set.ofPred (gsltDiamond (coreRawHeadGSLT afterFreshDefEq 0) (· ∈ predicate))) =
+        Set.ofPred (gsltDiamond (coreRawHeadGSLT VEnv.empty 0)
+          (· ∈ Set.preimage id predicate))) := by
   intro exactDiamond
   have covered : Nonempty (Mettapedia.GSLT.Ultrainfinite.StepCover
       (coreRawHeadGSLT VEnv.empty 0)

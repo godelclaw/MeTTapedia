@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.ManuscriptChartDatum
-import Mettapedia.FluidDynamics.NavierStokes.SharedApproximationPackage
-import Mettapedia.ProbabilityTheory.MarkovCategory.Kernels
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ManuscriptChartDatum
+public import Mettapedia.FluidDynamics.NavierStokes.SharedApproximationPackage
+public import Mettapedia.ProbabilityTheory.MarkovCategory.Kernels
 
 /-!
 # Explicit Shared Geometric Approximation Instance
@@ -15,6 +17,8 @@ approximation architecture:
 - positivity and energy bounds hold uniformly, not merely eventually.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 noncomputable section
@@ -24,7 +28,6 @@ namespace FluidDynamics
 namespace NavierStokes
 
 open Filter
-open ProbabilityTheory
 open Mettapedia.ProbabilityTheory
 open scoped BigOperators
 

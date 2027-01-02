@@ -1,8 +1,17 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+public import Lean.Data.Json
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.CategoryTheoryReadmeCompositional
 
@@ -12,15 +21,15 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
-private def foundation_N := regN "foundation"
-private def architecture_N := regN "architecture"
-private def strand_N := regN "strand"
-private def status_N := regN "status"
-private def flow_N := regN "flow"
+def foundation_N := regN "foundation"
+def architecture_N := regN "architecture"
+def strand_N := regN "strand"
+def status_N := regN "status"
+def flow_N := regN "flow"
 private def file_N := regN "file"
 
 inductive CategoryTheoryClaim where
@@ -52,8 +61,8 @@ inductive CategoryTheoryClaim where
   | fuzzyFrameFileRole
   | toglFileRole
   | toposInternalLanguageFileRole
-  | proofStatusMajorityProven
-  | proofStatusRemainingFiles
+  | proofStatusSourceInventory
+  | proofStatusKernelBoundary
   | dependencyFlowCaption
   deriving Repr, DecidableEq, BEq
 
@@ -77,8 +86,8 @@ def renderCategoryTheoryClaim : CategoryTheoryClaim → String
       mkPresPos (properNameNP "LambdaTheory.lean")
         (complV2 (mkV2 (regV "define")) (properNameNP "SubobjectFibration and LambdaTheory with finite limits and Heyting fibers"))
   | .nativeTypeTheoryFileRole =>
-      mkPresPos (properNameNP "NativeTypeTheory.lean")
-        (complV2 (mkV2 (regV "define")) (properNameNP "NativeTypeBundle as a Grothendieck construction"))
+      mkPresPos (properNameNP "EvidenceFibration.lean")
+        (complV2 (mkV2 (regV "define")) (properNameNP "the PLN EvidenceObject fibration"))
   | .plnInstanceFileRole =>
       mkPresPos (properNameNP "PLNInstance.lean")
         (complV2 (mkV2 (regV "define")) (properNameNP "PLN as a frame-fiber instance with modal composition"))
@@ -135,19 +144,19 @@ def renderCategoryTheoryClaim : CategoryTheoryClaim → String
         (complV2 (mkV2 (regV "provide")) (properNameNP "the recommended import interface"))
   | .fuzzyFrameFileRole =>
       mkPresPos (properNameNP "FuzzyFrame.lean")
-        (complV2 (mkV2 (regV "formalize")) (properNameNP "the unit interval frame for PLN truth values"))
+        (complV2 (mkV2 (regV "formalize")) (properNameNP "the coherent unit interval frame and its distinct product quantale"))
   | .toglFileRole =>
       mkPresPos (properNameNP "TOGL.lean")
         (complV2 (mkV2 (regV "formalize")) (properNameNP "Greg Meredith's theory of graphs"))
   | .toposInternalLanguageFileRole =>
       mkPresPos (properNameNP "Topos/InternalLanguage.lean")
         (complV2 (mkV2 (regV "formalize")) (properNameNP "Kripke-Joyal semantics for OSLF"))
-  | .proofStatusMajorityProven =>
-      mkPresPos (properNameNP "Nineteen of twenty-three files" .AgP3Pl)
-        (copulaAdj "fully proven with zero sorries")
-  | .proofStatusRemainingFiles =>
-      mkPresPos (properNameNP "The remaining four files" .AgP3Pl)
-        (copulaNP (properNameNP "TOGL one sorry, FuzzyFrame two sorries, ModalTypes one sorry, and Hypercube two sorries"))
+  | .proofStatusSourceInventory =>
+      mkPresPos (properNameNP "The source inventory")
+        (complV2 (mkV2 (regV "count")) (properNameNP "admission markers outside comments and literal text"))
+  | .proofStatusKernelBoundary =>
+      mkPresNeg (properNameNP "The source inventory")
+        (complV2 (mkV2 (regV "replace")) (properNameNP "kernel dependency qualification"))
   | .dependencyFlowCaption =>
       mkPresPos (properNameNP "The dependency flow")
         (copulaNP (properNameNP "the following architecture diagram"))
@@ -181,8 +190,8 @@ def allCategoryTheoryClaims : List CategoryTheoryClaim :=
   , .fuzzyFrameFileRole
   , .toglFileRole
   , .toposInternalLanguageFileRole
-  , .proofStatusMajorityProven
-  , .proofStatusRemainingFiles
+  , .proofStatusSourceInventory
+  , .proofStatusKernelBoundary
   , .dependencyFlowCaption
   ]
 
@@ -222,7 +231,7 @@ def allCategoryTheoryHeadings : List CategoryTheoryHeading :=
 def parseCategoryTheoryHeadingLine? (line : String) : Option CategoryTheoryHeading :=
   allCategoryTheoryHeadings.find? (fun h => renderCategoryTheoryHeading h = line)
 
-private def claimBullet (c : CategoryTheoryClaim) : ClaimBullet :=
+def claimBullet (c : CategoryTheoryClaim) : ClaimBullet :=
   { text := renderCategoryTheoryClaim c }
 
 def categoryTheoryReadmeBlocks : List ReadmeBlock :=
@@ -237,7 +246,7 @@ def categoryTheoryReadmeBlocks : List ReadmeBlock :=
       ]
   , .heading 3 (renderCategoryTheoryHeading .strandOne)
   , .fileRef "LambdaTheory.lean" (renderCategoryTheoryClaim .lambdaTheoryFileRole)
-  , .fileRef "NativeTypeTheory.lean" (renderCategoryTheoryClaim .nativeTypeTheoryFileRole)
+  , .fileRef "EvidenceFibration.lean" (renderCategoryTheoryClaim .nativeTypeTheoryFileRole)
   , .fileRef "PLNInstance.lean" (renderCategoryTheoryClaim .plnInstanceFileRole)
   , .fileRef "PLNTerms.lean" (renderCategoryTheoryClaim .plnTermsFileRole)
   , .fileRef "ModalTypes.lean" (renderCategoryTheoryClaim .modalTypesFileRole)
@@ -263,17 +272,25 @@ def categoryTheoryReadmeBlocks : List ReadmeBlock :=
   , .fileRef "Topos/InternalLanguage.lean" (renderCategoryTheoryClaim .toposInternalLanguageFileRole)
   , .heading 2 (renderCategoryTheoryHeading .proofStatus)
   , .claimBullets
-      [ claimBullet .proofStatusMajorityProven
-      , claimBullet .proofStatusRemainingFiles
+      [ claimBullet .proofStatusSourceInventory
+      , claimBullet .proofStatusKernelBoundary
       ]
   , .heading 2 (renderCategoryTheoryHeading .dependencyFlow)
   , .paragraph [renderCategoryTheoryClaim .dependencyFlowCaption]
   , .codeBlock ""
-      "LambdaTheory -> PLNInstance -> NativeTypeTheory\n                    |\n              PLNTerms -> ModalTypes -> Hypercube\n\nDeFinettiCategoricalInterface -> PermutationCone -> KernelInterface\n  -> SequenceKernelCone -> HausdorffBridge -> PerNDiagram\n  -> GlobalFinitaryDiagram -> KleisliGirySkeleton -> StableExports -> Exports"
+      "LambdaTheory -> PLNInstance -> StagedReflectivePresentation\n                    |\n              PLNTerms -> ModalTypes -> Hypercube\n\nDeFinettiCategoricalInterface -> PermutationCone -> KernelInterface\n  -> SequenceKernelCone -> HausdorffBridge -> PerNDiagram\n  -> GlobalFinitaryDiagram -> KleisliGirySkeleton -> StableExports -> Exports"
   ]
 
 def categoryTheoryReadmeMarkdown : String :=
   renderDoc categoryTheoryReadmeBlocks
+
+/-- Runtime inventory data stays in a technical block; its claims use the same GF renderer. -/
+def sourceInventoryBlocks (inventory : Lean.Json) : List ReadmeBlock :=
+  [ .paragraph [renderCategoryTheoryClaim .proofStatusSourceInventory,
+      renderCategoryTheoryClaim .proofStatusKernelBoundary]
+  , .codeBlock "json" inventory.pretty ]
+
+def sourceInventoryMarkdown (inventory : Lean.Json) : String := renderDoc (sourceInventoryBlocks inventory)
 
 #eval categoryTheoryReadmeMarkdown
 
@@ -301,7 +318,7 @@ def selectedStructuredCategoryTheoryLines : List String :=
   claimBulletLines categoryTheoryReadmeBlocks ++
   [ ensurePeriod (renderCategoryTheoryClaim .titleScope)
   , ensurePeriod (renderCategoryTheoryClaim .architectureHasThreeStrands)
-  , ensurePeriod (renderCategoryTheoryClaim .proofStatusMajorityProven)
+  , ensurePeriod (renderCategoryTheoryClaim .proofStatusSourceInventory)
   ]
 
 def categoryTheoryHardAuditPasses : Bool :=
@@ -309,14 +326,22 @@ def categoryTheoryHardAuditPasses : Bool :=
 
 theorem categoryTheory_hard_audit :
     categoryTheoryHardAuditPasses = true := by
-  native_decide
+  decide +kernel
+
+theorem sourceInventory_hard_audit (inventory : Lean.Json) :
+    (sourceInventoryBlocks inventory).all
+      (blockPassesHardAuditWith parseCategoryTheoryClaimLine? parseCategoryTheoryHeadingLine?) = true := by
+  change (([renderCategoryTheoryClaim .proofStatusSourceInventory,
+      renderCategoryTheoryClaim .proofStatusKernelBoundary].all
+        (fun line => (parseCategoryTheoryClaimLine? line).isSome)) && true) = true
+  decide +kernel
 
 def categoryTheoryHeadingImageCheck : Bool :=
   headingRenderImageCheck parseCategoryTheoryHeadingLine? renderCategoryTheoryHeading categoryTheoryReadmeBlocks
 
 theorem categoryTheory_heading_images :
     categoryTheoryHeadingImageCheck = true := by
-  native_decide
+  decide +kernel
 
 theorem categoryTheory_heading_image_witness
     {lvl : Nat} {txt : String}
@@ -326,7 +351,7 @@ theorem categoryTheory_heading_image_witness
     parseCategoryTheoryHeadingLine? renderCategoryTheoryHeading categoryTheoryReadmeBlocks
     categoryTheory_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List CategoryTheoryClaim)) (rendered : String)
+def insertRenderedBucket (acc : List (String × List CategoryTheoryClaim)) (rendered : String)
     (c : CategoryTheoryClaim) : List (String × List CategoryTheoryClaim) :=
   match acc with
   | [] => [(rendered, [c])]

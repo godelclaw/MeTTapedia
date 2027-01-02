@@ -158,7 +158,7 @@ theorem maximal {T : Finset ι} {x : ι → X} {r : ι → ℝ} {D : ℝ}
         ∑ i ∈ T, exp (-v * (ball (x i) (r i)).card)) := by
   refine (source B hf hm hi he ha hu hE (witnesses J hD hd hw)).trans ?_
   rw [exp_add, exp_sum]
-  refine mul_le_mul_of_nonneg_left (prod_le_prod (fun i _ ↦ by positivity)
+  refine mul_le_mul_of_nonneg_left (prod_le_prod₀ (fun i _ ↦ by positivity)
     (fun i _ ↦ ?_)) (exp_pos _).le
   rw [add_comm]
   exact add_one_le_exp _

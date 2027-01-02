@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
 
 /-!
 # The foreign name-typed boundary witness, and why it does not exist
@@ -27,6 +29,9 @@ by the disjointness of the two process fibres.
 Everything below is stated for an arbitrary reflective declaration drawn from
 the profile, so it covers the selected and the opposite colour uniformly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignBoundaryWitness
 
@@ -161,18 +166,20 @@ theorem foreignQuoteDropContent_eq :
 theorem selectedQuoteDropContent_eq :
     selectedQuoteDropContent = quoteDropBVar .base 0 := rfl
 
-/-- Reflective admission of a quotation-rooted pattern seals its body: the
-admissible binder depth inside a quotation is zero. -/
+/-- Reflective admission of a quotation-rooted pattern of a closed presentation
+seals its body: the admissible binder depth inside a closed quotation is zero. -/
 theorem binderSafeAt_body_of_reflectiveScopeSafeAt
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
     {declaration : ReflectivePresentationDecl}
     (membership : declaration ∈ profile.presentations)
+    (closed : declaration.quoteScope = .closed)
     {depth : Nat} {body : Pattern}
     (safe : ReflectiveWellSorted.ReflectiveScopeSafeAt profile depth
       (.apply declaration.quoteConstructor [body])) :
     binderSafeAt declaration.quoteConstructor 0 body = true := by
   have applied := safe declaration membership
-  simpa [binderSafeAt] using applied
+  rw [closed, scopeSafeAt_apply_quote_closed] at applied
+  exact applied
 
 /-- Every coloured rho reflective declaration is a presentation of the whole
 Cost reflection profile. -/
@@ -207,7 +214,9 @@ theorem not_reflectivelyWellSorted_quoteDropBVar
         targetFree targetSupport targetType (quoteDropBVar color index) := by
   intro admitted
   have sealed := binderSafeAt_body_of_reflectiveScopeSafeAt
-    (rhoDecl_mem_profile color) admitted.2
+    (rhoDecl_mem_profile color)
+    (CostCanonicalLaws.rho_costWholeReflectionProfile_closed _ (rhoDecl_mem_profile color))
+    admitted.2
   simp [binderSafeAt, binderSafeListAt] at sealed
 
 /-- **Certification never accepts quote/drop over a bound variable**, at either
@@ -230,9 +239,9 @@ theorem certifyCostRegionBoundary?_quoteDropBVar_eq_none
         targetFree targetSupport targetType
         (quoteDropBVar declarationColor index)).mp checked)
   unfold certifyCostRegionBoundary?
-  cases decodeCostStaticTypeExpr rhoCIGSLT color targetType with
+  cases CostStaticTypeImage.decode rhoCIGSLT.theory color targetType with
   | none => rfl
-  | some sourceType => exact dif_neg rejected
+  | some sourceType => exact dite_eq_right rejected
 
 /-- Certification of the concrete witness content therefore fails outright. -/
 theorem foreignQuoteDropContent_not_certified :

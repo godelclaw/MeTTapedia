@@ -92,9 +92,10 @@ theorem tendsto_finiteStretching (n : ℕ) (u : FourierVelocity)
   · filter_upwards [] with x
     have he : Tendsto (fun modes : Finset Wavevector ↦
         (spatialStrain modes u x).1 (fullVorticity u x))
-        atTop (𝓝 (fullStrainOperator u x (fullVorticity u x))) :=
-      (ContinuousLinearMap.apply ℝ R3 (fullVorticity u x)).continuous.tendsto _ |>.comp
-        (tendsto_spatialStrain u hu x)
+        atTop (𝓝 (fullStrainOperator u x (fullVorticity u x))) := by
+      have h := ((ContinuousLinearMap.apply ℝ R3 (fullVorticity u x)).continuous.tendsto
+        (fullStrainOperator u x)).comp (tendsto_spatialStrain u hu x)
+      simpa only [Function.comp_def, ContinuousLinearMap.apply_apply] using! h
     exact tendsto_const_nhds.mul (tendsto_const_nhds.inner he)
 
 /-- No interchange of an infinite singular kernel and the double integral is required. -/

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesProvenancedAlignment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesProvenancedAlignment
 
 /-!
 # The bichromatic recursive closure
@@ -26,6 +28,9 @@ to every existing consumer of the two single-action results.
 
 The step itself is the remaining semantic content; nothing here inhabits it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -124,7 +129,7 @@ def RhoCanonicalPairBichromaticStep
 /-- Close a bichromatic step by the same well-founded measure as the ordinary
 paired elaborator.  Both retained actions live inside the result; the
 recursion is untouched. -/
-noncomputable def RhoCanonicalPairBichromaticResult.nonempty_of_step
+theorem RhoCanonicalPairBichromaticResult.nonempty_of_step
     {declarationColor : CostStaticColor}
     (step : RhoCanonicalPairBichromaticStep declarationColor)
     {targetFree : WellSorted.FreeTypeContext}

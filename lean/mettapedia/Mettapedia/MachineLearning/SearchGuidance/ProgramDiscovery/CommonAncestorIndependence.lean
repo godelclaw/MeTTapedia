@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
 
 /-!
 # Lineage-derived evidence dependence
@@ -13,6 +15,8 @@ also lack a common ancestor.  The final fork fixture proves why this matters.
 If two parent edges are omitted from the reported manifest, the reported DAG
 certifies independence while the complete DAG correctly rejects it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 
@@ -286,10 +290,13 @@ end PacketDerivation
 
 namespace LineageFixtures
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive Source where
   | root | left | right | otherWorld
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype Source where
+  elems := {.root, .left, .right, .otherWorld}
+  complete x := by cases x <;> simp
 
 inductive World where
   | first | second

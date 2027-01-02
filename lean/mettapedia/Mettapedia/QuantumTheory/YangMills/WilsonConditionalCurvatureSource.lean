@@ -47,6 +47,7 @@ open WilsonKineticResponse (sourceRate sourceRate_pos sourceRate_mul_upper energ
 open WilsonCurvatureTransport SU2WilsonAveragedStability SU2WilsonAveragedStiffness
 open Mettapedia.ProbabilityTheory.LocalConvexity
 
+attribute [local irreducible] localHistoryCoercivity in
 private lemma frozen_hessian_decimal : sourceRate*referenceHessianBudget ≤ (1:ℝ)/1000000000 := by
   have hd := WilsonKineticCalibration.factorDecayRate_lower
   have hd0 := factorDecayRate_pos

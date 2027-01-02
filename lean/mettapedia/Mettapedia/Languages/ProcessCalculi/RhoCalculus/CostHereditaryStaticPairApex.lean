@@ -1,13 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelationQuoteArm
-import Mettapedia.GSLT.LanguageDef.CostRestorationCut
-import Mettapedia.GSLT.LanguageDef.CostStaticHereditaryTyping
-import Mettapedia.GSLT.LanguageDef.CostStaticRootView
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostEquationEndpointShape
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticRootClassification
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnostic
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectiveNormalizationTyping
+public import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelationQuoteArm
+public import Mettapedia.GSLT.LanguageDef.CostRestorationCut
+public import Mettapedia.GSLT.LanguageDef.CostStaticHereditaryTyping
+public import Mettapedia.GSLT.LanguageDef.CostStaticRootView
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostEquationEndpointShape
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticRootClassification
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnostic
 
 /-!
 # Typed common-restoration apex for rho Cost
@@ -18,6 +21,9 @@ the exact generated name fibre, while the only base-typed bare collection is
 the generated parallel constructor.  This module combines those typed facts
 with the common-restoration relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -962,9 +968,9 @@ theorem rhoCostStatic_processSort_ne_nameSort
   cases processColor <;> cases nameColor
   all_goals simp [costStaticReflectivePresentationDecl_eq_map,
       ReflectionExtension.mapReflectivePresentation,
-      rhoReflectivePresentation, CostStaticColor.symbols,
+      rhoReflectivePresentation, CostStaticColor.symbols, CostStaticColor.symbolsOf,
       costBaseStaticSymbols, costWrappedStaticSymbols,
-      costBasePresentationSymbols,
+      costBaseLanguageDefSymbolMap,
       show rhoCIGSLT.theory.presentation.interactingSort.1.name = "Proc" by
         rfl,
       costBaseSortName_injective.ne]
@@ -995,18 +1001,18 @@ private theorem rho_costWhole_rule_category_of_unitWire_local
             ⟨CostConstructor.base ⟨rhoCalc.terms[0],
                 List.getElem_mem (by simp [rhoCalc])⟩, True.intro⟩).label =
             (CostStaticColor.symbols rhoCIGSLT .base).constructor "PZero" := by
-        simp [CIGSLT.materializeDeclaredCostConstructor, costBaseConstructor,
-          rhoCalc, CostStaticColor.symbols, costBaseStaticSymbols,
-          costBasePresentationSymbols]
+        simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costBaseConstructor_def,
+          rhoCalc, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+          costBaseLanguageDefSymbolMap]
       have materialized :=
         CIGSLT.materializeDeclaredCostConstructor_eq_of_mem_of_label rhoCIGSLT
           rule membership _ (labelRendered.trans labelEq.symm)
       subst rule
-      simp [CIGSLT.materializeDeclaredCostConstructor, costBaseConstructor,
-        rhoCalc, mapTypeExpr, CostStaticColor.symbols, costBaseStaticSymbols,
-        costBasePresentationSymbols]
+      simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor, costBaseConstructor_def,
+        rhoCalc, mapTypeExpr, CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
+        costBaseLanguageDefSymbolMap]
   | wrapped =>
-      let zero : StructuralMorphism.AuthoredConstructor
+      let zero : StructuralMorphism.DeclaredConstructor
           rhoCIGSLT.theory.presentation.presentation :=
         ⟨rhoCalc.terms[0], List.getElem_mem (by simp [rhoCalc])⟩
       have zeroWrapped :
@@ -1021,15 +1027,15 @@ private theorem rho_costWhole_rule_category_of_unitWire_local
           (rhoCIGSLT.materializeDeclaredCostConstructor
             ⟨CostConstructor.wrapped zero, zeroWrapped⟩).label =
             (CostStaticColor.symbols rhoCIGSLT .wrapped).constructor "PZero" := by
-        simp [zero, CIGSLT.materializeDeclaredCostConstructor,
-          costWrappedConstructor, rhoCalc, CostStaticColor.symbols,
+        simp [zero, CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor,
+          costWrappedConstructor, rhoCalc, CostStaticColor.symbols, CostStaticColor.symbolsOf,
           costWrappedStaticSymbols]
       have materialized :=
         CIGSLT.materializeDeclaredCostConstructor_eq_of_mem_of_label rhoCIGSLT
           rule membership _ (labelRendered.trans labelEq.symm)
       subst rule
-      simp [zero, CIGSLT.materializeDeclaredCostConstructor,
-        costWrappedConstructor, rhoCalc, mapTypeExpr, CostStaticColor.symbols,
+      simp [zero, CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor,
+        costWrappedConstructor, rhoCalc, mapTypeExpr, CostStaticColor.symbols, CostStaticColor.symbolsOf,
         costWrappedStaticSymbols,
         show rhoCIGSLT.theory.presentation.interactingSort.1.name = "Proc" by
           rfl]
@@ -1239,6 +1245,54 @@ private theorem rhoProc_collapsingRoot_is_parallel
     exact (rhoProc_typed_apply_ne_quote color typed rfl).elim
   · exact parallel
 
+/-- A unique authored unary row fixes the ordered spine and both typing indices.
+The payload retains the caller's constructor predicate and binding context. -/
+private theorem hasTypeWithConstructors_unaryShape
+    {language : LanguageDef} {allowed : String → Prop}
+    {free : FreeTypeContext} {bound : List TypeExpr}
+    {constructor : String} {rule : GrammarRule} {parameter : String}
+    {argument result : TypeExpr} {arguments : List Pattern}
+    (unique : language.terms.filter (fun candidate => candidate.label == constructor) = [rule])
+    (parameters : rule.params = [.simple parameter argument])
+    (typed : HasTypeWithConstructors language allowed free bound
+      (.apply constructor arguments) result) :
+    ∃ payload, arguments = [payload] ∧ result = .base rule.category ∧
+      HasTypeWithConstructors language allowed free bound payload argument := by
+  obtain ⟨actual, _, member, label, _, resultEq, args⟩ :=
+    hasTypeWithConstructors_apply_inversion typed
+  have selected : actual ∈ language.terms.filter (fun candidate => candidate.label == constructor) :=
+    List.mem_filter.mpr ⟨member, by simp [label]⟩
+  rw [unique, List.mem_singleton] at selected
+  subst actual
+  rw [parameters] at args
+  cases args with
+  | @cons _ payload tail selectedParameter remaining expected representation parameterType
+      payloadTyped tailTyped =>
+      cases tailTyped
+      have sameType : expected = argument := by
+        simpa [parameterType?] using parameterType.symm
+      subst expected
+      exact ⟨payload, rfl, resultEq, payloadTyped⟩
+
+private abbrev rhoCostStatic_declaration (color : CostStaticColor) :=
+  costStaticReflectivePresentationDecl rhoCIGSLT color
+    rhoReflectivePresentation.toReflectivePresentationDecl
+
+private theorem rhoCostStatic_declaration_mem (color : CostStaticColor) :
+    rhoCostStatic_declaration color ∈ rhoCIGSLT.costWholeReflectionProfile.presentations :=
+  costStaticReflectivePresentationDecl_mem rhoCIGSLT color
+    rhoReflectivePresentation.toReflectivePresentationDecl (by
+      change rhoReflectivePresentation.toReflectivePresentationDecl ∈
+        ReflectionExtension.rhoReflectionProfile.presentations
+      simp [ReflectionExtension.rhoReflectionProfile])
+
+private theorem rhoCostStatic_declaration_witness (color : CostStaticColor) :
+    Nonempty (LanguageDef.ReflectivePresentationWitness rhoCIGSLT.costWholeLanguage
+      (rhoCostStatic_declaration color)) :=
+  LanguageDef.reflectivePresentationWitness_of_validate_eq_nil _ _
+    (Mettapedia.OSLF.MeTTaIL.Reflection.presentation_validate_eq_nil_of_validate_eq_nil
+      rhoCIGSLT.costWholeAdmittedReflection.2 (rhoCostStatic_declaration_mem color))
+
 /-- Typing inversion for one selected generated rho Drop without requiring a
 surrounding Quote shell. -/
 private theorem rhoCostStatic_drop_inner_hasType
@@ -1253,28 +1307,8 @@ private theorem rhoCostStatic_drop_inner_hasType
     HasType rhoCIGSLT.costWholeLanguage free bound inner
       (.base (costStaticReflectivePresentationDecl rhoCIGSLT color
         rhoReflectivePresentation.toReflectivePresentationDecl).nameSort) := by
-  let declaration := costStaticReflectivePresentationDecl rhoCIGSLT color
-    rhoReflectivePresentation.toReflectivePresentationDecl
-  have declarationMembership : declaration ∈
-      rhoCIGSLT.costWholeReflectionProfile.presentations := by
-    simpa [declaration] using
-      costStaticReflectivePresentationDecl_mem rhoCIGSLT color
-        rhoReflectivePresentation.toReflectivePresentationDecl
-        (by
-          change rhoReflectivePresentation.toReflectivePresentationDecl ∈
-            ReflectionExtension.rhoReflectionProfile.presentations
-          simp [ReflectionExtension.rhoReflectionProfile])
-  obtain ⟨argument, argumentTyped, argumentsShape, _argumentSafe⟩ :=
-    typed.selectedOrdinaryDropArgument
-      rhoCIGSLT.costWholeLanguage_validate
-      rhoCIGSLT.costWholeReflectionProfile_validate declarationMembership
-      (by simpa [declaration] using
-        CostCanonicalLaws.rho_costStatic_drop_isOrdinary color)
-      (typed.reflectiveSupportSafeAt_empty bound)
-  have argumentEquality : inner = argument := by
-    simpa [declaration] using (List.cons.inj argumentsShape).1
-  subst argument
-  exact argumentTyped
+  obtain ⟨witness⟩ := rhoCostStatic_declaration_witness color
+  exact (ReflectiveNormalizationTyping.drop_inv witness typed).2
 
 /-- Typing inversion for one selected generated rho Quote. -/
 private theorem rhoCostStatic_quote_inner_hasType
@@ -1289,25 +1323,8 @@ private theorem rhoCostStatic_quote_inner_hasType
     HasType rhoCIGSLT.costWholeLanguage free bound inner
       (.base (costStaticReflectivePresentationDecl rhoCIGSLT color
         rhoReflectivePresentation.toReflectivePresentationDecl).processSort) := by
-  let declaration := costStaticReflectivePresentationDecl rhoCIGSLT color
-    rhoReflectivePresentation.toReflectivePresentationDecl
-  have declarationMembership : declaration ∈
-      rhoCIGSLT.costWholeReflectionProfile.presentations := by
-    simpa [declaration] using
-      costStaticReflectivePresentationDecl_mem rhoCIGSLT color
-        rhoReflectivePresentation.toReflectivePresentationDecl
-        (by
-          change rhoReflectivePresentation.toReflectivePresentationDecl ∈
-            ReflectionExtension.rhoReflectionProfile.presentations
-          simp [ReflectionExtension.rhoReflectionProfile])
-  obtain ⟨argument, argumentTyped, argumentsShape, _argumentSafe⟩ :=
-    typed.selectedQuoteArgument rhoCIGSLT.costWholeLanguage_validate
-      rhoCIGSLT.costWholeReflectionProfile_validate declarationMembership
-      (typed.reflectiveSupportSafeAt_empty bound)
-  have argumentEquality : inner = argument := by
-    simpa [declaration] using (List.cons.inj argumentsShape).1
-  subst argument
-  exact argumentTyped
+  obtain ⟨witness⟩ := rhoCostStatic_declaration_witness color
+  exact (ReflectiveNormalizationTyping.quote_inv witness typed).2
 
 /-- Proof-relevant inversion of the selected generated rho Quote.  Unlike
 ordinary typing inversion, this retains the hereditary declaration fragment
@@ -1328,57 +1345,11 @@ private theorem rhoCostStatic_quote_inner_hasTypeWithConstructors
       free bound inner
       (.base (costStaticReflectivePresentationDecl rhoCIGSLT color
         rhoReflectivePresentation.toReflectivePresentationDecl).processSort) := by
-  let declaration := costStaticReflectivePresentationDecl rhoCIGSLT color
-    rhoReflectivePresentation.toReflectivePresentationDecl
-  obtain ⟨rule, _allowedRule, membership, selected, _notBare, _typeEq,
-      argumentsTyped⟩ :=
-    hasTypeWithConstructors_apply_inversion typed
-  have declarationMembership : declaration ∈
-      rhoCIGSLT.costWholeReflectionProfile.presentations := by
-    simpa [declaration] using
-      costStaticReflectivePresentationDecl_mem rhoCIGSLT color
-        rhoReflectivePresentation.toReflectivePresentationDecl
-        (by
-          change rhoReflectivePresentation.toReflectivePresentationDecl ∈
-            ReflectionExtension.rhoReflectionProfile.presentations
-          simp [ReflectionExtension.rhoReflectionProfile])
-  have declarationValid :=
-    Mettapedia.OSLF.MeTTaIL.Reflection.presentation_validate_eq_nil_of_validate_eq_nil
-      rhoCIGSLT.costWholeAdmittedReflection.2 declarationMembership
-  obtain ⟨witness⟩ :=
-    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil
-      rhoCIGSLT.costWholeLanguage declaration declarationValid
-  have quoteFiltered : witness.quote ∈
-      rhoCIGSLT.costWholeLanguage.terms.filter
-        (fun candidate => candidate.label == declaration.quoteConstructor) := by
-    rw [witness.quoteUnique]
-    simp
-  have quoteMembership : witness.quote ∈ rhoCIGSLT.costWholeLanguage.terms :=
-    (List.mem_filter.mp quoteFiltered).1
-  have sameLabel : witness.quote.label = rule.label :=
-    (beq_iff_eq.mp (List.mem_filter.mp quoteFiltered).2).trans selected
-  have sameRule : witness.quote = rule :=
-    List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-        rhoCIGSLT.costWholeLanguage rhoCIGSLT.costWholeLanguage_validate)
-      quoteMembership membership sameLabel
-  have parameterShape : rule.params =
-      [.simple witness.quoteParameter (.base declaration.processSort)] := by
-    rw [← sameRule, witness.quoteParameters]
-  have exactTyped : ArgumentsHaveTypesWithConstructors
-      rhoCIGSLT.costWholeLanguage
-      (CostStaticColor.hereditaryConstructorImage rhoCIGSLT color)
-      free bound [inner]
-      [.simple witness.quoteParameter (.base declaration.processSort)] := by
-    simpa only [parameterShape] using argumentsTyped
-  cases exactTyped with
-  | @cons _ _ _ parameter parameters expected representation parameterType
-      argumentTyped tailTyped =>
-      cases tailTyped
-      have expectedEq : expected = .base declaration.processSort := by
-        simpa [parameterType?] using parameterType.symm
-      subst expected
-      exact argumentTyped
+  obtain ⟨witness⟩ := rhoCostStatic_declaration_witness color
+  obtain ⟨payload, exactArgs, _, payloadTyped⟩ :=
+    hasTypeWithConstructors_unaryShape witness.quoteUnique witness.quoteParameters typed
+  obtain rfl := (List.cons.inj exactArgs).1
+  exact payloadTyped
 
 /-- Invert an arbitrary selected Quote application while retaining both its
 exact unary spine and the hereditary typing of the process payload. -/
@@ -1403,63 +1374,9 @@ private theorem rhoCostStatic_quote_shapeWithConstructors
         (.base (costStaticReflectivePresentationDecl rhoCIGSLT color
           rhoReflectivePresentation.toReflectivePresentationDecl
           ).processSort) := by
-  let declaration := costStaticReflectivePresentationDecl rhoCIGSLT color
-    rhoReflectivePresentation.toReflectivePresentationDecl
-  obtain ⟨rule, _allowedRule, membership, selected, _notBare, typeEq,
-      argumentsTyped⟩ :=
-    hasTypeWithConstructors_apply_inversion typed
-  have declarationMembership : declaration ∈
-      rhoCIGSLT.costWholeReflectionProfile.presentations := by
-    simpa [declaration] using
-      costStaticReflectivePresentationDecl_mem rhoCIGSLT color
-        rhoReflectivePresentation.toReflectivePresentationDecl
-        (by
-          change rhoReflectivePresentation.toReflectivePresentationDecl ∈
-            ReflectionExtension.rhoReflectionProfile.presentations
-          simp [ReflectionExtension.rhoReflectionProfile])
-  have declarationValid :=
-    Mettapedia.OSLF.MeTTaIL.Reflection.presentation_validate_eq_nil_of_validate_eq_nil
-      rhoCIGSLT.costWholeAdmittedReflection.2 declarationMembership
-  obtain ⟨witness⟩ :=
-    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil
-      rhoCIGSLT.costWholeLanguage declaration declarationValid
-  have quoteFiltered : witness.quote ∈
-      rhoCIGSLT.costWholeLanguage.terms.filter
-        (fun candidate => candidate.label == declaration.quoteConstructor) := by
-    rw [witness.quoteUnique]
-    simp
-  have quoteMembership : witness.quote ∈ rhoCIGSLT.costWholeLanguage.terms :=
-    (List.mem_filter.mp quoteFiltered).1
-  have sameLabel : witness.quote.label = rule.label :=
-    (beq_iff_eq.mp (List.mem_filter.mp quoteFiltered).2).trans selected
-  have sameRule : witness.quote = rule :=
-    List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-        rhoCIGSLT.costWholeLanguage rhoCIGSLT.costWholeLanguage_validate)
-      quoteMembership membership sameLabel
-  have parameterShape : rule.params =
-      [.simple witness.quoteParameter (.base declaration.processSort)] := by
-    rw [← sameRule, witness.quoteParameters]
-  have exactTyped : ArgumentsHaveTypesWithConstructors
-      rhoCIGSLT.costWholeLanguage
-      (CostStaticColor.hereditaryConstructorImage rhoCIGSLT color)
-      free bound arguments
-      [.simple witness.quoteParameter (.base declaration.processSort)] := by
-    simpa only [parameterShape] using argumentsTyped
-  cases exactTyped with
-  | @cons _ argument tail parameter parameters expected representation
-      parameterType argumentTyped tailTyped =>
-      cases tailTyped
-      have expectedEq : expected = .base declaration.processSort := by
-        simpa [parameterType?] using parameterType.symm
-      subst expected
-      have resultCategory : rule.category = declaration.nameSort := by
-        calc
-          rule.category = witness.quote.category :=
-            congrArg GrammarRule.category sameRule.symm
-          _ = declaration.nameSort := witness.quoteCategory
-      refine ⟨argument, rfl, ?_, argumentTyped⟩
-      exact typeEq.trans (congrArg TypeExpr.base resultCategory)
+  obtain ⟨witness⟩ := rhoCostStatic_declaration_witness color
+  have shaped := hasTypeWithConstructors_unaryShape witness.quoteUnique witness.quoteParameters typed
+  simpa only [witness.quoteCategory] using shaped
 
 /-- Proof-relevant inversion of the selected generated rho Drop. -/
 private theorem rhoCostStatic_drop_inner_hasTypeWithConstructors
@@ -1478,57 +1395,11 @@ private theorem rhoCostStatic_drop_inner_hasTypeWithConstructors
       free bound inner
       (.base (costStaticReflectivePresentationDecl rhoCIGSLT color
         rhoReflectivePresentation.toReflectivePresentationDecl).nameSort) := by
-  let declaration := costStaticReflectivePresentationDecl rhoCIGSLT color
-    rhoReflectivePresentation.toReflectivePresentationDecl
-  obtain ⟨rule, _allowedRule, membership, selected, _notBare, _typeEq,
-      argumentsTyped⟩ :=
-    hasTypeWithConstructors_apply_inversion typed
-  have declarationMembership : declaration ∈
-      rhoCIGSLT.costWholeReflectionProfile.presentations := by
-    simpa [declaration] using
-      costStaticReflectivePresentationDecl_mem rhoCIGSLT color
-        rhoReflectivePresentation.toReflectivePresentationDecl
-        (by
-          change rhoReflectivePresentation.toReflectivePresentationDecl ∈
-            ReflectionExtension.rhoReflectionProfile.presentations
-          simp [ReflectionExtension.rhoReflectionProfile])
-  have declarationValid :=
-    Mettapedia.OSLF.MeTTaIL.Reflection.presentation_validate_eq_nil_of_validate_eq_nil
-      rhoCIGSLT.costWholeAdmittedReflection.2 declarationMembership
-  obtain ⟨witness⟩ :=
-    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil
-      rhoCIGSLT.costWholeLanguage declaration declarationValid
-  have dropFiltered : witness.drop ∈
-      rhoCIGSLT.costWholeLanguage.terms.filter
-        (fun candidate => candidate.label == declaration.dropConstructor) := by
-    rw [witness.dropUnique]
-    simp
-  have dropMembership : witness.drop ∈ rhoCIGSLT.costWholeLanguage.terms :=
-    (List.mem_filter.mp dropFiltered).1
-  have sameLabel : witness.drop.label = rule.label :=
-    (beq_iff_eq.mp (List.mem_filter.mp dropFiltered).2).trans selected
-  have sameRule : witness.drop = rule :=
-    List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-        rhoCIGSLT.costWholeLanguage rhoCIGSLT.costWholeLanguage_validate)
-      dropMembership membership sameLabel
-  have parameterShape : rule.params =
-      [.simple witness.dropParameter (.base declaration.nameSort)] := by
-    rw [← sameRule, witness.dropParameters]
-  have exactTyped : ArgumentsHaveTypesWithConstructors
-      rhoCIGSLT.costWholeLanguage
-      (CostStaticColor.hereditaryConstructorImage rhoCIGSLT color)
-      free bound [inner]
-      [.simple witness.dropParameter (.base declaration.nameSort)] := by
-    simpa only [parameterShape] using argumentsTyped
-  cases exactTyped with
-  | @cons _ _ _ parameter parameters expected representation parameterType
-      argumentTyped tailTyped =>
-      cases tailTyped
-      have expectedEq : expected = .base declaration.nameSort := by
-        simpa [parameterType?] using parameterType.symm
-      subst expected
-      exact argumentTyped
+  obtain ⟨witness⟩ := rhoCostStatic_declaration_witness color
+  obtain ⟨payload, exactArgs, _, payloadTyped⟩ :=
+    hasTypeWithConstructors_unaryShape witness.dropUnique witness.dropParameters typed
+  obtain rfl := (List.cons.inj exactArgs).1
+  exact payloadTyped
 
 /-- The selected generated rho Quote and Drop labels are distinct by the
 validated reflective presentation, uniformly in the Cost colour. -/
@@ -1539,18 +1410,8 @@ private theorem rhoCostStatic_quote_ne_drop (color : CostStaticColor) :
       (costStaticReflectivePresentationDecl rhoCIGSLT color
         rhoReflectivePresentation.toReflectivePresentationDecl
         ).dropConstructor := by
-  let declaration := costStaticReflectivePresentationDecl rhoCIGSLT color
-    rhoReflectivePresentation.toReflectivePresentationDecl
-  apply quoteConstructor_ne_dropConstructor_of_validate
-    rhoCIGSLT.costWholeLanguage declaration
-  apply rhoCIGSLT.costStaticReflectivePresentation_validate declaration
-  simpa [declaration] using
-    costStaticReflectivePresentationDecl_mem rhoCIGSLT color
-      rhoReflectivePresentation.toReflectivePresentationDecl
-      (by
-        change rhoReflectivePresentation.toReflectivePresentationDecl ∈
-          ReflectionExtension.rhoReflectionProfile.presentations
-        simp [ReflectionExtension.rhoReflectionProfile])
+  obtain ⟨witness⟩ := rhoCostStatic_declaration_witness color
+  exact witness.quoteDropDistinct
 
 /-- The selected Quote label of either generated rho Cost colour is marked as
 a quote boundary by the generated reflection profile. -/
@@ -1560,21 +1421,9 @@ private theorem rhoCostStatic_quote_isQuote (color : CostStaticColor) :
         (costStaticReflectivePresentationDecl rhoCIGSLT color
           rhoReflectivePresentation.toReflectivePresentationDecl
           ).quoteConstructor = true := by
-  let declaration := costStaticReflectivePresentationDecl rhoCIGSLT color
-    rhoReflectivePresentation.toReflectivePresentationDecl
-  have membership : declaration ∈
-      rhoCIGSLT.costWholeReflectionProfile.presentations := by
-    simpa [declaration] using
-      costStaticReflectivePresentationDecl_mem rhoCIGSLT color
-        rhoReflectivePresentation.toReflectivePresentationDecl
-        (by
-          change rhoReflectivePresentation.toReflectivePresentationDecl ∈
-            ReflectionExtension.rhoReflectionProfile.presentations
-          simp [ReflectionExtension.rhoReflectionProfile])
-  change ReflectiveContextSupport.isQuoteConstructor
-    rhoCIGSLT.costWholeReflectionProfile declaration.quoteConstructor = true
-  simp only [ReflectiveContextSupport.isQuoteConstructor, List.any_eq_true]
-  exact ⟨declaration, membership, by simp⟩
+  have membership := rhoCostStatic_declaration_mem color
+  exact ReflectiveContextSupport.isQuoteConstructor_of_mem membership
+    (CostCanonicalLaws.rho_costWholeReflectionProfile_closed _ membership)
 
 /-- If ordinary canonicalization of a term has no Drop root, keyed
 canonicalization cannot invent one.  Re-canonicalizing the keyed result
@@ -1953,6 +1802,18 @@ private theorem rhoProc_canonicalizeByAt_notParallel
   rhoProc_canonicalizeByAt_notParallelAt key color color typed notParallel
     depth
 
+/-- For either selected bare parallel row, the element sort is its result sort.
+The row membership and parameter evidence come from typing inversion. -/
+private theorem rhoParallel_element_category {rule : GrammarRule}
+    {parameter : String} {collection : CollType} {elementType : TypeExpr}
+    (member : rule ∈ rhoCIGSLT.costWholeLanguage.terms)
+    (parameters : rule.bareParams = [.simple parameter (.collection collection elementType)]) :
+    elementType = .base rule.category := by
+  rcases rho_collectionRule_cases member
+      ((GrammarRule.bareParams_cons_iff _ _ _).mp parameters).2 with
+    ⟨_, category, element⟩ | ⟨_, category, element⟩ <;>
+    exact element.trans (congrArg TypeExpr.base category.symm)
+
 private theorem rhoParallel_elements_hasType
     (color : CostStaticColor)
     {free : FreeTypeContext} {bound : List TypeExpr}
@@ -1968,35 +1829,10 @@ private theorem rhoParallel_elements_hasType
       (.base (costStaticReflectivePresentationDecl rhoCIGSLT color
         rhoReflectivePresentation.toReflectivePresentationDecl).processSort) := by
   rcases hasType_collection_inversion typed with
-    ⟨elementType, typeEq, elementsTyped⟩ |
-      ⟨rule, parameterName, elementType, membership, parameterShape,
-        typeEq, elementsTyped⟩
-  · cases typeEq
-  · rcases rho_collectionRule_cases membership parameterShape with
-      ⟨parallelType, category, element⟩ |
-      ⟨parallelType, category, element⟩
-    · cases color with
-      | base =>
-          rw [element] at elementsTyped
-          change ElementsHaveType rhoCIGSLT.costWholeLanguage free bound
-            elements (.base (costBaseSortName "Proc"))
-          exact elementsTyped
-      | wrapped =>
-          have impossible : costWrappedSortName = costBaseSortName "Proc" :=
-            TypeExpr.base.inj (typeEq.trans (congrArg TypeExpr.base category))
-          exact (by decide : costWrappedSortName ≠ costBaseSortName "Proc")
-            impossible |>.elim
-    · cases color with
-      | base =>
-          have impossible : costBaseSortName "Proc" = costWrappedSortName :=
-            TypeExpr.base.inj (typeEq.trans (congrArg TypeExpr.base category))
-          exact (by decide : costBaseSortName "Proc" ≠ costWrappedSortName)
-            impossible |>.elim
-      | wrapped =>
-          rw [element] at elementsTyped
-          change ElementsHaveType rhoCIGSLT.costWholeLanguage free bound
-            elements (.base costWrappedSortName)
-          exact elementsTyped
+    ⟨_, resultEq, _⟩ | ⟨_, _, _, member, parameters, resultEq, elementsTyped⟩
+  · cases resultEq
+  · have same := (rhoParallel_element_category member parameters).trans resultEq.symm
+    simpa only [same] using elementsTyped
 
 /-- Proof-relevant companion of `rhoParallel_elements_hasType`.  The result
 retains the selected static declaration at every nested bare collection. -/
@@ -2019,39 +1855,10 @@ private theorem rhoParallel_elements_hasTypeWithConstructors
       (.base (costStaticReflectivePresentationDecl rhoCIGSLT color
         rhoReflectivePresentation.toReflectivePresentationDecl).processSort) := by
   rcases hasTypeWithConstructors_collection_inversion typed with
-    ⟨elementType, typeEq, elementsTyped⟩ |
-      ⟨rule, parameterName, elementType, _allowedRule, membership,
-        parameterShape, typeEq, elementsTyped⟩
-  · cases typeEq
-  · rcases rho_collectionRule_cases membership parameterShape with
-      ⟨parallelType, category, element⟩ |
-        ⟨parallelType, category, element⟩
-    · cases color with
-      | base =>
-          rw [element] at elementsTyped
-          change ElementsHaveTypeWithConstructors
-            rhoCIGSLT.costWholeLanguage
-            (CostStaticColor.hereditaryConstructorImage rhoCIGSLT .base)
-            free bound elements (.base (costBaseSortName "Proc"))
-          exact elementsTyped
-      | wrapped =>
-          have impossible : costWrappedSortName = costBaseSortName "Proc" :=
-            TypeExpr.base.inj (typeEq.trans (congrArg TypeExpr.base category))
-          exact (by decide : costWrappedSortName ≠ costBaseSortName "Proc")
-            impossible |>.elim
-    · cases color with
-      | base =>
-          have impossible : costBaseSortName "Proc" = costWrappedSortName :=
-            TypeExpr.base.inj (typeEq.trans (congrArg TypeExpr.base category))
-          exact (by decide : costBaseSortName "Proc" ≠ costWrappedSortName)
-            impossible |>.elim
-      | wrapped =>
-          rw [element] at elementsTyped
-          change ElementsHaveTypeWithConstructors
-            rhoCIGSLT.costWholeLanguage
-            (CostStaticColor.hereditaryConstructorImage rhoCIGSLT .wrapped)
-            free bound elements (.base costWrappedSortName)
-          exact elementsTyped
+    ⟨_, resultEq, _⟩ | ⟨_, _, _, _, member, parameters, resultEq, elementsTyped⟩
+  · cases resultEq
+  · have same := (rhoParallel_element_category member parameters).trans resultEq.symm
+    simpa only [same] using elementsTyped
 
 /-- A reachable bare collection carrying the selected-colour hereditary
 declaration witness is typed by that colour's PPar, not by the opposite
@@ -2109,14 +1916,14 @@ private theorem rhoParallel_shapeWithConstructors
     have targetBare : UsesBareCollection rule :=
       ⟨parameterName, _, elementType, parameterShape⟩
     have sourceBare : UsesBareCollection preimage.sourceConstructor.1 :=
-      preimage.source_usesBareCollection selectedRole
+      preimage.usesBareCollection_iff.mp
         (materializes ▸ targetBare)
     obtain ⟨sourceParameter, sourceCollection, sourceElement, sourceShape⟩ :=
       sourceBare
     have sourceEq : preimage.sourceConstructor.1 = rhoCalc.terms[3] :=
       CostCanonicalLaws.rho_rule_eq_parallel_of_bare_shape
         preimage.sourceConstructor.2
-        sourceShape
+        ((GrammarRule.bareParams_cons_iff _ _ _).mp sourceShape).2
     have categorySelected : rule.category = declaration.processSort := by
       have mappedCategory := preimage.categoryMap
       rw [materializes, sourceEq] at mappedCategory
@@ -2125,29 +1932,9 @@ private theorem rhoParallel_shapeWithConstructors
         CostStaticColor.reflectiveSymbols_sort,
         rhoReflectivePresentation, rhoCalc,
         TypeExpr.proc, TypeExpr.baseType] using mappedCategory
-    rcases rho_collectionRule_cases membership parameterShape with
-      ⟨_parallelType, baseCategory, baseElement⟩ |
-        ⟨_parallelType, wrappedCategory, wrappedElement⟩
-    · cases color with
-      | base =>
-          refine ⟨typeEq.trans (congrArg TypeExpr.base categorySelected), ?_⟩
-          rw [baseElement] at elementsTyped
-          exact elementsTyped
-      | wrapped =>
-          have impossible : costBaseSortName "Proc" = costWrappedSortName :=
-            baseCategory.symm.trans categorySelected
-          exact (by decide : costBaseSortName "Proc" ≠ costWrappedSortName)
-            impossible |>.elim
-    · cases color with
-      | base =>
-          have impossible : costWrappedSortName = costBaseSortName "Proc" :=
-            wrappedCategory.symm.trans categorySelected
-          exact (by decide : costWrappedSortName ≠ costBaseSortName "Proc")
-            impossible |>.elim
-      | wrapped =>
-          refine ⟨typeEq.trans (congrArg TypeExpr.base categorySelected), ?_⟩
-          rw [wrappedElement] at elementsTyped
-          exact elementsTyped
+    refine ⟨typeEq.trans (congrArg TypeExpr.base categorySelected), ?_⟩
+    have same := rhoParallel_element_category membership parameterShape
+    simpa only [same, categorySelected] using elementsTyped
 
 mutual
   /-- Recursive parallel flattening preserves the selected-colour hereditary
@@ -5944,7 +5731,8 @@ theorem rhoCanonicalRootAlignedWithin
             typeEq, elementsTyped⟩
       · rw [typeEq] at admissible
         exact (rhoCanonicalRecursiveTypeDomain.noCollection admissible).elim
-      · rcases rho_collectionRule_cases membership parameterShape with
+      · rcases rho_collectionRule_cases membership
+            ((GrammarRule.bareParams_cons_iff _ _ _).mp parameterShape).2 with
           ⟨parallelType, category, element⟩ |
           ⟨parallelType, category, element⟩
         all_goals
@@ -6027,14 +5815,14 @@ theorem rhoCommonRestorationApex_of_canonicalWithin
             costBaseSortName "Proc" := by
           simp [declaration, costStaticReflectivePresentationDecl_eq_map,
             ReflectionExtension.mapReflectivePresentation,
-            rhoReflectivePresentation, CostStaticColor.symbols,
-            costBaseStaticSymbols, costBasePresentationSymbols]
+            rhoReflectivePresentation, CostStaticColor.symbols, CostStaticColor.symbolsOf,
+            costBaseStaticSymbols, costBaseLanguageDefSymbolMap]
         have nameSort : declaration.nameSort =
             costBaseSortName "Name" := by
           simp [declaration, costStaticReflectivePresentationDecl_eq_map,
             ReflectionExtension.mapReflectivePresentation,
-            rhoReflectivePresentation, CostStaticColor.symbols,
-            costBaseStaticSymbols, costBasePresentationSymbols]
+            rhoReflectivePresentation, CostStaticColor.symbols, CostStaticColor.symbolsOf,
+            costBaseStaticSymbols, costBaseLanguageDefSymbolMap]
         rw [processSort, nameSort]
         intro equality
         exact (show "Proc" ≠ "Name" by decide)
@@ -6043,13 +5831,13 @@ theorem rhoCommonRestorationApex_of_canonicalWithin
         have processSort : declaration.processSort = costWrappedSortName := by
           simp [declaration, costStaticReflectivePresentationDecl_eq_map,
             ReflectionExtension.mapReflectivePresentation,
-            rhoReflectivePresentation, CostStaticColor.symbols,
+            rhoReflectivePresentation, CostStaticColor.symbols, CostStaticColor.symbolsOf,
             costWrappedStaticSymbols, interactingName]
         have nameSort : declaration.nameSort =
             costBaseSortName "Name" := by
           simp [declaration, costStaticReflectivePresentationDecl_eq_map,
             ReflectionExtension.mapReflectivePresentation,
-            rhoReflectivePresentation, CostStaticColor.symbols,
+            rhoReflectivePresentation, CostStaticColor.symbols, CostStaticColor.symbolsOf,
             costWrappedStaticSymbols, interactingName,
             show "Name" ≠ "Proc" by decide]
         rw [processSort, nameSort]
@@ -7012,7 +6800,7 @@ abbrev RhoMatchedStaticFramesApex
 namespace RhoMatchedStaticFramesApex
 
 /-- Common-frame canonical equality constructs the parent-level apex. -/
-noncomputable def ofCanonical
+theorem ofCanonical
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern

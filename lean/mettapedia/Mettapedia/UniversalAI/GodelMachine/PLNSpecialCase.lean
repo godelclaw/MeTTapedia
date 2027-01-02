@@ -1,8 +1,10 @@
-import Mettapedia.UniversalAI.GodelMachine.SolomonoffBridge
-import Mettapedia.UniversalAI.SolomonoffExchangeable
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mathlib.Data.Bool.Count
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.SolomonoffBridge
+public import Mettapedia.UniversalAI.SolomonoffExchangeable
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Data.Bool.Count
 
 /-!
 # PLN as the Exchangeable Special Case of Solomonoff-Gödel Machines
@@ -42,13 +44,16 @@ This means a Gödel Machine using PLN for exchangeable domains achieves:
 - De Finetti, "Theory of Probability" (exchangeability and representation theorem)
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.GodelMachine.PLNSpecialCase
 
 open SelfModification BayesianAgents Classical
 open Mettapedia.UniversalAI.SolomonoffPrior
 open Mettapedia.UniversalAI.SolomonoffExchangeable
 open Mettapedia.ProbabilityTheory.Exchangeability
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
 
 /-! ## Part 1: PLN BinaryEvidence as Sufficient Statistic

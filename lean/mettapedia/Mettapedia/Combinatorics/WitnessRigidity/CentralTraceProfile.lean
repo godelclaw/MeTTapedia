@@ -43,7 +43,7 @@ theorem residual (f : Fin a → Word E (n+1) → R)
   ext ⟨u,x⟩ y
   have e : (joint (C * front f) j) (u,x) y =
       (C * (joint f (j+1)).submatrix (row x) c) u y := by
-    simp [joint,front,c,row,splice_cons,mul_apply]
+    simp [joint,front,c,row,splice_cons,Matrix.mul_apply]
   have sub : (L * G).submatrix (row x) c = L.submatrix (row x) id * G.submatrix id c := rfl
   rw [e,eq,sub,← Matrix.mul_assoc]
   rfl

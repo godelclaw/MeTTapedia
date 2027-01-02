@@ -88,8 +88,9 @@ theorem shape_integrable (a : Label) : Integrable (C.shape a) := by
     unfold feature
     split
     · exact continuous_const
-    · exact continuous_const.add ((continuous_const.mul
-        (continuous_finsetProd _ fun i _ ↦ hd (a.2.1 i))).div_const _)
+    · have hp : Continuous (fun v ↦ ∏ i, C.displacement v (a.2.1 i)) :=
+        continuous_finsetProd Finset.univ fun i _ ↦ hd (a.2.1 i)
+      exact continuous_const.add ((hp.const_mul (if a.2.2 then 1 else -1)).div_const 2)
   exact (hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)).indicator
     C.measurable
 

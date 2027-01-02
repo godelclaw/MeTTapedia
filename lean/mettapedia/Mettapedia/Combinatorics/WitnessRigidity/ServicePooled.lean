@@ -35,7 +35,7 @@ theorem pooled_upper (hu : ∀ z, 0 ≤ u z) (hf : ∀ z, 0 ≤ f z) (hk : 0 ≤
   let L := ∏ i, u (x i)
   have hl : 0 ≤ L := prod_nonneg fun _ _ => hu _
   have he : L^r * K^n ≤ (∏ i, f (x i))^(r+1) := by
-    have hh := prod_le_prod (s := (univ : Finset (Fin n)))
+    have hh := prod_le_prod₀ (s := (univ : Finset (Fin n)))
       (fun i _ => mul_nonneg (pow_nonneg (hu (x i)) r) hk) (fun i _ => h (x i))
     simpa [prod_mul_distrib,prod_pow,L] using hh
   apply le_of_pow_le_pow_left₀ (Nat.succ_ne_zero r) (prod_nonneg fun _ _ => hf _)
@@ -60,7 +60,7 @@ theorem pooled_lower (hu : ∀ z, 0 ≤ u z) (hf : ∀ z, 0 ≤ f z) (hk : 0 < K
   apply le_of_mul_le_mul_right _ (pow_pos hk n)
   refine (mul_le_mul_of_nonneg_left e (pow_nonneg hl r)).trans ?_
   rw [← pow_succ]
-  have hb := prod_le_prod (s := (univ : Finset (Fin n)))
+  have hb := prod_le_prod₀ (s := (univ : Finset (Fin n)))
     (fun i _ => pow_nonneg (hu (x i)) (r+1)) (fun i _ => h (x i))
   simpa [prod_mul_distrib,prod_pow,L] using hb
 

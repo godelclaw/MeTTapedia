@@ -175,8 +175,8 @@ def joint (W : C(Field n, ℝ)) (p q : Pin n) : C(SU2 × SU2, ℝ) where
 
 theorem joint_pos (W : C(Field n, ℝ)) (hW : ∀ V, 0 < W V) (p q : Pin n) (z : SU2 × SU2) :
     0 < joint W p q z := by
-  have hc : Continuous (impose p q z) :=
-    by unfold impose Pin.solve; fun_prop
+  have hx : Continuous (fun V : Field n => (z,V)) := continuous_const.prodMk continuous_id
+  have hc := (continuous_impose p q).comp hx
   exact partition_pos volume ⟨_, W.continuous.comp hc⟩ (fun V => hW (impose p q z V))
 
 theorem integral_joint (W : C(Field n, ℝ)) (p q : Pin n) :
@@ -186,7 +186,9 @@ theorem integral_joint (W : C(Field n, ℝ)) (p q : Pin n) :
       (HasCompactSupport.of_compactSpace _)), ← p.haar W]
   apply integral_congr_ae
   filter_upwards with a
-  exact q.haar ⟨fun V => W (p.solve a V), by unfold Pin.solve; fun_prop⟩
+  have hx : Continuous (fun V : Field n => (a,V)) := continuous_const.prodMk continuous_id
+  have hc := W.continuous.comp (p.continuous_solve.comp hx)
+  exact q.haar ⟨fun V => W (p.solve a V), hc⟩
 
 theorem integral_joint_mul (W : C(Field n, ℝ)) (p q : Pin n) (h : q.Clear p.edge)
     (F : C(SU2 × SU2, ℝ)) :

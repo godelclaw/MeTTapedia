@@ -45,7 +45,7 @@ generate_and_compare() {
   export_log="$LOGDIR/${basename%.metta}.export.log"
   if ! (
     cd "$LEAN_ROOT"
-    lake env lean --run "$EXPORTER" "$@" "$fresh"
+    LEAN_NUM_THREADS=1 LAKE_JOBS=1 lake env lean --run "$EXPORTER" "$@" "$fresh"
   ) >"$export_log" 2>&1; then
     fail "$basename source admission or rendering; log: $export_log"
   fi
@@ -124,7 +124,7 @@ LEAN_BUILD_LOG="$LOGDIR/lean-build.log"
 if ! (
   cd "$LEAN_ROOT"
   for source in "${LEAN_AUDIT_FILES[@]}"; do
-    lake env lean "$source"
+    LEAN_NUM_THREADS=1 LAKE_JOBS=1 lake env lean "$source"
   done
 ) >"$LEAN_BUILD_LOG" 2>&1; then
   fail "Lean build; log: $LEAN_BUILD_LOG"
@@ -133,7 +133,7 @@ fi
 NEGATIVE_LOG="$LOGDIR/negative-audit.log"
 if ! (
   cd "$LEAN_ROOT"
-  lake env lean --run "$AUDIT" \
+  LEAN_NUM_THREADS=1 LAKE_JOBS=1 lake env lean --run "$AUDIT" \
     "$DEMO0" "$REJECTED_SOURCE" "$DV_VIOLATION" "$MALFORMED_INCLUDE"
 ) >"$NEGATIVE_LOG" 2>&1; then
   fail "adversarial Lean audit; log: $NEGATIVE_LOG"
@@ -273,7 +273,7 @@ SOURCE_SUITE_LOG="$LOGDIR/source-suite.log"
 if ! "$ROOT/run_gslt_checked_source_v1_gate.sh" >"$SOURCE_SUITE_LOG" 2>&1; then
   fail "GSLT source-indexed checker suite; log: $SOURCE_SUITE_LOG"
 fi
-grep -Fq 'PASS (24/24 assertions; 0 failures)' "$SOURCE_SUITE_LOG" ||
+grep -Fq 'PASS (29/29 assertions; 0 failures)' "$SOURCE_SUITE_LOG" ||
   fail "GSLT source-indexed checker summary absent; log: $SOURCE_SUITE_LOG"
 
 run_cetta "$ROOT/metamath_demo0_generated_v0.metta" \

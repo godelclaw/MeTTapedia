@@ -39,7 +39,7 @@ theorem flatten {R : Input I U → Prop} {n : ℕ} (h : Decomposes K R n)
   let D : Matrix (Fin n) (Right U) K := Matrix.of fun j y => f j q (word y.1.val)
   have e : table K (fun x y => R (pair p q x y)) = L * D := by
     ext x y
-    simp only [table,of_apply,ok,mul_apply,L,D,split_pair ne,mul_assoc]
+    simp only [table,of_apply,ok,Matrix.mul_apply,L,D,split_pair ne,mul_assoc]
   rw [e]
   exact (rank_mul_le_left ..).trans (L.rank_le_card_width.trans_eq (Fintype.card_fin _))
 

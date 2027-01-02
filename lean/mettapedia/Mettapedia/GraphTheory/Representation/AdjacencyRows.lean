@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Representation.Basic
+module
+
+public import Mettapedia.GraphTheory.Representation.Basic
 
 /-!
 # Adjacency-row presentation
@@ -7,6 +9,8 @@ An adjacency-row representation stores the neighbours of each vertex.  It is
 the natural sparse presentation for vertex-local traversal.  Membership inside
 one row is still linear unless the row itself is given an additional index.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.AdjacencyRows
 
@@ -18,6 +22,14 @@ structure Rep (n : Nat) where
   symmetric : ∀ source target, target ∈ row source ↔ source ∈ row target
   loopless : ∀ vertex, vertex ∉ row vertex
   nodup : ∀ vertex, (row vertex).Nodup
+
+/-- Invariant proofs add no identity beyond the stored ordered rows. -/
+@[ext] theorem Rep.ext {n : Nat} {first second : Rep n}
+    (rows : first.row = second.row) : first = second := by
+  cases first
+  cases second
+  cases rows
+  rfl
 
 /-- Read adjacency directly from the row membership relation. -/
 def denote {n : Nat} (graph : Rep n) : SimpleGraph (Fin n) where

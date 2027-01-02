@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Evidence.BinEvNat
-import Mettapedia.PLN.Evidence.EvidenceKind
-import Mettapedia.PLN.Evidence.EvidenceClass
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinEvNat
+public import Mettapedia.PLN.Evidence.EvidenceKind
+public import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Evidential Ledger — Generic Evidence Aggregation Framework
@@ -12,8 +14,8 @@ compositionality, source forgetting, and AdditiveWorldModel integration.
 
 ## Architecture
 
-**Additive WM is the base evidence-composition layer.**
-It is not supposed to encode every aspect of trust, dependence, or governance
+**This component implements the additive specialization of the general WM interface.**
+It does not encode every aspect of trust, dependence, or governance
 by itself. Source reliability, dependence management, and governance policy
 sit above it as extension layers.
 
@@ -33,11 +35,13 @@ sit above it as extension layers.
 - Sutton & Abrams 2001: Bayesian evidence synthesis
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence.EvidentialLedger
 
 open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 open scoped ENNReal
 
@@ -56,8 +60,10 @@ structure SourceItem (Source Candidate : Type*) where
 /-! ## 2. Aggregation: fold support vectors by candidate -/
 
 /-- Aggregate evidence from a ledger for a given candidate.
-    This IS the hplus aggregation — independent sources contribute additively.
-    The fold is the explicit, auditable aggregation policy. -/
+    This is an arithmetic fold, including declared pseudo-count assessments.
+    It checks neither observation overlap nor evidence kind. Empirical addition
+    requires an identified, disjoint observation ledger; this function alone
+    grants no statistical independence or logical proof authority. -/
 def aggregate [BEq Candidate] (items : List (SourceItem Source Candidate))
     (c : Candidate) : BinEvNat :=
   (items.map (fun item => item.support c)).foldl (· + ·) 0
@@ -265,12 +271,12 @@ theorem DataBackedState.revise_compressed (s₁ s₂ : DataBackedState) :
 /-! ## 8. Bridge to formal BinaryEvidence (ℝ≥0∞) -/
 
 noncomputable def BinEvNat.toBinaryEvidence (e : BinEvNat) :
-    Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence :=
+    Mettapedia.PLN.Evidence.BinaryEvidence :=
   ⟨↑e.pos, ↑e.neg⟩
 
 @[simp] theorem BinEvNat.toBinaryEvidence_zero :
     BinEvNat.toBinaryEvidence 0 =
-      (0 : Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence) := by
+      (0 : Mettapedia.PLN.Evidence.BinaryEvidence) := by
   ext <;> simp [BinEvNat.toBinaryEvidence]
 
 @[simp] theorem BinEvNat.toBinaryEvidence_add (e₁ e₂ : BinEvNat) :
@@ -283,5 +289,18 @@ noncomputable def BinEvNat.toBinaryEvidence (e : BinEvNat) :
   · change (((e₁.neg + e₂.neg : Nat) : ℝ≥0∞) =
       (e₁.neg : ℝ≥0∞) + (e₂.neg : ℝ≥0∞))
     exact Nat.cast_add e₁.neg e₂.neg
+
+@[simp] theorem BinEvNat.toBinaryEvidence_one :
+    BinEvNat.toBinaryEvidence 1 =
+      (1 : Mettapedia.PLN.Evidence.BinaryEvidence) := by
+  ext <;> change ((1 : Nat) : ℝ≥0∞) = 1
+  all_goals exact Nat.cast_one
+
+/-- Exact count tensor agrees with the existing extended nonnegative evidence
+tensor. This comparison does not authorize additive revision of shared sources. -/
+@[simp] theorem BinEvNat.toBinaryEvidence_mul (left right : BinEvNat) :
+    BinEvNat.toBinaryEvidence (left * right) =
+      BinEvNat.toBinaryEvidence left * BinEvNat.toBinaryEvidence right := by
+  ext <;> simp [BinEvNat.toBinaryEvidence, BinaryEvidence.tensor_def]
 
 end Mettapedia.PLN.Evidence.EvidentialLedger

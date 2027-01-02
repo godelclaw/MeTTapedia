@@ -1,9 +1,11 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruthBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.GiryMonad
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruthBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.GiryMonad
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
 
 /-!
 # Credal Higher-Order HOL Predicate Bridge
@@ -17,6 +19,8 @@ This is the interval-valued layer needed before full higher-order PLN truth
 values: a crisp HOL rule sentence first receives a precise ProbHOL readout in
 each completion, then a credal interval across completions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
 
@@ -788,7 +792,7 @@ theorem productMultiJoin_monotone_on_unit {n : ℕ} :
     FiniteRuleMonotoneOnUnit (@productMultiJoin n) := by
   intro a b ha_nonneg _hb_le_one hle
   unfold productMultiJoin
-  exact Finset.prod_le_prod (fun j _hj => ha_nonneg j) (fun j _hj => hle j)
+  exact Finset.prod_le_prod₀ (fun j _hj => ha_nonneg j) (fun j _hj => hle j)
 
 theorem productMultiJoin_zero_nonneg {n : ℕ} :
     0 ≤ productMultiJoin (n := n) (fun _ => (0 : ℝ)) := by
@@ -835,7 +839,7 @@ theorem noisyOrMultiJoin_monotone_on_unit {n : ℕ} :
   intro a b _ha_nonneg hb_le_one hle
   unfold noisyOrMultiJoin
   have hprod : ∏ j, (1 - b j) ≤ ∏ j, (1 - a j) := by
-    exact Finset.prod_le_prod
+    exact Finset.prod_le_prod₀
       (fun j _hj => sub_nonneg.mpr (hb_le_one j))
       (fun j _hj => sub_le_sub_left (hle j) 1)
   linarith
@@ -1916,7 +1920,7 @@ theorem credalPredicateFullInheritanceFamilyValue_nonneg
     0 ≤ credalPredicateFullInheritanceFamilyValue
       (Base := Base) (Const := Const) Ms σ hObj p q i := by
   unfold credalPredicateFullInheritanceFamilyValue
-  letI := hObj i
+  let := hObj i
   exact
     predicateFullInheritanceStrength_nonneg
       (Base := Base) (Const := Const) (Ms i) σ p q
@@ -1932,7 +1936,7 @@ theorem credalPredicateFullInheritanceFamilyValue_le_one
     credalPredicateFullInheritanceFamilyValue
       (Base := Base) (Const := Const) Ms σ hObj p q i ≤ 1 := by
   unfold credalPredicateFullInheritanceFamilyValue
-  letI := hObj i
+  let := hObj i
   exact
     predicateFullInheritanceStrength_le_one
       (Base := Base) (Const := Const) (Ms i) σ p q
@@ -2086,7 +2090,7 @@ theorem credalPredicateFullInheritanceInterval_eq_const_one_of_pointwise_models
       (by
         intro i
         unfold credalPredicateFullInheritanceFamilyValue
-        letI := hObj i
+        let := hObj i
         exact
           (predicateFullInheritanceStrength_eq_one_iff_models_predicateImpFormula
             (Base := Base) (Const := Const) (Ms i) σ p q
@@ -2124,7 +2128,7 @@ theorem credalPredicateVocabularyFullInheritanceFamilyValue_nonneg
     0 ≤ credalPredicateVocabularyFullInheritanceFamilyValue
       (Base := Base) (Const := Const) Ms σ decode hObj p q i := by
   unfold credalPredicateVocabularyFullInheritanceFamilyValue
-  letI := hObj i
+  let := hObj i
   exact
     predicateVocabularyFullInheritanceStrength_nonneg
       (Base := Base) (Const := Const) (Ms i) σ decode p q
@@ -2142,7 +2146,7 @@ theorem credalPredicateVocabularyFullInheritanceFamilyValue_le_one
     credalPredicateVocabularyFullInheritanceFamilyValue
       (Base := Base) (Const := Const) Ms σ decode hObj p q i ≤ 1 := by
   unfold credalPredicateVocabularyFullInheritanceFamilyValue
-  letI := hObj i
+  let := hObj i
   exact
     predicateVocabularyFullInheritanceStrength_le_one
       (Base := Base) (Const := Const) (Ms i) σ decode p q
@@ -2312,7 +2316,7 @@ theorem credalPredicateVocabularyFullInheritanceInterval_eq_const_one_of_pointwi
       (by
         intro i
         unfold credalPredicateVocabularyFullInheritanceFamilyValue
-        letI := hObj i
+        let := hObj i
         exact
           (predicateVocabularyFullInheritanceStrength_eq_one_iff_models_predicateImpFormula
             (Base := Base) (Const := Const) (Ms i) σ decode p q
@@ -2351,7 +2355,7 @@ theorem credalPredicateVocabularySimilarityFamilyValue_nonneg
     0 ≤ credalPredicateVocabularySimilarityFamilyValue
       (Base := Base) (Const := Const) Ms σ decode hObj p q i := by
   unfold credalPredicateVocabularySimilarityFamilyValue
-  letI := hObj i
+  let := hObj i
   exact
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge.predicateVocabularySimilarityStrength_nonneg
         (Base := Base) (Const := Const) (Ms i) σ decode p q
@@ -2369,7 +2373,7 @@ theorem credalPredicateVocabularySimilarityFamilyValue_le_one
     credalPredicateVocabularySimilarityFamilyValue
       (Base := Base) (Const := Const) Ms σ decode hObj p q i ≤ 1 := by
   unfold credalPredicateVocabularySimilarityFamilyValue
-  letI := hObj i
+  let := hObj i
   exact
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge.predicateVocabularySimilarityStrength_le_one
         (Base := Base) (Const := Const) (Ms i) σ decode p q
@@ -2544,7 +2548,7 @@ theorem credalPredicateVocabularySimilarityInterval_eq_const_one_of_pointwise_mo
       (by
         intro i
         unfold credalPredicateVocabularySimilarityFamilyValue
-        letI := hObj i
+        let := hObj i
         exact
           Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge.predicateVocabularySimilarityStrength_eq_one_of_models_predicateIffFormula
               (Base := Base) (Const := Const) (Ms i) σ decode p q
@@ -2594,7 +2598,7 @@ theorem credalPredicateVocabularyPureExtensionalSimilarityFamilyValue_nonneg
     0 ≤ credalPredicateVocabularyPureExtensionalSimilarityFamilyValue
       (Base := Base) (Const := Const) Ms σ decode hObj p q i := by
   unfold credalPredicateVocabularyPureExtensionalSimilarityFamilyValue
-  letI := hObj i
+  let := hObj i
   exact
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge.predicateVocabularyPureExtensionalSimilarityStrength_nonneg
       (Base := Base) (Const := Const) (Ms i) σ decode p q
@@ -2611,7 +2615,7 @@ theorem credalPredicateVocabularyPureExtensionalSimilarityFamilyValue_le_one
     credalPredicateVocabularyPureExtensionalSimilarityFamilyValue
       (Base := Base) (Const := Const) Ms σ decode hObj p q i ≤ 1 := by
   unfold credalPredicateVocabularyPureExtensionalSimilarityFamilyValue
-  letI := hObj i
+  let := hObj i
   exact
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge.predicateVocabularyPureExtensionalSimilarityStrength_le_one
       (Base := Base) (Const := Const) (Ms i) σ decode p q
@@ -2946,7 +2950,7 @@ theorem credalPredicateVocabularyPureExtensionalSimilarityInterval_eq_const_one_
       (Base := Base) (Const := Const) Ms σ decode hObj p q 1
   intro i
   unfold credalPredicateVocabularyPureExtensionalSimilarityFamilyValue
-  letI := hObj i
+  let := hObj i
   exact
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge.predicateVocabularyPureExtensionalSimilarityStrength_eq_one_of_mutualExtensional
         (Base := Base) (Const := Const) (Ms i) σ decode p q

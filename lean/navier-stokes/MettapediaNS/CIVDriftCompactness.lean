@@ -317,7 +317,7 @@ theorem exists_scalar_drift_products {B U Q : ℕ → Profile}
     exact ae_eq_on_overlap (hK k).measurableSet (hK l).measurableSet
       (hu k i) (hu l i) (hw k i) (hw l i)
   choose v hvm hve using fun i => exists_measurable_gluing K
-    (fun k => (hK k).measurableSet) (fun k => u k i) (fun k => (hu k i).1) (hcompat i)
+    (fun k => (hK k).measurableSet) (fun k => u k i) (fun k => (hu k i).aestronglyMeasurable) (hcompat i)
   have hv (k : ℕ) (i : Coordinate × Option Coordinate) :
       MemLp (v i) 2 (volume.restrict (K k)) :=
     (memLp_congr_ae (hve i k)).mpr (hu k i)
@@ -380,7 +380,7 @@ theorem exists_scalar_drift_products {B U Q : ℕ → Profile}
       (Q := Q) (σ := fun n => τ (σ n))
       (a := fun n => observation (B n) (U n) i) (b := v i) hQ
       (scalar_limit_on_refinement hσ hlim) (hK k) (hKT k) (A k) (C k i + D k i) L
-      (hA k) ha hab (hv k i).1 hvb' hφ hφb (fun w hwm => by
+      (hA k) ha hab (hv k i).aestronglyMeasurable hvb' hφ hφb (fun w hwm => by
         simpa only [mul_comm] using hw' k i w hwm)
 
 /-- The scalar--divergence term in the actual adjoint equation converges

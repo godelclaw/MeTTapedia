@@ -1,4 +1,6 @@
-import Mettapedia.Hyperseed.Closure
+module
+
+public import Mettapedia.Hyperseed.Closure
 
 /-!
 # Hyperseed: OpenClaw Bridge
@@ -12,9 +14,11 @@ and fold into WM state.
 This is generic — it does not assume a concrete OpenClaw payload format yet.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Hyperseed
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
 
 variable {Obs Source Time State Query : Type*}

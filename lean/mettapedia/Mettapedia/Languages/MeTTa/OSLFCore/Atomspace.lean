@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # MeTTaCore Atomspace
@@ -18,6 +20,8 @@ The Atomspace is the queryable knowledge store in MeTTa. It holds atoms
 * [Hyperon Experimental Spec](https://trueagi-io.github.io/hyperon-experimental/metta/)
 * Meta-MeTTa paper: k (knowledge) register
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 
@@ -172,9 +176,9 @@ def queryEquations (s : Atomspace) (pattern : Atom) : Multiset (Atom × Bindings
 
 /-! ### Insensitivity Predicate (Meta-MeTTa) -/
 
-/-- A term is "insensitive" if no equation in knowledge matches it.
-
-    From Meta-MeTTa paper: insensitive terms are fully reduced. -/
+/-- The prototype's one-way equation matcher finds no result. This Boolean
+test is distinct from the unifiability-based source predicate in
+`MetaMeTTa.Insensitive`; no equivalence is asserted here. -/
 def insensitive (s : Atomspace) (t : Atom) : Bool :=
   (s.queryEquations t).card == 0
 

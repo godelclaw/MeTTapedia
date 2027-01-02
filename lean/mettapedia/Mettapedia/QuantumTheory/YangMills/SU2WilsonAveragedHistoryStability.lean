@@ -245,6 +245,8 @@ theorem action_le_twice_budget (n j : ℕ) (p : Field n × History n j)
   have h := history_action_bootstrap n j p hcap
   exact ⟨h.1.trans hamp,h.2⟩
 
+attribute [local irreducible] historyCriticalRadius
+
 theorem truncated_action_le_budget (n j : ℕ) (p : Field n × History n j) :
     min (SU2WilsonAssembly.ScaleTwo.totalAction n p.1) historyCriticalRadius≤
       2*historyAction n j historySoftCoefficient p := by

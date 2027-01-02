@@ -172,7 +172,7 @@ lemma complementKernel_siteKernel (n j : ℕ) (μ ν : Fin 4) (x y : Site 4 n) :
   have hs := Equiv.sum_comp (momentumEquiv n)
     (fun χ : AddChar (Site 4 n) ℂ=>χ x*star (χ y)*complementSymbol n j χ μ ν)
   rw [←hs]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   apply sum_congr rfl
   intro p _
   change _=momentumChar n p x*star (momentumChar n p y)*complementSymbol n j (momentumChar n p) μ ν

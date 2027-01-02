@@ -14,7 +14,7 @@ We build on Mathlib's coloring infrastructure from
 - Theorem 5.1.2 (5-colour theorem): χ(G) ≤ 5 for planar graphs
 -/
 
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 set_option linter.unusedSectionVars false

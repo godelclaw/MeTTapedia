@@ -1,5 +1,7 @@
-import Mettapedia.Hyperseed.ObservationTrace
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
+module
+
+public import Mettapedia.Hyperseed.ObservationTrace
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
 
 /-!
 # Hyperseed: Closure Wrappers
@@ -12,9 +14,11 @@ Does not invent new closure semantics — just repackages `leastRuleClosure`,
 seed queries.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Hyperseed
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade

@@ -1,9 +1,11 @@
-import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
-import Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
-import Mettapedia.Logic.MarkovLogicInfiniteGlobalDLR
-import Mettapedia.Logic.MarkovLogicInfiniteLimitFamily
-import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
+public import Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
+public import Mettapedia.Logic.MarkovLogicInfiniteGlobalDLR
+public import Mettapedia.Logic.MarkovLogicInfiniteLimitFamily
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
 
 /-!
 # Infinite MLN Credal Bridge
@@ -17,6 +19,9 @@ Walley-style conservative value for a finite query.  Under Dobrushin uniqueness
 the envelope collapses to a point; when two completions disagree, the envelope
 is nontrivial.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
 
@@ -106,17 +111,15 @@ omit [DecidableEq Atom] in
 theorem infiniteQueryIndicatorGamble_nonneg
     (q : ConstraintQuery Atom) (ω : InfiniteWorld Atom) :
     0 ≤ infiniteQueryIndicatorGamble q ω := by
-  by_cases h : satisfiesConstraints ω q
-  · simp [infiniteQueryIndicatorGamble, h]
-  · simp [infiniteQueryIndicatorGamble, h]
+  rw [infiniteQueryIndicatorGamble_apply]
+  split <;> norm_num
 
 omit [DecidableEq Atom] in
 theorem infiniteQueryIndicatorGamble_le_one
     (q : ConstraintQuery Atom) (ω : InfiniteWorld Atom) :
     infiniteQueryIndicatorGamble q ω ≤ 1 := by
-  by_cases h : satisfiesConstraints ω q
-  · simp [infiniteQueryIndicatorGamble, h]
-  · simp [infiniteQueryIndicatorGamble, h]
+  rw [infiniteQueryIndicatorGamble_apply]
+  split <;> norm_num
 
 omit [DecidableEq Atom] in
 theorem infiniteQueryIndicatorGamble_mem_Icc
@@ -130,9 +133,12 @@ theorem infiniteQueryIndicatorGamble_eq_one_iff
     (q : ConstraintQuery Atom) (ω : InfiniteWorld Atom) :
     infiniteQueryIndicatorGamble q ω = 1 ↔
       ω ∈ infiniteQueryEvent q := by
-  by_cases h : satisfiesConstraints ω q
-  · simp [infiniteQueryIndicatorGamble, infiniteQueryEvent, h]
-  · simp [infiniteQueryIndicatorGamble, infiniteQueryEvent, h]
+  change (if satisfiesConstraints ω q then (1 : ℝ) else 0) = 1 ↔
+    satisfiesConstraints ω q
+  split <;> rename_i h
+  · exact ⟨fun _ => h, fun _ => rfl⟩
+  · exact ⟨fun equality => False.elim (zero_ne_one equality),
+      fun impossible => False.elim (h impossible)⟩
 
 omit [DecidableEq Atom] in
 theorem precisePrevision_infiniteQueryIndicatorGamble_nonneg
@@ -283,7 +289,6 @@ theorem dlrQueryOutcomeCredalSet_nonempty
   exact ⟨dlrQueryOutcomePrevision M q μ,
     mem_dlrQueryOutcomeCredalSet M q μ⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The lower envelope of the binary DLR query-outcome credal set is below
 every projected DLR completion. -/
 theorem dlrQueryOutcomeLowerEnvelope_le_completion
@@ -292,7 +297,7 @@ theorem dlrQueryOutcomeLowerEnvelope_le_completion
     (X : Gamble Bool) :
     lowerEnvelope (dlrQueryOutcomeCredalSet M q) X ≤
       dlrQueryOutcomePrevision M q μ X := by
-  simpa using
+  exact
     finiteLowerEnvelopePrevision_le_completion
       (dlrQueryOutcomeCredalSet M q)
       (⟨dlrQueryOutcomePrevision M q μ,
@@ -321,7 +326,6 @@ theorem dlrQueryOutcomeLowerEnvelope_greatest_lower_bound
         exact hL μ Y)
       X
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Every projected DLR completion is below the upper envelope of the binary
 query-outcome credal set. -/
 theorem dlrQueryOutcomeCompletion_le_upperEnvelope
@@ -330,7 +334,7 @@ theorem dlrQueryOutcomeCompletion_le_upperEnvelope
     (X : Gamble Bool) :
     dlrQueryOutcomePrevision M q μ X ≤
       upperEnvelope (dlrQueryOutcomeCredalSet M q) X := by
-  simpa using
+  exact
     finiteCompletion_le_upperEnvelopePrevision
       (dlrQueryOutcomeCredalSet M q)
       (⟨dlrQueryOutcomePrevision M q μ,
@@ -1966,7 +1970,7 @@ theorem finiteVolumeAssignmentMarginalPrevision_precise
 /-- The genuine all-finite-regions cylinder system for infinite Boolean worlds:
 windows are finite regions, locals are assignments on those regions, and
 restriction is ordinary restriction of assignments. -/
-def dlrAllRegionsCylinderSystem (Atom : Type*) [DecidableEq Atom] :
+abbrev dlrAllRegionsCylinderSystem (Atom : Type*) [DecidableEq Atom] :
     ProjectiveCylinderSystem (Region Atom) (InfiniteWorld Atom) where
   Local Λ := LocalAssignment Atom Λ
   project Λ ω := worldRestriction Λ ω
@@ -3385,7 +3389,7 @@ theorem dlrCompletionRegionPrevision_restrict
       @PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision
           (LocalAssignment Atom Λ) _ _ _
           (Measure.map (restrictLocalAssignment hΛΔ) νΔ)
-          (Measure.isProbabilityMeasure_map Measurable.of_discrete.aemeasurable) X =
+          inferInstance X =
         PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision νΔ
           (fun xΔ => X (restrictLocalAssignment hΛΔ xΔ)) :=
     PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision_map_apply
@@ -3426,7 +3430,6 @@ noncomputable def dlrCompletionCylinderPrevision
   ext X
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The finite-volume global-world prevision has the expected same-region
 marginal: pulling a local gamble back along the all-regions cylinder projection
 and evaluating the global finite-support prevision is the same as evaluating
@@ -3455,7 +3458,6 @@ theorem dlrAllRegionsCylinderSystem_marginalPrevision_finiteVolumeWorldPrevision
     rw [hrestrict]
   rw [hcyl]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- More generally, if a finite-volume world prevision is generated on a
 larger region `Δ`, its marginal to a smaller region `Λ ⊆ Δ` is the restriction
 push-forward of the `Δ` assignment prevision.  This is the finite-support
@@ -3512,7 +3514,7 @@ theorem dlrAllRegionsCylinderSystem_cylinderPrevision_finiteVolumeWorldPrevision
 region `Λ` is the set of finite-dimensional marginal previsions induced by DLR
 completions on `Λ`.  A full global precise-prevision inhabitant is supplied by a
 separate weak*/expectation adapter theorem. -/
-def dlrAllRegionsProjectiveSpec
+abbrev dlrAllRegionsProjectiveSpec
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId) :
     ProjectiveLocalCredalSpec (Region Atom) (InfiniteWorld Atom) where
   cylinders := dlrAllRegionsCylinderSystem Atom
@@ -3933,10 +3935,7 @@ theorem dlrAllRegionsProjectiveSpec_cylinderNaturalExtension_localGamble_eq_lowe
     (finite_credalRange_bddBelow (dlrRegionCredalSet M Λ) X)
     (dlrAllRegionsProjectiveSpec_cylinderCompletionLocalGamble_bddBelow M Λ X)
     hExact
-  rw [h]
-  change lowerEnvelope (dlrRegionCredalSet M Λ) X =
-    lowerEnvelope (dlrRegionCredalSet M Λ) X
-  rfl
+  exact h
 
 /-- On finite local regions, the all-regions DLR cylinder upper envelope of an
 arbitrary local gamble is exactly the upper envelope of the DLR region credal
@@ -3964,12 +3963,8 @@ theorem dlrAllRegionsProjectiveSpec_cylinderUpperEnvelope_localGamble_eq_upperEn
     (finite_credalRange_bddAbove (dlrRegionCredalSet M Λ) X)
     (dlrAllRegionsProjectiveSpec_cylinderCompletionLocalGamble_bddAbove M Λ X)
     hExact
-  rw [h]
-  change upperEnvelope (dlrRegionCredalSet M Λ) X =
-    upperEnvelope (dlrRegionCredalSet M Λ) X
-  rfl
+  exact h
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- On finite local regions, the all-regions DLR cylinder natural extension of
 an arbitrary local gamble is the infimum over DLR completions' local prevision
 values for that gamble. -/
@@ -3985,7 +3980,6 @@ theorem dlrAllRegionsProjectiveSpec_cylinderNaturalExtension_localGamble_eq_loca
   rw [dlrAllRegionsProjectiveSpec_cylinderNaturalExtension_localGamble_eq_lowerEnvelope,
     lowerEnvelope_dlrRegionCredalSet_localGamble_eq_lower]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- On finite local regions, the all-regions DLR cylinder upper envelope of an
 arbitrary local gamble is the supremum over DLR completions' local prevision
 values for that gamble. -/
@@ -4076,7 +4070,6 @@ theorem dlrAllRegionsProjectiveSpec_cylinderEnvelopeMidpoint_localGamble_eq_cred
   rw [dlrAllRegionsProjectiveSpec_cylinderNaturalExtension_localGamble_eq_lowerEnvelope,
     dlrAllRegionsProjectiveSpec_cylinderUpperEnvelope_localGamble_eq_upperEnvelope]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- On finite local regions, the all-regions DLR cylinder interval width of an
 arbitrary local gamble is the width of the completion-range lower/upper
 envelope for that gamble. -/
@@ -4092,7 +4085,6 @@ theorem dlrAllRegionsProjectiveSpec_cylinderEnvelopeWidth_localGamble_eq_localGa
   rw [dlrAllRegionsProjectiveSpec_cylinderEnvelopeWidth_localGamble_eq_credalEnvelopeWidth,
     credalEnvelopeWidth_dlrRegionCredalSet_localGamble_eq_width]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- On finite local regions, the all-regions DLR cylinder width-complement of an
 arbitrary local gamble is the width-complement of the completion-range envelope
 for that gamble. -/
@@ -4109,7 +4101,6 @@ theorem dlrAllRegionsProjectiveSpec_cylinderEnvelopeWidthComplement_localGamble_
     dlrAllRegionsProjectiveSpec_cylinderEnvelopeWidthComplement_localGamble_eq_credalEnvelopeWidthComplement,
     credalEnvelopeWidthComplement_dlrRegionCredalSet_localGamble_eq_complement]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- On finite local regions, the all-regions DLR cylinder midpoint of an
 arbitrary local gamble is the midpoint of the completion-range envelope for that
 gamble. -/
@@ -4409,7 +4400,6 @@ theorem dlrAllRegionsProjectiveSpec_finiteCylinderUpperEnvelopePrevision_localGa
   exact dlrAllRegionsProjectiveSpec_cylinderUpperEnvelope_localGamble_eq_upperEnvelope
     M Λ X
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The all-regions finite-cylinder DLR natural extension is below every
 concrete DLR completion's finite-region prevision. -/
 theorem dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_le_completion_localGamble
@@ -4428,7 +4418,6 @@ theorem dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_le_c
     lowerEnvelope_dlrRegionCredalSet_localGamble_eq_lower]
   exact dlrLocalGambleLowerEnvelope_le_completion M Λ μ X
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The all-regions finite-cylinder DLR natural extension is the greatest lower
 prevision dominated by every concrete DLR completion's finite-region prevision. -/
 theorem dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_greatest_lower_bound_localGamble
@@ -4450,7 +4439,6 @@ theorem dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_grea
     lowerEnvelope_dlrRegionCredalSet_localGamble_eq_lower]
   exact dlrLocalGambleLowerEnvelope_greatest_lower_bound M Λ L hL X
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Every concrete DLR completion's finite-region prevision is below the
 all-regions finite-cylinder DLR upper envelope. -/
 theorem dlrAllRegionsProjectiveSpec_completion_le_finiteCylinderUpperEnvelopePrevision_localGamble
@@ -4469,7 +4457,6 @@ theorem dlrAllRegionsProjectiveSpec_completion_le_finiteCylinderUpperEnvelopePre
     upperEnvelope_dlrRegionCredalSet_localGamble_eq_upper]
   exact dlrCompletion_le_localGambleUpperEnvelope M Λ μ X
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The all-regions finite-cylinder DLR upper envelope is the least upper
 prevision dominating every concrete DLR completion's finite-region prevision. -/
 theorem dlrAllRegionsProjectiveSpec_finiteCylinderUpperEnvelopePrevision_least_upper_bound_localGamble
@@ -4560,7 +4547,6 @@ theorem dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_exis
       (dlrAllRegionsProjectiveSpec_cylinderEnvelopeMidpoint_localGamble_eq_localGambleEnvelopeMidpoint
         M Λ X).symm.trans hMidEq
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The compact bounded-measurable DLR natural extension and the all-regions
 projective cylinder natural extension agree on finite cylinder observables.
 
@@ -4584,7 +4570,6 @@ theorem boundedMeasurableNaturalExtensionPrevision_dlrCompletionCompactCredalSet
     dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_localGamble_eq_lowerEnvelope,
     lowerEnvelope_dlrRegionCredalSet_localGamble_eq_lower]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The compact bounded-measurable DLR upper envelope and the all-regions
 projective cylinder upper envelope agree on finite cylinder observables. -/
 theorem boundedMeasurableNaturalUpperEnvelopePrevision_dlrCompletionCompactCredalSet_cylinder_eq_allRegionsFiniteCylinderUpperEnvelopePrevision
@@ -4698,7 +4683,6 @@ theorem boundedMeasurableNaturalUpperEnvelopePrevision_dlrCompletionCompactCreda
     dlrAllRegionsProjectiveSpec_finiteCylinderUpperEnvelopePrevision_least_upper_bound_localGamble
       M Λ U hU X
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The compact bounded-measurable DLR carrier and the all-regions projective
 cylinder interface compute the same PLN-facing interval width on finite
 cylinder observables. -/
@@ -4717,7 +4701,6 @@ theorem boundedMeasurableEnvelopeWidth_dlrCompletionCompactCredalSet_cylinder_eq
     boundedMeasurableEnvelopeWidth_dlrCompletionCompactCredalSet_cylinder_eq_localGambleWidth,
     dlrAllRegionsProjectiveSpec_cylinderEnvelopeWidth_localGamble_eq_localGambleEnvelopeWidth]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The compact bounded-measurable DLR carrier and the all-regions projective
 cylinder interface compute the same PLN-facing width-complement confidence
 coordinate on finite cylinder observables. -/
@@ -4736,7 +4719,6 @@ theorem boundedMeasurableEnvelopeWidthComplement_dlrCompletionCompactCredalSet_c
     boundedMeasurableEnvelopeWidthComplement_dlrCompletionCompactCredalSet_cylinder_eq_localGambleComplement,
     dlrAllRegionsProjectiveSpec_cylinderEnvelopeWidthComplement_localGamble_eq_localGambleEnvelopeWidthComplement]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The compact bounded-measurable DLR carrier and the all-regions projective
 cylinder interface compute the same PLN-facing midpoint strength coordinate on
 finite cylinder observables. -/
@@ -5200,7 +5182,6 @@ theorem dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_domi
     (S := dlrAllRegionsProjectiveSpec M)
     (dlrAllRegionsProjectiveSpec_hasCompatibleCylinderCompletion M) Λ
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The packaged finite-region DLR cylinder natural extension computes the same
 local-query lower envelope as the explicit DLR envelope API. -/
 theorem dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_localQuery_eq_lower
@@ -5217,7 +5198,6 @@ theorem dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_loca
   rw [ProjectiveLocalCredalSpec.finiteCylinderNaturalExtensionPrevision_apply]
   exact dlrAllRegionsProjectiveSpec_cylinderNaturalExtension_localQuery_eq_lower M Λ q
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The packaged finite-region DLR cylinder upper-envelope prevision computes
 the same local-query upper envelope as the explicit DLR envelope API. -/
 theorem dlrAllRegionsProjectiveSpec_finiteCylinderUpperEnvelopePrevision_localQuery_eq_upper
@@ -5234,7 +5214,6 @@ theorem dlrAllRegionsProjectiveSpec_finiteCylinderUpperEnvelopePrevision_localQu
   rw [ProjectiveLocalCredalSpec.finiteCylinderUpperEnvelopePrevision_apply]
   exact dlrAllRegionsProjectiveSpec_cylinderUpperEnvelope_localQuery_eq_upper M Λ q
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The conjugate of the packaged finite-region DLR cylinder natural extension
 computes the explicit DLR local-query upper envelope. -/
 theorem dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_conjugate_localQuery_eq_upper
@@ -5251,7 +5230,6 @@ theorem dlrAllRegionsProjectiveSpec_finiteCylinderNaturalExtensionPrevision_conj
   rw [ProjectiveLocalCredalSpec.finiteCylinderNaturalExtensionPrevision_conjugate_eq_upperEnvelope]
   exact dlrAllRegionsProjectiveSpec_cylinderUpperEnvelope_localQuery_eq_upper M Λ q
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The conjugate of the packaged finite-region DLR cylinder upper-envelope
 prevision computes the explicit DLR local-query lower envelope. -/
 theorem dlrAllRegionsProjectiveSpec_finiteCylinderUpperEnvelopePrevision_conjugate_localQuery_eq_lower
@@ -5625,10 +5603,10 @@ theorem dlrAllRegionsProjectiveSpec_projectiveLimit_exists_endpointPairReadout_l
             Phi ((dlrAllRegionsProjectiveSpec M).cylinders.cylinderGamble Λ X)) / 2 := by
   set S : ProjectiveLocalCredalSpec (Region Atom) (InfiniteWorld Atom) :=
     dlrAllRegionsProjectiveSpec M with hSdef
-  haveI : Fintype (S.cylinders.Local Λ) := by
-    rw [hSdef]; exact inferInstanceAs (Fintype (LocalAssignment Atom Λ))
-  haveI : Nonempty (S.cylinders.Local Λ) := by
-    rw [hSdef]; exact inferInstanceAs (Nonempty (LocalAssignment Atom Λ))
+  letI : Fintype (S.cylinders.Local Λ) := inferInstanceAs
+    (Fintype ((dlrAllRegionsProjectiveSpec M).cylinders.Local Λ))
+  letI : Nonempty (S.cylinders.Local Λ) := inferInstanceAs
+    (Nonempty ((dlrAllRegionsProjectiveSpec M).cylinders.Local Λ))
   have hExact : S.localCredalExactAt Λ :=
     dlrAllRegionsProjectiveSpec_localCredalExactAt_of_marginal_eq
       M toPrecise hMarginal Λ

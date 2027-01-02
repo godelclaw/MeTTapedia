@@ -201,7 +201,7 @@ theorem connectedWeight_le_exp_neighbors {w : V → ℝ} (hw : ∀ v, 0 ≤ w v)
     _ ≤ w p * Real.exp (∑ D ∈ A, ∏ v ∈ D, w v) := by
       apply mul_le_mul_of_nonneg_left _ (hw p)
       rw [← prod_one_add, Real.exp_sum]
-      exact prod_le_prod (fun D _ => by
+      exact prod_le_prod₀ (fun D _ => by
         have := prod_nonneg (fun v (_ : v ∈ D) => hw v)
         linarith) fun D _ => by linarith [Real.add_one_le_exp (∏ v ∈ D, w v)]
     _ ≤ _ := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr htotal) (hw p)

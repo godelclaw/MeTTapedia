@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
-import Mathlib.Data.Finset.Dedup
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
+public import Mathlib.Data.Finset.Dedup
 
 /-!
 # Bag–Support Bridge for HE MeTTa
@@ -41,6 +43,9 @@ cleanly through the support projection.
 - Corsini & Leoreanu (2003): quotient hyperstructures
 - Mathlib: `Multiset.toFinset`, `LawfulMonad Multiset`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -241,8 +246,10 @@ to the **bag** (every `space_add`). But the tabling cache keys on
 **support** (via canonical query). `support_bind` proves this is
 sound: if two bags have the same support, their bound results have
 the same support too. So caching at the support level is correct
-for any consumer that only observes support (which includes `match`
-and `queryEquations` in their current form).
+for consumers that are intentionally quotiented to support
+(`SpaceQuerySupport.queryResultSupport`, PathMap/index backends, and
+support-level cache entries), but NOT for raw multiplicity-observing
+consumers like `queryEquations` or duplicate-sensitive `match`.
 -/
 
 end Mettapedia.Languages.MeTTa.HE

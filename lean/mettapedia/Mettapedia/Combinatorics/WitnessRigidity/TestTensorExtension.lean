@@ -18,13 +18,13 @@ variable {F : Type*} [Field F] [Algebra K F]
 
 /-- Apply an arbitrary K-linear functional to each coefficient. -/
 noncomputable def project {I : Type*} (f : F →ₗ[K] K) (P : MvPolynomial I F) : MvPolynomial I K :=
-  ∑ d ∈ P.support, monomial d (f (coeff d P))
+  ∑ d ∈ P.support, monomial d (f (P.coeff d))
 
 theorem project_eval {I : Type*} (f : F →ₗ[K] K) (P : MvPolynomial I F) (a : I → K) :
     eval a (project f P) = f (eval (algebraMap K F ∘ a) P) := by
   rw [project,map_sum,eval_eq (algebraMap K F ∘ a),map_sum]
   refine sum_congr rfl fun d _ => ?_
-  rw [eval_monomial,mul_comm (coeff d P),mul_comm (f (coeff d P))]
+  rw [eval_monomial,mul_comm (P.coeff d),mul_comm (f (P.coeff d))]
   rw [← smul_eq_mul,← f.map_smul,Algebra.smul_def]
   simp [Finsupp.prod]
 

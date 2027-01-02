@@ -1,6 +1,8 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Bernoulli Distribution
@@ -18,6 +20,8 @@ This file defines the Bernoulli distribution for binary outcomes.
 * `prob_sum_one`: Probabilities sum to 1
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory
 
@@ -58,6 +62,17 @@ theorem mean (d : BernoulliDist) :
     1 * d.prob true + 0 * d.prob false = d.p := by
   unfold prob
   simp
+
+/-- The centered second moment is the variance. Reusing a draw has this
+moment; drawing twice instead requires an independent product law. -/
+theorem variance (d : BernoulliDist) :
+    (1 - d.p)^2 * d.prob true + (0 - d.p)^2 * d.prob false = d.p * (1-d.p) := by
+  simp [prob]
+  ring
+
+/-- The two outcome masses are complementary. -/
+theorem false_mass_complement (d : BernoulliDist) : d.prob false = 1-d.prob true := by
+  simp [prob]
 
 end BernoulliDist
 

@@ -129,11 +129,13 @@ theorem signed_parts
     ‖(∑ i ∈ I, w i • P i) + ∑ i ∈ I, (w i * ε i) • P i‖ ≤ 1+p ∧
     ‖(∑ i ∈ I, w i • P i) - ∑ i ∈ I, (w i * ε i) • P i‖ ≤ 1-p := by
   refine ⟨(convex_sum hw hP).trans h1.le, ?_, ?_⟩
-  · rw [← sum_add_distrib, ← h1, ← hm, ← sum_add_distrib]
+  · rw [← sum_add_distrib]
+    rw [← congrArg₂ (· + ·) h1 hm, ← sum_add_distrib]
     simp only [← add_smul]
     refine convex_sum (fun i hi => ?_) hP
     nlinarith only [mul_nonneg (hw i hi) (neg_le_iff_add_nonneg.mp (abs_le.mp (hε i hi)).1)]
-  · rw [← sum_sub_distrib, ← h1, ← hm, ← sum_sub_distrib]
+  · rw [← sum_sub_distrib]
+    rw [← congrArg₂ (· - ·) h1 hm, ← sum_sub_distrib]
     simp only [← sub_smul]
     exact convex_sum (fun i hi => sub_nonneg.mpr (mul_le_of_le_one_right
       (hw i hi) (abs_le.mp (hε i hi)).2)) hP

@@ -1,17 +1,19 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.Core
-import Mettapedia.ProbabilityTheory.Moments.MomentSequences
-import Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.MeasureTheory.Measure.WithDensity
-import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Algebra.Group.ForwardDiff
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.Core
+public import Mettapedia.ProbabilityTheory.Moments.MomentSequences
+public import Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # De Finetti's Representation Theorem
@@ -54,6 +56,8 @@ where k = #{i : xᵢ = 1}.
 - [McCall 2004](https://onlinelibrary.wiley.com/doi/abs/10.1111/j.0026-1386.2004.00190.x)
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
 
@@ -577,7 +581,7 @@ theorem deFinettiMoment_antitone (X : ℕ → Ω → Bool) (μ : Measure Ω)
   apply ENNReal.toReal_mono (measure_ne_top _ _)
   apply measure_mono
   intro ω hω
-  simp only [Set.mem_setOf_eq] at hω ⊢
+  simp only [Set.mem_ofPred_eq] at hω ⊢
   intro i
   exact hω ⟨i.val, Nat.lt_of_lt_of_le i.isLt hmn⟩
 
@@ -588,7 +592,7 @@ theorem deFinettiMoment_zero (X : ℕ → Ω → Bool) (μ : Measure Ω)
   simp only [deFinettiMoment]
   have h : {ω : Ω | ∀ i : Fin 0, X i.val ω = true} = Set.univ := by
     ext ω
-    simp only [Set.mem_setOf_eq, Set.mem_univ, iff_true]
+    simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
     intro i
     exact Fin.elim0 i
   rw [h]
@@ -674,7 +678,7 @@ theorem deFinettiMoment_fwdDiffIter_eq_cyl (X : ℕ → Ω → Bool) (μ : Measu
                       μ.real (cyl X (zerosThenOnes n k) \ {ω | X (n + k) ω = true})
                     = μ.real (cyl X (zerosThenOnes n k)) := by
                 have hmi :=
-                  measureReal_inter_add_diff (μ := μ) (s := cyl X (zerosThenOnes n k))
+                  measureReal_inter_add_sdiff (μ := μ) (s := cyl X (zerosThenOnes n k))
                     (t := ({ω | X (n + k) ω = true} : Set Ω)) ht
                 simpa [cyl_zerosThenOnes_succ (X := X) n k] using hmi
               have hdiff :
@@ -833,7 +837,7 @@ theorem deFinetti_infinite (X : ℕ → Ω → Bool) (μ : Measure Ω)
     have integrable_g (n0 k0 : ℕ) :
         Integrable (fun θ : ℝ => θ ^ k0 * (1 - θ) ^ n0) (ν.restrict (Set.Icc (0 : ℝ) 1)) := by
       -- Bounded by `1` on `[0,1]`, hence integrable w.r.t. a finite measure.
-      haveI : IsFiniteMeasure (ν.restrict (Set.Icc (0 : ℝ) 1)) := by infer_instance
+      have : IsFiniteMeasure (ν.restrict (Set.Icc (0 : ℝ) 1)) := by infer_instance
       have hmeas : AEStronglyMeasurable (fun θ : ℝ => θ ^ k0 * (1 - θ) ^ n0)
           (ν.restrict (Set.Icc (0 : ℝ) 1)) := by
         have hmeas' : Measurable (fun θ : ℝ => θ ^ k0 * (1 - θ) ^ n0) := by
@@ -1005,7 +1009,7 @@ theorem exchangeable_iff_bernoulliMixture (X : ℕ → Ω → Bool) (μ : Measur
       -- These are the same set by reindexing.
       congr 1
       ext ω
-      simp only [Set.mem_setOf_eq]
+      simp only [Set.mem_ofPred_eq]
       constructor <;> intro h i
       · have := h (σ.symm i)
         simpa using this
@@ -1141,8 +1145,8 @@ theorem countLikelihood_integrable_restrict_unit
     (M : BernoulliMixture) (k l : ℕ) :
     Integrable (fun θ : ℝ => countLikelihood k l θ)
       (M.mixingMeasure.restrict (Set.Icc (0 : ℝ) 1)) := by
-  letI : IsProbabilityMeasure M.mixingMeasure := M.isProbability
-  letI : IsFiniteMeasureOnCompacts M.mixingMeasure := by
+  let : IsProbabilityMeasure M.mixingMeasure := M.isProbability
+  let : IsFiniteMeasureOnCompacts M.mixingMeasure := by
     refine ⟨fun K _hK => ?_⟩
     exact measure_lt_top M.mixingMeasure K
   change IntegrableOn (fun θ : ℝ => countLikelihood k l θ)
@@ -1312,7 +1316,7 @@ theorem posteriorMixingMeasure_apply_univ_of_pos
     (M : BernoulliMixture) (k l : ℕ)
     (hpos : 0 < M.countEvidenceMass k l) :
     M.posteriorMixingMeasure k l Set.univ = 1 := by
-  rw [posteriorMixingMeasure, Measure.smul_apply,
+  rw [posteriorMixingMeasure, smul_apply,
     unnormalizedPosteriorMixingMeasure_apply_univ]
   rw [ENNReal.ofReal_inv_of_pos hpos]
   have h0 : ENNReal.ofReal (M.countEvidenceMass k l) ≠ 0 := by
@@ -1693,7 +1697,7 @@ theorem conditionedOnPrefixMeasure_isProbability
     IsProbabilityMeasure (conditionedOnPrefixMeasure μ X obs) := by
   rw [isProbabilityMeasure_iff]
   unfold conditionedOnPrefixMeasure
-  rw [Measure.smul_apply, Measure.restrict_apply_univ]
+  rw [smul_apply, Measure.restrict_apply_univ]
   have hμobs :=
     represented_cyl_measure_eq_ofReal_countEvidenceMass M X μ hrep obs
   rw [hμobs]
@@ -1716,7 +1720,7 @@ theorem conditionedOnPrefixMeasure_append_cyl_toReal_eq_ratio
     ((conditionedOnPrefixMeasure μ X obs) (cyl X (Fin.append obs xs))).toReal =
       (μ (cyl X (Fin.append obs xs))).toReal / (μ (cyl X obs)).toReal := by
   unfold conditionedOnPrefixMeasure
-  rw [Measure.smul_apply]
+  rw [smul_apply]
   rw [Measure.restrict_apply' (measurableSet_cyl X hX obs)]
   have hsubset := append_cyl_subset_obs X obs xs
   rw [Set.inter_eq_left.mpr hsubset]
@@ -1759,7 +1763,7 @@ theorem conditionedOnPrefixMeasure_tail_cyl_toReal_eq_ratio
     ((conditionedOnPrefixMeasure μ X obs) (cyl (tailProcess X m) xs)).toReal =
       (μ (cyl X (Fin.append obs xs))).toReal / (μ (cyl X obs)).toReal := by
   unfold conditionedOnPrefixMeasure
-  rw [Measure.smul_apply]
+  rw [smul_apply]
   rw [Measure.restrict_apply' (measurableSet_cyl X hX obs)]
   have hset : cyl (tailProcess X m) xs ∩ cyl X obs =
       cyl X (Fin.append obs xs) := by
@@ -1796,7 +1800,7 @@ theorem conditionedOnPrefixMeasure_tail_cyl_eq_ofReal_posterior_prob
       ENNReal.ofReal
         ((M.posteriorBernoulliMixture (countTrue obs) (countFalse obs) hZ).prob xs) := by
   unfold conditionedOnPrefixMeasure
-  rw [Measure.smul_apply]
+  rw [smul_apply]
   rw [Measure.restrict_apply' (measurableSet_cyl X hX obs)]
   have hset : cyl (tailProcess X m) xs ∩ cyl X obs =
       cyl X (Fin.append obs xs) := by

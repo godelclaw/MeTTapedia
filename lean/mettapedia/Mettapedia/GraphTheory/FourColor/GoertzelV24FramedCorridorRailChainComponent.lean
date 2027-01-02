@@ -290,10 +290,10 @@ theorem alignedBoundaryOuterComponent_exactBoundary_connectedSides
     (hseparation : chain.BoundarySeparation) :
     componentCrossingEdges (alignedBoundaryCutEdges chain)
         (alignedBoundaryOuterComponent chain) = alignedBoundaryCutEdges chain ∧
-      (G.induce (fun vertex => vertex ∈
-        (alignedBoundaryOuterComponent chain).supp)).Connected ∧
-      (G.induce (fun vertex => vertex ∉
-        (alignedBoundaryOuterComponent chain).supp)).Connected := by
+      (G.induce {vertex | vertex ∈
+        (alignedBoundaryOuterComponent chain).supp}).Connected ∧
+      (G.induce {vertex | vertex ∉
+        (alignedBoundaryOuterComponent chain).supp}).Connected := by
   exact
     (component_exactBoundary_connectedSides_of_dualCycle
       embedded.cellulation.rotation htwoSided
@@ -457,7 +457,7 @@ theorem alignedBoundary_innerIncidentShore_certificate
     change (¬ ¬ vertex ∈ component.supp) ↔ vertex ∈ component.supp
     exact Classical.not_not
   have houterConnected' :
-      (G.induce (fun vertex => ¬ innerSide vertex)).Connected := by
+      (G.induce {vertex | ¬ innerSide vertex}).Connected := by
     rw [hpredicate]
     exact houterConnected
   have hconnectedShores := connected_edgeShores_of_connected_vertexSides
@@ -557,8 +557,8 @@ theorem exists_alignedBoundary_component_exactBoundary_connectedSides
           (edgeFinsetValueSet (alignedBoundaryCutEdges chain))).ConnectedComponent,
       componentCrossingEdges (alignedBoundaryCutEdges chain) component =
           alignedBoundaryCutEdges chain ∧
-        (G.induce (fun vertex => vertex ∈ component.supp)).Connected ∧
-        (G.induce (fun vertex => vertex ∉ component.supp)).Connected := by
+        (G.induce {vertex | vertex ∈ component.supp}).Connected ∧
+        (G.induce {vertex | vertex ∉ component.supp}).Connected := by
   exact
     (exists_component_exactBoundary_connectedSides_of_dualCycle
       embedded.cellulation.rotation htwoSided
@@ -601,8 +601,8 @@ theorem exists_alignedBoundary_component_exactBoundary_connectedEdgeShores
           (edgeFinsetValueSet (alignedBoundaryCutEdges chain))).ConnectedComponent,
       componentCrossingEdges (alignedBoundaryCutEdges chain) component =
           alignedBoundaryCutEdges chain ∧
-        (G.induce (fun vertex => vertex ∈ component.supp)).Connected ∧
-        (G.induce (fun vertex => vertex ∉ component.supp)).Connected ∧
+        (G.induce {vertex | vertex ∈ component.supp}).Connected ∧
+        (G.induce {vertex | vertex ∉ component.supp}).Connected ∧
         EdgeShoreConnected G
           (incidentEdgeShore G (fun vertex => vertex ∈ component.supp)) ∧
         EdgeShoreConnected G

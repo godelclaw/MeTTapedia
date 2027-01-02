@@ -101,8 +101,8 @@ theorem suitable_late_gradient_memLp
     (henergy : CIV.GlobalEnergyClass u D p)
     (hρ : 0 < ρ) (hρ1 : ρ < 1) (ha : -1 < a) (ha0 : a < 0) :
     MemLp D 2 (volume.restrict (CKN.spaceTimeSet (coordinateBall ρ) (Ioo a 0))) := by
-  refine ⟨suitable_late_gradient_measurable hsol hρ hρ1 ha ha0, ?_⟩
-  rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num)]
+  apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (p := 2) (by norm_num) (by norm_num)
+    (suitable_late_gradient_measurable hsol hρ hρ1 ha ha0)).mpr
   simp only [ENNReal.toReal_ofNat]
   have hfull : (∫⁻ z in CIV.unitCylinder, ‖D z‖ₑ ^ (2 : ℝ)) < ⊤ :=
     (lintegral_mono (fun z => le_add_self)).trans_lt henergy.2.1

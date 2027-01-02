@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.Logic.HOL.LogicalInduction.Market
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.Logic.HOL.LogicalInduction.Market
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
 
 /-!
 # Dynamic WM-Facing View of HOL Belief Days
@@ -20,11 +22,13 @@ Accordingly:
   closed HOL formula codes.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.HOL.LogicalInductionWorldModelBridge
 
 open Mettapedia.Logic.HOL
 open Mettapedia.Logic.HOL.LogicalInduction
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 universe u v

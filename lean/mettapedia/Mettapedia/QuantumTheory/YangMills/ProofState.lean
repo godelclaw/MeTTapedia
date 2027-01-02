@@ -2480,6 +2480,7 @@ section LocalReconstruction
 open SU2WilsonLargeField SU2WilsonSmallField SU2WilsonAssembly.ScaleTwo MeasureTheory
 open scoped BigOperators Classical
 
+attribute [local irreducible] thermalReconstructionAmplitude in
 /-- Uniform original-law covariance reconstruction and a nonconstant physical
 plaquette. The fixed constants precede every coupling and volume. -/
 theorem currentYangMillsLocalReconstruction_packet :
@@ -2617,6 +2618,7 @@ theorem currentYangMillsDepthBudget_packet :
   exact ⟨fun n j _ hβ p q => sum_scaleAbsoluteCovariance_physicalPlaquettes_le n j hβ p q,
     sum_scaleAbsoluteCovariance_self⟩
 
+attribute [local irreducible] totalAction generatedFreeEnergy in
 /-- The actual anchored Wilson map has no depth-uniform action comparison,
 even for a nonzero small-field family with fixed physical coarse spacing. -/
 theorem currentYangMillsAnchoredDepthObstruction_packet :
@@ -3249,6 +3251,7 @@ theorem currentYangMillsAveragedLocalSoft_packet :
   fun _ _ hK hδ hδsmall _ _ _ hP hB hBL U V c hlocal=>
     SU2WilsonAveragedStability.local_forceCorrected_soft_comparison hK U V hP hB hBL c hδ hδsmall hlocal
 
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity in
 /-- One explicit positive classical coefficient precedes every volume, depth and history. -/
 theorem currentYangMillsAveragedExtensiveHistory_packet :
     ∀ α : ℝ, 0<α → 0<SU2WilsonAveragedStability.localHistoryCoercivity α ∧

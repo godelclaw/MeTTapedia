@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismCanary
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismCanary
 
 /-!
 # Chapter 11 Fuzzy-Syllogism Regression Target
@@ -6,13 +8,10 @@ import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismCanary
 Dedicated build target for extended fuzzy-quantifier syllogism checks
 (`most ∘ most`, `few ∘ most`, QFM-style monotonicity/conservativity canaries).
 
-Build command:
-
-```bash
-cd lean/mettapedia
-lake build Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismRegression
-```
+Build with `lake build Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismRegression`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

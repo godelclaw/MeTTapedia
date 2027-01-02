@@ -1,8 +1,31 @@
-import Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
-import Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserComposition
-import Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
-import Metamath.ParserOperations
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
+import all Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
+public import Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
+import all Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserComposition
+import all Mettapedia.Languages.Metamath.SourceGSLTCompressedParserComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
+import all Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
+public import Metamath.ParserInvariantPreservation
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Std.Data.ByteSlice
+import all Init.Data.UInt.Basic
+
+@[expose] public section
 
 /-!
 # Reader-trace binding for the Metamath source GSLT
@@ -35,7 +58,7 @@ open Mettapedia.Languages.Metamath.SourceGSLTDerivationCorrespondence
 open Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
 open Mettapedia.Languages.Metamath.ByteSliceForInSupport
 
-private def tokenOfCall (call : TokenCall) : ByteSlice :=
+def tokenOfCall (call : TokenCall) : ByteSlice :=
   InferenceOneShotByteLog.Raw.TokenOrigin.token call.origin
 
 /-- The byte content submitted by one production-reader call. -/
@@ -72,7 +95,7 @@ private theorem readerInComment_sym (state : ParserState) (position : Pos)
   unfold ParserState.sym
   by_cases endToken : token.eqArray "$.".toAscii = true
   · simp [endToken, readerInComment]
-  · rw [if_neg endToken]
+  · rw [ite_eq_right endToken]
     unfold ParserState.withMath
     rcases mathResult : toMath token with ⟨ok, name⟩
     cases ok with
@@ -153,7 +176,7 @@ private theorem readerInComment_djvarsLoopAux (names : Array String)
   by_cases inBounds : index < names.size
   · simp only [inBounds, dite_true]
     by_cases duplicate : names[index] == token
-    · simp only [duplicate, if_true]
+    · simp only [duplicate, ite_true]
       simpa [ParserState.mkErrorFromEvidence, ParserState.withDB] using outside
     · simp only [duplicate]
       exact readerInComment_djvarsLoopAux names
@@ -236,48 +259,48 @@ theorem readerInComment_feedToken_outside_of_notOpen
     case comment inner => simp [readerInComment, modeEq] at outside
     case start =>
       simp only [ParserState.feedToken, modeEq, commentOpenFalse,
-        includeOpen, Bool.false_eq_true, if_false]
+        includeOpen, Bool.false_eq_true, ite_false]
       by_cases command : token.len == 2 && token[0]! == '$'.toUInt8
-      · rw [if_pos command]
+      · rw [ite_eq_left command]
         split <;> try rfl
         · simpa [ParserState.withDB] using outside
         · simpa [ParserState.withDB] using outside
         exact readerInComment_label state (state.mkPos offset) token outside
-      · rw [if_neg command]
+      · rw [ite_eq_right command]
         exact readerInComment_label state (state.mkPos offset) token outside
     case const seen =>
       simp only [ParserState.feedToken, modeEq, commentOpenFalse,
-        includeOpen, Bool.false_eq_true, if_false]
+        includeOpen, Bool.false_eq_true, ite_false]
       by_cases endToken : token.eqArray "$.".toAscii = true
-      · rw [if_pos endToken]
+      · rw [ite_eq_left endToken]
         cases seen with
         | false =>
             simpa [ParserState.mkErrorFromEvidence,
               ParserState.withDB] using outside
         | true => rfl
-      · rw [if_neg endToken]
+      · rw [ite_eq_right endToken]
         rfl
     case var seen =>
       simp only [ParserState.feedToken, modeEq, commentOpenFalse,
-        includeOpen, Bool.false_eq_true, if_false]
+        includeOpen, Bool.false_eq_true, ite_false]
       by_cases endToken : token.eqArray "$.".toAscii = true
-      · rw [if_pos endToken]
+      · rw [ite_eq_left endToken]
         cases seen with
         | false =>
             simpa [ParserState.mkErrorFromEvidence,
               ParserState.withDB] using outside
         | true => rfl
-      · rw [if_neg endToken]
+      · rw [ite_eq_right endToken]
         rfl
     case djvars names =>
       simp only [ParserState.feedToken, modeEq, commentOpenFalse,
-        includeOpen, Bool.false_eq_true, if_false]
+        includeOpen, Bool.false_eq_true, ite_false]
       by_cases endToken : token.eqArray "$.".toAscii = true
-      · by_cases tooShort : names.size ≤ 1
+      · by_cases tooShort : names.size < 2
         · simpa [endToken, tooShort, ParserState.mkErrorFromEvidence,
             ParserState.withDB] using outside
         · simp [endToken, tooShort, readerInComment]
-      · rw [if_neg endToken]
+      · rw [ite_eq_right endToken]
         unfold ParserState.withMath
         rcases mathResult : toMath token with ⟨ok, name⟩
         cases ok with
@@ -289,11 +312,11 @@ theorem readerInComment_feedToken_outside_of_notOpen
               (state.mkPos offset) name outside
     case math symbols parser =>
       simp only [ParserState.feedToken, modeEq, commentOpenFalse,
-        includeOpen, Bool.false_eq_true, if_false]
+        includeOpen, Bool.false_eq_true, ite_false]
       by_cases delimiter : token.eqArray parser.k.delim = true
-      · rw [if_pos delimiter]
+      · rw [ite_eq_left delimiter]
         exact readerInComment_feedTokens state symbols parser outside
-      · rw [if_neg delimiter]
+      · rw [ite_eq_right delimiter]
         unfold ParserState.withMath
         rcases mathResult : toMath token with ⟨ok, name⟩
         cases ok with
@@ -327,9 +350,9 @@ theorem readerInComment_feedToken_outside_of_notOpen
                         ParserState.withDB] using outside
     case label position label =>
       simp only [ParserState.feedToken, modeEq, commentOpenFalse,
-        includeOpen, Bool.false_eq_true, if_false]
+        includeOpen, Bool.false_eq_true, ite_false]
       by_cases command : token.len == 2 && token[0]! == '$'.toUInt8
-      · rw [if_pos command]
+      · rw [ite_eq_left command]
         split <;> try rfl
         simpa [ParserState.mkErrorFromEvidence,
           ParserState.withDB] using outside
@@ -339,11 +362,11 @@ theorem readerInComment_feedToken_outside_of_notOpen
       have resumeOutside : readerInComment resume = false := by
         simpa [modeEq, readerInComment] using outside
       simp only [ParserState.feedToken, modeEq, commentOpenFalse,
-        includeOpen, Bool.false_eq_true, if_false]
+        includeOpen, Bool.false_eq_true, ite_false]
       by_cases closeToken : token.eqArray "$]".toAscii = true
       · simpa [closeToken, ParserState.mkErrorFromEvidence,
           ParserState.withDB] using outside
-      · rw [if_neg closeToken]
+      · rw [ite_eq_right closeToken]
         cases pathResult : ParserState.normalizeIncludePath
             state.db.config.literalIncludePaths state.sourceFile
             (ParserState.includePathFromToken token).1 with
@@ -359,22 +382,22 @@ theorem readerInComment_feedToken_outside_of_notOpen
       have resumeOutside : readerInComment resume = false := by
         simpa [modeEq, readerInComment] using outside
       simp only [ParserState.feedToken, modeEq, commentOpenFalse,
-        includeOpen, Bool.false_eq_true, if_false]
+        includeOpen, Bool.false_eq_true, ite_false]
       by_cases closeToken : token.eqArray "$]".toAscii = true
       · simp [closeToken, resumeOutside, ParserState.requestInclude]
       · simpa [closeToken, ParserState.mkErrorFromEvidence,
           ParserState.withDB] using outside
     case proof proof =>
       simp only [ParserState.feedToken, modeEq, commentOpenFalse,
-        includeOpen, Bool.false_eq_true, if_false]
+        includeOpen, Bool.false_eq_true, ite_false]
       let cleared : ParserState := { state with tokp := default }
       by_cases endToken : token.eqArray "$.".toAscii = true
-      · rw [if_pos endToken]
+      · rw [ite_eq_left endToken]
         have finished :=
           Metamath.ParserOps.finishProof_tokp_start cleared proof
         rw [finished]
         rfl
-      · rw [if_neg endToken]
+      · rw [ite_eq_right endToken]
         exact readerInComment_feedProof cleared token proof (by rfl)
 
 /-- The literal comment opener is the unique transition from an outside mode
@@ -407,7 +430,24 @@ theorem feedToken_commentInterior
     (notClose : token.eqArray "$)".toAscii ≠ true)
     (notOpen : token.eqArray "$(".toAscii ≠ true) :
     (state.feedToken offset token).tokp = .comment inner := by
-  simp [ParserState.feedToken, commentMode, notClose, notOpen]
+  simp [ParserState.feedToken, commentMode, notClose, notOpen,
+    ParserState.mkErrorFromEvidence, ParserState.withDB]
+  split_ifs <;> cases firstNonSourceByte? token <;> simp [commentMode]
+
+/-- In every mode, a successful comment call other than the closing
+delimiter preserves the full state.  Enforced text checks cannot take an
+error branch on success; ignored text is returned unchanged directly. -/
+theorem feedToken_commentNonClose_eq_of_errorFree
+    (state : ParserState) (offset : Nat) (token : ByteSlice)
+    (inner : TokenParser) (commentMode : state.tokp = .comment inner)
+    (notClose : token.eqArray "$)".toAscii ≠ true)
+    (errorFree : (state.feedToken offset token).db.error? = none) :
+    state.feedToken offset token = state := by
+  simp only [ParserState.feedToken, commentMode, ite_eq_right notClose] at errorFree ⊢
+  split_ifs at errorFree ⊢ <;>
+    cases found : firstNonSourceByte? token <;>
+      simp_all [ParserState.mkErrorFromEvidence, ParserState.withDB,
+        DB.mkErrorFromEvidence, DB.mkErrorWithEvidence]
 
 /-- The production delimiter test is exactly the source comment-open byte
 word; no string conversion participates in the comparison. -/
@@ -725,8 +765,8 @@ theorem checkBytesCoreLogged_callContentsAgree
     simpa [run.db_eq] using errorFree
   have feedErrorFree : run.feedRun.final.db.error? = none :=
     doneTrace_before_errorFree run.doneRun.trace doneErrorFree
-  obtain ⟨finalMode, finalCharp, finalBound, _⟩ :=
-    feedAllLogged_normalizedSpans_complete fileId bytes config feedErrorFree
+  obtain ⟨finalMode, finalCharp, finalBound⟩ :=
+    feedAllLogged_finalCharp bytes config feedErrorFree
   intro call member
   rw [run.calls_eq] at member
   rcases List.mem_append.mp member with feedMember | doneMember
@@ -838,7 +878,7 @@ theorem CallModeTrace.significantLocatedCalls_eq_stripComments
             have tokenOpen :
                 (tokenOfCall call).eqArray "$(".toAscii = true :=
               (callCommentOpen_iff call).2 openBytes
-            simp only [stripComments, spanOpen, if_true] at stripped
+            simp only [stripComments, spanOpen, ite_true] at stripped
             have afterEq : call.after.tokp = .comment initial := by
               rw [call.after_eq]
               simpa [beforeEq] using
@@ -864,14 +904,14 @@ theorem CallModeTrace.significantLocatedCalls_eq_stripComments
                       (normalizedCallSpan fileId call) = commentCloseBytes := by
                 rw [← headContent]
                 exact closeBytes
-              rw [stripComments, if_neg spanOpen, if_pos spanClose] at stripped
+              rw [stripComments, ite_eq_right spanOpen, ite_eq_left spanClose] at stripped
               cases stripped
             · have spanClose :
                   spanBytes bytes.data.toList
                       (normalizedCallSpan fileId call) ≠ commentCloseBytes := by
                 intro equality
                 exact closeBytes (headContent.trans equality)
-              rw [stripComments, if_neg spanOpen, if_neg spanClose] at stripped
+              rw [stripComments, ite_eq_right spanOpen, ite_eq_right spanClose] at stripped
               cases tailStrip : stripComments bytes.data.toList
                   (calls.map (normalizedCallSpan fileId)) false openSite with
               | rejected rejection =>
@@ -910,7 +950,7 @@ theorem CallModeTrace.significantLocatedCalls_eq_stripComments
             have tokenClose :
                 (tokenOfCall call).eqArray "$)".toAscii = true :=
               (callCommentClose_iff call).2 closeBytes
-            simp only [stripComments, spanClose, if_true] at stripped
+            simp only [stripComments, spanClose, ite_true] at stripped
             have afterEq : call.after.tokp = inner := by
               rw [call.after_eq]
               exact feedToken_commentClose call.before
@@ -928,16 +968,16 @@ theorem CallModeTrace.significantLocatedCalls_eq_stripComments
                     (normalizedCallSpan fileId call) ≠ commentCloseBytes := by
               intro equality
               exact closeBytes (headContent.trans equality)
-            rw [stripComments, if_neg spanClose] at stripped
+            rw [stripComments, ite_eq_right spanClose] at stripped
             by_cases badInterior :
                 (spanBytes bytes.data.toList
                     (normalizedCallSpan fileId call) = commentOpenBytes ||
                   containsCommentSeq
                     (spanBytes bytes.data.toList
                       (normalizedCallSpan fileId call)) : Bool)
-            · rw [if_pos badInterior] at stripped
+            · rw [ite_eq_left badInterior] at stripped
               cases stripped
-            · rw [if_neg badInterior] at stripped
+            · rw [ite_eq_right badInterior] at stripped
               have spanNotOpen :
                   spanBytes bytes.data.toList
                       (normalizedCallSpan fileId call) ≠ commentOpenBytes := by
@@ -1027,14 +1067,14 @@ theorem significantLocatedCalls_text
 
 /-- **Constructed monolithic same-source binding.** If the source comment
 GSLT accepts the authored scanner output and the shipped core reader accepts
-the same byte array, its retained located calls are exactly that source
-output. -/
+the same byte array in the same mode, its retained located calls are exactly
+that source output. -/
 theorem checkBytesCoreLogged_significantLocatedCalls_eq_stripComments
     (fileId : String) (bytes : ByteArray) (config : ModeConfig := {})
     (errorFree : (checkBytesCoreLogged bytes config).db.error? = none)
     {openSite : LocatedByteSpan} {output : List LocatedByteSpan}
     (stripped : stripComments bytes.data.toList
-      (tokenizeIncrementally fileId bytes) false openSite = .ok output) :
+      (tokenizeIncrementally fileId bytes config) false openSite = .ok output) :
     (checkBytesCoreLogged bytes config).calls.filterMap
         (significantLocatedCall? fileId) =
       output.map (locatedSpan bytes) := by
@@ -1048,16 +1088,16 @@ theorem checkBytesCoreLogged_significantLocatedCalls_eq_stripComments
     (checkBytesCoreLogged_callContentsAgree fileId bytes config errorFree)
     stripped
 
-/-- **Exact raw same-buffer binding.** On successful input, the shipped
-reader's chronological calls, including comment tokens, are exactly the
-located occurrences generated from the authored raw-byte scanner.  Both span
-identity and token content are derived; no ordered-token equality is supplied
-to this theorem. -/
+/-- **Exact raw same-buffer binding.** In every mode and on successful input,
+the shipped reader's chronological calls, including comment tokens, are
+exactly the occurrences generated from the same-mode authored raw-byte
+scanner.  Both span identity and token content are derived; no ordered-token
+equality is supplied to this theorem. -/
 theorem checkBytesCoreLogged_locatedCalls_eq_incrementalScanner
     (fileId : String) (bytes : ByteArray) (config : ModeConfig := {})
     (errorFree : (checkBytesCoreLogged bytes config).db.error? = none) :
     (checkBytesCoreLogged bytes config).calls.map (locatedCall fileId) =
-      (tokenizeIncrementally fileId bytes).map (locatedSpan bytes) := by
+      (tokenizeIncrementally fileId bytes config).map (locatedSpan bytes) := by
   have spans := checkBytesCoreLogged_eq_incrementalGSLTScanner
     fileId bytes config errorFree
   rw [← spans]
@@ -1094,7 +1134,7 @@ theorem checkBytesLogged_locatedCalls_eq_incrementalScanner
     (fileId : String) (bytes : ByteArray) (config : ModeConfig := {})
     (errorFree : (checkBytesLogged bytes config).db.error? = none) :
     (checkBytesLogged bytes config).calls.map (locatedCall fileId) =
-      (tokenizeIncrementally fileId bytes).map (locatedSpan bytes) := by
+      (tokenizeIncrementally fileId bytes config).map (locatedSpan bytes) := by
   rw [checkBytesLogged_calls_eq_core bytes config]
   have coreErrorFree :
       (checkBytesLogged bytes config).coreRun.db.error? = none :=
@@ -1111,7 +1151,7 @@ theorem checkBytesLogged_significantLocatedCalls_eq_stripComments
     (errorFree : (checkBytesLogged bytes config).db.error? = none)
     {openSite : LocatedByteSpan} {output : List LocatedByteSpan}
     (stripped : stripComments bytes.data.toList
-      (tokenizeIncrementally fileId bytes) false openSite = .ok output) :
+      (tokenizeIncrementally fileId bytes config) false openSite = .ok output) :
     (checkBytesLogged bytes config).calls.filterMap
         (significantLocatedCall? fileId) =
       output.map (locatedSpan bytes) := by
@@ -1406,3 +1446,5 @@ example (errorFree : (checkBytesLogged bindingFixtureBytes).db.error? = none) :
   exact different (forgedEquality.trans sourceEquality.symm)
 
 end Mettapedia.Languages.Metamath.SourceGSLTReaderTraceBinding
+
+end

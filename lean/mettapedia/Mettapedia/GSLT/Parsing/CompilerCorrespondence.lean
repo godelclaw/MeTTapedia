@@ -1,4 +1,7 @@
-import Mathlib.Data.Set.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Scannerless syntax-GSLT compiler correspondence
@@ -14,6 +17,8 @@ Guards and packed-forest sharing are subsequent conservative extensions of
 this core.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Parsing.CompilerCorrespondence
 
 abbrev Codepoint := Nat
@@ -25,7 +30,8 @@ inductive SourceSymbol where
   | exact (codepoint : Codepoint)
   | any
   | call (category : Category)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.SourceSymbol
 
 /-- One normalized source rule.  `sourceRule` is the identity of the admitted
 Horn rule from which the stream path was recovered. -/
@@ -33,13 +39,15 @@ structure SourceRule where
   sourceRule : RuleId
   category : Category
   symbols : List SourceSymbol
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.SourceRule
 
 /-- The normalized source fragment selected from one admitted presentation. -/
-structure SourcePresentation where
+structure SourceDefinition where
   start : Category
   rules : List SourceRule
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.SourceDefinition
 
 /-- Language-neutral symbols consumed by the packed parser plan. -/
 inductive CompiledSymbol where
@@ -47,7 +55,8 @@ inductive CompiledSymbol where
   | anyTerminal
   | oneOfTerminal (codepoints : List Codepoint)
   | nonterminal (category : Category)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.CompiledSymbol
 
 /-- One production in the compiled grammar IR. -/
 structure CompiledProduction where
@@ -55,20 +64,22 @@ structure CompiledProduction where
   category : Category
   symbols : List CompiledSymbol
   sourceRule : RuleId
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.CompiledProduction
 
 /-- The language-neutral grammar IR consumed by packed backends. -/
 structure CompiledGrammar where
   start : Category
   productions : List CompiledProduction
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.CompiledGrammar
 
 /-- Parse trees retain terminals and the exact source-rule identity. -/
 inductive ParseTree where
   | terminal (codepoint : Codepoint)
   | node (sourceRule : RuleId) (category : Category)
       (children : List ParseTree)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.ParseTree
 
 def compileSymbol : SourceSymbol → CompiledSymbol
   | .exact codepoint => .terminal codepoint
@@ -82,13 +93,13 @@ def compileRule (rule : SourceRule) : CompiledProduction :=
     sourceRule := rule.sourceRule }
 
 /-- Structural compilation of the normalized source fragment. -/
-def compile (presentation : SourcePresentation) : CompiledGrammar :=
+def compile (presentation : SourceDefinition) : CompiledGrammar :=
   { start := presentation.start
     productions := presentation.rules.map compileRule }
 
 mutual
   /-- Ordinary source-rule evaluation for the normalized Horn stream core. -/
-  inductive SourceDerives (presentation : SourcePresentation) :
+  inductive SourceDerives (presentation : SourceDefinition) :
       Category → List Codepoint → ParseTree → Prop where
     | apply (rule : SourceRule)
         (member : rule ∈ presentation.rules)
@@ -97,7 +108,7 @@ mutual
           (.node rule.sourceRule rule.category children)
 
   /-- Left-to-right evaluation of a source-rule stream path. -/
-  inductive SourceBodyDerives (presentation : SourcePresentation) :
+  inductive SourceBodyDerives (presentation : SourceDefinition) :
       List SourceSymbol → List Codepoint → List ParseTree → Prop where
     | nil : SourceBodyDerives presentation [] [] []
     | exact
@@ -150,8 +161,8 @@ mutual
 end
 
 mutual
-  private def preserveDerivation
-      {presentation : SourcePresentation} {category input tree}
+  private theorem preserveDerivation
+      {presentation : SourceDefinition} {category input tree}
       (derivation : SourceDerives presentation category input tree) :
       CompiledDerives (compile presentation) category input tree :=
     match derivation with
@@ -160,8 +171,8 @@ mutual
           (List.mem_map.mpr ⟨rule, member, rfl⟩)
           (preserveBody body)
 
-  private def preserveBody
-      {presentation : SourcePresentation} {symbols input children}
+  private theorem preserveBody
+      {presentation : SourceDefinition} {symbols input children}
       (derivation : SourceBodyDerives presentation symbols input children) :
       CompiledBodyDerives (compile presentation)
         (symbols.map compileSymbol) input children :=
@@ -176,14 +187,14 @@ end
 /-- Preservation: every normalized syntax-GSLT result is represented by the
 compiled grammar. -/
 theorem compile_preserves
-    {presentation : SourcePresentation} {category input tree}
+    {presentation : SourceDefinition} {category input tree}
     (derivation : SourceDerives presentation category input tree) :
     CompiledDerives (compile presentation) category input tree :=
   preserveDerivation derivation
 
 mutual
-  private def reflectDerivation
-      {presentation : SourcePresentation} {category input tree}
+  private theorem reflectDerivation
+      {presentation : SourceDefinition} {category input tree}
       (derivation : CompiledDerives (compile presentation) category input tree) :
       SourceDerives presentation category input tree :=
     match derivation with
@@ -193,8 +204,8 @@ mutual
         subst production
         exact .apply rule ruleMember (reflectBody body)
 
-  private def reflectBody
-      {presentation : SourcePresentation} {symbols input children}
+  private theorem reflectBody
+      {presentation : SourceDefinition} {symbols input children}
       (derivation : CompiledBodyDerives (compile presentation)
         (symbols.map compileSymbol) input children) :
       SourceBodyDerives presentation symbols input children :=
@@ -209,7 +220,7 @@ end
 /-- Reflection: every compiled derivation comes from the normalized source
 presentation. -/
 theorem compile_reflects
-    {presentation : SourcePresentation} {category input tree}
+    {presentation : SourceDefinition} {category input tree}
     (derivation : CompiledDerives (compile presentation) category input tree) :
     SourceDerives presentation category input tree :=
   reflectDerivation derivation
@@ -338,14 +349,14 @@ structure TerminalCompaction (raw compacted : CompiledGrammar) : Prop where
         rawProduction.sourceRule = compactedProduction.sourceRule ∧
         rawProduction.symbols = rawSymbols
 
-private def forwardCompactionMatch
+def forwardCompactionMatch
     (rawProduction compactedProduction : CompiledProduction) : Bool :=
   decide (
     compactedProduction.category = rawProduction.category ∧
     compactedProduction.sourceRule = rawProduction.sourceRule ∧
     rawProduction.symbols ∈ expandSymbols compactedProduction.symbols)
 
-private def backwardCompactionMatch
+def backwardCompactionMatch
     (rawProduction compactedProduction : CompiledProduction)
     (rawSymbols : List CompiledSymbol) : Bool :=
   decide (
@@ -353,7 +364,7 @@ private def backwardCompactionMatch
     rawProduction.sourceRule = compactedProduction.sourceRule ∧
     rawProduction.symbols = rawSymbols)
 
-/-- Executable, finite validation of the terminal-compaction contract.  Every
+/-- Executable, finite validation of the terminal-compaction criterion.  Every
 finite-set choice is expanded and checked against a real raw production. -/
 def validateTerminalCompaction
     (raw compacted : CompiledGrammar) : Bool :=
@@ -367,7 +378,7 @@ def validateTerminalCompaction
         backwardCompactionMatch rawProduction compactedProduction rawSymbols)
 
 /-- Validator soundness: executable acceptance constructs the full relational
-compaction contract used by preservation, reflection, and certificate replay. -/
+compaction criterion used by preservation, reflection, and certificate replay. -/
 theorem validateTerminalCompaction_sound
     {raw compacted : CompiledGrammar}
     (accepted : validateTerminalCompaction raw compacted = true) :
@@ -416,7 +427,7 @@ theorem validateTerminalCompaction_complete
     exact ⟨rawProduction, rawMember, categoryEq, sourceRuleEq, symbolsEq⟩
 
 /-- Executable validation is equivalent to the relational terminal-compaction
-contract. -/
+criterion. -/
 theorem validateTerminalCompaction_iff
     {raw compacted : CompiledGrammar} :
     validateTerminalCompaction raw compacted = true ↔
@@ -424,7 +435,7 @@ theorem validateTerminalCompaction_iff
   ⟨validateTerminalCompaction_sound, validateTerminalCompaction_complete⟩
 
 mutual
-  private def preserveCompactedDerivation
+  private theorem preserveCompactedDerivation
       {raw compacted : CompiledGrammar}
       (witness : TerminalCompaction raw compacted)
       {category input tree}
@@ -438,7 +449,7 @@ mutual
         simpa [categoryEq, sourceRuleEq] using
           CompiledDerives.apply compactedProduction compactedMember compactedBody
 
-  private def preserveCompactedBody
+  private theorem preserveCompactedBody
       {raw compacted : CompiledGrammar}
       (witness : TerminalCompaction raw compacted)
       {rawSymbols compactedSymbols input children}
@@ -470,7 +481,7 @@ theorem terminalCompaction_preserves
   preserveCompactedDerivation witness derivation
 
 mutual
-  private def reflectCompactedDerivation
+  private theorem reflectCompactedDerivation
       {raw compacted : CompiledGrammar}
       (witness : TerminalCompaction raw compacted)
       {category input tree}
@@ -487,7 +498,7 @@ mutual
         simpa [categoryEq, sourceRuleEq] using
           CompiledDerives.apply rawProduction rawMember rawBody
 
-  private def reflectCompactedBody
+  private theorem reflectCompactedBody
       {raw compacted : CompiledGrammar}
       (witness : TerminalCompaction raw compacted)
       {compactedSymbols input children}
@@ -530,12 +541,12 @@ theorem terminalCompaction_reflects
   reflectCompactedDerivation witness derivation
 
 /-- The complete source may-set at the declared start category. -/
-def sourceResults (presentation : SourcePresentation) (input : List Codepoint) :
+def sourceResults (presentation : SourceDefinition) (input : List Codepoint) :
     Set ParseTree :=
   { tree | SourceDerives presentation presentation.start input tree }
 
 /-- The complete compiled may-set at the declared start category. -/
-def compiledResults (presentation : SourcePresentation) (input : List Codepoint) :
+def compiledResults (presentation : SourceDefinition) (input : List Codepoint) :
     Set ParseTree :=
   { tree | CompiledDerives (compile presentation) presentation.start input tree }
 
@@ -562,7 +573,7 @@ theorem terminalCompaction_result_set_agreement
 
 /-- Complete bounded result-set agreement for the normalized compiler core. -/
 theorem complete_result_set_agreement
-    (presentation : SourcePresentation) (input : List Codepoint) :
+    (presentation : SourceDefinition) (input : List Codepoint) :
     compiledResults presentation input = sourceResults presentation input := by
   ext tree
   constructor
@@ -575,7 +586,7 @@ def Ambiguous (results : Set ParseTree) : Prop :=
 
 /-- Compilation preserves and reflects ambiguity, not merely acceptance. -/
 theorem ambiguity_agreement
-    (presentation : SourcePresentation) (input : List Codepoint) :
+    (presentation : SourceDefinition) (input : List Codepoint) :
     Ambiguous (compiledResults presentation input) ↔
       Ambiguous (sourceResults presentation input) := by
   rw [complete_result_set_agreement]
@@ -598,7 +609,7 @@ inductive Certificate where
   | terminal (codepoint : Codepoint) (start stop : Nat)
   | node (sourceRule : RuleId) (category : Category) (start stop : Nat)
       (children : List Certificate)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.Certificate
 
 def Certificate.start : Certificate → Nat
   | .terminal _ start _ => start
@@ -667,7 +678,7 @@ mutual
 end
 
 mutual
-  private def certificateReplayCompiledSound
+  private theorem certificateReplayCompiledSound
       {grammar : CompiledGrammar} {fullInput certificate category consumed tree}
       (replay : CertificateReplays grammar fullInput certificate category consumed tree) :
       CompiledDerives grammar category consumed tree :=
@@ -675,7 +686,7 @@ mutual
     | .node production member body =>
         .apply production member (certificateBodyCompiledSound body)
 
-  private def certificateBodyCompiledSound
+  private theorem certificateBodyCompiledSound
       {grammar : CompiledGrammar} {fullInput symbols consumed start stop certificates trees}
       (replay : CertificateBodyReplays grammar fullInput symbols consumed
         start stop certificates trees) :
@@ -707,14 +718,14 @@ theorem grammar_certificate_replay_sound
   certificateReplayCompiledSound replay.1
 
 /-- Exact root-coverage replay against the direct structural compilation. -/
-def RootCertificateReplays (presentation : SourcePresentation)
+def RootCertificateReplays (presentation : SourceDefinition)
     (input : List Codepoint) (certificate : Certificate) (tree : ParseTree) : Prop :=
   GrammarRootCertificateReplays (compile presentation) input certificate tree
 
 /-- Certificate replay soundness: a root certificate accepted against the
 compiled plan reconstructs an ordinary source-presentation derivation. -/
 theorem certificate_replay_sound
-    {presentation : SourcePresentation} {input certificate tree}
+    {presentation : SourceDefinition} {input certificate tree}
     (replay : RootCertificateReplays presentation input certificate tree) :
     SourceDerives presentation presentation.start input tree := by
   exact compile_reflects (certificateReplayCompiledSound replay.1)
@@ -722,7 +733,7 @@ theorem certificate_replay_sound
 /-- Certificate replay remains source-sound after checked finite-terminal-set
 compaction. -/
 theorem compacted_certificate_replay_sound
-    {presentation : SourcePresentation} {compacted : CompiledGrammar}
+    {presentation : SourceDefinition} {compacted : CompiledGrammar}
     {input certificate tree}
     (witness : TerminalCompaction (compile presentation) compacted)
     (replay : GrammarRootCertificateReplays compacted input certificate tree) :
@@ -735,7 +746,7 @@ theorem compacted_certificate_replay_sound
 
 /-! ## Executable toy witnesses -/
 
-def toyPresentation : SourcePresentation :=
+def toyPresentation : SourceDefinition :=
   { start := "start"
     rules :=
       [{ sourceRule := "left", category := "start",
@@ -755,7 +766,7 @@ def toyLeftCertificate : Certificate :=
 def toyWrongSpanCertificate : Certificate :=
   .node "left" "start" 1 2 [.terminal 97 1 2]
 
-def wildcardPresentation : SourcePresentation :=
+def wildcardPresentation : SourceDefinition :=
   { start := "start"
     rules :=
       [{ sourceRule := "wild", category := "start", symbols := [.any] }] }
@@ -765,7 +776,7 @@ def wildcardCertificate (codepoint : Codepoint) : Certificate :=
 
 /-- Two exact source alternatives with one source-rule identity, matching the
 shape admitted by the production compiler's terminal-choice compactor. -/
-def terminalFamilyPresentation : SourcePresentation :=
+def terminalFamilyPresentation : SourceDefinition :=
   { start := "start"
     rules :=
       [{ sourceRule := "letter", category := "start",

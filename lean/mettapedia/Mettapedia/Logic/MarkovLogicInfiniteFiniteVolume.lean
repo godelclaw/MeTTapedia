@@ -1,5 +1,7 @@
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mettapedia.Logic.MarkovLogicInfiniteSpecification
+module
+
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mettapedia.Logic.MarkovLogicInfiniteSpecification
 
 /-!
 # Infinite MLN Finite-Volume Query Locality
@@ -9,6 +11,9 @@ finite constraint queries are local.  In particular, if all queried atoms lie in
 a finite region `Λ`, then evaluating the query on a patched world depends only
 on the local assignment on `Λ`, not on the boundary condition outside `Λ`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
 
@@ -134,9 +139,9 @@ theorem finiteVolumeQueryMass_le_partition
   unfold finiteVolumeQueryMass InfiniteGroundMLNSpec.finiteVolumePartition
   refine Finset.sum_le_sum ?_
   intro x hx
-  by_cases hsat : satisfiesConstraints x q
-  · simp [hsat]
-  · simp [hsat]
+  split
+  · exact le_refl _
+  · exact zero_le
 
 theorem finiteVolumePartition_ne_top
     {Atom ClauseId : Type*} [DecidableEq Atom] [DecidableEq ClauseId]
@@ -149,12 +154,12 @@ theorem finiteVolumePartition_ne_top
     intro x hx
     exact M.finiteVolumeWeight_ne_top Λ x ξ)
 
-/-- Local finite-volume probabilities packaged as `MassSemantics`. -/
+/-- Local finite-volume probabilities packaged as `Mettapedia.ProbabilityTheory.MassSemantics`. -/
 noncomputable def finiteVolumeMassSemantics
     {Atom ClauseId : Type*} [DecidableEq Atom] [DecidableEq ClauseId]
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom) :
-    MassSemantics (LocalConstraintQuery Atom Λ) where
+    Mettapedia.ProbabilityTheory.MassSemantics (LocalConstraintQuery Atom Λ) where
   queryMass := finiteVolumeQueryMass M Λ ξ
   totalMass := M.finiteVolumePartition Λ ξ
   queryMass_le_total := finiteVolumeQueryMass_le_partition M Λ ξ

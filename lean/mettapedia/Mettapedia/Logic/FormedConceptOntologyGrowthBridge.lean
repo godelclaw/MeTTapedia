@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.KR.ConceptClosure.FormedConceptFixpointClosureBridge
-import Mettapedia.Logic.MarkovLogicOntologyGrowth
+module
+
+public import Mettapedia.PLN.Bridges.KR.ConceptClosure.FormedConceptFixpointClosureBridge
+public import Mettapedia.Logic.MarkovLogicOntologyGrowth
 
 /-!
 # Formed Concept ↔ Ontology-Growth Bridge
@@ -16,12 +18,15 @@ family is preserved under the growth step. Generic WM consequence closure can
 then be re-applied on the grown side without re-proving the semantic slice.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.FormedConceptOntologyGrowthBridge
 
 open Mettapedia.Logic
 open Mettapedia.KR.ConceptGeometry
 open Mettapedia.Logic.MarkovLogicClauseFactorGraph
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 open Mettapedia.PLN.Bridges.KR.ConceptClosure
 open Mettapedia.Logic.MarkovLogicAbstract

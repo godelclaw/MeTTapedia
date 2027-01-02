@@ -59,7 +59,11 @@ theorem ae_coordinate_differentiable (gamma : ℝ) (hg : 0 < gamma)
   have hf := continuous_localProjector gamma hg chi modes u
     (summable_fourierMoment_of_le u (by omega : 1 ≤ 2) hu)
   have hjoint : Continuous (fun z : T3 × ℝ ↦ localProjector gamma chi modes u (z.1 + coordinateShift j z.2)) :=
-    hf.comp (continuous_fst.add ((continuous_coordinateShift j).comp continuous_snd))
+    by
+      have hq : Continuous (fun z : T3 × ℝ ↦ z.1 + coordinateShift j z.2) :=
+        continuous_fst.add ((continuous_coordinateShift j).comp continuous_snd)
+      have h := hf.comp hq
+      simpa only [Function.comp_def] using! h
   have hm := measurableSet_of_differentiableAt_with_param ℝ
     (f := fun x h ↦ localProjector gamma chi modes u (x + coordinateShift j h)) hjoint
   have hm0 := hm.preimage (show Measurable (fun x : T3 ↦ (x, (0 : ℝ))) from
@@ -115,7 +119,11 @@ theorem stronglyMeasurable_coordinateDerivative (gamma : ℝ) (hg : 0 < gamma)
     StronglyMeasurable (coordinateDerivative gamma chi modes u j) := by
   have hf := continuous_localProjector gamma hg chi modes u hu
   have hjoint : Continuous (fun z : T3 × ℝ ↦ localProjector gamma chi modes u (z.1 + coordinateShift j z.2)) :=
-    hf.comp (continuous_fst.add ((continuous_coordinateShift j).comp continuous_snd))
+    by
+      have hq : Continuous (fun z : T3 × ℝ ↦ z.1 + coordinateShift j z.2) :=
+        continuous_fst.add ((continuous_coordinateShift j).comp continuous_snd)
+      have h := hf.comp hq
+      simpa only [Function.comp_def] using! h
   exact Continuous.stronglyMeasurable_deriv_const
     (f := fun x h ↦ localProjector gamma chi modes u (x + coordinateShift j h)) hjoint 0
 

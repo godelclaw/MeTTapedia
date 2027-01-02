@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mathlib.Data.Finmap
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mathlib.Data.Finmap
 
 /-!
 # MeTTaCore Bindings
@@ -19,6 +22,8 @@ specification. Bindings track variable-to-value assignments and variable equalit
 * [Hyperon Experimental Spec](https://trueagi-io.github.io/hyperon-experimental/metta/)
 * Meta-MeTTa paper: bindings as multisets
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 
@@ -157,7 +162,7 @@ theorem single_resolve_nonvar (v : String) (a : Atom) (fuel : Nat) (hfuel : fuel
     simp only [beq_self_eq_true, ↓reduceIte]
     cases a with
     | symbol _ => rfl
-    | var _ => simp [Atom.isVariable] at hnotvar
+    | var _ => exact (hnotvar rfl).elim
     | grounded _ => rfl
     | expression _ => rfl
 

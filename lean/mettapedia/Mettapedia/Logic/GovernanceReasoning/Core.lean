@@ -1,5 +1,8 @@
-import Mettapedia.Logic.ModalMuCalculus
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.ModalMuCalculus
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Governance Reasoning: Core Types and Deontic Traditional Scheme
@@ -24,10 +27,12 @@ and the Deontic Traditional Scheme (DTS), based on the governance-reasoning-engi
 - governance-reasoning-engine (Formal-Methods-Group)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.GovernanceReasoning.Core
 
 open Mettapedia.Logic.ModalMuCalculus
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 /-! ## §1 Thematic Roles (ISO 24617-4)
 
@@ -52,7 +57,9 @@ inductive ThematicRole where
   | manner      -- How the eventuality occurs
   | purpose     -- Intended objective
   | condition   -- Precondition or constraint
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Core.ThematicRole
+deriving instance Inhabited for _root_.Mettapedia.Logic.GovernanceReasoning.Core.ThematicRole
 
 /-! ## §2 Eventuality, ct-triple, meta-triple
 
@@ -112,7 +119,7 @@ structure CTTriple (Entity Pred : Type*) where
   subject : Entity
   predicate : Pred
   object : Entity
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Core.CTTriple
 
 /-- Meta-triple: reified assertion with an identity tag for higher-order reasoning.
     Matches `(meta-triple $id $a $b $c)` from `governance-reasoning-engine/base/triple.metta`. -/
@@ -121,7 +128,7 @@ structure MetaTriple (Id Entity Pred : Type*) where
   subject : Entity
   predicate : Pred
   object : Entity
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Core.MetaTriple
 
 namespace MetaTriple
 
@@ -151,7 +158,9 @@ inductive DeonticModality where
   | permitted
   | forbidden
   | optional
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Core.DeonticModality
+deriving instance Inhabited for _root_.Mettapedia.Logic.GovernanceReasoning.Core.DeonticModality
 
 /-- The Deontic Traditional Scheme over a proposition type `P`.
 
@@ -298,7 +307,9 @@ inductive DeonticAct where
   | permitted
   | forbidden
   | optional
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Core.DeonticAct
+deriving instance Inhabited for _root_.Mettapedia.Logic.GovernanceReasoning.Core.DeonticAct
 
 /-- Obligation formula: □_OB φ ("in all deontically ideal worlds, φ holds"). -/
 def obFormula (φ : Formula DeonticAct 0) : Formula DeonticAct 0 :=
@@ -328,7 +339,7 @@ theorem dts_ob_pe_modal {S : Type*} (lts : LTS S DeonticAct)
     satisfies lts ρ (obFormula φ) s →
     satisfies lts ρ (peFormula φ) s := by
   intro hbox
-  simp only [obFormula, peFormula, satisfies, LTS.successors, Set.mem_setOf_eq] at *
+  simp only [obFormula, peFormula, satisfies, LTS.successors, Set.mem_ofPred_eq] at *
   obtain ⟨s', hs'⟩ := htotal s
   exact ⟨s', hser s s' hs', hbox s' hs'⟩
 
@@ -342,7 +353,7 @@ theorem rexist_reflexive_bridge {S : Type*} (lts : LTS S DeonticAct)
     satisfies lts ρ (rexistFormula φ) s →
     satisfies lts ρ φ s := by
   intro hbox
-  simp only [rexistFormula, satisfies, LTS.successors, Set.mem_setOf_eq] at hbox
+  simp only [rexistFormula, satisfies, LTS.successors, Set.mem_ofPred_eq] at hbox
   exact hbox s (hrefl s)
 
 /-- Diamond-box duality instantiated for the obligatory action. -/

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RewriteSystem
-import Mathlib.GroupTheory.GroupAction.Basic
+module
+
+public import Mettapedia.OSLF.Framework.RewriteSystem
+public import Mathlib.GroupTheory.GroupAction.Basic
 
 /-!
 # Observational Quotients: Independence + Symmetry Parameters
@@ -16,6 +18,8 @@ observations" style used in OSLF/GSLT workflows:
 The design is intentionally compact so concrete systems (GF, PLN, ρ-calculus,
 etc.) can instantiate and extend it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -53,12 +57,10 @@ namespace OrbitRel
 
 variable {Γ α : Type*} [Group Γ] (A : SymmetryAction Γ α)
 
-theorem refl : Reflexive (OrbitRel A) := by
-  intro x
-  exact ⟨1, A.one_act x⟩
+theorem refl (x : α) : OrbitRel A x x :=
+  ⟨1, A.one_act x⟩
 
-theorem symm : Symmetric (OrbitRel A) := by
-  intro x y hxy
+theorem symm {x y : α} (hxy : OrbitRel A x y) : OrbitRel A y x := by
   rcases hxy with ⟨g, rfl⟩
   refine ⟨g⁻¹, ?_⟩
   calc
@@ -67,20 +69,14 @@ theorem symm : Symmetric (OrbitRel A) := by
     _ = A.act 1 x := by simp
     _ = x := A.one_act x
 
-theorem trans : Transitive (OrbitRel A) := by
-  intro x y z hxy hyz
+theorem trans {x y z : α} (hxy : OrbitRel A x y) (hyz : OrbitRel A y z) : OrbitRel A x z := by
   rcases hxy with ⟨g, rfl⟩
   rcases hyz with ⟨h, rfl⟩
   refine ⟨h * g, ?_⟩
   simp [A.mul_act]
 
 theorem equivalence : Equivalence (OrbitRel A) :=
-  by
-    refine ⟨refl A, ?_, ?_⟩
-    intro x y hxy
-    exact symm A hxy
-    intro x y z hxy hyz
-    exact trans A hxy hyz
+  ⟨refl A, fun hxy => symm A hxy, fun hxy hyz => trans A hxy hyz⟩
 
 end OrbitRel
 

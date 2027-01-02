@@ -1,6 +1,8 @@
-import Mathlib.Topology.Sheaves.Sheaf
-import Mathlib.Logic.Function.Basic
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzOperations
+module
+
+public import Mathlib.Topology.Sheaves.Sheaf
+public import Mathlib.Logic.Function.Basic
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzOperations
 
 /-!
 # Exponential Objects in Étale Spaces
@@ -25,6 +27,8 @@ Under the equivalence Sh(X) ≃ Etale/X, the exponential of sheaves corresponds 
 the internal hom of étale spaces. The fiber of E^F at x ∈ X consists of germs at x
 of continuous families of maps F_y → E_y.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -466,15 +470,16 @@ noncomputable def exp (F E : EtaleSpace X) : EtaleSpace X where
       have hSubOpenEmb : IsOpenEmbedding ((↑) : a.2.nbhd → X) := a.2.nbhd.isOpenEmbedding'
       have hComp :
           ((↑) : a.2.nbhd → X) ∘ (chartHomeomorph f).symm =
-            (chartRangeOfLocalMorphism f).domRestrict (expProj F E) := by
+            (chartRangeOfLocalMorphism f).restrict (expProj F E) := by
         funext p
         have hEq : chartToRange f ((chartHomeomorph f).symm p) = p := by
           change chartHomeomorph f ((chartHomeomorph f).symm p) = p
           exact (chartHomeomorph f).apply_symm_apply p
         have hApply :=
           congrArg (fun q : chartRangeOfLocalMorphism f => expProj F E q.1) hEq
-        simpa [chartToRange, sectionMapOfLocalMorphism, expProj] using hApply
-      simpa [hComp] using hSubOpenEmb.comp hSymm
+        exact hApply
+      convert hSubOpenEmb.comp hSymm using 1
+      exact hComp.symm
 
 theorem sameGerm_eval_eq {F E : EtaleSpace X} {a b : ExpRaw F E} {y : F.Carrier}
     (h : ExpRaw.SameGerm a b) (hy : F.proj y = a.1) :
@@ -791,7 +796,6 @@ noncomputable def curry {F E G : EtaleSpace X}
       exact (hEqOnRange z).symm
     exact (hcontRange x hsx).continuousAt ((LocalSection.isOpen_range s).mem_nhds hsx)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem curry_proj {F E G : EtaleSpace X}
     (f : C((prod G F).Carrier, E.Carrier))
     (hf : E.proj ∘ f = (prod G F).proj) :
@@ -799,8 +803,8 @@ theorem curry_proj {F E G : EtaleSpace X}
   funext x
   change expProj F E (curry f hf x) = G.proj x
   simp [curry, expProj]
+  rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 Uncurrying: a morphism G → E^F over X corresponds to a morphism G × F → E over X.
 -/
@@ -816,8 +820,7 @@ noncomputable def uncurry {F E G : EtaleSpace X}
     exact
       ((g.continuous.comp (prodFst G F).continuous).prodMk (prodSnd G F).continuous).subtype_mk
         fun p => by
-          simpa [Function.comp_apply, prodFst, prodSnd, Function.Pullback.fst, Function.Pullback.snd] using
-            (congrFun hg p.fst).trans p.property
+          exact (congrFun hg p.fst).trans p.property
 
 theorem uncurry_proj {F E G : EtaleSpace X}
     (g : C(G.Carrier, (exp F E).Carrier))
@@ -834,7 +837,6 @@ theorem uncurry_proj {F E G : EtaleSpace X}
       Function.Pullback.snd] using congrFun hg p.fst
   exact hEval.trans hBase
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Curry and uncurry are inverse operations. -/
 theorem curry_uncurry {F E G : EtaleSpace X}
     (g : C(G.Carrier, (exp F E).Carrier))
@@ -861,9 +863,11 @@ theorem curry_uncurry {F E G : EtaleSpace X}
             (localMorphismAlongSection (uncurry g hg) (uncurry_proj g hg) s)
             ⟨G.proj x, hx⟩ := by
       simp [curry, s, sectionMapOfLocalMorphism]
+      rfl
     have hxChart : g x ∈ chartRangeOfLocalMorphism a.2.morphism := by
       refine ⟨⟨a.1, a.2.mem_nbhd⟩, ?_⟩
       simp [ha, sectionMapOfLocalMorphism]
+      rfl
     let overlapSub : Set Us := { u | g (s.toContinuousMap u) ∈ chartRangeOfLocalMorphism a.2.morphism }
     have hoverlapSub : IsOpen overlapSub := by
       change IsOpen ((fun u : Us => g (s.toContinuousMap u)) ⁻¹' chartRangeOfLocalMorphism a.2.morphism)
@@ -953,7 +957,6 @@ theorem curry_uncurry {F E G : EtaleSpace X}
           ⟨a.1, a.2.mem_nbhd⟩).2 hsame
     exact hcurry.trans <| by simpa [ha, exp, sectionMapOfLocalMorphism] using hEq
 
-set_option backward.isDefEq.respectTransparency false in
 theorem uncurry_curry {F E G : EtaleSpace X}
     (f : C((prod G F).Carrier, E.Carrier))
     (hf : E.proj ∘ f = (prod G F).proj)
@@ -968,6 +971,7 @@ theorem uncurry_curry {F E G : EtaleSpace X}
         curry f hf p.fst =
           sectionMapOfLocalMorphism (localMorphismAlongSection f hf s) ⟨G.proj p.fst, hx⟩ := by
       simp [curry, s, sectionMapOfLocalMorphism]
+      rfl
     have hbaseF : F.proj p.snd ∈ s.domain := by
       exact p.property ▸ hx
     have hsArg :
@@ -1039,7 +1043,6 @@ noncomputable def expSectionOfLocalMorphism (E F : EtaleSpace X) (U : Opens X)
     funext x
     exact expProj_sectionMapOfLocalMorphism f x
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 A section of the exponential gives a local morphism.
 -/
@@ -1065,10 +1068,8 @@ noncomputable def localMorphismOfExpSection (E F : EtaleSpace X) (U : Opens X)
     let q : (prod (exp F E) F).Carrier :=
       ⟨(s.toContinuousMap ⟨F.proj e.val, e.property⟩, e.val), by
         simpa [Function.comp_apply] using congrFun s.proj_comp ⟨F.proj e.val, e.property⟩⟩
-    simpa [q, Function.comp_apply, prodSnd, Function.Pullback.fst, Function.Pullback.snd] using
-      evalMorphism_proj F E q
+    exact (evalMorphism_proj F E q).trans q.property
 
-set_option backward.isDefEq.respectTransparency false in
 theorem expSectionOfLocalMorphism_localMorphismOfExpSection
     (E F : EtaleSpace X) (U : Opens X) (s : (exp F E).SectionOn U) :
     expSectionOfLocalMorphism E F U (localMorphismOfExpSection E F U s) = s :=
@@ -1086,6 +1087,7 @@ theorem expSectionOfLocalMorphism_localMorphismOfExpSection
     have hxChart : s.toContinuousMap x ∈ chartRangeOfLocalMorphism a.2.morphism := by
       refine ⟨⟨a.1, a.2.mem_nbhd⟩, ?_⟩
       simp [ha, sectionMapOfLocalMorphism]
+      rfl
     let overlapSub : Set U := { u | s.toContinuousMap u ∈ chartRangeOfLocalMorphism a.2.morphism }
     have hoverlapSub : IsOpen overlapSub := by
       change IsOpen ((fun u : U => s.toContinuousMap u) ⁻¹' chartRangeOfLocalMorphism a.2.morphism)
@@ -1154,7 +1156,6 @@ theorem expSectionOfLocalMorphism_localMorphismOfExpSection
           a.2.morphism x ⟨a.1, a.2.mem_nbhd⟩).2 hsame
     simpa [ha, sectionMapOfLocalMorphism] using hEq
 
-set_option backward.isDefEq.respectTransparency false in
 theorem localMorphismOfExpSection_expSectionOfLocalMorphism
     (E F : EtaleSpace X) (U : Opens X) (f : LocalMorphism F E U) :
     localMorphismOfExpSection E F U (expSectionOfLocalMorphism E F U f) = f :=
@@ -1162,8 +1163,7 @@ theorem localMorphismOfExpSection_expSectionOfLocalMorphism
       ext e
       have hEval :=
         evalAtGerm_sectionMapOfLocalMorphism f ⟨F.proj e.val, e.property⟩ e.val rfl
-      simpa [localMorphismOfExpSection, expSectionOfLocalMorphism, evalMorphism,
-        Function.comp_apply, Function.Pullback.fst, Function.Pullback.snd] using hEval
+      exact hEval
 
 end EtaleSpace
 

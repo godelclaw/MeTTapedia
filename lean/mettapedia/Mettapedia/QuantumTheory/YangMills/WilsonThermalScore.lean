@@ -54,7 +54,7 @@ theorem kernel_comparison {s : ℝ} (hs : 0 ≤ s) (a : ι → ℍ) (D : ι → 
       Real.exp (s * (∑ l, D l) / 2) * ∏ l, rho s (M l) (polar (1+a l) * V l) := by
   rw [tilt, Real.exp_sum, ← prod_mul_distrib, Finset.mul_sum, Finset.sum_div, Real.exp_sum,
     ← prod_mul_distrib]
-  refine prod_le_prod (fun l _ => mul_nonneg (rho_pos ..).le (Real.exp_pos _).le) ?_
+  refine prod_le_prod₀ (fun l _ => mul_nonneg (rho_pos ..).le (Real.exp_pos _).le) ?_
   intro l _
   simp only [rho, weight, ContinuousMap.coe_mk, div_mul_eq_mul_div, ← mul_div_assoc,
     ← Real.exp_add]
@@ -98,7 +98,9 @@ def source (a : ι → ℍ) : C((ι → SU2) × X, ℝ) :=
   ⟨fun p => tilt s a p.1 (M.center p.2), by
     apply continuous_finsetSum
     intro l _
-    exact continuous_const.mul (Continuous.inner (𝕜 := ℝ) (by fun_prop) ((M.cont l).comp continuous_snd))⟩
+    have ha : Continuous (fun p : (ι → SU2) × X => a l * quaternion (p.1 l)) := by fun_prop
+    have hb : Continuous (fun p : (ι → SU2) × X => M.center p.2 l) := (M.cont l).comp continuous_snd
+    exact continuous_const.mul (ha.inner hb)⟩
 
 variable (W : C(X, ℝ)) (hW : ∀ x, 0 < W x)
 
@@ -258,9 +260,11 @@ theorem log_moment_derivative (V : ι → SU2) (a b : ℝ → ι → ℍ) (ha : 
   let L (c : ι → ℍ) (U : X) := tilt s c V (M.center U)
   have hl (c : ℝ → ι → ℍ) (h : ∀ l, Continuous (fun t => c t l)) :
       Continuous (fun z : ℝ × X => L (c z.1) z.2) := by
-    refine continuous_finsetSum _ fun l _ =>
-      continuous_const.mul (Continuous.inner (𝕜 := ℝ) ?_ ((M.cont l).comp continuous_snd))
-    exact ((h l).comp continuous_fst).mul continuous_const
+    refine continuous_finsetSum Finset.univ fun l _ => ?_
+    have hq : Continuous (fun z : ℝ × X => c z.1 l * quaternion (V l)) :=
+      ((h l).comp continuous_fst).mul continuous_const
+    have ht : Continuous (fun z : ℝ × X => M.center z.2 l) := (M.cont l).comp continuous_snd
+    exact continuous_const.mul (hq.inner ht)
   have hh (t) (U) : HasDerivAt (fun u => L (a u) U) (L (b t) U) t := by
     apply HasDerivAt.fun_sum
     intro l _

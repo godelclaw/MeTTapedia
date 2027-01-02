@@ -216,9 +216,10 @@ theorem spatial_convolution_has_identified_evolution
     CIVTransportCommutator.smoothedTransport (μ := μ) (B t) (d t) η (q t) x
   let K : ℝ≥0 := Real.toNNReal (M * ((∫ z, |partialLaplacian V η z| ∂μ) +
     L * (∫ z, ‖fderiv ℝ η z‖ ∂μ) + D * (∫ z, |η z| ∂μ)))
-  have hfm : StronglyMeasurable f :=
-    (CIVSpaceTimeSmoothing.stronglyMeasurable_convolution (μ := μ) hqm hη.continuous).comp_measurable
-      (measurable_id.prodMk measurable_const)
+  have hfm : StronglyMeasurable f := by
+    simpa only [f, Function.comp_def, id_eq] using
+      (CIVSpaceTimeSmoothing.stronglyMeasurable_convolution (μ := μ) hqm hη.continuous).comp_measurable
+        (measurable_id.prodMk (measurable_const (a := x)))
   have hgm : StronglyMeasurable g :=
     stronglyMeasurable_smoothed_rhs V hBm hdm hqm hqloc hη hc x
   have hfb (t : ℝ) : |f t| ≤ M * ∫ z, |η z| ∂μ :=

@@ -4,9 +4,11 @@ LLM Context:
 - Combines: PLN optimality per bin + Lipschitz regularity → error → 0
 - Logistic regression corollary: sigmoid is 1/4-Lipschitz (PROVEN via mathlib)
 -/
-import Mettapedia.PLN.RuleFamilies.Stratified.HistogramEstimator
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Mettapedia.PLN.RuleFamilies.Stratified.HistogramEstimator
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Consistency of Stratified PLN
@@ -39,6 +41,8 @@ Choosing N large and diameter small makes both terms → 0.
 * Györfi et al., "A Distribution-Free Theory of Nonparametric Regression"
 * Stone (1977), "Consistent Nonparametric Regression"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.Stratified
 
@@ -189,7 +193,7 @@ theorem sigmoid_deriv_abs_bound (x : ℝ) :
     3. sigmoid_deriv_bound': s(1-s) ≤ 1/4 for s ∈ [0,1]
     4. lipschitzWith_of_nnnorm_deriv_le: bounded derivative → Lipschitz -/
 theorem sigmoid_lipschitz : LipschitzWith (1/4) Real.sigmoid := by
-  apply lipschitzWith_of_nnnorm_deriv_le differentiable_sigmoid
+  apply lipschitzWith_of_nnNorm_deriv_le differentiable_sigmoid
   intro x
   rw [Real.deriv_sigmoid]
   -- Need: ‖sigmoid x * (1 - sigmoid x)‖₊ ≤ 1/4
@@ -199,7 +203,7 @@ theorem sigmoid_lipschitz : LipschitzWith (1/4) Real.sigmoid := by
     apply mul_nonneg h1; linarith
   have hprod_bound := sigmoid_deriv_bound' (Real.sigmoid x) h1 h2
   -- Convert to nnnorm
-  rw [Real.nnnorm_of_nonneg hprod_nonneg]
+  rw [Real.nnNorm_of_nonneg hprod_nonneg]
   exact_mod_cast hprod_bound
 
 /-- Pointwise Lipschitz bound for sigmoid. -/

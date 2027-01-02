@@ -42,7 +42,7 @@ theorem sum_pinned (u v : E → V) (K : X → X → ℝ)
         ext x
         simp [fiber, funext_iff]
       rw [hh, sum_singleton, card_univ, tsub_self, pow_zero]
-      exact prod_le_one (fun _ _ => hp _ _) (fun _ _ => hu _ _)
+      exact prod_le_one₀ (fun _ _ => hp _ _) (fun _ _ => hu _ _)
     obtain ⟨e, he, he'⟩ := hc pins (Subset.refl _) h
     obtain ⟨i, j, hi, hj, hu', hjk⟩ :
         ∃ i j, i ∈ pins ∧ j ∉ pins ∧ (u e ∈ insert j pins ∧ v e ∈ insert j pins) ∧
@@ -104,7 +104,7 @@ theorem remove_longest (edges : Finset E) (r : E → ℝ) (hr : ∀ i, 1 ≤ r i
       linarith
     _ = ∏ _i ∈ edges.erase e, r e ^ (-δ) := by
       rw [prod_const, Real.rpow_mul_natCast (hp _).le]
-    _ ≤ _ := prod_le_prod (fun _ _ => (Real.rpow_pos_of_pos (hp _) _).le)
+    _ ≤ _ := prod_le_prod₀ (fun _ _ => (Real.rpow_pos_of_pos (hp _) _).le)
       (fun i hi => Real.rpow_le_rpow_of_nonpos (hp i)
         (hmax _ (mem_of_mem_erase hi)) (neg_nonpos.mpr hδ))
 

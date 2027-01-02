@@ -126,7 +126,7 @@ theorem exists_path_covering_all_vertices_of_connected_of_distinct_degree_eq_one
   have hy_not_p : y ∉ p.support := by
     intro hy_p
     have hy_eq_x : y = x := hx_first y (by simpa [s] using hy_p) hy_qx
-    exact H.loopless x (hy_eq_x ▸ hy_adj)
+    exact H.loopless.irrefl x (hy_eq_x ▸ hy_adj)
   rcases SimpleGraph.Walk.mem_support_iff_exists_getVert.mp hx_p with ⟨i, hxi, hi_le⟩
   by_cases hi0 : i = 0
   · have hxu : x = u := by

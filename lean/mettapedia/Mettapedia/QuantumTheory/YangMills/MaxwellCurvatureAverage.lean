@@ -357,7 +357,7 @@ theorem directional_average (f : Face (doubleIndex n) → ℝ) (π : Plane 4) (i
   have he (x : Site 4 n) : diff (fun y => average f (y,π)) i x = average w (x,π) := by
     unfold diff average
     rw [← mul_sub, ← sum_sub_distrib]
-    congr 1
+    refine congrArg (fun r : ℝ => (1 / 16 : ℝ) * r) ?_
     apply sum_congr rfl
     intro k _
     simp only [tile, cellPoint_step, w, diff, v]

@@ -247,8 +247,9 @@ lemma integerPrincipal_autocorrelation {n : ℕ} (U : Link 4 n→SU2)
 lemma autocorrelation_abs_summable (a : (Fin 4→ℤ)→ℝ)
     (ha : Summable (fun k=>|a k|)) : Summable (fun r=>|autocorrelation a r|) := by
   have hp := ha.mul_of_nonneg ha (fun _=>abs_nonneg _) (fun _=>abs_nonneg _)
-  have hs : Summable (fun k : (Fin 4→ℤ)×(Fin 4→ℤ)=>|a k.2| * |a (k.1+k.2)|) :=
-    hp.comp_injective gramPairEquiv.injective
+  have hs : Summable (fun k : (Fin 4→ℤ)×(Fin 4→ℤ)=>|a k.2| * |a (k.1+k.2)|) := by
+    have h := hp.comp_injective gramPairEquiv.injective
+    exact h
   apply Summable.of_nonneg_of_le (fun _=>abs_nonneg _) _ hs.prod
   intro r
   have ht : Summable (fun k=>‖a k*a (r+k)‖) := by

@@ -239,7 +239,7 @@ open PolynomialCutoff
 def productCutoff (r : ℝ) (x : ι → V) : ℝ := ∏ i, radial r (x i)
 def cutoffBudget (N : ℕ) : ℝ := (N:ℝ)*192000000
 lemma productCutoff_smooth (r : ℝ) : ContDiff ℝ 4 (productCutoff r : (ι → V) → ℝ) := by
-  exact contDiff_prod (fun i _ => (contDiff_radial r).comp (contDiff_apply ℝ V i))
+  exact contDiff_prod (fun i _ => (contDiff_radial r).comp (contDiff_apply ℝ (fun _ : ι => V) i))
 lemma productCutoff_one {r : ℝ} (hr : 0 < r) (x : ι → V) (hx : ‖x‖ ≤ r/2) :
     productCutoff r x = 1 := by
   apply Finset.prod_eq_one
@@ -266,7 +266,7 @@ lemma radial_proj_jets {r : ℝ} (hr : 0 < r) (i : ι) (x : ι → V) (k : ℕ) 
       (fun _ : Fin k => L)‖ ≤ ‖iteratedFDeriv ℝ k (radial r : V → ℝ) (x i)‖ := by
     apply hb.trans
     apply mul_le_of_le_one_right (norm_nonneg _)
-    exact Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun _ _ => hL)
+    exact Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) (fun _ _ => hL)
   apply hb'.trans
   by_cases hk0 : k = 0
   · subst k
@@ -284,7 +284,7 @@ lemma productCutoff_jets {r : ℝ} (hr : 0 < r) (x : ι → V) (k : ℕ) (hk : k
       (cutoffBudget (Fintype.card ι)/r)^k := by
   have hh := finite_prod_jet_bound Finset.univ (fun i (x : ι → V) => radial r (x i)) x
     (by positivity : 0 ≤ (192000000:ℝ)/r)
-    (fun i _ => (contDiff_radial r).comp (contDiff_apply ℝ V i))
+    (fun i _ => (contDiff_radial r).comp (contDiff_apply ℝ (fun _ : ι => V) i))
     (fun i _ k hk => radial_proj_jets hr i x k hk) k hk
   change ‖iteratedFDeriv ℝ k (fun y : ι → V => ∏ i, radial r (y i)) x‖ ≤ _
   simpa only [Finset.card_univ, cutoffBudget, mul_div_assoc] using hh

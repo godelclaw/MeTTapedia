@@ -40,8 +40,11 @@ theorem liftedVelocity_continuousOn {nu T B : ℝ} {u₀ : FourierVelocity}
   rw [continuousOn_iff_continuous_restrict]
   apply continuous_pi
   intro i
-  exact Complex.continuous_re.comp ((continuous_apply i).comp
-    ((spatialField_joint_continuous s).comp (continuous_id.prodMk continuous_const)))
+  have h : Continuous (fun t : Icc (0 : ℝ) T ↦ (t, torusPoint x)) :=
+    continuous_id.prodMk continuous_const
+  have hc := (spatialField_joint_continuous s).comp h
+  have hi := (continuous_apply i).comp hc
+  exact Complex.continuous_re.comp hi
 
 variable {nu T B : ℝ} {u₀ : FourierVelocity}
   (s : LocalInfiniteVelocitySolution nu u₀ T B)

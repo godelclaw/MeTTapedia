@@ -96,8 +96,8 @@ theorem Connected.exists_closedWalk_cover_length_le
             (∀ x : V, x ∈ p.support) ∧
               p.length ≤ 2 * (Fintype.card V - 1) := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
         intro V _ _ G hcard hconn root
         by_cases hcardOne : Fintype.card V = 1
         · have : Subsingleton V :=

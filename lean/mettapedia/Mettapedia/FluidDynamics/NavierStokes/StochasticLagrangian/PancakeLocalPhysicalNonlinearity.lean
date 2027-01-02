@@ -119,8 +119,9 @@ theorem exists_physical_local_alignment_consistency (nu : ℝ) (hnu : 0 < nu)
     apply intervalIntegral.integral_congr
     intro t ht
     have ht' : t ∈ Set.Icc (0 : ℝ) T := by simpa only [Set.uIcc_of_le hT.le] using ht
-    exact physicalErrorPairingMass_eq chi (M.erase 0) _
+    have h := physicalErrorPairingMass_eq chi (M.erase 0) (s.coefficients t)
       (summable_secondMoment_of_sixthEnergy _ B (hs t ht')) (s.reality t)
-  exact hi ▸ he
+    exact h
+  exact lt_of_eq_of_lt hi he
 
 end Mettapedia.FluidDynamics.NavierStokes.PancakeLocalPhysicalNonlinearity

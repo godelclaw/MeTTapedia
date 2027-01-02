@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.ActiveProbing
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.ActiveProbing
 
 /-!
 # Carrier-by-credit training selector
@@ -10,20 +12,25 @@ empirical superiority claim.  When no method is licensed, the selector returns
 only `unresolved`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture.TrainingSelector
 
 open Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Checker feedback available to a learning or search rule. -/
 inductive CheckerFeedbackSupport where
   | noFeedback
   | terminalOnly
   | partialProgress
   | denseFeedback
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype CheckerFeedbackSupport where
+  elems := {.noFeedback, .terminalOnly, .partialProgress, .denseFeedback}
+  complete := by intro value; cases value <;> simp
+
 /-- Training and adaptation regimes represented by the selector. -/
 inductive TrainingMethod where
   | ordinaryBP
@@ -40,7 +47,11 @@ inductive TrainingMethod where
   | searchLevelFlow
   | periodicConsolidation
   | unresolved
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype TrainingMethod where
+  elems := {.ordinaryBP, .constrainedBP, .errorCoordinatePC, .prospectivePrimalDualPC, .dfaDirectBroadcast, .syntheticGradient, .targetPropagation, .forwardGradient, .zerothOrderAdapterTuning, .equilibriumMethod, .fastStateBeliefCarom, .searchLevelFlow, .periodicConsolidation, .unresolved}
+  complete := by intro value; cases value <;> simp
 
 /-- Qualitative and quantitative observations used by the selector.  Rational
 fields are exact so boundary cases cannot be changed by floating-point noise. -/
@@ -493,7 +504,7 @@ theorem selected_nonempty (profile : Profile) :
     (selected profile).Nonempty := by
   by_cases hempty : licensedCandidates profile = ∅
   · exact ⟨.unresolved, by simp [selected, hempty]⟩
-  · rw [selected, if_neg hempty]
+  · rw [selected, ite_eq_right hempty]
     exact Finset.nonempty_iff_ne_empty.2 hempty
 
 /-- Trust-facing subset of the complete premises.  This deliberately says

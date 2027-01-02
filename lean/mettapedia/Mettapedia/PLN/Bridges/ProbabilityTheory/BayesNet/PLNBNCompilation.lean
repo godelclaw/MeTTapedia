@@ -1,11 +1,13 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
-import Mettapedia.PLN.WorldModel.PLNWorldModelCalculus
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ScreeningOffFromCondIndep
-import Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ScreeningOffFromCondIndep
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
 
 /-!
 # PLN → BN Compilation (Query Plans + Structural Side Conditions)
@@ -25,6 +27,9 @@ References:
 - Goertzel et al., *Probabilistic Logic Networks* (PLN rule patterns)
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
 
 open scoped Classical ENNReal
@@ -32,9 +37,9 @@ open scoped Classical ENNReal
 open MeasureTheory ProbabilityTheory
 
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.ProbabilityTheory.BayesianNetworks
 open Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
 open Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
@@ -1309,7 +1314,7 @@ abbrev Judgment (bn : BayesianNetwork V) :=
 abbrev Context (bn : BayesianNetwork V) :=
   Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Context (Atom bn)
 
-private def vertex (a : Atom bn) : V := a.1
+def vertex (a : Atom bn) : V := a.1
 
 def DedSideAtom
     (A B C : Atom bn) (tA tB tC tAB tBC : Mettapedia.PLN.TruthValues.PLNWeightTV.WTV) : Prop :=
@@ -1376,6 +1381,12 @@ namespace ChainExample
 
 open Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
 open BNWorldModel
+
+noncomputable local instance
+    [∀ v : Three, Fintype (chainBN.stateSpace v)]
+    [∀ v : Three, DecidableEq (chainBN.stateSpace v)] :
+    BinaryWorldModel (State (bn := chainBN)) (AtomQuery (BNQuery.Atom (bn := chainBN))) :=
+  BNWorldModel.instBinaryWorldModelStateAtomQueryAtomOfFintypeOfDecidableEq (bn := chainBN)
 
 theorem chain_hciCA_of_dsep
     (cpt : chainBN.DiscreteCPT)

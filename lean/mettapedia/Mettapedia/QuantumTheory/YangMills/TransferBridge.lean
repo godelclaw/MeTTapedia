@@ -124,7 +124,7 @@ theorem bridge_trace {K : C(X × X, ℝ)} (hs : ∀ x y, K (x,y) = K (y,x))
   let u : C(X, ℝ) := ⟨fun x => ‖sectionMap μ (kernelPower μ K n) x‖, by fun_prop⟩
   let v := G.indicator u
   have hu : MemLp u 2 μ := ContinuousMap.memLp μ ℝ u
-  have hv : MemLp v 2 μ := hu.indicator hg
+  have hv : MemLp v 2 μ := hu.indicator hg.nullMeasurableSet
   have hxy (x y : X) : kernelPower μ K (2*n+1) (x,y) ≤ u x * u y := by
     rw [gram_entry μ hs]
     exact real_inner_le_norm _ _

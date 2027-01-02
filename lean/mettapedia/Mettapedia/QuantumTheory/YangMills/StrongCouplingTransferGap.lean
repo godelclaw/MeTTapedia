@@ -183,7 +183,7 @@ theorem perturbation_local {d : ℕ} {v : ℕ × ℕ} (φ : (Fin 4 → E) → �
 
 theorem measurable_potential {d : ℕ} {v : ℕ × ℕ} {φ : (Fin 4 → E) → ℝ}
     (hφ : Measurable φ) (p : Plaquette d v.1 v.2) : Measurable (potential φ p) :=
-  hφ.comp (measurable_pi_lambda _ fun _ => measurable_pi_apply _)
+  hφ.comp (Measurable.of_eval fun _ => measurable_pi_apply _)
 
 theorem measurable_perturbation {d : ℕ} {v : ℕ × ℕ} {φ : (Fin 4 → E) → ℝ}
     (hφ : Measurable φ) (β : ℝ) (p : Plaquette d v.1 v.2) : Measurable (perturbation φ β p) := by
@@ -383,7 +383,7 @@ def sliceObservable {E : Type*} {d T L : ℕ} (t : ZMod (T + 3))
 theorem measurable_sliceObservable {E : Type*} [MeasurableSpace E] {d T L : ℕ}
     (t : ZMod (T + 3)) {F : (StrongCouplingCrossing.Link d L → E) → ℂ} (hF : Measurable F) :
     Measurable (sliceObservable t F) :=
-  hF.comp (measurable_pi_lambda _ fun _ => measurable_pi_apply _)
+  hF.comp (Measurable.of_eval fun _ => measurable_pi_apply _)
 
 /-- The decay rate is uniform in both extents; the prefactor depends only on the
 spatial extent and the bounds of the two slice observables. -/
@@ -664,19 +664,22 @@ variable [MeasurableSpace E] [MeasurableSingletonClass E]
 
 /-- Uniform single-link reference probability. -/
 def uniformReference (E : Type*) [MeasurableSpace E] [Fintype E] [Nonempty E] : Measure E :=
-  (PMF.uniformOfFintype E).toMeasure
+  Measure.uniformOfFinset (Finset.univ : Finset E)
 
 instance : IsProbabilityMeasure (uniformReference E) := by
-  unfold uniformReference
-  infer_instance
+  constructor
+  classical
+  rw [uniformReference, Measure.uniformOfFinset_apply]
+  simp [ENNReal.div_self, Fintype.card_ne_zero]
 
 theorem integral_uniform_product {I : Type*} [Fintype I] [DecidableEq I] (f : (I → E) → ℂ) :
     (∫ ω, f ω ∂(Measure.pi fun _ : I => uniformReference E)) =
       (((Fintype.card E : ℝ)⁻¹ ^ Fintype.card I : ℝ) : ℂ) * ∑ ω, f ω := by
   classical
   rw [integral_fintype (.of_finite)]
-  simp only [Measure.real, Measure.pi_singleton, uniformReference,
-    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), PMF.uniformOfFintype_apply,
+  simp only [Measure.real, Measure.pi_singleton]
+  simp only [uniformReference,
+    Measure.uniformOfFinset_apply_singleton_of_mem (Finset.mem_univ _),
     prod_const, card_univ, ENNReal.toReal_pow, ENNReal.toReal_inv, ENNReal.toReal_natCast,
     Complex.real_smul, ← mul_sum]
 

@@ -117,7 +117,8 @@ theorem tsum_transportFlux_zero (u : FourierVelocity) (hu : Summable (fourierMom
       -(∑' p : Wavevector × Wavevector, transportFlux u p.1 p.2) := by
     calc
       _ = ∑' p : Wavevector × Wavevector, transportFlux u p.2 p.1 :=
-        ((Equiv.prodComm Wavevector Wavevector).tsum_eq _).symm
+        ((Equiv.prodComm Wavevector Wavevector).tsum_eq
+          (fun p : Wavevector × Wavevector ↦ transportFlux u p.1 p.2)).symm
       _ = _ := by
         rw [← tsum_neg]
         exact tsum_congr (fun p ↦ transportFlux_antisymmetric u hr hd p.1 p.2)

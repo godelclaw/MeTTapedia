@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
 
 /-!
 # GodelClaw Mindlock: Artifact State Machine
@@ -12,11 +14,12 @@ The mindlock is the trust boundary for artifact movement:
 Terminal states (Promoted, Rejected) have no valid outgoing transitions.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Mindlock
 
 /-! ## State Machine -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Mindlock stages, mapped from runtime directory names. -/
 inductive Stage where
   | «in»       -- incoming artifacts
@@ -25,7 +28,11 @@ inductive Stage where
   | pendingZar -- awaiting human approval
   | rejected   -- security review rejected
   | promoted   -- approved and placed
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype Stage where
+  elems := { .«in», .out, .work, .pendingZar, .rejected, .promoted }
+  complete x := by cases x <;> simp
 
 /-- Transition authorization. -/
 inductive TransitionAuth where

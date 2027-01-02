@@ -77,6 +77,7 @@ private def chain (t : Fin 2) (p : Fin 6) (r s : Fin 3) (x : Edge) : List Edge :
     if x ∈ channel02a then channel02a else channel02b
   else channel12 t
 
+set_option synthInstance.maxSize 512 in
 private theorem chain_certificate : ∀ t p r s x, x ∈ old →
     (assignment t p x = r ∨ assignment t p x = s) →
     x ∈ chain t p r s x ∧

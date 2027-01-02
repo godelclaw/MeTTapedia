@@ -57,7 +57,10 @@ private theorem radialMass_le_of_cost (w core : ι → SU2)
     radialMass core A H ≤ Real.exp B * radialMass w A H := by
   classical
   let μ := (volume : Measure (ι → SU2)).restrict A
-  have hc (v : ι → SU2) : Continuous (fun r => Real.exp (-H (r * v))) := by fun_prop
+  have hc (v : ι → SU2) : Continuous (fun r => Real.exp (-H (r * v))) := by
+    have hm : Continuous (fun r : ι → SU2 => r * v) :=
+      continuous_id.fun_mul continuous_const
+    exact (H.continuous.comp hm).neg.rexp
   have hi (v : ι → SU2) : Integrable (fun r => Real.exp (-H (r * v))) μ :=
     (hc v).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   change (∫ r, Real.exp (-H (r * core)) ∂μ) ≤

@@ -75,7 +75,7 @@ theorem turn_add (y z : ℝ) : turn (y+z) = turn y * turn z := by
   apply quaternion_injective
   simp only [turn,quaternion_mul,quaternion_axis1_all]
   apply Quaternion.ext <;> simp [Real.cos_add,Real.sin_add]
-  ring
+  all_goals ring
 
 def spin (y : ℝ) := Real.cos (2*y) • colorAxis 2 1 - Real.sin (2*y) • colorAxis 0 1
 
@@ -262,7 +262,7 @@ theorem fourth_bound (hf : ContDiff ℝ 4 f) (v w : E) {r : ℝ}
   refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
   have hh (i : Fin 4) : ‖(![w,w,v,v] : Fin 4 → E) i‖ ≤ r := by
     fin_cases i <;> first | exact hv | exact hw
-  simpa using Finset.prod_le_prod (s := Finset.univ)
+  simpa using Finset.prod_le_prod₀ (s := Finset.univ)
     (fun i _ => norm_nonneg ((![w,w,v,v] : Fin 4 → E) i)) (fun i _ => hh i)
 
 end Winding

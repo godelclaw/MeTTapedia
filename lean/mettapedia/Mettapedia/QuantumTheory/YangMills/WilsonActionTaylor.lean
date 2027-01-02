@@ -316,7 +316,7 @@ lemma norm_product3_error (h x : Fin 3 → ℍ) {r : ℝ} (hr : 0≤r)
     _≤(r^2/2)*r*r+r*(r^2/2)*r+r*r*(r^2/2) :=by
       simp only [norm_mul]
       gcongr
-      all_goals first | exact he _ | exact hh _ | exact hx _
+      all_goals with_reducible_and_instances first | exact he _ | exact hh _ | exact hx _
     _=_ :=by ring
 
 
@@ -578,17 +578,43 @@ lemma orderedLinear_conjugate_norm (g : SU2) (q : Fin 4 → ℍ) :
       quaternion g*(∑i,q i)*star (quaternion g) :=by simp only [mul_sum,sum_mul]
   rw [he,norm_mul,norm_mul,norm_quaternion,Quaternion.norm_star,norm_quaternion,one_mul,mul_one]
 
+private lemma continuous_alignedImag (i : Fin 4) :
+    Continuous (fun p : (Fin 4 → SU2) × (Fin 4 → SU2) =>
+      (quaternion (alignedFactors (orientedLinks p.1) (orientedLinks p.2) i)).im) := by
+  have hc : Continuous (fun p : (Fin 4 → SU2) × (Fin 4 → SU2) =>
+      alignedFactors (orientedLinks p.1) (orientedLinks p.2) i) := by
+    have links (k : Fin 4) : Continuous (fun w : Fin 4 → SU2 => orientedLinks w k) := by
+      fin_cases k
+      · exact continuous_apply 0
+      · exact continuous_apply 1
+      · exact (continuous_apply 2).inv
+      · exact (continuous_apply 3).inv
+    have initial : Continuous (fun w : Fin 4 → SU2 => loopPrefix (orientedLinks w) i) := by
+      fin_cases i
+      · exact continuous_const
+      · exact links 0
+      · exact (links 0).mul (links 1)
+      · exact ((links 0).mul (links 1)).mul (links 2)
+    have hpre : Continuous (fun p : (Fin 4 → SU2) × (Fin 4 → SU2) =>
+        loopPrefix (orientedLinks p.2) i) := initial.comp continuous_snd
+    exact (hpre.mul (((links i).comp continuous_fst).mul
+      ((links i).comp continuous_snd).inv)).mul hpre.inv
+  have h := Quaternion.continuous_im.comp (continuous_quaternion.comp hc)
+  exact h
+
 @[fun_prop] lemma continuous_plaquetteLinear :
     Continuous (fun p : (Fin 4 → SU2) × (Fin 4 → SU2)=>plaquetteLinear p.1 p.2) :=by
-  unfold plaquetteLinear
-  apply continuous_finsetSum
-  intro i _
-  fin_cases i <;> dsimp [alignedFactors,loopPrefix,orientedLinks] <;> fun_prop
+  have h := continuous_finsetSum (Finset.univ : Finset (Fin 4)) fun i _ =>
+    continuous_alignedImag i
+  exact h
 
 @[fun_prop] lemma continuous_plaquetteCubic :
     Continuous (fun p : (Fin 4 → SU2) × (Fin 4 → SU2)=>plaquetteCubic p.1 p.2) :=by
-  dsimp [plaquetteCubic,orderedTriples,alignedFactors,loopPrefix,orientedLinks]
-  fun_prop
+  have h (i j k : Fin 4) := ((continuous_alignedImag i).mul
+    (continuous_alignedImag j)).mul (continuous_alignedImag k)
+  have ht := (((h 0 1 2).add (h 0 1 3)).add (h 0 2 3)).add (h 1 2 3)
+  have hc := (Quaternion.continuous_re.comp ht).neg
+  exact hc
 
 
 /-- This cubic term is nonzero for actual unit-quaternion plaquette data. -/

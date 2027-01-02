@@ -54,7 +54,7 @@ theorem entry (M : Fin (n+1) → Matrix V V K) (a b : V) :
     have e : (route a b (default : Fin 0 → V) 0).2 = b := route_end a b _
     simp [e,route_start]
   | succ n ih =>
-    rw [List.ofFn_succ, List.prod_cons, mul_apply]
+    rw [List.ofFn_succ, List.prod_cons, Matrix.mul_apply]
     let e := Fin.consEquiv (n := n) (fun _ => V)
     rw [← Equiv.sum_comp e, Fintype.sum_prod_type]
     refine sum_congr rfl fun v _ => ?_

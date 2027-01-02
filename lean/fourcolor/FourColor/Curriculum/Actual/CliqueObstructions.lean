@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Data.ENat.Basic
 import Mathlib.Data.Finset.Card
 
@@ -117,8 +117,7 @@ theorem not_colorable_four_of_top_fin5_embedding
     (f : (⊤ : SimpleGraph (Fin 5)) ↪g G) :
     ¬ G.Colorable 4 := by
   intro h4
-  have hcf : G.CliqueFree 5 := colorable_four_implies_cliqueFree_five G h4
-  exact (SimpleGraph.not_cliqueFree_of_top_embedding f) hcf
+  exact top_fin5_not_colorable_four (SimpleGraph.Colorable.of_hom f.toHom h4)
 
 /-- Any failure of 5-clique-freeness obstructs 4-colorability. -/
 theorem not_colorable_four_of_not_cliqueFree_five

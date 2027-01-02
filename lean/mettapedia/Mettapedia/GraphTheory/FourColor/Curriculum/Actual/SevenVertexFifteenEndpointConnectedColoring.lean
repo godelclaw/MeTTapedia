@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 import Mettapedia.GraphTheory.FourColor.Curriculum.Actual.SevenVertexFifteenEndpointPaths
 import Mettapedia.GraphTheory.FourColor.Curriculum.Actual.SevenVertexFifteenIsolatedColoring

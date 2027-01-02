@@ -65,7 +65,7 @@ def amplitude (i : ι) (x : ι→Vector) : ℝ := (2*Real.pi^2)*haarJacobian (x 
 omit [DecidableEq ι] in
 lemma contDiff_amplitude (i : ι) : ContDiff ℝ ω (amplitude i) := by
   unfold amplitude haarJacobian
-  exact contDiff_const.mul (((contDiff_sinc_norm.pow 2).div_const (2*Real.pi^2)).comp (contDiff_apply ℝ Vector i))
+  exact contDiff_const.mul (((contDiff_sinc_norm.pow 2).div_const (2*Real.pi^2)).comp (contDiff_apply ℝ (fun _ => Vector) i))
 
 lemma productJacobian_single_derivative (i : ι) (u : Vector) (x : ι→Vector) :
     amplitude i x*fderiv ℝ (productJacobian (ι:=ι)) x (Pi.single i u)=
@@ -73,12 +73,12 @@ lemma productJacobian_single_derivative (i : ι) (u : Vector) (x : ι→Vector) 
   let J (x : ι→Vector) := haarJacobian (x i)
   let R (x : ι→Vector) := ∏ k ∈ (Finset.univ : Finset ι).erase i,haarJacobian (x k)
   have hJ : ContDiff ℝ 1 J := by
-    exact (((contDiff_sinc_norm.pow 2).div_const (2*Real.pi^2)).comp (contDiff_apply ℝ Vector i)).of_le (by simp)
+    exact (((contDiff_sinc_norm.pow 2).div_const (2*Real.pi^2)).comp (contDiff_apply ℝ (fun _ => Vector) i)).of_le (by simp)
   have hR : ContDiff ℝ 1 R := by
     dsimp only [R]
     apply contDiff_prod
     intro k _
-    exact (((contDiff_sinc_norm.pow 2).div_const (2*Real.pi^2)).comp (contDiff_apply ℝ Vector k)).of_le (by simp)
+    exact (((contDiff_sinc_norm.pow 2).div_const (2*Real.pi^2)).comp (contDiff_apply ℝ (fun _ => Vector) k)).of_le (by simp)
   have he : (productJacobian (ι:=ι))=fun x=>J x*R x := by
     funext x
     exact (Finset.mul_prod_erase _ _ (mem_univ i)).symm

@@ -50,7 +50,7 @@ def constant : base K D →ₗ[K] K where
     apply (algebraMap K D).injective
     simp only [RingHom.id_apply, smul_eq_mul, map_mul, ← scalar_spec]
     change (a • x.val).coeff 0 = _
-    rw [coeff_smul,Algebra.smul_def]
+    rw [Polynomial.coeff_smul,Algebra.smul_def]
 
 theorem divisible {x : base K D} (h : constant x = 0) : X ∣ x.val := by
   change scalar x = 0 at h

@@ -1,7 +1,9 @@
-import Mettapedia.KR.ConceptOntology.CredalFormation
-import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibility
+module
+
+public import Mettapedia.KR.ConceptOntology.CredalFormation
+public import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibility
 
 /-!
 # Credal Lower-Formed Concept ↔ Full-Inheritance Fixpoint Closure Bridge
@@ -16,9 +18,11 @@ calculus, so credal concept formation can drive closure/admissibility results
 without collapsing back to the older extensional-only slice.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFullInheritanceClosureBridge
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 open Mettapedia.Hyperseed
 open scoped ENNReal

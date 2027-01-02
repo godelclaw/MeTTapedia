@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Finite prompt-pool selection and frequency diversification
@@ -25,6 +27,8 @@ The prompt tensors, concatenation in Equation 2, learned query/key maps,
 surrogate loss in Equation 5, and empirical continual-learning claims are
 outside this finite selection theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -235,7 +239,6 @@ theorem frequencyWeightedCost_nonnegative_of_nonnegative
     (raw_nonnegative prompt prompt_mem)
     (frequency_nonnegative prompt prompt_mem)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A uniform frequency is a scalar multiplier of the whole selection cost. -/
 theorem selectionCost_frequencyWeightedCost_uniform
     (rawCost : Prompt → ℝ)
@@ -248,7 +251,7 @@ theorem selectionCost_frequencyWeightedCost_uniform
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro prompt _
-  ring
+  exact mul_comm _ _
 
 /-- Multiplication of every prompt cost by the same positive scale preserves
 the complete set of minimizers. -/

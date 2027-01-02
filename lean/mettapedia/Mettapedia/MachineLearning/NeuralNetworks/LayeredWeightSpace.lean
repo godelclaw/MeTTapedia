@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.NeuralFunctionalAttentionEquivariance
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.NeuralFunctionalAttentionEquivariance
 
 /-!
 # Heterogeneous arbitrary-depth weight space
@@ -22,6 +24,8 @@ the first matrix and to the same recursive action on the tail network.  These
 are the structural gluing laws needed to lift the local neural-functional
 attention equations to arbitrary depth.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 
@@ -288,16 +292,18 @@ theorem hiddenSwap_moves_secondMatrix_column :
       Sum.inr (Sum.inl ((0 : Fin 1), (1 : Fin 2)))
   simp
 
-set_option backward.isDefEq.respectTransparency false in
 /-- An arbitrary cross-layer coordinate swap violates the matrix-layer label
 preserved by every genuine neuron relabeling. -/
 theorem crossLayerSwap_changes_layer :
     layeredWeightLayer tinyThreeLayerShape
         (crossLayerSwap firstIncoming) = 1 ∧
       layeredWeightLayer tinyThreeLayerShape firstIncoming = 0 := by
-  norm_num
-    [tinyThreeLayerShape, crossLayerSwap, firstIncoming,
-      firstOutgoing, layeredWeightLayer, Equiv.swap_apply_def]
+  constructor
+  · change layeredWeightLayer tinyThreeLayerShape
+      ((Equiv.swap firstIncoming firstOutgoing) firstIncoming) = 1
+    rw [Equiv.swap_apply_left]
+    rfl
+  · rfl
 
 end LayeredWeightSpaceFixtures
 

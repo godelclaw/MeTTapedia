@@ -60,9 +60,11 @@ theorem binary_span (rect : Rectangles U) (big : Large (linear K U)) :
     constants (linear K U) = Submodule.span K
       {v | v ∈ constants (linear K U) ∧ binary v} := by
   choose L R eq using rect
-  apply le_antisymm _ (Submodule.span_le.mpr fun _ h => h.1)
-  apply (rectangles_sum K eq).generators big (rectangles_alt eq)
-  exact fun t _ _ hit => ⟨hit,binary_axis _ _⟩
+  refine le_antisymm ?_ (Submodule.span_le.mpr ?_)
+  · apply (rectangles_sum K eq).generators big (rectangles_alt eq)
+    exact fun t _ _ hit => ⟨hit,binary_axis _ _⟩
+  · intro v hv
+    exact hv.1
 
 theorem missing (rect : ∀ e, U e = L e ×ˢ R e) (big : Large (linear K U))
     (pos : 0 < WideMinors.count (linear K U)) (root : 1 ∈ outputs (linear K U)) :

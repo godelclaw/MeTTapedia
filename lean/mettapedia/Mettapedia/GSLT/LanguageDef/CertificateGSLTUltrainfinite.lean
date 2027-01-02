@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Basic
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
 
 /-!
 # Authority-bound finite-evidence applications for CertificateGSLT
@@ -22,12 +24,15 @@ There are four deliberately separate layers.
    neither field participates in evidence acceptance.
 4. A `CheckedLowering` lets a compact executable representation reach a
    semantic authority only by replaying its lowered evidence there.  This is
-   the abstract obligation of a native inference kernel relative to MIK.
+   the preservation obligation relating that representation to the checker.
 
 The concrete `wireArticleAuthority` instantiates the first layer with the
 actual versioned `WireArticle` checker.  No new proof semantics or private
 article checker is introduced.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
@@ -41,7 +46,7 @@ universe uId uClaim uCertificate uNative uScore uState uAction
 /-- A checker together with the semantic statement its acceptance entails.
 
 `AuthorityId` is intentionally abstract.  Deployment may realize it by a
-canonical presentation identity, a signed registry identifier, or another
+canonical definition identity, a signed registry identifier, or another
 authenticated name.  This layer requires only exact equality and therefore
 does not freeze a digest or serialization design. -/
 structure SemanticAuthority (AuthorityId : Type uId) (Claim : Type uClaim)
@@ -167,7 +172,7 @@ theorem EvidenceAttempt.resourceExhaustion_without_evidence
         score := score }) = false := by
   rfl
 
-/-! ## Checked lowering: the NIK-to-MIK obligation -/
+/-! ## Checked lowering: the SemanticService-to-MIK obligation -/
 
 /-- A compact executable representation is inside an authority's trusted
 waist only when every native acceptance replays as acceptance of explicitly
@@ -196,15 +201,15 @@ theorem CheckedLowering.sound
 
 /-- The real chronological article checker, packaged as a semantic authority.
 The evidence proves exactly its stored target under the supplied validated
-presentation. -/
+definition. -/
 def wireArticleAuthority {AuthorityId : Type uId}
-    (authorityId : AuthorityId) (presentation : ValidatedPresentation) :
+    (authorityId : AuthorityId) (definition : ValidatedCalculusLanguageDef) :
     SemanticAuthority AuthorityId Pattern where
   id := authorityId
   Certificate := WireArticle
   check := fun goal article =>
-    decide (article.target = goal) && checkWireArticle presentation article
-  Meaning := fun goal => Nonempty (Derivation presentation goal)
+    decide (article.target = goal) && checkWireArticle definition article
+  Meaning := fun goal => Nonempty (Derivation definition goal)
   sound := by
     intro goal article accepted
     simp only [Bool.and_eq_true, decide_eq_true_eq] at accepted
@@ -213,19 +218,19 @@ def wireArticleAuthority {AuthorityId : Type uId}
 
 @[simp] theorem wireArticleAuthority_check
     {AuthorityId : Type uId} (authorityId : AuthorityId)
-    (presentation : ValidatedPresentation) (goal : Pattern)
+    (definition : ValidatedCalculusLanguageDef) (goal : Pattern)
     (article : WireArticle) :
-    (wireArticleAuthority authorityId presentation).check goal article =
+    (wireArticleAuthority authorityId definition).check goal article =
       (decide (article.target = goal) &&
-        checkWireArticle presentation article) := rfl
+        checkWireArticle definition article) := rfl
 
 /-- Every derivation supplies evidence accepted by the actual article
 authority. -/
 theorem wireArticleAuthority_complete
     {AuthorityId : Type uId} (authorityId : AuthorityId)
-    {presentation : ValidatedPresentation} {goal : Pattern}
-    (derivation : Derivation presentation goal) :
-    (wireArticleAuthority authorityId presentation).check goal
+    {definition : ValidatedCalculusLanguageDef} {goal : Pattern}
+    (derivation : Derivation definition goal) :
+    (wireArticleAuthority authorityId definition).check goal
       (articleOfDerivation derivation) = true := by
   rw [wireArticleAuthority_check]
   rw [checkWireArticle_articleOfDerivation derivation]
@@ -234,14 +239,14 @@ theorem wireArticleAuthority_complete
 /-- Exact certificate-existence correspondence at the authority boundary. -/
 theorem wireArticleAuthority_correspondence
     {AuthorityId : Type uId} (authorityId : AuthorityId)
-    (presentation : ValidatedPresentation) (goal : Pattern) :
+    (definition : ValidatedCalculusLanguageDef) (goal : Pattern) :
     (∃ article : WireArticle,
-        (wireArticleAuthority authorityId presentation).check goal article =
+        (wireArticleAuthority authorityId definition).check goal article =
           true) ↔
-      Nonempty (Derivation presentation goal) := by
+      Nonempty (Derivation definition goal) := by
   constructor
   · rintro ⟨article, accepted⟩
-    exact (wireArticleAuthority authorityId presentation).sound accepted
+    exact (wireArticleAuthority authorityId definition).sound accepted
   · rintro ⟨derivation⟩
     exact ⟨articleOfDerivation derivation,
       wireArticleAuthority_complete authorityId derivation⟩
@@ -250,7 +255,7 @@ theorem wireArticleAuthority_correspondence
 
 /-- A labelled transition system whose predicates are executable.  Finiteness
 is required only by the checker below, not by the semantic soundness theorem,
-so future symbolic or infinite-state presentations remain possible. -/
+so future symbolic or infinite-state definitions remain possible. -/
 structure LabeledSystem (State : Type uState) (Action : Type uAction) where
   step : State → Action → State → Bool
   accepting : State → Bool
@@ -304,7 +309,7 @@ def ProgressMeasure.Valid
   controller.LocallyValid system root ∧
     measure.GloballyValid system controller
 
-private def locallyValidDecidable
+def locallyValidDecidable
     {State : Type uState} {Action : Type uAction}
     [Fintype State]
     (system : LabeledSystem State Action)
@@ -313,7 +318,7 @@ private def locallyValidDecidable
   unfold MemorylessController.LocallyValid
   infer_instance
 
-private def globallyValidDecidable
+def globallyValidDecidable
     {State : Type uState} {Action : Type uAction}
     [Fintype State]
     (system : LabeledSystem State Action)
@@ -476,7 +481,7 @@ theorem ProgressMeasure.buchi_sound
         have progress := valid.2
           (execution.state (lowerBound + offset))
           (active (lowerBound + offset))
-        rw [if_neg (by simpa using currentFalse)] at progress
+        rw [ite_eq_right (by simpa using currentFalse)] at progress
         have pathNext :
             execution.state (lowerBound + (offset + 1)) =
               controller.next
@@ -511,7 +516,7 @@ structure BuchiControllerClaim (State : Type uState) (Action : Type uAction)
 
 /-- The finite progress checker is a semantic authority for controller
 recurrence.  The identifier remains supplied by the caller and can therefore
-track a presentation, abstraction, and policy without fixing their encoding
+track a definition, abstraction, and policy without fixing their encoding
 here. -/
 def buchiControllerAuthority
     {AuthorityId : Type uId} {State : Type uState} {Action : Type uAction}

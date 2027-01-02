@@ -288,7 +288,7 @@ private theorem quiet_shell_mark_le_of_cost_bounds (n j : ℕ) (β α : ℝ) (V 
   have hp : Z (c/4)≤Real.exp (∑ i ∈ D, K i)*Z C := by
     calc
       _≤∏i : D,Real.exp (K i)*(∫v,Real.exp (-C*potential v) ∂ν i) :=
-        prod_le_prod (fun i _=>integral_nonneg (fun _=>(Real.exp_pos _).le)) (fun i _=>hK i.val i.property)
+        prod_le_prod₀ (fun i _=>integral_nonneg (fun _=>(Real.exp_pos _).le)) (fun i _=>hK i.val i.property)
       _=_ := by rw [prod_mul_distrib,←Real.exp_sum,sum_coe_sort]
   have hb : (∫u,W u*F u ∂μ)≤Real.exp ((∑ i ∈ D, K i)+2*debit-c*m/4)*(∫u,W u ∂μ) := by
     calc
@@ -541,8 +541,8 @@ private lemma productLaw_mark_le_of_regional (n j : ℕ) (β α : ℝ) (V : Fiel
   let τ : Measure (O→SU2):=Measure.pi fun i : O=>ν i
   have he : MeasurePreserving e.symm (μ.prod τ) (Measure.pi ν) := by
     have h:=(MeasureTheory.measurePreserving_piEquivPiSubtypeProd ν (fun i=>i∈D)).symm
-    convert! h using 1
-    congr!
+    rw [Subsingleton.elim (Subtype.fintype (fun i => i∈D)) (inferInstance : Fintype D)] at h
+    exact h
   have hfill (u : D→SU2) (x : O→SU2) : e.symm (u,x)=Function.updateFinset (ξ x) D u := by
     funext i
     by_cases hi : i∈D <;>
@@ -2479,6 +2479,8 @@ private lemma pinnedShellBudget_ge_one {α u : ℝ} (hα : 0<α) (j : ℕ) (hu :
   budgetWithEntropy_ge_one hα j (add_nonneg (shellEntropy_nonneg hα j)
     (mul_nonneg (upperCoefficient_pos hα).le hu))
 
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity
+
 private lemma plaquetteSourceRate_pos {α : ℝ} (hα : 0<α) : 0<plaquetteSourceRate α :=
   div_pos (curvatureRate_pos hα) (by norm_num)
 
@@ -2584,7 +2586,7 @@ theorem pinned_flat_winding_source {α β u : ℝ} (hα : 0<α) (j : ℕ)
   let ν:=μ.map U
   let b:=windingSourceRate α*β/sourceRate
   have hU : Continuous U:=(continuous_coarsestField n j).comp (continuous_fixedRootMap n V j)
-  have hν : IsProbabilityMeasure ν := Measure.isProbabilityMeasure_map hU.measurable.aemeasurable
+  have hν : IsProbabilityMeasure ν := (Measure.isProbabilityMeasure_map_iff hU.measurable.aemeasurable).mpr inferInstance
   have hβ' := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
   have hρ := plaquetteSourceRate_pos hα
   have hb : 0≤b := by dsimp only [b,windingSourceRate]; positivity [sourceRate_pos,energyUpper_pos]

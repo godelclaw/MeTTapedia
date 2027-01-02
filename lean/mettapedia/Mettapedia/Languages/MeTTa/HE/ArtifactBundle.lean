@@ -1,12 +1,14 @@
-import Mettapedia.Languages.MeTTa.HE.LookupPlan
-import Mettapedia.Languages.MeTTa.HE.TransitionSpec
-import Mettapedia.Languages.MeTTa.HE.RewriteIR
-import Mettapedia.Languages.MeTTa.HE.ContractExport
-import Mettapedia.Languages.MeTTa.HE.ScopeContract
-import Mettapedia.Languages.MeTTa.HE.NativeProfile
-import Mettapedia.Languages.MeTTa.HE.RuntimeContract
-import Mettapedia.Languages.MeTTa.HE.SyntaxSpec
-import MeTTailCore.Crypto.SHA256
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LookupPlan
+public import Mettapedia.Languages.MeTTa.HE.TransitionSpec
+public import Mettapedia.Languages.MeTTa.HE.RewriteIR
+public import Mettapedia.Languages.MeTTa.HE.ContractExport
+public import Mettapedia.Languages.MeTTa.HE.ScopeContract
+public import Mettapedia.Languages.MeTTa.HE.NativeProfile
+public import Mettapedia.Languages.MeTTa.HE.RuntimeContract
+public import Mettapedia.Languages.MeTTa.HE.SyntaxSpec
+public import MeTTailCore.Crypto.SHA256
 
 /-!
 # HE Artifact Bundle
@@ -20,13 +22,16 @@ Schema v3 — mirrors PeTTa's `petta.manifest.json` pattern:
 - Rust loads manifest first, validates everything else from it
 
 ## Contract-First Rule
-Per `mettail-rust/CLAUDE.md`: profile chooses, contracts execute, Rust lowers
+The profile chooses, contracts execute, Rust lowers
 certified lanes. The manifest is how Rust discovers and validates the full
 HE contract interface.
 
 ## Backend
 MM2/MORK. Datalog/Ascent is deprecated and NOT referenced.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.ArtifactBundle
 
@@ -48,7 +53,7 @@ deriving Repr
 
 /-! ## JSON Rendering -/
 
-private def jsonEscape (s : String) : String :=
+def jsonEscape (s : String) : String :=
   s.foldl (fun acc c =>
     acc ++ match c with
     | '"' => "\\\""
@@ -56,10 +61,10 @@ private def jsonEscape (s : String) : String :=
     | '\n' => "\\n"
     | _ => String.singleton c) ""
 
-private def jsonStr (s : String) : String :=
+def jsonStr (s : String) : String :=
   "\"" ++ jsonEscape s ++ "\""
 
-private def renderManifestEntry (e : ManifestArtifactEntry) : String :=
+def renderManifestEntry (e : ManifestArtifactEntry) : String :=
   "{" ++ String.intercalate ","
     [ "\"name\":" ++ jsonStr e.name
     , "\"sha256\":" ++ jsonStr e.sha256
@@ -83,7 +88,7 @@ All HE artifacts that belong to the bundle. Two directories:
 -/
 
 /-- Artifacts in `artifacts/transition/`. -/
-private def transitionArtifactNames : List String :=
+def transitionArtifactNames : List String :=
   [ "he.transition_spec.json"
   , "he.execution_contract.json"
   , "he.scope_contract.json"
@@ -93,12 +98,12 @@ private def transitionArtifactNames : List String :=
   ]
 
 /-- Artifacts in `artifacts/lookup/`. -/
-private def lookupArtifactNames : List String :=
+def lookupArtifactNames : List String :=
   [ "he.lookup_plan.json"
   ]
 
 /-- Artifacts in `artifacts/syntax/`. -/
-private def syntaxArtifactNames : List String :=
+def syntaxArtifactNames : List String :=
   [ "he.syntax_spec.json"
   , "he.grammar_spec.json"
   , "he-canonical.syntax_spec.json"
@@ -108,7 +113,7 @@ private def syntaxArtifactNames : List String :=
 
 /-! ## Manifest Export -/
 
-private def digestFiles (dir : System.FilePath) (names : List String) :
+def digestFiles (dir : System.FilePath) (names : List String) :
     IO (List ManifestArtifactEntry) := do
   let mut entries : List ManifestArtifactEntry := []
   for name in names do

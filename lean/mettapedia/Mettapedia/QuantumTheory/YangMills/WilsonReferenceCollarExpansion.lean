@@ -548,12 +548,15 @@ fine field, also when a path mean is zero. -/
 def trialKernelMark (n : ℕ) (s : ℝ) (S : Finset (Link 4 n))
     (U U₀ : Field n) : C(Field (doubleIndex n), ℝ) :=
   ⟨fun Y => Real.exp (s * ∑ e ∈ S, (pairing (U e) (mean Y e) - pairing (U₀ e) (mean Y e))), by
-    apply Real.continuous_exp.comp
-    apply Continuous.const_mul
-    apply continuous_finsetSum
-    intro e _
-    unfold pairing
-    exact (continuous_const.inner (continuous_mean e)).sub (continuous_const.inner (continuous_mean e))⟩
+    have hc (v : SU2) (e : Link 4 n) :
+        Continuous (fun Y : Field (doubleIndex n) => pairing v (mean Y e)) := by
+      have h := (show Continuous (fun _ : Field (doubleIndex n) => quaternion v) from
+        continuous_const).inner (continuous_mean e) (𝕜 := ℝ)
+      exact h
+    have hs : Continuous (fun Y : Field (doubleIndex n) =>
+        ∑ e ∈ S, (pairing (U e) (mean Y e) - pairing (U₀ e) (mean Y e))) :=
+      continuous_finsetSum _ (fun e _ => (hc (U e) e).sub (hc (U₀ e) e))
+    exact (hs.const_mul s).rexp⟩
 
 theorem trialKernelMark_depends (n : ℕ) (s : ℝ) (S : Finset (Link 4 n)) (U U₀ : Field n)
     (Y Z : Field (doubleIndex n))

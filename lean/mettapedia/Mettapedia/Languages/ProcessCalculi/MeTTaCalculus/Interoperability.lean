@@ -1,6 +1,41 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Reduction
-import Mettapedia.CategoryTheory.GeneralizedOpenMaps
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Reduction
+public import Mettapedia.CategoryTheory.GeneralizedOpenMaps
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus
+
+public meta import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Reduction
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Reduction
+public meta import Mettapedia.CategoryTheory.GeneralizedOpenMaps
+import all Mettapedia.CategoryTheory.GeneralizedOpenMaps
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # MeTTa-Calculus ↔ ρ/Open-Map Interoperability (Shared Fragment)
@@ -47,7 +82,6 @@ mutual
   termination_by p => sizeOf p
   decreasing_by
     all_goals simp_wf
-    all_goals omega
 
   /-- Translate shared-fragment MeTTa names into ρ names (`MQuote`). -/
   def toRhoSharedName? : Name → Option Pattern
@@ -58,7 +92,6 @@ mutual
   termination_by n => sizeOf n
   decreasing_by
     all_goals simp_wf
-    all_goals omega
 
   /-- Translate a list of shared-fragment MeTTa processes into ρ process syntax. -/
   def toRhoSharedProcs? : List Proc → Option (List Pattern)
@@ -76,13 +109,13 @@ end
 def InSharedFragment (p : Proc) : Prop := (toRhoSharedProc? p).isSome
 
 example : toRhoSharedProc? pZero = some (.apply "PZero" []) := by
-  native_decide
+  decide +kernel
 
 example : toRhoSharedName? (nQuote pZero) = some (.apply "NQuote" [.apply "PZero" []]) := by
-  native_decide
+  decide +kernel
 
 example : toRhoSharedProc? (pReflect demoChan demoCommSource) = none := by
-  native_decide
+  decide +kernel
 
 /-! ## Shared-core simulation layer -/
 
@@ -319,3 +352,5 @@ theorem shared_translation_esBisim_self {p : Proc} {rp : Pattern}
     (shared_translation_pathBisim_self htr)
 
 end Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
+
+end

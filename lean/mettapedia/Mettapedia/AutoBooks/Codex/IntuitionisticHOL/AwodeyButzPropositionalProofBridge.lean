@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalFragment
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Terms
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalFragment
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Terms
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -144,10 +148,11 @@ def toFormula :
   | _, .disj φ ψ => .or (toFormula φ) (toFormula ψ)
   | _, .impl φ ψ => .imp (toFormula φ) (toFormula ψ)
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem toFormula_atom (t : SimpleTerm Base Const Γ .prop) :
     toFormula (.atom t : SimplePropFormula Base Const Γ) = SimpleTerm.toTerm t :=
-  by simp [toFormula]
+  by
+    simp [toFormula]
+    rfl
 
 @[simp] theorem toFormula_top :
     toFormula (.top : SimplePropFormula Base Const Γ) = (.top : Formula Const (SimpleTy.toCtx Γ)) :=

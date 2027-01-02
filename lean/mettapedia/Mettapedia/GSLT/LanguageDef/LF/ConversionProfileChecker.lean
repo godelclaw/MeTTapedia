@@ -1,11 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
-import Mettapedia.GSLT.LanguageDef.LF.Profiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
+public import Mettapedia.GSLT.LanguageDef.LF.Profiles
 
 /-!
 # Conversion-capable profile-parametric LF checker
 
-This is the executable reference for the indexed LF product profile combined
-with beta-delta-eta conversion.  The checker first establishes that a claimed
+This is the executable reference used with the historical MettaKernel
+kind-result curriculum profile and beta-delta-eta conversion.  The checker
+itself is profile-parametric.  It first establishes that a claimed
 type itself has a sort, then compares inferred and claimed types through the
 proved conversion normalizer.  Its soundness theorem targets an independently
 stated declarative typing relation.
@@ -13,6 +16,8 @@ stated declarative typing relation.
 The implementation is generic in the PTS profile and finite LF signature.  It
 contains no DTTBench-specific rule or term.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFConversionProfileChecker
 
@@ -320,52 +325,55 @@ theorem S1 {fuel : Nat} {profile : Profile} {signature : Sig}
 
 /-! ## Positive and negative executable fixtures -/
 
-private def typeTerm : Term := .srt .type
-private def typeIdentity : Term := .lam typeTerm (.var 0)
-private def typeIdentityType : Term := .pi typeTerm typeTerm
+def typeTerm : Term := .srt .type
+def typeIdentity : Term := .lam typeTerm (.var 0)
+def typeIdentityType : Term := .pi typeTerm typeTerm
 
-theorem indexed_accepts_type_identity :
-    check 64 indexed [] [] typeIdentity typeIdentityType = true := by
+theorem mettaKernelPrototype_accepts_type_identity :
+    check 64 mettaKernelKindResultPrototype [] [] typeIdentity typeIdentityType = true := by
   decide
 
-theorem basic_rejects_type_identity :
-    check 64 basic [] [] typeIdentity typeIdentityType = false := by
+theorem standardLF_rejects_type_identity :
+    check 64 standardLF [] [] typeIdentity typeIdentityType = false := by
   decide
 
-private def etaConstructorType : Term := .pi typeTerm typeTerm
-private def etaPredicateType : Term :=
+def etaConstructorType : Term := .pi typeTerm typeTerm
+def etaPredicateType : Term :=
   .pi etaConstructorType typeTerm
-private def etaExpandedConstructor : Term :=
+def etaExpandedConstructor : Term :=
   .lam typeTerm (.app (.con "F") (.var 0))
-private def etaActualType : Term := .app (.con "P") (.con "F")
-private def etaExpectedType : Term :=
+def etaActualType : Term := .app (.con "P") (.con "F")
+def etaExpectedType : Term :=
   .app (.con "P") etaExpandedConstructor
-private def etaSignature : Sig :=
+def etaSignature : Sig :=
   [.const "F" etaConstructorType,
    .const "P" etaPredicateType,
    .const "x" etaActualType]
 
 /-- The typing checker uses eta conversion in a type argument, not merely in an
 isolated Boolean fixture. -/
-theorem indexed_accepts_eta_equivalent_type :
-    check 128 indexed etaSignature [] (.con "x") etaExpectedType = true := by
+theorem mettaKernelPrototype_accepts_eta_equivalent_type :
+    check 128 mettaKernelKindResultPrototype etaSignature [] (.con "x")
+      etaExpectedType = true := by
   decide
 
-private def unrelatedExpectedType : Term :=
+def unrelatedExpectedType : Term :=
   .app (.con "P") (.lam typeTerm typeTerm)
 
-theorem indexed_rejects_nonconvertible_type :
-    check 128 indexed etaSignature [] (.con "x") unrelatedExpectedType =
+theorem mettaKernelPrototype_rejects_nonconvertible_type :
+    check 128 mettaKernelKindResultPrototype etaSignature [] (.con "x")
+      unrelatedExpectedType =
       false := by
   decide
 
-theorem indexed_eta_fixture_sound :
-    Deriv indexed etaSignature [] (.con "x") etaExpectedType :=
-  S1 indexed_accepts_eta_equivalent_type
+theorem mettaKernelPrototype_eta_fixture_sound :
+    Deriv mettaKernelKindResultPrototype etaSignature [] (.con "x")
+      etaExpectedType :=
+  S1 mettaKernelPrototype_accepts_eta_equivalent_type
 
 #print axioms productResult?_mem
 #print axioms infer_check_sound
 #print axioms S1
-#print axioms indexed_eta_fixture_sound
+#print axioms mettaKernelPrototype_eta_fixture_sound
 
 end Mettapedia.GSLT.LanguageDef.LFConversionProfileChecker

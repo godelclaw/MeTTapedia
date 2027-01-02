@@ -32,7 +32,7 @@ theorem independent_tests (A : Finset H) (P : H → Ξ → Prop) {s b : ℕ}
     · simpa only [ite_eq_left hi] using h i hi
     simp only [ite_eq_right hi,one_mul,tick_sum]
     exact (card_filter_le _ _).trans card_univ.le
-  have hb := prod_le_prod' (s := univ) (fun i _ => hu i)
+  have hb := prod_le_prod (s := univ) (fun i _ => hu i)
   rw [prod_mul_distrib,prod_mul_distrib,
     prod_ite_mem_eq A (fun _ => s),prod_ite_mem_eq A (fun _ => b),
     prod_const,prod_const,prod_const,card_univ] at hb

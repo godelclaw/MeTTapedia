@@ -148,8 +148,10 @@ theorem hessian (v : V) {R : ℝ} (hR : 0 ≤ R) :
     ring
   have hi (i : ι) (_ : i ∈ Finset.univ) : IntegrableOn (second (b i)) (closedBall 0 R) := by
     apply ContinuousOn.integrableOn_compact (isCompact_closedBall _ _)
+    apply Continuous.continuousOn
     unfold second
-    fun_prop
+    exact (continuous_id.norm.pow 2).neg.rexp.mul
+      ((continuous_const.mul ((continuous_id.inner continuous_const).pow 2)).sub continuous_const)
   have hsum := integral_finsetSum (μ := volume.restrict (closedBall 0 R))
     (f := fun i x => second (b i) x) _ hi
   simp_rw [hf, fun i => rotated (he i) R] at hsum

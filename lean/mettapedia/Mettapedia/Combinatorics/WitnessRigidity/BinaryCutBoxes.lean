@@ -52,7 +52,7 @@ theorem partition_rank (K : Type*) [Field K] [Fintype Y] (h : Partition R n) :
   let B := table K D
   have eq : table K R = A * B := by
     ext x y
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     by_cases h : R x y
     · obtain ⟨i,a,b⟩ := (ok _ _).mp h
       rw [Fintype.sum_eq_single i]

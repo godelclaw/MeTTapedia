@@ -1,14 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Main
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
-import Mettapedia.OSLF.Framework.LanguageMorphism
-import Mettapedia.OSLF.Formula
-import Mettapedia.Logic.ModalMuCalculus
-import Mettapedia.OSLF.Bridges.Foundation.Kripke
-import Mettapedia.OSLF.Framework.ImageFinite
-import Mettapedia.OSLF.Framework.KSUnificationSketch
-import Mettapedia.OSLF.Framework.DistinctionGraph
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Main
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+public import Mettapedia.OSLF.Framework.LanguageMorphism
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.Logic.ModalMuCalculus
+public import Mettapedia.OSLF.Bridges.Foundation.Kripke
+public import Mettapedia.OSLF.Framework.ImageFinite
+public import Mettapedia.OSLF.Framework.KSUnificationSketch
+public import Mettapedia.OSLF.Framework.DistinctionGraph
 
 /-!
 # π→ρ Canonical Package Bridge (Pre-OSLF)
@@ -16,6 +18,9 @@ import Mettapedia.OSLF.Framework.DistinctionGraph
 This module consumes the canonical pre-OSLF π→ρ correspondence package from
 `PiCalculus/Main.lean` and exposes an OSLF-morphism-facing endpoint shape.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PiRhoCanonicalBridge
 
@@ -1930,7 +1935,7 @@ theorem predDomain_rf_fragment_canary_nontrivial :
     (hrf := hrf) (hsafe := hsafeRefl)
     (hAtomPred := fun _ p hp => hp)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Stronger RF canary using predecessor-domain atoms with an actual non-refl
 COMM RF trace. -/
 theorem predDomain_rf_fragment_canary_nontrivial_progress :
@@ -1966,15 +1971,16 @@ theorem predDomain_rf_fragment_canary_nontrivial_progress :
     (I := fun _ p => rhoCoreStarRel p (encode Psrc "n_init" "v_init"))
     (φ := .box (.atom "rf_pred_prog"))
     (hfrag := EndpointDiaBoxFragment.box (EndpointDiaBoxFragment.atom "rf_pred_prog"))
-    (P0 := Psrc) (P1 := .nil)
+    (P0 := Psrc) (P1 := Process.nil.substitute "u" "w")
     (hstep := ?_)
     (hrf := hrf) (hsafe := ?_)
     (hAtomPred := fun _ p hp => hp)
-  · simpa [Psrc] using
+  · exact
       (Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation.MultiStepRF.step
         (Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation.ReducesRF.comm
           "alpha" "u" "w" .nil)
-        (Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation.MultiStepRF.refl .nil))
+        (Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation.MultiStepRF.refl
+          (Process.nil.substitute "u" "w")))
   · refine ⟨?_, trivial⟩
     exact ⟨by decide,
       by simp [Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation.BarendregtFor]⟩

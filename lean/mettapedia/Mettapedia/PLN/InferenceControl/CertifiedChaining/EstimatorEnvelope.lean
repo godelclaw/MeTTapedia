@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
 
 /-!
 # Estimator-in-envelope selectors for certified PLN chaining
@@ -10,11 +12,13 @@ theorems: a learned selector may choose a sharper point estimate, but only as a
 convex mixture of already certified in-envelope points.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
 
 open scoped BigOperators ENNReal
 open Mettapedia.Logic.HOL
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 open Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 
@@ -685,29 +689,15 @@ theorem selected_abs_error_from_miscalibration_le_width_mul
 
 /-! ## Phase 4: mediation-chain fixtures -/
 
-def toyPositiveFeasibility :
+theorem toyPositiveFeasibility :
     DeductionBranchFeasibility (1/2 : ℝ) (1/2 : ℝ) (1/2 : ℝ)
-      (9/10 : ℝ) (9/10 : ℝ) where
-  AB_nonneg := by norm_num [deductionJointAB]
-  AB_le_B := by norm_num [deductionJointAB]
-  BC_nonneg := by norm_num [deductionJointBC]
-  BC_le_B := by norm_num [deductionJointBC]
-  AnotB_nonneg := by norm_num [deductionJointAB]
-  AnotB_le_notB := by norm_num [deductionJointAB]
-  CnotB_nonneg := by norm_num [deductionJointBC]
-  CnotB_le_notB := by norm_num [deductionJointBC]
+      (9/10 : ℝ) (9/10 : ℝ) := by
+  constructor <;> norm_num [deductionJointAB, deductionJointBC]
 
-def toyNegativeFeasibility :
+theorem toyNegativeFeasibility :
     DeductionBranchFeasibility (1/10 : ℝ) (1/2 : ℝ) (9/20 : ℝ)
-      (9/10 : ℝ) (9/10 : ℝ) where
-  AB_nonneg := by norm_num [deductionJointAB]
-  AB_le_B := by norm_num [deductionJointAB]
-  BC_nonneg := by norm_num [deductionJointBC]
-  BC_le_B := by norm_num [deductionJointBC]
-  AnotB_nonneg := by norm_num [deductionJointAB]
-  AnotB_le_notB := by norm_num [deductionJointAB]
-  CnotB_nonneg := by norm_num [deductionJointBC]
-  CnotB_le_notB := by norm_num [deductionJointBC]
+      (9/10 : ℝ) (9/10 : ℝ) := by
+  constructor <;> norm_num [deductionJointAB, deductionJointBC]
 
 def toyPositiveITV : ITV :=
   deductionCredalStrengthITV (1/2 : ℝ) (1/2 : ℝ) (1/2 : ℝ)

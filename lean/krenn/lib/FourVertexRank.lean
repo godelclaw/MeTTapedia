@@ -50,7 +50,7 @@ theorem amplitude_four (W : Sym2 (Fin 4 × Fin 3) → ℂ) (c : Fin 4 → Fin 3)
   rw [Finset.prod_insert (by decide), Finset.prod_singleton,
     Finset.prod_insert (by decide), Finset.prod_singleton,
     Finset.prod_insert (by decide), Finset.prod_singleton]
-  simp only [Sym2.map_pair_eq, paint]
+  simp only [Sym2.map_mk, paint]
   ring
 
 

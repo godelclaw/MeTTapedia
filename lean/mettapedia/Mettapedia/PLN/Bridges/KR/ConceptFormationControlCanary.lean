@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptOntology.LoopConjectureScrutability
-import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
-import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
+module
+
+public import Mettapedia.KR.ConceptOntology.LoopConjectureScrutability
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
 
 /-!
 # Control Canaries for Credal Concept-Formation ITVs
@@ -12,6 +14,9 @@ semantic width, while a concept absent from the permissive family displays exact
 zero.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.KR.ConceptFormationControlCanary
 
 open Mettapedia.KR.ConceptOntology
@@ -21,7 +26,7 @@ open Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
 open Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
 open Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
 open Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
 open scoped ENNReal
 
@@ -142,16 +147,16 @@ theorem batOnlyFlyingConcept_widthComplementITV_exact_zero_readout :
     exact hUpper hGap.1
   exact ⟨by
       rw [conceptFormationWidthComplementITV_lower]
-      exact if_neg hLower,
+      exact ite_eq_right hLower,
     by
       rw [conceptFormationWidthComplementITV_upper]
-      exact if_neg hUpper,
+      exact ite_eq_right hUpper,
     by
       rw [conceptFormationWidthComplementITV_width]
-      exact if_neg hNoGap,
+      exact ite_eq_right hNoGap,
     by
       rw [conceptFormationWidthComplementITV_credibility]
-      exact if_neg hNoGap,
+      exact ite_eq_right hNoGap,
     by
       rw [conceptFormationWidthComplementITV_strength]
       simp [hLower, hUpper]⟩
@@ -180,16 +185,16 @@ theorem batOnlyFlyingConcept_typedWidthComplementITV_exact_zero_readout :
     exact hUpper hGap.1
   exact ⟨by
       rw [conceptFormationTypedWidthComplementITV_lower]
-      exact if_neg hLower,
+      exact ite_eq_right hLower,
     by
       rw [conceptFormationTypedWidthComplementITV_upper]
-      exact if_neg hUpper,
+      exact ite_eq_right hUpper,
     by
       rw [conceptFormationTypedWidthComplementITV_width]
-      exact if_neg hNoGap,
+      exact ite_eq_right hNoGap,
     by
       rw [conceptFormationTypedWidthComplementITV_credibility]
-      exact if_neg hNoGap,
+      exact ite_eq_right hNoGap,
     by
       rw [conceptFormationTypedWidthComplementITV_midpoint]
       simp [hLower, hUpper]⟩
@@ -356,7 +361,7 @@ structure ConceptFormationControlCanaryProfile where
 
 /-- Public control-canary profile for the concept-formation ITV bridge and its
 finite-gate de Finetti adapter boundary. -/
-def conceptFormationControlCanaryProfile : ConceptFormationControlCanaryProfile where
+theorem conceptFormationControlCanaryProfile : ConceptFormationControlCanaryProfile where
   untypedPermissiveNotRobustFullReadout := by
     simpa [FlyingFamilyUntypedFullReadout, flyingFamilyWidthComplementITV] using
       flyingFamilyConcept_widthComplementITV_full_readout

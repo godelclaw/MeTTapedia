@@ -1,8 +1,10 @@
-import Mathlib.CategoryTheory.Functor.OfSequence
-import Lean4Lean.Theory.VDecl
-import Lean4Lean.Theory.Typing.Lemmas
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mathlib.CategoryTheory.Functor.OfSequence
+public import Lean4Lean.Theory.VDecl
+public import Lean4Lean.Theory.Typing.Lemmas
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Lean4Lean core environment growth as indexed GSLTs
@@ -23,9 +25,11 @@ modalities in every fibre.
 This is a declarative-calculus integration, not an operational reduction or
 a Lean kernel realization.  Directed reduction is supplied separately.
 Inductives, recursors, quotient installation, executable checking,
-proof-relevant derivation occurrences, and NIK admission remain separate
+proof-relevant derivation occurrences, and SemanticService admission remain separate
 obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Lean4LeanEnvironmentGrowth
 
@@ -88,7 +92,7 @@ inductive GrowthTransition : VEnv → VEnv → Type where
   | stutter (environment : VEnv) : GrowthTransition environment environment
 
 /-- Every growth transition is monotone on Lean4Lean environments. -/
-def GrowthTransition.environmentLE
+theorem GrowthTransition.environmentLE
     {before after : VEnv} (transition : GrowthTransition before after) :
     before ≤ after :=
   match transition with
@@ -227,7 +231,6 @@ abbrev exactDefEqRelationTargetType
   exactTargetNativeType
     (defEqRelationGSLT environment universeParameters context expectedType) target
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Generated exact-target inhabitation has exactly the authored Lean4Lean
 declarative meaning at this fibre. -/
 theorem satisfies_exactDefEqRelationTargetType_iff
@@ -239,8 +242,11 @@ theorem satisfies_exactDefEqRelationTargetType_iff
         (exactDefEqRelationTargetType environment universeParameters context
           expectedType right).pred ↔
       environment.IsDefEq universeParameters context left right expectedType := by
-  rw [satisfies_exactTargetNativeType_iff_step]
-  rfl
+  exact (satisfies_exactTargetNativeType_iff_step
+    (defEqRelationGSLT environment universeParameters context expectedType)
+    left right).trans
+      (defEqRelationGSLT_step_iff environment universeParameters context
+        expectedType left right)
 
 /-- Environment growth transports an authored judgment into the exact OSLF
 native predicate generated at the later stage.  Thus OSLF/NTT is used by the
@@ -305,7 +311,7 @@ theorem typeConstant_adds :
       some afterTypeAxiom := by
   rfl
 
-def typeAxiomStep :
+theorem typeAxiomStep :
     CoreDeclStep VEnv.empty (.axiom typeConstant) afterTypeAxiom :=
   .addAxiom typeConstant_wellTyped typeConstant_adds
 

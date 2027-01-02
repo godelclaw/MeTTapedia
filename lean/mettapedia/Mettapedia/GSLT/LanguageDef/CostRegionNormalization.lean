@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
 
 /-!
 # Typed normalization of proof-relevant Cost regions
@@ -7,6 +9,8 @@ This module keeps semantic normalization proofs separate from the executable
 region planner and compiler.  Its primary relation is the typed, split-binder
 equation setoid; raw contextual equivalence is only an erasure of that path.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -132,10 +136,8 @@ def OpenPattern.weakenRoot
   · exact (pattern.2.1.1.liftBVars_insert
       (inner := []) (outer := bound) (inserted := inner)).isWellScopedAt
   · intro presentation membership
-    have lifted := ContextSubstitution.binderSafeAt_liftBVars
-      presentation.quoteConstructor
-      (ambient := bound.length) (cutoff := 0) (shift := inner.length)
-      (pattern.2.2 presentation membership)
+    have lifted := scopeSafeAt_liftBVars (ambient := bound.length) (cutoff := 0)
+      (shift := inner.length) (pattern.2.2 presentation membership)
     simpa [List.length_append, Nat.add_comm] using lifted
 
 @[simp]
@@ -292,7 +294,7 @@ namespace Cost.SemanticSection.Laws
 
 /-- The original mapped-action laws instantiate the arbitrary-normalizer
 interface for the established static-frame normalizer. -/
-def toStaticRegionNormalizerLaws {source : CIGSLT}
+theorem toStaticRegionNormalizerLaws {source : CIGSLT}
     (laws : Cost.SemanticSection.Laws source) :
     CostTypedStaticRegionNormalizerLaws source
       (fun node values => node.normalizeWithReflective values) where
@@ -459,7 +461,7 @@ def originalAvailable {source : CIGSLT}
     (objects : WellSorted.isObjectPatternList arguments = true)
     (scope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true) :
     WellSorted.AvailableOpenArguments source.costWholeReflectionProfile
       source.costWholeLanguage targetFree available outer parameters :=
@@ -478,7 +480,7 @@ def normalizedAvailable {source : CIGSLT}
     (objects : WellSorted.isObjectPatternList arguments = true)
     (scope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true)
     (normalizeStatic : CostStaticRegionNormalizer source :=
       fun node values => node.normalizeWithReflective values) :
@@ -503,7 +505,7 @@ theorem originalAvailable_patterns {source : CIGSLT}
     (objects : WellSorted.isObjectPatternList arguments = true)
     (scope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true) :
     (trees.originalAvailable canonical objects scope).patterns = arguments :=
   rfl
@@ -519,7 +521,7 @@ theorem normalizedAvailable_patterns {source : CIGSLT}
     (objects : WellSorted.isObjectPatternList arguments = true)
     (scope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true)
     (normalizeStatic : CostStaticRegionNormalizer source :=
       fun node values => node.normalizeWithReflective values) :
@@ -543,7 +545,7 @@ def originalAvailable {source : CIGSLT}
     (objects : WellSorted.isObjectPatternList elements = true)
     (scope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true) :
     WellSorted.AvailableOpenElements source.costWholeReflectionProfile
       source.costWholeLanguage targetFree available outer elementType :=
@@ -561,7 +563,7 @@ def normalizedAvailable {source : CIGSLT}
     (objects : WellSorted.isObjectPatternList elements = true)
     (scope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true)
     (normalizeStatic : CostStaticRegionNormalizer source :=
       fun node values => node.normalizeWithReflective values) :
@@ -586,7 +588,7 @@ theorem originalAvailable_patterns {source : CIGSLT}
     (objects : WellSorted.isObjectPatternList elements = true)
     (scope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true) :
     (trees.originalAvailable canonical objects scope).patterns = elements :=
   rfl
@@ -602,7 +604,7 @@ theorem normalizedAvailable_patterns {source : CIGSLT}
     (objects : WellSorted.isObjectPatternList elements = true)
     (scope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true)
     (normalizeStatic : CostStaticRegionNormalizer source :=
       fun node values => node.normalizeWithReflective values) :
@@ -616,7 +618,7 @@ end CostRegionElementTrees
 namespace TypedCostRegionBoundaryTable.Values
 
 /-- The exact original open value carried by one proof-relevant boundary. -/
-private def boundaryOriginalValue
+def boundaryOriginalValue
     {source : CIGSLT} {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (boundary : TypedCostRegionBoundary source color targetFree) :
@@ -654,8 +656,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent
     (tailEquivalent :
       (values.supportedOpenAssignment tail).FiberEquivalent
         ((Values.original tail).supportedOpenAssignment tail)) :
-    ((Values.cons value values).supportedOpenAssignment
-      (.cons boundary content tail)).FiberEquivalent
+    (supportedOpenAssignment (.cons boundary content tail) (Values.cons value values)).FiberEquivalent
     ((Values.original (.cons boundary content tail)).supportedOpenAssignment
       (.cons boundary content tail)) := by
   intro name type lookup inner
@@ -668,11 +669,9 @@ theorem supportedOpenAssignment_cons_fiberEquivalent
           source.costWholeReflectionProfile defaultBasePremises
           source.costWholeLanguage targetFree
             (inner ++
-              (TypedCostRegionBoundaryTable.cons boundary content tail
-                ).restorationSupport name) type).iseqv.refl
+              (TypedCostRegionBoundaryTable.restorationSupport (.cons boundary content tail)) name) type).iseqv.refl
           (WellSorted.SupportedOpenAssignment.weakenedValue
-            ((Values.cons value values).supportedOpenAssignment
-              (.cons boundary content tail)) lookup inner))
+            (supportedOpenAssignment (.cons boundary content tail) (Values.cons value values)) lookup inner))
   | none =>
       by_cases keyEquality :
           name = costRegionBoundaryVariableName boundary.boundary
@@ -683,8 +682,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent
             decodeCostRegionSourceVariableName_boundary] using lookup
         subst type
         have supportEquality :
-            (TypedCostRegionBoundaryTable.cons boundary content tail
-              ).restorationSupport
+            (TypedCostRegionBoundaryTable.restorationSupport (.cons boundary content tail))
                 (costRegionBoundaryVariableName boundary.boundary) =
               boundary.boundary.targetSupport := by
           simp [TypedCostRegionBoundaryTable.restorationSupport,
@@ -693,8 +691,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent
         let boundEquality :
             inner ++ boundary.boundary.targetSupport =
               inner ++
-                (TypedCostRegionBoundaryTable.cons boundary content tail
-                  ).restorationSupport
+                (TypedCostRegionBoundaryTable.restorationSupport (.cons boundary content tail))
                     (costRegionBoundaryVariableName boundary.boundary) :=
           congrArg (fun support => inner ++ support) supportEquality.symm
         have transported :=
@@ -704,8 +701,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent
         have leftEndpoint :
             (value.weakenRoot inner).reindexBound boundEquality =
               WellSorted.SupportedOpenAssignment.weakenedValue
-                ((Values.cons value values).supportedOpenAssignment
-                  (.cons boundary content tail)) lookup inner := by
+                (supportedOpenAssignment (.cons boundary content tail) (Values.cons value values)) lookup inner := by
           apply Subtype.ext
           simp [WellSorted.SupportedOpenAssignment.weakenedValue,
             supportedOpenAssignment, supportedAssignment, assignment, resolve,
@@ -730,16 +726,14 @@ theorem supportedOpenAssignment_cons_fiberEquivalent
             using lookup
         have tailStep := tailEquivalent tailLookup inner
         have supportEquality :
-            (TypedCostRegionBoundaryTable.cons boundary content tail
-              ).restorationSupport name =
+            (TypedCostRegionBoundaryTable.restorationSupport (.cons boundary content tail)) name =
               tail.restorationSupport name := by
           simp [TypedCostRegionBoundaryTable.restorationSupport,
             TypedCostRegionBoundaryTable.resolve, decodedName, keyEquality]
         let boundEquality :
             inner ++ tail.restorationSupport name =
               inner ++
-                (TypedCostRegionBoundaryTable.cons boundary content tail
-                  ).restorationSupport name :=
+                (TypedCostRegionBoundaryTable.restorationSupport (.cons boundary content tail)) name :=
           congrArg (fun support => inner ++ support) supportEquality.symm
         have transported :=
           ReflectiveWellSorted.reflectiveOpenPatternEquationSetoid_reindexBound
@@ -748,8 +742,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent
         have leftEndpoint :
             ((values.supportedOpenAssignment tail).weakenedValue
               tailLookup inner).reindexBound boundEquality =
-              ((Values.cons value values).supportedOpenAssignment
-                (.cons boundary content tail)).weakenedValue lookup inner := by
+              (supportedOpenAssignment (.cons boundary content tail) (Values.cons value values)).weakenedValue lookup inner := by
           apply Subtype.ext
           simp [WellSorted.SupportedOpenAssignment.weakenedValue,
             supportedOpenAssignment, supportedAssignment, assignment, resolve,
@@ -842,7 +835,6 @@ The recursive proof follows the proof-relevant region forest itself.  Each
 intermediate vertex remains in the exact split binder and authored parameter
 fiber carried by the corresponding tree index. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 mutual
   /-- Child-first normalization of one complete region tree is an authored
   equation path in its exact split binder and typing fiber. -/
@@ -934,8 +926,8 @@ mutual
             ReflectiveWellSorted.OpenPattern.reindexBound_pattern,
             WellSorted.AvailableOpenPattern.toReflectiveOpenPattern_pattern,
             CostRegionTree.normalizedAvailable_pattern]
-          simp only [WellSorted.AvailableOpenPattern.ofOpenPattern_pattern,
-            CostRegionTree.normalize, values]
+          simp only [CostRegionTree.normalize, values]
+          exact WellSorted.AvailableOpenPattern.ofOpenPattern_pattern _
         have rightEndpoint :
             WellSorted.AvailableOpenPattern.ofOpenPatternWithOuter
                 (node.termAvailable.toReflectiveOpenPattern.reindexBound
@@ -963,23 +955,12 @@ mutual
           simpa [WellSorted.isObjectPattern] using object
         have argumentScope : ∀ presentation ∈
             source.costWholeReflectionProfile.presentations,
-            binderSafeListAt presentation.quoteConstructor available.length
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               arguments = true := by
           intro presentation presentationMembership
-          have notThisQuote :
-              rule.label ≠ presentation.quoteConstructor := by
-            intro labelEquality
-            have detected : ReflectiveContextSupport.isQuoteConstructor
-                source.costWholeReflectionProfile rule.label = true := by
-              unfold ReflectiveContextSupport.isQuoteConstructor
-              rw [List.any_eq_true]
-              exact ⟨presentation, presentationMembership,
-                by simp [labelEquality]⟩
-            rw [detected] at ordinary
-            contradiction
-          exact binderSafeListAt_of_binderSafeAt_apply_of_ne
-            presentation.quoteConstructor rule.label available.length
-              arguments notThisQuote (scope presentation
+          have notThisQuote :=
+            ReflectiveContextSupport.not_sealing_of_ordinary presentationMembership ordinary
+          exact scopeSafeListAt_of_apply notThisQuote (scope presentation
                 presentationMembership)
         have argumentsStep := children.normalizeWithStatic_equationForall₂ normalizeStatic laws
           argumentCanonical argumentObjects argumentScope
@@ -1024,7 +1005,7 @@ mutual
               source.costWholeReflectionProfile
               (available ++ outer).length (.apply rule.label arguments) := by
           intro presentation presentationMembership
-          exact binderSafeAt_mono presentation.quoteConstructor
+          exact scopeSafeAt_mono
             (scope presentation presentationMembership) (by simp)
         have argumentsTyped :
             WellSorted.ArgumentsHaveTypes source.costWholeLanguage targetFree
@@ -1159,7 +1140,7 @@ mutual
               simpa [WellSorted.isObjectPattern] using object
             have elementScope : ∀ presentation ∈
                 source.costWholeReflectionProfile.presentations,
-                binderSafeListAt presentation.quoteConstructor available.length
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
                   elements = true := by
               intro presentation presentationMembership
               simpa [binderSafeAt] using
@@ -1319,7 +1300,7 @@ mutual
         | abstractionNamed binderName bodyName declared =>
             cases binder with
             | some display =>
-                simp [WellSorted.MatchesParameterRepresentation] at representation
+                simp [Pattern.hasCanonicalBinderMetadata] at canonical
             | none =>
                 have bodyCanonical :
                     body.hasCanonicalBinderMetadata = true := by
@@ -1395,7 +1376,7 @@ mutual
         | multiAbstractionNamed binderNames bodyName declared =>
             cases binders with
             | cons display displays =>
-                simp [WellSorted.MatchesParameterRepresentation] at representation
+                simp [Pattern.hasCanonicalBinderMetadata] at canonical
             | nil =>
                 have bodyCanonical :
                     body.hasCanonicalBinderMetadata = true := by
@@ -1495,7 +1476,7 @@ mutual
       (objects : WellSorted.isObjectPatternList arguments = true)
       (scope : ∀ presentation ∈
           source.costWholeReflectionProfile.presentations,
-        binderSafeListAt presentation.quoteConstructor available.length
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
           arguments = true),
       WellSorted.AvailableOpenArguments.EquationForall₂
         source.costWholeReflectionProfile source.costWholeLanguage targetFree
@@ -1541,22 +1522,22 @@ mutual
               source.costWholeReflectionProfile available.length argument := by
           intro presentation presentationMembership
           have parts :
-              binderSafeAt presentation.quoteConstructor available.length
+              scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
                     argument = true ∧
-                binderSafeListAt presentation.quoteConstructor
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                     available.length arguments = true := by
             simpa [binderSafeListAt] using
               scope presentation presentationMembership
           exact parts.1
         have tailScope : ∀ presentation ∈
             source.costWholeReflectionProfile.presentations,
-            binderSafeListAt presentation.quoteConstructor available.length
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               arguments = true := by
           intro presentation presentationMembership
           have parts :
-              binderSafeAt presentation.quoteConstructor available.length
+              scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
                     argument = true ∧
-                binderSafeListAt presentation.quoteConstructor
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                     available.length arguments = true := by
             simpa [binderSafeListAt] using
               scope presentation presentationMembership
@@ -1614,7 +1595,7 @@ mutual
       (objects : WellSorted.isObjectPatternList elements = true)
       (scope : ∀ presentation ∈
           source.costWholeReflectionProfile.presentations,
-        binderSafeListAt presentation.quoteConstructor available.length
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
           elements = true),
       WellSorted.AvailableOpenElements.EquationForall₂
         source.costWholeReflectionProfile source.costWholeLanguage targetFree
@@ -1660,22 +1641,22 @@ mutual
               source.costWholeReflectionProfile available.length element := by
           intro presentation presentationMembership
           have parts :
-              binderSafeAt presentation.quoteConstructor available.length
+              scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
                     element = true ∧
-                binderSafeListAt presentation.quoteConstructor
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                     available.length elements = true := by
             simpa [binderSafeListAt] using
               scope presentation presentationMembership
           exact parts.1
         have tailScope : ∀ presentation ∈
             source.costWholeReflectionProfile.presentations,
-            binderSafeListAt presentation.quoteConstructor available.length
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               elements = true := by
           intro presentation presentationMembership
           have parts :
-              binderSafeAt presentation.quoteConstructor available.length
+              scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
                     element = true ∧
-                binderSafeListAt presentation.quoteConstructor
+                scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                     available.length elements = true := by
             simpa [binderSafeListAt] using
               scope presentation presentationMembership
@@ -1893,7 +1874,7 @@ theorem CostRegionArgumentTrees.normalize_equationForall₂
     (canonical : Pattern.hasCanonicalBinderMetadataList arguments = true)
     (objects : WellSorted.isObjectPatternList arguments = true)
     (scope : ∀ presentation ∈ source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true) :
     WellSorted.AvailableOpenArguments.EquationForall₂
       source.costWholeReflectionProfile source.costWholeLanguage targetFree
@@ -1915,7 +1896,7 @@ theorem CostRegionElementTrees.normalize_equationForall₂
     (canonical : Pattern.hasCanonicalBinderMetadataList elements = true)
     (objects : WellSorted.isObjectPatternList elements = true)
     (scope : ∀ presentation ∈ source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true) :
     WellSorted.AvailableOpenElements.EquationForall₂
       source.costWholeReflectionProfile source.costWholeLanguage targetFree
@@ -2104,7 +2085,6 @@ theorem CostOpenNormalizer.reindexFree_pattern
   cases freeEquality
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Finite-support factorization supplies exact naturality under extension or
 replacement of unused ambient free-context entries.  The proof compares both
 executions in their common finite restriction; it never asks the two ambient
@@ -2138,7 +2118,10 @@ theorem CostOpenNormalizerFactorsThroughFreeSupport.normalizeRecontextualizeFree
       targetRestricted.reindex restrictedContexts.symm rfl rfl =
         sourceRestricted := by
     apply Subtype.ext
-    simp [targetRestricted, sourceRestricted]
+    exact (ReflectiveWellSorted.OpenTerm.reindex_pattern _ _ _ targetRestricted).trans
+      ((ReflectiveWellSorted.OpenTerm.restrictFreeContext_pattern _).trans
+        ((ReflectiveWellSorted.OpenTerm.recontextualizeFree_pattern term preserves).trans
+          (ReflectiveWellSorted.OpenTerm.restrictFreeContext_pattern term).symm))
   have restrictedOutputs :
       (@normalizeOpen
         (targetFree.restrictTo term.1.freeFvarNames) bound sort
@@ -2309,7 +2292,7 @@ structure CostReferenceOpenSectionLaws (source : CIGSLT) : Prop
 /-- The established compact-executor laws instantiate the generic
 normalizer-parameterized section laws.  This is a compatibility theorem, not
 a second semantic authority: both bundles name the same executor. -/
-def CostReferenceOpenSectionLaws.toCostOpenSectionLawsFor
+theorem CostReferenceOpenSectionLaws.toCostOpenSectionLawsFor
     {source : CIGSLT} (laws : CostReferenceOpenSectionLaws source) :
     CostOpenSectionLawsFor source source.costNormalizeOpen where
   equivalent := by

@@ -184,7 +184,8 @@ theorem selected_regional_tail_increment {n : ℕ} (j : ℕ) (K : Finset Frequen
       apply sum_le_sum
       intro b _
       rw [ht]
-      exact norm_tsum_le_tsum_norm (((summable_tailPair j K U p b).sub (summable_tailPair j K W p b)).norm)
+      have h := norm_tsum_le_tsum_norm (((summable_tailPair j K U p b).sub (summable_tailPair j K W p b)).norm)
+      exact h
     _ ≤ ∑p : Plaquette 4 n,∑b : Bool,∑'q,|tailPair j K U p b q-tailPair j K W p b q| :=
       sum_le_sum_of_subset_of_nonneg (subset_univ T) (fun _ _ _=>
         sum_nonneg (fun _ _=>tsum_nonneg (fun _=>abs_nonneg _)))

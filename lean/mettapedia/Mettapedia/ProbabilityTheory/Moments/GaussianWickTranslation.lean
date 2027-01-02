@@ -194,7 +194,7 @@ theorem cancel_degree (p : Poly ι) (i : ι) :
 
 theorem cancel_mean {p : Poly ι} (hp : eval (0 : ι → ℝ) p = 0) (h : ι → ℝ) :
     (∑ i, h i * mean (shift h (cancel p i))) = -eval h p := by
-  have hc : coeff 0 p = 0 := by simpa only [eval_zero,constantCoeff_eq] using hp
+  have hc : p.coeff 0 = 0 := by simpa only [eval_zero,constantCoeff_eq] using hp
   simp only [cancel,map_sum,mul_sum]
   rw [sum_comm]
   conv_rhs => rw [← sum_homogeneousComponent p, map_sum, ← sum_neg_distrib]

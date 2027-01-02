@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Continual evaluation and the stability gap
@@ -22,6 +24,8 @@ The definitions are independent of a particular learner or data set.  They can
 therefore be used as trace obligations for predictive-coding, backpropagation,
 or any other continual learner.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -330,7 +334,6 @@ theorem continualWindow_orderedPairs_nonempty :
   simp only [orderedPairs, Finset.mem_filter, Finset.mem_product]
   exact ⟨by simp [continualWindow], by decide⟩
 
-set_option backward.isDefEq.respectTransparency false in
 theorem endpoint_sampling_reports_no_drop :
     maximalDrop stabilityGapTrace endpointWindow
       endpointWindow_orderedPairs_nonempty = 0 := by
@@ -349,9 +352,9 @@ theorem endpoint_sampling_reports_no_drop :
       (s := orderedPairs endpointWindow)
       (fun pair => stabilityGapTrace pair.1 - stabilityGapTrace pair.2)
       hmem
-    simpa [stabilityGapTrace] using hle
+    norm_num only [stabilityGapTrace] at hle
+    exact hle
 
-set_option backward.isDefEq.respectTransparency false in
 theorem continual_sampling_exposes_unit_drop :
     maximalDrop stabilityGapTrace continualWindow
       continualWindow_orderedPairs_nonempty = 1 := by
@@ -370,7 +373,8 @@ theorem continual_sampling_exposes_unit_drop :
       (s := orderedPairs continualWindow)
       (fun pair => stabilityGapTrace pair.1 - stabilityGapTrace pair.2)
       hmem
-    simpa [stabilityGapTrace] using hle
+    norm_num only [stabilityGapTrace] at hle
+    exact hle
 
 theorem coarser_sampling_can_hide_all_observed_forgetting :
     maximalDrop stabilityGapTrace endpointWindow

@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
-import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesNetFastRules
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.WorldModel.PLNWorldModelITV
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+public import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesNetFastRules
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.WorldModel.WorldModelITV
 
 /-!
 # PLN Xi Derived BN Rules (No-Sly Admissibility)
@@ -41,11 +43,14 @@ All building blocks are fully proved (0 sorry):
 0 sorry. All theorems fully proved.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
 open Mettapedia.OSLF.Framework.EvidenceSemantics
 open Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
@@ -59,6 +64,13 @@ open Mettapedia.OSLF.Formula
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 open scoped Classical ENNReal
+
+noncomputable local instance
+    [∀ v : Three, Fintype (chainBN.stateSpace v)]
+    [∀ v : Three, DecidableEq (chainBN.stateSpace v)] :
+    BinaryWorldModel (BNWorldModel.State (bn := chainBN))
+      (AtomQuery (BNQuery.Atom (bn := chainBN))) :=
+  BNWorldModel.instBinaryWorldModelStateAtomQueryAtomOfFintypeOfDecidableEq (bn := chainBN)
 
 /-! ## §0 Type Aliases -/
 
@@ -414,7 +426,11 @@ These work for any BN and any state value. -/
 These are corollaries of the Bool-generic helpers for `val = true`,
 bridging to `eventTrue` used in `chainBN_plnDeductionStrength_exact`. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+omit [(v : Three) → Fintype (chainBN.stateSpace v)]
+  [(v : Three) → DecidableEq (chainBN.stateSpace v)]
+  [(v : Three) → Inhabited (chainBN.stateSpace v)]
+  [∀ (v : Three), StandardBorelSpace (chainBN.stateSpace v)]
+  [StandardBorelSpace chainBN.JointSpace] in
 /-- `eventEq v true` (VEBridge) equals `eventTrue v` (FastRules). -/
 private lemma eventEq_true_eq_eventTrue (v : Three) :
     eventEq (bn := chainBN) v true = eventTrue v := by
@@ -422,7 +438,9 @@ private lemma eventEq_true_eq_eventTrue (v : Three) :
 
 /-! ### Bridge lemmas: queryProb → jointMeasure -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+omit [(v : Three) → Inhabited (chainBN.stateSpace v)]
+  [∀ (v : Three), StandardBorelSpace (chainBN.stateSpace v)]
+  [StandardBorelSpace chainBN.JointSpace] in
 /-- queryProb for prop at `true` = marginal measure μ(event). -/
 private lemma queryProb_prop_true_eq
     (cpt : ChainBN.DiscreteCPT) (v : Three) :
@@ -432,7 +450,9 @@ private lemma queryProb_prop_true_eq
   rw [propProbVE_eq_jointMeasure_eventEq, eventEq_true_eq_eventTrue]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
+omit [(v : Three) → Inhabited (chainBN.stateSpace v)]
+  [∀ (v : Three), StandardBorelSpace (chainBN.stateSpace v)]
+  [StandardBorelSpace chainBN.JointSpace] in
 /-- queryProb for link at `true` = conditional probability ratio μ(a∩b)/μ(a). -/
 private lemma queryProb_link_true_eq
     (cpt : ChainBN.DiscreteCPT) (a b : Three)
@@ -449,12 +469,17 @@ private lemma queryProb_link_true_eq
 
 /-! ### Probability bounds (needed by singleton bridge) -/
 
+omit [(v : Three) → Inhabited (chainBN.stateSpace v)]
+  [∀ (v : Three), StandardBorelSpace (chainBN.stateSpace v)]
+  [StandardBorelSpace chainBN.JointSpace] in
 private lemma queryProb_prop_true_le_one
     (cpt : ChainBN.DiscreteCPT) (v : Three) :
     queryProb (bn := chainBN) cpt (AtomQuery.prop ⟨v, true⟩) ≤ 1 := by
   rw [queryProb_prop_true_eq]; exact prob_le_one
 
-set_option backward.isDefEq.respectTransparency.types false in
+omit [(v : Three) → Inhabited (chainBN.stateSpace v)]
+  [∀ (v : Three), StandardBorelSpace (chainBN.stateSpace v)]
+  [StandardBorelSpace chainBN.JointSpace] in
 private lemma queryProb_link_true_le_one
     (cpt : ChainBN.DiscreteCPT) (a b : Three) :
     queryProb (bn := chainBN) cpt (AtomQuery.link ⟨a, true⟩ ⟨b, true⟩) ≤ 1 := by
@@ -468,6 +493,9 @@ private lemma queryProb_link_true_le_one
 
 /-! ### ENNReal → ℝ bridge: queryStrength.toReal = μ.real -/
 
+omit [(v : Three) → Inhabited (chainBN.stateSpace v)]
+  [∀ (v : Three), StandardBorelSpace (chainBN.stateSpace v)]
+  [StandardBorelSpace chainBN.JointSpace] in
 /-- Singleton prop queryStrength.toReal = μ.real(event). -/
 private lemma queryStrength_singleton_prop_toReal
     (cpt : ChainBN.DiscreteCPT) (v : Three) :
@@ -479,6 +507,9 @@ private lemma queryStrength_singleton_prop_toReal
   rw [queryProb_prop_true_eq]
   simp [Measure.real]
 
+omit [(v : Three) → Inhabited (chainBN.stateSpace v)]
+  [∀ (v : Three), StandardBorelSpace (chainBN.stateSpace v)]
+  [StandardBorelSpace chainBN.JointSpace] in
 /-- Singleton link queryStrength.toReal = μ.real(b∩a)/μ.real(a).
 Note: intersection order is b∩a (not a∩b) to match Tier B convention. -/
 private lemma queryStrength_singleton_link_toReal
@@ -498,6 +529,9 @@ private lemma queryStrength_singleton_link_toReal
 
 /-! ### Composition theorem -/
 
+omit [(v : Three) → Inhabited (chainBN.stateSpace v)]
+  [∀ (v : Three), StandardBorelSpace (chainBN.stateSpace v)]
+  [StandardBorelSpace chainBN.JointSpace] in
 /-- **Tier A→B Composition**: For the chain BN with singleton CPT state,
 the PLN deduction probability identity holds at the queryStrength level:
 
@@ -686,12 +720,7 @@ variable
   [StandardBorelSpace forkBN.JointSpace]
 
 /-- All CPTs in the fork BN satisfy the local Markov property. -/
-abbrev ForkBNLocalMarkovAll
-    [∀ v : Three, Fintype (forkBN.stateSpace v)]
-    [∀ v : Three, DecidableEq (forkBN.stateSpace v)]
-    [∀ v : Three, Inhabited (forkBN.stateSpace v)]
-    [∀ v : Three, StandardBorelSpace (forkBN.stateSpace v)]
-    [StandardBorelSpace forkBN.JointSpace] :=
+abbrev ForkBNLocalMarkovAll :=
   ∀ cpt : forkBN.DiscreteCPT, HasLocalMarkovProperty forkBN cpt.jointMeasure
 
 /-! ### Shape 1: Side condition derivation -/
@@ -918,12 +947,11 @@ instance (v : Three) : Nonempty (forkBN.stateSpace v) :=
   inferInstanceAs (Nonempty Bool)
 
 -- Abbreviations for fork event sets (matching PLNBayesNetFastRules)
-private abbrev fA' := eventEq (bn := forkBN) Three.A true
-private abbrev fB' := eventEq (bn := forkBN) Three.B true
-private abbrev fC' := eventEq (bn := forkBN) Three.C true
+noncomputable abbrev fA' := eventEq (bn := forkBN) Three.A true
+noncomputable abbrev fB' := eventEq (bn := forkBN) Three.B true
+private noncomputable abbrev fC' := eventEq (bn := forkBN) Three.C true
 
 -- Local bridge helpers (fork-specific, avoiding name clash with chain's private helpers)
-set_option backward.isDefEq.respectTransparency.types false in
 private lemma fork_qS_link_toReal (cpt : forkBN.DiscreteCPT) (a b : Three)
     (ha : cpt.jointMeasure (eventEq (bn := forkBN) a true) ≠ 0) :
     (BinaryWorldModel.queryStrength ({cpt} : BNWorldModel.State (bn := forkBN))
@@ -934,20 +962,20 @@ private lemma fork_qS_link_toReal (cpt : forkBN.DiscreteCPT) (a b : Three)
   rw [queryStrength_singleton_eq_queryProb]
   · rw [queryProb_link_eq_jointMeasure cpt a b true true ha]
     rw [Set.inter_comm]; rw [ENNReal.toReal_div]; simp [Measure.real]
-  · simp only [queryProb]; rw [linkProbVE_eq_jointMeasure_eventEq]
+  · refine (congrArg (fun value => value ≤ 1)
+      (linkProbVE_eq_jointMeasure_eventEq (bn := forkBN) cpt a b true true)).mpr ?_
     split
     · exact zero_le_one
     · exact le_trans (ENNReal.div_le_div_right (measure_mono Set.inter_subset_left) _)
         ENNReal.div_self_le_one
 
-set_option backward.isDefEq.respectTransparency.types false in
 private lemma fork_qS_prop_toReal (cpt : forkBN.DiscreteCPT) (v : Three) :
     (BinaryWorldModel.queryStrength ({cpt} : BNWorldModel.State (bn := forkBN))
       (AtomQuery.prop (⟨v, true⟩ : BNQuery.Atom (bn := forkBN)))).toReal =
     cpt.jointMeasure.real (eventEq (bn := forkBN) v true) := by
   rw [queryStrength_singleton_eq_queryProb]
-  · rw [queryProb_prop_eq_jointMeasure]; simp [Measure.real]
-  · rw [queryProb_prop_eq_jointMeasure]; exact prob_le_one
+  · exact congrArg ENNReal.toReal (queryProb_prop_eq_jointMeasure (bn := forkBN) cpt v true)
+  · exact (queryProb_prop_eq_jointMeasure (bn := forkBN) cpt v true).le.trans prob_le_one
 
 /-- **Tier A→B Composition for Source Rule (Fork BN)**:
 For the fork BN `A ← B → C` with singleton CPT state,
@@ -1058,12 +1086,7 @@ variable
   [StandardBorelSpace colliderBN.JointSpace]
 
 /-- All CPTs in the collider BN satisfy the local Markov property. -/
-abbrev ColliderBNLocalMarkovAll
-    [∀ v : Three, Fintype (colliderBN.stateSpace v)]
-    [∀ v : Three, DecidableEq (colliderBN.stateSpace v)]
-    [∀ v : Three, Inhabited (colliderBN.stateSpace v)]
-    [∀ v : Three, StandardBorelSpace (colliderBN.stateSpace v)]
-    [StandardBorelSpace colliderBN.JointSpace] :=
+abbrev ColliderBNLocalMarkovAll :=
   ∀ cpt : colliderBN.DiscreteCPT, HasLocalMarkovProperty colliderBN cpt.jointMeasure
 
 /-! ### Shape 1: Side condition derivation -/
@@ -1280,13 +1303,11 @@ omit
   [(v : Three) → Inhabited (colliderBN.stateSpace v)]
   [∀ v : Three, StandardBorelSpace (colliderBN.stateSpace v)]
   [StandardBorelSpace colliderBN.JointSpace] in
-set_option backward.isDefEq.respectTransparency.types false in
 private lemma collider_queryProb_prop_eq
     (cpt : colliderBN.DiscreteCPT) (v : Three) (val : Bool) :
     queryProb (bn := colliderBN) cpt (AtomQuery.prop ⟨v, val⟩) =
       cpt.jointMeasure (eventEq (bn := colliderBN) v val) := by
-  simp only [queryProb]
-  rw [propProbVE_eq_jointMeasure_eventEq]
+  exact propProbVE_eq_jointMeasure_eventEq (bn := colliderBN) cpt v val
 
 omit
   [(v : Three) → Inhabited (colliderBN.stateSpace v)]
@@ -1419,13 +1440,21 @@ end Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules.Typed
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
 open Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation.BNWorldModel
 open Mettapedia.ProbabilityTheory.BayesianNetworks
 open Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
 
 noncomputable section
+
+noncomputable local instance
+    [∀ v : Three, Fintype (chainBN.stateSpace v)]
+    [∀ v : Three, DecidableEq (chainBN.stateSpace v)] :
+    BinaryWorldModel (BNWorldModel.State (bn := chainBN))
+      (AtomQuery (BNQuery.Atom (bn := chainBN))) :=
+  PLNXiDerivedBNRules.instBinaryWorldModelStateThreeAtomQueryAtomChainBNOfFintypeOfDecidableEqStateSpace
+
 
 /-! ## Generic Unit-Sort Lift -/
 
@@ -1461,7 +1490,7 @@ noncomputable def wmRewriteRuleToSigmaUnit
 
 /-- Constant-family typed WM adapter from an untyped WM.
 This is kept as a non-instance to avoid global instance-coherence pressure. -/
-def worldModelSigmaConstFromUntyped
+@[instance_reducible] def worldModelSigmaConstFromUntyped
     (State Srt Query : Type*)
     [EvidenceType State] [BinaryWorldModel State Query] :
     WorldModelSigma State Srt (fun _ : Srt => Query) where
@@ -1522,7 +1551,7 @@ def ofIndex {Srt Query : Type} (s : Srt) (q : Query) : IndexedQuery Srt Query s 
 end IndexedQuery
 
 /-- Local dependent WMΣ adapter over an arbitrary sort index from an untyped WM. -/
-def worldModelSigmaIndexedFromUntyped
+@[instance_reducible] def worldModelSigmaIndexedFromUntyped
     (State Srt Query : Type)
     [EvidenceType State] [BinaryWorldModel State Query] :
     WorldModelSigma State Srt (IndexedQuery Srt Query) where
@@ -1592,7 +1621,7 @@ def ofSort {Query : Type} (s : Three) (q : Query) : ThreeNativeQueryFamily Query
 end ThreeNativeQueryFamily
 
 /-- Native `WorldModelSigma` over `ThreeNativeQueryFamily` (prototype, no erase). -/
-def worldModelSigmaThreeNativeFromUntyped
+@[instance_reducible] def worldModelSigmaThreeNativeFromUntyped
     (State Query : Type)
     [EvidenceType State] [BinaryWorldModel State Query] :
     WorldModelSigma State Three (ThreeNativeQueryFamily Query) where
@@ -1676,7 +1705,7 @@ def ofSort {Query : Type} (s : Three) (q : Query) : ThreeNativeTaggedQueryFamily
 end ThreeNativeTaggedQueryFamily
 
 /-- Native `WorldModelSigma` over `ThreeNativeTaggedQueryFamily` (no erase bridge). -/
-def worldModelSigmaThreeNativeTaggedFromUntyped
+@[instance_reducible] def worldModelSigmaThreeNativeTaggedFromUntyped
     (State Query : Type)
     [EvidenceType State] [BinaryWorldModel State Query] :
     WorldModelSigma State Three (ThreeNativeTaggedQueryFamily Query) where
@@ -1787,7 +1816,7 @@ def ofSort {Query : Type} (s : MeTTaSortTag) (q : Query) : SortTaggedQuery Query
 end SortTaggedQuery
 
 /-- Local dependent WMΣ adapter over OSLF sort tags from an untyped WM. -/
-def worldModelSigmaSortTaggedFromUntyped
+@[instance_reducible] def worldModelSigmaSortTaggedFromUntyped
     (State Query : Type)
     [EvidenceType State] [BinaryWorldModel State Query] :
     WorldModelSigma State MeTTaSortTag (SortTaggedQuery Query) where
@@ -2064,7 +2093,7 @@ theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_applyITV_bayesExact95
 
 /-- Concrete chain-BN typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (valA valB valC : Bool)
     [EventPos (bn := chainBN) Three.B valB]
     [EventPosConstraints (bn := chainBN) [⟨Three.A, valA⟩, ⟨Three.B, valB⟩]]
@@ -2127,7 +2156,7 @@ theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_dep_applyITV_bayesExact95
 
 /-- Concrete chain-BN indexed-dependent typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_dep_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (s0 : Three)
     (valA valB valC : Bool)
     [EventPos (bn := chainBN) Three.B valB]
@@ -2191,7 +2220,7 @@ theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_threeNative_applyITV_baye
 
 /-- Concrete chain-BN native-Three typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_threeNative_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (s0 : Three)
     (valA valB valC : Bool)
     [EventPos (bn := chainBN) Three.B valB]
@@ -2255,7 +2284,7 @@ theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_threeNativeTagged_applyIT
 
 /-- Concrete chain-BN native-tagged-Three typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_threeNativeTagged_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (s0 : Three)
     (valA valB valC : Bool)
     [EventPos (bn := chainBN) Three.B valB]
@@ -2317,7 +2346,7 @@ theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_sortTag_applyITV_bayesExa
         ((xi_deduction_rewrite_of_chainBN_sigma_concrete_sortTag
           (s0 := s0) (valA := valA) (valB := valB) (valC := valC) hLMarkov).derive W)) := by
   intro W hSide hW
-  letI : WorldModelSigma
+  let : WorldModelSigma
       (BNWorldModel.State (bn := chainBN))
       MeTTaSortTag
       (SortTaggedQuery (AtomQuery (BNQuery.Atom (bn := chainBN)))) :=
@@ -2334,7 +2363,7 @@ theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_sortTag_applyITV_bayesExa
 
 /-- Concrete chain-BN sort-tagged typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_sortTag_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (s0 : MeTTaSortTag)
     (valA valB valC : Bool)
     [EventPos (bn := chainBN) Three.B valB]
@@ -2364,7 +2393,7 @@ theorem xi_deduction_rewrite_of_chainBN_sigma_concrete_sortTag_applyITV_walleyID
         ((xi_deduction_rewrite_of_chainBN_sigma_concrete_sortTag
           (s0 := s0) (valA := valA) (valB := valB) (valC := valC) hLMarkov).derive W)) := by
   intro W hSide hW
-  letI : WorldModelSigma
+  let : WorldModelSigma
       (BNWorldModel.State (bn := chainBN))
       MeTTaSortTag
       (SortTaggedQuery (AtomQuery (BNQuery.Atom (bn := chainBN)))) :=
@@ -2614,7 +2643,7 @@ theorem xi_sourceRule_rewrite_of_forkBN_sigma_concrete_applyITV_bayesExact95
 
 /-- Concrete fork-BN typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_sourceRule_rewrite_of_forkBN_sigma_concrete_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (valA valB valC : Bool)
     [EventPos (bn := forkBN) Three.B valB]
     [EventPosConstraints (bn := forkBN) [⟨Three.A, valA⟩, ⟨Three.B, valB⟩]]
@@ -2677,7 +2706,7 @@ theorem xi_sourceRule_rewrite_of_forkBN_sigma_concrete_dep_applyITV_bayesExact95
 
 /-- Concrete fork-BN indexed-dependent typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_sourceRule_rewrite_of_forkBN_sigma_concrete_dep_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (s0 : Three)
     (valA valB valC : Bool)
     [EventPos (bn := forkBN) Three.B valB]
@@ -2741,7 +2770,7 @@ theorem xi_sourceRule_rewrite_of_forkBN_sigma_concrete_threeNative_applyITV_baye
 
 /-- Concrete fork-BN native-Three typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_sourceRule_rewrite_of_forkBN_sigma_concrete_threeNative_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (s0 : Three)
     (valA valB valC : Bool)
     [EventPos (bn := forkBN) Three.B valB]
@@ -2805,7 +2834,7 @@ theorem xi_sourceRule_rewrite_of_forkBN_sigma_concrete_threeNativeTagged_applyIT
 
 /-- Concrete fork-BN native-tagged-Three typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_sourceRule_rewrite_of_forkBN_sigma_concrete_threeNativeTagged_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (s0 : Three)
     (valA valB valC : Bool)
     [EventPos (bn := forkBN) Three.B valB]
@@ -3063,7 +3092,7 @@ theorem xi_sinkRule_rewrite_of_colliderBN_sigma_concrete_applyITV_bayesExact95
 
 /-- Concrete collider-BN typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_sinkRule_rewrite_of_colliderBN_sigma_concrete_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (valA valB : Bool)
     [EventPos (bn := colliderBN) Three.A valA]
     (hLMarkov : ColliderBNLocalMarkovAll)
@@ -3124,7 +3153,7 @@ theorem xi_sinkRule_rewrite_of_colliderBN_sigma_concrete_dep_applyITV_bayesExact
 
 /-- Concrete collider-BN indexed-dependent typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_sinkRule_rewrite_of_colliderBN_sigma_concrete_dep_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (s0 : Three)
     (valA valB : Bool)
     [EventPos (bn := colliderBN) Three.A valA]
@@ -3186,7 +3215,7 @@ theorem xi_sinkRule_rewrite_of_colliderBN_sigma_concrete_threeNative_applyITV_ba
 
 /-- Concrete collider-BN native-Three typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_sinkRule_rewrite_of_colliderBN_sigma_concrete_threeNative_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (s0 : Three)
     (valA valB : Bool)
     [EventPos (bn := colliderBN) Three.A valA]
@@ -3248,7 +3277,7 @@ theorem xi_sinkRule_rewrite_of_colliderBN_sigma_concrete_threeNativeTagged_apply
 
 /-- Concrete collider-BN native-tagged-Three typed rewrite admits a Walley-IDM ITV judgment lift. -/
 theorem xi_sinkRule_rewrite_of_colliderBN_sigma_concrete_threeNativeTagged_applyITV_walleyIDM
-    (ctx : IDMPredictiveContext)
+    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
     (s0 : Three)
     (valA valB : Bool)
     [EventPos (bn := colliderBN) Three.A valA]

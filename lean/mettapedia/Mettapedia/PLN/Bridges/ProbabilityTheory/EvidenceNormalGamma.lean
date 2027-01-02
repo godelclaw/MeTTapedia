@@ -18,7 +18,7 @@ case (EvidenceDirichlet.lean), extending PLN to continuous domains.
 
 - `NormalGammaEvidence`: Sufficient statistics for Normal-Gamma inference
 - `NormalGammaPrior`: Parameters of the Normal-Gamma prior
-- `hplus`: Aggregation of independent evidence (coordinatewise addition)
+- `hplus`: Aggregation of evidence from disjoint observations (coordinatewise addition)
 - `posterior`: Conjugate posterior update
 - `toMean`, `toVariance`: View functions (like toStrength/toConfidence)
 
@@ -29,12 +29,15 @@ case (EvidenceDirichlet.lean), extending PLN to continuous domains.
 - Murphy, "Conjugate Bayesian analysis of the Gaussian distribution" (2007)
 - EvidenceDirichlet.lean (the categorical case)
 -/
+module
 
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.GroupWithZero.Unbundled.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.GroupWithZero.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mettapedia.PLN.Evidence.EvidenceClass
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
 
@@ -90,9 +93,9 @@ def single (x : ℝ) : NormalGammaEvidence where
   sumSq_nonneg := sq_nonneg x
   cauchy_schwarz := by simp [sq]
 
-/-- Aggregation of independent evidence (hplus): coordinatewise addition.
+/-- Aggregation of evidence from disjoint observations (hplus): coordinatewise addition.
 
-    This is the key operation: combining evidence from independent sources
+    This is the key operation: combining evidence from disjoint observations
     simply adds the sufficient statistics.
 
     The Cauchy-Schwarz property is preserved by hplus:

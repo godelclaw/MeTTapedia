@@ -48,7 +48,7 @@ theorem local_upper (d : V → A) (hf : Lower F)
     variation (project d F z) ≤ price F * ∑ a, z a := by
   rw [formula]
   unfold variation price
-  simp only [sum_apply,sum_mul]
+  simp only [Finset.sum_apply,sum_mul]
   apply le_trans (sum_le_sum (fun _ _ => abs_sum_le_sum_abs _ _))
   rw [sum_comm]
   apply sum_le_sum

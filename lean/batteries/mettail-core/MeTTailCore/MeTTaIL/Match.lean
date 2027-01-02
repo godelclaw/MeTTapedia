@@ -1,6 +1,12 @@
-import MeTTailCore.MeTTaIL.Syntax
-import MeTTailCore.MeTTaIL.Substitution
-import Init.Data.String.Lemmas
+module
+
+public import MeTTailCore.MeTTaIL.Syntax
+public meta import MeTTailCore.MeTTaIL.Syntax
+public import MeTTailCore.MeTTaIL.Substitution
+public meta import MeTTailCore.MeTTaIL.Substitution
+public import Init.Data.String.Lemmas
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaIL.Match
 
@@ -42,7 +48,12 @@ def tupleOfElems : List Pattern → Pattern
       | .apply ctor [] => .apply ctor tl
       | _ => .apply "Expr" (h :: tl)
 
-private def dollarVarName? : Pattern → Option String
+/-- Reduction law for string-head matching using the public string interface. -/
+theorem startsWithChars (s pat : String) : s.startsWith pat = pat.toList.isPrefixOf s.toList := by
+  apply Bool.eq_iff_iff.mpr
+  rw [String.startsWith_string_iff, List.isPrefixOf_iff_prefix]
+
+def dollarVarName? : Pattern → Option String
   | .apply ctor [] =>
       if ctor.startsWith "$" then
         let name := (ctor.drop 1).toString
@@ -152,6 +163,21 @@ theorem matchPatternMeTTa_nested_dollar_head_application :
     simp [String.toList_copy_drop]
   simp [matchPatternMeTTa, matchPattern, matchArgs, dollarVarName?, tupleElems,
     mergeBindings, String.startsWith_string_iff, hcopy]
+
+/-- Distinct literal application heads cannot match. The premise excludes
+MeTTa's variable-headed application pattern. -/
+theorem matchPattern_apply_ne_of_plain_head (h ctor : String) (pArgs tArgs : List Pattern)
+    (different : h ≠ ctor) (plain : h.startsWith "$" = false) :
+    matchPattern (.apply h pArgs) (.apply ctor tArgs) = [] := by
+  simp [matchPattern, beq_iff_eq, different, dollarVarName?, plain]
+
+/-- The MeTTa wrapper also has a separate `cons` destructuring case. -/
+theorem matchPatternMeTTa_apply_ne_of_plain_head (h ctor : String) (pArgs tArgs : List Pattern)
+    (different : h ≠ ctor) (plain : h.startsWith "$" = false) (notCons : h ≠ "cons") :
+    matchPatternMeTTa (.apply h pArgs) (.apply ctor tArgs) = [] := by
+  unfold matchPatternMeTTa
+  simp [matchPattern_apply_ne_of_plain_head h ctor pArgs tArgs different plain]
+  split <;> simp_all
 
 /-- Gradually apply bindings to a rule output. Unknown metavariables and
 unresolved collection rests remain explicit so later execution can resolve

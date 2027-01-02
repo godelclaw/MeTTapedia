@@ -1,6 +1,10 @@
-import Mettapedia.Languages.GF.GFCoreNTTDiagnostics
-import Mettapedia.Languages.Metamath.NTTDiagnostics
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.GF.GFCoreNTTDiagnostics
+public import Mettapedia.Languages.Metamath.NTTDiagnostics
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+
+@[expose] public section
 
 /-!
 # OSLF → NTT Readout
@@ -23,7 +27,9 @@ Negative example:
 
 namespace Mettapedia.Languages.OSLFNTTReadout
 
+open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.Languages.GF.GFCoreNTTDiagnostics
 open Mettapedia.Languages.GF.GeneratedBridgeConformance
@@ -31,11 +37,20 @@ open Mettapedia.Languages.GF.GFCoreOSLFBridge
 open Mettapedia.Languages.Metamath.NTTDiagnostics
 open Mettapedia.Languages.Metamath.LanguageDefDSL
 
+def gfEquationPredicate (predicate : Pattern → Prop) :
+    EquationPredicate (langGSLT paperLangKR) :=
+  equationPredicateOfEquationFree (by rfl) predicate
+
+protected def metamathEquationPredicate (predicate : Pattern → Prop) :
+    EquationPredicate (langGSLT metamathCore) :=
+  equationPredicateOfEquationFree (by rfl) predicate
+
 abbrev GFRealNTTReadout : Prop :=
     GaloisConnection (langDiamond paperLangKR) (langBox paperLangKR) ∧
       (("UseN", "N", "CN") ∈ unaryCrossings paperLangKR) ∧
       ¬ langDiamond paperLangKR
-          (fun q => q = Mettapedia.Languages.GF.GFCoreNTTDiagnostics.temporalPresentPattern)
+          (gfEquationPredicate fun q =>
+            q = Mettapedia.Languages.GF.GFCoreNTTDiagnostics.temporalPresentPattern)
           Mettapedia.Languages.GF.GFCoreNTTDiagnostics.presentSentencePattern ∧
       paperSId ∈
         paperPresentSentenceOrbitFiber.obj
@@ -50,7 +65,9 @@ abbrev MetamathNTTReadout : Prop :=
     GaloisConnection (langDiamond metamathCore) (langBox metamathCore) ∧
       (("CompileAfterLower", "LowerState", "CompileState") ∈
         unaryCrossings metamathCore) ∧
-      langDiamond metamathCore (fun q => q = minimalCompileAfterLower) minimalCompileStart ∧
+      langDiamond metamathCore
+        (OSLFNTTReadout.metamathEquationPredicate fun q => q = minimalCompileAfterLower)
+        minimalCompileStart ∧
       dbOneArrow.toPath ∈
         stmtDatabaseOrbitFiber.obj
           (Opposite.op (ConstructorObj.mk mmStmtSort))
@@ -65,3 +82,5 @@ theorem gf_vs_metamath_ntt_readout :
   exact ⟨gf_real_ntt_readout, metamath_ntt_readout⟩
 
 end Mettapedia.Languages.OSLFNTTReadout
+
+end

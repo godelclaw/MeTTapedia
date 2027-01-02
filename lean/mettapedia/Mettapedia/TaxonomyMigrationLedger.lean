@@ -1,3 +1,5 @@
+module
+
 /-!
 # Taxonomy Migration Ledger
 
@@ -781,8 +783,8 @@ Moved paths:
   bridges moved to `Mettapedia/PLN/Bridges/Languages/WorldModel/*`.
 - PeTTa runtime, core-fragment, space-core, and concrete runtime-instance
   bridges moved to `Mettapedia/PLN/Bridges/Languages/WorldModel/*`.
-- The PureKernel-to-world-model bridge moved to
-  `Mettapedia/PLN/Bridges/Languages/WorldModel/PLNWorldModelPureKernelBridge.lean`.
+- The TwoSortPiSigmaId-to-world-model bridge moved to
+  `Mettapedia/PLN/Bridges/Languages/WorldModel/PLNWorldModelTwoSortBridge.lean`.
 - A new `Mettapedia/PLN/Bridges/Languages/WorldModel.lean` hub imports the
   runtime bridge package and is imported by the language-bridge room hub.
 
@@ -793,12 +795,12 @@ Namespace:
   `Mettapedia.Languages.*`; this is the intended bridge direction.
 
 References repointed:
-- Lean imports and qualified references for the moved HE, PeTTa, PureKernel,
+- Lean imports and qualified references for the moved HE, PeTTa, TwoSortPiSigmaId,
   and generic runtime bridge modules were repointed away from the old
   `Mettapedia.Logic.PLNWorldModel*` namespaces.
-- GF and PureRuntime language consumers now import/open the moved PureKernel
+- GF and the two-sort runtime-boundary consumers import/open the moved TwoSortPiSigmaId
   world-model bridge through the PLN language-bridge namespace.
-- Paper references for the moved PureKernel bridge were repointed away from the
+- Paper references for the moved TwoSortPiSigmaId bridge were repointed away from the
   old logic-attic path.
 
 Facade deletion:
@@ -806,7 +808,7 @@ Facade deletion:
 
 Verification scope:
 - Targeted build:
-  `lake build Mettapedia.PLN.Bridges.Languages.WorldModel Mettapedia.PLN.Bridges.Languages Mettapedia.Languages.GF.GFWMObligationAdapter Mettapedia.Languages.MeTTa.PureRuntimeFrontier`
+  `lake build Mettapedia.PLN.Bridges.Languages.WorldModel Mettapedia.PLN.Bridges.Languages Mettapedia.Languages.GF.GFWMObligationAdapter Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.RuntimeFrontier`
 - Check no old `Mettapedia.Logic.PLNWorldModelRuntimeBridge`,
   `Mettapedia.Logic.PLNWorldModelHERuntimeBridge`,
   `Mettapedia.Logic.PLNWorldModelHECoreBridge`,
@@ -816,7 +818,7 @@ Verification scope:
   `Mettapedia.Logic.PLNWorldModelPeTTaCoreBridge`,
   `Mettapedia.Logic.PLNWorldModelPeTTaRuntimeInstance`,
   `Mettapedia.Logic.PLNWorldModelPeTTaSpaceCoreBridge`, or
-  `Mettapedia.Logic.PLNWorldModelPureKernelBridge` namespace/path reference
+  `Mettapedia.Logic.PLNWorldModelTwoSortPiSigmaIdBridge` namespace/path reference
   remains outside this ledger.
 - Check no migration facade marker remains.
 - The moved runtime world-model bridge proof-hole scan found no active
@@ -3565,7 +3567,7 @@ Verification scope:
 - Spot-check moved theorem axiom footprints remain within the accepted project
   footprint:
   `independent_implies_exact`,
-  `cmi_zero_implies_exact`,
+  `branch_screening_implies_exact`,
   `exact_regime_bounded`,
   `pln_bayes_optimal_for_binary_evidence`,
   `pln_revision_definetti_family_true_lower_envelope_greatest_scalar_lower_bound`,
@@ -3612,8 +3614,8 @@ Verification scope:
   footprint:
   `strengthWith_eq_beta_posterior_meanENN`,
   `evidence_encodes_beta_parameters`,
-  `chapter7_worked_example_strength_uniform_3_1`, and
-  `chapter7_distributional_kyburg_bridge_available`.
+  `uniformPrior_strength_threePositive_oneNegative`, and
+  `evidenceAggregation_and_kyburgFlattening`.
 
 ## Cluster 6c.76: Higher-order-to-PLN inference-rule bridge
 
@@ -3658,7 +3660,7 @@ Verification scope:
   footprint:
   `member_is_pred`,
   `inheritance_uses_conditional_prob_structure`,
-  `ch10_context_hyp_fixture_mismatch_not_sound`, and
+  `context_hyp_fixture_mismatch_not_sound`, and
   `forAll_himp_not_equal_inheritance_ratio_unconditional`.
 
 ## Cluster 6c.77: Checker-reflection facade deletion
@@ -3766,7 +3768,7 @@ Verification scope:
   footprint:
   `member_eq_evaluation`,
   `extensional_implication_reduces_to_subset`,
-  `ch10_context_hyp_fixture_mismatch_not_sound`,
+  `context_hyp_fixture_mismatch_not_sound`,
   `forAll_himp_not_equal_inheritance_ratio_unconditional`,
   and `similarity_symmetric`.
 
@@ -4626,12 +4628,12 @@ Status: completed in the working tree.
 
 Moved paths:
 - `Mettapedia/Logic/HOL/LogicalInduction/PureBridge.lean` moved to
-  `Mettapedia/Languages/MeTTa/PureKernel/HOLLogicalInductionBridge.lean`.
+  `Mettapedia/Languages/MeTTa/Experimental/TwoSortPiSigmaId/Adapters/HOLLogicalInductionBridge.lean`.
 
 Namespace:
 - The artifact-boundary declarations moved from
   `Mettapedia.Logic.HOL.LogicalInduction` to
-  `Mettapedia.Languages.MeTTa.PureKernel.HOLLogicalInductionBridge`.
+  `Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.HOLLogicalInductionBridge`.
 
 Rationale:
 - The moved file is not part of the core HOL logical-induction semantics. It
@@ -4641,11 +4643,11 @@ Rationale:
 - `Mettapedia.Logic.HOL.LogicalInduction` now remains the logical-induction
   code/process/market/criterion/conditioning/calibration entrypoint.
 - The Pure artifact boundary is housed on the language side, next to the
-  existing PureKernel HOL integration contract.
+  existing TwoSortPiSigmaId HOL integration contract.
 
 References repointed:
 - `Mettapedia.Logic.HOL.LogicalInduction` no longer imports the Pure bridge.
-- `Mettapedia.Languages.MeTTa.PureKernel` and `Mettapedia.Languages.MeTTa`
+- `Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId` and `Mettapedia.Languages.MeTTa`
   import the new language-side bridge module.
 - The WM-PLN book code path for the bridge was repointed to the new location.
 
@@ -4655,8 +4657,8 @@ Facade deletion:
 
 Verification scope:
 - Targeted build:
-  `lake build Mettapedia.Languages.MeTTa.PureKernel.HOLLogicalInductionBridge
-  Mettapedia.Logic.HOL.LogicalInduction Mettapedia.Languages.MeTTa.PureKernel
+  `lake build Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.HOLLogicalInductionBridge
+  Mettapedia.Logic.HOL.LogicalInduction Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
   Mettapedia.Languages.MeTTa Mettapedia.TaxonomyMigrationLedger`
 - Check no old `Mettapedia.Logic.HOL.LogicalInduction.PureBridge` import path,
   qualified namespace, or file path remains outside this ledger.
@@ -4743,4 +4745,102 @@ Verification scope:
   `_wanted`, `theorem_wanted`, or `native_decide`.
 - Spot-check theorem axiom footprints remain within the accepted project
   footprint.
+
+## Cluster 6c.97: PLN facade removal and crisp world-model consolidation
+
+Status: completed in the working tree; emptied files await deletion approval.
+
+Facade and shim removal:
+- Sixteen import-only re-export modules under `PLN/Evidence`, `PLN/WorldModel`
+  and `PLN/Bridges/HOL` (for example `EvidenceQuantale`, `PLNWorldModel`,
+  `PLNWorldModelCalculus`, `WorldModel`, `GenericWorldModel`) were left by the
+  earlier clusters.  Every importer, including the root barrel and 47 modules
+  outside `PLN/`, now imports the content module directly; the shims are in no
+  barrel.
+- The umbrella modules `PLN/Core/PLNCore`, `PLNCOMPLETE` and `PLNExperimental`
+  left the `Core` barrel; every module they imported remains reachable.
+- `PLN/Core/PLNCanonicalAPI` lost its 1668 pure and pass-through aliases; the
+  composite end-to-end theorems that remain refer to declarations by their own
+  names.  `PLN/Core/PLNEndToEnd` (15 aliases) was replaced by the theorems it
+  aliased.
+
+Crisp world-model consolidation:
+- `PLN/WorldModel/PLNWorldModelCrispSpecialization` is the world model of a
+  crisp semantics (`crispWorldModel`) and owns its whole theorem family:
+  singleton adequacy, absolute and admissible-relative consequence lifting,
+  query equivalence (as `WMQueryEq`), consequence-rule constructions,
+  proof-system lemmas and the countably infinitary closure.
+- The Kripke, neighborhood, first-order, infinitary first-order, predicate-code,
+  infinitary predicate-code, Henkin HOL and set-based HOL bridges are now their
+  satisfaction relation plus `instance := crispWorldModel satisfies`.
+- The restatement modules `PLNWorldModelPredCodeCompleteness`,
+  `PLNWorldModelPredCodeConsequence`, `PLNWorldModelPredCodeInfinitaryCompleteness`,
+  `PLNWorldModelFOLInfinitaryCompleteness`, `PLNWorldModelHOLCompletenessCore`,
+  `PLNWorldModelHOL` and `PLNWorldModelHOLConsequence` are emptied.
+
+Rule and readout duplicates:
+- `PLNConsistencyLemmas` merged into `PLNDeduction`; the source/sink rule-name
+  aliases, the duplicate `c2w`/`w2c` charts in `PLNInferenceCalculus` and
+  `PLNBugAnalysis`, the duplicate `MAX_CONF`, the `capConf` aliases and the
+  `EvidenceBeta` copy of `clamp01` were replaced by their canonical owners.
+- The NARS comparison of arXiv:2412.19524 moved from `PLNDerivation` to
+  `NARS/Bridges/PLN/RuleCorrespondence`.
+
+Relative families, re-aliases and the second alias pass:
+- The theory-relative specializations `pointwiseImpliesOnTheory` /
+  `singletonStrengthLEOnTheory` of the first-order, classical HOL and Heyting
+  HOL completeness modules are the generic relative family at the logic's
+  models-of-a-theory predicate; theorems that named them were renamed (for
+  example `provable_imp_iff_singletonStrengthLEOn`).
+- The duplicated `iAnd`/`iOr` closure of the infinitary first-order and
+  predicate-code bridges is the generic `InfQuery` / `SatisfiesInf`.
+- Type re-aliases (`ModalQuery`, the pointed-model and weighted-state
+  re-aliases, the higher-order HOL query/state/provability re-aliases) and the
+  duplicate `IDMPredictiveContext` of `WorldModelITV` were removed.
+- The `...Fin` front doors of the finite fuzzy quantifiers
+  (`FuzzyITVBridgeFin`, `FuzzyQuantifierAlgorithmTheoremsFin`,
+  `FuzzyQuantifierWorkedExamplesFin`, `FuzzySyllogismCanaryFin`) and the
+  aliases in `PLNKyburgReduction` and `PLNIntensionalRegression` were replaced
+  by the declarations they named.
+- New: `PLN/Bridges/GSLT/EvidenceCalculusModule` and
+  `EvidenceCalculusSemantics` present the evidence calculus as portable module
+  data and prove the revision rule sound with its contract.
+
+Verification scope:
+- Builds of every PLN sub-barrel, the rewired modules outside `PLN/`, and the
+  modules downstream of the crisp consolidation.
+- Old shim import paths, removed alias names and removed bridge-local theorem
+  names have no matches outside this ledger and the emptied files.
+
+## Cluster 6c.98: finite separation, and names in the saturated-model modules
+
+Status: completed in the working tree.
+
+New paths:
+- `Mettapedia/UniversalAlgebra/FiniteSeparation.lean` and `Mettapedia/UniversalAlgebra/FiniteSeparation/*`:
+  separation of terms by finite models of equational theories. The modules were developed outside the
+  library; `Magma/EquationSystems` connects their terms, models and derivations with
+  `UniversalAlgebra.{Term, Model, EquationalConsequence}`.
+- `Mettapedia/Logic/SaturatedModels.lean`: aggregator of that directory.
+
+Moved paths, below `Mettapedia/Logic/SaturatedModels` and `Mettapedia/Validation/SaturatedModels`:
+- `STAMP210KernelBatch{1,2,3}` to `STAMPImplications{1,2,3}`, `STAMP210KernelSummary` to
+  `STAMPImplications`, `STAMPKernelReplays` to `STAMPSaturations`.
+- `STAMP34ExtendedSubalgebra` to `STAMPInfiniteSubalgebras`, `STAMP94FiniteTables` to
+  `STAMPFiniteTables`, `FiniteImages/STAMP94Quotients` to `FiniteImages/STAMPQuotients`,
+  `FiniteImages/DiscoveredQuotients` to `FiniteImages/FoundQuotients`,
+  `AsymmetricImages/Discovered78Proofs` to `AsymmetricImages/Law1486Tables`.
+- `RecognizableSaturation/Recognition/FencedCompiler` to `RecognizableSaturation/Recognition/RestartCompiler`.
+
+Namespaces:
+- The root namespace `ClockedMachine` is now
+  `Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine`; the root namespace
+  `RoutesBranches` is `Mettapedia.Validation.SaturatedModels.SaturationReadout.RoutesBranches`.
+
+Library targets:
+- `Mettapedia.lean` imports `Mettapedia.UniversalAlgebra` and `Mettapedia.Logic.SaturatedModels`.
+
+Verification scope:
+- `lake build Mettapedia.UniversalAlgebra Mettapedia.Logic.SaturatedModels`
+- The programs of the renamed modules agree with the former ones up to the renamed identifiers.
 -/

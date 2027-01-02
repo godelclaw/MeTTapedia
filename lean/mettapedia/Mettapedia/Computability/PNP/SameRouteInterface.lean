@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.FiniteIIDRecovery
-import Mettapedia.Computability.PNP.HypothesisClass
+module
+
+public import Mettapedia.Computability.PNP.FiniteIIDRecovery
+public import Mettapedia.Computability.PNP.HypothesisClass
 
 /-!
 # P vs NP background theory: the same-route interface
@@ -20,6 +22,8 @@ recovery lower bound from `FiniteIIDRecovery.lean`.
 So a weakness/GSLT argument that does *not* produce such an encoded family is no
 longer a repair of the current route.  It is a different route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -70,7 +74,7 @@ theorem exactRecoverySampleMass_ge_one_sub_bitBudget_mul_pow_of_agreementMass_le
       change Nonempty (BitCode s)
       exact ⟨Classical.choose htarget⟩)
     μ target m htarget q hq
-  letI : Nonempty F.toEncodedFamily.Code := by
+  let : Nonempty F.toEncodedFamily.Code := by
     change Nonempty (BitCode s)
     exact ⟨Classical.choose htarget⟩
   change 1 - (Fintype.card (BitCode s) : ℝ≥0∞) * q ^ m ≤

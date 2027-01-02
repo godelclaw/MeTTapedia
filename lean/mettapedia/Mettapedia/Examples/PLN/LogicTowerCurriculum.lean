@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.Logic.HOL.Semantics.GoedelDummettCountermodel
-import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Logic.HOL.Semantics.GoedelDummettCountermodel
+public import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
 
 /-!
 # Logic-tower curriculum example
@@ -12,6 +14,8 @@ embedding gives the exact BinaryEvidence/single-chain equivalence, not the
 missing all-prelinear completeness bridge.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Examples.PLN.LogicTowerCurriculum
 
 open scoped ENNReal
@@ -19,7 +23,7 @@ open LO.Propositional
 open Mettapedia.Logic.HOL
 open Mettapedia.Logic.HOL.WithParams
 open Mettapedia.Logic.HOL.HeytingSem.GoedelDummett
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
 
 abbrev ForkedBase := Mettapedia.Logic.HOL.KripkeHenkin.ForkedFrameBase

@@ -601,7 +601,7 @@ private lemma twoKernel_core_reflection (n : ℕ) {s : ℝ} (hs : 0≤s)
       exact hp
     _=Real.exp ((2*s+(2:ℝ)^90*(s+1))*d)*(P U*K U)*(P U'*K U') := by
       rw [show Real.exp ((2*s+(2:ℝ)^90*(s+1))*d)=
-          Real.exp (2*s*d)*Real.exp ((2:ℝ)^89*(s+1)*(2*d)) by rw [←Real.exp_add]; congr 1; ring]
+          Real.exp (2*s*d)*Real.exp ((2:ℝ)^89*(s+1)*(2*d)) by rw [←Real.exp_add]; refine congrArg Real.exp ?_; ring]
       ring
     _≤_ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hcoef (distanceCost_nonneg u w)))
@@ -752,6 +752,17 @@ private lemma core_peak_shift_at (n j : ℕ) {s β t : ℝ} (hs : 0<s)
   nlinarith only [hshift,hm,hD,hF,mul_nonneg hs.le (distanceCost_nonneg u w)]
 
 set_option maxHeartbeats 1600000 in
+private lemma continuous_coordinatePotential {ι : Type} (w : ι→SU2) (i : ι) :
+    Continuous (fun u : ι→SU2 => potential (u i * (w i)⁻¹)) := by
+  have hp : Continuous (fun u : ι→SU2 => u i * (w i)⁻¹) := (continuous_apply i).mul continuous_const
+  exact potential.continuous.comp hp
+
+private lemma continuous_distanceCost {ι : Type} [Fintype ι] (w : ι→SU2) :
+    Continuous (fun u : ι→SU2 => distanceCost u w) :=
+  continuous_finsetSum _ (fun i _ => continuous_coordinatePotential w i)
+
+attribute [local irreducible] jointPeakScale
+
 /-- The exterior peak ratio can be integrated at a larger mark in the
 same core law. Both partitions retain the original kernel width. -/
 theorem core_peak_le_double_source (n j : ℕ) {s β t : ℝ} (hs : 1≤s)
@@ -801,10 +812,8 @@ theorem core_peak_le_double_source (n j : ℕ) {s β t : ℝ} (hs : 1≤s)
       Real.exp_log hg₂,m] using h
   have hG : (f w*R)*Thermal.laplace (jointPeakScale s+s)^D.card≤∫u : D→SU2,g₂ u := by
     have h := integral_mono
-      (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (show Continuous
-        (fun u : D→SU2=>(f w*R)*Real.exp (-(jointPeakScale s+s)*distanceCost u w)) by
-          unfold distanceCost
-          fun_prop))
+      (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume
+        (((continuous_distanceCost w).const_mul (-(jointPeakScale s+s))).rexp.const_mul (f w*R)))
       (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume g₂.continuous) hlow
     rwa [integral_const_mul,WilsonGeneratedPeak.integral_exp_distanceCost,Fintype.card_coe] at h
   have hcap := sourced_core_cap n j (t:=0) hs₀ hβ hwidth le_rfl ht₀ V T D p hX w (by simpa only [jointSource_zero] using hw)
@@ -962,7 +971,7 @@ private lemma marked_core_cap_integral (n j : ℕ) {s β t θ : ℝ} (hs₀ : 0<
       rw [distanceCost_update] at hm
       have hM : M u≤1 := by
         change badMask θ B (U u)≤1
-        exact prod_le_one (fun x _=>sub_nonneg.mpr (cellGood_bounds θ x (U u)).2)
+        exact prod_le_one₀ (fun x _=>sub_nonneg.mpr (cellGood_bounds θ x (U u)).2)
           (fun x _=>sub_le_self _ (cellGood_bounds θ x (U u)).1)
       have hE : Real.exp (-(s/24)*distanceCost u z)≤L*Real.exp (-(s/48)*distanceCost u z) := by
         unfold L
@@ -1050,7 +1059,7 @@ private lemma density_le_reference (n : ℕ) {s : ℝ} (hs : 0≤s)
     density n s (V,U)≤density n s (W,WilsonBlockGauge.referenceLift W) := by
   change (∏l : Link 4 n,rho s (mean U l) (V l))≤
     ∏l : Link 4 n,rho s (mean (WilsonBlockGauge.referenceLift W) l) (W l)
-  apply prod_le_prod (fun l _=>(rho_pos s (mean U l) (V l)).le)
+  apply prod_le_prod₀ (fun l _=>(rho_pos s (mean U l) (V l)).le)
   intro l _
   rw [mean_referenceLift]
   have h := SU2WilsonAveragedClassical.relativeKernelCost_ge hs (norm_mean_le U l) (V l)
@@ -1777,7 +1786,7 @@ private lemma weighted_laplace_ratio (n : ℕ) (D R : Finset (RootIndex n)) (hR 
     have hx := pow_le_pow_left₀ (div_nonneg (ha.le.trans (hJ i)) ha.le) (hupper i) 8
     rw [←hpow]
     exact hh.trans (mul_le_mul_of_nonneg_right hx (Thermal.laplace_pos _).le)
-  have hprod := prod_le_prod (s:=(univ : Finset D))
+  have hprod := prod_le_prod₀ (s:=(univ : Finset D))
     (fun _ _=>(Thermal.laplace_pos a).le) (fun i _=>h i)
   have hP : (∑i : D,P i)=8*Real.log b*(R.card:ℝ) := core_mask_sum n D R hR (8*Real.log b)
   simp only [prod_mul_distrib,prod_const,card_univ,Fintype.card_coe,←Real.exp_sum,hP] at hprod
@@ -1866,9 +1875,11 @@ private lemma integral_lower_of_log_reflection {ι : Type*} [Fintype ι]
       (div_nonneg (add_nonneg (hF u).le (hF u').le) (by norm_num))).mp
     exact hx.trans (by nlinarith only [sq_nonneg (F u-F u')])
   have hFt : Continuous (fun u : ι→SU2=>F (fun i=>reflect (w i) (u i))) := by
-    apply F.continuous.comp
-    unfold reflect
-    fun_prop
+    have hp : Continuous (fun u : ι→SU2 => fun i => reflect (w i) (u i)) := by
+      unfold reflect
+      exact continuous_pi fun i => (continuous_const.mul (continuous_apply i).inv).mul continuous_const
+    have h := F.continuous.comp hp
+    exact h
   have h := integral_mono (μ:=(volume : Measure (ι→SU2)))
     (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume
       (continuous_const.mul (Real.continuous_exp.comp hc.neg)))
@@ -3023,6 +3034,7 @@ private lemma referenceWidthRatio_pos : 0<referenceWidthRatio := by
   unfold referenceWidthRatio
   positivity [referenceHessianBudget_pos]
 
+attribute [local irreducible] referenceWidthRatio in
 /-- The exact uncut completed-reference partition has a lower bound at
 its own maximum on the same rooted Haar variables. The additional width
 loss counts only roots touching reference means of radius below `3/4`. -/
@@ -3077,11 +3089,13 @@ theorem completed_reference_partition_lower (n k : ℕ) {β s : ℝ} (hβ : 0≤
     apply Real.exp_le_exp.mpr
     change L W-(R.card:ℝ)-_≤_ at h'
     linarith only [h']
+  have hwc : Continuous (fun u : D→SU2 => ∑i, J i * potential (u i * (w i)⁻¹)) :=
+    continuous_finsetSum _ (fun i _ => (continuous_coordinatePotential w i).const_mul (J i))
   have h1 := integral_mono (μ:=(volume : Measure (D→SU2)))
-    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (show Continuous
-      (fun u : D→SU2=>(F w*Real.exp (-(R.card:ℝ)))*
-        Real.exp (-(∑i,J i*potential (u i*(w i)⁻¹)))) from by fun_prop))
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume
+      (hwc.neg.rexp.const_mul (F w*Real.exp (-(R.card:ℝ)))))
     (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume F.continuous) henvelope
+  simp only [Pi.neg_apply] at h1
   rw [integral_const_mul,integral_weighted_core J w] at h1
   have ha : 0<s/48 := by positivity
   have hJ (i : D) : s/48≤J i := by
@@ -3166,7 +3180,7 @@ theorem interpolated_current_trial_partition_lower (n j k : ℕ) {s β t τ : �
   have hlog (u : D→SU2) : Real.log (g u)=(1-τ)*R u+τ*Real.log (f u)+t*β*E j T u :=
     Real.log_exp _
   let c (u : D→SU2) := B*distanceCost u w
-  have hc : Continuous c := by unfold c distanceCost; fun_prop
+  have hc : Continuous c := (continuous_distanceCost w).const_mul B
   have hG (u : D→SU2) : 0<g u := Real.exp_pos _
   have hpoint (u : D→SU2) :
       Real.log (g w)-c u≤(Real.log (g u)+Real.log (g (fun i=>reflect (w i) (u i))))/2 := by

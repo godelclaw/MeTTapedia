@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
 
 /-!
 # Authored rho COMM to the derived GSLT
@@ -9,6 +11,9 @@ judgment and quote-aware scope invariant identify its closed process carrier.
 This file packages compiler agreement as a step of the GSLT mechanically
 derived from that carrier and the authored contextual rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
 
@@ -74,13 +79,16 @@ theorem compiledRhoComm_step
       (rhoClosedTermWellSorted_process_iff _).mpr
         ⟨sourceTyped, sourceSafe⟩⟩
   have rawStep : RhoStep source.1
-      (.collection .hashBag (semanticCommSubst body payload :: rest) none) := by
-    exact RhoStep.comm channel body payload rest bodyTyped payloadTyped
+      (.collection .hashBag
+        (semanticCommSubst
+          (Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.resolveQuotes rhoReflectivePresentation body)
+          payload :: rest) none) := by
+    exact RhoStep.comm_resolved channel body payload rest bodyTyped payloadTyped
   let target : RhoProcess := source.stepTarget rawStep
   have targetAgreement :
       target.1 = applyBindingsForRuleUsing rhoReflectionProfile rhoCommRewrite
         (rhoCommBindings channel body payload rest) := by
-    rw [applyBindingsForRule_rhoComm_agrees_derived
+    rw [applyBindingsForRule_rhoComm_eq_resolved
       bodyTyped payloadTyped channel rest]
     rfl
   refine ⟨source, target, rfl, targetAgreement, ?_⟩

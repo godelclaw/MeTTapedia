@@ -51,10 +51,10 @@ def reset (j k : Fin w) : Sq R w := Matrix.of fun p q =>
 
 theorem reset_mul (M N : Sq R w) (i j k l : Fin w) :
     (M * (reset (R := R) j k * N)) i l = M i j * N k l := by
-  rw [mul_apply,sum_eq_single j]
-  · simp [mul_apply,reset,ite_mul]
+  rw [Matrix.mul_apply,sum_eq_single j]
+  · simp [Matrix.mul_apply,reset,ite_mul]
   · intro p _ hp
-    simp [mul_apply,reset,hp]
+    simp [Matrix.mul_apply,reset,hp]
   · simp
 
 theorem multiply {f : Word E n → R} {g : Word E m → R}

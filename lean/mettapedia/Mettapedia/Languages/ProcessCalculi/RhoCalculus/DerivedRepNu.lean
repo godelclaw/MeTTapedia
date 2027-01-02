@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
 
 /-!
 # Derived Operational Layer for Replication/Restriction Wrappers
@@ -14,6 +16,8 @@ Core policy:
 - Bridge lemmas provide adequacy (`core -> derived`) and transport back to
   core for core-compatible derived traces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
 
@@ -567,25 +571,11 @@ private theorem hasDerivedHead_semanticSubstName_false
     (hname : hasDerivedHead name = false) :
     hasDerivedHead (semanticSubstName k replacementName name) = false := by
   unfold semanticSubstName semanticSubstNameMark
-  have hnorm : hasDerivedHead (semanticNormalizeName name) = false :=
-    hasDerivedHead_semanticNormalizeName_false hname
-  cases hnm : semanticNormalizeName name with
-  | bvar n =>
-      by_cases hnk : n = k
-      · simp [hnk, hrepl]
-      · simp [hnk, hasDerivedHead]
-  | fvar x =>
-      simpa [hnm] using hnorm
-  | apply c args =>
-      simpa [hnm] using hnorm
-  | lambda nm body =>
-      simpa [hnm] using hnorm
-  | multiLambda n nms body =>
-      simpa [hnm] using hnorm
-  | subst body repl =>
-      simpa [hnm] using hnorm
-  | collection ct elems rest =>
-      simpa [hnm] using hnorm
+  by_cases hit : Canonical.canonicalize name = .bvar k
+  · rw [ite_eq_left hit]
+    exact hrepl
+  · rw [ite_eq_right hit]
+    exact hasDerivedHead_semanticNormalizeName_false hname
 
 mutual
   private theorem hasDerivedHead_semanticSubstProc_false

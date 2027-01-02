@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EndpointIdentityRealizations
-import Mettapedia.Languages.Megalodon.SortedABTRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.EndpointIdentityRealizations
+public import Mettapedia.Languages.Megalodon.SortedABTRefinement
 
 /-!
 # Exact Megalodon endpoint identity
@@ -7,12 +9,15 @@ import Mettapedia.Languages.Megalodon.SortedABTRefinement
 Megalodon proof replay treats arbitrary named constants as term data and
 uses the two-sorted ABT representation only for structural term identity and
 binder operations.  This module turns the proved ABT lowering into the exact
-endpoint identity required by NIK.
+endpoint identity required by SemanticService.
 
 Publication hashes remain outside this layer.  A `.mg` or `.pfg` document
 codec may wrap canonical content in a verified content envelope, but erasing
 that content to a digest requires a separate collision-freedom premise.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Megalodon.EndpointIdentity
 

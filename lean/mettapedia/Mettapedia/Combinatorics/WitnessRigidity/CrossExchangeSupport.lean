@@ -23,7 +23,7 @@ theorem unit {d : Poly σ K} (h : IsUnit d) (p : Poly σ K) :
     intro e mem
     exact one_ne_zero (fixed_zero mem (show d ∣ 1 from h.dvd) (map_one _))
   have eq := vars_eq_empty_iff_eq_C.mp empty
-  have ne : coeff 0 d ≠ 0 := by
+  have ne : d.coeff 0 ≠ 0 := by
     intro z
     apply h.ne_zero
     rw [eq,z,map_zero]

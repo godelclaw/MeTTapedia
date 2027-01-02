@@ -223,6 +223,8 @@ lemma freeMarginalCost_derivative (n j : ℕ) (β α : ℝ) (V : Field n)
     {toMeasurableSpace:=inferInstance,volume:=ν}
   let : IsFiniteMeasure (volume : Measure ({i : NoiseIndex n j // i∉S}→Vector)):=by
     change IsFiniteMeasure ν;infer_instance
+  let : IsLocallyFiniteMeasure (volume : Measure ({i : NoiseIndex n j // i∉S}→Vector)) :=
+    IsFiniteMeasure.toIsLocallyFiniteMeasure _
   let H:=freeMarginalFiberCost n j β α V B S
   let K:=Metric.closedBall (0 : {i : NoiseIndex n j // i∉S}→Vector) Real.pi
   have hre : ν.restrict K=ν:=Measure.restrict_eq_self_of_ae_mem pi_logHaar_ae_closedBall
@@ -360,6 +362,8 @@ lemma compensated_score_mean_zero (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIn
     {toMeasurableSpace:=inferInstance,volume:=ν}
   let : IsFiniteMeasure (volume : Measure ({i : NoiseIndex n j // i∉S}→Vector)):=by
     change IsFiniteMeasure ν;infer_instance
+  let : IsLocallyFiniteMeasure (volume : Measure ({i : NoiseIndex n j // i∉S}→Vector)) :=
+    IsFiniteMeasure.toIsLocallyFiniteMeasure _
   let H:=compensatedCost n j β α S A m
   let K:=Metric.closedBall (0 : {i : NoiseIndex n j // i∉S}→Vector) Real.pi
   have hre : ν.restrict K=ν:=Measure.restrict_eq_self_of_ae_mem pi_logHaar_ae_closedBall
@@ -408,6 +412,8 @@ lemma compensated_signed_hessian (n j : ℕ) (β α : ℝ) (S : Finset (NoiseInd
     {toMeasurableSpace:=inferInstance,volume:=ν}
   let : IsFiniteMeasure (volume : Measure ({i : NoiseIndex n j // i∉S}→Vector)):=by
     change IsFiniteMeasure ν;infer_instance
+  let : IsLocallyFiniteMeasure (volume : Measure ({i : NoiseIndex n j // i∉S}→Vector)) :=
+    IsFiniteMeasure.toIsLocallyFiniteMeasure _
   let H:=compensatedCost n j β α S A m
   let K:=Metric.closedBall (0 : {i : NoiseIndex n j // i∉S}→Vector) Real.pi
   have hre : ν.restrict K=ν:=Measure.restrict_eq_self_of_ae_mem pi_logHaar_ae_closedBall

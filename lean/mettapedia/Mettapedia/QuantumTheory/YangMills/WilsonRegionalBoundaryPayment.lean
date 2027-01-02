@@ -159,7 +159,7 @@ theorem boundary_bad_source {n : ℕ} {β s t δ : ℝ} (hβ : 0<β)
 lemma badMask_bounds {n : ℕ} (θ : ℝ) (B : Finset (Site 4 n)) (U : Field n) :
     0≤badMask θ B U ∧ badMask θ B U≤1 := by
   have hn (x : Site 4 n) : 0≤1-cellGood θ x U:=sub_nonneg.mpr (cellGood_bounds θ x U).2
-  exact ⟨prod_nonneg (fun x _=>hn x),prod_le_one (fun x _=>hn x)
+  exact ⟨prod_nonneg (fun x _=>hn x),prod_le_one₀ (fun x _=>hn x)
     (fun x _=>by have h:=(cellGood_bounds θ x U).1;linarith only [h])⟩
 
 lemma badMask_action {n : ℕ} {θ : ℝ} (hθ : 0<θ) (B : Finset (Site 4 n)) (U : Field n)
@@ -218,8 +218,7 @@ theorem physical_bad_source {n : ℕ} {β s t θ : ℝ} (hβ : 0<β)
     (fun u hu=>by
       by_contra hn
       exact not_lt_of_ge (badMask_mass hθ B V hV _ hn) hu)
-  convert! h using 1
-  congr 1
+  refine h.trans_eq (congrArg Real.exp ?_)
   ring
 
 /-- Thermal witness payment with constants chosen before volume, flat retained

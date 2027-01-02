@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
-import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
+public import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
 
 /-!
 # Conditional prefix-complexity chain rules
@@ -14,6 +16,8 @@ The lower rule remains a distinct interface.  Combining a proved upper rule
 with a lower-rule witness yields the strong two-sided chain rule consumed by
 algorithmic-containment arguments.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 
@@ -324,15 +328,6 @@ noncomputable def UpperConditionalChainRule.ofPairSimulation
       Nat.add_comm] at bound ⊢
     exact bound
 
-/-- Strong conditional universality discharges the constructive upper chain
-rule by uniformly compiling the concatenating pair machine. -/
-noncomputable def UpperConditionalChainRule.ofUniformUniversality
-    {U : ConditionalPrefixFreeMachine}
-    [UniformlyUniversalConditionalPFM U] :
-    UpperConditionalChainRule U :=
-  UpperConditionalChainRule.ofPairSimulation
-    (UniformlyUniversalConditionalPFM.simulates (U := U) (chainPairMachine U))
-
 /-- Once the lower Kraft--Chaitin bound is supplied, the proved upper rule and
 lower rule combine using the maximum of their constants. -/
 def StrongConditionalChainRule.ofUpperLower
@@ -357,7 +352,6 @@ def StrongConditionalChainRule.ofUpperLower
 
 #print axioms chainPairMachine_program
 #print axioms UpperConditionalChainRule.ofPairSimulation
-#print axioms UpperConditionalChainRule.ofUniformUniversality
 #print axioms StrongConditionalChainRule.ofUpperLower
 
 end KolmogorovComplexity

@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Soundness
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Soundness
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -61,7 +65,6 @@ def Good : {τ : Ty BaseSort} → Carrier τ → Prop
   | .base _, x => x = .good
   | .arr _ _, f => ∀ x, Good x → Good (f x)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The tiny semilocal model validating closed-good terms but not bad extensions. -/
 def model : SemilocalModel BaseSort Const where
   toApplicativeStructure :=
@@ -102,6 +105,7 @@ def model : SemilocalModel BaseSort Const where
     intro σ f
     apply propext
     simp [extent]
+    rfl
   truth_ex := by
     intro σ f
     apply propext
@@ -120,14 +124,13 @@ theorem good_const : {τ : Ty BaseSort} → (c : Const τ) → Good (constInterp
       rcases hx with rfl
       rfl
 
-set_option backward.isDefEq.respectTransparency false in
 theorem goodEnv_extend {ρ : Env Γ} (hρ : GoodEnv ρ) {σ : Ty BaseSort}
     {x : Carrier σ} (hx : Good x) :
     GoodEnv (ApplicativeStructure.Env.extend model.toApplicativeStructure ρ x) := by
   intro τ v
   cases v with
-  | vz => simpa using hx
-  | vs v => simpa using hρ v
+  | vz => exact hx
+  | vs v => exact hρ v
 
 /-- Terms over good environments evaluate to good values. -/
 theorem eval_good {Γ : Ctx BaseSort} (ρ : Env Γ) (hρ : GoodEnv ρ) :
@@ -152,7 +155,6 @@ theorem eval_good {Γ : Ctx BaseSort} (ρ : Env Γ) (hρ : GoodEnv ρ) :
   | _, .all _ => trivial
   | _, .ex _ => trivial
 
-set_option backward.isDefEq.respectTransparency false in
 theorem good_implies_extent {τ : Ty BaseSort} {x : Carrier τ} (hx : Good x) :
     extent x := by
   cases τ with
@@ -160,6 +162,8 @@ theorem good_implies_extent {τ : Ty BaseSort} {x : Carrier τ} (hx : Good x) :
   | base b =>
       rcases hx with rfl
       simp [extent]
+      intro impossible
+      cases impossible
   | arr σ τ =>
       trivial
 
@@ -198,7 +202,6 @@ def extendedCollapseEnv : Env [atomTy, atomTy ⇒ atomTy] :=
       badCollapseTerm = Atom.worse := by
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The paper-facing lower-bound extension law is not forced by the bare model fields. -/
 theorem not_supportsLowerBoundExtension :
     ¬ SemilocalModel.SupportsLowerBoundExtension model := by
@@ -208,6 +211,8 @@ theorem not_supportsLowerBoundExtension :
   have hbad := h ⊤ collapseEnv badElem hρ badCollapseTerm
   have hbadExtent : model.extent badElem := by
     simp [badElem, model, extent]
+    intro impossible
+    cases impossible
   have hworseExtent :
       model.extent (SemilocalModel.eval model extendedCollapseEnv badCollapseTerm) :=
     hbad (by
@@ -215,6 +220,7 @@ theorem not_supportsLowerBoundExtension :
       exact And.intro hbadExtent trivial)
   rw [eval_badCollapseTerm] at hworseExtent
   simp [model, extent] at hworseExtent
+  exact hworseExtent rfl
 
 theorem not_supportsUniformRelativization :
     ¬ SemilocalModel.SupportsUniformRelativization model := by

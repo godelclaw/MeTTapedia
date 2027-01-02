@@ -1,10 +1,12 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Functor.Basic
-import Mettapedia.Languages.GF.WorldModelSemantics
-import Mettapedia.Languages.GF.WorldModelVisibleBridge
-import Mettapedia.Languages.GF.OSLFToNTT
-import Mettapedia.Languages.GF.LinguisticInvariance
-import Mettapedia.PLN.WorldModel.PLNWorldModelCalculus
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mettapedia.Languages.GF.WorldModelSemantics
+public import Mettapedia.Languages.GF.WorldModelVisibleBridge
+public import Mettapedia.Languages.GF.OSLFToNTT
+public import Mettapedia.Languages.GF.LinguisticInvariance
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # GF ↔ WM Connections
@@ -21,6 +23,9 @@ It also includes both positive and negative canaries to keep the endpoint
 claims honest.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.GF.GFWMConnections
 
 open CategoryTheory
@@ -30,10 +35,10 @@ open Mettapedia.Languages.GF.Typing
 open Mettapedia.Languages.GF.WorldModelSemantics
 open Mettapedia.Languages.GF.WorldModelVisibleBridge
 open Mettapedia.Languages.GF.OSLFToNTT
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.CategoryTheory.NativeTypeTheory
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
 open Mettapedia.CategoryTheory.PLNInstance
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.QuantifiedFormula2

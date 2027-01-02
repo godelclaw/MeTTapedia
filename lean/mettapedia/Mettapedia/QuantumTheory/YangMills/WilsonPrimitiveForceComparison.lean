@@ -432,21 +432,35 @@ private theorem continuous_insertVelocity (i : Fin 4) (a : ℍ) :
   · subst j
     simp only [insertVelocity,Function.update_self]
     unfold slotVelocity
-    split <;> fun_prop
+    split
+    · exact (continuous_apply i).mul continuous_const
+    · exact (continuous_const.mul (continuous_apply i)).neg
   · simp only [insertVelocity,Function.update_of_ne hji]
     exact continuous_apply _
 
 @[local fun_prop] private theorem continuous_orderedRightRate (a : Fin 4 → ℍ) :
     Continuous (fun q : Fin 4 → ℍ => orderedRightRate q a) := by
-  unfold orderedRightRate product4
-  have h (i : Fin 4) := continuous_insertVelocity i (a i)
-  fun_prop
+  unfold orderedRightRate
+  apply continuous_finsetSum
+  intro i _
+  have h (j : Fin 4) := (continuous_apply j).comp (continuous_insertVelocity i (a i))
+  have hp := (((h 0).mul (h 1)).mul (h 2)).mul (h 3)
+  exact hp
 
 @[local fun_prop] private theorem continuous_orderedRightRateLinear (q a : Fin 4 → ℍ) :
     Continuous (fun t : Fin 4 → ℍ => orderedRightRateLinear q t a) := by
-  unfold orderedRightRateLinear linear4
-  have h (i : Fin 4) := continuous_insertVelocity i (a i)
-  fun_prop
+  unfold orderedRightRateLinear
+  apply continuous_finsetSum
+  intro i _
+  let w := insertVelocity q i (a i)
+  have hc (j : Fin 4) : Continuous (fun _ : Fin 4 → ℍ => w j) := continuous_const
+  have h (j : Fin 4) := (continuous_apply j).comp (continuous_insertVelocity i (a i))
+  have h0 := (((h 0).mul (hc 1)).mul (hc 2)).mul (hc 3)
+  have h1 := (((hc 0).mul (h 1)).mul (hc 2)).mul (hc 3)
+  have h2 := (((hc 0).mul (hc 1)).mul (h 2)).mul (hc 3)
+  have h3 := (((hc 0).mul (hc 1)).mul (hc 2)).mul (h 3)
+  have hh := ((h0.add h1).add h2).add h3
+  exact hh
 
 @[local fun_prop] private theorem continuous_oriented :
     Continuous (oriented : (Fin 4 → ℍ) → Fin 4 → ℍ) := by
@@ -462,8 +476,13 @@ private theorem continuous_plaquetteForceError (w : Fin 4 → SU2) (a : Fin 4 �
     unfold plaquetteRightForce
     fun_prop
   have hL : Continuous (fun v : Fin 4 → SU2 => oriented (fun i => tangentChord (v i) (w i))) := by
-    unfold tangentChord relativeScore
-    fun_prop
+    have hp (i : Fin 4) : Continuous (fun v : Fin 4 → SU2 => tangentChord (v i) (w i)) := by
+      have hv : Continuous (fun v : Fin 4 → SU2 => v i * (w i)⁻¹) :=
+        (continuous_apply i).mul continuous_const
+      have h := (Quaternion.continuous_im.comp
+        (SU2WilsonCoordinates.continuous_quaternion.comp hv)).mul_const (quaternion (w i))
+      exact h
+    exact continuous_oriented.comp (continuous_pi hp)
   exact (hR.sub continuous_const).sub
     (Quaternion.continuous_re.comp ((continuous_orderedRightRateLinear _ _).comp hL)).neg
 

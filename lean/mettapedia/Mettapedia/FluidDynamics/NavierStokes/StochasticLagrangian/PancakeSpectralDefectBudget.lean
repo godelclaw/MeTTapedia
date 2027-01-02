@@ -103,7 +103,7 @@ theorem integrated_topSpectralDefect_identity
   have hzI : IntervalIntegrable (fun t ↦ ‖z t‖ ^ 2) volume a b :=
     (hz.norm.pow 2).intervalIntegrable
   have hfI : IntervalIntegrable (fun t ↦ 2 * ⟪z t, f t⟫) volume a b :=
-    (continuousOn_const.mul (hz.inner hf)).intervalIntegrable
+    (hz.inner (𝕜 := ℝ) hf).intervalIntegrable.const_mul 2
   have hd := ae_hasDerivAt_topSpectralDefect S w R f a b hS hdS hdw
   have heq : ∀ᵐ t, t ∈ Set.uIcc a b →
       deriv E t + ‖z t‖ ^ 2 - 2 * ⟪z t, f t⟫ = A t := by
@@ -158,7 +158,7 @@ theorem integrated_topSpectralDefect_budget
   have hforce : IntervalIntegrable (fun t ↦ ‖f t‖ ^ 2) volume a b :=
     (hf.norm.pow 2).intervalIntegrable
   have hcross : IntervalIntegrable (fun t ↦ 2 * ⟪z t, f t⟫) volume a b :=
-    (continuousOn_const.mul (hz.inner hf)).intervalIntegrable
+    (hz.inner (𝕜 := ℝ) hf).intervalIntegrable.const_mul 2
   have hbound := intervalIntegral.integral_mono_on hab hcross
     ((hzI.const_mul theta).add (hforce.div_const theta))
     (fun t _ ↦ spectralDefect_forcing_young (z t) (f t) theta htheta)

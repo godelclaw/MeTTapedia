@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
 
 /-!
 # Subjective-Logic Coordinates for the Evidence/Beta PLN Core
@@ -14,10 +16,14 @@ is a coordinate presentation of the EvidenceBeta/Revision core, not a second
 truth-value semantics.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.PLNSubjectiveLogicBridge
 
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
 open Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
+open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction (STV)
 
 /-- Minimal binomial-opinion record: belief, disbelief, uncertainty, base rate. -/
 structure BinomialOpinion where
@@ -201,7 +207,7 @@ theorem semanticPLNRevision_priorLoadedProjection_strength_eq :
     (semanticPLNRevision priorLoadedProjectionSTV_6_0
         priorLoadedProjectionSTV_0_2).strength = (23 / 32 : ℝ) := by
   norm_num [semanticPLNRevision, Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.revisionTV,
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus.c2w, Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction.clamp01,
+    Mettapedia.PLN.TruthValues.PLNWeightTV.c2w, Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction.clamp01,
     priorLoadedProjectionSTV_6_0, priorLoadedProjectionSTV_0_2]
 
 /-- The corresponding shared-prior update over combined raw evidence is `7/10`. -/

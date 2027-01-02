@@ -22,7 +22,7 @@ theorem contDiffAt_of_simple_implicit_root {E : Type*}
     ContDiffAt ℝ n r x := by
   have hpartial : fderiv ℝ f (x, r x) ∘L ContinuousLinearMap.inr ℝ E ℝ =
       c • ContinuousLinearMap.id ℝ ℝ := by
-    have h := (hf.hasStrictFDerivAt hn).hasFDerivAt.comp (r x)
+    have h := (hf.hasStrictFDerivAt_fderiv hn).hasFDerivAt.comp (r x)
       (hasFDerivAt_prodMk_right x (r x))
     convert h.unique hd.hasFDerivAt using 1
     ext

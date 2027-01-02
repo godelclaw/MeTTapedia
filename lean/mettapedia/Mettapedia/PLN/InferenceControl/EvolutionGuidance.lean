@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNAlgorithmicAbductionBridge
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNAlgorithmicAbductionBridge
 
 /-!
 # PLN-guided evolutionary selection
@@ -10,10 +12,12 @@ PLN interval-ranking interface.  Selection is admissible only when an incumbent'
 constructed fitness interval strictly dominates a candidate's interval.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.InferenceControl.EvolutionGuidance
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder
 open Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 open Mettapedia.PLN.TruthValues.PLNWeightTV

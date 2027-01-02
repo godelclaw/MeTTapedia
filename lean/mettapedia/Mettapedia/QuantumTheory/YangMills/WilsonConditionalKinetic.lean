@@ -507,7 +507,7 @@ theorem classicalAction_second_lower {α : ℝ} (hα : 0<α) (n : ℕ) (V : Fiel
         ((0:ℝ) • A) := by
       simpa only [zero_smul] using (contDiffAt_positiveAction n α V).of_le (by simp)
     have hg : ContDiffAt ℝ 2 (fun t : ℝ=>t • A) 0 := by fun_prop
-    exact hh.comp 0 hg
+    exact hh.comp (f := fun t : ℝ => t • A) 0 hg
   have hb : ContDiffAt ℝ 2
       (fun t : ℝ=>boundaryAction (rootedChart n V (t • A))) 0 :=
     (((contDiff_boundaryAction_rootedChart n V).of_le (by simp)).comp

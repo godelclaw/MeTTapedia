@@ -270,7 +270,7 @@ theorem partition_pos (d L : ℕ) (ψ : E → ℝ) (hψ : Continuous ψ) (β : �
   · simpa only [integral_const, probReal_univ, one_smul] using
       (Finset.prod_pos (s := Finset.univ) (fun _ _ => ha) : 0 < ∏ _ : ZMod (T+3), a)
   · exact integral_mono (integrable_const _) (IntegralKernel.integrable_continuous_fun μ hc)
-      (fun U => Finset.prod_le_prod (fun _ _ => ha.le) fun _ _ => hk _ _)
+      (fun U => Finset.prod_le_prod₀ (fun _ _ => ha.le) fun _ _ => hk _ _)
 
 /-- Count slow modes directly from Wilson cylinders of lengths t, 2t and 4t.
 The Hilbert basis counts eigenvalue multiplicities. -/

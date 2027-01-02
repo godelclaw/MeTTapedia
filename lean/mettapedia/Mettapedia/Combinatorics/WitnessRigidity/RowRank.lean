@@ -38,7 +38,7 @@ omit [Fintype ι] [DecidableEq ι] in
 theorem row_relation {c : J → F} (h : ∑ j, c j • a j = 0) (x : Finset ι) :
     ∑ j, c j * (∑ i ∈ x, a j i) = 0 := by
   have he (i) := congrFun h i
-  simp only [sum_apply,Pi.smul_apply,smul_eq_mul,Pi.zero_apply] at he
+  simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,Pi.zero_apply] at he
   simp_rw [mul_sum]
   rw [sum_comm]
   exact sum_eq_zero fun i _ => he i

@@ -1,12 +1,16 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.PLN.TruthValues.PLNClassicTruthFunctions
-import Mettapedia.PLN.Evidence.NuEvidenceQuantaleBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.PLN.TruthValues.PLNClassicTruthFunctions
+public import Mettapedia.PLN.Evidence.NuEvidenceQuantaleBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
 
@@ -100,10 +104,9 @@ The historical raw-min formula `w2c (min cBA cBC)` is analyzed in
 confidence as if it were already an evidence weight.
 -/
 
-abbrev TV := Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions.TV
+open Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions (TV)
 abbrev MettaTV := Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions.TV
-abbrev MAX_CONF := Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions.MAX_CONF
-abbrev capConf := Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions.capConf
+open Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions (MAX_CONF capConf)
 
 /-- A no-op type coercion. The Lean code has two aliases (`TV` and
 `MettaTV`) for the same `(strength, confidence)` pair, and this is the
@@ -160,7 +163,7 @@ evidence-scale `κ`), summing those counts, and translating the sum
 back into a TV.
 
 This is the theorem that justifies using PLN revision as the
-single-parameter aggregator for independent observations of the same
+single-parameter aggregator for disjoint observations of the same
 hypothesis: it is literally "accumulate the counts, then read off the
 (strength, confidence) summary." -/
 theorem truthRevision_eq_toTV_hplus

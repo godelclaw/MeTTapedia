@@ -40,8 +40,8 @@ omit [DecidableEq ι] in
 theorem samples (V : Submodule F (Finset ι → F)) :
     ∃ D : Finset (Finset ι), D.card ≤ finrank F V ∧ ∀ u ∈ V, ZeroOn D u → u = 0 := by
   classical
-  induction n : finrank F V using Nat.strong_induction_on generalizing V with
-  | h n ih =>
+  induction n : finrank F V using Nat.strongRecOn generalizing V with
+  | ind n ih =>
     by_cases zero : V = ⊥
     · exact ⟨∅,by simp,fun _ hu _ => by simpa [zero] using hu⟩
     obtain ⟨u,mem,ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot zero

@@ -122,7 +122,7 @@ theorem exists_rooted_connectedCut_of_strictly_nested_returns
       GoertzelV24SimpleGraphFaceDualConnectedness.rotationPrimalGraph_toRotationSystem_eq
         G rotation]
     exact minimal.primalConnected
-  have hrawConnected : (G.induce raw.side).Connected := by
+  have hrawConnected : (G.induce {vertex | raw.side vertex}).Connected := by
     exact induce_filledCycleSide_connected rotation hconnected
       minimal.vertexRotationCyclic separator hseparator faceCut selected
   rcases RootedCutSaturation.exists_connectedAtWidth

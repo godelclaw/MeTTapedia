@@ -45,9 +45,9 @@ theorem outside (D : ℕ) :
     table D (high D) = (fun _ => 0) ∧ high D ≠ 0 ∧
       (∀ w, ¬ ProductForm D (high D) w) ∧ AnyDegree (high D) 1 := by
   let t : Fin 1 →₀ ℕ := Finsupp.single 0 (D+1)
-  have read : coeff t (high D) = 1 := by simp [high,t]
+  have read : (high D).coeff t = 1 := by simp [high,t]
   have atZero : t 0 = D+1 := by simp [t]
-  have ne : coeff t (high D) ≠ 0 := read.trans_ne one_ne_zero
+  have ne : (high D).coeff t ≠ 0 := read.trans_ne one_ne_zero
   refine ⟨?_,fun e => ne (by simp [e]),?_,?_⟩
   · funext x
     have other : t ≠ exponent x := by

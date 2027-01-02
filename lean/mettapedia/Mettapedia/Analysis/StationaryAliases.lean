@@ -86,7 +86,7 @@ lemma envelope_mark (z : Fin 4 → ℤ) {p : ℕ} (hp : p ≤ 3) :
     unfold weight
     rw [← mul_prod_erase _ _ hi, ← mul_assoc, show height z = _ from he,
         mul_inv_cancel₀ (by positivity), one_mul]
-    exact prod_le_one (fun _ _ => by positivity) fun j _ =>
+    exact prod_le_one₀ (fun _ _ => by positivity) fun j _ =>
       inv_le_one_of_one_le₀ (le_add_of_nonneg_right (abs_nonneg _))
   rw [mul_assoc, div_le_iff₀ (sq_pos_of_pos h), one_mul]
   exact mul_le_of_le_one_right (sq_nonneg _) hw
@@ -106,7 +106,7 @@ lemma envelope_sum {ζ : Type*} [Fintype ζ] (z : ζ → Fin 4 → ℤ)
   have he : (Real.sqrt (height (z i)))⁻¹ ^ 4 ≤ ∏ d, f d := by
     have hr : 0 < height (z i) := zero_lt_one.trans_le (height_one _)
     conv_lhs => rw [← Fintype.card_fin 4, ← card_univ, ← prod_const]
-    apply prod_le_prod (fun _ _ => by positivity)
+    apply prod_le_prod₀ (fun _ _ => by positivity)
     intro d _
     exact inv_anti₀ (by positivity) (Real.sqrt_le_sqrt (height_le (z i) d))
   conv at he => lhs; rw [inv_pow, show 4 = 2*2 by decide, pow_mul,
@@ -190,7 +190,7 @@ theorem sum_aliases [DecidableEq I] (z : I → G → Fin 4 → ℤ) (hz : ∀ i,
       exact mul_le_of_le_one_left (prod_nonneg fun _ _ => envelope_nonneg _)
         (envelope_mark _ hp)
     · apply le_trans (b := ∏ _j ∈ univ.erase i, (625 : ℝ))
-      · exact prod_le_prod (fun j _ => sum_nonneg fun _ _ => envelope_nonneg _)
+      · exact prod_le_prod₀ (fun j _ => sum_nonneg fun _ _ => envelope_nonneg _)
           (fun j _ => envelope_sum (z j) (hz j))
       · rw [prod_const, card_erase_of_mem (mem_univ i), card_univ]
   · simp
@@ -216,7 +216,7 @@ theorem diagonal_gain [DecidableEq I] (z : I → G → Fin 4 → ℤ)
   intro x hx
   have he : b^Fintype.card I * ∏ i, ‖v i (x i)‖ ≤
       a^Fintype.card I * ∏ i, envelope (z i (x i)) := by
-    have hh := prod_le_prod (s := univ) (f := fun i => b * ‖v i (x i)‖)
+    have hh := prod_le_prod₀ (s := univ) (f := fun i => b * ‖v i (x i)‖)
       (g := fun i => a * envelope (z i (x i))) (fun _ _ => by positivity)
       (fun i _ => hv i (x i))
     simpa only [prod_mul_distrib, prod_const, card_univ] using hh

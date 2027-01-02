@@ -113,6 +113,7 @@ theorem joint_source_le (n : ℕ) {β σ : ℝ} (hβ : 0 ≤ β)
   apply Real.exp_le_exp.mpr
   nlinarith only [mul_le_mul_of_nonneg_left hL hσ]
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 /-- The actual two-step current density supports a mixed current and
 next source, with the selected integer-path insertion retained. -/
 theorem second_joint_source_le (n j : ℕ) {β β' t σ : ℝ}

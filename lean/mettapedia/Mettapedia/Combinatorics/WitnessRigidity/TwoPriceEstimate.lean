@@ -11,8 +11,8 @@ open scoped Classical
 variable {V : Type} {E : V → V → Prop} {A s t : Finset V} {v : V}
 
 theorem long {u : ℕ} (min : 6 ≤ u) : Good u (3*2^(u-2)) := by
-  induction u using Nat.strong_induction_on with
-  | h u ih =>
+  induction u using Nat.strongRecOn with
+  | ind u ih =>
     by_cases small : u < 9
     · interval_cases u <;> unfold Good Estimate <;> decide
     obtain ⟨v,rfl⟩ : ∃ v, u = v+3 := ⟨u-3,by omega⟩
@@ -20,8 +20,8 @@ theorem long {u : ℕ} (min : 6 ≤ u) : Good u (3*2^(u-2)) := by
     exact (ih v (by omega) (by omega)).grow (show Estimate 3 0 (2^3) by unfold Estimate; decide)
 
 theorem loss (u : ℕ) : (13 * (8 * 3^u))^4 < (H (2*u))^4 * (15^4 * 13^u) := by
-  induction u using Nat.strong_induction_on with
-  | h u ih =>
+  induction u using Nat.strongRecOn with
+  | ind u ih =>
     by_cases small : u < 3
     · interval_cases u <;> decide
     obtain ⟨v,rfl⟩ : ∃ v, u = v+3 := ⟨u-3,by omega⟩

@@ -1,3 +1,5 @@
+module
+
 /-
 # LF checker simulation interface
 
@@ -5,8 +7,12 @@ This layer fixes the verdict relation used by E2c-2 and seals the composed
 parser-plus-checker corpus against the E2c-1 reference checker.  The universal
 fuel-existence theorem is the next proof layer over these definitions.
 -/
-import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding
-import MeTTaILProofs.DecEq
+public import Mettapedia.GSLT.LanguageDef.GuardedReachability
+public import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding
+public import Mettapedia.GSLT.LanguageDef.LFCheckerSim.Regression
+public import MeTTaILProofs.DecEq
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFCheckerSim
 
@@ -1141,6 +1147,11 @@ theorem sexp_id_ne_of_ne_tc {a b : String} (h : a ≠ b) (as bs : List AST) :
   injection hlabel with hstr
   exact h hstr
 
+private theorem encodedNameKey {name : String} {encoded : AST}
+    (h : encName? name = some encoded) :
+    ∃ key, lfNameTable.intern? name = some key ∧ peano key = encoded :=
+  Option.map_eq_some_iff.mp h
+
 theorem encName?_some_cases_tc {x : String} {u : AST}
     (h : encName? x = some u) :
     (x = "prop" ∧ u = nProp) ∨
@@ -1155,99 +1166,20 @@ theorem encName?_some_cases_tc {x : String} {u : AST}
     (x = "hImpAB" ∧ u = nHImpAB) ∨
     (x = "hA" ∧ u = nHA) ∨
     (x = "mpAB" ∧ u = nMpAB) := by
-  by_cases h0 : x = "prop"
-  · subst x
-    change some nProp = some u at h
-    cases h
-    exact Or.inl ⟨rfl, rfl⟩
-  by_cases h1 : x = "nat"
-  · subst x
-    change some nNat = some u at h
-    cases h
-    exact Or.inr (Or.inl ⟨rfl, rfl⟩)
-  by_cases h2 : x = "A"
-  · subst x
-    change some nA = some u at h
-    cases h
-    exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))
-  by_cases h3 : x = "B"
-  · subst x
-    change some nB = some u at h
-    cases h
-    exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))
-  by_cases h4 : x = "z"
-  · subst x
-    change some nZ = some u at h
-    cases h
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))
-  by_cases h5 : x = "prf"
-  · subst x
-    change some nPrf = some u at h
-    cases h
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))))
-  by_cases h6 : x = "imp"
-  · subst x
-    change some nImp = some u at h
-    cases h
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))))
-  by_cases h7 : x = "eqn"
-  · subst x
-    change some nEqn = some u at h
-    cases h
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))))))
-  by_cases h8 : x = "rfl"
-  · subst x
-    change some nRfl = some u at h
-    cases h
-    exact Or.inr
-      (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))))))
-  by_cases h9 : x = "hImpAB"
-  · subst x
-    change some nHImpAB = some u at h
-    cases h
-    exact Or.inr
-      (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))))))))
-  by_cases h10 : x = "hA"
-  · subst x
-    change some nHA = some u at h
-    cases h
-    exact Or.inr
-      (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))))))))
-  by_cases h11 : x = "mpAB"
-  · subst x
-    change some nMpAB = some u at h
-    cases h
-    exact Or.inr
-      (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))))))))))
-  · unfold encName? at h
-    simp [Mettapedia.GSLT.InternedNames.Table.intern?,
-      Mettapedia.GSLT.InternedNames.Table.internAux, lfNameTable,
-      h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11] at h
+  obtain ⟨key, hkey, rfl⟩ := encodedNameKey h
+  have hmem : x ∈ lfNameTable.names := List.mem_of_getElem? (Mettapedia.GSLT.InternedNames.Table.resolve?_of_intern? hkey)
+  simp only [lfNameTable, List.mem_cons, List.not_mem_nil, or_false] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    cases hkey <;> simp <;> rfl
 
 theorem encName?_injective_tc {x y : String} {u : AST}
     (hx : encName? x = some u) (hy : encName? y = some u) :
     x = y := by
-  rcases encName?_some_cases_tc hx with
-    hcase | hcase | hcase | hcase | hcase | hcase |
-    hcase | hcase | hcase | hcase | hcase | hcase <;>
-  rcases encName?_some_cases_tc hy with
-    hcaseY | hcaseY | hcaseY | hcaseY | hcaseY | hcaseY |
-    hcaseY | hcaseY | hcaseY | hcaseY | hcaseY | hcaseY <;>
-  rcases hcase with ⟨hxName, hxU⟩ <;>
-  rcases hcaseY with ⟨hyName, hyU⟩ <;>
-  subst x <;> subst y <;> subst u <;>
-  first
-  | rfl
-  | exfalso
-    simp only [nProp, nNat, nA, nB, nZ, nPrf, nImp, nEqn, nRfl, nHImpAB, nHA,
-      nMpAB, iName] at hyU
-    have hk := peano_injective hyU
-    simp only [kProp, kNat, kA, kB, kZ, kPrf, kImp, kEqn, kRfl, kHImpAB, kHA,
-      kMpAB] at hk
-    omega
+  obtain ⟨key, hx, hcode⟩ := encodedNameKey hx
+  obtain ⟨key', hy, hcode'⟩ := encodedNameKey hy
+  have sameKey := peano_injective (hcode.trans hcode'.symm)
+  subst key'
+  exact Option.some.inj ((Mettapedia.GSLT.InternedNames.Table.resolve?_of_intern? hx).symm.trans (Mettapedia.GSLT.InternedNames.Table.resolve?_of_intern? hy))
 
 theorem label_id_ne_of_string_ne_tc {a b : String}
     (h : a ≠ b) : Label.id a ≠ Label.id b := by
@@ -1310,530 +1242,141 @@ theorem ast_Srt_type_ne_kind_tc : Srt typeS ≠ Srt kindS := by
   have hne : ("type" : String) ≠ "kind" := by decide
   exact hne hname
 
-theorem encTyCore?_srt_type_inv_tc {s : LF.Term}
-    (h : encTyCore? s = some (Srt typeS)) : s = .srt .type := by
+/-- One layer of the type-encoding graph carries the exact source and encoded children. -/
+private inductive EncodedCore : LF.Term → AST → Prop
+  | type : EncodedCore (.srt .type) (Srt typeS)
+  | kind : EncodedCore (.srt .kind) (Srt kindS)
+  | var (k : Nat) : EncodedCore (.var k) (Var (peano k))
+  | con {x k} (name : encName? x = some k) : EncodedCore (.con x) (LFEnc.Con k)
+  | pi {A B a b} (left : encTyCore? A = some a) (right : encTyCore? B = some b) :
+      EncodedCore (.pi A B) (Pi a b)
+  | lam {A b a result} (left : encTyCore? A = some a) (right : encTyCore? b = some result) :
+      EncodedCore (.lam A b) (Lam a result)
+  | app {f x a b} (left : encTyCore? f = some a) (right : encTyCore? x = some b) :
+      EncodedCore (.app f x) (App a b)
+
+private theorem EncodedCore.ofEq {s : LF.Term} {encoded : AST}
+    (h : encTyCore? s = some encoded) : EncodedCore s encoded := by
   cases s with
   | srt sort =>
-      cases sort <;> simp [encTyCore?] at h
-      · rfl
-      · exfalso
-        exact ast_Srt_type_ne_kind_tc h.symm
-  | con y =>
-      unfold encTyCore? at h
-      cases hy : encName? y with
-      | none => simp [hy] at h
-      | some w =>
-          simp [hy] at h
-          exfalso
-          unfold Srt LFEnc.Con at h
-          exact ast_id_sexp_ne_of_label_ne_tc (by decide) h.symm
-  | var k =>
-      change some (Var (peano k)) = some (Srt typeS) at h
-      injection h with heq
-      exfalso
-      unfold Srt Var at heq
-      exact ast_id_sexp_ne_of_label_ne_tc (by decide) heq.symm
+      cases sort
+      · cases h; exact .type
+      · cases h; exact .kind
+  | var k => cases h; exact .var k
+  | con x =>
+      obtain ⟨key, hkey, rfl⟩ := Option.map_eq_some_iff.mp h
+      exact .con hkey
   | pi A B =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Au =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some Bu =>
-              simp [hA, hB] at h
-              exfalso
-              unfold Srt Pi at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h.symm
+      cases hA : encTyCore? A <;> cases hB : encTyCore? B <;>
+        simp [encTyCore?, hA, hB] at h
+      subst encoded
+      exact .pi hA hB
   | lam A b =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Au =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some bu =>
-              simp [hA, hb] at h
-              exfalso
-              unfold Srt Lam at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h.symm
-  | app f a =>
-      unfold encTyCore? at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some fu =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some au =>
-              simp [hf, ha] at h
-              exfalso
-              unfold Srt App at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h.symm
+      cases hA : encTyCore? A <;> cases hb : encTyCore? b <;>
+        simp [encTyCore?, hA, hb] at h
+      subst encoded
+      exact .lam hA hb
+  | app f x =>
+      cases hf : encTyCore? f <;> cases hx : encTyCore? x <;>
+        simp [encTyCore?, hf, hx] at h
+      subst encoded
+      exact .app hf hx
+
+private theorem EncodedCore.toEq {s : LF.Term} {encoded : AST} (p : EncodedCore s encoded) :
+    encTyCore? s = some encoded := by
+  cases p <;> simp [encTyCore?, *]
+
+private theorem EncodedCore.iff {s : LF.Term} {ast : AST} :
+    encTyCore? s = some ast ↔ EncodedCore s ast :=
+  ⟨ofEq, toEq⟩
+
+theorem encTyCore?_srt_type_inv_tc {s : LF.Term}
+    (h : encTyCore? s = some (Srt typeS)) : s = .srt .type := by
+  have plan := EncodedCore.iff.mp h
+  generalize hAst : Srt typeS = ast at plan
+  cases plan <;> simp [Srt, Var, LFEnc.Con, Pi, Lam, App, typeS, kindS, con0] at hAst
+  rfl
 
 theorem encTyCore?_srt_kind_inv_tc {s : LF.Term}
     (h : encTyCore? s = some (Srt kindS)) : s = .srt .kind := by
-  cases s with
-  | srt sort =>
-      cases sort <;> simp [encTyCore?] at h
-      · exfalso
-        exact ast_Srt_type_ne_kind_tc h
-      · rfl
-  | con y =>
-      unfold encTyCore? at h
-      cases hy : encName? y with
-      | none => simp [hy] at h
-      | some w =>
-          simp [hy] at h
-          exfalso
-          unfold Srt LFEnc.Con at h
-          exact ast_id_sexp_ne_of_label_ne_tc (by decide) h.symm
-  | var k =>
-      change some (Var (peano k)) = some (Srt kindS) at h
-      injection h with heq
-      exfalso
-      unfold Srt Var at heq
-      exact ast_id_sexp_ne_of_label_ne_tc (by decide) heq.symm
-  | pi A B =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Au =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some Bu =>
-              simp [hA, hB] at h
-              exfalso
-              unfold Srt Pi at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h.symm
-  | lam A b =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Au =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some bu =>
-              simp [hA, hb] at h
-              exfalso
-              unfold Srt Lam at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h.symm
-  | app f a =>
-      unfold encTyCore? at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some fu =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some au =>
-              simp [hf, ha] at h
-              exfalso
-              unfold Srt App at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h.symm
+  have plan := EncodedCore.iff.mp h
+  generalize hAst : Srt kindS = ast at plan
+  cases plan <;> simp [Srt, Var, LFEnc.Con, Pi, Lam, App, typeS, kindS, con0] at hAst
+  rfl
 
 theorem encTyCore?_var_inv_tc {s : LF.Term} {k : Nat}
     (h : encTyCore? s = some (Var (peano k))) : s = .var k := by
-  cases s with
-  | srt sort =>
-      cases sort <;> simp [encTyCore?] at h
-      · exfalso
-        unfold Srt Var at h
-        exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-      · exfalso
-        unfold Srt Var at h
-        exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | con y =>
-      unfold encTyCore? at h
-      cases hy : encName? y with
-      | none => simp [hy] at h
-      | some w =>
-          simp [hy] at h
-          exfalso
-          unfold LFEnc.Con Var at h
-          exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | var j =>
-      change some (Var (peano j)) = some (Var (peano k)) at h
-      injection h with hvar
-      have hjk : j = k := peano_injective (ast_Var_injective_tc hvar)
-      subst k
-      rfl
-  | pi A B =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Au =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some Bu =>
-              simp [hA, hB] at h
-              exfalso
-              unfold Pi Var at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | lam A b =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Au =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some bu =>
-              simp [hA, hb] at h
-              exfalso
-              unfold Lam Var at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | app f a =>
-      unfold encTyCore? at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some fu =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some au =>
-              simp [hf, ha] at h
-              exfalso
-              unfold App Var at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
+  have plan := EncodedCore.iff.mp h
+  generalize hAst : Var (peano k) = ast at plan
+  cases plan <;> simp [Srt, Var, LFEnc.Con, Pi, Lam, App] at hAst
+  exact congrArg LF.Term.var (peano_injective hAst).symm
 
 theorem encTyCore?_con_inv_tc {s : LF.Term} {x : String} {k : AST}
     (hx : encName? x = some k)
     (h : encTyCore? s = some (LFEnc.Con k)) : s = .con x := by
-  cases s with
-  | srt sort =>
-      cases sort <;> simp [encTyCore?] at h
-      · exfalso
-        unfold Srt LFEnc.Con at h
-        exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-      · exfalso
-        unfold Srt LFEnc.Con at h
-        exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | con y =>
-      unfold encTyCore? at h
-      cases hy : encName? y with
-      | none => simp [hy] at h
-      | some w =>
-          simp [hy] at h
-          have hwk : w = k := ast_Con_injective_tc h
-          have hxw : encName? x = some w := by
-            simpa [hwk] using hx
-          have hyx : y = x := encName?_injective_tc hy hxw
-          subst y
-          rfl
-  | var j =>
-      change some (Var (peano j)) = some (LFEnc.Con k) at h
-      injection h with hvar
-      exfalso
-      unfold Var LFEnc.Con at hvar
-      exact ast_id_sexp_ne_of_label_ne_tc (by decide) hvar
-  | pi A B =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Au =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some Bu =>
-              simp [hA, hB] at h
-              exfalso
-              unfold Pi LFEnc.Con at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | lam A b =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Au =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some bu =>
-              simp [hA, hb] at h
-              exfalso
-              unfold Lam LFEnc.Con at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | app f a =>
-      unfold encTyCore? at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some fu =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some au =>
-              simp [hf, ha] at h
-              exfalso
-              unfold App LFEnc.Con at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
+  have plan := EncodedCore.iff.mp h
+  generalize hAst : LFEnc.Con k = ast at plan
+  cases plan <;> simp [Srt, Var, LFEnc.Con, Pi, Lam, App] at hAst
+  cases hAst
+  exact congrArg LF.Term.con (encName?_injective_tc ‹_› hx)
 
 theorem encTyCore?_pi_inv_components_tc {s : LF.Term} {Au Bu : AST}
     (h : encTyCore? s = some (Pi Au Bu)) :
     ∃ A B, s = .pi A B ∧ encTyCore? A = some Au ∧ encTyCore? B = some Bu := by
-  cases s with
-  | srt sort =>
-      cases sort <;> simp [encTyCore?] at h
-      · exfalso
-        unfold Srt Pi at h
-        exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-      · exfalso
-        unfold Srt Pi at h
-        exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | con y =>
-      unfold encTyCore? at h
-      cases hy : encName? y with
-      | none => simp [hy] at h
-      | some w =>
-          simp [hy] at h
-          exfalso
-          unfold LFEnc.Con Pi at h
-          exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | var j =>
-      change some (Var (peano j)) = some (Pi Au Bu) at h
-      injection h with hvar
-      exfalso
-      unfold Var Pi at hvar
-      exact ast_id_sexp_ne_of_label_ne_tc (by decide) hvar
-  | pi A B =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Av =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some Bv =>
-              simp [hA, hB] at h
-              have hparts := ast_Pi_injective_tc h
-              refine ⟨A, B, rfl, ?_, ?_⟩
-              · simpa [hparts.1] using hA
-              · simpa [hparts.2] using hB
-  | lam A b =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Av =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some bv =>
-              simp [hA, hb] at h
-              exfalso
-              unfold Lam Pi at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | app f a =>
-      unfold encTyCore? at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some fv =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some av =>
-              simp [hf, ha] at h
-              exfalso
-              unfold App Pi at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
+  have plan := EncodedCore.iff.mp h
+  generalize hAst : Pi Au Bu = ast at plan
+  cases plan <;> simp [Srt, Var, LFEnc.Con, Pi, Lam, App] at hAst
+  obtain ⟨rfl, rfl⟩ := hAst
+  exact ⟨_, _, rfl, ‹_›, ‹_›⟩
 
 theorem encTyCore?_lam_inv_components_tc {s : LF.Term} {Au bu : AST}
     (h : encTyCore? s = some (Lam Au bu)) :
     ∃ A b, s = .lam A b ∧ encTyCore? A = some Au ∧ encTyCore? b = some bu := by
-  cases s with
-  | srt sort =>
-      cases sort <;> simp [encTyCore?] at h
-      · exfalso
-        unfold Srt Lam at h
-        exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-      · exfalso
-        unfold Srt Lam at h
-        exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | con y =>
-      unfold encTyCore? at h
-      cases hy : encName? y with
-      | none => simp [hy] at h
-      | some w =>
-          simp [hy] at h
-          exfalso
-          unfold LFEnc.Con Lam at h
-          exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | var j =>
-      change some (Var (peano j)) = some (Lam Au bu) at h
-      injection h with hvar
-      exfalso
-      unfold Var Lam at hvar
-      exact ast_id_sexp_ne_of_label_ne_tc (by decide) hvar
-  | pi A B =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Av =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some Bv =>
-              simp [hA, hB] at h
-              exfalso
-              unfold Pi Lam at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | lam A b =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Av =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some bv =>
-              simp [hA, hb] at h
-              have hparts := ast_Lam_injective_tc h
-              refine ⟨A, b, rfl, ?_, ?_⟩
-              · simpa [hparts.1] using hA
-              · simpa [hparts.2] using hb
-  | app f a =>
-      unfold encTyCore? at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some fv =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some av =>
-              simp [hf, ha] at h
-              exfalso
-              unfold App Lam at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
+  have plan := EncodedCore.iff.mp h
+  generalize hAst : Lam Au bu = ast at plan
+  cases plan <;> simp [Srt, Var, LFEnc.Con, Pi, Lam, App] at hAst
+  obtain ⟨rfl, rfl⟩ := hAst
+  exact ⟨_, _, rfl, ‹_›, ‹_›⟩
 
 theorem encTyCore?_app_inv_components_tc {s : LF.Term} {fu au : AST}
     (h : encTyCore? s = some (App fu au)) :
     ∃ f a, s = .app f a ∧ encTyCore? f = some fu ∧ encTyCore? a = some au := by
-  cases s with
-  | srt sort =>
-      cases sort <;> simp [encTyCore?] at h
-      · exfalso
-        unfold Srt App at h
-        exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-      · exfalso
-        unfold Srt App at h
-        exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | con y =>
-      unfold encTyCore? at h
-      cases hy : encName? y with
-      | none => simp [hy] at h
-      | some w =>
-          simp [hy] at h
-          exfalso
-          unfold LFEnc.Con App at h
-          exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | var j =>
-      change some (Var (peano j)) = some (App fu au) at h
-      injection h with hvar
-      exfalso
-      unfold Var App at hvar
-      exact ast_id_sexp_ne_of_label_ne_tc (by decide) hvar
-  | pi A B =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Av =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some Bv =>
-              simp [hA, hB] at h
-              exfalso
-              unfold Pi App at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | lam A b =>
-      unfold encTyCore? at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some Av =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some bv =>
-              simp [hA, hb] at h
-              exfalso
-              unfold Lam App at h
-              exact ast_id_sexp_ne_of_label_ne_tc (by decide) h
-  | app f a =>
-      unfold encTyCore? at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some fv =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some av =>
-              simp [hf, ha] at h
-              have hparts := ast_App_injective_tc h
-              refine ⟨f, a, rfl, ?_, ?_⟩
-              · simpa [hparts.1] using hf
-              · simpa [hparts.2] using ha
+  have plan := EncodedCore.iff.mp h
+  generalize hAst : App fu au = ast at plan
+  cases plan <;> simp [Srt, Var, LFEnc.Con, Pi, Lam, App] at hAst
+  obtain ⟨rfl, rfl⟩ := hAst
+  exact ⟨_, _, rfl, ‹_›, ‹_›⟩
 
 theorem encTyCore?_injective_tc {t s : LF.Term} {u : AST}
     (ht : encTyCore? t = some u) (hs : encTyCore? s = some u) : t = s := by
   induction t generalizing s u with
   | srt sort =>
-      cases sort with
-      | type =>
-          change some (Srt typeS) = some u at ht
-          injection ht with hu
-          subst u
-          exact (encTyCore?_srt_type_inv_tc hs).symm
-      | kind =>
-          change some (Srt kindS) = some u at ht
-          injection ht with hu
-          subst u
-          exact (encTyCore?_srt_kind_inv_tc hs).symm
+      cases sort
+      · cases ht
+        exact (encTyCore?_srt_type_inv_tc hs).symm
+      · cases ht
+        exact (encTyCore?_srt_kind_inv_tc hs).symm
   | con x =>
-      unfold encTyCore? at ht
-      cases hx : encName? x with
-      | none => simp [hx] at ht
-      | some k =>
-          simp [hx] at ht
-          subst u
-          exact (encTyCore?_con_inv_tc hx hs).symm
+      cases EncodedCore.iff.mp ht with
+      | con hname => exact (encTyCore?_con_inv_tc hname hs).symm
   | var k =>
-      change some (Var (peano k)) = some u at ht
-      injection ht with hu
-      subst u
+      cases ht
       exact (encTyCore?_var_inv_tc hs).symm
   | pi A B ihA ihB =>
-      unfold encTyCore? at ht
-      cases hA : encTyCore? A with
-      | none => simp [hA] at ht
-      | some Au =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at ht
-          | some Bu =>
-              simp [hA, hB] at ht
-              subst u
-              obtain ⟨A2, B2, hsShape, hA2, hB2⟩ := encTyCore?_pi_inv_components_tc hs
-              subst s
-              have hAe : A = A2 := ihA hA hA2
-              have hBe : B = B2 := ihB hB hB2
-              subst A2
-              subst B2
-              rfl
+      cases EncodedCore.iff.mp ht with
+      | pi hA hB =>
+          obtain ⟨A', B', rfl, hA', hB'⟩ := encTyCore?_pi_inv_components_tc hs
+          exact congr (congrArg LF.Term.pi (ihA hA hA')) (ihB hB hB')
   | lam A b ihA ihb =>
-      unfold encTyCore? at ht
-      cases hA : encTyCore? A with
-      | none => simp [hA] at ht
-      | some Au =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at ht
-          | some bu =>
-              simp [hA, hb] at ht
-              subst u
-              obtain ⟨A2, b2, hsShape, hA2, hb2⟩ := encTyCore?_lam_inv_components_tc hs
-              subst s
-              have hAe : A = A2 := ihA hA hA2
-              have hbe : b = b2 := ihb hb hb2
-              subst A2
-              subst b2
-              rfl
+      cases EncodedCore.iff.mp ht with
+      | lam hA hb =>
+          obtain ⟨A', b', rfl, hA', hb'⟩ := encTyCore?_lam_inv_components_tc hs
+          exact congr (congrArg LF.Term.lam (ihA hA hA')) (ihb hb hb')
   | app f a ihf iha =>
-      unfold encTyCore? at ht
-      cases hf : encTyCore? f with
-      | none => simp [hf] at ht
-      | some fu =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at ht
-          | some au =>
-              simp [hf, ha] at ht
-              subst u
-              obtain ⟨f2, a2, hsShape, hf2, ha2⟩ := encTyCore?_app_inv_components_tc hs
-              subst s
-              have hfe : f = f2 := ihf hf hf2
-              have hae : a = a2 := iha ha ha2
-              subst f2
-              subst a2
-              rfl
+      cases EncodedCore.iff.mp ht with
+      | app hf ha =>
+          obtain ⟨f', a', rfl, hf', ha'⟩ := encTyCore?_app_inv_components_tc hs
+          exact congr (congrArg LF.Term.app (ihf hf hf')) (iha ha ha')
 
 theorem eqT_hit_rewrite_tc (A : AST) :
     applyBaseRewrite
@@ -2661,34 +2204,8 @@ theorem cong_eval_nf_active (F : AST -> AST)
       oneStep pTC (F s) = some (F s')) :
     ∀ (N : Nat) {s v : AST}, eval pTC N s = v ->
       (∀ k, k < N -> NFActiveShape (eval pTC k s)) ->
-        ∃ M, eval pTC M (F s) = F v := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h _
-      simp only [eval] at h
-      subst h
-      exact ⟨0, rfl⟩
-  | succ n ih =>
-      intro s v h hguard
-      simp only [eval] at h
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at h
-          subst h
-          exact ⟨0, rfl⟩
-      | some s' =>
-          rw [hstep] at h
-          have hsactive : NFActiveShape s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguard' : ∀ k, k < n -> NFActiveShape (eval pTC k s') := by
-            intro k hk
-            have hk' : k + 1 < n + 1 := Nat.succ_lt_succ hk
-            simpa only [eval, hstep] using hguard (k + 1) hk'
-          obtain ⟨M, hM⟩ := ih h hguard'
-          refine ⟨M + 1, ?_⟩
-          simp only [eval, hcong s s' hsactive hstep]
-          exact hM
+        ∃ M, eval pTC M (F s) = F v :=
+  GuardedEvaluation.eval_result pTC pTC F NFActiveShape hcong
 
 theorem cong_eval_nf_active_with_guard (F : AST -> AST)
     (hwrap : ∀ s, NFActiveShape s -> NFActiveShape (F s))
@@ -2697,46 +2214,8 @@ theorem cong_eval_nf_active_with_guard (F : AST -> AST)
     ∀ (N : Nat) {s v : AST}, eval pTC N s = v ->
       (∀ k, k < N -> NFActiveShape (eval pTC k s)) ->
         ∃ M, eval pTC M (F s) = F v ∧
-          ∀ k, k < M -> NFActiveShape (eval pTC k (F s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h _
-      simp only [eval] at h
-      subst h
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v h hguard
-      simp only [eval] at h
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at h
-          subst h
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at h
-          have hsactive : NFActiveShape s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguard' : ∀ k, k < n -> NFActiveShape (eval pTC k s') := by
-            intro k hk
-            have hk' : k + 1 < n + 1 := Nat.succ_lt_succ hk
-            simpa only [eval, hstep] using hguard (k + 1) hk'
-          obtain ⟨M, hM, hMguard⟩ := ih h hguard'
-          refine ⟨M + 1, ?_, ?_⟩
-          · simp only [eval, hcong s s' hsactive hstep]
-            exact hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using hwrap s hsactive
-            | succ k =>
-                have hkM : k < M := by
-                  exact Nat.succ_lt_succ_iff.mp (by
-                    simpa only [Nat.add_one] using hk)
-                have htotal : eval pTC (Nat.succ k) (F s) = eval pTC k (F s') := by
-                  simp only [eval, hcong s s' hsactive hstep]
-                rw [htotal]
-                exact hMguard k hkM
+          ∀ k, k < M -> NFActiveShape (eval pTC k (F s)) :=
+  GuardedEvaluation.eval_with_guard pTC pTC F NFActiveShape NFActiveShape hwrap hcong
 
 theorem cong_eval_nf_wrapper_with_guard (F : AST -> AST)
     (hwrap : ∀ s, NFActiveShape (F s))
@@ -2744,40 +2223,9 @@ theorem cong_eval_nf_wrapper_with_guard (F : AST -> AST)
       oneStep pTC (F s) = some (F s')) :
     ∀ (N : Nat) {s v : AST}, eval pTC N s = v -> IsNormal pTC v ->
         ∃ M, eval pTC M (F s) = F v ∧
-          ∀ k, k < M -> NFActiveShape (eval pTC k (F s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h _
-      simp only [eval] at h
-      subst h
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v h hv
-      simp only [eval] at h
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at h
-          subst h
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at h
-          obtain ⟨M, hM, hMguard⟩ := ih h hv
-          refine ⟨M + 1, ?_, ?_⟩
-          · simp only [eval, hcong s s' hstep]
-            exact hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using hwrap s
-            | succ k =>
-                have hkM : k < M := by
-                  exact Nat.succ_lt_succ_iff.mp (by
-                    simpa only [Nat.add_one] using hk)
-                have htotal : eval pTC (Nat.succ k) (F s) = eval pTC k (F s') := by
-                  simp only [eval, hcong s s' hstep]
-                rw [htotal]
-                exact hMguard k hkM
+          ∀ k, k < M -> NFActiveShape (eval pTC k (F s)) :=
+  fun N _ _ h _ =>
+    GuardedEvaluation.eval_with_wrapper pTC pTC F NFActiveShape hwrap hcong N h
 
 inductive FirstActiveNF (u : AST) (call : AST) : Prop where
   | intro {N : Nat} :
@@ -2795,32 +2243,20 @@ theorem first_active_nf_one {call u : AST}
     subst k
     simpa only [eval] using hactive
 
+private theorem eval_guard_one {p : Presentation} {guard : AST → Prop} {s : AST}
+    (initial : guard s) : ∀ k, k < 1 → guard (eval p k s) := by
+  intro k before
+  obtain rfl := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ before)
+  exact initial
+
 theorem first_active_nf_prepend {u call next : AST}
     (hstep : eval pTC 1 call = next) (hactive : NFActiveShape call)
     (hnext : FirstActiveNF u next) : FirstActiveNF u call := by
   cases hnext with
   | intro hmatch hguard =>
       rename_i N
-      refine FirstActiveNF.intro (N := 1 + N) ?_ ?_
-      · have htotal : eval pTC (1 + N) call = eval pTC N next :=
-          Mettapedia.GSLT.LanguageDef.LFShiftSim.eval_trans
-            pTC 1 N call next (eval pTC N next) hstep rfl
-        rw [htotal]
-        exact hmatch
-      · intro k hk
-        cases k with
-        | zero =>
-            simpa only [eval] using hactive
-        | succ k =>
-            have hk' : Nat.succ k < Nat.succ N := by
-              simpa only [Nat.one_add] using hk
-            have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-            have htotal : eval pTC (Nat.succ k) call = eval pTC k next := by
-              have h := Mettapedia.GSLT.LanguageDef.LFShiftSim.eval_trans
-                pTC 1 k call next (eval pTC k next) hstep rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [htotal]
-            exact hguard k hkN
+      exact FirstActiveNF.intro (N := 1 + N) (by simpa only [eval_add, hstep] using hmatch)
+        (GuardedEvaluation.eval_guard_append pTC hstep (eval_guard_one hactive) hguard)
 
 theorem first_active_nf_bind_active {u v call : AST}
     (F : AST -> AST)
@@ -2913,28 +2349,8 @@ theorem eval_normal_unique_tc {s u v : AST} {N M : Nat}
 
 theorem cong_eval_tc (F : AST -> AST)
     (hcong : ∀ s s', oneStep pTC s = some s' -> oneStep pTC (F s) = some (F s')) :
-    ∀ (N : Nat) {s v : AST}, eval pTC N s = v -> IsNormal pTC v -> ∃ M, eval pTC M (F s) = F v := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v hs _
-      simp only [eval] at hs
-      subst hs
-      exact ⟨0, rfl⟩
-  | succ n ih =>
-      intro s v hs hv
-      simp only [eval] at hs
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at hs
-          subst hs
-          exact ⟨0, rfl⟩
-      | some s' =>
-          rw [hstep] at hs
-          obtain ⟨M, hM⟩ := ih hs hv
-          refine ⟨M + 1, ?_⟩
-          simp only [eval, hcong s s' hstep]
-          exact hM
+    ∀ (N : Nat) {s v : AST}, eval pTC N s = v -> IsNormal pTC v -> ∃ M, eval pTC M (F s) = F v :=
+  fun N _ _ h _ => GuardedEvaluation.eval_result_of_step pTC pTC F hcong N h
 
 inductive FirstPayloadNF (u : AST) (call : AST) : Prop where
   | intro {payload : AST} {N M : Nat} :
@@ -2964,24 +2380,8 @@ theorem first_payload_nf_prepend {u call next : AST}
     (hnext : FirstPayloadNF u next) : FirstPayloadNF u call := by
   cases hnext with
   | @intro payload N M hmatch hguard hpayload =>
-      refine FirstPayloadNF.intro (payload := payload) (N := 1 + N) (M := M) ?_ ?_ hpayload
-      · have htotal : eval pTC (1 + N) call = eval pTC N next :=
-          eval_trans_tc 1 N call next (eval pTC N next) hstep rfl
-        rw [htotal]
-        exact hmatch
-      · intro k hk
-        cases k with
-        | zero =>
-            simpa only [eval] using hactive
-        | succ k =>
-            have hk' : Nat.succ k < Nat.succ N := by
-              simpa only [Nat.one_add] using hk
-            have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-            have htotal : eval pTC (Nat.succ k) call = eval pTC k next := by
-              have h := eval_trans_tc 1 k call next (eval pTC k next) hstep rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [htotal]
-            exact hguard k hkN
+      exact FirstPayloadNF.intro (payload := payload) (N := 1 + N) (M := M) (by simpa only [eval_add, hstep] using hmatch)
+        (GuardedEvaluation.eval_guard_append pTC hstep (eval_guard_one hactive) hguard) hpayload
 
 theorem nfT_z_first_payload {t u : AST}
     (h : ∃ M, eval pTC M t = u) :
@@ -3064,158 +2464,33 @@ theorem cong_eval_recK_active_with_guard :
       (∀ k, k < N ->
         Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape (eval pTC k s)) ->
       ∃ M, eval pTC M (recK s) = recK v ∧
-        ∀ k, k < M -> LFCheckKChildOpenShape (eval pTC k (recK s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v hs _
-      simp only [eval] at hs
-      subst v
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v hs hguard
-      simp only [eval] at hs
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at hs
-          subst v
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at hs
-          have hsactive : Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguardTail :
-              ∀ k, k < n ->
-                Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape (eval pTC k s') := by
-            intro k hk
-            have hkSucc : Nat.succ k < Nat.succ n := Nat.succ_lt_succ hk
-            have hone : eval pTC 1 s = s' := by
-              simp only [eval, hstep]
-            have hshift : eval pTC (Nat.succ k) s = eval pTC k s' := by
-              have h := eval_trans_tc 1 k s s' (eval pTC k s') hone rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [← hshift]
-            exact hguard (Nat.succ k) hkSucc
-          obtain ⟨M, hM, hMguard⟩ := ih hs hguardTail
-          refine ⟨1 + M, ?_, ?_⟩
-          · have hstepWrap :
-                eval pTC 1 (recK s) = recK s' := by
-              simp only [eval, hcong_recK_active_tc hsactive hstep]
-            exact eval_trans_tc 1 M _ _ _ hstepWrap hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using LFCheckKChildOpenShape.recKCall s
-            | succ k =>
-                have hkM : k < M := by
-                  simpa only [Nat.one_add, Nat.succ_lt_succ_iff] using hk
-                have hstepWrap :
-                    eval pTC 1 (recK s) = recK s' := by
-                  simp only [eval, hcong_recK_active_tc hsactive hstep]
-                have hshift : eval pTC (Nat.succ k) (recK s) = eval pTC k (recK s') := by
-                  have h := eval_trans_tc 1 k (recK s) (recK s') (eval pTC k (recK s'))
-                    hstepWrap rfl
-                  simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-                rw [hshift]
-                exact hMguard k hkM
+        ∀ k, k < M -> LFCheckKChildOpenShape (eval pTC k (recK s)) :=
+  GuardedEvaluation.eval_with_guard pTC pTC recK
+    Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape LFCheckKChildOpenShape
+    (fun s _ => .recKCall s) (fun _ _ => hcong_recK_active_tc)
 
 theorem cong_eval_lfcheckK_child_open_with_guard (A : AST) (hA : IsNormal pTC A) :
     ∀ (N : Nat) {s v : AST},
       eval pTC N s = v ->
       (∀ k, k < N -> LFCheckKChildOpenShape (eval pTC k s)) ->
-      ∃ M, eval pTC M (lfcheckK A s) = lfcheckK A v := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v hs _
-      simp only [eval] at hs
-      subst v
-      exact ⟨0, rfl⟩
-  | succ n ih =>
-      intro s v hs hguard
-      simp only [eval] at hs
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at hs
-          subst v
-          exact ⟨0, rfl⟩
-      | some s' =>
-          rw [hstep] at hs
-          have hopen : LFCheckKChildOpenShape s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguardTail : ∀ k, k < n -> LFCheckKChildOpenShape (eval pTC k s') := by
-            intro k hk
-            have hkSucc : Nat.succ k < Nat.succ n := Nat.succ_lt_succ hk
-            have hone : eval pTC 1 s = s' := by
-              simp only [eval, hstep]
-            have hshift : eval pTC (Nat.succ k) s = eval pTC k s' := by
-              have h := eval_trans_tc 1 k s s' (eval pTC k s') hone rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [← hshift]
-            exact hguard (Nat.succ k) hkSucc
-          obtain ⟨M, hM⟩ := ih hs hguardTail
-          refine ⟨M + 1, ?_⟩
-          simp only [eval, hcong_lfcheckK_child_open_tc A hA hopen hstep]
-          exact hM
+      ∃ M, eval pTC M (lfcheckK A s) = lfcheckK A v :=
+  GuardedEvaluation.eval_result pTC pTC (lfcheckK A) LFCheckKChildOpenShape
+    (fun _ _ => hcong_lfcheckK_child_open_tc A hA)
 
 theorem cong_eval_verdict_child_open_with_guard :
     ∀ (N : Nat) {s v : AST},
       eval pTC N s = v ->
       (∀ k, k < N -> VerdictChildOpen (eval pTC k s)) ->
-      ∃ M, eval pTC M (verdict s) = verdict v := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v hs _
-      simp only [eval] at hs
-      subst v
-      exact ⟨0, rfl⟩
-  | succ n ih =>
-      intro s v hs hguard
-      simp only [eval] at hs
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at hs
-          subst v
-          exact ⟨0, rfl⟩
-      | some s' =>
-          rw [hstep] at hs
-          have hopen : VerdictChildOpen s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguardTail : ∀ k, k < n -> VerdictChildOpen (eval pTC k s') := by
-            intro k hk
-            have hkSucc : Nat.succ k < Nat.succ n := Nat.succ_lt_succ hk
-            have hone : eval pTC 1 s = s' := by
-              simp only [eval, hstep]
-            have hshift : eval pTC (Nat.succ k) s = eval pTC k s' := by
-              have h := eval_trans_tc 1 k s s' (eval pTC k s') hone rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [← hshift]
-            exact hguard (Nat.succ k) hkSucc
-          obtain ⟨M, hM⟩ := ih hs hguardTail
-          refine ⟨M + 1, ?_⟩
-          simp only [eval, hcong_verdict_child_open_tc hopen hstep]
-          exact hM
+      ∃ M, eval pTC M (verdict s) = verdict v :=
+  GuardedEvaluation.eval_result pTC pTC verdict VerdictChildOpen
+    (fun _ _ => hcong_verdict_child_open_tc)
 
 theorem verdict_child_open_append_guard {s mid : AST} {N M : Nat}
     (hN : eval pTC N s = mid)
     (hPrefix : ∀ k, k < N -> VerdictChildOpen (eval pTC k s))
     (hTail : ∀ k, k < M -> VerdictChildOpen (eval pTC k mid)) :
-    ∀ k, k < N + M -> VerdictChildOpen (eval pTC k s) := by
-  intro k hk
-  by_cases hkPrefix : k < N
-  · exact hPrefix k hkPrefix
-  · have hge : N ≤ k := Nat.le_of_not_gt hkPrefix
-    let j := k - N
-    have hjlt : j < M := by omega
-    have hkdecomp : k = N + j := by omega
-    subst j
-    rw [hkdecomp]
-    have hshift :
-        eval pTC (N + (k - N)) s = eval pTC (k - N) mid :=
-      eval_trans_tc N (k - N) _ _ _ hN rfl
-    rw [hshift]
-    exact hTail (k - N) hjlt
+    ∀ k, k < N + M -> VerdictChildOpen (eval pTC k s) :=
+  GuardedEvaluation.eval_guard_append pTC hN hPrefix hTail
 
 theorem cong_eval_checkK_child_open_with_guard
     (fuel A : AST) (hfuel : IsNormal pTC fuel) (hA : IsNormal pTC A) :
@@ -3224,57 +2499,10 @@ theorem cong_eval_checkK_child_open_with_guard
       (∀ k, k < N -> CheckKChildOpen fuel A (eval pTC k s)) ->
       ∃ M,
         eval pTC M (checkK fuel A s) = checkK fuel A v ∧
-          ∀ k, k < M -> VerdictChildOpen (eval pTC k (checkK fuel A s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v hs _
-      simp only [eval] at hs
-      subst v
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v hs hguard
-      simp only [eval] at hs
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at hs
-          subst v
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at hs
-          have hopen : CheckKChildOpen fuel A s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguardTail : ∀ k, k < n -> CheckKChildOpen fuel A (eval pTC k s') := by
-            intro k hk
-            have hkSucc : Nat.succ k < Nat.succ n := Nat.succ_lt_succ hk
-            have hone : eval pTC 1 s = s' := by
-              simp only [eval, hstep]
-            have hshift : eval pTC (Nat.succ k) s = eval pTC k s' := by
-              have h := eval_trans_tc 1 k s s' (eval pTC k s') hone rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [← hshift]
-            exact hguard (Nat.succ k) hkSucc
-          obtain ⟨M, hM, hMguard⟩ := ih hs hguardTail
-          refine ⟨M + 1, ?_, ?_⟩
-          · simp only [eval, hcong_checkK_child_open_tc hfuel hA hopen hstep]
-            exact hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using verdict_child_open_checkK_tc fuel A s
-            | succ k =>
-                have hkM : k < M := by
-                  exact Nat.succ_lt_succ_iff.mp (by
-                    simpa only [Nat.add_one] using hk)
-                have hshift : eval pTC (Nat.succ k) (checkK fuel A s) =
-                    eval pTC k (checkK fuel A s') := by
-                  have hone : eval pTC 1 (checkK fuel A s) = checkK fuel A s' := by
-                    simp only [eval, hcong_checkK_child_open_tc hfuel hA hopen hstep]
-                  have h := eval_trans_tc 1 k (checkK fuel A s) (checkK fuel A s')
-                    (eval pTC k (checkK fuel A s')) hone rfl
-                  simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-                rw [hshift]
-                exact hMguard k hkM
+          ∀ k, k < M -> VerdictChildOpen (eval pTC k (checkK fuel A s)) :=
+  GuardedEvaluation.eval_with_guard pTC pTC (checkK fuel A) (CheckKChildOpen fuel A)
+    VerdictChildOpen (fun s _ => verdict_child_open_checkK_tc fuel A s)
+    (fun _ _ => hcong_checkK_child_open_tc hfuel hA)
 
 theorem cong_eval_convA_child_open_with_guard
     (fuel B : AST) (hfuel : IsNormal pTC fuel) (hB : IsNormal pTC B) :
@@ -3283,57 +2511,10 @@ theorem cong_eval_convA_child_open_with_guard
       (∀ k, k < N -> ConvAChildOpen fuel B (eval pTC k s)) ->
       ∃ M,
         eval pTC M (convA fuel B s) = convA fuel B v ∧
-          ∀ k, k < M -> VerdictChildOpen (eval pTC k (convA fuel B s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v hs _
-      simp only [eval] at hs
-      subst v
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v hs hguard
-      simp only [eval] at hs
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at hs
-          subst v
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at hs
-          have hopen : ConvAChildOpen fuel B s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguardTail : ∀ k, k < n -> ConvAChildOpen fuel B (eval pTC k s') := by
-            intro k hk
-            have hkSucc : Nat.succ k < Nat.succ n := Nat.succ_lt_succ hk
-            have hone : eval pTC 1 s = s' := by
-              simp only [eval, hstep]
-            have hshift : eval pTC (Nat.succ k) s = eval pTC k s' := by
-              have h := eval_trans_tc 1 k s s' (eval pTC k s') hone rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [← hshift]
-            exact hguard (Nat.succ k) hkSucc
-          obtain ⟨M, hM, hMguard⟩ := ih hs hguardTail
-          refine ⟨M + 1, ?_, ?_⟩
-          · simp only [eval, hcong_convA_child_open_tc hfuel hB hopen hstep]
-            exact hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using verdict_child_open_convA_tc fuel B s
-            | succ k =>
-                have hkM : k < M := by
-                  exact Nat.succ_lt_succ_iff.mp (by
-                    simpa only [Nat.add_one] using hk)
-                have hshift : eval pTC (Nat.succ k) (convA fuel B s) =
-                    eval pTC k (convA fuel B s') := by
-                  have hone : eval pTC 1 (convA fuel B s) = convA fuel B s' := by
-                    simp only [eval, hcong_convA_child_open_tc hfuel hB hopen hstep]
-                  have h := eval_trans_tc 1 k (convA fuel B s) (convA fuel B s')
-                    (eval pTC k (convA fuel B s')) hone rfl
-                  simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-                rw [hshift]
-                exact hMguard k hkM
+          ∀ k, k < M -> VerdictChildOpen (eval pTC k (convA fuel B s)) :=
+  GuardedEvaluation.eval_with_guard pTC pTC (convA fuel B) (ConvAChildOpen fuel B)
+    VerdictChildOpen (fun s _ => verdict_child_open_convA_tc fuel B s)
+    (fun _ _ => hcong_convA_child_open_tc hfuel hB)
 
 theorem cong_eval_convB_child_open_with_guard
     (A : AST) (hA : IsNormal pTC A) :
@@ -3342,57 +2523,10 @@ theorem cong_eval_convB_child_open_with_guard
       (∀ k, k < N -> ConvBChildOpen A (eval pTC k s)) ->
       ∃ M,
         eval pTC M (convB A s) = convB A v ∧
-          ∀ k, k < M -> VerdictChildOpen (eval pTC k (convB A s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v hs _
-      simp only [eval] at hs
-      subst v
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v hs hguard
-      simp only [eval] at hs
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at hs
-          subst v
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at hs
-          have hopen : ConvBChildOpen A s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguardTail : ∀ k, k < n -> ConvBChildOpen A (eval pTC k s') := by
-            intro k hk
-            have hkSucc : Nat.succ k < Nat.succ n := Nat.succ_lt_succ hk
-            have hone : eval pTC 1 s = s' := by
-              simp only [eval, hstep]
-            have hshift : eval pTC (Nat.succ k) s = eval pTC k s' := by
-              have h := eval_trans_tc 1 k s s' (eval pTC k s') hone rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [← hshift]
-            exact hguard (Nat.succ k) hkSucc
-          obtain ⟨M, hM, hMguard⟩ := ih hs hguardTail
-          refine ⟨M + 1, ?_, ?_⟩
-          · simp only [eval, hcong_convB_child_open_tc hA hopen hstep]
-            exact hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using verdict_child_open_convB_tc A s
-            | succ k =>
-                have hkM : k < M := by
-                  exact Nat.succ_lt_succ_iff.mp (by
-                    simpa only [Nat.add_one] using hk)
-                have hshift : eval pTC (Nat.succ k) (convB A s) =
-                    eval pTC k (convB A s') := by
-                  have hone : eval pTC 1 (convB A s) = convB A s' := by
-                    simp only [eval, hcong_convB_child_open_tc hA hopen hstep]
-                  have h := eval_trans_tc 1 k (convB A s) (convB A s')
-                    (eval pTC k (convB A s')) hone rfl
-                  simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-                rw [hshift]
-                exact hMguard k hkM
+          ∀ k, k < M -> VerdictChildOpen (eval pTC k (convB A s)) :=
+  GuardedEvaluation.eval_with_guard pTC pTC (convB A) (ConvBChildOpen A)
+    VerdictChildOpen (fun s _ => verdict_child_open_convB_tc A s)
+    (fun _ _ => hcong_convB_child_open_tc hA)
 
 theorem cong_eval_convB_left_nf_active_with_guard
     (s : AST) (hs : NFActiveShape s) :
@@ -3400,45 +2534,10 @@ theorem cong_eval_convB_left_nf_active_with_guard
       eval pTC N A = A' ->
       ∃ M,
         eval pTC M (convB A s) = convB A' s ∧
-          ∀ k, k < M -> VerdictChildOpen (eval pTC k (convB A s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro A A' hA
-      simp only [eval] at hA
-      subst A'
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro A A' hA
-      simp only [eval] at hA
-      cases hstep : oneStep pTC A with
-      | none =>
-          rw [hstep] at hA
-          subst A'
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some A1 =>
-          rw [hstep] at hA
-          obtain ⟨M, hM, hMguard⟩ := ih hA
-          refine ⟨M + 1, ?_, ?_⟩
-          · simp only [eval, hcong_convB_left_nf_active_tc hs hstep]
-            exact hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using verdict_child_open_convB_tc A s
-            | succ k =>
-                have hkM : k < M := by
-                  exact Nat.succ_lt_succ_iff.mp (by
-                    simpa only [Nat.add_one] using hk)
-                have hshift : eval pTC (Nat.succ k) (convB A s) =
-                    eval pTC k (convB A1 s) := by
-                  have hone : eval pTC 1 (convB A s) = convB A1 s := by
-                    simp only [eval, hcong_convB_left_nf_active_tc hs hstep]
-                  have h := eval_trans_tc 1 k (convB A s) (convB A1 s)
-                    (eval pTC k (convB A1 s)) hone rfl
-                  simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-                rw [hshift]
-                exact hMguard k hkM
+          ∀ k, k < M -> VerdictChildOpen (eval pTC k (convB A s)) :=
+  GuardedEvaluation.eval_with_wrapper pTC pTC (fun A => convB A s)
+    VerdictChildOpen (fun A => verdict_child_open_convB_tc A s)
+    (fun _ _ => hcong_convB_left_nf_active_tc hs)
 
 theorem isnormal_sexp1_tc (l : Label) (a : AST)
     (hb : baseReducts pTC (.sexp l [a]) = []) (ha : IsNormal pTC a) :
@@ -3765,28 +2864,11 @@ theorem good_cong_eval_tc (F : AST → AST)
     (hdesc : ∀ {a a' : AST}, ResolveGoodTC a →
       oneStep pTC a = some a' → oneStep pTC (F a) = some (F a')) :
     ∀ (N : Nat) {Y V : AST}, ResolveGoodTC Y → eval pTC N Y = V →
-      IsNormal pTC V → ∃ M, eval pTC M (F Y) = F V := by
-  intro N
-  induction N with
-  | zero =>
-      intro Y V _ hY _
-      simp only [eval] at hY
-      subst V
-      exact ⟨0, rfl⟩
-  | succ n ih =>
-      intro Y V hgood hY hV
-      simp only [eval] at hY
-      cases hstep : oneStep pTC Y with
-      | none =>
-          rw [hstep] at hY
-          subst V
-          exact ⟨0, rfl⟩
-      | some Y' =>
-          rw [hstep] at hY
-          obtain ⟨M, hM⟩ := ih (good_step_tc hgood hstep) hY hV
-          exact ⟨M + 1, by
-            simp only [eval, hdesc hgood hstep]
-            exact hM⟩
+      IsNormal pTC V → ∃ M, eval pTC M (F Y) = F V :=
+  fun N _ _ good evaluated _ =>
+    GuardedEvaluation.eval_result pTC pTC F ResolveGoodTC (fun _ _ => hdesc)
+      N evaluated (fun k _ =>
+        GuardedEvaluation.eval_invariant pTC ResolveGoodTC (fun _ _ safe next => good_step_tc safe next) good k)
 
 theorem hdesc_ctxK_tc :
     ∀ {a a' : AST}, ResolveGoodTC a →
@@ -5883,6 +4965,42 @@ theorem isnormal_encTerm_raw_tc : ∀ t : LF.Term, IsNormal pTC (encTerm t)
       isnormal_App_tc (encTerm f) (encTerm a)
         (isnormal_encTerm_raw_tc f) (isnormal_encTerm_raw_tc a)
 
+theorem encTyCore_pi_bind (A B : LF.Term) :
+    encTyCore? (.pi A B) =
+      (encTyCore? A).bind (fun value => (encTyCore? B).map (Pi value)) := by
+  simp only [encTyCore?]
+  cases encTyCore? A <;> cases encTyCore? B <;> rfl
+
+private theorem encTyCore_lam_bind (A b : LF.Term) :
+    encTyCore? (.lam A b) =
+      (encTyCore? A).bind (fun value => (encTyCore? b).map (Lam value)) := by
+  simp only [encTyCore?]
+  cases encTyCore? A <;> cases encTyCore? b <;> rfl
+
+private theorem encTyCore_app_bind (f a : LF.Term) :
+    encTyCore? (.app f a) =
+      (encTyCore? f).bind (fun value => (encTyCore? a).map (App value)) := by
+  simp only [encTyCore?]
+  cases encTyCore? f <;> cases encTyCore? a <;> rfl
+
+/-- Inspecting successful encoding of a binary term supplies both child
+encodings in constructor order. The converse reconstructs the exact result. -/
+private theorem encTyCore_binary_some {source left right : LF.Term}
+    {node : AST → AST → AST} {encoded : AST}
+    (factor : encTyCore? source =
+      (encTyCore? left).bind (fun a => (encTyCore? right).map (node a))) :
+    encTyCore? source = some encoded ↔
+      ∃ a b, encTyCore? left = some a ∧ encTyCore? right = some b ∧ node a b = encoded := by
+  rw [factor]
+  constructor
+  · intro success
+    obtain ⟨a, first, rest⟩ := Option.bind_eq_some_iff.mp success
+    obtain ⟨b, second, built⟩ := Option.map_eq_some_iff.mp rest
+    exact ⟨a, b, first, second, built⟩
+  · rintro ⟨a, b, first, second, rfl⟩
+    rw [first, second]
+    rfl
+
 theorem isnormal_encTyCore?_tc : ∀ (t : LF.Term) (u : AST),
     encTyCore? t = some u -> IsNormal pTC u := by
   intro t
@@ -5908,40 +5026,19 @@ theorem isnormal_encTyCore?_tc : ∀ (t : LF.Term) (u : AST),
           exact isnormal_Con_tc (peano k) (isnormal_peano_tc k)
   | pi A B ihA ihB =>
       intro u h
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some B' =>
-              simp [hA, hB] at h
-              cases h
-              exact isnormal_Pi_tc A' B' (ihA A' hA) (ihB B' hB)
+      obtain ⟨A', B', hA, hB, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_pi_bind A B)).mp h
+      exact isnormal_Pi_tc A' B' (ihA A' hA) (ihB B' hB)
   | lam A b ihA ihb =>
       intro u h
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some b' =>
-              simp [hA, hb] at h
-              cases h
-              exact isnormal_Lam_tc A' b' (ihA A' hA) (ihb b' hb)
+      obtain ⟨A', b', hA, hb, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_lam_bind A b)).mp h
+      exact isnormal_Lam_tc A' b' (ihA A' hA) (ihb b' hb)
   | app f a ihf iha =>
       intro u h
-      simp [encTyCore?] at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some f' =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some a' =>
-              simp [hf, ha] at h
-              cases h
-              exact isnormal_App_tc f' a' (ihf f' hf) (iha a' ha)
+      obtain ⟨f', a', hf, ha, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_app_bind f a)).mp h
+      exact isnormal_App_tc f' a' (ihf f' hf) (iha a' ha)
 
 theorem reduces_pi_tc {u v : AST} {A B : LF.Term}
     (hu : ReducesToEncTyCore u A) (hv : ReducesToEncTyCore v B) :
@@ -6096,40 +5193,19 @@ theorem liftable_encTyCore?_tc : ∀ (t : LF.Term) (u : AST),
       exact liftable_con_tc h
   | pi A B ihA ihB =>
       intro u h
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some B' =>
-              simp [hA, hB] at h
-              cases h
-              exact liftable_pi_tc (ihA A' hA) (ihB B' hB)
+      obtain ⟨A', B', hA, hB, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_pi_bind A B)).mp h
+      exact liftable_pi_tc (ihA A' hA) (ihB B' hB)
   | lam A b ihA ihb =>
       intro u h
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some b' =>
-              simp [hA, hb] at h
-              cases h
-              exact liftable_lam_tc (ihA A' hA) (ihb b' hb)
+      obtain ⟨A', b', hA, hb, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_lam_bind A b)).mp h
+      exact liftable_lam_tc (ihA A' hA) (ihb b' hb)
   | app f a ihf iha =>
       intro u h
-      simp [encTyCore?] at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some f' =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some a' =>
-              simp [hf, ha] at h
-              cases h
-              exact liftable_app_tc (ihf f' hf) (iha a' ha)
+      obtain ⟨f', a', hf, ha, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_app_bind f a)).mp h
+      exact liftable_app_tc (ihf f' hf) (iha a' ha)
 
 theorem liftable_substT_srt_type_tc (j sAst : AST) :
     LiftablePayload (substT j sAst (Srt typeS)) (.srt .type) := by
@@ -6301,62 +5377,41 @@ theorem liftable_substT_encTyCore_tc :
         liftable_substT_con_tc (j := peano j) (sAst := sAst) (u := bodyAst) (x := x) h
   | pi A B ihA ihB =>
       intro bodyAst j sAst sTerm h hs
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some B' =>
-              simp [hA, hB] at h
-              subst bodyAst
-              have hAlift : LiftablePayload (substT (peano j) sAst A')
-                  (LFTyping.subst j sTerm A) :=
-                ihA A' j sAst sTerm hA hs
-              have hBlift : LiftablePayload (substT (S (peano j)) (liftT (S Z) Z sAst) B')
-                  (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) B) := by
-                simpa [peano] using
-                  ihB B' (j + 1) (liftT (S Z) Z sAst)
-                    (LFTyping.lift 1 0 sTerm) hB (liftablePayload_lift1 hs)
-              simpa [LFTyping.subst] using liftable_substT_pi_tc hAlift hBlift
+      obtain ⟨A', B', hA, hB, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_pi_bind A B)).mp h
+      have hAlift : LiftablePayload (substT (peano j) sAst A')
+          (LFTyping.subst j sTerm A) :=
+        ihA A' j sAst sTerm hA hs
+      have hBlift : LiftablePayload (substT (S (peano j)) (liftT (S Z) Z sAst) B')
+          (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) B) := by
+        simpa [peano] using
+          ihB B' (j + 1) (liftT (S Z) Z sAst)
+            (LFTyping.lift 1 0 sTerm) hB (liftablePayload_lift1 hs)
+      simpa [LFTyping.subst] using liftable_substT_pi_tc hAlift hBlift
   | lam A b ihA ihb =>
       intro bodyAst j sAst sTerm h hs
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some b' =>
-              simp [hA, hb] at h
-              subst bodyAst
-              have hAlift : LiftablePayload (substT (peano j) sAst A')
-                  (LFTyping.subst j sTerm A) :=
-                ihA A' j sAst sTerm hA hs
-              have hblift : LiftablePayload (substT (S (peano j)) (liftT (S Z) Z sAst) b')
-                  (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) b) := by
-                simpa [peano] using
-                  ihb b' (j + 1) (liftT (S Z) Z sAst)
-                    (LFTyping.lift 1 0 sTerm) hb (liftablePayload_lift1 hs)
-              simpa [LFTyping.subst] using liftable_substT_lam_tc hAlift hblift
+      obtain ⟨A', b', hA, hb, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_lam_bind A b)).mp h
+      have hAlift : LiftablePayload (substT (peano j) sAst A')
+          (LFTyping.subst j sTerm A) :=
+        ihA A' j sAst sTerm hA hs
+      have hblift : LiftablePayload (substT (S (peano j)) (liftT (S Z) Z sAst) b')
+          (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) b) := by
+        simpa [peano] using
+          ihb b' (j + 1) (liftT (S Z) Z sAst)
+            (LFTyping.lift 1 0 sTerm) hb (liftablePayload_lift1 hs)
+      simpa [LFTyping.subst] using liftable_substT_lam_tc hAlift hblift
   | app f a ihf iha =>
       intro bodyAst j sAst sTerm h hs
-      simp [encTyCore?] at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some f' =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some a' =>
-              simp [hf, ha] at h
-              subst bodyAst
-              have hflift : LiftablePayload (substT (peano j) sAst f')
-                  (LFTyping.subst j sTerm f) :=
-                ihf f' j sAst sTerm hf hs
-              have halift : LiftablePayload (substT (peano j) sAst a')
-                  (LFTyping.subst j sTerm a) :=
-                iha a' j sAst sTerm ha hs
-              simpa [LFTyping.subst] using liftable_substT_app_tc hflift halift
+      obtain ⟨f', a', hf, ha, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_app_bind f a)).mp h
+      have hflift : LiftablePayload (substT (peano j) sAst f')
+          (LFTyping.subst j sTerm f) :=
+        ihf f' j sAst sTerm hf hs
+      have halift : LiftablePayload (substT (peano j) sAst a')
+          (LFTyping.subst j sTerm a) :=
+        iha a' j sAst sTerm ha hs
+      simpa [LFTyping.subst] using liftable_substT_app_tc hflift halift
 
 inductive FirstLiftableNF (t : LF.Term) (u : AST) (call : AST) : Prop where
   | intro {payload : AST} {N M : Nat} :
@@ -6528,25 +5583,9 @@ theorem first_strong_nf_prepend {t : LF.Term} {u call next : AST}
     (hnext : FirstStrongNF t u next) : FirstStrongNF t u call := by
   cases hnext with
   | @intro payload N M henc hmatch hguard hpayload hfinal heval =>
-      refine FirstStrongNF.intro (payload := payload) (N := 1 + N) (M := M)
-        henc ?_ ?_ hpayload hfinal heval
-      · have htotal : eval pTC (1 + N) call = eval pTC N next :=
-          eval_trans_tc 1 N call next (eval pTC N next) hstep rfl
-        rw [htotal]
-        exact hmatch
-      · intro k hk
-        cases k with
-        | zero =>
-            simpa only [eval] using hactive
-        | succ k =>
-            have hk' : Nat.succ k < Nat.succ N := by
-              simpa only [Nat.one_add] using hk
-            have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-            have htotal : eval pTC (Nat.succ k) call = eval pTC k next := by
-              have h := eval_trans_tc 1 k call next (eval pTC k next) hstep rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [htotal]
-            exact hguard k hkN
+      exact FirstStrongNF.intro (payload := payload) (N := 1 + N) (M := M)
+        henc (by simpa only [eval_add, hstep] using hmatch)
+        (GuardedEvaluation.eval_guard_append pTC hstep (eval_guard_one hactive) hguard) hpayload hfinal heval
 
 theorem first_strong_nf_prefix {t : LF.Term} {u call next : AST}
     {M : Nat} (hctx : eval pTC M call = next)
@@ -6557,44 +5596,16 @@ theorem first_strong_nf_prefix {t : LF.Term} {u call next : AST}
       refine FirstStrongNF.intro (payload := payload) (N := M + N) (M := MP)
         henc ?_ ?_ hpayload hfinal heval
       · exact eval_trans_tc M N call next (someT payload) hctx hmatch
-      · intro k hk
-        by_cases hkM : k < M
-        · exact hctxGuard k hkM
-        · have hge : M ≤ k := Nat.le_of_not_gt hkM
-          have hkN : k - M < N := by omega
-          have hdecomp : k = M + (k - M) := by omega
-          rw [hdecomp]
-          have htotal : eval pTC (M + (k - M)) call =
-              eval pTC (k - M) next := by
-            exact eval_trans_tc M (k - M) call next
-              (eval pTC (k - M) next) hctx rfl
-          rw [htotal]
-          exact hguard (k - M) hkN
+      · exact GuardedEvaluation.eval_guard_append pTC hctx hctxGuard hguard
 
 theorem first_replay_nf_prepend {t : LF.Term} {u call next : AST}
     (hstep : eval pTC 1 call = next) (hactive : NFActiveShape call)
     (hnext : FirstReplayNF t u next) : FirstReplayNF t u call := by
   cases hnext with
   | @intro payload N M henc hmatch hguard hpayload hpayloadReplay hfinal hfinalReplay heval =>
-      refine FirstReplayNF.intro (payload := payload) (N := 1 + N) (M := M)
-        henc ?_ ?_ hpayload hpayloadReplay hfinal hfinalReplay heval
-      · have htotal : eval pTC (1 + N) call = eval pTC N next :=
-          eval_trans_tc 1 N call next (eval pTC N next) hstep rfl
-        rw [htotal]
-        exact hmatch
-      · intro k hk
-        cases k with
-        | zero =>
-            simpa only [eval] using hactive
-        | succ k =>
-            have hk' : Nat.succ k < Nat.succ N := by
-              simpa only [Nat.one_add] using hk
-            have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-            have htotal : eval pTC (Nat.succ k) call = eval pTC k next := by
-              have h := eval_trans_tc 1 k call next (eval pTC k next) hstep rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [htotal]
-            exact hguard k hkN
+      exact FirstReplayNF.intro (payload := payload) (N := 1 + N) (M := M)
+        henc (by simpa only [eval_add, hstep] using hmatch)
+        (GuardedEvaluation.eval_guard_append pTC hstep (eval_guard_one hactive) hguard) hpayload hpayloadReplay hfinal hfinalReplay heval
 
 theorem first_replay_nf_prefix {t : LF.Term} {u call next : AST}
     {M : Nat} (hctx : eval pTC M call = next)
@@ -6605,19 +5616,7 @@ theorem first_replay_nf_prefix {t : LF.Term} {u call next : AST}
       refine FirstReplayNF.intro (payload := payload) (N := M + N) (M := MP)
         henc ?_ ?_ hpayload hpayloadReplay hfinal hfinalReplay heval
       · exact eval_trans_tc M N call next (someT payload) hctx hmatch
-      · intro k hk
-        by_cases hkM : k < M
-        · exact hctxGuard k hkM
-        · have hge : M ≤ k := Nat.le_of_not_gt hkM
-          have hkN : k - M < N := by omega
-          have hdecomp : k = M + (k - M) := by omega
-          rw [hdecomp]
-          have htotal : eval pTC (M + (k - M)) call =
-              eval pTC (k - M) next := by
-            exact eval_trans_tc M (k - M) call next
-              (eval pTC (k - M) next) hctx rfl
-          rw [htotal]
-          exact hguard (k - M) hkN
+      · exact GuardedEvaluation.eval_guard_append pTC hctx hctxGuard hguard
 
 theorem first_strong_payload_replay_nf_prepend {t : LF.Term} {u call next : AST}
     (hstep : eval pTC 1 call = next) (hactive : NFActiveShape call)
@@ -6625,25 +5624,9 @@ theorem first_strong_payload_replay_nf_prepend {t : LF.Term} {u call next : AST}
     FirstStrongPayloadReplayNF t u call := by
   cases hnext with
   | @intro payload N M henc hmatch hguard hpayload hpayloadReplay hfinal heval =>
-      refine FirstStrongPayloadReplayNF.intro (payload := payload) (N := 1 + N) (M := M)
-        henc ?_ ?_ hpayload hpayloadReplay hfinal heval
-      · have htotal : eval pTC (1 + N) call = eval pTC N next :=
-          eval_trans_tc 1 N call next (eval pTC N next) hstep rfl
-        rw [htotal]
-        exact hmatch
-      · intro k hk
-        cases k with
-        | zero =>
-            simpa only [eval] using hactive
-        | succ k =>
-            have hk' : Nat.succ k < Nat.succ N := by
-              simpa only [Nat.one_add] using hk
-            have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-            have htotal : eval pTC (Nat.succ k) call = eval pTC k next := by
-              have h := eval_trans_tc 1 k call next (eval pTC k next) hstep rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [htotal]
-            exact hguard k hkN
+      exact FirstStrongPayloadReplayNF.intro (payload := payload) (N := 1 + N) (M := M)
+        henc (by simpa only [eval_add, hstep] using hmatch)
+        (GuardedEvaluation.eval_guard_append pTC hstep (eval_guard_one hactive) hguard) hpayload hpayloadReplay hfinal heval
 
 theorem first_strong_payload_replay_nf_prefix {t : LF.Term} {u call next : AST}
     {M : Nat} (hctx : eval pTC M call = next)
@@ -6655,19 +5638,7 @@ theorem first_strong_payload_replay_nf_prefix {t : LF.Term} {u call next : AST}
       refine FirstStrongPayloadReplayNF.intro (payload := payload) (N := M + N) (M := MP)
         henc ?_ ?_ hpayload hpayloadReplay hfinal heval
       · exact eval_trans_tc M N call next (someT payload) hctx hmatch
-      · intro k hk
-        by_cases hkM : k < M
-        · exact hctxGuard k hkM
-        · have hge : M ≤ k := Nat.le_of_not_gt hkM
-          have hkN : k - M < N := by omega
-          have hdecomp : k = M + (k - M) := by omega
-          rw [hdecomp]
-          have htotal : eval pTC (M + (k - M)) call =
-              eval pTC (k - M) next := by
-            exact eval_trans_tc M (k - M) call next
-              (eval pTC (k - M) next) hctx rfl
-          rw [htotal]
-          exact hguard (k - M) hkN
+      · exact GuardedEvaluation.eval_guard_append pTC hctx hctxGuard hguard
 
 theorem FirstLiftableNF.toPayload {t : LF.Term} {u call : AST}
     (h : FirstLiftableNF t u call) : FirstPayloadNF u call := by
@@ -6694,25 +5665,9 @@ theorem first_liftable_nf_prepend {t : LF.Term} {u call next : AST}
     (hnext : FirstLiftableNF t u next) : FirstLiftableNF t u call := by
   cases hnext with
   | @intro payload N M henc hmatch hguard hlift hpayload =>
-      refine FirstLiftableNF.intro (payload := payload) (N := 1 + N) (M := M)
-        henc ?_ ?_ hlift hpayload
-      · have htotal : eval pTC (1 + N) call = eval pTC N next :=
-          eval_trans_tc 1 N call next (eval pTC N next) hstep rfl
-        rw [htotal]
-        exact hmatch
-      · intro k hk
-        cases k with
-        | zero =>
-            simpa only [eval] using hactive
-        | succ k =>
-            have hk' : Nat.succ k < Nat.succ N := by
-              simpa only [Nat.one_add] using hk
-            have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-            have htotal : eval pTC (Nat.succ k) call = eval pTC k next := by
-              have h := eval_trans_tc 1 k call next (eval pTC k next) hstep rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [htotal]
-            exact hguard k hkN
+      exact FirstLiftableNF.intro (payload := payload) (N := 1 + N) (M := M)
+        henc (by simpa only [eval_add, hstep] using hmatch)
+        (GuardedEvaluation.eval_guard_append pTC hstep (eval_guard_one hactive) hguard) hlift hpayload
 
 theorem nfT_z_first_liftable {t : LF.Term} {u call : AST}
     (henc : encTyCore? t = some u)
@@ -9694,6 +8649,82 @@ theorem nfT_substT_con_payload_first_replay (fuelNat j : Nat)
         nfT_substT_con_first_replay (fuel := peano fuelPred) (j := peano j)
           (sAst := sAst) henc (isnormal_peano_tc fuelPred)
 
+/-- Evaluate a child in its frame and fire the frame's root step.
+The guard still covers each index before the root result. -/
+private theorem activeChildThenRoot
+    (wrap : AST → AST)
+    (wrapped : ∀ s, NFActiveShape s → NFActiveShape (wrap s))
+    (cong : ∀ s t, NFActiveShape s → oneStep pTC s = some t →
+      oneStep pTC (wrap s) = some (wrap t))
+    {N : Nat} {child ready result : AST}
+    (evaluated : eval pTC N child = ready)
+    (active : ∀ k, k < N → NFActiveShape (eval pTC k child))
+    (readyActive : NFActiveShape (wrap ready))
+    (root : eval pTC 1 (wrap ready) = result) :
+    ∃ used, eval pTC used (wrap child) = result ∧
+      ∀ k, k < used → NFActiveShape (eval pTC k (wrap child)) := by
+  obtain ⟨used, reached, prefixGuard⟩ :=
+    cong_eval_nf_active_with_guard wrap wrapped cong N evaluated active
+  exact ⟨used + 1, eval_trans_tc used 1 _ _ _ reached root,
+    GuardedEvaluation.eval_guard_append pTC reached prefixGuard (eval_guard_one readyActive)⟩
+
+/-- The first application frame produces the second while retaining the
+function evaluation's active prefix. -/
+private theorem nfApp1_guarded_prefix
+    {fuel aAst fCall fPre : AST} {N : Nat}
+    (hfuel : IsNormal pTC fuel) (haRaw : IsNormal pTC aAst)
+    (reached : eval pTC N fCall = someT fPre)
+    (active : ∀ k, k < N → NFActiveShape (eval pTC k fCall)) :
+    ∃ used, eval pTC used (nfApp1 fuel aAst fCall) = nfApp2 fuel fPre (nfT fuel aAst) ∧
+      ∀ k, k < used → NFActiveShape (eval pTC k (nfApp1 fuel aAst fCall)) :=
+  activeChildThenRoot (nfApp1 fuel aAst) (fun s _ => .app1 fuel aAst s)
+    (hcong_nfApp1_active_tc fuel aAst hfuel haRaw) reached active
+    (.app1 fuel aAst (someT fPre)) (nfApp1_ok_tc fuel aAst fPre)
+
+/-- The second application frame normalizes its function, evaluates the
+argument in the resulting frame, and fires the root. -/
+private theorem nfApp2_guarded_prefix
+    {fuel aAst aPre fPre fVal : AST} {N : Nat}
+    (hfuel : IsNormal pTC fuel) (hfnorm : IsNormal pTC fVal)
+    (functionEval : ∃ M, eval pTC M fPre = fVal)
+    (argumentEval : eval pTC N (nfT fuel aAst) = someT aPre)
+    (active : ∀ k, k < N → NFActiveShape (eval pTC k (nfT fuel aAst))) :
+    ∃ used, eval pTC used (nfApp2 fuel fPre (nfT fuel aAst)) = nfAppT fuel fVal aPre ∧
+      ∀ k, k < used → NFActiveShape (eval pTC k (nfApp2 fuel fPre (nfT fuel aAst))) := by
+  obtain ⟨M, hM⟩ := functionEval
+  obtain ⟨first, reachedFunction, functionGuard⟩ :=
+    cong_eval_nf_wrapper_with_guard (fun f => nfApp2 fuel f (nfT fuel aAst))
+      (fun f => .app2 fuel f (nfT fuel aAst))
+      (hcong_nfApp2_fun_nfT_tc fuel aAst hfuel) M hM hfnorm
+  obtain ⟨second, reachedArgument, argumentGuard⟩ :=
+    activeChildThenRoot (nfApp2 fuel fVal) (fun s _ => .app2 fuel fVal s)
+      (hcong_nfApp2_active_tc fuel fVal hfuel hfnorm) argumentEval active
+      (.app2 fuel fVal (someT aPre)) (nfApp2_ok_tc fuel fVal aPre)
+  exact ⟨first + second, eval_trans_tc first second _ _ _ reachedFunction reachedArgument,
+    GuardedEvaluation.eval_guard_append pTC reachedFunction functionGuard argumentGuard⟩
+
+private theorem first_liftable_nf_prefix {t : LF.Term} {u call next : AST} {M : Nat}
+    (reached : eval pTC M call = next)
+    (active : ∀ k, k < M → NFActiveShape (eval pTC k call))
+    (tail : FirstLiftableNF t u next) : FirstLiftableNF t u call := by
+  cases tail with
+  | @intro payload N MP encoding result guard lift normalized =>
+      exact FirstLiftableNF.intro (payload := payload) (N := M + N) (M := MP)
+        encoding (eval_trans_tc M N _ _ _ reached result)
+        (GuardedEvaluation.eval_guard_append pTC reached active guard) lift normalized
+
+example : ∃ used,
+    eval pTC used (nfApp1 Z (Var Z) (someT (Var Z))) = nfApp2 Z (Var Z) (nfT Z (Var Z)) ∧
+      ∀ k, k < used → NFActiveShape (eval pTC k (nfApp1 Z (Var Z) (someT (Var Z)))) :=
+  nfApp1_guarded_prefix (N := 0) (by rfl) (by rfl) rfl
+    (fun k h => (Nat.not_lt_zero k h).elim)
+
+example : ¬ NFActiveShape (someT (Var Z)) := by
+  have distinct : ∀ {state}, NFActiveShape state → state ≠ someT (Var Z) := by
+    intro state active
+    cases active <;> simp [someT, nfT, nfPi1, nfPi2, nfLam1, nfLam2, nfApp1, nfApp2, nfAppT]
+  exact fun active => distinct active rfl
+
 theorem nfPi2_nfT_first_liftable
     {ATerm BTerm : LF.Term} {Aval Bval fuel B Apre : AST}
     (hAenc : encTyCore? ATerm = some Aval)
@@ -9710,45 +8741,16 @@ theorem nfPi2_nfT_first_liftable
   | @intro Bpre NB MB hBenc hBmatch hBguard hBLift hBpayload =>
       have hBnorm : IsNormal pTC Bval := isnormal_encTyCore?_tc BTerm Bval hBenc
       obtain ⟨MBctx, hMBctx, hMBguard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfPi2 Aval s)
-          (fun s _ => NFActiveShape.pi2 Aval s)
-          (hcong_nfPi2_active_tc Aval hAnorm) NB hBmatch hBguard
+        activeChildThenRoot (nfPi2 Aval) (fun s _ => .pi2 Aval s)
+          (hcong_nfPi2_active_tc Aval hAnorm) hBmatch hBguard
+          (.pi2 Aval (someT Bpre)) (nfPi2_ok_tc Aval Bpre)
       obtain ⟨MPayload, hMPayload⟩ :=
         cong_eval_tc (fun s => Pi Aval s) (hcong_Pi2_tc Aval hAnorm) MB hBpayload hBnorm
-      refine FirstLiftableNF.intro (payload := Pi Aval Bpre) (N := MA + (MBctx + 1))
+      refine FirstLiftableNF.intro (payload := Pi Aval Bpre) (N := MA + MBctx)
         (M := MPayload) ?_ ?_ ?_ ?_ hMPayload
       · simp [encTyCore?, hAenc, hBenc]
-      · have hafterB : eval pTC (MA + MBctx) (nfPi2 Apre (nfT fuel B)) =
-            nfPi2 Aval (someT Bpre) := by
-          exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
-        have hroot : eval pTC 1 (nfPi2 Aval (someT Bpre)) = someT (Pi Aval Bpre) :=
-          nfPi2_ok_tc Aval Bpre
-        have htotal := eval_trans_tc (MA + MBctx) 1 _ _ _ hafterB hroot
-        simpa [Nat.add_assoc] using htotal
-      · intro k hk
-        by_cases hkA : k < MA
-        · exact hMAguard k hkA
-        · have hgeA : MA ≤ k := Nat.le_of_not_gt hkA
-          by_cases hkB : k < MA + MBctx
-          · let j := k - MA
-            have hjlt : j < MBctx := by
-              exact Nat.sub_lt_left_of_lt_add hgeA hkB
-            have hkdecomp : k = MA + j := by
-              exact (Nat.add_sub_of_le hgeA).symm
-            subst j
-            rw [hkdecomp]
-            have htotal : eval pTC (MA + (k - MA)) (nfPi2 Apre (nfT fuel B)) =
-                eval pTC (k - MA) (nfPi2 Aval (nfT fuel B)) :=
-              eval_trans_tc MA (k - MA) _ _ _ hMA rfl
-            rw [htotal]
-            exact hMBguard (k - MA) hjlt
-          · have hkEq : k = MA + MBctx := by omega
-            subst k
-            have htotal : eval pTC (MA + MBctx) (nfPi2 Apre (nfT fuel B)) =
-                nfPi2 Aval (someT Bpre) := by
-              exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
-            rw [htotal]
-            exact NFActiveShape.pi2 Aval (someT Bpre)
+      · exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
+      · exact GuardedEvaluation.eval_guard_append pTC hMA hMAguard hMBguard
       · exact liftable_pi_tc (liftable_encTyCore?_tc ATerm Aval hAenc) hBLift
 
 theorem nfPi2_nfT_first_replay
@@ -9771,45 +8773,16 @@ theorem nfPi2_nfT_first_replay
   | @intro Bpre NB MB hBenc hBmatch hBguard hBLift hBReplay hBFinal hBFinalReplay hBpayload =>
       have hBnorm : IsNormal pTC Bval := isnormal_encTyCore?_tc BTerm Bval hBenc
       obtain ⟨MBctx, hMBctx, hMBguard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfPi2 Aval s)
-          (fun s _ => NFActiveShape.pi2 Aval s)
-          (hcong_nfPi2_active_tc Aval hAnorm) NB hBmatch hBguard
+        activeChildThenRoot (nfPi2 Aval) (fun s _ => .pi2 Aval s)
+          (hcong_nfPi2_active_tc Aval hAnorm) hBmatch hBguard
+          (.pi2 Aval (someT Bpre)) (nfPi2_ok_tc Aval Bpre)
       obtain ⟨MPayload, hMPayload⟩ :=
         cong_eval_tc (fun s => Pi Aval s) (hcong_Pi2_tc Aval hAnorm) MB hBpayload hBnorm
-      refine FirstReplayNF.intro (payload := Pi Aval Bpre) (N := MA + (MBctx + 1))
+      refine FirstReplayNF.intro (payload := Pi Aval Bpre) (N := MA + MBctx)
         (M := MPayload) ?_ ?_ ?_ ?_ ?_ ?_ ?_ hMPayload
       · simp [encTyCore?, hAenc, hBenc]
-      · have hafterB : eval pTC (MA + MBctx) (nfPi2 Apre (nfT fuel B)) =
-            nfPi2 Aval (someT Bpre) := by
-          exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
-        have hroot : eval pTC 1 (nfPi2 Aval (someT Bpre)) = someT (Pi Aval Bpre) :=
-          nfPi2_ok_tc Aval Bpre
-        have htotal := eval_trans_tc (MA + MBctx) 1 _ _ _ hafterB hroot
-        simpa [Nat.add_assoc] using htotal
-      · intro k hk
-        by_cases hkA : k < MA
-        · exact hMAguard k hkA
-        · have hgeA : MA ≤ k := Nat.le_of_not_gt hkA
-          by_cases hkB : k < MA + MBctx
-          · let j := k - MA
-            have hjlt : j < MBctx := by
-              exact Nat.sub_lt_left_of_lt_add hgeA hkB
-            have hkdecomp : k = MA + j := by
-              exact (Nat.add_sub_of_le hgeA).symm
-            subst j
-            rw [hkdecomp]
-            have htotal : eval pTC (MA + (k - MA)) (nfPi2 Apre (nfT fuel B)) =
-                eval pTC (k - MA) (nfPi2 Aval (nfT fuel B)) :=
-              eval_trans_tc MA (k - MA) _ _ _ hMA rfl
-            rw [htotal]
-            exact hMBguard (k - MA) hjlt
-          · have hkEq : k = MA + MBctx := by omega
-            subst k
-            have htotal : eval pTC (MA + MBctx) (nfPi2 Apre (nfT fuel B)) =
-                nfPi2 Aval (someT Bpre) := by
-              exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
-            rw [htotal]
-            exact NFActiveShape.pi2 Aval (someT Bpre)
+      · exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
+      · exact GuardedEvaluation.eval_guard_append pTC hMA hMAguard hMBguard
       · exact liftable_pi_tc (liftable_encTyCore?_tc ATerm Aval hAenc) hBLift
       · exact hPayloadReplay hBLift ⟨MB, hBpayload⟩ hBReplay
       · exact liftable_pi_tc (liftable_encTyCore?_tc ATerm Aval hAenc) hBFinal
@@ -9823,43 +8796,14 @@ theorem nfPi1_nfT_first_liftable
     FirstLiftableNF (.pi ATerm BTerm) (Pi Aval Bval) (nfPi1 fuel B Acall) := by
   cases hA with
   | @intro Apre NA MA hAenc hAmatch hAguard _ hApayload =>
-      obtain ⟨MActx, hMActx, hMActxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfPi1 fuel B s)
-          (fun s _ => NFActiveShape.pi1 fuel B s)
-          (hcong_nfPi1_active_tc fuel B hfuel hBraw) NA hAmatch hAguard
+      obtain ⟨_, reached, active⟩ :=
+        activeChildThenRoot (nfPi1 fuel B) (fun s _ => .pi1 fuel B s)
+          (hcong_nfPi1_active_tc fuel B hfuel hBraw) hAmatch hAguard
+          (.pi1 fuel B (someT Apre)) (nfPi1_ok_tc fuel B Apre)
       have htail := nfPi2_nfT_first_liftable (ATerm := ATerm) (BTerm := BTerm)
         (Aval := Aval) (Bval := Bval) (fuel := fuel) (B := B) (Apre := Apre)
         hAenc ⟨MA, hApayload⟩ hB
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard hTailLift hTailPayload =>
-          refine FirstLiftableNF.intro (payload := payloadTail) (N := MActx + (1 + NTail))
-            (M := MTail) hTailEnc ?_ ?_ hTailLift hTailPayload
-          · have hroot : eval pTC 1 (nfPi1 fuel B (someT Apre)) = nfPi2 Apre (nfT fuel B) :=
-              nfPi1_ok_tc fuel B Apre
-            have hafterRoot := eval_trans_tc MActx 1 _ _ _ hMActx hroot
-            have htotal := eval_trans_tc (MActx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkA : k < MActx
-            · exact hMActxGuard k hkA
-            · by_cases hkRoot : k = MActx
-              · subst k
-                rw [hMActx]
-                exact NFActiveShape.pi1 fuel B (someT Apre)
-              · let j := k - (MActx + 1)
-                have hjlt : j < NTail := by omega
-                have hkdecomp : k = MActx + 1 + j := by omega
-                subst j
-                rw [hkdecomp]
-                have hroot : eval pTC 1 (nfPi1 fuel B (someT Apre)) =
-                    nfPi2 Apre (nfT fuel B) :=
-                  nfPi1_ok_tc fuel B Apre
-                have hafterRoot := eval_trans_tc MActx 1 _ _ _ hMActx hroot
-                have htotal : eval pTC (MActx + 1 + (k - (MActx + 1))) (nfPi1 fuel B Acall) =
-                    eval pTC (k - (MActx + 1)) (nfPi2 Apre (nfT fuel B)) :=
-                  eval_trans_tc (MActx + 1) (k - (MActx + 1)) _ _ _ hafterRoot rfl
-                rw [htotal]
-                exact hTailGuard (k - (MActx + 1)) hjlt
+      exact first_liftable_nf_prefix reached active htail
 
 theorem nfPi1_nfT_first_replay
     {ATerm BTerm : LF.Term} {Aval Bval fuel B Acall : AST}
@@ -9873,45 +8817,14 @@ theorem nfPi1_nfT_first_replay
     FirstReplayNF (.pi ATerm BTerm) (Pi Aval Bval) (nfPi1 fuel B Acall) := by
   cases hA with
   | @intro Apre NA MA hAenc hAmatch hAguard _ _ _ _ hApayload =>
-      obtain ⟨MActx, hMActx, hMActxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfPi1 fuel B s)
-          (fun s _ => NFActiveShape.pi1 fuel B s)
-          (hcong_nfPi1_active_tc fuel B hfuel hBraw) NA hAmatch hAguard
+      obtain ⟨_, reached, active⟩ :=
+        activeChildThenRoot (nfPi1 fuel B) (fun s _ => .pi1 fuel B s)
+          (hcong_nfPi1_active_tc fuel B hfuel hBraw) hAmatch hAguard
+          (.pi1 fuel B (someT Apre)) (nfPi1_ok_tc fuel B Apre)
       have htail := nfPi2_nfT_first_replay (ATerm := ATerm) (BTerm := BTerm)
         (Aval := Aval) (Bval := Bval) (fuel := fuel) (B := B) (Apre := Apre)
         hAenc ⟨MA, hApayload⟩ hB hPayloadReplay hFinalReplay
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard
-          hTailLift hTailReplay hTailFinal hTailFinalReplay hTailPayload =>
-          refine FirstReplayNF.intro (payload := payloadTail) (N := MActx + (1 + NTail))
-            (M := MTail) hTailEnc ?_ ?_ hTailLift hTailReplay hTailFinal
-            hTailFinalReplay hTailPayload
-          · have hroot : eval pTC 1 (nfPi1 fuel B (someT Apre)) = nfPi2 Apre (nfT fuel B) :=
-              nfPi1_ok_tc fuel B Apre
-            have hafterRoot := eval_trans_tc MActx 1 _ _ _ hMActx hroot
-            have htotal := eval_trans_tc (MActx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkA : k < MActx
-            · exact hMActxGuard k hkA
-            · by_cases hkRoot : k = MActx
-              · subst k
-                rw [hMActx]
-                exact NFActiveShape.pi1 fuel B (someT Apre)
-              · let j := k - (MActx + 1)
-                have hjlt : j < NTail := by omega
-                have hkdecomp : k = MActx + 1 + j := by omega
-                subst j
-                rw [hkdecomp]
-                have hroot : eval pTC 1 (nfPi1 fuel B (someT Apre)) =
-                    nfPi2 Apre (nfT fuel B) :=
-                  nfPi1_ok_tc fuel B Apre
-                have hafterRoot := eval_trans_tc MActx 1 _ _ _ hMActx hroot
-                have htotal : eval pTC (MActx + 1 + (k - (MActx + 1))) (nfPi1 fuel B Acall) =
-                    eval pTC (k - (MActx + 1)) (nfPi2 Apre (nfT fuel B)) :=
-                  eval_trans_tc (MActx + 1) (k - (MActx + 1)) _ _ _ hafterRoot rfl
-                rw [htotal]
-                exact hTailGuard (k - (MActx + 1)) hjlt
+      exact first_replay_nf_prefix reached active htail
 
 theorem nfLam2_nfT_first_liftable
     {ATerm bTerm : LF.Term} {Aval bval fuel b Apre : AST}
@@ -9929,45 +8842,16 @@ theorem nfLam2_nfT_first_liftable
   | @intro bpre NB MB hbenc hbmatch hbguard hbLift hbpayload =>
       have hbnorm : IsNormal pTC bval := isnormal_encTyCore?_tc bTerm bval hbenc
       obtain ⟨MBctx, hMBctx, hMBguard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfLam2 Aval s)
-          (fun s _ => NFActiveShape.lam2 Aval s)
-          (hcong_nfLam2_active_tc Aval hAnorm) NB hbmatch hbguard
+        activeChildThenRoot (nfLam2 Aval) (fun s _ => .lam2 Aval s)
+          (hcong_nfLam2_active_tc Aval hAnorm) hbmatch hbguard
+          (.lam2 Aval (someT bpre)) (nfLam2_ok_tc Aval bpre)
       obtain ⟨MPayload, hMPayload⟩ :=
         cong_eval_tc (fun s => Lam Aval s) (hcong_Lam2_tc Aval hAnorm) MB hbpayload hbnorm
-      refine FirstLiftableNF.intro (payload := Lam Aval bpre) (N := MA + (MBctx + 1))
+      refine FirstLiftableNF.intro (payload := Lam Aval bpre) (N := MA + MBctx)
         (M := MPayload) ?_ ?_ ?_ ?_ hMPayload
       · simp [encTyCore?, hAenc, hbenc]
-      · have hafterB : eval pTC (MA + MBctx) (nfLam2 Apre (nfT fuel b)) =
-            nfLam2 Aval (someT bpre) := by
-          exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
-        have hroot : eval pTC 1 (nfLam2 Aval (someT bpre)) = someT (Lam Aval bpre) :=
-          nfLam2_ok_tc Aval bpre
-        have htotal := eval_trans_tc (MA + MBctx) 1 _ _ _ hafterB hroot
-        simpa [Nat.add_assoc] using htotal
-      · intro k hk
-        by_cases hkA : k < MA
-        · exact hMAguard k hkA
-        · have hgeA : MA ≤ k := Nat.le_of_not_gt hkA
-          by_cases hkB : k < MA + MBctx
-          · let j := k - MA
-            have hjlt : j < MBctx := by
-              exact Nat.sub_lt_left_of_lt_add hgeA hkB
-            have hkdecomp : k = MA + j := by
-              exact (Nat.add_sub_of_le hgeA).symm
-            subst j
-            rw [hkdecomp]
-            have htotal : eval pTC (MA + (k - MA)) (nfLam2 Apre (nfT fuel b)) =
-                eval pTC (k - MA) (nfLam2 Aval (nfT fuel b)) :=
-              eval_trans_tc MA (k - MA) _ _ _ hMA rfl
-            rw [htotal]
-            exact hMBguard (k - MA) hjlt
-          · have hkEq : k = MA + MBctx := by omega
-            subst k
-            have htotal : eval pTC (MA + MBctx) (nfLam2 Apre (nfT fuel b)) =
-                nfLam2 Aval (someT bpre) := by
-              exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
-            rw [htotal]
-            exact NFActiveShape.lam2 Aval (someT bpre)
+      · exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
+      · exact GuardedEvaluation.eval_guard_append pTC hMA hMAguard hMBguard
       · exact liftable_lam_tc (liftable_encTyCore?_tc ATerm Aval hAenc) hbLift
 
 theorem nfLam2_nfT_first_replay
@@ -9990,45 +8874,16 @@ theorem nfLam2_nfT_first_replay
   | @intro bpre NB MB hbenc hbmatch hbguard hbLift hbReplay hbFinal hbFinalReplay hbpayload =>
       have hbnorm : IsNormal pTC bval := isnormal_encTyCore?_tc bTerm bval hbenc
       obtain ⟨MBctx, hMBctx, hMBguard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfLam2 Aval s)
-          (fun s _ => NFActiveShape.lam2 Aval s)
-          (hcong_nfLam2_active_tc Aval hAnorm) NB hbmatch hbguard
+        activeChildThenRoot (nfLam2 Aval) (fun s _ => .lam2 Aval s)
+          (hcong_nfLam2_active_tc Aval hAnorm) hbmatch hbguard
+          (.lam2 Aval (someT bpre)) (nfLam2_ok_tc Aval bpre)
       obtain ⟨MPayload, hMPayload⟩ :=
         cong_eval_tc (fun s => Lam Aval s) (hcong_Lam2_tc Aval hAnorm) MB hbpayload hbnorm
-      refine FirstReplayNF.intro (payload := Lam Aval bpre) (N := MA + (MBctx + 1))
+      refine FirstReplayNF.intro (payload := Lam Aval bpre) (N := MA + MBctx)
         (M := MPayload) ?_ ?_ ?_ ?_ ?_ ?_ ?_ hMPayload
       · simp [encTyCore?, hAenc, hbenc]
-      · have hafterB : eval pTC (MA + MBctx) (nfLam2 Apre (nfT fuel b)) =
-            nfLam2 Aval (someT bpre) := by
-          exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
-        have hroot : eval pTC 1 (nfLam2 Aval (someT bpre)) = someT (Lam Aval bpre) :=
-          nfLam2_ok_tc Aval bpre
-        have htotal := eval_trans_tc (MA + MBctx) 1 _ _ _ hafterB hroot
-        simpa [Nat.add_assoc] using htotal
-      · intro k hk
-        by_cases hkA : k < MA
-        · exact hMAguard k hkA
-        · have hgeA : MA ≤ k := Nat.le_of_not_gt hkA
-          by_cases hkB : k < MA + MBctx
-          · let j := k - MA
-            have hjlt : j < MBctx := by
-              exact Nat.sub_lt_left_of_lt_add hgeA hkB
-            have hkdecomp : k = MA + j := by
-              exact (Nat.add_sub_of_le hgeA).symm
-            subst j
-            rw [hkdecomp]
-            have htotal : eval pTC (MA + (k - MA)) (nfLam2 Apre (nfT fuel b)) =
-                eval pTC (k - MA) (nfLam2 Aval (nfT fuel b)) :=
-              eval_trans_tc MA (k - MA) _ _ _ hMA rfl
-            rw [htotal]
-            exact hMBguard (k - MA) hjlt
-          · have hkEq : k = MA + MBctx := by omega
-            subst k
-            have htotal : eval pTC (MA + MBctx) (nfLam2 Apre (nfT fuel b)) =
-                nfLam2 Aval (someT bpre) := by
-              exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
-            rw [htotal]
-            exact NFActiveShape.lam2 Aval (someT bpre)
+      · exact eval_trans_tc MA MBctx _ _ _ hMA hMBctx
+      · exact GuardedEvaluation.eval_guard_append pTC hMA hMAguard hMBguard
       · exact liftable_lam_tc (liftable_encTyCore?_tc ATerm Aval hAenc) hbLift
       · exact hPayloadReplay hbLift ⟨MB, hbpayload⟩ hbReplay
       · exact liftable_lam_tc (liftable_encTyCore?_tc ATerm Aval hAenc) hbFinal
@@ -10042,43 +8897,14 @@ theorem nfLam1_nfT_first_liftable
     FirstLiftableNF (.lam ATerm bTerm) (Lam Aval bval) (nfLam1 fuel b Acall) := by
   cases hA with
   | @intro Apre NA MA hAenc hAmatch hAguard _ hApayload =>
-      obtain ⟨MActx, hMActx, hMActxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfLam1 fuel b s)
-          (fun s _ => NFActiveShape.lam1 fuel b s)
-          (hcong_nfLam1_active_tc fuel b hfuel hbraw) NA hAmatch hAguard
+      obtain ⟨_, reached, active⟩ :=
+        activeChildThenRoot (nfLam1 fuel b) (fun s _ => .lam1 fuel b s)
+          (hcong_nfLam1_active_tc fuel b hfuel hbraw) hAmatch hAguard
+          (.lam1 fuel b (someT Apre)) (nfLam1_ok_tc fuel b Apre)
       have htail := nfLam2_nfT_first_liftable (ATerm := ATerm) (bTerm := bTerm)
         (Aval := Aval) (bval := bval) (fuel := fuel) (b := b) (Apre := Apre)
         hAenc ⟨MA, hApayload⟩ hb
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard hTailLift hTailPayload =>
-          refine FirstLiftableNF.intro (payload := payloadTail) (N := MActx + (1 + NTail))
-            (M := MTail) hTailEnc ?_ ?_ hTailLift hTailPayload
-          · have hroot : eval pTC 1 (nfLam1 fuel b (someT Apre)) = nfLam2 Apre (nfT fuel b) :=
-              nfLam1_ok_tc fuel b Apre
-            have hafterRoot := eval_trans_tc MActx 1 _ _ _ hMActx hroot
-            have htotal := eval_trans_tc (MActx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkA : k < MActx
-            · exact hMActxGuard k hkA
-            · by_cases hkRoot : k = MActx
-              · subst k
-                rw [hMActx]
-                exact NFActiveShape.lam1 fuel b (someT Apre)
-              · let j := k - (MActx + 1)
-                have hjlt : j < NTail := by omega
-                have hkdecomp : k = MActx + 1 + j := by omega
-                subst j
-                rw [hkdecomp]
-                have hroot : eval pTC 1 (nfLam1 fuel b (someT Apre)) =
-                    nfLam2 Apre (nfT fuel b) :=
-                  nfLam1_ok_tc fuel b Apre
-                have hafterRoot := eval_trans_tc MActx 1 _ _ _ hMActx hroot
-                have htotal : eval pTC (MActx + 1 + (k - (MActx + 1))) (nfLam1 fuel b Acall) =
-                    eval pTC (k - (MActx + 1)) (nfLam2 Apre (nfT fuel b)) :=
-                  eval_trans_tc (MActx + 1) (k - (MActx + 1)) _ _ _ hafterRoot rfl
-                rw [htotal]
-                exact hTailGuard (k - (MActx + 1)) hjlt
+      exact first_liftable_nf_prefix reached active htail
 
 theorem nfLam1_nfT_first_replay
     {ATerm bTerm : LF.Term} {Aval bval fuel b Acall : AST}
@@ -10092,45 +8918,14 @@ theorem nfLam1_nfT_first_replay
     FirstReplayNF (.lam ATerm bTerm) (Lam Aval bval) (nfLam1 fuel b Acall) := by
   cases hA with
   | @intro Apre NA MA hAenc hAmatch hAguard _ _ _ _ hApayload =>
-      obtain ⟨MActx, hMActx, hMActxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfLam1 fuel b s)
-          (fun s _ => NFActiveShape.lam1 fuel b s)
-          (hcong_nfLam1_active_tc fuel b hfuel hbraw) NA hAmatch hAguard
+      obtain ⟨_, reached, active⟩ :=
+        activeChildThenRoot (nfLam1 fuel b) (fun s _ => .lam1 fuel b s)
+          (hcong_nfLam1_active_tc fuel b hfuel hbraw) hAmatch hAguard
+          (.lam1 fuel b (someT Apre)) (nfLam1_ok_tc fuel b Apre)
       have htail := nfLam2_nfT_first_replay (ATerm := ATerm) (bTerm := bTerm)
         (Aval := Aval) (bval := bval) (fuel := fuel) (b := b) (Apre := Apre)
         hAenc ⟨MA, hApayload⟩ hb hPayloadReplay hFinalReplay
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard
-          hTailLift hTailReplay hTailFinal hTailFinalReplay hTailPayload =>
-          refine FirstReplayNF.intro (payload := payloadTail) (N := MActx + (1 + NTail))
-            (M := MTail) hTailEnc ?_ ?_ hTailLift hTailReplay hTailFinal
-            hTailFinalReplay hTailPayload
-          · have hroot : eval pTC 1 (nfLam1 fuel b (someT Apre)) = nfLam2 Apre (nfT fuel b) :=
-              nfLam1_ok_tc fuel b Apre
-            have hafterRoot := eval_trans_tc MActx 1 _ _ _ hMActx hroot
-            have htotal := eval_trans_tc (MActx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkA : k < MActx
-            · exact hMActxGuard k hkA
-            · by_cases hkRoot : k = MActx
-              · subst k
-                rw [hMActx]
-                exact NFActiveShape.lam1 fuel b (someT Apre)
-              · let j := k - (MActx + 1)
-                have hjlt : j < NTail := by omega
-                have hkdecomp : k = MActx + 1 + j := by omega
-                subst j
-                rw [hkdecomp]
-                have hroot : eval pTC 1 (nfLam1 fuel b (someT Apre)) =
-                    nfLam2 Apre (nfT fuel b) :=
-                  nfLam1_ok_tc fuel b Apre
-                have hafterRoot := eval_trans_tc MActx 1 _ _ _ hMActx hroot
-                have htotal : eval pTC (MActx + 1 + (k - (MActx + 1))) (nfLam1 fuel b Acall) =
-                    eval pTC (k - (MActx + 1)) (nfLam2 Apre (nfT fuel b)) :=
-                  eval_trans_tc (MActx + 1) (k - (MActx + 1)) _ _ _ hafterRoot rfl
-                rw [htotal]
-                exact hTailGuard (k - (MActx + 1)) hjlt
+      exact first_replay_nf_prefix reached active htail
 
 theorem nfT_pi_first_liftable
     {ATerm BTerm : LF.Term} {Aval Bval fuel A B : AST}
@@ -10282,73 +9077,10 @@ theorem nfApp2_nfT_first_liftable
       (∃ M, eval pTC M aPre = aVal) ->
         FirstLiftableNF resTerm resVal (nfAppT fuel fVal aPre)) :
     FirstLiftableNF resTerm resVal (nfApp2 fuel fPre (nfT fuel aAst)) := by
-  obtain ⟨MF, hMF⟩ := hfpreEval
-  obtain ⟨MFctx, hMFctx, hMFguard⟩ :=
-    cong_eval_nf_wrapper_with_guard (fun f => nfApp2 fuel f (nfT fuel aAst))
-      (fun f => NFActiveShape.app2 fuel f (nfT fuel aAst))
-      (hcong_nfApp2_fun_nfT_tc fuel aAst hfuel) MF hMF hfnorm
   cases hA with
-  | @intro aPre NA MA haenc hAmatch hAguard haLift haPayload =>
-      obtain ⟨MActx, hMActx, hMActxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfApp2 fuel fVal s)
-          (fun s _ => NFActiveShape.app2 fuel fVal s)
-          (hcong_nfApp2_active_tc fuel fVal hfuel hfnorm) NA hAmatch hAguard
-      have htail := hTail haLift ⟨MA, haPayload⟩
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard hTailLift hTailPayload =>
-          refine FirstLiftableNF.intro (payload := payloadTail)
-            (N := MFctx + (MActx + (1 + NTail))) (M := MTail)
-            hTailEnc ?_ ?_ hTailLift hTailPayload
-          · have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                nfApp2 fuel fVal (someT aPre) := by
-              exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-            have hroot : eval pTC 1 (nfApp2 fuel fVal (someT aPre)) = nfAppT fuel fVal aPre :=
-              nfApp2_ok_tc fuel fVal aPre
-            have hafterRoot := eval_trans_tc (MFctx + MActx) 1 _ _ _ hafterA hroot
-            have htotal := eval_trans_tc (MFctx + MActx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkF : k < MFctx
-            · exact hMFguard k hkF
-            · have hgeF : MFctx ≤ k := Nat.le_of_not_gt hkF
-              by_cases hkA : k < MFctx + MActx
-              · let j := k - MFctx
-                have hjlt : j < MActx := by
-                  exact Nat.sub_lt_left_of_lt_add hgeF hkA
-                have hkdecomp : k = MFctx + j := by
-                  exact (Nat.add_sub_of_le hgeF).symm
-                subst j
-                rw [hkdecomp]
-                have htotal : eval pTC (MFctx + (k - MFctx)) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                    eval pTC (k - MFctx) (nfApp2 fuel fVal (nfT fuel aAst)) :=
-                  eval_trans_tc MFctx (k - MFctx) _ _ _ hMFctx rfl
-                rw [htotal]
-                exact hMActxGuard (k - MFctx) hjlt
-              · by_cases hkRoot : k = MFctx + MActx
-                · subst k
-                  have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      nfApp2 fuel fVal (someT aPre) := by
-                    exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-                  rw [hafterA]
-                  exact NFActiveShape.app2 fuel fVal (someT aPre)
-                · let j := k - (MFctx + MActx + 1)
-                  have hjlt : j < NTail := by omega
-                  have hkdecomp : k = MFctx + MActx + 1 + j := by omega
-                  subst j
-                  rw [hkdecomp]
-                  have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      nfApp2 fuel fVal (someT aPre) := by
-                    exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-                  have hroot : eval pTC 1 (nfApp2 fuel fVal (someT aPre)) = nfAppT fuel fVal aPre :=
-                    nfApp2_ok_tc fuel fVal aPre
-                  have hafterRoot := eval_trans_tc (MFctx + MActx) 1 _ _ _ hafterA hroot
-                  have htotal : eval pTC (MFctx + MActx + 1 + (k - (MFctx + MActx + 1)))
-                        (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      eval pTC (k - (MFctx + MActx + 1)) (nfAppT fuel fVal aPre) :=
-                    eval_trans_tc (MFctx + MActx + 1) (k - (MFctx + MActx + 1))
-                      _ _ _ hafterRoot rfl
-                  rw [htotal]
-                  exact hTailGuard (k - (MFctx + MActx + 1)) hjlt
+  | @intro aPre NA MA _ hAmatch hAguard haLift haPayload =>
+      obtain ⟨_, reached, active⟩ := nfApp2_guarded_prefix hfuel hfnorm hfpreEval hAmatch hAguard
+      exact first_liftable_nf_prefix reached active (hTail haLift ⟨MA, haPayload⟩)
 
 theorem nfApp2_nfT_first_replay
     {aTerm resTerm : LF.Term} {aVal resVal fuel fPre fVal aAst : AST}
@@ -10359,74 +9091,10 @@ theorem nfApp2_nfT_first_replay
       (∃ M, eval pTC M aPre = aVal) -> StackReplayablePayload aPre aTerm ->
         FirstReplayNF resTerm resVal (nfAppT fuel fVal aPre)) :
     FirstReplayNF resTerm resVal (nfApp2 fuel fPre (nfT fuel aAst)) := by
-  obtain ⟨MF, hMF⟩ := hfpreEval
-  obtain ⟨MFctx, hMFctx, hMFguard⟩ :=
-    cong_eval_nf_wrapper_with_guard (fun f => nfApp2 fuel f (nfT fuel aAst))
-      (fun f => NFActiveShape.app2 fuel f (nfT fuel aAst))
-      (hcong_nfApp2_fun_nfT_tc fuel aAst hfuel) MF hMF hfnorm
   cases hA with
-  | @intro aPre NA MA haenc hAmatch hAguard haLift haReplay _ _ haPayload =>
-      obtain ⟨MActx, hMActx, hMActxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfApp2 fuel fVal s)
-          (fun s _ => NFActiveShape.app2 fuel fVal s)
-          (hcong_nfApp2_active_tc fuel fVal hfuel hfnorm) NA hAmatch hAguard
-      have htail := hTail haLift ⟨MA, haPayload⟩ haReplay
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard
-          hTailLift hTailReplay hTailFinal hTailFinalReplay hTailPayload =>
-          refine FirstReplayNF.intro (payload := payloadTail)
-            (N := MFctx + (MActx + (1 + NTail))) (M := MTail)
-            hTailEnc ?_ ?_ hTailLift hTailReplay hTailFinal hTailFinalReplay hTailPayload
-          · have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                nfApp2 fuel fVal (someT aPre) := by
-              exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-            have hroot : eval pTC 1 (nfApp2 fuel fVal (someT aPre)) = nfAppT fuel fVal aPre :=
-              nfApp2_ok_tc fuel fVal aPre
-            have hafterRoot := eval_trans_tc (MFctx + MActx) 1 _ _ _ hafterA hroot
-            have htotal := eval_trans_tc (MFctx + MActx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkF : k < MFctx
-            · exact hMFguard k hkF
-            · have hgeF : MFctx ≤ k := Nat.le_of_not_gt hkF
-              by_cases hkA : k < MFctx + MActx
-              · let j := k - MFctx
-                have hjlt : j < MActx := by
-                  exact Nat.sub_lt_left_of_lt_add hgeF hkA
-                have hkdecomp : k = MFctx + j := by
-                  exact (Nat.add_sub_of_le hgeF).symm
-                subst j
-                rw [hkdecomp]
-                have htotal : eval pTC (MFctx + (k - MFctx)) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                    eval pTC (k - MFctx) (nfApp2 fuel fVal (nfT fuel aAst)) :=
-                  eval_trans_tc MFctx (k - MFctx) _ _ _ hMFctx rfl
-                rw [htotal]
-                exact hMActxGuard (k - MFctx) hjlt
-              · by_cases hkRoot : k = MFctx + MActx
-                · subst k
-                  have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      nfApp2 fuel fVal (someT aPre) := by
-                    exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-                  rw [hafterA]
-                  exact NFActiveShape.app2 fuel fVal (someT aPre)
-                · let j := k - (MFctx + MActx + 1)
-                  have hjlt : j < NTail := by omega
-                  have hkdecomp : k = MFctx + MActx + 1 + j := by omega
-                  subst j
-                  rw [hkdecomp]
-                  have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      nfApp2 fuel fVal (someT aPre) := by
-                    exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-                  have hroot : eval pTC 1 (nfApp2 fuel fVal (someT aPre)) = nfAppT fuel fVal aPre :=
-                    nfApp2_ok_tc fuel fVal aPre
-                  have hafterRoot := eval_trans_tc (MFctx + MActx) 1 _ _ _ hafterA hroot
-                  have htotal : eval pTC (MFctx + MActx + 1 + (k - (MFctx + MActx + 1)))
-                        (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      eval pTC (k - (MFctx + MActx + 1)) (nfAppT fuel fVal aPre) :=
-                    eval_trans_tc (MFctx + MActx + 1) (k - (MFctx + MActx + 1))
-                      _ _ _ hafterRoot rfl
-                  rw [htotal]
-                  exact hTailGuard (k - (MFctx + MActx + 1)) hjlt
+  | @intro aPre NA MA _ hAmatch hAguard haLift haReplay _ _ haPayload =>
+      obtain ⟨_, reached, active⟩ := nfApp2_guarded_prefix hfuel hfnorm hfpreEval hAmatch hAguard
+      exact first_replay_nf_prefix reached active (hTail haLift ⟨MA, haPayload⟩ haReplay)
 
 theorem nfApp2_nfT_first_strong_payload_replay
     {aTerm resTerm : LF.Term} {aVal resVal fuel fPre fVal aAst : AST}
@@ -10437,74 +9105,10 @@ theorem nfApp2_nfT_first_strong_payload_replay
       (∃ M, eval pTC M aPre = aVal) -> StackReplayablePayload aPre aTerm ->
         FirstStrongNF resTerm resVal (nfAppT fuel fVal aPre)) :
     FirstStrongNF resTerm resVal (nfApp2 fuel fPre (nfT fuel aAst)) := by
-  obtain ⟨MF, hMF⟩ := hfpreEval
-  obtain ⟨MFctx, hMFctx, hMFguard⟩ :=
-    cong_eval_nf_wrapper_with_guard (fun f => nfApp2 fuel f (nfT fuel aAst))
-      (fun f => NFActiveShape.app2 fuel f (nfT fuel aAst))
-      (hcong_nfApp2_fun_nfT_tc fuel aAst hfuel) MF hMF hfnorm
   cases hA with
-  | @intro aPre NA MA haenc hAmatch hAguard haLift haReplay _ _ haPayload =>
-      obtain ⟨MActx, hMActx, hMActxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfApp2 fuel fVal s)
-          (fun s _ => NFActiveShape.app2 fuel fVal s)
-          (hcong_nfApp2_active_tc fuel fVal hfuel hfnorm) NA hAmatch hAguard
-      have htail := hTail haLift ⟨MA, haPayload⟩ haReplay
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard
-          hTailLift hTailFinal hTailPayload =>
-          refine FirstStrongNF.intro (payload := payloadTail)
-            (N := MFctx + (MActx + (1 + NTail))) (M := MTail)
-            hTailEnc ?_ ?_ hTailLift hTailFinal hTailPayload
-          · have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                nfApp2 fuel fVal (someT aPre) := by
-              exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-            have hroot : eval pTC 1 (nfApp2 fuel fVal (someT aPre)) = nfAppT fuel fVal aPre :=
-              nfApp2_ok_tc fuel fVal aPre
-            have hafterRoot := eval_trans_tc (MFctx + MActx) 1 _ _ _ hafterA hroot
-            have htotal := eval_trans_tc (MFctx + MActx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkF : k < MFctx
-            · exact hMFguard k hkF
-            · have hgeF : MFctx ≤ k := Nat.le_of_not_gt hkF
-              by_cases hkA : k < MFctx + MActx
-              · let j := k - MFctx
-                have hjlt : j < MActx := by
-                  exact Nat.sub_lt_left_of_lt_add hgeF hkA
-                have hkdecomp : k = MFctx + j := by
-                  exact (Nat.add_sub_of_le hgeF).symm
-                subst j
-                rw [hkdecomp]
-                have htotal : eval pTC (MFctx + (k - MFctx)) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                    eval pTC (k - MFctx) (nfApp2 fuel fVal (nfT fuel aAst)) :=
-                  eval_trans_tc MFctx (k - MFctx) _ _ _ hMFctx rfl
-                rw [htotal]
-                exact hMActxGuard (k - MFctx) hjlt
-              · by_cases hkRoot : k = MFctx + MActx
-                · subst k
-                  have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      nfApp2 fuel fVal (someT aPre) := by
-                    exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-                  rw [hafterA]
-                  exact NFActiveShape.app2 fuel fVal (someT aPre)
-                · let j := k - (MFctx + MActx + 1)
-                  have hjlt : j < NTail := by omega
-                  have hkdecomp : k = MFctx + MActx + 1 + j := by omega
-                  subst j
-                  rw [hkdecomp]
-                  have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      nfApp2 fuel fVal (someT aPre) := by
-                    exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-                  have hroot : eval pTC 1 (nfApp2 fuel fVal (someT aPre)) = nfAppT fuel fVal aPre :=
-                    nfApp2_ok_tc fuel fVal aPre
-                  have hafterRoot := eval_trans_tc (MFctx + MActx) 1 _ _ _ hafterA hroot
-                  have htotal : eval pTC (MFctx + MActx + 1 + (k - (MFctx + MActx + 1)))
-                        (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      eval pTC (k - (MFctx + MActx + 1)) (nfAppT fuel fVal aPre) :=
-                    eval_trans_tc (MFctx + MActx + 1) (k - (MFctx + MActx + 1))
-                      _ _ _ hafterRoot rfl
-                  rw [htotal]
-                  exact hTailGuard (k - (MFctx + MActx + 1)) hjlt
+  | @intro aPre NA MA _ hAmatch hAguard haLift haReplay _ _ haPayload =>
+      obtain ⟨_, reached, active⟩ := nfApp2_guarded_prefix hfuel hfnorm hfpreEval hAmatch hAguard
+      exact first_strong_nf_prefix reached active (hTail haLift ⟨MA, haPayload⟩ haReplay)
 
 theorem nfApp2_nfT_first_strong_payload_replay_nf
     {aTerm resTerm : LF.Term} {aVal resVal fuel fPre fVal aAst : AST}
@@ -10515,74 +9119,10 @@ theorem nfApp2_nfT_first_strong_payload_replay_nf
       (∃ M, eval pTC M aPre = aVal) -> StackReplayablePayload aPre aTerm ->
         FirstStrongPayloadReplayNF resTerm resVal (nfAppT fuel fVal aPre)) :
     FirstStrongPayloadReplayNF resTerm resVal (nfApp2 fuel fPre (nfT fuel aAst)) := by
-  obtain ⟨MF, hMF⟩ := hfpreEval
-  obtain ⟨MFctx, hMFctx, hMFguard⟩ :=
-    cong_eval_nf_wrapper_with_guard (fun f => nfApp2 fuel f (nfT fuel aAst))
-      (fun f => NFActiveShape.app2 fuel f (nfT fuel aAst))
-      (hcong_nfApp2_fun_nfT_tc fuel aAst hfuel) MF hMF hfnorm
   cases hA with
-  | @intro aPre NA MA haenc hAmatch hAguard haLift haReplay _ haPayload =>
-      obtain ⟨MActx, hMActx, hMActxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfApp2 fuel fVal s)
-          (fun s _ => NFActiveShape.app2 fuel fVal s)
-          (hcong_nfApp2_active_tc fuel fVal hfuel hfnorm) NA hAmatch hAguard
-      have htail := hTail haLift ⟨MA, haPayload⟩ haReplay
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard
-          hTailLift hTailReplay hTailFinal hTailPayload =>
-          refine FirstStrongPayloadReplayNF.intro (payload := payloadTail)
-            (N := MFctx + (MActx + (1 + NTail))) (M := MTail)
-            hTailEnc ?_ ?_ hTailLift hTailReplay hTailFinal hTailPayload
-          · have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                nfApp2 fuel fVal (someT aPre) := by
-              exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-            have hroot : eval pTC 1 (nfApp2 fuel fVal (someT aPre)) = nfAppT fuel fVal aPre :=
-              nfApp2_ok_tc fuel fVal aPre
-            have hafterRoot := eval_trans_tc (MFctx + MActx) 1 _ _ _ hafterA hroot
-            have htotal := eval_trans_tc (MFctx + MActx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkF : k < MFctx
-            · exact hMFguard k hkF
-            · have hgeF : MFctx ≤ k := Nat.le_of_not_gt hkF
-              by_cases hkA : k < MFctx + MActx
-              · let j := k - MFctx
-                have hjlt : j < MActx := by
-                  exact Nat.sub_lt_left_of_lt_add hgeF hkA
-                have hkdecomp : k = MFctx + j := by
-                  exact (Nat.add_sub_of_le hgeF).symm
-                subst j
-                rw [hkdecomp]
-                have htotal : eval pTC (MFctx + (k - MFctx)) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                    eval pTC (k - MFctx) (nfApp2 fuel fVal (nfT fuel aAst)) :=
-                  eval_trans_tc MFctx (k - MFctx) _ _ _ hMFctx rfl
-                rw [htotal]
-                exact hMActxGuard (k - MFctx) hjlt
-              · by_cases hkRoot : k = MFctx + MActx
-                · subst k
-                  have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      nfApp2 fuel fVal (someT aPre) := by
-                    exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-                  rw [hafterA]
-                  exact NFActiveShape.app2 fuel fVal (someT aPre)
-                · let j := k - (MFctx + MActx + 1)
-                  have hjlt : j < NTail := by omega
-                  have hkdecomp : k = MFctx + MActx + 1 + j := by omega
-                  subst j
-                  rw [hkdecomp]
-                  have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      nfApp2 fuel fVal (someT aPre) := by
-                    exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-                  have hroot : eval pTC 1 (nfApp2 fuel fVal (someT aPre)) = nfAppT fuel fVal aPre :=
-                    nfApp2_ok_tc fuel fVal aPre
-                  have hafterRoot := eval_trans_tc (MFctx + MActx) 1 _ _ _ hafterA hroot
-                  have htotal : eval pTC (MFctx + MActx + 1 + (k - (MFctx + MActx + 1)))
-                        (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      eval pTC (k - (MFctx + MActx + 1)) (nfAppT fuel fVal aPre) :=
-                    eval_trans_tc (MFctx + MActx + 1) (k - (MFctx + MActx + 1))
-                      _ _ _ hafterRoot rfl
-                  rw [htotal]
-                  exact hTailGuard (k - (MFctx + MActx + 1)) hjlt
+  | @intro aPre NA MA _ hAmatch hAguard haLift haReplay _ haPayload =>
+      obtain ⟨_, reached, active⟩ := nfApp2_guarded_prefix hfuel hfnorm hfpreEval hAmatch hAguard
+      exact first_strong_payload_replay_nf_prefix reached active (hTail haLift ⟨MA, haPayload⟩ haReplay)
 
 theorem nfApp2_nfT_first_strong_of_payload_replay_nf
     {aTerm resTerm : LF.Term} {aVal resVal fuel fPre fVal aAst : AST}
@@ -10593,74 +9133,10 @@ theorem nfApp2_nfT_first_strong_of_payload_replay_nf
       (∃ M, eval pTC M aPre = aVal) -> StackReplayablePayload aPre aTerm ->
         FirstStrongNF resTerm resVal (nfAppT fuel fVal aPre)) :
     FirstStrongNF resTerm resVal (nfApp2 fuel fPre (nfT fuel aAst)) := by
-  obtain ⟨MF, hMF⟩ := hfpreEval
-  obtain ⟨MFctx, hMFctx, hMFguard⟩ :=
-    cong_eval_nf_wrapper_with_guard (fun f => nfApp2 fuel f (nfT fuel aAst))
-      (fun f => NFActiveShape.app2 fuel f (nfT fuel aAst))
-      (hcong_nfApp2_fun_nfT_tc fuel aAst hfuel) MF hMF hfnorm
   cases hA with
-  | @intro aPre NA MA haenc hAmatch hAguard haLift haReplay _ haPayload =>
-      obtain ⟨MActx, hMActx, hMActxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfApp2 fuel fVal s)
-          (fun s _ => NFActiveShape.app2 fuel fVal s)
-          (hcong_nfApp2_active_tc fuel fVal hfuel hfnorm) NA hAmatch hAguard
-      have htail := hTail haLift ⟨MA, haPayload⟩ haReplay
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard
-          hTailLift hTailFinal hTailPayload =>
-          refine FirstStrongNF.intro (payload := payloadTail)
-            (N := MFctx + (MActx + (1 + NTail))) (M := MTail)
-            hTailEnc ?_ ?_ hTailLift hTailFinal hTailPayload
-          · have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                nfApp2 fuel fVal (someT aPre) := by
-              exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-            have hroot : eval pTC 1 (nfApp2 fuel fVal (someT aPre)) = nfAppT fuel fVal aPre :=
-              nfApp2_ok_tc fuel fVal aPre
-            have hafterRoot := eval_trans_tc (MFctx + MActx) 1 _ _ _ hafterA hroot
-            have htotal := eval_trans_tc (MFctx + MActx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkF : k < MFctx
-            · exact hMFguard k hkF
-            · have hgeF : MFctx ≤ k := Nat.le_of_not_gt hkF
-              by_cases hkA : k < MFctx + MActx
-              · let j := k - MFctx
-                have hjlt : j < MActx := by
-                  exact Nat.sub_lt_left_of_lt_add hgeF hkA
-                have hkdecomp : k = MFctx + j := by
-                  exact (Nat.add_sub_of_le hgeF).symm
-                subst j
-                rw [hkdecomp]
-                have htotal : eval pTC (MFctx + (k - MFctx)) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                    eval pTC (k - MFctx) (nfApp2 fuel fVal (nfT fuel aAst)) :=
-                  eval_trans_tc MFctx (k - MFctx) _ _ _ hMFctx rfl
-                rw [htotal]
-                exact hMActxGuard (k - MFctx) hjlt
-              · by_cases hkRoot : k = MFctx + MActx
-                · subst k
-                  have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      nfApp2 fuel fVal (someT aPre) := by
-                    exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-                  rw [hafterA]
-                  exact NFActiveShape.app2 fuel fVal (someT aPre)
-                · let j := k - (MFctx + MActx + 1)
-                  have hjlt : j < NTail := by omega
-                  have hkdecomp : k = MFctx + MActx + 1 + j := by omega
-                  subst j
-                  rw [hkdecomp]
-                  have hafterA : eval pTC (MFctx + MActx) (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      nfApp2 fuel fVal (someT aPre) := by
-                    exact eval_trans_tc MFctx MActx _ _ _ hMFctx hMActx
-                  have hroot : eval pTC 1 (nfApp2 fuel fVal (someT aPre)) = nfAppT fuel fVal aPre :=
-                    nfApp2_ok_tc fuel fVal aPre
-                  have hafterRoot := eval_trans_tc (MFctx + MActx) 1 _ _ _ hafterA hroot
-                  have htotal : eval pTC (MFctx + MActx + 1 + (k - (MFctx + MActx + 1)))
-                        (nfApp2 fuel fPre (nfT fuel aAst)) =
-                      eval pTC (k - (MFctx + MActx + 1)) (nfAppT fuel fVal aPre) :=
-                    eval_trans_tc (MFctx + MActx + 1) (k - (MFctx + MActx + 1))
-                      _ _ _ hafterRoot rfl
-                  rw [htotal]
-                  exact hTailGuard (k - (MFctx + MActx + 1)) hjlt
+  | @intro aPre NA MA _ hAmatch hAguard haLift haReplay _ haPayload =>
+      obtain ⟨_, reached, active⟩ := nfApp2_guarded_prefix hfuel hfnorm hfpreEval hAmatch hAguard
+      exact first_strong_nf_prefix reached active (hTail haLift ⟨MA, haPayload⟩ haReplay)
 
 theorem nfApp1_nfT_first_liftable
     {fTerm resTerm : LF.Term} {fVal resVal fuel aAst fCall : AST}
@@ -10671,43 +9147,9 @@ theorem nfApp1_nfT_first_liftable
         FirstLiftableNF resTerm resVal (nfApp2 fuel fPre (nfT fuel aAst))) :
     FirstLiftableNF resTerm resVal (nfApp1 fuel aAst fCall) := by
   cases hF with
-  | @intro fPre NF MF hfenc hFmatch hFguard hfLift hfPayload =>
-      obtain ⟨MFctx, hMFctx, hMFctxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfApp1 fuel aAst s)
-          (fun s _ => NFActiveShape.app1 fuel aAst s)
-          (hcong_nfApp1_active_tc fuel aAst hfuel haRaw) NF hFmatch hFguard
-      have htail := hTail hfLift ⟨MF, hfPayload⟩
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard hTailLift hTailPayload =>
-          refine FirstLiftableNF.intro (payload := payloadTail)
-            (N := MFctx + (1 + NTail)) (M := MTail) hTailEnc ?_ ?_ hTailLift hTailPayload
-          · have hroot : eval pTC 1 (nfApp1 fuel aAst (someT fPre)) =
-                nfApp2 fuel fPre (nfT fuel aAst) :=
-              nfApp1_ok_tc fuel aAst fPre
-            have hafterRoot := eval_trans_tc MFctx 1 _ _ _ hMFctx hroot
-            have htotal := eval_trans_tc (MFctx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkF : k < MFctx
-            · exact hMFctxGuard k hkF
-            · by_cases hkRoot : k = MFctx
-              · subst k
-                rw [hMFctx]
-                exact NFActiveShape.app1 fuel aAst (someT fPre)
-              · let j := k - (MFctx + 1)
-                have hjlt : j < NTail := by omega
-                have hkdecomp : k = MFctx + 1 + j := by omega
-                subst j
-                rw [hkdecomp]
-                have hroot : eval pTC 1 (nfApp1 fuel aAst (someT fPre)) =
-                    nfApp2 fuel fPre (nfT fuel aAst) :=
-                  nfApp1_ok_tc fuel aAst fPre
-                have hafterRoot := eval_trans_tc MFctx 1 _ _ _ hMFctx hroot
-                have htotal : eval pTC (MFctx + 1 + (k - (MFctx + 1))) (nfApp1 fuel aAst fCall) =
-                    eval pTC (k - (MFctx + 1)) (nfApp2 fuel fPre (nfT fuel aAst)) :=
-                  eval_trans_tc (MFctx + 1) (k - (MFctx + 1)) _ _ _ hafterRoot rfl
-                rw [htotal]
-                exact hTailGuard (k - (MFctx + 1)) hjlt
+  | @intro fPre NF MF _ hFmatch hFguard hfLift hfPayload =>
+      obtain ⟨_, reached, active⟩ := nfApp1_guarded_prefix hfuel haRaw hFmatch hFguard
+      exact first_liftable_nf_prefix reached active (hTail hfLift ⟨MF, hfPayload⟩)
 
 theorem nfApp1_nfT_first_strong_payload_replay
     {fTerm resTerm : LF.Term} {fVal resVal fuel aAst fCall : AST}
@@ -10718,45 +9160,9 @@ theorem nfApp1_nfT_first_strong_payload_replay
         FirstStrongNF resTerm resVal (nfApp2 fuel fPre (nfT fuel aAst))) :
     FirstStrongNF resTerm resVal (nfApp1 fuel aAst fCall) := by
   cases hF with
-  | @intro fPre NF MF hfenc hFmatch hFguard hfLift hfReplay _ _ hfPayload =>
-      obtain ⟨MFctx, hMFctx, hMFctxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfApp1 fuel aAst s)
-          (fun s _ => NFActiveShape.app1 fuel aAst s)
-          (hcong_nfApp1_active_tc fuel aAst hfuel haRaw) NF hFmatch hFguard
-      have htail := hTail hfLift ⟨MF, hfPayload⟩ hfReplay
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard
-          hTailLift hTailFinal hTailPayload =>
-          refine FirstStrongNF.intro (payload := payloadTail)
-            (N := MFctx + (1 + NTail)) (M := MTail)
-            hTailEnc ?_ ?_ hTailLift hTailFinal hTailPayload
-          · have hroot : eval pTC 1 (nfApp1 fuel aAst (someT fPre)) =
-                nfApp2 fuel fPre (nfT fuel aAst) :=
-              nfApp1_ok_tc fuel aAst fPre
-            have hafterRoot := eval_trans_tc MFctx 1 _ _ _ hMFctx hroot
-            have htotal := eval_trans_tc (MFctx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkF : k < MFctx
-            · exact hMFctxGuard k hkF
-            · by_cases hkRoot : k = MFctx
-              · subst k
-                rw [hMFctx]
-                exact NFActiveShape.app1 fuel aAst (someT fPre)
-              · let j := k - (MFctx + 1)
-                have hjlt : j < NTail := by omega
-                have hkdecomp : k = MFctx + 1 + j := by omega
-                subst j
-                rw [hkdecomp]
-                have hroot : eval pTC 1 (nfApp1 fuel aAst (someT fPre)) =
-                    nfApp2 fuel fPre (nfT fuel aAst) :=
-                  nfApp1_ok_tc fuel aAst fPre
-                have hafterRoot := eval_trans_tc MFctx 1 _ _ _ hMFctx hroot
-                have htotal : eval pTC (MFctx + 1 + (k - (MFctx + 1))) (nfApp1 fuel aAst fCall) =
-                    eval pTC (k - (MFctx + 1)) (nfApp2 fuel fPre (nfT fuel aAst)) :=
-                  eval_trans_tc (MFctx + 1) (k - (MFctx + 1)) _ _ _ hafterRoot rfl
-                rw [htotal]
-                exact hTailGuard (k - (MFctx + 1)) hjlt
+  | @intro fPre NF MF _ hFmatch hFguard hfLift hfReplay _ _ hfPayload =>
+      obtain ⟨_, reached, active⟩ := nfApp1_guarded_prefix hfuel haRaw hFmatch hFguard
+      exact first_strong_nf_prefix reached active (hTail hfLift ⟨MF, hfPayload⟩ hfReplay)
 
 theorem nfApp1_nfT_first_strong_payload_replay_nf
     {fTerm resTerm : LF.Term} {fVal resVal fuel aAst fCall : AST}
@@ -10767,45 +9173,9 @@ theorem nfApp1_nfT_first_strong_payload_replay_nf
         FirstStrongPayloadReplayNF resTerm resVal (nfApp2 fuel fPre (nfT fuel aAst))) :
     FirstStrongPayloadReplayNF resTerm resVal (nfApp1 fuel aAst fCall) := by
   cases hF with
-  | @intro fPre NF MF hfenc hFmatch hFguard hfLift hfReplay _ hfPayload =>
-      obtain ⟨MFctx, hMFctx, hMFctxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfApp1 fuel aAst s)
-          (fun s _ => NFActiveShape.app1 fuel aAst s)
-          (hcong_nfApp1_active_tc fuel aAst hfuel haRaw) NF hFmatch hFguard
-      have htail := hTail hfLift ⟨MF, hfPayload⟩ hfReplay
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard
-          hTailLift hTailReplay hTailFinal hTailPayload =>
-          refine FirstStrongPayloadReplayNF.intro (payload := payloadTail)
-            (N := MFctx + (1 + NTail)) (M := MTail)
-            hTailEnc ?_ ?_ hTailLift hTailReplay hTailFinal hTailPayload
-          · have hroot : eval pTC 1 (nfApp1 fuel aAst (someT fPre)) =
-                nfApp2 fuel fPre (nfT fuel aAst) :=
-              nfApp1_ok_tc fuel aAst fPre
-            have hafterRoot := eval_trans_tc MFctx 1 _ _ _ hMFctx hroot
-            have htotal := eval_trans_tc (MFctx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkF : k < MFctx
-            · exact hMFctxGuard k hkF
-            · by_cases hkRoot : k = MFctx
-              · subst k
-                rw [hMFctx]
-                exact NFActiveShape.app1 fuel aAst (someT fPre)
-              · let j := k - (MFctx + 1)
-                have hjlt : j < NTail := by omega
-                have hkdecomp : k = MFctx + 1 + j := by omega
-                subst j
-                rw [hkdecomp]
-                have hroot : eval pTC 1 (nfApp1 fuel aAst (someT fPre)) =
-                    nfApp2 fuel fPre (nfT fuel aAst) :=
-                  nfApp1_ok_tc fuel aAst fPre
-                have hafterRoot := eval_trans_tc MFctx 1 _ _ _ hMFctx hroot
-                have htotal : eval pTC (MFctx + 1 + (k - (MFctx + 1))) (nfApp1 fuel aAst fCall) =
-                    eval pTC (k - (MFctx + 1)) (nfApp2 fuel fPre (nfT fuel aAst)) :=
-                  eval_trans_tc (MFctx + 1) (k - (MFctx + 1)) _ _ _ hafterRoot rfl
-                rw [htotal]
-                exact hTailGuard (k - (MFctx + 1)) hjlt
+  | @intro fPre NF MF _ hFmatch hFguard hfLift hfReplay _ hfPayload =>
+      obtain ⟨_, reached, active⟩ := nfApp1_guarded_prefix hfuel haRaw hFmatch hFguard
+      exact first_strong_payload_replay_nf_prefix reached active (hTail hfLift ⟨MF, hfPayload⟩ hfReplay)
 
 theorem nfApp1_nfT_first_strong_of_payload_replay_nf
     {fTerm resTerm : LF.Term} {fVal resVal fuel aAst fCall : AST}
@@ -10816,45 +9186,9 @@ theorem nfApp1_nfT_first_strong_of_payload_replay_nf
         FirstStrongNF resTerm resVal (nfApp2 fuel fPre (nfT fuel aAst))) :
     FirstStrongNF resTerm resVal (nfApp1 fuel aAst fCall) := by
   cases hF with
-  | @intro fPre NF MF hfenc hFmatch hFguard hfLift hfReplay _ hfPayload =>
-      obtain ⟨MFctx, hMFctx, hMFctxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfApp1 fuel aAst s)
-          (fun s _ => NFActiveShape.app1 fuel aAst s)
-          (hcong_nfApp1_active_tc fuel aAst hfuel haRaw) NF hFmatch hFguard
-      have htail := hTail hfLift ⟨MF, hfPayload⟩ hfReplay
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard
-          hTailLift hTailFinal hTailPayload =>
-          refine FirstStrongNF.intro (payload := payloadTail)
-            (N := MFctx + (1 + NTail)) (M := MTail)
-            hTailEnc ?_ ?_ hTailLift hTailFinal hTailPayload
-          · have hroot : eval pTC 1 (nfApp1 fuel aAst (someT fPre)) =
-                nfApp2 fuel fPre (nfT fuel aAst) :=
-              nfApp1_ok_tc fuel aAst fPre
-            have hafterRoot := eval_trans_tc MFctx 1 _ _ _ hMFctx hroot
-            have htotal := eval_trans_tc (MFctx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkF : k < MFctx
-            · exact hMFctxGuard k hkF
-            · by_cases hkRoot : k = MFctx
-              · subst k
-                rw [hMFctx]
-                exact NFActiveShape.app1 fuel aAst (someT fPre)
-              · let j := k - (MFctx + 1)
-                have hjlt : j < NTail := by omega
-                have hkdecomp : k = MFctx + 1 + j := by omega
-                subst j
-                rw [hkdecomp]
-                have hroot : eval pTC 1 (nfApp1 fuel aAst (someT fPre)) =
-                    nfApp2 fuel fPre (nfT fuel aAst) :=
-                  nfApp1_ok_tc fuel aAst fPre
-                have hafterRoot := eval_trans_tc MFctx 1 _ _ _ hMFctx hroot
-                have htotal : eval pTC (MFctx + 1 + (k - (MFctx + 1))) (nfApp1 fuel aAst fCall) =
-                    eval pTC (k - (MFctx + 1)) (nfApp2 fuel fPre (nfT fuel aAst)) :=
-                  eval_trans_tc (MFctx + 1) (k - (MFctx + 1)) _ _ _ hafterRoot rfl
-                rw [htotal]
-                exact hTailGuard (k - (MFctx + 1)) hjlt
+  | @intro fPre NF MF _ hFmatch hFguard hfLift hfReplay _ hfPayload =>
+      obtain ⟨_, reached, active⟩ := nfApp1_guarded_prefix hfuel haRaw hFmatch hFguard
+      exact first_strong_nf_prefix reached active (hTail hfLift ⟨MF, hfPayload⟩ hfReplay)
 
 theorem nfApp1_nfT_first_replay
     {fTerm resTerm : LF.Term} {fVal resVal fuel aAst fCall : AST}
@@ -10865,45 +9199,9 @@ theorem nfApp1_nfT_first_replay
         FirstReplayNF resTerm resVal (nfApp2 fuel fPre (nfT fuel aAst))) :
     FirstReplayNF resTerm resVal (nfApp1 fuel aAst fCall) := by
   cases hF with
-  | @intro fPre NF MF hfenc hFmatch hFguard hfLift hfReplay _ _ hfPayload =>
-      obtain ⟨MFctx, hMFctx, hMFctxGuard⟩ :=
-        cong_eval_nf_active_with_guard (fun s => nfApp1 fuel aAst s)
-          (fun s _ => NFActiveShape.app1 fuel aAst s)
-          (hcong_nfApp1_active_tc fuel aAst hfuel haRaw) NF hFmatch hFguard
-      have htail := hTail hfLift ⟨MF, hfPayload⟩ hfReplay
-      cases htail with
-      | @intro payloadTail NTail MTail hTailEnc hTailMatch hTailGuard
-          hTailLift hTailReplay hTailFinal hTailFinalReplay hTailPayload =>
-          refine FirstReplayNF.intro (payload := payloadTail)
-            (N := MFctx + (1 + NTail)) (M := MTail) hTailEnc ?_ ?_
-            hTailLift hTailReplay hTailFinal hTailFinalReplay hTailPayload
-          · have hroot : eval pTC 1 (nfApp1 fuel aAst (someT fPre)) =
-                nfApp2 fuel fPre (nfT fuel aAst) :=
-              nfApp1_ok_tc fuel aAst fPre
-            have hafterRoot := eval_trans_tc MFctx 1 _ _ _ hMFctx hroot
-            have htotal := eval_trans_tc (MFctx + 1) NTail _ _ _ hafterRoot hTailMatch
-            simpa [Nat.add_assoc] using htotal
-          · intro k hk
-            by_cases hkF : k < MFctx
-            · exact hMFctxGuard k hkF
-            · by_cases hkRoot : k = MFctx
-              · subst k
-                rw [hMFctx]
-                exact NFActiveShape.app1 fuel aAst (someT fPre)
-              · let j := k - (MFctx + 1)
-                have hjlt : j < NTail := by omega
-                have hkdecomp : k = MFctx + 1 + j := by omega
-                subst j
-                rw [hkdecomp]
-                have hroot : eval pTC 1 (nfApp1 fuel aAst (someT fPre)) =
-                    nfApp2 fuel fPre (nfT fuel aAst) :=
-                  nfApp1_ok_tc fuel aAst fPre
-                have hafterRoot := eval_trans_tc MFctx 1 _ _ _ hMFctx hroot
-                have htotal : eval pTC (MFctx + 1 + (k - (MFctx + 1))) (nfApp1 fuel aAst fCall) =
-                    eval pTC (k - (MFctx + 1)) (nfApp2 fuel fPre (nfT fuel aAst)) :=
-                  eval_trans_tc (MFctx + 1) (k - (MFctx + 1)) _ _ _ hafterRoot rfl
-                rw [htotal]
-                exact hTailGuard (k - (MFctx + 1)) hjlt
+  | @intro fPre NF MF _ hFmatch hFguard hfLift hfReplay _ _ hfPayload =>
+      obtain ⟨_, reached, active⟩ := nfApp1_guarded_prefix hfuel haRaw hFmatch hFguard
+      exact first_replay_nf_prefix reached active (hTail hfLift ⟨MF, hfPayload⟩ hfReplay)
 
 theorem nfT_app_first_liftable
     {fTerm aTerm resTerm : LF.Term} {fVal aVal resVal fuel fAst aAst : AST}
@@ -11050,32 +9348,53 @@ theorem nfT_app_first_strong_of_payload_replay_nf
             intro aPre haLift haEval haReplay
             exact hTail hfLift hfEval hfReplay haLift haEval haReplay)))
 
-theorem nfT_pi_raw_second_first_strong
-    {ATerm BTerm : LF.Term} {Aval Bval fuel Araw Braw Benc : AST}
-    (hfuel : IsNormal pTC fuel)
-    (hBenc : encTyCore? BTerm = some Benc)
-    (hBeval : ∃ M, eval pTC M Braw = Benc)
-    (hA : FirstStrongNF ATerm Aval (nfT fuel Araw))
-    (hB : FirstStrongNF BTerm Bval (nfT fuel Benc)) :
-    FirstStrongNF (.pi ATerm BTerm) (Pi Aval Bval) (nfT (S fuel) (Pi Araw Braw)) := by
-  have hBnorm : IsNormal pTC Benc := isnormal_encTyCore?_tc BTerm Benc hBenc
-  obtain ⟨MB, hMB⟩ := hBeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun B => nfPi1 fuel B (nfT fuel Araw))
-      (fun B => NFActiveShape.pi1 fuel B (nfT fuel Araw))
-      (fun B B' hstep => hcong_nfPi1_raw_nfT_arg_tc fuel B Araw hfuel B' hstep)
-      MB hMB hBnorm
-  have hnext : FirstStrongNF (.pi ATerm BTerm) (Pi Aval Bval)
-      (nfPi1 fuel Benc (nfT fuel Araw)) := by
-    exact FirstLiftableNF.toStrong
-      (nfPi1_nfT_first_liftable (ATerm := ATerm) (BTerm := BTerm)
-        (Aval := Aval) (Bval := Bval) (fuel := fuel) (B := Benc)
-        (Acall := nfT fuel Araw) hfuel hBnorm
-        (FirstStrongNF.toFirstLiftable hA) (FirstStrongNF.toFirstLiftable hB))
-  have htail := first_strong_nf_prefix hMctx hMguard hnext
-  exact first_strong_nf_prepend (nfT_pi_tc fuel Araw Braw)
-    (NFActiveShape.nf (S fuel) (Pi Araw Braw)) htail
+/-- An active root step followed by a guarded child evaluation supplies
+one exact prefix to the wrapped child value. -/
+private theorem eval_nf_wrapped_prefix {call source value : AST} (wrap : AST → AST)
+    (entry : eval pTC 1 call = wrap source) (active : NFActiveShape call)
+    (shape : ∀ s, NFActiveShape (wrap s))
+    (steps : ∀ s s', oneStep pTC s = some s' → oneStep pTC (wrap s) = some (wrap s'))
+    (child : ∃ ticks, eval pTC ticks source = value) (normal : IsNormal pTC value) :
+    ∃ ticks, eval pTC ticks call = wrap value ∧
+      ∀ j, j < ticks → NFActiveShape (eval pTC j call) := by
+  obtain ⟨ticks, reaches⟩ := child
+  obtain ⟨used, wrapped, guard⟩ := cong_eval_nf_wrapper_with_guard wrap shape steps ticks reaches normal
+  have first : ∀ j, j < 1 → NFActiveShape (eval pTC j call) := by
+    intro j inside
+    obtain rfl := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ inside)
+    exact active
+  exact ⟨1 + used, by rw [eval_add, entry, wrapped],
+    GuardedEvaluation.eval_guard_append pTC entry first guard⟩
+
+private theorem nfT_pi_raw_second_prefix {fuel Araw Braw Benc : AST}
+    (hfuel : IsNormal pTC fuel) (evaluated : ∃ M, eval pTC M Braw = Benc)
+    (normal : IsNormal pTC Benc) :
+    ∃ M, eval pTC M (nfT (S fuel) (Pi Araw Braw)) = nfPi1 fuel Benc (nfT fuel Araw) ∧
+      ∀ k, k < M → NFActiveShape (eval pTC k (nfT (S fuel) (Pi Araw Braw))) :=
+  eval_nf_wrapped_prefix (fun value => nfPi1 fuel value (nfT fuel Araw))
+    (nfT_pi_tc fuel Araw Braw) (NFActiveShape.nf (S fuel) (Pi Araw Braw))
+    (fun value => NFActiveShape.pi1 fuel value (nfT fuel Araw))
+    (fun s t step => hcong_nfPi1_raw_nfT_arg_tc fuel s Araw hfuel t step) evaluated normal
+
+private theorem nfT_lam_raw_body_prefix {fuel Araw braw benc : AST}
+    (hfuel : IsNormal pTC fuel) (evaluated : ∃ M, eval pTC M braw = benc)
+    (normal : IsNormal pTC benc) :
+    ∃ M, eval pTC M (nfT (S fuel) (Lam Araw braw)) = nfLam1 fuel benc (nfT fuel Araw) ∧
+      ∀ k, k < M → NFActiveShape (eval pTC k (nfT (S fuel) (Lam Araw braw))) :=
+  eval_nf_wrapped_prefix (fun value => nfLam1 fuel value (nfT fuel Araw))
+    (nfT_lam_tc fuel Araw braw) (NFActiveShape.nf (S fuel) (Lam Araw braw))
+    (fun value => NFActiveShape.lam1 fuel value (nfT fuel Araw))
+    (fun s t step => hcong_nfLam1_raw_nfT_arg_tc fuel s Araw hfuel t step) evaluated normal
+
+private theorem nfT_app_raw_arg_prefix {fuel fraw araw aenc : AST}
+    (hfuel : IsNormal pTC fuel) (evaluated : ∃ M, eval pTC M araw = aenc)
+    (normal : IsNormal pTC aenc) :
+    ∃ M, eval pTC M (nfT (S fuel) (App fraw araw)) = nfApp1 fuel aenc (nfT fuel fraw) ∧
+      ∀ k, k < M → NFActiveShape (eval pTC k (nfT (S fuel) (App fraw araw))) :=
+  eval_nf_wrapped_prefix (fun value => nfApp1 fuel value (nfT fuel fraw))
+    (nfT_app_tc fuel fraw araw) (NFActiveShape.nf (S fuel) (App fraw araw))
+    (fun value => NFActiveShape.app1 fuel value (nfT fuel fraw))
+    (fun s t step => hcong_nfApp1_raw_nfT_arg_tc fuel s fraw hfuel t step) evaluated normal
 
 theorem nfT_pi_raw_second_first_strong_split
     {ATerm BRawTerm BNormTerm : LF.Term} {Aval Bval fuel Araw Braw Benc : AST}
@@ -11086,13 +9405,7 @@ theorem nfT_pi_raw_second_first_strong_split
     (hB : FirstStrongNF BNormTerm Bval (nfT fuel Benc)) :
     FirstStrongNF (.pi ATerm BNormTerm) (Pi Aval Bval) (nfT (S fuel) (Pi Araw Braw)) := by
   have hBrawNorm : IsNormal pTC Benc := isnormal_encTyCore?_tc BRawTerm Benc hBrawEnc
-  obtain ⟨MB, hMB⟩ := hBeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun B => nfPi1 fuel B (nfT fuel Araw))
-      (fun B => NFActiveShape.pi1 fuel B (nfT fuel Araw))
-      (fun B B' hstep => hcong_nfPi1_raw_nfT_arg_tc fuel B Araw hfuel B' hstep)
-      MB hMB hBrawNorm
+  obtain ⟨Mctx, hMctx, hMguard⟩ := nfT_pi_raw_second_prefix hfuel hBeval hBrawNorm
   have hnext : FirstStrongNF (.pi ATerm BNormTerm) (Pi Aval Bval)
       (nfPi1 fuel Benc (nfT fuel Araw)) := by
     exact FirstLiftableNF.toStrong
@@ -11100,9 +9413,18 @@ theorem nfT_pi_raw_second_first_strong_split
         (Aval := Aval) (Bval := Bval) (fuel := fuel) (B := Benc)
         (Acall := nfT fuel Araw) hfuel hBrawNorm
         (FirstStrongNF.toFirstLiftable hA) (FirstStrongNF.toFirstLiftable hB))
-  have htail := first_strong_nf_prefix hMctx hMguard hnext
-  exact first_strong_nf_prepend (nfT_pi_tc fuel Araw Braw)
-    (NFActiveShape.nf (S fuel) (Pi Araw Braw)) htail
+  exact first_strong_nf_prefix hMctx hMguard hnext
+
+theorem nfT_pi_raw_second_first_strong
+    {ATerm BTerm : LF.Term} {Aval Bval fuel Araw Braw Benc : AST}
+    (hfuel : IsNormal pTC fuel)
+    (hBenc : encTyCore? BTerm = some Benc)
+    (hBeval : ∃ M, eval pTC M Braw = Benc)
+    (hA : FirstStrongNF ATerm Aval (nfT fuel Araw))
+    (hB : FirstStrongNF BTerm Bval (nfT fuel Benc)) :
+    FirstStrongNF (.pi ATerm BTerm) (Pi Aval Bval) (nfT (S fuel) (Pi Araw Braw)) :=
+  nfT_pi_raw_second_first_strong_split (BRawTerm := BTerm) (BNormTerm := BTerm)
+    hfuel hBenc hBeval hA hB
 
 theorem replayablePayload_pi_payload_tc {Aval Bpre Bval : AST} {ATerm BTerm : LF.Term}
     (hA : ReplayablePayload Aval ATerm)
@@ -11135,35 +9457,6 @@ theorem replayablePayload_pi_payload_tc {Aval Bpre Bval : AST} {ATerm BTerm : LF
             (Araw := Aval) (Braw := Bpre) (Benc := Bval)
             (isnormal_peano_tc fuelPred) hBenc hBeval hANF hBNF)
 
-theorem nfT_pi_raw_second_first_replay
-    {ATerm BTerm : LF.Term} {Aval Bval fuel Araw Braw Benc : AST}
-    (hfuel : IsNormal pTC fuel)
-    (hBenc : encTyCore? BTerm = some Benc)
-    (hBeval : ∃ M, eval pTC M Braw = Benc)
-    (hA : FirstReplayNF ATerm Aval (nfT fuel Araw))
-    (hB : FirstReplayNF BTerm Bval (nfT fuel Benc))
-    (hPayloadReplay : ∀ {Bpre : AST}, LiftablePayload Bpre BTerm ->
-      (∃ M, eval pTC M Bpre = Bval) -> StackReplayablePayload Bpre BTerm ->
-        StackReplayablePayload (Pi Aval Bpre) (.pi ATerm BTerm))
-    (hFinalReplay : StackReplayablePayload (Pi Aval Bval) (.pi ATerm BTerm)) :
-    FirstReplayNF (.pi ATerm BTerm) (Pi Aval Bval) (nfT (S fuel) (Pi Araw Braw)) := by
-  have hBnorm : IsNormal pTC Benc := isnormal_encTyCore?_tc BTerm Benc hBenc
-  obtain ⟨MB, hMB⟩ := hBeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun B => nfPi1 fuel B (nfT fuel Araw))
-      (fun B => NFActiveShape.pi1 fuel B (nfT fuel Araw))
-      (fun B B' hstep => hcong_nfPi1_raw_nfT_arg_tc fuel B Araw hfuel B' hstep)
-      MB hMB hBnorm
-  have hnext : FirstReplayNF (.pi ATerm BTerm) (Pi Aval Bval)
-      (nfPi1 fuel Benc (nfT fuel Araw)) := by
-    exact nfPi1_nfT_first_replay (ATerm := ATerm) (BTerm := BTerm)
-      (Aval := Aval) (Bval := Bval) (fuel := fuel) (B := Benc)
-      (Acall := nfT fuel Araw) hfuel hBnorm hA hB hPayloadReplay hFinalReplay
-  have htail := first_replay_nf_prefix hMctx hMguard hnext
-  exact first_replay_nf_prepend (nfT_pi_tc fuel Araw Braw)
-    (NFActiveShape.nf (S fuel) (Pi Araw Braw)) htail
-
 theorem nfT_pi_raw_second_first_replay_split
     {ATerm BRawTerm BNormTerm : LF.Term} {Aval Bval fuel Araw Braw Benc : AST}
     (hfuel : IsNormal pTC fuel)
@@ -11177,48 +9470,28 @@ theorem nfT_pi_raw_second_first_replay_split
     (hFinalReplay : StackReplayablePayload (Pi Aval Bval) (.pi ATerm BNormTerm)) :
     FirstReplayNF (.pi ATerm BNormTerm) (Pi Aval Bval) (nfT (S fuel) (Pi Araw Braw)) := by
   have hBrawNorm : IsNormal pTC Benc := isnormal_encTyCore?_tc BRawTerm Benc hBrawEnc
-  obtain ⟨MB, hMB⟩ := hBeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun B => nfPi1 fuel B (nfT fuel Araw))
-      (fun B => NFActiveShape.pi1 fuel B (nfT fuel Araw))
-      (fun B B' hstep => hcong_nfPi1_raw_nfT_arg_tc fuel B Araw hfuel B' hstep)
-      MB hMB hBrawNorm
+  obtain ⟨Mctx, hMctx, hMguard⟩ := nfT_pi_raw_second_prefix hfuel hBeval hBrawNorm
   have hnext : FirstReplayNF (.pi ATerm BNormTerm) (Pi Aval Bval)
       (nfPi1 fuel Benc (nfT fuel Araw)) := by
     exact nfPi1_nfT_first_replay (ATerm := ATerm) (BTerm := BNormTerm)
       (Aval := Aval) (Bval := Bval) (fuel := fuel) (B := Benc)
       (Acall := nfT fuel Araw) hfuel hBrawNorm hA hB hPayloadReplay hFinalReplay
-  have htail := first_replay_nf_prefix hMctx hMguard hnext
-  exact first_replay_nf_prepend (nfT_pi_tc fuel Araw Braw)
-    (NFActiveShape.nf (S fuel) (Pi Araw Braw)) htail
+  exact first_replay_nf_prefix hMctx hMguard hnext
 
-theorem nfT_lam_raw_body_first_strong
-    {ATerm bTerm : LF.Term} {Aval bval fuel Araw braw benc : AST}
+theorem nfT_pi_raw_second_first_replay
+    {ATerm BTerm : LF.Term} {Aval Bval fuel Araw Braw Benc : AST}
     (hfuel : IsNormal pTC fuel)
-    (hbenc : encTyCore? bTerm = some benc)
-    (hbeval : ∃ M, eval pTC M braw = benc)
-    (hA : FirstStrongNF ATerm Aval (nfT fuel Araw))
-    (hb : FirstStrongNF bTerm bval (nfT fuel benc)) :
-    FirstStrongNF (.lam ATerm bTerm) (Lam Aval bval) (nfT (S fuel) (Lam Araw braw)) := by
-  have hbnorm : IsNormal pTC benc := isnormal_encTyCore?_tc bTerm benc hbenc
-  obtain ⟨MB, hMB⟩ := hbeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun b => nfLam1 fuel b (nfT fuel Araw))
-      (fun b => NFActiveShape.lam1 fuel b (nfT fuel Araw))
-      (fun b b' hstep => hcong_nfLam1_raw_nfT_arg_tc fuel b Araw hfuel b' hstep)
-      MB hMB hbnorm
-  have hnext : FirstStrongNF (.lam ATerm bTerm) (Lam Aval bval)
-      (nfLam1 fuel benc (nfT fuel Araw)) := by
-    exact FirstLiftableNF.toStrong
-      (nfLam1_nfT_first_liftable (ATerm := ATerm) (bTerm := bTerm)
-        (Aval := Aval) (bval := bval) (fuel := fuel) (b := benc)
-        (Acall := nfT fuel Araw) hfuel hbnorm
-        (FirstStrongNF.toFirstLiftable hA) (FirstStrongNF.toFirstLiftable hb))
-  have htail := first_strong_nf_prefix hMctx hMguard hnext
-  exact first_strong_nf_prepend (nfT_lam_tc fuel Araw braw)
-    (NFActiveShape.nf (S fuel) (Lam Araw braw)) htail
+    (hBenc : encTyCore? BTerm = some Benc)
+    (hBeval : ∃ M, eval pTC M Braw = Benc)
+    (hA : FirstReplayNF ATerm Aval (nfT fuel Araw))
+    (hB : FirstReplayNF BTerm Bval (nfT fuel Benc))
+    (hPayloadReplay : ∀ {Bpre : AST}, LiftablePayload Bpre BTerm ->
+      (∃ M, eval pTC M Bpre = Bval) -> StackReplayablePayload Bpre BTerm ->
+        StackReplayablePayload (Pi Aval Bpre) (.pi ATerm BTerm))
+    (hFinalReplay : StackReplayablePayload (Pi Aval Bval) (.pi ATerm BTerm)) :
+    FirstReplayNF (.pi ATerm BTerm) (Pi Aval Bval) (nfT (S fuel) (Pi Araw Braw)) :=
+  nfT_pi_raw_second_first_replay_split (BRawTerm := BTerm) (BNormTerm := BTerm)
+    hfuel hBenc hBeval hA hB hPayloadReplay hFinalReplay
 
 theorem nfT_lam_raw_body_first_strong_split
     {ATerm bRawTerm bNormTerm : LF.Term} {Aval bval fuel Araw braw benc : AST}
@@ -11229,13 +9502,7 @@ theorem nfT_lam_raw_body_first_strong_split
     (hb : FirstStrongNF bNormTerm bval (nfT fuel benc)) :
     FirstStrongNF (.lam ATerm bNormTerm) (Lam Aval bval) (nfT (S fuel) (Lam Araw braw)) := by
   have hbrawNorm : IsNormal pTC benc := isnormal_encTyCore?_tc bRawTerm benc hbrawEnc
-  obtain ⟨MB, hMB⟩ := hbeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun b => nfLam1 fuel b (nfT fuel Araw))
-      (fun b => NFActiveShape.lam1 fuel b (nfT fuel Araw))
-      (fun b b' hstep => hcong_nfLam1_raw_nfT_arg_tc fuel b Araw hfuel b' hstep)
-      MB hMB hbrawNorm
+  obtain ⟨Mctx, hMctx, hMguard⟩ := nfT_lam_raw_body_prefix hfuel hbeval hbrawNorm
   have hnext : FirstStrongNF (.lam ATerm bNormTerm) (Lam Aval bval)
       (nfLam1 fuel benc (nfT fuel Araw)) := by
     exact FirstLiftableNF.toStrong
@@ -11243,9 +9510,18 @@ theorem nfT_lam_raw_body_first_strong_split
         (Aval := Aval) (bval := bval) (fuel := fuel) (b := benc)
         (Acall := nfT fuel Araw) hfuel hbrawNorm
         (FirstStrongNF.toFirstLiftable hA) (FirstStrongNF.toFirstLiftable hb))
-  have htail := first_strong_nf_prefix hMctx hMguard hnext
-  exact first_strong_nf_prepend (nfT_lam_tc fuel Araw braw)
-    (NFActiveShape.nf (S fuel) (Lam Araw braw)) htail
+  exact first_strong_nf_prefix hMctx hMguard hnext
+
+theorem nfT_lam_raw_body_first_strong
+    {ATerm bTerm : LF.Term} {Aval bval fuel Araw braw benc : AST}
+    (hfuel : IsNormal pTC fuel)
+    (hbenc : encTyCore? bTerm = some benc)
+    (hbeval : ∃ M, eval pTC M braw = benc)
+    (hA : FirstStrongNF ATerm Aval (nfT fuel Araw))
+    (hb : FirstStrongNF bTerm bval (nfT fuel benc)) :
+    FirstStrongNF (.lam ATerm bTerm) (Lam Aval bval) (nfT (S fuel) (Lam Araw braw)) :=
+  nfT_lam_raw_body_first_strong_split (bRawTerm := bTerm) (bNormTerm := bTerm)
+    hfuel hbenc hbeval hA hb
 
 theorem replayablePayload_lam_payload_tc {Aval bpre bval : AST} {ATerm bTerm : LF.Term}
     (hA : ReplayablePayload Aval ATerm)
@@ -11278,35 +9554,6 @@ theorem replayablePayload_lam_payload_tc {Aval bpre bval : AST} {ATerm bTerm : L
             (Araw := Aval) (braw := bpre) (benc := bval)
             (isnormal_peano_tc fuelPred) hbenc hbeval hANF hbNF)
 
-theorem nfT_lam_raw_body_first_replay
-    {ATerm bTerm : LF.Term} {Aval bval fuel Araw braw benc : AST}
-    (hfuel : IsNormal pTC fuel)
-    (hbenc : encTyCore? bTerm = some benc)
-    (hbeval : ∃ M, eval pTC M braw = benc)
-    (hA : FirstReplayNF ATerm Aval (nfT fuel Araw))
-    (hb : FirstReplayNF bTerm bval (nfT fuel benc))
-    (hPayloadReplay : ∀ {bpre : AST}, LiftablePayload bpre bTerm ->
-      (∃ M, eval pTC M bpre = bval) -> StackReplayablePayload bpre bTerm ->
-        StackReplayablePayload (Lam Aval bpre) (.lam ATerm bTerm))
-    (hFinalReplay : StackReplayablePayload (Lam Aval bval) (.lam ATerm bTerm)) :
-    FirstReplayNF (.lam ATerm bTerm) (Lam Aval bval) (nfT (S fuel) (Lam Araw braw)) := by
-  have hbnorm : IsNormal pTC benc := isnormal_encTyCore?_tc bTerm benc hbenc
-  obtain ⟨MB, hMB⟩ := hbeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun b => nfLam1 fuel b (nfT fuel Araw))
-      (fun b => NFActiveShape.lam1 fuel b (nfT fuel Araw))
-      (fun b b' hstep => hcong_nfLam1_raw_nfT_arg_tc fuel b Araw hfuel b' hstep)
-      MB hMB hbnorm
-  have hnext : FirstReplayNF (.lam ATerm bTerm) (Lam Aval bval)
-      (nfLam1 fuel benc (nfT fuel Araw)) := by
-    exact nfLam1_nfT_first_replay (ATerm := ATerm) (bTerm := bTerm)
-      (Aval := Aval) (bval := bval) (fuel := fuel) (b := benc)
-      (Acall := nfT fuel Araw) hfuel hbnorm hA hb hPayloadReplay hFinalReplay
-  have htail := first_replay_nf_prefix hMctx hMguard hnext
-  exact first_replay_nf_prepend (nfT_lam_tc fuel Araw braw)
-    (NFActiveShape.nf (S fuel) (Lam Araw braw)) htail
-
 theorem nfT_lam_raw_body_first_replay_split
     {ATerm bRawTerm bNormTerm : LF.Term} {Aval bval fuel Araw braw benc : AST}
     (hfuel : IsNormal pTC fuel)
@@ -11320,45 +9567,28 @@ theorem nfT_lam_raw_body_first_replay_split
     (hFinalReplay : StackReplayablePayload (Lam Aval bval) (.lam ATerm bNormTerm)) :
     FirstReplayNF (.lam ATerm bNormTerm) (Lam Aval bval) (nfT (S fuel) (Lam Araw braw)) := by
   have hbrawNorm : IsNormal pTC benc := isnormal_encTyCore?_tc bRawTerm benc hbrawEnc
-  obtain ⟨MB, hMB⟩ := hbeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun b => nfLam1 fuel b (nfT fuel Araw))
-      (fun b => NFActiveShape.lam1 fuel b (nfT fuel Araw))
-      (fun b b' hstep => hcong_nfLam1_raw_nfT_arg_tc fuel b Araw hfuel b' hstep)
-      MB hMB hbrawNorm
+  obtain ⟨Mctx, hMctx, hMguard⟩ := nfT_lam_raw_body_prefix hfuel hbeval hbrawNorm
   have hnext : FirstReplayNF (.lam ATerm bNormTerm) (Lam Aval bval)
       (nfLam1 fuel benc (nfT fuel Araw)) := by
     exact nfLam1_nfT_first_replay (ATerm := ATerm) (bTerm := bNormTerm)
       (Aval := Aval) (bval := bval) (fuel := fuel) (b := benc)
       (Acall := nfT fuel Araw) hfuel hbrawNorm hA hb hPayloadReplay hFinalReplay
-  have htail := first_replay_nf_prefix hMctx hMguard hnext
-  exact first_replay_nf_prepend (nfT_lam_tc fuel Araw braw)
-    (NFActiveShape.nf (S fuel) (Lam Araw braw)) htail
+  exact first_replay_nf_prefix hMctx hMguard hnext
 
-theorem nfT_substT_pi_raw_second_first_strong
-    {ATerm BTerm : LF.Term} {Aval Bval fuel j sAst A B Benc : AST}
+theorem nfT_lam_raw_body_first_replay
+    {ATerm bTerm : LF.Term} {Aval bval fuel Araw braw benc : AST}
     (hfuel : IsNormal pTC fuel)
-    (hBenc : encTyCore? BTerm = some Benc)
-    (hBeval : ∃ M, eval pTC M (substT (S j) (liftT (S Z) Z sAst) B) = Benc)
-    (hA : FirstStrongNF ATerm Aval (nfT fuel (substT j sAst A)))
-    (hB : FirstStrongNF BTerm Bval (nfT fuel Benc)) :
-    FirstStrongNF (.pi ATerm BTerm) (Pi Aval Bval)
-      (nfT (S fuel) (substT j sAst (Pi A B))) := by
-  have hstep : eval pTC 1 (nfT (S fuel) (substT j sAst (Pi A B))) =
-      nfT (S fuel)
-        (Pi (substT j sAst A) (substT (S j) (liftT (S Z) Z sAst) B)) := by
-    simp only [eval,
-      hcong_nfT_s_substT_arg_tc fuel j sAst (Pi A B)
-        (Pi (substT j sAst A) (substT (S j) (liftT (S Z) Z sAst) B))
-        hfuel rfl]
-  exact first_strong_nf_prepend hstep
-    (NFActiveShape.nf (S fuel) (substT j sAst (Pi A B)))
-    (nfT_pi_raw_second_first_strong (ATerm := ATerm) (BTerm := BTerm)
-      (Aval := Aval) (Bval := Bval) (fuel := fuel)
-      (Araw := substT j sAst A)
-      (Braw := substT (S j) (liftT (S Z) Z sAst) B)
-      (Benc := Benc) hfuel hBenc hBeval hA hB)
+    (hbenc : encTyCore? bTerm = some benc)
+    (hbeval : ∃ M, eval pTC M braw = benc)
+    (hA : FirstReplayNF ATerm Aval (nfT fuel Araw))
+    (hb : FirstReplayNF bTerm bval (nfT fuel benc))
+    (hPayloadReplay : ∀ {bpre : AST}, LiftablePayload bpre bTerm ->
+      (∃ M, eval pTC M bpre = bval) -> StackReplayablePayload bpre bTerm ->
+        StackReplayablePayload (Lam Aval bpre) (.lam ATerm bTerm))
+    (hFinalReplay : StackReplayablePayload (Lam Aval bval) (.lam ATerm bTerm)) :
+    FirstReplayNF (.lam ATerm bTerm) (Lam Aval bval) (nfT (S fuel) (Lam Araw braw)) :=
+  nfT_lam_raw_body_first_replay_split (bRawTerm := bTerm) (bNormTerm := bTerm)
+    hfuel hbenc hbeval hA hb hPayloadReplay hFinalReplay
 
 theorem nfT_substT_pi_raw_second_first_strong_split
     {ATerm BRawTerm BNormTerm : LF.Term} {Aval Bval fuel j sAst A B Benc : AST}
@@ -11384,33 +9614,17 @@ theorem nfT_substT_pi_raw_second_first_strong_split
       (Braw := substT (S j) (liftT (S Z) Z sAst) B)
       (Benc := Benc) hfuel hBrawEnc hBeval hA hB)
 
-theorem nfT_substT_pi_raw_second_first_replay
+theorem nfT_substT_pi_raw_second_first_strong
     {ATerm BTerm : LF.Term} {Aval Bval fuel j sAst A B Benc : AST}
     (hfuel : IsNormal pTC fuel)
     (hBenc : encTyCore? BTerm = some Benc)
     (hBeval : ∃ M, eval pTC M (substT (S j) (liftT (S Z) Z sAst) B) = Benc)
-    (hA : FirstReplayNF ATerm Aval (nfT fuel (substT j sAst A)))
-    (hB : FirstReplayNF BTerm Bval (nfT fuel Benc))
-    (hPayloadReplay : ∀ {Bpre : AST}, LiftablePayload Bpre BTerm ->
-      (∃ M, eval pTC M Bpre = Bval) -> StackReplayablePayload Bpre BTerm ->
-        StackReplayablePayload (Pi Aval Bpre) (.pi ATerm BTerm))
-    (hFinalReplay : StackReplayablePayload (Pi Aval Bval) (.pi ATerm BTerm)) :
-    FirstReplayNF (.pi ATerm BTerm) (Pi Aval Bval)
-      (nfT (S fuel) (substT j sAst (Pi A B))) := by
-  have hstep : eval pTC 1 (nfT (S fuel) (substT j sAst (Pi A B))) =
-      nfT (S fuel)
-        (Pi (substT j sAst A) (substT (S j) (liftT (S Z) Z sAst) B)) := by
-    simp only [eval,
-      hcong_nfT_s_substT_arg_tc fuel j sAst (Pi A B)
-        (Pi (substT j sAst A) (substT (S j) (liftT (S Z) Z sAst) B))
-        hfuel rfl]
-  exact first_replay_nf_prepend hstep
-    (NFActiveShape.nf (S fuel) (substT j sAst (Pi A B)))
-    (nfT_pi_raw_second_first_replay (ATerm := ATerm) (BTerm := BTerm)
-      (Aval := Aval) (Bval := Bval) (fuel := fuel)
-      (Araw := substT j sAst A)
-      (Braw := substT (S j) (liftT (S Z) Z sAst) B)
-      (Benc := Benc) hfuel hBenc hBeval hA hB hPayloadReplay hFinalReplay)
+    (hA : FirstStrongNF ATerm Aval (nfT fuel (substT j sAst A)))
+    (hB : FirstStrongNF BTerm Bval (nfT fuel Benc)) :
+    FirstStrongNF (.pi ATerm BTerm) (Pi Aval Bval)
+      (nfT (S fuel) (substT j sAst (Pi A B))) :=
+  nfT_substT_pi_raw_second_first_strong_split (BRawTerm := BTerm) (BNormTerm := BTerm)
+    hfuel hBenc hBeval hA hB
 
 theorem nfT_substT_pi_raw_second_first_replay_split
     {ATerm BRawTerm BNormTerm : LF.Term} {Aval Bval fuel j sAst A B Benc : AST}
@@ -11440,33 +9654,21 @@ theorem nfT_substT_pi_raw_second_first_replay_split
       (Braw := substT (S j) (liftT (S Z) Z sAst) B)
       (Benc := Benc) hfuel hBrawEnc hBeval hA hB hPayloadReplay hFinalReplay)
 
-theorem nfT_substT_lam_raw_body_first_replay
-    {ATerm bTerm : LF.Term} {Aval bval fuel j sAst A b benc : AST}
+theorem nfT_substT_pi_raw_second_first_replay
+    {ATerm BTerm : LF.Term} {Aval Bval fuel j sAst A B Benc : AST}
     (hfuel : IsNormal pTC fuel)
-    (hbenc : encTyCore? bTerm = some benc)
-    (hbeval : ∃ M, eval pTC M (substT (S j) (liftT (S Z) Z sAst) b) = benc)
+    (hBenc : encTyCore? BTerm = some Benc)
+    (hBeval : ∃ M, eval pTC M (substT (S j) (liftT (S Z) Z sAst) B) = Benc)
     (hA : FirstReplayNF ATerm Aval (nfT fuel (substT j sAst A)))
-    (hb : FirstReplayNF bTerm bval (nfT fuel benc))
-    (hPayloadReplay : ∀ {bpre : AST}, LiftablePayload bpre bTerm ->
-      (∃ M, eval pTC M bpre = bval) -> StackReplayablePayload bpre bTerm ->
-        StackReplayablePayload (Lam Aval bpre) (.lam ATerm bTerm))
-    (hFinalReplay : StackReplayablePayload (Lam Aval bval) (.lam ATerm bTerm)) :
-    FirstReplayNF (.lam ATerm bTerm) (Lam Aval bval)
-      (nfT (S fuel) (substT j sAst (Lam A b))) := by
-  have hstep : eval pTC 1 (nfT (S fuel) (substT j sAst (Lam A b))) =
-      nfT (S fuel)
-        (Lam (substT j sAst A) (substT (S j) (liftT (S Z) Z sAst) b)) := by
-    simp only [eval,
-      hcong_nfT_s_substT_arg_tc fuel j sAst (Lam A b)
-        (Lam (substT j sAst A) (substT (S j) (liftT (S Z) Z sAst) b))
-        hfuel rfl]
-  exact first_replay_nf_prepend hstep
-    (NFActiveShape.nf (S fuel) (substT j sAst (Lam A b)))
-    (nfT_lam_raw_body_first_replay (ATerm := ATerm) (bTerm := bTerm)
-      (Aval := Aval) (bval := bval) (fuel := fuel)
-      (Araw := substT j sAst A)
-      (braw := substT (S j) (liftT (S Z) Z sAst) b)
-      (benc := benc) hfuel hbenc hbeval hA hb hPayloadReplay hFinalReplay)
+    (hB : FirstReplayNF BTerm Bval (nfT fuel Benc))
+    (hPayloadReplay : ∀ {Bpre : AST}, LiftablePayload Bpre BTerm ->
+      (∃ M, eval pTC M Bpre = Bval) -> StackReplayablePayload Bpre BTerm ->
+        StackReplayablePayload (Pi Aval Bpre) (.pi ATerm BTerm))
+    (hFinalReplay : StackReplayablePayload (Pi Aval Bval) (.pi ATerm BTerm)) :
+    FirstReplayNF (.pi ATerm BTerm) (Pi Aval Bval)
+      (nfT (S fuel) (substT j sAst (Pi A B))) :=
+  nfT_substT_pi_raw_second_first_replay_split (BRawTerm := BTerm) (BNormTerm := BTerm)
+    hfuel hBenc hBeval hA hB hPayloadReplay hFinalReplay
 
 theorem nfT_substT_lam_raw_body_first_replay_split
     {ATerm bRawTerm bNormTerm : LF.Term} {Aval bval fuel j sAst A b benc : AST}
@@ -11496,29 +9698,21 @@ theorem nfT_substT_lam_raw_body_first_replay_split
       (braw := substT (S j) (liftT (S Z) Z sAst) b)
       (benc := benc) hfuel hbrawEnc hbeval hA hb hPayloadReplay hFinalReplay)
 
-theorem nfT_substT_lam_raw_body_first_strong
+theorem nfT_substT_lam_raw_body_first_replay
     {ATerm bTerm : LF.Term} {Aval bval fuel j sAst A b benc : AST}
     (hfuel : IsNormal pTC fuel)
     (hbenc : encTyCore? bTerm = some benc)
     (hbeval : ∃ M, eval pTC M (substT (S j) (liftT (S Z) Z sAst) b) = benc)
-    (hA : FirstStrongNF ATerm Aval (nfT fuel (substT j sAst A)))
-    (hb : FirstStrongNF bTerm bval (nfT fuel benc)) :
-    FirstStrongNF (.lam ATerm bTerm) (Lam Aval bval)
-      (nfT (S fuel) (substT j sAst (Lam A b))) := by
-  have hstep : eval pTC 1 (nfT (S fuel) (substT j sAst (Lam A b))) =
-      nfT (S fuel)
-        (Lam (substT j sAst A) (substT (S j) (liftT (S Z) Z sAst) b)) := by
-    simp only [eval,
-      hcong_nfT_s_substT_arg_tc fuel j sAst (Lam A b)
-        (Lam (substT j sAst A) (substT (S j) (liftT (S Z) Z sAst) b))
-        hfuel rfl]
-  exact first_strong_nf_prepend hstep
-    (NFActiveShape.nf (S fuel) (substT j sAst (Lam A b)))
-    (nfT_lam_raw_body_first_strong (ATerm := ATerm) (bTerm := bTerm)
-      (Aval := Aval) (bval := bval) (fuel := fuel)
-      (Araw := substT j sAst A)
-      (braw := substT (S j) (liftT (S Z) Z sAst) b)
-      (benc := benc) hfuel hbenc hbeval hA hb)
+    (hA : FirstReplayNF ATerm Aval (nfT fuel (substT j sAst A)))
+    (hb : FirstReplayNF bTerm bval (nfT fuel benc))
+    (hPayloadReplay : ∀ {bpre : AST}, LiftablePayload bpre bTerm ->
+      (∃ M, eval pTC M bpre = bval) -> StackReplayablePayload bpre bTerm ->
+        StackReplayablePayload (Lam Aval bpre) (.lam ATerm bTerm))
+    (hFinalReplay : StackReplayablePayload (Lam Aval bval) (.lam ATerm bTerm)) :
+    FirstReplayNF (.lam ATerm bTerm) (Lam Aval bval)
+      (nfT (S fuel) (substT j sAst (Lam A b))) :=
+  nfT_substT_lam_raw_body_first_replay_split (bRawTerm := bTerm) (bNormTerm := bTerm)
+    hfuel hbenc hbeval hA hb hPayloadReplay hFinalReplay
 
 theorem nfT_substT_lam_raw_body_first_strong_split
     {ATerm bRawTerm bNormTerm : LF.Term} {Aval bval fuel j sAst A b benc : AST}
@@ -11544,44 +9738,17 @@ theorem nfT_substT_lam_raw_body_first_strong_split
       (braw := substT (S j) (liftT (S Z) Z sAst) b)
       (benc := benc) hfuel hbrawEnc hbeval hA hb)
 
-theorem nfT_app_raw_arg_first_strong
-    {fTerm aTerm resTerm : LF.Term} {fVal aVal resVal fuel fraw araw aenc : AST}
+theorem nfT_substT_lam_raw_body_first_strong
+    {ATerm bTerm : LF.Term} {Aval bval fuel j sAst A b benc : AST}
     (hfuel : IsNormal pTC fuel)
-    (haenc : encTyCore? aTerm = some aenc)
-    (haeval : ∃ M, eval pTC M araw = aenc)
-    (hfnorm : IsNormal pTC fVal)
-    (hF : FirstStrongNF fTerm fVal (nfT fuel fraw))
-    (hA : FirstStrongNF aTerm aVal (nfT fuel aenc))
-    (hTail : ∀ {fPre aPre : AST}, LiftablePayload fPre fTerm ->
-      (∃ M, eval pTC M fPre = fVal) -> LiftablePayload aPre aTerm ->
-        (∃ M, eval pTC M aPre = aVal) ->
-          FirstStrongNF resTerm resVal (nfAppT fuel fVal aPre)) :
-    FirstStrongNF resTerm resVal (nfT (S fuel) (App fraw araw)) := by
-  have hanorm : IsNormal pTC aenc := isnormal_encTyCore?_tc aTerm aenc haenc
-  obtain ⟨MA, hMA⟩ := haeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun a => nfApp1 fuel a (nfT fuel fraw))
-      (fun a => NFActiveShape.app1 fuel a (nfT fuel fraw))
-      (fun a a' hstep => hcong_nfApp1_raw_nfT_arg_tc fuel a fraw hfuel a' hstep)
-      MA hMA hanorm
-  have hnext : FirstStrongNF resTerm resVal (nfApp1 fuel aenc (nfT fuel fraw)) := by
-    exact FirstLiftableNF.toStrong
-      (nfApp1_nfT_first_liftable (fTerm := fTerm) (resTerm := resTerm)
-        (fVal := fVal) (resVal := resVal) (fuel := fuel) (aAst := aenc)
-        (fCall := nfT fuel fraw) hfuel hanorm (FirstStrongNF.toFirstLiftable hF)
-        (by
-          intro fPre hfLift hfEval
-          exact nfApp2_nfT_first_liftable (aTerm := aTerm) (resTerm := resTerm)
-            (aVal := aVal) (resVal := resVal) (fuel := fuel) (fPre := fPre)
-            (fVal := fVal) (aAst := aenc) hfuel hfnorm hfEval
-            (FirstStrongNF.toFirstLiftable hA)
-            (by
-              intro aPre haLift haEval
-              exact FirstStrongNF.toFirstLiftable (hTail hfLift hfEval haLift haEval))))
-  have htail := first_strong_nf_prefix hMctx hMguard hnext
-  exact first_strong_nf_prepend (nfT_app_tc fuel fraw araw)
-    (NFActiveShape.nf (S fuel) (App fraw araw)) htail
+    (hbenc : encTyCore? bTerm = some benc)
+    (hbeval : ∃ M, eval pTC M (substT (S j) (liftT (S Z) Z sAst) b) = benc)
+    (hA : FirstStrongNF ATerm Aval (nfT fuel (substT j sAst A)))
+    (hb : FirstStrongNF bTerm bval (nfT fuel benc)) :
+    FirstStrongNF (.lam ATerm bTerm) (Lam Aval bval)
+      (nfT (S fuel) (substT j sAst (Lam A b))) :=
+  nfT_substT_lam_raw_body_first_strong_split (bRawTerm := bTerm) (bNormTerm := bTerm)
+    hfuel hbenc hbeval hA hb
 
 theorem nfT_app_raw_arg_first_strong_split
     {fTerm aRawTerm aNormTerm resTerm : LF.Term} {fVal aVal resVal fuel fraw araw aenc : AST}
@@ -11597,13 +9764,7 @@ theorem nfT_app_raw_arg_first_strong_split
           FirstStrongNF resTerm resVal (nfAppT fuel fVal aPre)) :
     FirstStrongNF resTerm resVal (nfT (S fuel) (App fraw araw)) := by
   have hanorm : IsNormal pTC aenc := isnormal_encTyCore?_tc aRawTerm aenc haRawEnc
-  obtain ⟨MA, hMA⟩ := haeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun a => nfApp1 fuel a (nfT fuel fraw))
-      (fun a => NFActiveShape.app1 fuel a (nfT fuel fraw))
-      (fun a a' hstep => hcong_nfApp1_raw_nfT_arg_tc fuel a fraw hfuel a' hstep)
-      MA hMA hanorm
+  obtain ⟨Mctx, hMctx, hMguard⟩ := nfT_app_raw_arg_prefix hfuel haeval hanorm
   have hnext : FirstStrongNF resTerm resVal (nfApp1 fuel aenc (nfT fuel fraw)) := by
     exact FirstLiftableNF.toStrong
       (nfApp1_nfT_first_liftable (fTerm := fTerm) (resTerm := resTerm)
@@ -11618,9 +9779,23 @@ theorem nfT_app_raw_arg_first_strong_split
             (by
               intro aPre haLift haEval
               exact FirstStrongNF.toFirstLiftable (hTail hfLift hfEval haLift haEval))))
-  have htail := first_strong_nf_prefix hMctx hMguard hnext
-  exact first_strong_nf_prepend (nfT_app_tc fuel fraw araw)
-    (NFActiveShape.nf (S fuel) (App fraw araw)) htail
+  exact first_strong_nf_prefix hMctx hMguard hnext
+
+theorem nfT_app_raw_arg_first_strong
+    {fTerm aTerm resTerm : LF.Term} {fVal aVal resVal fuel fraw araw aenc : AST}
+    (hfuel : IsNormal pTC fuel)
+    (haenc : encTyCore? aTerm = some aenc)
+    (haeval : ∃ M, eval pTC M araw = aenc)
+    (hfnorm : IsNormal pTC fVal)
+    (hF : FirstStrongNF fTerm fVal (nfT fuel fraw))
+    (hA : FirstStrongNF aTerm aVal (nfT fuel aenc))
+    (hTail : ∀ {fPre aPre : AST}, LiftablePayload fPre fTerm ->
+      (∃ M, eval pTC M fPre = fVal) -> LiftablePayload aPre aTerm ->
+        (∃ M, eval pTC M aPre = aVal) ->
+          FirstStrongNF resTerm resVal (nfAppT fuel fVal aPre)) :
+    FirstStrongNF resTerm resVal (nfT (S fuel) (App fraw araw)) :=
+  nfT_app_raw_arg_first_strong_split (aRawTerm := aTerm) (aNormTerm := aTerm)
+    hfuel haenc haeval hfnorm hF hA hTail
 
 theorem nfT_app_raw_arg_first_strong_replay
     {fTerm aTerm resTerm : LF.Term} {fVal aVal resVal fuel fraw araw aenc : AST}
@@ -11660,13 +9835,7 @@ theorem nfT_app_raw_arg_first_strong_of_arg_payload_replay_split
             FirstStrongNF resTerm resVal (nfAppT fuel fVal aPre)) :
     FirstStrongNF resTerm resVal (nfT (S fuel) (App fraw araw)) := by
   have hanorm : IsNormal pTC aenc := isnormal_encTyCore?_tc aRawTerm aenc haRawEnc
-  obtain ⟨MA, hMA⟩ := haeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun a => nfApp1 fuel a (nfT fuel fraw))
-      (fun a => NFActiveShape.app1 fuel a (nfT fuel fraw))
-      (fun a a' hstep => hcong_nfApp1_raw_nfT_arg_tc fuel a fraw hfuel a' hstep)
-      MA hMA hanorm
+  obtain ⟨Mctx, hMctx, hMguard⟩ := nfT_app_raw_arg_prefix hfuel haeval hanorm
   have hnext : FirstStrongNF resTerm resVal (nfApp1 fuel aenc (nfT fuel fraw)) := by
     exact FirstLiftableNF.toStrong
       (nfApp1_nfT_first_liftable (fTerm := fTerm) (resTerm := resTerm)
@@ -11682,47 +9851,7 @@ theorem nfT_app_raw_arg_first_strong_of_arg_payload_replay_split
               (by
                 intro aPre haLift haEval haReplay
                 exact hTail hfLift hfEval haLift haEval haReplay))))
-  have htail := first_strong_nf_prefix hMctx hMguard hnext
-  exact first_strong_nf_prepend (nfT_app_tc fuel fraw araw)
-    (NFActiveShape.nf (S fuel) (App fraw araw)) htail
-
-theorem nfT_app_raw_arg_first_replay
-    {fTerm aTerm resTerm : LF.Term} {fVal aVal resVal fuel fraw araw aenc : AST}
-    (hfuel : IsNormal pTC fuel)
-    (haenc : encTyCore? aTerm = some aenc)
-    (haeval : ∃ M, eval pTC M araw = aenc)
-    (hfnorm : IsNormal pTC fVal)
-    (hF : FirstReplayNF fTerm fVal (nfT fuel fraw))
-    (hA : FirstReplayNF aTerm aVal (nfT fuel aenc))
-    (hTail : ∀ {fPre aPre : AST}, LiftablePayload fPre fTerm ->
-      (∃ M, eval pTC M fPre = fVal) -> StackReplayablePayload fPre fTerm ->
-        LiftablePayload aPre aTerm -> (∃ M, eval pTC M aPre = aVal) ->
-          StackReplayablePayload aPre aTerm ->
-            FirstReplayNF resTerm resVal (nfAppT fuel fVal aPre)) :
-    FirstReplayNF resTerm resVal (nfT (S fuel) (App fraw araw)) := by
-  have hanorm : IsNormal pTC aenc := isnormal_encTyCore?_tc aTerm aenc haenc
-  obtain ⟨MA, hMA⟩ := haeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun a => nfApp1 fuel a (nfT fuel fraw))
-      (fun a => NFActiveShape.app1 fuel a (nfT fuel fraw))
-      (fun a a' hstep => hcong_nfApp1_raw_nfT_arg_tc fuel a fraw hfuel a' hstep)
-      MA hMA hanorm
-  have hnext : FirstReplayNF resTerm resVal (nfApp1 fuel aenc (nfT fuel fraw)) := by
-    exact nfApp1_nfT_first_replay (fTerm := fTerm) (resTerm := resTerm)
-      (fVal := fVal) (resVal := resVal) (fuel := fuel) (aAst := aenc)
-      (fCall := nfT fuel fraw) hfuel hanorm hF
-      (by
-        intro fPre hfLift hfEval hfReplay
-        exact nfApp2_nfT_first_replay (aTerm := aTerm) (resTerm := resTerm)
-          (aVal := aVal) (resVal := resVal) (fuel := fuel) (fPre := fPre)
-          (fVal := fVal) (aAst := aenc) hfuel hfnorm hfEval hA
-          (by
-            intro aPre haLift haEval haReplay
-            exact hTail hfLift hfEval hfReplay haLift haEval haReplay))
-  have htail := first_replay_nf_prefix hMctx hMguard hnext
-  exact first_replay_nf_prepend (nfT_app_tc fuel fraw araw)
-    (NFActiveShape.nf (S fuel) (App fraw araw)) htail
+  exact first_strong_nf_prefix hMctx hMguard hnext
 
 theorem nfT_app_raw_arg_first_replay_split
     {fTerm aRawTerm aNormTerm resTerm : LF.Term} {fVal aVal resVal fuel fraw araw aenc : AST}
@@ -11739,13 +9868,7 @@ theorem nfT_app_raw_arg_first_replay_split
             FirstReplayNF resTerm resVal (nfAppT fuel fVal aPre)) :
     FirstReplayNF resTerm resVal (nfT (S fuel) (App fraw araw)) := by
   have hanorm : IsNormal pTC aenc := isnormal_encTyCore?_tc aRawTerm aenc haRawEnc
-  obtain ⟨MA, hMA⟩ := haeval
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_nf_wrapper_with_guard
-      (fun a => nfApp1 fuel a (nfT fuel fraw))
-      (fun a => NFActiveShape.app1 fuel a (nfT fuel fraw))
-      (fun a a' hstep => hcong_nfApp1_raw_nfT_arg_tc fuel a fraw hfuel a' hstep)
-      MA hMA hanorm
+  obtain ⟨Mctx, hMctx, hMguard⟩ := nfT_app_raw_arg_prefix hfuel haeval hanorm
   have hnext : FirstReplayNF resTerm resVal (nfApp1 fuel aenc (nfT fuel fraw)) := by
     exact nfApp1_nfT_first_replay (fTerm := fTerm) (resTerm := resTerm)
       (fVal := fVal) (resVal := resVal) (fuel := fuel) (aAst := aenc)
@@ -11758,36 +9881,24 @@ theorem nfT_app_raw_arg_first_replay_split
           (by
             intro aPre haLift haEval haReplay
             exact hTail hfLift hfEval hfReplay haLift haEval haReplay))
-  have htail := first_replay_nf_prefix hMctx hMguard hnext
-  exact first_replay_nf_prepend (nfT_app_tc fuel fraw araw)
-    (NFActiveShape.nf (S fuel) (App fraw araw)) htail
+  exact first_replay_nf_prefix hMctx hMguard hnext
 
-theorem nfT_substT_app_raw_arg_first_replay
-    {fTerm aTerm resTerm : LF.Term} {fVal aVal resVal fuel j sAst f a aenc : AST}
+theorem nfT_app_raw_arg_first_replay
+    {fTerm aTerm resTerm : LF.Term} {fVal aVal resVal fuel fraw araw aenc : AST}
     (hfuel : IsNormal pTC fuel)
     (haenc : encTyCore? aTerm = some aenc)
-    (haeval : ∃ M, eval pTC M (substT j sAst a) = aenc)
+    (haeval : ∃ M, eval pTC M araw = aenc)
     (hfnorm : IsNormal pTC fVal)
-    (hF : FirstReplayNF fTerm fVal (nfT fuel (substT j sAst f)))
+    (hF : FirstReplayNF fTerm fVal (nfT fuel fraw))
     (hA : FirstReplayNF aTerm aVal (nfT fuel aenc))
     (hTail : ∀ {fPre aPre : AST}, LiftablePayload fPre fTerm ->
       (∃ M, eval pTC M fPre = fVal) -> StackReplayablePayload fPre fTerm ->
         LiftablePayload aPre aTerm -> (∃ M, eval pTC M aPre = aVal) ->
           StackReplayablePayload aPre aTerm ->
             FirstReplayNF resTerm resVal (nfAppT fuel fVal aPre)) :
-    FirstReplayNF resTerm resVal
-      (nfT (S fuel) (substT j sAst (App f a))) := by
-  have hstep : eval pTC 1 (nfT (S fuel) (substT j sAst (App f a))) =
-      nfT (S fuel) (App (substT j sAst f) (substT j sAst a)) := by
-    simp only [eval,
-      hcong_nfT_s_substT_arg_tc fuel j sAst (App f a)
-        (App (substT j sAst f) (substT j sAst a)) hfuel rfl]
-  exact first_replay_nf_prepend hstep
-    (NFActiveShape.nf (S fuel) (substT j sAst (App f a)))
-    (nfT_app_raw_arg_first_replay (fTerm := fTerm) (aTerm := aTerm)
-      (resTerm := resTerm) (fVal := fVal) (aVal := aVal) (resVal := resVal)
-      (fuel := fuel) (fraw := substT j sAst f) (araw := substT j sAst a)
-      (aenc := aenc) hfuel haenc haeval hfnorm hF hA hTail)
+    FirstReplayNF resTerm resVal (nfT (S fuel) (App fraw araw)) :=
+  nfT_app_raw_arg_first_replay_split (aRawTerm := aTerm) (aNormTerm := aTerm)
+    hfuel haenc haeval hfnorm hF hA hTail
 
 theorem nfT_substT_app_raw_arg_first_replay_split
     {fTerm aRawTerm aNormTerm resTerm : LF.Term} {fVal aVal resVal fuel j sAst f a aenc : AST}
@@ -11817,6 +9928,24 @@ theorem nfT_substT_app_raw_arg_first_replay_split
       (fVal := fVal) (aVal := aVal) (resVal := resVal)
       (fuel := fuel) (fraw := substT j sAst f) (araw := substT j sAst a)
       (aenc := aenc) hfuel haRawEnc haeval hfnorm hF hA hTail)
+
+theorem nfT_substT_app_raw_arg_first_replay
+    {fTerm aTerm resTerm : LF.Term} {fVal aVal resVal fuel j sAst f a aenc : AST}
+    (hfuel : IsNormal pTC fuel)
+    (haenc : encTyCore? aTerm = some aenc)
+    (haeval : ∃ M, eval pTC M (substT j sAst a) = aenc)
+    (hfnorm : IsNormal pTC fVal)
+    (hF : FirstReplayNF fTerm fVal (nfT fuel (substT j sAst f)))
+    (hA : FirstReplayNF aTerm aVal (nfT fuel aenc))
+    (hTail : ∀ {fPre aPre : AST}, LiftablePayload fPre fTerm ->
+      (∃ M, eval pTC M fPre = fVal) -> StackReplayablePayload fPre fTerm ->
+        LiftablePayload aPre aTerm -> (∃ M, eval pTC M aPre = aVal) ->
+          StackReplayablePayload aPre aTerm ->
+            FirstReplayNF resTerm resVal (nfAppT fuel fVal aPre)) :
+    FirstReplayNF resTerm resVal
+      (nfT (S fuel) (substT j sAst (App f a))) :=
+  nfT_substT_app_raw_arg_first_replay_split (aRawTerm := aTerm) (aNormTerm := aTerm)
+    hfuel haenc haeval hfnorm hF hA hTail
 
 theorem nfT_substT_app_raw_arg_first_strong_of_arg_payload_replay_split
     {fTerm aRawTerm aNormTerm resTerm : LF.Term} {fVal aVal resVal fuel j sAst f a aenc : AST}
@@ -11914,59 +10043,38 @@ theorem nfAppT_nfApp_first_liftable
                   (fTerm := LF.Term.con x) (aTerm := aNF) (aVal := aVal)
                   hfenc' hflift haenc halift haeval)
       | pi A B =>
-          simp [encTyCore?] at hfenc
-          cases hA : encTyCore? A with
-          | none => simp [hA] at hfenc
-          | some AAst =>
-              cases hB : encTyCore? B with
-              | none => simp [hA, hB] at hfenc
-              | some BAst =>
-                  simp [hA, hB] at hfenc
-                  subst fVal
-                  refine ⟨App (Pi AAst BAst) aVal, ?_⟩
-                  have hfenc' : encTyCore? (.pi A B) = some (Pi AAst BAst) := by
-                    simp [encTyCore?, hA, hB]
-                  simpa [peano, LFTyping.nfApp] using
-                    (nfAppT_wrap_first_liftable
-                      (hroot := nfAppT_pi_fall_tc (peano fuelPred) AAst BAst aPre)
-                      (fTerm := LF.Term.pi A B) (aTerm := aNF) (aVal := aVal)
-                      hfenc' hflift haenc halift haeval)
+          obtain ⟨AAst, BAst, hA, hB, rfl⟩ :=
+            (encTyCore_binary_some (encTyCore_pi_bind A B)).mp hfenc
+          refine ⟨App (Pi AAst BAst) aVal, ?_⟩
+          have hfenc' : encTyCore? (.pi A B) = some (Pi AAst BAst) := by
+            simp [encTyCore?, hA, hB]
+          simpa [peano, LFTyping.nfApp] using
+            (nfAppT_wrap_first_liftable
+              (hroot := nfAppT_pi_fall_tc (peano fuelPred) AAst BAst aPre)
+              (fTerm := LF.Term.pi A B) (aTerm := aNF) (aVal := aVal)
+              hfenc' hflift haenc halift haeval)
       | lam A body =>
-          simp [encTyCore?] at hfenc
-          cases hA : encTyCore? A with
-          | none => simp [hA] at hfenc
-          | some AAst =>
-              cases hbody : encTyCore? body with
-              | none => simp [hA, hbody] at hfenc
-              | some bodyAst =>
-                  simp [hA, hbody] at hfenc
-                  subst fVal
-                  obtain ⟨resVal, hnext⟩ :=
-                    hBeta (fuelPred := fuelPred) (A := A) (body := body)
-                      (AAst := AAst) (bodyAst := bodyAst) rfl rfl hA hbody
-                  refine ⟨resVal, ?_⟩
-                  simpa [peano, LFTyping.nfApp, LFTyping.subst0] using
-                    (nfAppT_beta_prepend_first_liftable
-                      (fuel := peano fuelPred) (A := AAst) (body := bodyAst)
-                      (aPre := aPre) hnext)
+          obtain ⟨AAst, bodyAst, hA, hbody, rfl⟩ :=
+            (encTyCore_binary_some (encTyCore_lam_bind A body)).mp hfenc
+          obtain ⟨resVal, hnext⟩ :=
+            hBeta (fuelPred := fuelPred) (A := A) (body := body)
+              (AAst := AAst) (bodyAst := bodyAst) rfl rfl hA hbody
+          refine ⟨resVal, ?_⟩
+          simpa [peano, LFTyping.nfApp, LFTyping.subst0] using
+            (nfAppT_beta_prepend_first_liftable
+              (fuel := peano fuelPred) (A := AAst) (body := bodyAst)
+              (aPre := aPre) hnext)
       | app f a =>
-          simp [encTyCore?] at hfenc
-          cases hf : encTyCore? f with
-          | none => simp [hf] at hfenc
-          | some fAst =>
-              cases ha : encTyCore? a with
-              | none => simp [hf, ha] at hfenc
-              | some aAst =>
-                  simp [hf, ha] at hfenc
-                  subst fVal
-                  refine ⟨App (App fAst aAst) aVal, ?_⟩
-                  have hfenc' : encTyCore? (.app f a) = some (App fAst aAst) := by
-                    simp [encTyCore?, hf, ha]
-                  simpa [peano, LFTyping.nfApp] using
-                    (nfAppT_wrap_first_liftable
-                      (hroot := nfAppT_app_fall_tc (peano fuelPred) fAst aAst aPre)
-                      (fTerm := LF.Term.app f a) (aTerm := aNF) (aVal := aVal)
-                      hfenc' hflift haenc halift haeval)
+          obtain ⟨fAst, aAst, hf, ha, rfl⟩ :=
+            (encTyCore_binary_some (encTyCore_app_bind f a)).mp hfenc
+          refine ⟨App (App fAst aAst) aVal, ?_⟩
+          have hfenc' : encTyCore? (.app f a) = some (App fAst aAst) := by
+            simp [encTyCore?, hf, ha]
+          simpa [peano, LFTyping.nfApp] using
+            (nfAppT_wrap_first_liftable
+              (hroot := nfAppT_app_fall_tc (peano fuelPred) fAst aAst aPre)
+              (fTerm := LF.Term.app f a) (aTerm := aNF) (aVal := aVal)
+              hfenc' hflift haenc halift haeval)
 
 theorem nfAppT_nfApp_first_strong
     (fuelNat : Nat) (fNF aNF : LF.Term) (fVal aPre aVal : AST)
@@ -12108,63 +10216,42 @@ theorem nfAppT_nfApp_first_replay
                   (fTerm := LF.Term.con x) (aTerm := aNF) (aVal := aVal)
                   hfenc' hflift haenc halift haeval hPayloadReplay hFinalReplay)
       | pi A B =>
-          simp [encTyCore?] at hfenc
-          cases hA : encTyCore? A with
-          | none => simp [hA] at hfenc
-          | some AAst =>
-              cases hB : encTyCore? B with
-              | none => simp [hA, hB] at hfenc
-              | some BAst =>
-                  simp [hA, hB] at hfenc
-                  subst fVal
-                  refine ⟨App (Pi AAst BAst) aVal, ?_⟩
-                  have hfenc' : encTyCore? (.pi A B) = some (Pi AAst BAst) := by
-                    simp [encTyCore?, hA, hB]
-                  obtain ⟨hPayloadReplay, hFinalReplay⟩ :=
-                    hWrapReplay (fTerm := LF.Term.pi A B) (fAst := Pi AAst BAst) hfenc'
-                  simpa [peano, LFTyping.nfApp] using
-                    (nfAppT_wrap_first_replay
-                      (hroot := nfAppT_pi_fall_tc (peano fuelPred) AAst BAst aPre)
-                      (fTerm := LF.Term.pi A B) (aTerm := aNF) (aVal := aVal)
-                      hfenc' hflift haenc halift haeval hPayloadReplay hFinalReplay)
+          obtain ⟨AAst, BAst, hA, hB, rfl⟩ :=
+            (encTyCore_binary_some (encTyCore_pi_bind A B)).mp hfenc
+          refine ⟨App (Pi AAst BAst) aVal, ?_⟩
+          have hfenc' : encTyCore? (.pi A B) = some (Pi AAst BAst) := by
+            simp [encTyCore?, hA, hB]
+          obtain ⟨hPayloadReplay, hFinalReplay⟩ :=
+            hWrapReplay (fTerm := LF.Term.pi A B) (fAst := Pi AAst BAst) hfenc'
+          simpa [peano, LFTyping.nfApp] using
+            (nfAppT_wrap_first_replay
+              (hroot := nfAppT_pi_fall_tc (peano fuelPred) AAst BAst aPre)
+              (fTerm := LF.Term.pi A B) (aTerm := aNF) (aVal := aVal)
+              hfenc' hflift haenc halift haeval hPayloadReplay hFinalReplay)
       | lam A body =>
-          simp [encTyCore?] at hfenc
-          cases hA : encTyCore? A with
-          | none => simp [hA] at hfenc
-          | some AAst =>
-              cases hbody : encTyCore? body with
-              | none => simp [hA, hbody] at hfenc
-              | some bodyAst =>
-                  simp [hA, hbody] at hfenc
-                  subst fVal
-                  obtain ⟨resVal, hnext⟩ :=
-                    hBeta (fuelPred := fuelPred) (A := A) (body := body)
-                      (AAst := AAst) (bodyAst := bodyAst) rfl rfl hA hbody haReplay
-                  refine ⟨resVal, ?_⟩
-                  simpa [peano, LFTyping.nfApp, LFTyping.subst0] using
-                    (nfAppT_beta_prepend_first_replay
-                      (fuel := peano fuelPred) (A := AAst) (body := bodyAst)
-                      (aPre := aPre) hnext)
+          obtain ⟨AAst, bodyAst, hA, hbody, rfl⟩ :=
+            (encTyCore_binary_some (encTyCore_lam_bind A body)).mp hfenc
+          obtain ⟨resVal, hnext⟩ :=
+            hBeta (fuelPred := fuelPred) (A := A) (body := body)
+              (AAst := AAst) (bodyAst := bodyAst) rfl rfl hA hbody haReplay
+          refine ⟨resVal, ?_⟩
+          simpa [peano, LFTyping.nfApp, LFTyping.subst0] using
+            (nfAppT_beta_prepend_first_replay
+              (fuel := peano fuelPred) (A := AAst) (body := bodyAst)
+              (aPre := aPre) hnext)
       | app f a =>
-          simp [encTyCore?] at hfenc
-          cases hf : encTyCore? f with
-          | none => simp [hf] at hfenc
-          | some fAst =>
-              cases ha : encTyCore? a with
-              | none => simp [hf, ha] at hfenc
-              | some aAst =>
-                  simp [hf, ha] at hfenc
-                  subst fVal
-                  refine ⟨App (App fAst aAst) aVal, ?_⟩
-                  have hfenc' : encTyCore? (.app f a) = some (App fAst aAst) := by
-                    simp [encTyCore?, hf, ha]
-                  obtain ⟨hPayloadReplay, hFinalReplay⟩ :=
-                    hWrapReplay (fTerm := LF.Term.app f a) (fAst := App fAst aAst) hfenc'
-                  simpa [peano, LFTyping.nfApp] using
-                    (nfAppT_wrap_first_replay
-                      (hroot := nfAppT_app_fall_tc (peano fuelPred) fAst aAst aPre)
-                      (fTerm := LF.Term.app f a) (aTerm := aNF) (aVal := aVal)
-                      hfenc' hflift haenc halift haeval hPayloadReplay hFinalReplay)
+          obtain ⟨fAst, aAst, hf, ha, rfl⟩ :=
+            (encTyCore_binary_some (encTyCore_app_bind f a)).mp hfenc
+          refine ⟨App (App fAst aAst) aVal, ?_⟩
+          have hfenc' : encTyCore? (.app f a) = some (App fAst aAst) := by
+            simp [encTyCore?, hf, ha]
+          obtain ⟨hPayloadReplay, hFinalReplay⟩ :=
+            hWrapReplay (fTerm := LF.Term.app f a) (fAst := App fAst aAst) hfenc'
+          simpa [peano, LFTyping.nfApp] using
+            (nfAppT_wrap_first_replay
+              (hroot := nfAppT_app_fall_tc (peano fuelPred) fAst aAst aPre)
+              (fTerm := LF.Term.app f a) (aTerm := aNF) (aVal := aVal)
+              hfenc' hflift haenc halift haeval hPayloadReplay hFinalReplay)
 
 theorem nfAppT_nfApp_first_strong_payload_replay_nf
     (fuelNat : Nat) (fNF aNF : LF.Term) (fVal aPre aVal : AST)
@@ -12255,66 +10342,45 @@ theorem nfAppT_nfApp_first_strong_payload_replay_nf
                     (fTerm := LF.Term.con x) (aTerm := aNF) (aVal := aVal)
                     hfenc' hflift haenc halift haeval hPayloadReplay hFinalReplay)
       | pi A B =>
-          simp [encTyCore?] at hfenc
-          cases hA : encTyCore? A with
-          | none => simp [hA] at hfenc
-          | some AAst =>
-              cases hB : encTyCore? B with
-              | none => simp [hA, hB] at hfenc
-              | some BAst =>
-                  simp [hA, hB] at hfenc
-                  subst fVal
-                  refine ⟨App (Pi AAst BAst) aVal, ?_⟩
-                  have hfenc' : encTyCore? (.pi A B) = some (Pi AAst BAst) := by
-                    simp [encTyCore?, hA, hB]
-                  obtain ⟨hPayloadReplay, hFinalReplay⟩ :=
-                    hWrapReplay (fTerm := LF.Term.pi A B) (fAst := Pi AAst BAst) hfenc'
-                  exact FirstReplayNF.toStrongPayloadReplay <| by
-                    simpa [peano, LFTyping.nfApp] using
-                      (nfAppT_wrap_first_replay
-                        (hroot := nfAppT_pi_fall_tc (peano fuelPred) AAst BAst aPre)
-                        (fTerm := LF.Term.pi A B) (aTerm := aNF) (aVal := aVal)
-                        hfenc' hflift haenc halift haeval hPayloadReplay hFinalReplay)
+          obtain ⟨AAst, BAst, hA, hB, rfl⟩ :=
+            (encTyCore_binary_some (encTyCore_pi_bind A B)).mp hfenc
+          refine ⟨App (Pi AAst BAst) aVal, ?_⟩
+          have hfenc' : encTyCore? (.pi A B) = some (Pi AAst BAst) := by
+            simp [encTyCore?, hA, hB]
+          obtain ⟨hPayloadReplay, hFinalReplay⟩ :=
+            hWrapReplay (fTerm := LF.Term.pi A B) (fAst := Pi AAst BAst) hfenc'
+          exact FirstReplayNF.toStrongPayloadReplay <| by
+            simpa [peano, LFTyping.nfApp] using
+              (nfAppT_wrap_first_replay
+                (hroot := nfAppT_pi_fall_tc (peano fuelPred) AAst BAst aPre)
+                (fTerm := LF.Term.pi A B) (aTerm := aNF) (aVal := aVal)
+                hfenc' hflift haenc halift haeval hPayloadReplay hFinalReplay)
       | lam A body =>
-          simp [encTyCore?] at hfenc
-          cases hA : encTyCore? A with
-          | none => simp [hA] at hfenc
-          | some AAst =>
-              cases hbody : encTyCore? body with
-              | none => simp [hA, hbody] at hfenc
-              | some bodyAst =>
-                  simp [hA, hbody] at hfenc
-                  subst fVal
-                  obtain ⟨resVal, hnext⟩ :=
-                    hBeta (fuelPred := fuelPred) (A := A) (body := body)
-                      (AAst := AAst) (bodyAst := bodyAst) rfl rfl hA hbody haReplay
-                  refine ⟨resVal, ?_⟩
-                  simpa [peano, LFTyping.nfApp, LFTyping.subst0] using
-                    (first_strong_payload_replay_nf_prepend
-                      (nfAppT_beta_tc (peano fuelPred) AAst bodyAst aPre)
-                      (NFActiveShape.appT (S (peano fuelPred)) (Lam AAst bodyAst) aPre)
-                      hnext)
+          obtain ⟨AAst, bodyAst, hA, hbody, rfl⟩ :=
+            (encTyCore_binary_some (encTyCore_lam_bind A body)).mp hfenc
+          obtain ⟨resVal, hnext⟩ :=
+            hBeta (fuelPred := fuelPred) (A := A) (body := body)
+              (AAst := AAst) (bodyAst := bodyAst) rfl rfl hA hbody haReplay
+          refine ⟨resVal, ?_⟩
+          simpa [peano, LFTyping.nfApp, LFTyping.subst0] using
+            (first_strong_payload_replay_nf_prepend
+              (nfAppT_beta_tc (peano fuelPred) AAst bodyAst aPre)
+              (NFActiveShape.appT (S (peano fuelPred)) (Lam AAst bodyAst) aPre)
+              hnext)
       | app f a =>
-          simp [encTyCore?] at hfenc
-          cases hf : encTyCore? f with
-          | none => simp [hf] at hfenc
-          | some fAst =>
-              cases ha : encTyCore? a with
-              | none => simp [hf, ha] at hfenc
-              | some aAst =>
-                  simp [hf, ha] at hfenc
-                  subst fVal
-                  refine ⟨App (App fAst aAst) aVal, ?_⟩
-                  have hfenc' : encTyCore? (.app f a) = some (App fAst aAst) := by
-                    simp [encTyCore?, hf, ha]
-                  obtain ⟨hPayloadReplay, hFinalReplay⟩ :=
-                    hWrapReplay (fTerm := LF.Term.app f a) (fAst := App fAst aAst) hfenc'
-                  exact FirstReplayNF.toStrongPayloadReplay <| by
-                    simpa [peano, LFTyping.nfApp] using
-                      (nfAppT_wrap_first_replay
-                        (hroot := nfAppT_app_fall_tc (peano fuelPred) fAst aAst aPre)
-                        (fTerm := LF.Term.app f a) (aTerm := aNF) (aVal := aVal)
-                        hfenc' hflift haenc halift haeval hPayloadReplay hFinalReplay)
+          obtain ⟨fAst, aAst, hf, ha, rfl⟩ :=
+            (encTyCore_binary_some (encTyCore_app_bind f a)).mp hfenc
+          refine ⟨App (App fAst aAst) aVal, ?_⟩
+          have hfenc' : encTyCore? (.app f a) = some (App fAst aAst) := by
+            simp [encTyCore?, hf, ha]
+          obtain ⟨hPayloadReplay, hFinalReplay⟩ :=
+            hWrapReplay (fTerm := LF.Term.app f a) (fAst := App fAst aAst) hfenc'
+          exact FirstReplayNF.toStrongPayloadReplay <| by
+            simpa [peano, LFTyping.nfApp] using
+              (nfAppT_wrap_first_replay
+                (hroot := nfAppT_app_fall_tc (peano fuelPred) fAst aAst aPre)
+                (fTerm := LF.Term.app f a) (aTerm := aNF) (aVal := aVal)
+                hfenc' hflift haenc halift haeval hPayloadReplay hFinalReplay)
 
 theorem substT_encTyCore_sim_tc :
     ∀ (body : LF.Term) (bodyAst : AST) (j : Nat) (sAst : AST) (sTerm : LF.Term),
@@ -12363,92 +10429,71 @@ theorem substT_encTyCore_sim_tc :
           · exact substT_con_tc (peano j) sAst k
   | pi A B ihA ihB =>
       intro bodyAst j sAst sTerm h hs
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some B' =>
-              simp [hA, hB] at h
-              subst bodyAst
-              obtain ⟨Av, NA, hAenc, hAe⟩ := ihA A' j sAst sTerm hA hs
-              obtain ⟨Bv, NB, hBenc, hBe⟩ := ihB B' (j + 1) (liftT (S Z) Z sAst)
-                (LFTyping.lift 1 0 sTerm) hB (liftablePayload_lift1 hs)
-              have hBcall : eval pTC NB
-                  (substT (S (peano j)) (liftT (S Z) Z sAst) B') = Bv := by
-                simpa [peano] using hBe
-              have hBenc' : encTyCore? (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) B) =
-                  some Bv := hBenc
-              have htail : ReducesToEncTyCore
-                  (Pi (substT (peano j) sAst A') (substT (S (peano j)) (liftT (S Z) Z sAst) B'))
-                  (.pi (LFTyping.subst j sTerm A)
-                    (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) B)) :=
-                reduces_pi_tc ⟨Av, NA, hAenc, hAe⟩ ⟨Bv, NB, hBenc', hBcall⟩
-              rcases htail with ⟨v, Ntail, henc, htailEval⟩
-              refine ⟨v, 1 + Ntail, ?_, ?_⟩
-              · simpa [LFTyping.subst, encTyCore?] using henc
-              · have hstep : eval pTC 1 (substT (peano j) sAst (Pi A' B')) =
-                    Pi (substT (peano j) sAst A')
-                      (substT (S (peano j)) (liftT (S Z) Z sAst) B') := by
-                  exact substT_pi_tc (peano j) sAst A' B'
-                exact eval_trans_tc 1 Ntail _ _ _ hstep htailEval
+      obtain ⟨A', B', hA, hB, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_pi_bind A B)).mp h
+      obtain ⟨Av, NA, hAenc, hAe⟩ := ihA A' j sAst sTerm hA hs
+      obtain ⟨Bv, NB, hBenc, hBe⟩ := ihB B' (j + 1) (liftT (S Z) Z sAst)
+        (LFTyping.lift 1 0 sTerm) hB (liftablePayload_lift1 hs)
+      have hBcall : eval pTC NB
+          (substT (S (peano j)) (liftT (S Z) Z sAst) B') = Bv := by
+        simpa [peano] using hBe
+      have hBenc' : encTyCore? (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) B) =
+          some Bv := hBenc
+      have htail : ReducesToEncTyCore
+          (Pi (substT (peano j) sAst A') (substT (S (peano j)) (liftT (S Z) Z sAst) B'))
+          (.pi (LFTyping.subst j sTerm A)
+            (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) B)) :=
+        reduces_pi_tc ⟨Av, NA, hAenc, hAe⟩ ⟨Bv, NB, hBenc', hBcall⟩
+      rcases htail with ⟨v, Ntail, henc, htailEval⟩
+      refine ⟨v, 1 + Ntail, ?_, ?_⟩
+      · simpa [LFTyping.subst, encTyCore?] using henc
+      · have hstep : eval pTC 1 (substT (peano j) sAst (Pi A' B')) =
+            Pi (substT (peano j) sAst A')
+              (substT (S (peano j)) (liftT (S Z) Z sAst) B') := by
+          exact substT_pi_tc (peano j) sAst A' B'
+        exact eval_trans_tc 1 Ntail _ _ _ hstep htailEval
   | lam A b ihA ihb =>
       intro bodyAst j sAst sTerm h hs
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some b' =>
-              simp [hA, hb] at h
-              subst bodyAst
-              obtain ⟨Av, NA, hAenc, hAe⟩ := ihA A' j sAst sTerm hA hs
-              obtain ⟨bv, NB, hbenc, hbe⟩ := ihb b' (j + 1) (liftT (S Z) Z sAst)
-                (LFTyping.lift 1 0 sTerm) hb (liftablePayload_lift1 hs)
-              have hbcall : eval pTC NB
-                  (substT (S (peano j)) (liftT (S Z) Z sAst) b') = bv := by
-                simpa [peano] using hbe
-              have hbenc' : encTyCore? (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) b) =
-                  some bv := hbenc
-              have htail : ReducesToEncTyCore
-                  (Lam (substT (peano j) sAst A') (substT (S (peano j)) (liftT (S Z) Z sAst) b'))
-                  (.lam (LFTyping.subst j sTerm A)
-                    (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) b)) :=
-                reduces_lam_tc ⟨Av, NA, hAenc, hAe⟩ ⟨bv, NB, hbenc', hbcall⟩
-              rcases htail with ⟨v, Ntail, henc, htailEval⟩
-              refine ⟨v, 1 + Ntail, ?_, ?_⟩
-              · simpa [LFTyping.subst, encTyCore?] using henc
-              · have hstep : eval pTC 1 (substT (peano j) sAst (Lam A' b')) =
-                    Lam (substT (peano j) sAst A')
-                      (substT (S (peano j)) (liftT (S Z) Z sAst) b') := by
-                  exact substT_lam_tc (peano j) sAst A' b'
-                exact eval_trans_tc 1 Ntail _ _ _ hstep htailEval
+      obtain ⟨A', b', hA, hb, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_lam_bind A b)).mp h
+      obtain ⟨Av, NA, hAenc, hAe⟩ := ihA A' j sAst sTerm hA hs
+      obtain ⟨bv, NB, hbenc, hbe⟩ := ihb b' (j + 1) (liftT (S Z) Z sAst)
+        (LFTyping.lift 1 0 sTerm) hb (liftablePayload_lift1 hs)
+      have hbcall : eval pTC NB
+          (substT (S (peano j)) (liftT (S Z) Z sAst) b') = bv := by
+        simpa [peano] using hbe
+      have hbenc' : encTyCore? (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) b) =
+          some bv := hbenc
+      have htail : ReducesToEncTyCore
+          (Lam (substT (peano j) sAst A') (substT (S (peano j)) (liftT (S Z) Z sAst) b'))
+          (.lam (LFTyping.subst j sTerm A)
+            (LFTyping.subst (j + 1) (LFTyping.lift 1 0 sTerm) b)) :=
+        reduces_lam_tc ⟨Av, NA, hAenc, hAe⟩ ⟨bv, NB, hbenc', hbcall⟩
+      rcases htail with ⟨v, Ntail, henc, htailEval⟩
+      refine ⟨v, 1 + Ntail, ?_, ?_⟩
+      · simpa [LFTyping.subst, encTyCore?] using henc
+      · have hstep : eval pTC 1 (substT (peano j) sAst (Lam A' b')) =
+            Lam (substT (peano j) sAst A')
+              (substT (S (peano j)) (liftT (S Z) Z sAst) b') := by
+          exact substT_lam_tc (peano j) sAst A' b'
+        exact eval_trans_tc 1 Ntail _ _ _ hstep htailEval
   | app f a ihf iha =>
       intro bodyAst j sAst sTerm h hs
-      simp [encTyCore?] at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some f' =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some a' =>
-              simp [hf, ha] at h
-              subst bodyAst
-              obtain ⟨fv, NF, hfenc, hfe⟩ := ihf f' j sAst sTerm hf hs
-              obtain ⟨av, NA, haenc, hae⟩ := iha a' j sAst sTerm ha hs
-              have htail : ReducesToEncTyCore
-                  (App (substT (peano j) sAst f') (substT (peano j) sAst a'))
-                  (.app (LFTyping.subst j sTerm f) (LFTyping.subst j sTerm a)) :=
-                reduces_app_tc ⟨fv, NF, hfenc, hfe⟩ ⟨av, NA, haenc, hae⟩
-              rcases htail with ⟨v, Ntail, henc, htailEval⟩
-              refine ⟨v, 1 + Ntail, ?_, ?_⟩
-              · simpa [LFTyping.subst, encTyCore?] using henc
-              · have hstep : eval pTC 1 (substT (peano j) sAst (App f' a')) =
-                    App (substT (peano j) sAst f') (substT (peano j) sAst a') := by
-                  exact substT_app_tc (peano j) sAst f' a'
-                exact eval_trans_tc 1 Ntail _ _ _ hstep htailEval
+      obtain ⟨f', a', hf, ha, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_app_bind f a)).mp h
+      obtain ⟨fv, NF, hfenc, hfe⟩ := ihf f' j sAst sTerm hf hs
+      obtain ⟨av, NA, haenc, hae⟩ := iha a' j sAst sTerm ha hs
+      have htail : ReducesToEncTyCore
+          (App (substT (peano j) sAst f') (substT (peano j) sAst a'))
+          (.app (LFTyping.subst j sTerm f) (LFTyping.subst j sTerm a)) :=
+        reduces_app_tc ⟨fv, NF, hfenc, hfe⟩ ⟨av, NA, haenc, hae⟩
+      rcases htail with ⟨v, Ntail, henc, htailEval⟩
+      refine ⟨v, 1 + Ntail, ?_, ?_⟩
+      · simpa [LFTyping.subst, encTyCore?] using henc
+      · have hstep : eval pTC 1 (substT (peano j) sAst (App f' a')) =
+            App (substT (peano j) sAst f') (substT (peano j) sAst a') := by
+          exact substT_app_tc (peano j) sAst f' a'
+        exact eval_trans_tc 1 Ntail _ _ _ hstep htailEval
 
 theorem isnormal_encTy_tc (t : LF.Term) : IsNormal pTC (encTy t) := by
   unfold encTy encTy?
@@ -12490,103 +10535,82 @@ theorem liftT_encTyCore_sim_tc :
           · exact liftT_con_tc (peano d) (peano c) k
   | pi A B ihA ihB =>
       intro u d c h
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some B' =>
-              simp [hA, hB] at h
-              subst u
-              obtain ⟨Av, NA, hAlift, hAe⟩ := ihA A' d c hA
-              obtain ⟨Bv, NB, hBlift, hBe⟩ := ihB B' d (Nat.succ c) hB
-              have hBlift' : encTyCore? (LFTyping.lift d (c + 1) B) = some Bv := by
-                rw [Nat.add_one]
-                exact hBlift
-              have hAnorm : IsNormal pTC Av :=
-                isnormal_encTyCore?_tc (LFTyping.lift d c A) Av hAlift
-              have hBnorm : IsNormal pTC Bv :=
-                isnormal_encTyCore?_tc (LFTyping.lift d (c + 1) B) Bv hBlift'
-              obtain ⟨MA, hMA⟩ :=
-                cong_eval_tc (fun s => Pi s (liftT (peano d) (S (peano c)) B'))
-                  (hcong_Pi1_tc (liftT (peano d) (S (peano c)) B')) NA hAe hAnorm
-              obtain ⟨MB, hMB⟩ :=
-                cong_eval_tc (fun s => Pi Av s) (hcong_Pi2_tc Av hAnorm) NB hBe hBnorm
-              refine ⟨Pi Av Bv, (1 + MA) + MB, ?_, ?_⟩
-              · change encTyCore? (.pi (LFTyping.lift d c A) (LFTyping.lift d (c + 1) B)) =
-                  some (Pi Av Bv)
-                simp only [encTyCore?, hAlift, hBlift']
-              · have hstep : eval pTC 1 (liftT (peano d) (peano c) (Pi A' B')) =
-                    Pi (liftT (peano d) (peano c) A') (liftT (peano d) (S (peano c)) B') := by
-                  exact liftT_pi_tc (peano d) (peano c) A' B'
-                have hleft := eval_trans_tc 1 MA _ _ _ hstep hMA
-                exact eval_trans_tc (1 + MA) MB _ _ _ hleft hMB
+      obtain ⟨A', B', hA, hB, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_pi_bind A B)).mp h
+      obtain ⟨Av, NA, hAlift, hAe⟩ := ihA A' d c hA
+      obtain ⟨Bv, NB, hBlift, hBe⟩ := ihB B' d (Nat.succ c) hB
+      have hBlift' : encTyCore? (LFTyping.lift d (c + 1) B) = some Bv := by
+        rw [Nat.add_one]
+        exact hBlift
+      have hAnorm : IsNormal pTC Av :=
+        isnormal_encTyCore?_tc (LFTyping.lift d c A) Av hAlift
+      have hBnorm : IsNormal pTC Bv :=
+        isnormal_encTyCore?_tc (LFTyping.lift d (c + 1) B) Bv hBlift'
+      obtain ⟨MA, hMA⟩ :=
+        cong_eval_tc (fun s => Pi s (liftT (peano d) (S (peano c)) B'))
+          (hcong_Pi1_tc (liftT (peano d) (S (peano c)) B')) NA hAe hAnorm
+      obtain ⟨MB, hMB⟩ :=
+        cong_eval_tc (fun s => Pi Av s) (hcong_Pi2_tc Av hAnorm) NB hBe hBnorm
+      refine ⟨Pi Av Bv, (1 + MA) + MB, ?_, ?_⟩
+      · change encTyCore? (.pi (LFTyping.lift d c A) (LFTyping.lift d (c + 1) B)) =
+          some (Pi Av Bv)
+        simp only [encTyCore?, hAlift, hBlift']
+      · have hstep : eval pTC 1 (liftT (peano d) (peano c) (Pi A' B')) =
+            Pi (liftT (peano d) (peano c) A') (liftT (peano d) (S (peano c)) B') := by
+          exact liftT_pi_tc (peano d) (peano c) A' B'
+        have hleft := eval_trans_tc 1 MA _ _ _ hstep hMA
+        exact eval_trans_tc (1 + MA) MB _ _ _ hleft hMB
   | lam A b ihA ihb =>
       intro u d c h
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some b' =>
-              simp [hA, hb] at h
-              subst u
-              obtain ⟨Av, NA, hAlift, hAe⟩ := ihA A' d c hA
-              obtain ⟨bv, NB, hblift, hbe⟩ := ihb b' d (Nat.succ c) hb
-              have hblift' : encTyCore? (LFTyping.lift d (c + 1) b) = some bv := by
-                rw [Nat.add_one]
-                exact hblift
-              have hAnorm : IsNormal pTC Av :=
-                isnormal_encTyCore?_tc (LFTyping.lift d c A) Av hAlift
-              have hbnorm : IsNormal pTC bv :=
-                isnormal_encTyCore?_tc (LFTyping.lift d (c + 1) b) bv hblift'
-              obtain ⟨MA, hMA⟩ :=
-                cong_eval_tc (fun s => Lam s (liftT (peano d) (S (peano c)) b'))
-                  (hcong_Lam1_tc (liftT (peano d) (S (peano c)) b')) NA hAe hAnorm
-              obtain ⟨MB, hMB⟩ :=
-                cong_eval_tc (fun s => Lam Av s) (hcong_Lam2_tc Av hAnorm) NB hbe hbnorm
-              refine ⟨Lam Av bv, (1 + MA) + MB, ?_, ?_⟩
-              · change encTyCore? (.lam (LFTyping.lift d c A) (LFTyping.lift d (c + 1) b)) =
-                  some (Lam Av bv)
-                simp only [encTyCore?, hAlift, hblift']
-              · have hstep : eval pTC 1 (liftT (peano d) (peano c) (Lam A' b')) =
-                    Lam (liftT (peano d) (peano c) A') (liftT (peano d) (S (peano c)) b') := by
-                  exact liftT_lam_tc (peano d) (peano c) A' b'
-                have hleft := eval_trans_tc 1 MA _ _ _ hstep hMA
-                exact eval_trans_tc (1 + MA) MB _ _ _ hleft hMB
+      obtain ⟨A', b', hA, hb, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_lam_bind A b)).mp h
+      obtain ⟨Av, NA, hAlift, hAe⟩ := ihA A' d c hA
+      obtain ⟨bv, NB, hblift, hbe⟩ := ihb b' d (Nat.succ c) hb
+      have hblift' : encTyCore? (LFTyping.lift d (c + 1) b) = some bv := by
+        rw [Nat.add_one]
+        exact hblift
+      have hAnorm : IsNormal pTC Av :=
+        isnormal_encTyCore?_tc (LFTyping.lift d c A) Av hAlift
+      have hbnorm : IsNormal pTC bv :=
+        isnormal_encTyCore?_tc (LFTyping.lift d (c + 1) b) bv hblift'
+      obtain ⟨MA, hMA⟩ :=
+        cong_eval_tc (fun s => Lam s (liftT (peano d) (S (peano c)) b'))
+          (hcong_Lam1_tc (liftT (peano d) (S (peano c)) b')) NA hAe hAnorm
+      obtain ⟨MB, hMB⟩ :=
+        cong_eval_tc (fun s => Lam Av s) (hcong_Lam2_tc Av hAnorm) NB hbe hbnorm
+      refine ⟨Lam Av bv, (1 + MA) + MB, ?_, ?_⟩
+      · change encTyCore? (.lam (LFTyping.lift d c A) (LFTyping.lift d (c + 1) b)) =
+          some (Lam Av bv)
+        simp only [encTyCore?, hAlift, hblift']
+      · have hstep : eval pTC 1 (liftT (peano d) (peano c) (Lam A' b')) =
+            Lam (liftT (peano d) (peano c) A') (liftT (peano d) (S (peano c)) b') := by
+          exact liftT_lam_tc (peano d) (peano c) A' b'
+        have hleft := eval_trans_tc 1 MA _ _ _ hstep hMA
+        exact eval_trans_tc (1 + MA) MB _ _ _ hleft hMB
   | app f a ihf iha =>
       intro u d c h
-      simp [encTyCore?] at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some f' =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some a' =>
-              simp [hf, ha] at h
-              subst u
-              obtain ⟨fv, NF, hflift, hfe⟩ := ihf f' d c hf
-              obtain ⟨av, NA, halift, hae⟩ := iha a' d c ha
-              have hfnorm : IsNormal pTC fv :=
-                isnormal_encTyCore?_tc (LFTyping.lift d c f) fv hflift
-              have hanorm : IsNormal pTC av :=
-                isnormal_encTyCore?_tc (LFTyping.lift d c a) av halift
-              obtain ⟨MF, hMF⟩ :=
-                cong_eval_tc (fun s => App s (liftT (peano d) (peano c) a'))
-                  (hcong_App1_tc (liftT (peano d) (peano c) a')) NF hfe hfnorm
-              obtain ⟨MA, hMA⟩ :=
-                cong_eval_tc (fun s => App fv s) (hcong_App2_tc fv hfnorm) NA hae hanorm
-              refine ⟨App fv av, (1 + MF) + MA, ?_, ?_⟩
-              · change encTyCore? (.app (LFTyping.lift d c f) (LFTyping.lift d c a)) =
-                  some (App fv av)
-                simp only [encTyCore?, hflift, halift]
-              · have hstep : eval pTC 1 (liftT (peano d) (peano c) (App f' a')) =
-                    App (liftT (peano d) (peano c) f') (liftT (peano d) (peano c) a') := by
-                  exact liftT_app_tc (peano d) (peano c) f' a'
-                have hleft := eval_trans_tc 1 MF _ _ _ hstep hMF
-                exact eval_trans_tc (1 + MF) MA _ _ _ hleft hMA
+      obtain ⟨f', a', hf, ha, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_app_bind f a)).mp h
+      obtain ⟨fv, NF, hflift, hfe⟩ := ihf f' d c hf
+      obtain ⟨av, NA, halift, hae⟩ := iha a' d c ha
+      have hfnorm : IsNormal pTC fv :=
+        isnormal_encTyCore?_tc (LFTyping.lift d c f) fv hflift
+      have hanorm : IsNormal pTC av :=
+        isnormal_encTyCore?_tc (LFTyping.lift d c a) av halift
+      obtain ⟨MF, hMF⟩ :=
+        cong_eval_tc (fun s => App s (liftT (peano d) (peano c) a'))
+          (hcong_App1_tc (liftT (peano d) (peano c) a')) NF hfe hfnorm
+      obtain ⟨MA, hMA⟩ :=
+        cong_eval_tc (fun s => App fv s) (hcong_App2_tc fv hfnorm) NA hae hanorm
+      refine ⟨App fv av, (1 + MF) + MA, ?_, ?_⟩
+      · change encTyCore? (.app (LFTyping.lift d c f) (LFTyping.lift d c a)) =
+          some (App fv av)
+        simp only [encTyCore?, hflift, halift]
+      · have hstep : eval pTC 1 (liftT (peano d) (peano c) (App f' a')) =
+            App (liftT (peano d) (peano c) f') (liftT (peano d) (peano c) a') := by
+          exact liftT_app_tc (peano d) (peano c) f' a'
+        have hleft := eval_trans_tc 1 MF _ _ _ hstep hMF
+        exact eval_trans_tc (1 + MF) MA _ _ _ hleft hMA
 
 def EncodableTerm (t : LF.Term) : Prop :=
   ∃ u, encTyCore? t = some u
@@ -12771,16 +10795,9 @@ theorem nf_nfApp_corpus_encodable : ∀ fuel : Nat,
         | pi A B =>
             obtain ⟨fu, hfu⟩ := hf
             obtain ⟨au, hau⟩ := ha
-            simp [encTyCore?] at hfu
-            cases hA : encTyCore? A with
-            | none => simp [hA] at hfu
-            | some Au =>
-                cases hB : encTyCore? B with
-                | none => simp [hA, hB] at hfu
-                | some Bu =>
-                    simp [hA, hB] at hfu
-                    subst fu
-                    exact ⟨App (Pi Au Bu) au, by simp [LFTyping.nfApp, encTyCore?, hA, hB, hau]⟩
+            obtain ⟨Au, Bu, hA, hB, rfl⟩ :=
+              (encTyCore_binary_some (encTyCore_pi_bind A B)).mp hfu
+            exact ⟨App (Pi Au Bu) au, by simp [LFTyping.nfApp, encTyCore?, hA, hB, hau]⟩
         | lam A body =>
             obtain ⟨fu, hfu⟩ := hf
             simp [encTyCore?] at hfu
@@ -12797,16 +10814,9 @@ theorem nf_nfApp_corpus_encodable : ∀ fuel : Nat,
         | app g b =>
             obtain ⟨fu, hfu⟩ := hf
             obtain ⟨au, hau⟩ := ha
-            simp [encTyCore?] at hfu
-            cases hg : encTyCore? g with
-            | none => simp [hg] at hfu
-            | some gu =>
-                cases hb : encTyCore? b with
-                | none => simp [hg, hb] at hfu
-                | some bu =>
-                    simp [hg, hb] at hfu
-                    subst fu
-                    exact ⟨App (App gu bu) au, by simp [LFTyping.nfApp, encTyCore?, hg, hb, hau]⟩
+            obtain ⟨gu, bu, hg, hb, rfl⟩ :=
+              (encTyCore_binary_some (encTyCore_app_bind g b)).mp hfu
+            exact ⟨App (App gu bu) au, by simp [LFTyping.nfApp, encTyCore?, hg, hb, hau]⟩
 
 theorem nf_corpus_encodable {fuel : Nat} {t : LF.Term}
     (h : EncodableTerm t) :
@@ -13154,86 +11164,17 @@ theorem cong_eval_internTerm_child_open_with_guard :
         (∀ k, k < N -> InternTermChildOpen (eval pTC k s)) ->
           ∃ M,
             eval pTC M (internTerm s) = internTerm v ∧
-              ∀ k, k < M -> InternActiveShape (eval pTC k (internTerm s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h _
-      simp only [eval] at h
-      subst v
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v h hguard
-      simp only [eval] at h
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at h
-          subst v
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at h
-          have hopen : InternTermChildOpen s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguard' :
-              ∀ k, k < n -> InternTermChildOpen (eval pTC k s') := by
-            intro k hk
-            have hk' : Nat.succ k < Nat.succ n := Nat.succ_lt_succ hk
-            simpa only [eval, hstep] using hguard (Nat.succ k) hk'
-          obtain ⟨M, hM, hMguard⟩ := ih h hguard'
-          refine ⟨M + 1, ?_, ?_⟩
-          · simp only [eval, hcong_internTerm_child_open_tc hopen hstep]
-            exact hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using InternActiveShape.term s
-            | succ k =>
-                have hkM : k < M := by
-                  exact Nat.succ_lt_succ_iff.mp (by
-                    simpa only [Nat.add_one] using hk)
-                have htotal : eval pTC (Nat.succ k) (internTerm s) =
-                    eval pTC k (internTerm s') := by
-                  have hone : eval pTC 1 (internTerm s) = internTerm s' := by
-                    simp only [eval, hcong_internTerm_child_open_tc hopen hstep]
-                  have h := eval_trans_tc 1 k (internTerm s) (internTerm s')
-                    (eval pTC k (internTerm s')) hone rfl
-                  simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-                rw [htotal]
-                exact hMguard k hkM
+              ∀ k, k < M -> InternActiveShape (eval pTC k (internTerm s)) :=
+  GuardedEvaluation.eval_with_guard pTC pTC internTerm InternTermChildOpen InternActiveShape
+    (fun s _ => .term s) (fun _ _ => hcong_internTerm_child_open_tc)
 
 theorem cong_eval_intern_active (F : AST -> AST)
     (hcong : ∀ s s', InternActiveShape s -> oneStep pTC s = some s' ->
       oneStep pTC (F s) = some (F s')) :
     ∀ (N : Nat) {s v : AST}, eval pTC N s = v ->
       (∀ k, k < N -> InternActiveShape (eval pTC k s)) ->
-        ∃ M, eval pTC M (F s) = F v := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h _
-      simp only [eval] at h
-      subst h
-      exact ⟨0, rfl⟩
-  | succ n ih =>
-      intro s v h hguard
-      simp only [eval] at h
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at h
-          subst h
-          exact ⟨0, rfl⟩
-      | some s' =>
-          rw [hstep] at h
-          have hsactive : InternActiveShape s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguard' : ∀ k, k < n -> InternActiveShape (eval pTC k s') := by
-            intro k hk
-            have hk' : k + 1 < n + 1 := Nat.succ_lt_succ hk
-            simpa only [eval, hstep] using hguard (k + 1) hk'
-          obtain ⟨M, hM⟩ := ih h hguard'
-          refine ⟨M + 1, ?_⟩
-          simp only [eval, hcong s s' hsactive hstep]
-          exact hM
+        ∃ M, eval pTC M (F s) = F v :=
+  GuardedEvaluation.eval_result pTC pTC F InternActiveShape hcong
 
 theorem cong_eval_intern_wrapper_with_guard (F : AST -> AST)
     (hwrap : ∀ s, InternActiveShape (F s))
@@ -13241,44 +11182,8 @@ theorem cong_eval_intern_wrapper_with_guard (F : AST -> AST)
       oneStep pTC (F s) = some (F s')) :
     ∀ (N : Nat) {s v : AST}, eval pTC N s = v ->
       ∃ M, eval pTC M (F s) = F v ∧
-        ∀ k, k < M -> InternActiveShape (eval pTC k (F s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h
-      simp only [eval] at h
-      subst v
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v h
-      simp only [eval] at h
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at h
-          subst v
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at h
-          obtain ⟨M, hM, hMguard⟩ := ih h
-          refine ⟨1 + M, ?_, ?_⟩
-          · have hstepWrap : eval pTC 1 (F s) = F s' := by
-              simp only [eval, hcong s s' hstep]
-            exact eval_trans_tc 1 M _ _ _ hstepWrap hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using hwrap s
-            | succ k =>
-                have hkM : k < M := by
-                  simpa only [Nat.one_add, Nat.succ_lt_succ_iff] using hk
-                have hstepWrap : eval pTC 1 (F s) = F s' := by
-                  simp only [eval, hcong s s' hstep]
-                have hshift : eval pTC (Nat.succ k) (F s) = eval pTC k (F s') := by
-                  have h := eval_trans_tc 1 k (F s) (F s') (eval pTC k (F s'))
-                    hstepWrap rfl
-                  simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-                rw [hshift]
-                exact hMguard k hkM
+        ∀ k, k < M -> InternActiveShape (eval pTC k (F s)) :=
+  GuardedEvaluation.eval_with_wrapper pTC pTC F InternActiveShape hwrap hcong
 
 theorem good_cong_eval_intern_wrapper_with_guard (F : AST -> AST)
     (hwrap : ∀ s, InternActiveShape (F s))
@@ -13286,44 +11191,11 @@ theorem good_cong_eval_intern_wrapper_with_guard (F : AST -> AST)
       oneStep pTC (F s) = some (F s')) :
     ∀ (N : Nat) {s v : AST}, ResolveGoodTC s -> eval pTC N s = v ->
       ∃ M, eval pTC M (F s) = F v ∧
-        ∀ k, k < M -> InternActiveShape (eval pTC k (F s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v _ h
-      simp only [eval] at h
-      subst v
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v hgood h
-      simp only [eval] at h
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at h
-          subst v
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at h
-          obtain ⟨M, hM, hMguard⟩ := ih (good_step_tc hgood hstep) h
-          refine ⟨1 + M, ?_, ?_⟩
-          · have hstepWrap : eval pTC 1 (F s) = F s' := by
-              simp only [eval, hcong hgood hstep]
-            exact eval_trans_tc 1 M _ _ _ hstepWrap hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using hwrap s
-            | succ k =>
-                have hkM : k < M := by
-                  simpa only [Nat.one_add, Nat.succ_lt_succ_iff] using hk
-                have hstepWrap : eval pTC 1 (F s) = F s' := by
-                  simp only [eval, hcong hgood hstep]
-                have hshift : eval pTC (Nat.succ k) (F s) = eval pTC k (F s') := by
-                  have h := eval_trans_tc 1 k (F s) (F s') (eval pTC k (F s'))
-                    hstepWrap rfl
-                  simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-                rw [hshift]
-                exact hMguard k hkM
+        ∀ k, k < M -> InternActiveShape (eval pTC k (F s)) :=
+  fun N _ _ good evaluated =>
+    GuardedEvaluation.eval_with_guard pTC pTC F ResolveGoodTC InternActiveShape
+      (fun s _ => hwrap s) (fun _ _ => hcong) N evaluated (fun k _ =>
+        GuardedEvaluation.eval_invariant pTC ResolveGoodTC (fun _ _ safe next => good_step_tc safe next) good k)
 
 theorem cong_eval_intern_active_with_guard (F : AST -> AST)
     (hwrap : ∀ s, InternActiveShape s -> InternActiveShape (F s))
@@ -13332,46 +11204,8 @@ theorem cong_eval_intern_active_with_guard (F : AST -> AST)
     ∀ (N : Nat) {s v : AST}, eval pTC N s = v ->
       (∀ k, k < N -> InternActiveShape (eval pTC k s)) ->
         ∃ M, eval pTC M (F s) = F v ∧
-          ∀ k, k < M -> InternActiveShape (eval pTC k (F s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h _
-      simp only [eval] at h
-      subst h
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v h hguard
-      simp only [eval] at h
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at h
-          subst h
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at h
-          have hsactive : InternActiveShape s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguard' : ∀ k, k < n -> InternActiveShape (eval pTC k s') := by
-            intro k hk
-            have hk' : k + 1 < n + 1 := Nat.succ_lt_succ hk
-            simpa only [eval, hstep] using hguard (k + 1) hk'
-          obtain ⟨M, hM, hMguard⟩ := ih h hguard'
-          refine ⟨M + 1, ?_, ?_⟩
-          · simp only [eval, hcong s s' hsactive hstep]
-            exact hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using hwrap s hsactive
-            | succ k =>
-                have hkM : k < M := by
-                  exact Nat.succ_lt_succ_iff.mp (by
-                    simpa only [Nat.add_one] using hk)
-                have htotal : eval pTC (Nat.succ k) (F s) = eval pTC k (F s') := by
-                  simp only [eval, hcong s s' hsactive hstep]
-                rw [htotal]
-                exact hMguard k hkM
+          ∀ k, k < M -> InternActiveShape (eval pTC k (F s)) :=
+  GuardedEvaluation.eval_with_guard pTC pTC F InternActiveShape InternActiveShape hwrap hcong
 
 theorem first_active_intern_prefix {r : Option AST} {call next : AST} {M : Nat}
     (hstep : eval pTC M call = next)
@@ -13385,19 +11219,7 @@ theorem first_active_intern_prefix {r : Option AST} {call next : AST} {M : Nat}
           eval_trans_tc M N call next (eval pTC N next) hstep rfl
         rw [htotal]
         exact hmatch
-      · intro k hk
-        by_cases hkM : k < M
-        · exact hguard k hkM
-        · have hge : M ≤ k := Nat.le_of_not_gt hkM
-          let j := k - M
-          have hjlt : j < N := by omega
-          have hk_eq : k = M + j := by omega
-          have hshift : eval pTC k call = eval pTC j next := by
-            have htotal : eval pTC (M + j) call = eval pTC j next :=
-              eval_trans_tc M j call next (eval pTC j next) hstep rfl
-            simpa [hk_eq] using htotal
-          rw [hshift]
-          exact hnextGuard j hjlt
+      · exact GuardedEvaluation.eval_guard_append pTC hstep hguard hnextGuard
 
 theorem first_active_intern_prepend {r : Option AST} {call next : AST}
     (hstep : eval pTC 1 call = next) (hactive : InternActiveShape call)
@@ -13405,24 +11227,8 @@ theorem first_active_intern_prepend {r : Option AST} {call next : AST}
   cases hnext with
   | intro hmatch hguard =>
       rename_i N
-      refine FirstActiveIntern.intro (N := 1 + N) ?_ ?_
-      · have htotal : eval pTC (1 + N) call = eval pTC N next :=
-          eval_trans_tc 1 N call next (eval pTC N next) hstep rfl
-        rw [htotal]
-        exact hmatch
-      · intro k hk
-        cases k with
-        | zero =>
-            simpa only [eval] using hactive
-        | succ k =>
-            have hk' : Nat.succ k < Nat.succ N := by
-              simpa only [Nat.one_add] using hk
-            have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-            have htotal : eval pTC (Nat.succ k) call = eval pTC k next := by
-              have h := eval_trans_tc 1 k call next (eval pTC k next) hstep rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [htotal]
-            exact hguard k hkN
+      exact FirstActiveIntern.intro (N := 1 + N) (by simpa only [eval_add, hstep] using hmatch)
+        (GuardedEvaluation.eval_guard_append pTC hstep (eval_guard_one hactive) hguard)
 
 theorem first_active_intern_bind_active {r q : Option AST} {call : AST}
     (F : AST -> AST)
@@ -13447,22 +11253,7 @@ theorem first_active_intern_bind_active {r q : Option AST} {call : AST}
               eval_trans_tc Mctx Nend _ _ _ hMctx rfl
             rw [htotal]
             exact hendMatch
-          · intro k hk
-            by_cases hkctx : k < Mctx
-            · exact hMguard k hkctx
-            · have hge : Mctx ≤ k := Nat.le_of_not_gt hkctx
-              let j := k - Mctx
-              have hjlt : j < Nend := by
-                exact Nat.sub_lt_left_of_lt_add hge hk
-              have hkdecomp : k = Mctx + j := by
-                exact (Nat.add_sub_of_le hge).symm
-              subst j
-              rw [hkdecomp]
-              have htotal : eval pTC (Mctx + (k - Mctx)) (F call)
-                    = eval pTC (k - Mctx) (F (eval pTC Nchild call)) :=
-                eval_trans_tc Mctx (k - Mctx) _ _ _ hMctx rfl
-              rw [htotal]
-              exact hendGuard (k - Mctx) hjlt
+          · exact GuardedEvaluation.eval_guard_append pTC hMctx hMguard hendGuard
 
 theorem first_active_internPi1_normalize_left {r : Option AST}
     {Braw s : AST} {B : LF.Term}
@@ -13634,6 +11425,63 @@ theorem first_active_intern_one_failure {call : AST}
     subst k
     simpa only [eval] using hactive
 
+/-- Execute a binary interning rule in its two evaluation contexts.
+The second context requires a successful left result, so a left failure needs
+no interning judgment or normality proof for the right branch. -/
+private theorem first_active_intern_binary
+    {left right : Option AST} {leftCall rightCall : AST}
+    (combine : AST → AST → AST) (first : AST → AST) (second : AST → AST → AST)
+    (firstActive : ∀ s, InternActiveShape (first s))
+    (secondActive : ∀ a s, InternActiveShape (second a s))
+    (firstStep : ∀ s s', InternActiveShape s → oneStep pTC s = some s' →
+      oneStep pTC (first s) = some (first s'))
+    (firstReject : eval pTC 1 (first checkBad) = checkBad)
+    (enterRight : ∀ a, eval pTC 1 (first (someT a)) = second a rightCall)
+    (secondStep : ∀ {a}, left = some a → ∀ s s', InternActiveShape s →
+      oneStep pTC s = some s' → oneStep pTC (second a s) = some (second a s'))
+    (secondReject : ∀ a, eval pTC 1 (second a checkBad) = checkBad)
+    (finish : ∀ a b, eval pTC 1 (second a (someT b)) = someT (combine a b))
+    (leftTrace : FirstActiveIntern left leftCall)
+    (rightTrace : ∀ {a}, left = some a → FirstActiveIntern right rightCall) :
+    FirstActiveIntern (left.bind fun a => right.map (combine a)) (first leftCall) := by
+  refine first_active_intern_bind_active first (fun s _ => firstActive s) firstStep leftTrace ?_
+  intro v result
+  cases result with
+  | failure rejected =>
+      subst v
+      exact first_active_intern_one_failure firstReject (firstActive _)
+  | success accepted =>
+      rename_i a
+      subst v
+      refine first_active_intern_prepend (enterRight a) (firstActive _) ?_
+      refine first_active_intern_bind_active (second a) (fun s _ => secondActive a s)
+        (secondStep rfl) (rightTrace rfl) ?_
+      intro w result
+      cases result with
+      | failure rejected =>
+          subst w
+          exact first_active_intern_one_failure (secondReject a) (secondActive a _)
+      | success accepted =>
+          rename_i b
+          subst w
+          exact first_active_intern_one_success (finish a b) (secondActive a _)
+
+private theorem intern_pi_raw_first_active
+    {B : LF.Term} {Araw Braw : AST} {left right : Option AST}
+    (encodeRight : ∃ N, eval pTC N Braw = encTerm B)
+    (leftTrace : FirstActiveIntern left (internTerm Araw))
+    (rightTrace : ∀ {value}, left = some value → FirstActiveIntern right (internTerm (encTerm B)))
+    (leftNormal : ∀ {value}, left = some value → IsNormal pTC value) :
+    FirstActiveIntern (left.bind fun a => right.map (Pi a))
+      (internTerm (Pi Araw Braw)) := by
+  apply first_active_intern_prepend rfl (InternActiveShape.term (Pi Araw Braw))
+  apply first_active_internPi1_normalize_left (InternActiveShape.term Araw) encodeRight
+  exact first_active_intern_binary Pi (internPi1 (encTerm B)) internPi2
+    (InternActiveShape.pi1 (encTerm B)) InternActiveShape.pi2
+    (hcong_internPi1_active_tc (encTerm B) (isnormal_encTerm_raw_tc B))
+    rfl (fun _ => rfl) (fun encoded => hcong_internPi2_active_tc _ (leftNormal encoded))
+    (fun _ => rfl) (fun _ _ => rfl) leftTrace rightTrace
+
 theorem intern_pi_raw_success_first_active
     {A B : LF.Term} {Araw Braw A' B' : AST}
     (hBred : ∃ N, eval pTC N Braw = encTerm B)
@@ -13642,39 +11490,8 @@ theorem intern_pi_raw_success_first_active
     (hAnorm : IsNormal pTC A') :
     FirstActiveIntern (some (Pi A' B')) (internTerm (Pi Araw Braw)) := by
   let _Aref := A
-  have htail : FirstActiveIntern (some (Pi A' B'))
-      (internPi1 Braw (internTerm Araw)) := by
-    refine first_active_internPi1_normalize_left
-      (r := some (Pi A' B')) (s := internTerm Araw) (Braw := Braw) (B := B)
-      (InternActiveShape.term Araw) hBred ?_
-    exact first_active_intern_bind_active
-      (fun s => internPi1 (encTerm B) s)
-      (fun s _ => InternActiveShape.pi1 (encTerm B) s)
-      (hcong_internPi1_active_tc (encTerm B) (isnormal_encTerm_raw_tc B))
-      hAfirst
-      (by
-        intro v hv
-        cases hv with
-        | success hv =>
-            subst v
-            have hwrappedB : FirstActiveIntern (some (Pi A' B'))
-                (internPi2 A' (internTerm (encTerm B))) :=
-              first_active_intern_bind_active
-                (fun s => internPi2 A' s)
-                (fun s _ => InternActiveShape.pi2 A' s)
-                (hcong_internPi2_active_tc A' hAnorm)
-                hBfirst
-                (by
-                  intro v hv
-                  cases hv with
-                  | success hv =>
-                      subst v
-                      exact first_active_intern_one_success rfl
-                        (InternActiveShape.pi2 A' (someT B')))
-            exact first_active_intern_prepend rfl
-              (InternActiveShape.pi1 (encTerm B) (someT A')) hwrappedB)
-  exact first_active_intern_prepend rfl
-    (InternActiveShape.term (Pi Araw Braw)) htail
+  exact intern_pi_raw_first_active hBred hAfirst (fun _ => hBfirst)
+    (fun encoded => by cases encoded; exact hAnorm)
 
 theorem intern_pi_raw_failure_left_first_active
     {A B : LF.Term} {Araw Braw : AST}
@@ -13682,24 +11499,8 @@ theorem intern_pi_raw_failure_left_first_active
     (hAfirst : FirstActiveIntern none (internTerm Araw)) :
     FirstActiveIntern none (internTerm (Pi Araw Braw)) := by
   let _Aref := A
-  have htail : FirstActiveIntern none (internPi1 Braw (internTerm Araw)) := by
-    refine first_active_internPi1_normalize_left
-      (r := none) (s := internTerm Araw) (Braw := Braw) (B := B)
-      (InternActiveShape.term Araw) hBred ?_
-    exact first_active_intern_bind_active
-      (fun s => internPi1 (encTerm B) s)
-      (fun s _ => InternActiveShape.pi1 (encTerm B) s)
-      (hcong_internPi1_active_tc (encTerm B) (isnormal_encTerm_raw_tc B))
-      hAfirst
-      (by
-        intro v hv
-        cases hv with
-        | failure hv =>
-            subst v
-            exact first_active_intern_one_failure rfl
-              (InternActiveShape.pi1 (encTerm B) checkBad))
-  exact first_active_intern_prepend rfl
-    (InternActiveShape.term (Pi Araw Braw)) htail
+  exact intern_pi_raw_first_active (right := none) hBred hAfirst
+    (fun impossible => by cases impossible) (fun impossible => by cases impossible)
 
 theorem intern_pi_raw_failure_right_first_active
     {A B : LF.Term} {Araw Braw A' : AST}
@@ -13709,38 +11510,24 @@ theorem intern_pi_raw_failure_right_first_active
     (hAnorm : IsNormal pTC A') :
     FirstActiveIntern none (internTerm (Pi Araw Braw)) := by
   let _Aref := A
-  have htail : FirstActiveIntern none (internPi1 Braw (internTerm Araw)) := by
-    refine first_active_internPi1_normalize_left
-      (r := none) (s := internTerm Araw) (Braw := Braw) (B := B)
-      (InternActiveShape.term Araw) hBred ?_
-    exact first_active_intern_bind_active
-      (fun s => internPi1 (encTerm B) s)
-      (fun s _ => InternActiveShape.pi1 (encTerm B) s)
-      (hcong_internPi1_active_tc (encTerm B) (isnormal_encTerm_raw_tc B))
-      hAfirst
-      (by
-        intro v hv
-        cases hv with
-        | success hv =>
-            subst v
-            have hwrappedB : FirstActiveIntern none
-                (internPi2 A' (internTerm (encTerm B))) :=
-              first_active_intern_bind_active
-                (fun s => internPi2 A' s)
-                (fun s _ => InternActiveShape.pi2 A' s)
-                (hcong_internPi2_active_tc A' hAnorm)
-                hBfirst
-                (by
-                  intro v hv
-                  cases hv with
-                  | failure hv =>
-                      subst v
-                      exact first_active_intern_one_failure rfl
-                        (InternActiveShape.pi2 A' checkBad))
-            exact first_active_intern_prepend rfl
-              (InternActiveShape.pi1 (encTerm B) (someT A')) hwrappedB)
-  exact first_active_intern_prepend rfl
-    (InternActiveShape.term (Pi Araw Braw)) htail
+  exact intern_pi_raw_first_active hBred hAfirst (fun _ => hBfirst)
+    (fun encoded => by cases encoded; exact hAnorm)
+
+private theorem intern_lam_raw_first_active
+    {b : LF.Term} {Araw braw : AST} {left right : Option AST}
+    (encodeRight : ∃ N, eval pTC N braw = encTerm b)
+    (leftTrace : FirstActiveIntern left (internTerm Araw))
+    (rightTrace : ∀ {value}, left = some value → FirstActiveIntern right (internTerm (encTerm b)))
+    (leftNormal : ∀ {value}, left = some value → IsNormal pTC value) :
+    FirstActiveIntern (left.bind fun a => right.map (Lam a))
+      (internTerm (Lam Araw braw)) := by
+  apply first_active_intern_prepend rfl (InternActiveShape.term (Lam Araw braw))
+  apply first_active_internLam1_normalize_left (InternActiveShape.term Araw) encodeRight
+  exact first_active_intern_binary Lam (internLam1 (encTerm b)) internLam2
+    (InternActiveShape.lam1 (encTerm b)) InternActiveShape.lam2
+    (hcong_internLam1_active_tc (encTerm b) (isnormal_encTerm_raw_tc b))
+    rfl (fun _ => rfl) (fun encoded => hcong_internLam2_active_tc _ (leftNormal encoded))
+    (fun _ => rfl) (fun _ _ => rfl) leftTrace rightTrace
 
 theorem intern_lam_raw_success_first_active
     {A b : LF.Term} {Araw braw A' b' : AST}
@@ -13750,39 +11537,8 @@ theorem intern_lam_raw_success_first_active
     (hAnorm : IsNormal pTC A') :
     FirstActiveIntern (some (Lam A' b')) (internTerm (Lam Araw braw)) := by
   let _Aref := A
-  have htail : FirstActiveIntern (some (Lam A' b'))
-      (internLam1 braw (internTerm Araw)) := by
-    refine first_active_internLam1_normalize_left
-      (r := some (Lam A' b')) (s := internTerm Araw) (braw := braw) (b := b)
-      (InternActiveShape.term Araw) hbred ?_
-    exact first_active_intern_bind_active
-      (fun s => internLam1 (encTerm b) s)
-      (fun s _ => InternActiveShape.lam1 (encTerm b) s)
-      (hcong_internLam1_active_tc (encTerm b) (isnormal_encTerm_raw_tc b))
-      hAfirst
-      (by
-        intro v hv
-        cases hv with
-        | success hv =>
-            subst v
-            have hwrappedb : FirstActiveIntern (some (Lam A' b'))
-                (internLam2 A' (internTerm (encTerm b))) :=
-              first_active_intern_bind_active
-                (fun s => internLam2 A' s)
-                (fun s _ => InternActiveShape.lam2 A' s)
-                (hcong_internLam2_active_tc A' hAnorm)
-                hbfirst
-                (by
-                  intro v hv
-                  cases hv with
-                  | success hv =>
-                      subst v
-                      exact first_active_intern_one_success rfl
-                        (InternActiveShape.lam2 A' (someT b')))
-            exact first_active_intern_prepend rfl
-              (InternActiveShape.lam1 (encTerm b) (someT A')) hwrappedb)
-  exact first_active_intern_prepend rfl
-    (InternActiveShape.term (Lam Araw braw)) htail
+  exact intern_lam_raw_first_active hbred hAfirst (fun _ => hbfirst)
+    (fun encoded => by cases encoded; exact hAnorm)
 
 theorem intern_lam_raw_failure_left_first_active
     {A b : LF.Term} {Araw braw : AST}
@@ -13790,24 +11546,8 @@ theorem intern_lam_raw_failure_left_first_active
     (hAfirst : FirstActiveIntern none (internTerm Araw)) :
     FirstActiveIntern none (internTerm (Lam Araw braw)) := by
   let _Aref := A
-  have htail : FirstActiveIntern none (internLam1 braw (internTerm Araw)) := by
-    refine first_active_internLam1_normalize_left
-      (r := none) (s := internTerm Araw) (braw := braw) (b := b)
-      (InternActiveShape.term Araw) hbred ?_
-    exact first_active_intern_bind_active
-      (fun s => internLam1 (encTerm b) s)
-      (fun s _ => InternActiveShape.lam1 (encTerm b) s)
-      (hcong_internLam1_active_tc (encTerm b) (isnormal_encTerm_raw_tc b))
-      hAfirst
-      (by
-        intro v hv
-        cases hv with
-        | failure hv =>
-            subst v
-            exact first_active_intern_one_failure rfl
-              (InternActiveShape.lam1 (encTerm b) checkBad))
-  exact first_active_intern_prepend rfl
-    (InternActiveShape.term (Lam Araw braw)) htail
+  exact intern_lam_raw_first_active (right := none) hbred hAfirst
+    (fun impossible => by cases impossible) (fun impossible => by cases impossible)
 
 theorem intern_lam_raw_failure_right_first_active
     {A b : LF.Term} {Araw braw A' : AST}
@@ -13817,38 +11557,24 @@ theorem intern_lam_raw_failure_right_first_active
     (hAnorm : IsNormal pTC A') :
     FirstActiveIntern none (internTerm (Lam Araw braw)) := by
   let _Aref := A
-  have htail : FirstActiveIntern none (internLam1 braw (internTerm Araw)) := by
-    refine first_active_internLam1_normalize_left
-      (r := none) (s := internTerm Araw) (braw := braw) (b := b)
-      (InternActiveShape.term Araw) hbred ?_
-    exact first_active_intern_bind_active
-      (fun s => internLam1 (encTerm b) s)
-      (fun s _ => InternActiveShape.lam1 (encTerm b) s)
-      (hcong_internLam1_active_tc (encTerm b) (isnormal_encTerm_raw_tc b))
-      hAfirst
-      (by
-        intro v hv
-        cases hv with
-        | success hv =>
-            subst v
-            have hwrappedb : FirstActiveIntern none
-                (internLam2 A' (internTerm (encTerm b))) :=
-              first_active_intern_bind_active
-                (fun s => internLam2 A' s)
-                (fun s _ => InternActiveShape.lam2 A' s)
-                (hcong_internLam2_active_tc A' hAnorm)
-                hbfirst
-                (by
-                  intro v hv
-                  cases hv with
-                  | failure hv =>
-                      subst v
-                      exact first_active_intern_one_failure rfl
-                        (InternActiveShape.lam2 A' checkBad))
-            exact first_active_intern_prepend rfl
-              (InternActiveShape.lam1 (encTerm b) (someT A')) hwrappedb)
-  exact first_active_intern_prepend rfl
-    (InternActiveShape.term (Lam Araw braw)) htail
+  exact intern_lam_raw_first_active hbred hAfirst (fun _ => hbfirst)
+    (fun encoded => by cases encoded; exact hAnorm)
+
+private theorem intern_app_raw_first_active
+    {a : LF.Term} {fraw araw : AST} {left right : Option AST}
+    (encodeRight : ∃ N, eval pTC N araw = encTerm a)
+    (leftTrace : FirstActiveIntern left (internTerm fraw))
+    (rightTrace : ∀ {value}, left = some value → FirstActiveIntern right (internTerm (encTerm a)))
+    (leftNormal : ∀ {value}, left = some value → IsNormal pTC value) :
+    FirstActiveIntern (left.bind fun a => right.map (App a))
+      (internTerm (App fraw araw)) := by
+  apply first_active_intern_prepend rfl (InternActiveShape.term (App fraw araw))
+  apply first_active_internApp1_normalize_left (InternActiveShape.term fraw) encodeRight
+  exact first_active_intern_binary App (internApp1 (encTerm a)) internApp2
+    (InternActiveShape.app1 (encTerm a)) InternActiveShape.app2
+    (hcong_internApp1_active_tc (encTerm a) (isnormal_encTerm_raw_tc a))
+    rfl (fun _ => rfl) (fun encoded => hcong_internApp2_active_tc _ (leftNormal encoded))
+    (fun _ => rfl) (fun _ _ => rfl) leftTrace rightTrace
 
 theorem intern_app_raw_success_first_active
     {f a : LF.Term} {fraw araw f' a' : AST}
@@ -13858,39 +11584,8 @@ theorem intern_app_raw_success_first_active
     (hfnorm : IsNormal pTC f') :
     FirstActiveIntern (some (App f' a')) (internTerm (App fraw araw)) := by
   let _fref := f
-  have htail : FirstActiveIntern (some (App f' a'))
-      (internApp1 araw (internTerm fraw)) := by
-    refine first_active_internApp1_normalize_left
-      (r := some (App f' a')) (s := internTerm fraw) (araw := araw) (a := a)
-      (InternActiveShape.term fraw) hared ?_
-    exact first_active_intern_bind_active
-      (fun s => internApp1 (encTerm a) s)
-      (fun s _ => InternActiveShape.app1 (encTerm a) s)
-      (hcong_internApp1_active_tc (encTerm a) (isnormal_encTerm_raw_tc a))
-      hffirst
-      (by
-        intro v hv
-        cases hv with
-        | success hv =>
-            subst v
-            have hwrappeda : FirstActiveIntern (some (App f' a'))
-                (internApp2 f' (internTerm (encTerm a))) :=
-              first_active_intern_bind_active
-                (fun s => internApp2 f' s)
-                (fun s _ => InternActiveShape.app2 f' s)
-                (hcong_internApp2_active_tc f' hfnorm)
-                hafirst
-                (by
-                  intro v hv
-                  cases hv with
-                  | success hv =>
-                      subst v
-                      exact first_active_intern_one_success rfl
-                        (InternActiveShape.app2 f' (someT a')))
-            exact first_active_intern_prepend rfl
-              (InternActiveShape.app1 (encTerm a) (someT f')) hwrappeda)
-  exact first_active_intern_prepend rfl
-    (InternActiveShape.term (App fraw araw)) htail
+  exact intern_app_raw_first_active hared hffirst (fun _ => hafirst)
+    (fun encoded => by cases encoded; exact hfnorm)
 
 theorem intern_app_raw_failure_left_first_active
     {f a : LF.Term} {fraw araw : AST}
@@ -13898,24 +11593,8 @@ theorem intern_app_raw_failure_left_first_active
     (hffirst : FirstActiveIntern none (internTerm fraw)) :
     FirstActiveIntern none (internTerm (App fraw araw)) := by
   let _fref := f
-  have htail : FirstActiveIntern none (internApp1 araw (internTerm fraw)) := by
-    refine first_active_internApp1_normalize_left
-      (r := none) (s := internTerm fraw) (araw := araw) (a := a)
-      (InternActiveShape.term fraw) hared ?_
-    exact first_active_intern_bind_active
-      (fun s => internApp1 (encTerm a) s)
-      (fun s _ => InternActiveShape.app1 (encTerm a) s)
-      (hcong_internApp1_active_tc (encTerm a) (isnormal_encTerm_raw_tc a))
-      hffirst
-      (by
-        intro v hv
-        cases hv with
-        | failure hv =>
-            subst v
-            exact first_active_intern_one_failure rfl
-              (InternActiveShape.app1 (encTerm a) checkBad))
-  exact first_active_intern_prepend rfl
-    (InternActiveShape.term (App fraw araw)) htail
+  exact intern_app_raw_first_active (right := none) hared hffirst
+    (fun impossible => by cases impossible) (fun impossible => by cases impossible)
 
 theorem intern_app_raw_failure_right_first_active
     {f a : LF.Term} {fraw araw f' : AST}
@@ -13925,38 +11604,8 @@ theorem intern_app_raw_failure_right_first_active
     (hfnorm : IsNormal pTC f') :
     FirstActiveIntern none (internTerm (App fraw araw)) := by
   let _fref := f
-  have htail : FirstActiveIntern none (internApp1 araw (internTerm fraw)) := by
-    refine first_active_internApp1_normalize_left
-      (r := none) (s := internTerm fraw) (araw := araw) (a := a)
-      (InternActiveShape.term fraw) hared ?_
-    exact first_active_intern_bind_active
-      (fun s => internApp1 (encTerm a) s)
-      (fun s _ => InternActiveShape.app1 (encTerm a) s)
-      (hcong_internApp1_active_tc (encTerm a) (isnormal_encTerm_raw_tc a))
-      hffirst
-      (by
-        intro v hv
-        cases hv with
-        | success hv =>
-            subst v
-            have hwrappeda : FirstActiveIntern none
-                (internApp2 f' (internTerm (encTerm a))) :=
-              first_active_intern_bind_active
-                (fun s => internApp2 f' s)
-                (fun s _ => InternActiveShape.app2 f' s)
-                (hcong_internApp2_active_tc f' hfnorm)
-                hafirst
-                (by
-                  intro v hv
-                  cases hv with
-                  | failure hv =>
-                      subst v
-                      exact first_active_intern_one_failure rfl
-                        (InternActiveShape.app2 f' checkBad))
-            exact first_active_intern_prepend rfl
-              (InternActiveShape.app1 (encTerm a) (someT f')) hwrappeda)
-  exact first_active_intern_prepend rfl
-    (InternActiveShape.term (App fraw araw)) htail
+  exact intern_app_raw_first_active hared hffirst (fun _ => hafirst)
+    (fun encoded => by cases encoded; exact hfnorm)
 
 theorem intern_con_bad_step_tc {x : String}
     (h0 : x ≠ "prop") (h1 : x ≠ "nat") (h2 : x ≠ "A") (h3 : x ≠ "B")
@@ -14186,346 +11835,45 @@ theorem intern_con_failure_first_active {x : String}
     simp [eval, hstep0]
   exact first_active_intern_one_failure hstep (InternActiveShape.term (Con (con0 x)))
 
-theorem internTerm_success_first_active : ∀ (t : LF.Term) (u : AST),
-    encTyCore? t = some u -> FirstActiveIntern (some u) (internTerm (encTerm t)) := by
-  intro t
-  induction t with
-  | srt s =>
-      intro u h
-      cases s <;> simp [encTyCore?] at h <;> subst u
+/-- Reading the first completed interning run gives the exact encoder outcome.
+Both successful and rejected inputs retain the original first-active rule. -/
+private theorem internTerm_first_active_exact (term : LF.Term) :
+    FirstActiveIntern (encTyCore? term) (internTerm (encTerm term)) := by
+  induction term with
+  | srt sort =>
+      cases sort
       · exact first_active_intern_one_success rfl (InternActiveShape.term (Srt typeS))
       · exact first_active_intern_one_success rfl (InternActiveShape.term (Srt kindS))
-  | var k =>
-      intro u h
-      simp [encTyCore?] at h
-      subst u
-      exact first_active_intern_one_success rfl (InternActiveShape.term (Var (peano k)))
-  | con x =>
-      intro u h
-      exact intern_con_success_first_active h
-  | pi A B ihA ihB =>
-      intro u h
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hB : encTyCore? B with
-          | none => simp [hA, hB] at h
-          | some B' =>
-              simp [hA, hB] at h
-              subst u
-              have hfirstA := ihA A' hA
-              have hfirstB := ihB B' hB
-              have hBraw : IsNormal pTC (encTerm B) := isnormal_encTerm_success_tc B B' hB
-              have hAnorm : IsNormal pTC A' := isnormal_encTyCore?_tc A A' hA
-              exact first_active_intern_prepend
-                (call := internTerm (Pi (encTerm A) (encTerm B)))
-                (next := internPi1 (encTerm B) (internTerm (encTerm A)))
-                rfl (InternActiveShape.term (Pi (encTerm A) (encTerm B)))
-                (first_active_intern_bind_active
-                  (fun s => internPi1 (encTerm B) s)
-                  (fun s _ => InternActiveShape.pi1 (encTerm B) s)
-                  (hcong_internPi1_active_tc (encTerm B) hBraw)
-                  hfirstA
-                  (by
-                    intro v hv
-                    cases hv with
-                    | success hv =>
-                        subst v
-                        have hwrappedB := first_active_intern_bind_active
-                          (fun s => internPi2 A' s)
-                          (fun s _ => InternActiveShape.pi2 A' s)
-                          (hcong_internPi2_active_tc A' hAnorm)
-                          hfirstB
-                          (by
-                            intro v hv
-                            cases hv with
-                            | success hv =>
-                                subst v
-                                exact first_active_intern_one_success rfl
-                                  (InternActiveShape.pi2 A' (someT B')))
-                        exact first_active_intern_prepend rfl
-                          (InternActiveShape.pi1 (encTerm B) (someT A')) hwrappedB))
-  | lam A b ihA ihb =>
-      intro u h
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none => simp [hA] at h
-      | some A' =>
-          cases hb : encTyCore? b with
-          | none => simp [hA, hb] at h
-          | some b' =>
-              simp [hA, hb] at h
-              subst u
-              have hfirstA := ihA A' hA
-              have hfirstb := ihb b' hb
-              have hbraw : IsNormal pTC (encTerm b) := isnormal_encTerm_success_tc b b' hb
-              have hAnorm : IsNormal pTC A' := isnormal_encTyCore?_tc A A' hA
-              exact first_active_intern_prepend
-                (call := internTerm (Lam (encTerm A) (encTerm b)))
-                (next := internLam1 (encTerm b) (internTerm (encTerm A)))
-                rfl (InternActiveShape.term (Lam (encTerm A) (encTerm b)))
-                (first_active_intern_bind_active
-                  (fun s => internLam1 (encTerm b) s)
-                  (fun s _ => InternActiveShape.lam1 (encTerm b) s)
-                  (hcong_internLam1_active_tc (encTerm b) hbraw)
-                  hfirstA
-                  (by
-                    intro v hv
-                    cases hv with
-                    | success hv =>
-                        subst v
-                        have hwrappedb := first_active_intern_bind_active
-                          (fun s => internLam2 A' s)
-                          (fun s _ => InternActiveShape.lam2 A' s)
-                          (hcong_internLam2_active_tc A' hAnorm)
-                          hfirstb
-                          (by
-                            intro v hv
-                            cases hv with
-                            | success hv =>
-                                subst v
-                                exact first_active_intern_one_success rfl
-                                  (InternActiveShape.lam2 A' (someT b')))
-                        exact first_active_intern_prepend rfl
-                          (InternActiveShape.lam1 (encTerm b) (someT A')) hwrappedb))
-  | app f a ihf iha =>
-      intro u h
-      simp [encTyCore?] at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some f' =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some a' =>
-              simp [hf, ha] at h
-              subst u
-              have hfirstf := ihf f' hf
-              have hfirsta := iha a' ha
-              have haraw : IsNormal pTC (encTerm a) := isnormal_encTerm_success_tc a a' ha
-              have hfnorm : IsNormal pTC f' := isnormal_encTyCore?_tc f f' hf
-              exact first_active_intern_prepend
-                (call := internTerm (App (encTerm f) (encTerm a)))
-                (next := internApp1 (encTerm a) (internTerm (encTerm f)))
-                rfl (InternActiveShape.term (App (encTerm f) (encTerm a)))
-                (first_active_intern_bind_active
-                  (fun s => internApp1 (encTerm a) s)
-                  (fun s _ => InternActiveShape.app1 (encTerm a) s)
-                  (hcong_internApp1_active_tc (encTerm a) haraw)
-                  hfirstf
-                  (by
-                    intro v hv
-                    cases hv with
-                    | success hv =>
-                        subst v
-                        have hwrappeda := first_active_intern_bind_active
-                          (fun s => internApp2 f' s)
-                          (fun s _ => InternActiveShape.app2 f' s)
-                          (hcong_internApp2_active_tc f' hfnorm)
-                          hfirsta
-                          (by
-                            intro v hv
-                            cases hv with
-                            | success hv =>
-                                subst v
-                                exact first_active_intern_one_success rfl
-                                  (InternActiveShape.app2 f' (someT a')))
-                        exact first_active_intern_prepend rfl
-                          (InternActiveShape.app1 (encTerm a) (someT f')) hwrappeda))
+  | var k => exact first_active_intern_one_success rfl (InternActiveShape.term (Var (peano k)))
+  | con name =>
+      cases outcome : encTyCore? (.con name) with
+      | none => simpa only [encTerm] using intern_con_failure_first_active outcome
+      | some value => exact intern_con_success_first_active outcome
+  | pi A B leftTrace rightTrace =>
+      simpa only [encTerm, encTyCore_pi_bind] using
+        (intern_pi_raw_first_active (B := B)
+          ⟨0, rfl⟩ leftTrace (fun _ => rightTrace)
+          (fun encoded => isnormal_encTyCore?_tc A _ encoded))
+  | lam A b leftTrace rightTrace =>
+      simpa only [encTerm, encTyCore_lam_bind] using
+        (intern_lam_raw_first_active (b := b)
+          ⟨0, rfl⟩ leftTrace (fun _ => rightTrace)
+          (fun encoded => isnormal_encTyCore?_tc A _ encoded))
+  | app f a leftTrace rightTrace =>
+      simpa only [encTerm, encTyCore_app_bind] using
+        (intern_app_raw_first_active (a := a)
+          ⟨0, rfl⟩ leftTrace (fun _ => rightTrace)
+          (fun encoded => isnormal_encTyCore?_tc f _ encoded))
+
+theorem internTerm_success_first_active : ∀ (t : LF.Term) (u : AST),
+    encTyCore? t = some u -> FirstActiveIntern (some u) (internTerm (encTerm t)) := by
+  intro term value encoded
+  simpa only [encoded] using internTerm_first_active_exact term
 
 theorem internTerm_failure_first_active : ∀ t : LF.Term,
     encTyCore? t = none -> FirstActiveIntern none (internTerm (encTerm t)) := by
-  intro t
-  induction t with
-  | srt s =>
-      intro h
-      cases s <;> simp [encTyCore?] at h
-  | var k =>
-      intro h
-      simp [encTyCore?] at h
-  | con x =>
-      intro h
-      simpa [encTerm] using intern_con_failure_first_active h
-  | pi A B ihA ihB =>
-      intro h
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none =>
-          have hfirstA := ihA hA
-          have hBraw : IsNormal pTC (encTerm B) := isnormal_encTerm_raw_tc B
-          exact first_active_intern_prepend
-            (call := internTerm (Pi (encTerm A) (encTerm B)))
-            (next := internPi1 (encTerm B) (internTerm (encTerm A)))
-            rfl (InternActiveShape.term (Pi (encTerm A) (encTerm B)))
-            (first_active_intern_bind_active
-              (fun s => internPi1 (encTerm B) s)
-              (fun s _ => InternActiveShape.pi1 (encTerm B) s)
-              (hcong_internPi1_active_tc (encTerm B) hBraw)
-              hfirstA
-              (by
-                intro v hv
-                cases hv with
-                | failure hv =>
-                    subst v
-                    exact first_active_intern_one_failure rfl
-                      (InternActiveShape.pi1 (encTerm B) checkBad)))
-      | some A' =>
-          cases hB : encTyCore? B with
-          | none =>
-              have hfirstA := internTerm_success_first_active A A' hA
-              have hfirstB := ihB hB
-              have hBraw : IsNormal pTC (encTerm B) := isnormal_encTerm_raw_tc B
-              have hAnorm : IsNormal pTC A' := isnormal_encTyCore?_tc A A' hA
-              exact first_active_intern_prepend
-                (call := internTerm (Pi (encTerm A) (encTerm B)))
-                (next := internPi1 (encTerm B) (internTerm (encTerm A)))
-                rfl (InternActiveShape.term (Pi (encTerm A) (encTerm B)))
-                (first_active_intern_bind_active
-                  (fun s => internPi1 (encTerm B) s)
-                  (fun s _ => InternActiveShape.pi1 (encTerm B) s)
-                  (hcong_internPi1_active_tc (encTerm B) hBraw)
-                  hfirstA
-                  (by
-                    intro v hv
-                    cases hv with
-                    | success hv =>
-                        subst v
-                        have hwrappedB := first_active_intern_bind_active
-                          (fun s => internPi2 A' s)
-                          (fun s _ => InternActiveShape.pi2 A' s)
-                          (hcong_internPi2_active_tc A' hAnorm)
-                          hfirstB
-                          (by
-                            intro v hv
-                            cases hv with
-                            | failure hv =>
-                                subst v
-                                exact first_active_intern_one_failure rfl
-                                  (InternActiveShape.pi2 A' checkBad))
-                        exact first_active_intern_prepend rfl
-                          (InternActiveShape.pi1 (encTerm B) (someT A')) hwrappedB))
-          | some B' =>
-              simp [hA, hB] at h
-  | lam A b ihA ihb =>
-      intro h
-      simp [encTyCore?] at h
-      cases hA : encTyCore? A with
-      | none =>
-          have hfirstA := ihA hA
-          have hbraw : IsNormal pTC (encTerm b) := isnormal_encTerm_raw_tc b
-          exact first_active_intern_prepend
-            (call := internTerm (Lam (encTerm A) (encTerm b)))
-            (next := internLam1 (encTerm b) (internTerm (encTerm A)))
-            rfl (InternActiveShape.term (Lam (encTerm A) (encTerm b)))
-            (first_active_intern_bind_active
-              (fun s => internLam1 (encTerm b) s)
-              (fun s _ => InternActiveShape.lam1 (encTerm b) s)
-              (hcong_internLam1_active_tc (encTerm b) hbraw)
-              hfirstA
-              (by
-                intro v hv
-                cases hv with
-                | failure hv =>
-                    subst v
-                    exact first_active_intern_one_failure rfl
-                      (InternActiveShape.lam1 (encTerm b) checkBad)))
-      | some A' =>
-          cases hb : encTyCore? b with
-          | none =>
-              have hfirstA := internTerm_success_first_active A A' hA
-              have hfirstb := ihb hb
-              have hbraw : IsNormal pTC (encTerm b) := isnormal_encTerm_raw_tc b
-              have hAnorm : IsNormal pTC A' := isnormal_encTyCore?_tc A A' hA
-              exact first_active_intern_prepend
-                (call := internTerm (Lam (encTerm A) (encTerm b)))
-                (next := internLam1 (encTerm b) (internTerm (encTerm A)))
-                rfl (InternActiveShape.term (Lam (encTerm A) (encTerm b)))
-                (first_active_intern_bind_active
-                  (fun s => internLam1 (encTerm b) s)
-                  (fun s _ => InternActiveShape.lam1 (encTerm b) s)
-                  (hcong_internLam1_active_tc (encTerm b) hbraw)
-                  hfirstA
-                  (by
-                    intro v hv
-                    cases hv with
-                    | success hv =>
-                        subst v
-                        have hwrappedb := first_active_intern_bind_active
-                          (fun s => internLam2 A' s)
-                          (fun s _ => InternActiveShape.lam2 A' s)
-                          (hcong_internLam2_active_tc A' hAnorm)
-                          hfirstb
-                          (by
-                            intro v hv
-                            cases hv with
-                            | failure hv =>
-                                subst v
-                                exact first_active_intern_one_failure rfl
-                                  (InternActiveShape.lam2 A' checkBad))
-                        exact first_active_intern_prepend rfl
-                          (InternActiveShape.lam1 (encTerm b) (someT A')) hwrappedb))
-          | some b' =>
-              simp [hA, hb] at h
-  | app f a ihf iha =>
-      intro h
-      simp [encTyCore?] at h
-      cases hf : encTyCore? f with
-      | none =>
-          have hfirstf := ihf hf
-          have haraw : IsNormal pTC (encTerm a) := isnormal_encTerm_raw_tc a
-          exact first_active_intern_prepend
-            (call := internTerm (App (encTerm f) (encTerm a)))
-            (next := internApp1 (encTerm a) (internTerm (encTerm f)))
-            rfl (InternActiveShape.term (App (encTerm f) (encTerm a)))
-            (first_active_intern_bind_active
-              (fun s => internApp1 (encTerm a) s)
-              (fun s _ => InternActiveShape.app1 (encTerm a) s)
-              (hcong_internApp1_active_tc (encTerm a) haraw)
-              hfirstf
-              (by
-                intro v hv
-                cases hv with
-                | failure hv =>
-                    subst v
-                    exact first_active_intern_one_failure rfl
-                      (InternActiveShape.app1 (encTerm a) checkBad)))
-      | some f' =>
-          cases ha : encTyCore? a with
-          | none =>
-              have hfirstf := internTerm_success_first_active f f' hf
-              have hfirsta := iha ha
-              have haraw : IsNormal pTC (encTerm a) := isnormal_encTerm_raw_tc a
-              have hfnorm : IsNormal pTC f' := isnormal_encTyCore?_tc f f' hf
-              exact first_active_intern_prepend
-                (call := internTerm (App (encTerm f) (encTerm a)))
-                (next := internApp1 (encTerm a) (internTerm (encTerm f)))
-                rfl (InternActiveShape.term (App (encTerm f) (encTerm a)))
-                (first_active_intern_bind_active
-                  (fun s => internApp1 (encTerm a) s)
-                  (fun s _ => InternActiveShape.app1 (encTerm a) s)
-                  (hcong_internApp1_active_tc (encTerm a) haraw)
-                  hfirstf
-                  (by
-                    intro v hv
-                    cases hv with
-                    | success hv =>
-                        subst v
-                        have hwrappeda := first_active_intern_bind_active
-                          (fun s => internApp2 f' s)
-                          (fun s _ => InternActiveShape.app2 f' s)
-                          (hcong_internApp2_active_tc f' hfnorm)
-                          hfirsta
-                          (by
-                            intro v hv
-                            cases hv with
-                            | failure hv =>
-                                subst v
-                                exact first_active_intern_one_failure rfl
-                                  (InternActiveShape.app2 f' checkBad))
-                        exact first_active_intern_prepend rfl
-                          (InternActiveShape.app1 (encTerm a) (someT f')) hwrappeda))
-          | some a' =>
-              simp [hf, ha] at h
+  intro term encoded
+  simpa only [encoded] using internTerm_first_active_exact term
 
 theorem internTerm_success_sim {t : LF.Term} {u : AST}
     (h : encTyCore? t = some u) :
@@ -14582,40 +11930,19 @@ theorem baseReducts_lfcheckI_enc_active_tc : ∀ (Araw : LF.Term) (A s : AST),
           cases hs <;> rfl
   | pi T U ihT ihU =>
       intro A s h hs
-      simp [encTyCore?] at h
-      cases hT : encTyCore? T with
-      | none => simp [hT] at h
-      | some T' =>
-          cases hU : encTyCore? U with
-          | none => simp [hT, hU] at h
-          | some U' =>
-              simp [hT, hU] at h
-              subst A
-              cases hs <;> rfl
+      obtain ⟨T', U', hT, hU, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_pi_bind T U)).mp h
+      cases hs <;> rfl
   | lam T b ihT ihb =>
       intro A s h hs
-      simp [encTyCore?] at h
-      cases hT : encTyCore? T with
-      | none => simp [hT] at h
-      | some T' =>
-          cases hb : encTyCore? b with
-          | none => simp [hT, hb] at h
-          | some b' =>
-              simp [hT, hb] at h
-              subst A
-              cases hs <;> rfl
+      obtain ⟨T', b', hT, hb, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_lam_bind T b)).mp h
+      cases hs <;> rfl
   | app f a ihf iha =>
       intro A s h hs
-      simp [encTyCore?] at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some f' =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some a' =>
-              simp [hf, ha] at h
-              subst A
-              cases hs <;> rfl
+      obtain ⟨f', a', hf, ha, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_app_bind f a)).mp h
+      cases hs <;> rfl
 
 theorem hcong_lfcheckI_enc_active_tc {Araw : LF.Term} {A : AST}
     (hA : encTyCore? Araw = some A) :
@@ -14656,40 +11983,19 @@ theorem lfcheckI_ok_enc_tc : ∀ (Araw : LF.Term) (A t : AST),
           rfl
   | pi T U ihT ihU =>
       intro A t h
-      simp [encTyCore?] at h
-      cases hT : encTyCore? T with
-      | none => simp [hT] at h
-      | some T' =>
-          cases hU : encTyCore? U with
-          | none => simp [hT, hU] at h
-          | some U' =>
-              simp [hT, hU] at h
-              subst A
-              rfl
+      obtain ⟨T', U', hT, hU, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_pi_bind T U)).mp h
+      rfl
   | lam T b ihT ihb =>
       intro A t h
-      simp [encTyCore?] at h
-      cases hT : encTyCore? T with
-      | none => simp [hT] at h
-      | some T' =>
-          cases hb : encTyCore? b with
-          | none => simp [hT, hb] at h
-          | some b' =>
-              simp [hT, hb] at h
-              subst A
-              rfl
+      obtain ⟨T', b', hT, hb, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_lam_bind T b)).mp h
+      rfl
   | app f a ihf iha =>
       intro A t h
-      simp [encTyCore?] at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some f' =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some a' =>
-              simp [hf, ha] at h
-              subst A
-              rfl
+      obtain ⟨f', a', hf, ha, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_app_bind f a)).mp h
+      rfl
 
 theorem lfcheckI_bad_term_enc_tc : ∀ (Araw : LF.Term) (A : AST),
     encTyCore? Araw = some A ->
@@ -14715,40 +12021,19 @@ theorem lfcheckI_bad_term_enc_tc : ∀ (Araw : LF.Term) (A : AST),
           rfl
   | pi T U ihT ihU =>
       intro A h
-      simp [encTyCore?] at h
-      cases hT : encTyCore? T with
-      | none => simp [hT] at h
-      | some T' =>
-          cases hU : encTyCore? U with
-          | none => simp [hT, hU] at h
-          | some U' =>
-              simp [hT, hU] at h
-              subst A
-              rfl
+      obtain ⟨T', U', hT, hU, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_pi_bind T U)).mp h
+      rfl
   | lam T b ihT ihb =>
       intro A h
-      simp [encTyCore?] at h
-      cases hT : encTyCore? T with
-      | none => simp [hT] at h
-      | some T' =>
-          cases hb : encTyCore? b with
-          | none => simp [hT, hb] at h
-          | some b' =>
-              simp [hT, hb] at h
-              subst A
-              rfl
+      obtain ⟨T', b', hT, hb, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_lam_bind T b)).mp h
+      rfl
   | app f a ihf iha =>
       intro A h
-      simp [encTyCore?] at h
-      cases hf : encTyCore? f with
-      | none => simp [hf] at h
-      | some f' =>
-          cases ha : encTyCore? a with
-          | none => simp [hf, ha] at h
-          | some a' =>
-              simp [hf, ha] at h
-              subst A
-              rfl
+      obtain ⟨f', a', hf, ha, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_app_bind f a)).mp h
+      rfl
 
 theorem lfcheckI_intern_success_to_checkT {Araw : LF.Term} {A raw t : AST}
     (hA : encTyCore? Araw = some A)
@@ -14907,53 +12192,30 @@ def FirstActiveMatchesParseShiftableTC (r : Option (LF.Term × List LF.Tok))
       ∀ k, k < N ->
         Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape (eval pTC k call)
 
+private abbrev FirstActiveTC :=
+  GuardedEvaluation.GuardedReach pTC LFParserSim.ParserActiveShape
+
 theorem first_active_shiftable_zero_tc {r : Option (LF.Term × List LF.Tok)}
     {call : AST}
     (h : Mettapedia.GSLT.LanguageDef.LFParserSim.MatchesParseShiftable r call) :
-    FirstActiveMatchesParseShiftableTC r call := by
-  refine ⟨0, ?_, ?_⟩
-  · simpa only [eval] using h
-  · intro k hk
-    exact False.elim (Nat.not_lt_zero k hk)
+    FirstActiveMatchesParseShiftableTC r call :=
+  GuardedEvaluation.GuardedReach.zero h
 
 theorem first_active_shiftable_one_tc {r : Option (LF.Term × List LF.Tok)}
     {call v : AST}
     (hstep : eval pTC 1 call = v)
     (h : Mettapedia.GSLT.LanguageDef.LFParserSim.MatchesParseShiftable r v)
     (hactive : Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape call) :
-    FirstActiveMatchesParseShiftableTC r call := by
-  refine ⟨1, ?_, ?_⟩
-  · rw [hstep]
-    exact h
-  · intro k hk
-    have hk0 : k = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hk)
-    subst k
-    simpa only [eval] using hactive
+    FirstActiveMatchesParseShiftableTC r call :=
+  GuardedEvaluation.GuardedReach.one hstep h hactive
 
 theorem first_active_shiftable_prepend_tc {r : Option (LF.Term × List LF.Tok)}
     {call next : AST}
     (hstep : eval pTC 1 call = next)
     (hactive : Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape call)
     (hnext : FirstActiveMatchesParseShiftableTC r next) :
-    FirstActiveMatchesParseShiftableTC r call := by
-  rcases hnext with ⟨N, hN, hguard⟩
-  refine ⟨1 + N, ?_, ?_⟩
-  · have htotal : eval pTC (1 + N) call = eval pTC N next :=
-      eval_trans_tc 1 N call next (eval pTC N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    cases k with
-    | zero =>
-        simpa only [eval] using hactive
-    | succ k =>
-        have hkN : k < N := Nat.succ_lt_succ_iff.mp (by
-          simpa only [Nat.one_add] using hk)
-        have htotal : eval pTC (Nat.succ k) call = eval pTC k next := by
-          have h := eval_trans_tc 1 k call next (eval pTC k next) hstep rfl
-          simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-        rw [htotal]
-        exact hguard k hkN
+    FirstActiveMatchesParseShiftableTC r call :=
+  GuardedEvaluation.GuardedReach.prepend hstep hactive hnext
 
 theorem first_active_shiftable_prepend_eval_tc
     {r : Option (LF.Term × List LF.Tok)} {call next : AST} {M : Nat}
@@ -14961,26 +12223,8 @@ theorem first_active_shiftable_prepend_eval_tc
     (hguard : ∀ k, k < M ->
       Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape (eval pTC k call))
     (hnext : FirstActiveMatchesParseShiftableTC r next) :
-    FirstActiveMatchesParseShiftableTC r call := by
-  rcases hnext with ⟨N, hN, hNguard⟩
-  refine ⟨M + N, ?_, ?_⟩
-  · have htotal : eval pTC (M + N) call = eval pTC N next :=
-      eval_trans_tc M N call next (eval pTC N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    by_cases hkM : k < M
-    · exact hguard k hkM
-    · have hge : M ≤ k := Nat.le_of_not_gt hkM
-      let j := k - M
-      have hjlt : j < N := by omega
-      have hk_eq : k = M + j := by omega
-      have hshift : eval pTC k call = eval pTC j next := by
-        have htotal : eval pTC (M + j) call = eval pTC j next :=
-          eval_trans_tc M j call next (eval pTC j next) hstep rfl
-        simpa [hk_eq] using htotal
-      rw [hshift]
-      exact hNguard j hjlt
+    FirstActiveMatchesParseShiftableTC r call :=
+  GuardedEvaluation.GuardedReach.prepend_eval hstep hguard hnext
 
 theorem cong_eval_parser_active_with_guard_tc (F : AST -> AST)
     (hwrap : ∀ s,
@@ -14997,59 +12241,10 @@ theorem cong_eval_parser_active_with_guard_tc (F : AST -> AST)
         ∃ M, eval pTC M (F s) = F v ∧
           ∀ k, k < M ->
             Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape
-              (eval pTC k (F s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v hs _
-      simp only [eval] at hs
-      subst v
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v hs hguard
-      simp only [eval] at hs
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at hs
-          subst v
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at hs
-          have hsactive : Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguardTail :
-              ∀ k, k < n ->
-                Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape
-                  (eval pTC k s') := by
-            intro k hk
-            have hkSucc : Nat.succ k < Nat.succ n := Nat.succ_lt_succ hk
-            have hone : eval pTC 1 s = s' := by
-              simp only [eval, hstep]
-            have hshift : eval pTC (Nat.succ k) s = eval pTC k s' := by
-              have h := eval_trans_tc 1 k s s' (eval pTC k s') hone rfl
-              simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-            rw [← hshift]
-            exact hguard (Nat.succ k) hkSucc
-          obtain ⟨M, hM, hMguard⟩ := ih hs hguardTail
-          refine ⟨1 + M, ?_, ?_⟩
-          · have hstepWrap : eval pTC 1 (F s) = F s' := by
-              simp only [eval, hcong s s' hsactive hstep]
-            exact eval_trans_tc 1 M _ _ _ hstepWrap hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using hwrap s hsactive
-            | succ k =>
-                have hkM : k < M := by
-                  simpa only [Nat.one_add, Nat.succ_lt_succ_iff] using hk
-                have hstepWrap : eval pTC 1 (F s) = F s' := by
-                  simp only [eval, hcong s s' hsactive hstep]
-                have hshift : eval pTC (Nat.succ k) (F s) = eval pTC k (F s') := by
-                  have h := eval_trans_tc 1 k (F s) (F s') (eval pTC k (F s'))
-                    hstepWrap rfl
-                  simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-                rw [hshift]
-                exact hMguard k hkM
+              (eval pTC k (F s)) :=
+  GuardedEvaluation.eval_with_guard pTC pTC F
+    Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape
+    Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape hwrap hcong
 
 theorem cong_eval_with_active_wrapper_tc (F : AST -> AST)
     (hwrap : ∀ s,
@@ -15060,44 +12255,9 @@ theorem cong_eval_with_active_wrapper_tc (F : AST -> AST)
       ∃ M, eval pTC M (F s) = F v ∧
         ∀ k, k < M ->
           Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape
-            (eval pTC k (F s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h
-      simp only [eval] at h
-      subst v
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v h
-      simp only [eval] at h
-      cases hstep : oneStep pTC s with
-      | none =>
-          rw [hstep] at h
-          subst v
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at h
-          obtain ⟨M, hM, hMguard⟩ := ih h
-          refine ⟨1 + M, ?_, ?_⟩
-          · have hstepWrap : eval pTC 1 (F s) = F s' := by
-              simp only [eval, hcong s s' hstep]
-            exact eval_trans_tc 1 M _ _ _ hstepWrap hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using hwrap s
-            | succ k =>
-                have hkM : k < M := by
-                  simpa only [Nat.one_add, Nat.succ_lt_succ_iff] using hk
-                have hstepWrap : eval pTC 1 (F s) = F s' := by
-                  simp only [eval, hcong s s' hstep]
-                have hshift : eval pTC (Nat.succ k) (F s) = eval pTC k (F s') := by
-                  have h := eval_trans_tc 1 k (F s) (F s') (eval pTC k (F s'))
-                    hstepWrap rfl
-                  simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-                rw [hshift]
-                exact hMguard k hkM
+            (eval pTC k (F s)) :=
+  GuardedEvaluation.eval_with_wrapper pTC pTC F
+    Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape hwrap hcong
 
 theorem first_active_shiftable_bind_active_tc
     {r q : Option (LF.Term × List LF.Tok)} {call : AST}
@@ -15113,32 +12273,8 @@ theorem first_active_shiftable_bind_active_tc
     (hend : ∀ {v : AST},
       Mettapedia.GSLT.LanguageDef.LFParserSim.MatchesParseShiftable r v ->
         FirstActiveMatchesParseShiftableTC q (F v)) :
-    FirstActiveMatchesParseShiftableTC q (F call) := by
-  rcases hfirst with ⟨Nchild, hchild, hguard⟩
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_parser_active_with_guard_tc F hwrap hcong Nchild rfl hguard
-  rcases hend hchild with ⟨Nend, hendRaw, hendGuard⟩
-  refine ⟨Mctx + Nend, ?_, ?_⟩
-  · have htotal : eval pTC (Mctx + Nend) (F call) =
-        eval pTC Nend (F (eval pTC Nchild call)) :=
-      eval_trans_tc Mctx Nend _ _ _ hMctx rfl
-    rw [htotal]
-    exact hendRaw
-  · intro k hk
-    by_cases hkctx : k < Mctx
-    · exact hMguard k hkctx
-    · have hge : Mctx ≤ k := Nat.le_of_not_gt hkctx
-      let j := k - Mctx
-      have hjlt : j < Nend := by omega
-      have hk_eq : k = Mctx + j := by omega
-      have hshift : eval pTC k (F call) =
-          eval pTC j (F (eval pTC Nchild call)) := by
-        have htotal : eval pTC (Mctx + j) (F call) =
-            eval pTC j (F (eval pTC Nchild call)) :=
-          eval_trans_tc Mctx j _ _ _ hMctx rfl
-        simpa [hk_eq] using htotal
-      rw [hshift]
-      exact hendGuard j hjlt
+    FirstActiveMatchesParseShiftableTC q (F call) :=
+  GuardedEvaluation.GuardedReach.bind F hwrap hcong hfirst hend
 
 def ReducesToEncTermTC (u : AST) (t : LF.Term) : Prop :=
   ∃ N, eval pTC N u = encTerm t
@@ -15842,9 +12978,8 @@ theorem matches_parse_shiftable_of_raw_tc
 theorem first_active_shiftable_of_raw_tc
     {r : Option (LF.Term × List LF.Tok)} {call : AST}
     (h : FirstActiveMatchesParseShiftableRawTC r call) :
-    FirstActiveMatchesParseShiftableTC r call := by
-  rcases h with ⟨N, hN, hguard⟩
-  exact ⟨N, matches_parse_shiftable_of_raw_tc hN, hguard⟩
+    FirstActiveMatchesParseShiftableTC r call :=
+  GuardedEvaluation.GuardedReach.map (fun readout => matches_parse_shiftable_of_raw_tc readout) h
 
 theorem raw_shiftable_payload_encTerm_tc (t : LF.Term) :
     RawShiftablePayloadTC (encTerm t) t := by
@@ -15956,20 +13091,8 @@ theorem internTerm_child_open_append_guard {s mid : AST} {N M : Nat}
     (hEval : eval pTC N s = mid)
     (hPrefix : ∀ k, k < N -> InternTermChildOpen (eval pTC k s))
     (hTail : ∀ k, k < M -> InternTermChildOpen (eval pTC k mid)) :
-    ∀ k, k < N + M -> InternTermChildOpen (eval pTC k s) := by
-  intro k hk
-  by_cases hkN : k < N
-  · exact hPrefix k hkN
-  · have hge : N ≤ k := Nat.le_of_not_gt hkN
-    let j := k - N
-    have hjlt : j < M := by omega
-    have hk_eq : k = N + j := by omega
-    have hshift : eval pTC k s = eval pTC j mid := by
-      have htotal : eval pTC (N + j) s = eval pTC j mid :=
-        eval_trans_tc N j s mid (eval pTC j mid) hEval rfl
-      simpa [hk_eq] using htotal
-    rw [hshift]
-    exact hTail j hjlt
+    ∀ k, k < N + M -> InternTermChildOpen (eval pTC k s) :=
+  GuardedEvaluation.eval_guard_append pTC hEval hPrefix hTail
 
 theorem internTerm_child_open_shiftStack_shiftVar_tc
     (cs : List Nat) (c k b : AST) :
@@ -16588,50 +13711,24 @@ theorem first_active_intern_expose_shiftStack_lam_tc {r : Option AST} :
 theorem first_active_shiftable_raw_zero_tc
     {r : Option (LF.Term × List LF.Tok)} {call : AST}
     (h : MatchesParseShiftableRawTC r call) :
-    FirstActiveMatchesParseShiftableRawTC r call := by
-  refine ⟨0, ?_, ?_⟩
-  · simpa only [eval] using h
-  · intro k hk
-    exact False.elim (Nat.not_lt_zero k hk)
+    FirstActiveMatchesParseShiftableRawTC r call :=
+  GuardedEvaluation.GuardedReach.zero h
 
 theorem first_active_shiftable_raw_one_tc
     {r : Option (LF.Term × List LF.Tok)} {call v : AST}
     (hstep : eval pTC 1 call = v)
     (h : MatchesParseShiftableRawTC r v)
     (hactive : Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape call) :
-    FirstActiveMatchesParseShiftableRawTC r call := by
-  refine ⟨1, ?_, ?_⟩
-  · rw [hstep]
-    exact h
-  · intro k hk
-    have hk0 : k = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hk)
-    subst k
-    simpa only [eval] using hactive
+    FirstActiveMatchesParseShiftableRawTC r call :=
+  GuardedEvaluation.GuardedReach.one hstep h hactive
 
 theorem first_active_shiftable_raw_prepend_tc
     {r : Option (LF.Term × List LF.Tok)} {call next : AST}
     (hstep : eval pTC 1 call = next)
     (hactive : Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape call)
     (hnext : FirstActiveMatchesParseShiftableRawTC r next) :
-    FirstActiveMatchesParseShiftableRawTC r call := by
-  rcases hnext with ⟨N, hN, hguard⟩
-  refine ⟨1 + N, ?_, ?_⟩
-  · have htotal : eval pTC (1 + N) call = eval pTC N next :=
-      eval_trans_tc 1 N call next (eval pTC N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    cases k with
-    | zero =>
-        simpa only [eval] using hactive
-    | succ k =>
-        have hkN : k < N := Nat.succ_lt_succ_iff.mp (by
-          simpa only [Nat.one_add] using hk)
-        have htotal : eval pTC (Nat.succ k) call = eval pTC k next := by
-          have h := eval_trans_tc 1 k call next (eval pTC k next) hstep rfl
-          simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-        rw [htotal]
-        exact hguard k hkN
+    FirstActiveMatchesParseShiftableRawTC r call :=
+  GuardedEvaluation.GuardedReach.prepend hstep hactive hnext
 
 theorem first_active_shiftable_raw_prepend_eval_tc
     {r : Option (LF.Term × List LF.Tok)} {call next : AST} {M : Nat}
@@ -16639,26 +13736,8 @@ theorem first_active_shiftable_raw_prepend_eval_tc
     (hguard : ∀ k, k < M ->
       Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape (eval pTC k call))
     (hnext : FirstActiveMatchesParseShiftableRawTC r next) :
-    FirstActiveMatchesParseShiftableRawTC r call := by
-  rcases hnext with ⟨N, hN, hNguard⟩
-  refine ⟨M + N, ?_, ?_⟩
-  · have htotal : eval pTC (M + N) call = eval pTC N next :=
-      eval_trans_tc M N call next (eval pTC N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    by_cases hkM : k < M
-    · exact hguard k hkM
-    · have hge : M ≤ k := Nat.le_of_not_gt hkM
-      let j := k - M
-      have hjlt : j < N := by omega
-      have hk_eq : k = M + j := by omega
-      have hshift : eval pTC k call = eval pTC j next := by
-        have htotal : eval pTC (M + j) call = eval pTC j next :=
-          eval_trans_tc M j call next (eval pTC j next) hstep rfl
-        simpa [hk_eq] using htotal
-      rw [hshift]
-      exact hNguard j hjlt
+    FirstActiveMatchesParseShiftableRawTC r call :=
+  GuardedEvaluation.GuardedReach.prepend_eval hstep hguard hnext
 
 theorem first_active_shiftable_raw_bind_active_tc
     {r q : Option (LF.Term × List LF.Tok)} {call : AST}
@@ -16674,32 +13753,8 @@ theorem first_active_shiftable_raw_bind_active_tc
     (hend : ∀ {v : AST},
       MatchesParseShiftableRawTC r v ->
         FirstActiveMatchesParseShiftableRawTC q (F v)) :
-    FirstActiveMatchesParseShiftableRawTC q (F call) := by
-  rcases hfirst with ⟨Nchild, hchild, hguard⟩
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_parser_active_with_guard_tc F hwrap hcong Nchild rfl hguard
-  rcases hend hchild with ⟨Nend, hendRaw, hendGuard⟩
-  refine ⟨Mctx + Nend, ?_, ?_⟩
-  · have htotal : eval pTC (Mctx + Nend) (F call) =
-        eval pTC Nend (F (eval pTC Nchild call)) :=
-      eval_trans_tc Mctx Nend _ _ _ hMctx rfl
-    rw [htotal]
-    exact hendRaw
-  · intro k hk
-    by_cases hkctx : k < Mctx
-    · exact hMguard k hkctx
-    · have hge : Mctx ≤ k := Nat.le_of_not_gt hkctx
-      let j := k - Mctx
-      have hjlt : j < Nend := by omega
-      have hk_eq : k = Mctx + j := by omega
-      have hshift : eval pTC k (F call) =
-          eval pTC j (F (eval pTC Nchild call)) := by
-        have htotal : eval pTC (Mctx + j) (F call) =
-            eval pTC j (F (eval pTC Nchild call)) :=
-          eval_trans_tc Mctx j _ _ _ hMctx rfl
-        simpa [hk_eq] using htotal
-      rw [hshift]
-      exact hendGuard j hjlt
+    FirstActiveMatchesParseShiftableRawTC q (F call) :=
+  GuardedEvaluation.GuardedReach.bind F hwrap hcong hfirst hend
 
 theorem hcong_arK_arg_tc (f ctx s : AST)
     (hf : IsNormal pTC f) (hctx : IsNormal pTC ctx)
@@ -17270,6 +14325,102 @@ theorem tmLam2_matches_first_active_shiftable_raw_of_term_first_active_tc (fuel 
           (encTerm A) (raw_shiftable_payload_encTerm_tc A) bodyToks hv)
   exact first_active_shiftable_raw_prepend_eval_tc hMnorm hNormGuard htail
 
+/-- The first token decides whether the complete retained remainder starts
+with the expected delimiter. -/
+private theorem delimiter_view (expected : LF.Tok) (suffix : List LF.Tok) :
+    (∃ body, suffix = expected :: body) ∨ (∀ body, suffix ≠ expected :: body) := by
+  cases suffix with
+  | nil => exact .inr (by intro body equality; cases equality)
+  | cons head tail =>
+      by_cases equal : head = expected
+      · exact .inl ⟨tail, by rw [equal]⟩
+      · exact .inr (fun _ equality => equal (List.cons.inj equality).1)
+
+/-- Once a parenthesized term has parsed, a remainder without a closing
+parenthesis yields the exact error in the reference parser and the machine. -/
+private theorem paren_delimiter_missing_tc
+    {fuel : Nat} {ctx : List String} {input suffix : List LF.Tok} {term : LF.Term}
+    (payload : AST) (parsed : LF.pTerm fuel ctx input = some (term, suffix))
+    (missing : ∀ body, suffix ≠ .rpar :: body) :
+    LF.pAtom (fuel + 1) ctx (.lpar :: input) = none ∧
+    eval pTC 1 (atLPk (peano fuel) (LFResolveSim.encCtx ctx)
+        (Pp payload (LFEngineCorr.encToks suffix))) = PErr (con0 "paren-malformed") := by
+  cases suffix with
+  | nil =>
+      constructor
+      · simp [LF.pAtom, parsed]
+      · simp only [eval, LFEngineCorr.encToks, os_parser_atLPk_nil_tc]
+  | cons head tail =>
+      cases head <;> first
+      | exact (missing tail rfl).elim
+      | constructor
+        · simp [LF.pAtom, parsed]
+        · simp only [eval, LFEngineCorr.encToks, LFEngineCorr.encTok,
+            os_parser_atLPk_pi_tc, os_parser_atLPk_lam_tc, os_parser_atLPk_arr_tc,
+            os_parser_atLPk_colon_tc, os_parser_atLPk_dot_tc, os_parser_atLPk_lp_tc,
+            os_parser_atLPk_type_tc, os_parser_atLPk_id_tc]
+
+/-- An application result without a dot at the start of its remainder is
+rejected by both binder introducers, with their respective error tags. -/
+private theorem eval_binder_delimiter_missing_tc
+    (fuel ctx name payload : AST) (suffix : List LF.Tok)
+    (missing : ∀ body, suffix ≠ .dot :: body) :
+    eval pTC 1 (tmPi1 fuel ctx name (Pp payload (LFEngineCorr.encToks suffix))) =
+        PErr (con0 "pi-malformed") ∧
+    eval pTC 1 (tmLam1 fuel ctx name (Pp payload (LFEngineCorr.encToks suffix))) =
+        PErr (con0 "lam-malformed") := by
+  cases suffix with
+  | nil =>
+      constructor <;>
+        simp only [eval, LFEngineCorr.encToks, os_parser_tmPi1_nil_tc, os_parser_tmLam1_nil_tc]
+  | cons head tail =>
+      cases head <;> first
+      | exact (missing tail rfl).elim
+      | constructor <;> simp only [eval, LFEngineCorr.encToks, LFEngineCorr.encTok,
+          os_parser_tmPi1_pi_tc, os_parser_tmPi1_lam_tc, os_parser_tmPi1_arr_tc,
+          os_parser_tmPi1_colon_tc, os_parser_tmPi1_lp_tc, os_parser_tmPi1_rp_tc,
+          os_parser_tmPi1_type_tc, os_parser_tmPi1_id_tc,
+          os_parser_tmLam1_pi_tc, os_parser_tmLam1_lam_tc, os_parser_tmLam1_arr_tc,
+          os_parser_tmLam1_colon_tc, os_parser_tmLam1_lp_tc, os_parser_tmLam1_rp_tc,
+          os_parser_tmLam1_type_tc, os_parser_tmLam1_id_tc]
+
+/-- The reference parser requires the same delimiter after the domain. -/
+private theorem pTerm_binder_delimiter_missing
+    {fuel : Nat} {ctx : List String} {name : String} {input suffix : List LF.Tok}
+    {domain : LF.Term} (app : LF.pApp fuel ctx input = some (domain, suffix))
+    (missing : ∀ body, suffix ≠ .dot :: body) :
+    LF.pTerm (fuel + 1) ctx (.pi :: .id name :: .colon :: input) = none ∧
+    LF.pTerm (fuel + 1) ctx (.lam :: .id name :: .colon :: input) = none := by
+  cases suffix with
+  | nil => simp [LF.pTerm, app]
+  | cons head tail =>
+      cases head <;> first
+      | exact (missing tail rfl).elim
+      | simp [LF.pTerm, app]
+
+private theorem first_active_binder_delimiter_missing_tc
+    {fuel : Nat} {ctx : List String} {name : String} {input suffix : List LF.Tok}
+    {domain : LF.Term} (payload : AST) (app : LF.pApp fuel ctx input = some (domain, suffix))
+    (missing : ∀ body, suffix ≠ .dot :: body) :
+    FirstActiveMatchesParseShiftableRawTC
+      (LF.pTerm (fuel + 1) ctx (.pi :: .id name :: .colon :: input))
+      (tmPi1 (peano fuel) (LFResolveSim.encCtx ctx) (con0 name)
+        (Pp payload (LFEngineCorr.encToks suffix))) ∧
+    FirstActiveMatchesParseShiftableRawTC
+      (LF.pTerm (fuel + 1) ctx (.lam :: .id name :: .colon :: input))
+      (tmLam1 (peano fuel) (LFResolveSim.encCtx ctx) (con0 name)
+        (Pp payload (LFEngineCorr.encToks suffix))) := by
+  obtain ⟨piStep, lamStep⟩ := eval_binder_delimiter_missing_tc
+    (peano fuel) (LFResolveSim.encCtx ctx) (con0 name) payload suffix missing
+  obtain ⟨piParse, lamParse⟩ := pTerm_binder_delimiter_missing (name := name) app missing
+  constructor
+  · rw [piParse]
+    exact first_active_shiftable_raw_one_tc piStep ⟨con0 "pi-malformed", rfl⟩
+      (.tmPi1 _ _ _ _)
+  · rw [lamParse]
+    exact first_active_shiftable_raw_one_tc lamStep ⟨con0 "lam-malformed", rfl⟩
+      (.tmLam1 _ _ _ _)
+
 theorem tmPi1_matches_first_active_shiftable_raw_of_app_result_tc (fuel : Nat)
     (ctx : List String) (x : String) (argToks : List LF.Tok) {v : AST}
     (h : MatchesParseShiftableRawTC (LF.pApp fuel ctx argToks) v)
@@ -17303,152 +14454,36 @@ theorem tmPi1_matches_first_active_shiftable_raw_of_app_result_tc (fuel : Nat)
       rcases pr with ⟨A, restAfterA⟩
       rw [happ] at h
       rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-            simp [LF.pTerm, happ]]
-          exact first_active_shiftable_raw_one_tc (by
-              simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                os_parser_tmPi1_nil_tc])
-            ⟨con0 "pi-malformed", rfl⟩
-            (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
-              (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-              (con0 x) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | dot =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pTC 1
-                  (tmPi1 (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                    (con0 x)
-                    (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                      (.dot :: bodyToks)))) =
-                  tmPi2 Araw
-                    (tm (peano fuel)
-                      (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx (x :: ctx))
-                      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks bodyToks)) := by
-                rw [show Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx (x :: ctx) =
-                    Cons (con0 x) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx) from rfl]
-                simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                  Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                  os_parser_tmPi1_dot_tc]
-              rw [show
-                LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) =
-                    (match LF.pTerm fuel (x :: ctx) bodyToks with
-                     | some (B, rest) => some (.pi A B, rest)
-                     | none => none) by
-                simp [LF.pTerm, happ]
-                rfl]
-              exact first_active_shiftable_raw_prepend_tc hstep
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.dot :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmPi1_pi_tc])
-                ⟨con0 "pi-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmPi1_lam_tc])
-                ⟨con0 "pi-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.lam :: bodyToks))))
-          | arr =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmPi1_arr_tc])
-                ⟨con0 "pi-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.arr :: bodyToks))))
-          | colon =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmPi1_colon_tc])
-                ⟨con0 "pi-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.colon :: bodyToks))))
-          | lpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmPi1_lp_tc])
-                ⟨con0 "pi-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmPi1_rp_tc])
-                ⟨con0 "pi-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmPi1_type_tc])
-                ⟨con0 "pi-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmPi1_id_tc])
-                ⟨con0 "pi-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.id s :: bodyToks))))
+      rcases delimiter_view .dot restAfterA with ⟨bodyToks, rfl⟩ | missing
+      · obtain htail := tail A bodyToks Araw happ hA
+        have hstep : eval pTC 1
+            (tmPi1 (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
+              (con0 x)
+              (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
+                (.dot :: bodyToks)))) =
+            tmPi2 Araw
+              (tm (peano fuel)
+                (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx (x :: ctx))
+                (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks bodyToks)) := by
+          rw [show Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx (x :: ctx) =
+              Cons (con0 x) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx) from rfl]
+          simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
+            Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
+            os_parser_tmPi1_dot_tc]
+        rw [show
+          LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) =
+              (match LF.pTerm fuel (x :: ctx) bodyToks with
+               | some (B, rest) => some (.pi A B, rest)
+               | none => none) by
+          simp [LF.pTerm, happ]
+          rfl]
+        exact first_active_shiftable_raw_prepend_tc hstep
+          (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmPi1
+            (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
+            (con0 x)
+            (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
+              (.dot :: bodyToks)))) htail
+      · exact (first_active_binder_delimiter_missing_tc Araw happ missing).1
 
 theorem tmPi1_matches_first_active_shiftable_raw_of_app_first_active_tc (fuel : Nat)
     (ctx : List String) (x : String) (argToks : List LF.Tok)
@@ -17518,152 +14553,36 @@ theorem tmLam1_matches_first_active_shiftable_raw_of_app_result_tc (fuel : Nat)
       rcases pr with ⟨A, restAfterA⟩
       rw [happ] at h
       rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-            simp [LF.pTerm, happ]]
-          exact first_active_shiftable_raw_one_tc (by
-              simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                os_parser_tmLam1_nil_tc])
-            ⟨con0 "lam-malformed", rfl⟩
-            (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
-              (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-              (con0 x) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | dot =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pTC 1
-                  (tmLam1 (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                    (con0 x)
-                    (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                      (.dot :: bodyToks)))) =
-                  tmLam2 Araw
-                    (tm (peano fuel)
-                      (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx (x :: ctx))
-                      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks bodyToks)) := by
-                rw [show Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx (x :: ctx) =
-                    Cons (con0 x) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx) from rfl]
-                simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                  Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                  os_parser_tmLam1_dot_tc]
-              rw [show
-                LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) =
-                    (match LF.pTerm fuel (x :: ctx) bodyToks with
-                     | some (b, rest) => some (.lam A b, rest)
-                     | none => none) by
-                simp [LF.pTerm, happ]
-                rfl]
-              exact first_active_shiftable_raw_prepend_tc hstep
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.dot :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmLam1_pi_tc])
-                ⟨con0 "lam-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmLam1_lam_tc])
-                ⟨con0 "lam-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.lam :: bodyToks))))
-          | arr =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmLam1_arr_tc])
-                ⟨con0 "lam-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.arr :: bodyToks))))
-          | colon =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmLam1_colon_tc])
-                ⟨con0 "lam-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.colon :: bodyToks))))
-          | lpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmLam1_lp_tc])
-                ⟨con0 "lam-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmLam1_rp_tc])
-                ⟨con0 "lam-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmLam1_type_tc])
-                ⟨con0 "lam-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_tmLam1_id_tc])
-                ⟨con0 "lam-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (con0 x)
-                  (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.id s :: bodyToks))))
+      rcases delimiter_view .dot restAfterA with ⟨bodyToks, rfl⟩ | missing
+      · obtain htail := tail A bodyToks Araw happ hA
+        have hstep : eval pTC 1
+            (tmLam1 (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
+              (con0 x)
+              (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
+                (.dot :: bodyToks)))) =
+            tmLam2 Araw
+              (tm (peano fuel)
+                (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx (x :: ctx))
+                (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks bodyToks)) := by
+          rw [show Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx (x :: ctx) =
+              Cons (con0 x) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx) from rfl]
+          simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
+            Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
+            os_parser_tmLam1_dot_tc]
+        rw [show
+          LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) =
+              (match LF.pTerm fuel (x :: ctx) bodyToks with
+               | some (b, rest) => some (.lam A b, rest)
+               | none => none) by
+          simp [LF.pTerm, happ]
+          rfl]
+        exact first_active_shiftable_raw_prepend_tc hstep
+          (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.tmLam1
+            (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
+            (con0 x)
+            (Pp Araw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
+              (.dot :: bodyToks)))) htail
+      · exact (first_active_binder_delimiter_missing_tc Araw happ missing).2
 
 theorem tmLam1_matches_first_active_shiftable_raw_of_app_first_active_tc (fuel : Nat)
     (ctx : List String) (x : String) (argToks : List LF.Tok)
@@ -18417,148 +15336,43 @@ theorem atom_non_lpar_first_active_shiftable_raw_tc (fuel : Nat) (ctx : List Str
                   (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
                   (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.id s :: rest)))
 
+private abbrev MatchesParseWithTC (payload : AST → LF.Term → Prop) :
+    Option (LF.Term × List LF.Tok) → AST → Prop
+  | some (term, rest), ast => ∃ u, ast = Pp u (LFEngineCorr.encToks rest) ∧ payload u term
+  | none, ast => ∃ err, ast = PErr err
+
+/-- Parenthesis completion inspects the suffix and passes the payload proof through. -/
+private theorem paren_first_active_tc (payload : AST → LF.Term → Prop) (fuel : Nat)
+    (ctx : List String) (rest : List LF.Tok) {v : AST}
+    (parsed : MatchesParseWithTC payload (LF.pTerm fuel ctx rest) v) :
+    FirstActiveTC (MatchesParseWithTC payload (LF.pAtom (fuel + 1) ctx (.lpar :: rest)))
+      (atLPk (peano fuel) (LFResolveSim.encCtx ctx) v) := by
+  cases termResult : LF.pTerm fuel ctx rest with
+  | none =>
+      rw [termResult] at parsed
+      obtain ⟨err, rfl⟩ := parsed
+      rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, termResult]]
+      exact GuardedEvaluation.GuardedReach.one (by simp only [eval, os_parser_atLPk_err_tc])
+        ⟨con0 "paren-malformed", rfl⟩ (.atLPk _ _ _)
+  | some termAndRest =>
+      obtain ⟨term, suffix⟩ := termAndRest
+      rw [termResult] at parsed
+      obtain ⟨u, rfl, readout⟩ := parsed
+      rcases delimiter_view .rpar suffix with ⟨tail, rfl⟩ | missing
+      · rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = some (term, tail) by simp [LF.pAtom, termResult]]
+        exact GuardedEvaluation.GuardedReach.one (by
+          simp only [eval, LFEngineCorr.encToks, LFEngineCorr.encTok, os_parser_atLPk_rp_tc])
+          ⟨u, rfl, readout⟩ (.atLPk _ _ _)
+      · obtain ⟨rejected, step⟩ := paren_delimiter_missing_tc u termResult missing
+        rw [rejected]
+        exact GuardedEvaluation.GuardedReach.one step ⟨con0 "paren-malformed", rfl⟩ (.atLPk _ _ _)
+
 theorem atLPk_matches_first_active_shiftable_raw_of_term_result_tc (fuel : Nat)
     (ctx : List String) (rest : List LF.Tok) {v : AST}
     (h : MatchesParseShiftableRawTC (LF.pTerm fuel ctx rest) v) :
     FirstActiveMatchesParseShiftableRawTC (LF.pAtom (fuel + 1) ctx (.lpar :: rest))
-      (atLPk (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx) v) := by
-  cases hterm : LF.pTerm fuel ctx rest with
-  | none =>
-      rw [hterm] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-        simp [LF.pAtom, hterm]]
-      exact first_active_shiftable_raw_one_tc (by
-          simp only [eval, os_parser_atLPk_err_tc])
-        ⟨con0 "paren-malformed", rfl⟩
-        (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-          (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-          (PErr e))
-  | some pr =>
-      rcases pr with ⟨t, rest'⟩
-      rw [hterm] at h
-      rcases h with ⟨u, rfl, hu⟩
-      cases rest' with
-      | nil =>
-          rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-            simp [LF.pAtom, hterm]]
-          exact first_active_shiftable_raw_one_tc (by
-              simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                os_parser_atLPk_nil_tc])
-            ⟨con0 "paren-malformed", rfl⟩
-            (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-              (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-              (Pp u Nil))
-      | cons tok rest2 =>
-          cases tok with
-          | rpar =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = some (t, rest2) by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_rp_tc])
-                ⟨u, rfl, hu⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.rpar :: rest2))))
-          | pi =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_pi_tc])
-                ⟨con0 "paren-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.pi :: rest2))))
-          | lam =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_lam_tc])
-                ⟨con0 "paren-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.lam :: rest2))))
-          | arr =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_arr_tc])
-                ⟨con0 "paren-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.arr :: rest2))))
-          | colon =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_colon_tc])
-                ⟨con0 "paren-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.colon :: rest2))))
-          | dot =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_dot_tc])
-                ⟨con0 "paren-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.dot :: rest2))))
-          | lpar =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_lp_tc])
-                ⟨con0 "paren-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.lpar :: rest2))))
-          | type =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_type_tc])
-                ⟨con0 "paren-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.type :: rest2))))
-          | id s =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_raw_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_id_tc])
-                ⟨con0 "paren-malformed", rfl⟩
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.id s :: rest2))))
+      (atLPk (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx) v) :=
+  paren_first_active_tc RawShiftablePayloadTC fuel ctx rest h
 
 theorem atLPk_matches_first_active_shiftable_raw_of_term_first_active_tc (fuel : Nat)
     (ctx : List String) (rest : List LF.Tok)
@@ -19198,331 +16012,94 @@ theorem atom_no_fuel_first_active_shiftable_tc (ctx : List String)
     (toks : List LF.Tok) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom 0 ctx toks)
       (at' Z (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)) := by
-  exact first_active_shiftable_one_tc (by
-      simp only [eval,
-        os_parser_at_z_tc (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-          (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)])
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-      (con0 "no-fuel"))
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atom Z
-      (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)) :=
+  first_active_shiftable_of_raw_tc (atom_no_fuel_first_active_shiftable_raw_tc ctx toks)
 
 theorem atom_type_first_active_shiftable_tc (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom (fuel + 1) ctx (.type :: rest))
       (at' (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.type :: rest))) := by
-  have hmatch :
-      Mettapedia.GSLT.LanguageDef.LFParserSim.MatchesParseShiftable
-        (some (LF.Term.srt LF.Srt.type, rest))
-        (Pp (Srt (con0 "type"))
-          (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks rest)) := by
-    simpa [Mettapedia.GSLT.LanguageDef.LFEngineCorr.encSrt] using
-      (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_some_of_payload
-        (Mettapedia.GSLT.LanguageDef.LFParserSim.shiftable_srt LF.Srt.type))
-  exact first_active_shiftable_one_tc (by
-      simp only [peano, eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-        Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok, os_parser_at_type_tc])
-    hmatch
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atom
-      (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.type :: rest)))
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.type :: rest))) :=
+  first_active_shiftable_of_raw_tc
+    (atom_non_lpar_first_active_shiftable_raw_tc (fuel + 1) ctx (.type :: rest) (by simp))
 
 theorem atom_id_first_active_shiftable_tc (fuel : Nat) (ctx : List String)
     (s : String) (rest : List LF.Tok) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom (fuel + 1) ctx (.id s :: rest))
       (at' (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.id s :: rest))) := by
-  have hstep :
-      eval pTC 1
-        (at' (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-          (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.id s :: rest))) =
-        Pp (resolve (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx) (con0 s))
-          (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks rest) := by
-    simp only [peano, eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-      Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok, os_parser_at_id_tc]
-  exact first_active_shiftable_one_tc hstep
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_some_of_payload
-      (Mettapedia.GSLT.LanguageDef.LFParserSim.shiftable_resolve ctx s))
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atom
-      (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.id s :: rest)))
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.id s :: rest))) :=
+  first_active_shiftable_of_raw_tc
+    (atom_non_lpar_first_active_shiftable_raw_tc (fuel + 1) ctx (.id s :: rest) (by simp))
 
 theorem atom_empty_first_active_shiftable_tc (fuel : Nat) (ctx : List String) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom (fuel + 1) ctx [])
       (at' (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks [])) := by
-  exact first_active_shiftable_one_tc (by
-      simp only [peano, eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-        os_parser_at_err_nil_tc])
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-      (con0 "atom-expected"))
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atom
-      (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks []))
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks [])) :=
+  first_active_shiftable_of_raw_tc
+    (atom_non_lpar_first_active_shiftable_raw_tc (fuel + 1) ctx [] (by simp))
 
 theorem atom_pi_expected_first_active_shiftable_tc (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom (fuel + 1) ctx (.pi :: rest))
       (at' (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.pi :: rest))) := by
-  exact first_active_shiftable_one_tc (by
-      simp only [peano, eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-        Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok, os_parser_at_err_pi_tc])
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-      (con0 "atom-expected"))
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atom
-      (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.pi :: rest)))
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.pi :: rest))) :=
+  first_active_shiftable_of_raw_tc
+    (atom_non_lpar_first_active_shiftable_raw_tc (fuel + 1) ctx (.pi :: rest) (by simp))
 
 theorem atom_lam_expected_first_active_shiftable_tc (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom (fuel + 1) ctx (.lam :: rest))
       (at' (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.lam :: rest))) := by
-  exact first_active_shiftable_one_tc (by
-      simp only [peano, eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-        Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok, os_parser_at_err_lam_tc])
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-      (con0 "atom-expected"))
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atom
-      (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.lam :: rest)))
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.lam :: rest))) :=
+  first_active_shiftable_of_raw_tc
+    (atom_non_lpar_first_active_shiftable_raw_tc (fuel + 1) ctx (.lam :: rest) (by simp))
 
 theorem atom_arr_expected_first_active_shiftable_tc (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom (fuel + 1) ctx (.arr :: rest))
       (at' (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.arr :: rest))) := by
-  exact first_active_shiftable_one_tc (by
-      simp only [peano, eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-        Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok, os_parser_at_err_arr_tc])
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-      (con0 "atom-expected"))
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atom
-      (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.arr :: rest)))
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.arr :: rest))) :=
+  first_active_shiftable_of_raw_tc
+    (atom_non_lpar_first_active_shiftable_raw_tc (fuel + 1) ctx (.arr :: rest) (by simp))
 
 theorem atom_colon_expected_first_active_shiftable_tc (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom (fuel + 1) ctx (.colon :: rest))
       (at' (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.colon :: rest))) := by
-  exact first_active_shiftable_one_tc (by
-      simp only [peano, eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-        Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok, os_parser_at_err_colon_tc])
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-      (con0 "atom-expected"))
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atom
-      (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.colon :: rest)))
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.colon :: rest))) :=
+  first_active_shiftable_of_raw_tc
+    (atom_non_lpar_first_active_shiftable_raw_tc (fuel + 1) ctx (.colon :: rest) (by simp))
 
 theorem atom_dot_expected_first_active_shiftable_tc (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom (fuel + 1) ctx (.dot :: rest))
       (at' (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.dot :: rest))) := by
-  exact first_active_shiftable_one_tc (by
-      simp only [peano, eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-        Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok, os_parser_at_err_dot_tc])
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-      (con0 "atom-expected"))
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atom
-      (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.dot :: rest)))
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.dot :: rest))) :=
+  first_active_shiftable_of_raw_tc
+    (atom_non_lpar_first_active_shiftable_raw_tc (fuel + 1) ctx (.dot :: rest) (by simp))
 
 theorem atom_rpar_expected_first_active_shiftable_tc (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom (fuel + 1) ctx (.rpar :: rest))
       (at' (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.rpar :: rest))) := by
-  exact first_active_shiftable_one_tc (by
-      simp only [peano, eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-        Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok, os_parser_at_err_rp_tc])
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-      (con0 "atom-expected"))
-    (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atom
-      (peano (fuel + 1)) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-      (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.rpar :: rest)))
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks (.rpar :: rest))) :=
+  first_active_shiftable_of_raw_tc
+    (atom_non_lpar_first_active_shiftable_raw_tc (fuel + 1) ctx (.rpar :: rest) (by simp))
 
 theorem atom_non_lpar_first_active_shiftable_tc (fuel : Nat) (ctx : List String)
     (toks : List LF.Tok) (hnot : ∀ rest, toks ≠ .lpar :: rest) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom fuel ctx toks)
       (at' (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)) := by
-  cases fuel with
-  | zero => exact atom_no_fuel_first_active_shiftable_tc ctx toks
-  | succ fuel =>
-      cases toks with
-      | nil => exact atom_empty_first_active_shiftable_tc fuel ctx
-      | cons tok rest =>
-          cases tok with
-          | pi => exact atom_pi_expected_first_active_shiftable_tc fuel ctx rest
-          | lam => exact atom_lam_expected_first_active_shiftable_tc fuel ctx rest
-          | arr => exact atom_arr_expected_first_active_shiftable_tc fuel ctx rest
-          | colon => exact atom_colon_expected_first_active_shiftable_tc fuel ctx rest
-          | dot => exact atom_dot_expected_first_active_shiftable_tc fuel ctx rest
-          | lpar => exact False.elim (hnot rest rfl)
-          | rpar => exact atom_rpar_expected_first_active_shiftable_tc fuel ctx rest
-          | type => exact atom_type_first_active_shiftable_tc fuel ctx rest
-          | id s => exact atom_id_first_active_shiftable_tc fuel ctx s rest
+        (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)) :=
+  first_active_shiftable_of_raw_tc (atom_non_lpar_first_active_shiftable_raw_tc fuel ctx toks hnot)
 
 theorem atLPk_matches_first_active_shiftable_of_term_result_tc (fuel : Nat)
     (ctx : List String) (rest : List LF.Tok) {v : AST}
     (h : Mettapedia.GSLT.LanguageDef.LFParserSim.MatchesParseShiftable
       (LF.pTerm fuel ctx rest) v) :
     FirstActiveMatchesParseShiftableTC (LF.pAtom (fuel + 1) ctx (.lpar :: rest))
-      (atLPk (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx) v) := by
-  cases hterm : LF.pTerm fuel ctx rest with
-  | none =>
-      rw [hterm] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-        simp [LF.pAtom, hterm]]
-      exact first_active_shiftable_one_tc (by
-          simp only [eval, os_parser_atLPk_err_tc])
-        (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-          (con0 "paren-malformed"))
-        (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-          (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-          (PErr e))
-  | some pr =>
-      rcases pr with ⟨t, rest'⟩
-      rw [hterm] at h
-      rcases h with ⟨u, rfl, hu⟩
-      cases rest' with
-      | nil =>
-          rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-            simp [LF.pAtom, hterm]]
-          exact first_active_shiftable_one_tc (by
-              simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                os_parser_atLPk_nil_tc])
-            (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-              (con0 "paren-malformed"))
-            (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-              (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-              (Pp u Nil))
-      | cons tok rest2 =>
-          cases tok with
-          | rpar =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = some (t, rest2) by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_rp_tc])
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_some_of_payload
-                  hu)
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.rpar :: rest2))))
-          | pi =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_pi_tc])
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-                  (con0 "paren-malformed"))
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.pi :: rest2))))
-          | lam =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_lam_tc])
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-                  (con0 "paren-malformed"))
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.lam :: rest2))))
-          | arr =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_arr_tc])
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-                  (con0 "paren-malformed"))
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.arr :: rest2))))
-          | colon =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_colon_tc])
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-                  (con0 "paren-malformed"))
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.colon :: rest2))))
-          | dot =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_dot_tc])
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-                  (con0 "paren-malformed"))
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.dot :: rest2))))
-          | lpar =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_lp_tc])
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-                  (con0 "paren-malformed"))
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.lpar :: rest2))))
-          | type =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_type_tc])
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-                  (con0 "paren-malformed"))
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.type :: rest2))))
-          | id s =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one_tc (by
-                  simp only [eval, Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks,
-                    Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok,
-                    os_parser_atLPk_id_tc])
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.matches_parse_shiftable_none
-                  (con0 "paren-malformed"))
-                (Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape.atLPk
-                  (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx)
-                  (Pp u (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks
-                    (.id s :: rest2))))
+      (atLPk (peano fuel) (Mettapedia.GSLT.LanguageDef.LFResolveSim.encCtx ctx) v) :=
+  paren_first_active_tc LFParserSim.ShiftablePayload fuel ctx rest h
 
 theorem atLPk_matches_first_active_shiftable_of_term_first_active_tc (fuel : Nat)
     (ctx : List String) (rest : List LF.Tok)
@@ -19644,184 +16221,6 @@ theorem lf_parser_term_first_active_shiftable_tc_of_transport
     (tm (peano 64) Nil (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))
     ((Mettapedia.GSLT.LanguageDef.LFParserSim.parser_sim_mutual_shiftable 64).1 [] toks)
 
-theorem lfrec_raw_parser_tc_of_first_active_shiftable_tc
-    (hparser : LFParserTermFirstActiveShiftableTCInterface) :
-    LFRecRawParserTCInterface := by
-  intro toks
-  let toksAst := Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks
-  let call := tm (peano 64) Nil toksAst
-  obtain ⟨Nchild, hchild, hchildGuard⟩ := hparser toks
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_recK_active_with_guard Nchild (s := call) (v := eval pTC Nchild call)
-      rfl hchildGuard
-  have hlfstep : eval pTC 1 (lfrec toksAst) = recK call := by
-    rfl
-  have hlfGuard :
-      ∀ k, k < 1 + (Mctx + 1) ->
-        LFCheckKChildOpenShape (eval pTC k (lfrec toksAst)) := by
-    intro k hk
-    cases k with
-    | zero =>
-        simpa only [eval] using LFCheckKChildOpenShape.recCall toksAst
-    | succ k =>
-        have hkBound : k < Mctx + 1 := by
-          exact Nat.succ_lt_succ_iff.mp (by simpa only [Nat.one_add] using hk)
-        have hshift : eval pTC (Nat.succ k) (lfrec toksAst) =
-            eval pTC k (recK call) := by
-          have h := eval_trans_tc 1 k (lfrec toksAst) (recK call)
-            (eval pTC k (recK call)) hlfstep rfl
-          simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-        rw [hshift]
-        by_cases hkM : k < Mctx
-        · exact hMguard k hkM
-        · have hge : Mctx ≤ k := Nat.le_of_not_gt hkM
-          have hle : k ≤ Mctx := Nat.le_of_lt_succ hkBound
-          have hkEq : k = Mctx := Nat.le_antisymm hle hge
-          subst k
-          rw [hMctx]
-          exact LFCheckKChildOpenShape.recKCall (eval pTC Nchild call)
-  cases hterm : LF.pTerm 64 [] toks with
-  | none =>
-      simp [Mettapedia.GSLT.LanguageDef.LFParserSim.MatchesParseShiftable, hterm] at hchild
-      obtain ⟨e, hv⟩ := hchild
-      refine ⟨1 + (Mctx + 1), ?_, hlfGuard⟩
-      refine ⟨e, ?_⟩
-      have hend : eval pTC 1 (recK (eval pTC Nchild call)) = Err e := by
-        rw [hv]
-        rfl
-      have hrecK :
-          eval pTC (Mctx + 1) (recK call) = Err e :=
-        eval_trans_tc Mctx 1 _ _ _ hMctx hend
-      exact eval_trans_tc 1 (Mctx + 1) _ _ _ hlfstep hrecK
-  | some pr =>
-      rcases pr with ⟨t, rest⟩
-      cases rest with
-      | nil =>
-          simp [Mettapedia.GSLT.LanguageDef.LFParserSim.MatchesParseShiftable, hterm] at hchild
-          obtain ⟨raw, hv, hraw⟩ := hchild
-          refine ⟨1 + (Mctx + 1), ?_, hlfGuard⟩
-          refine ⟨raw, hraw, ?_⟩
-          have hend : eval pTC 1 (recK (eval pTC Nchild call)) = Ok raw := by
-            rw [hv]
-            rfl
-          have hrecK :
-              eval pTC (Mctx + 1) (recK call) = Ok raw :=
-            eval_trans_tc Mctx 1 _ _ _ hMctx hend
-          exact eval_trans_tc 1 (Mctx + 1) _ _ _ hlfstep hrecK
-      | cons tok restTail =>
-          simp [Mettapedia.GSLT.LanguageDef.LFParserSim.MatchesParseShiftable, hterm] at hchild
-          obtain ⟨raw, hv, _hraw⟩ := hchild
-          let err := extraToks
-            (Cons (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok tok)
-              (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks restTail))
-          refine ⟨1 + (Mctx + 1), ?_, hlfGuard⟩
-          refine ⟨err, ?_⟩
-          have hend : eval pTC 1 (recK (eval pTC Nchild call)) = Err err := by
-            rw [hv]
-            rfl
-          have hrecK :
-              eval pTC (Mctx + 1) (recK call) = Err err :=
-            eval_trans_tc Mctx 1 _ _ _ hMctx hend
-          exact eval_trans_tc 1 (Mctx + 1) _ _ _ hlfstep hrecK
-
-theorem lfrec_raw_parser_tc_of_parser_transport
-    (htransport : ParserFirstActiveTransportInterface) :
-    LFRecRawParserTCInterface :=
-  lfrec_raw_parser_tc_of_first_active_shiftable_tc
-    (lf_parser_term_first_active_shiftable_tc_of_transport htransport)
-
-theorem lfrec_raw_parser_raw_tc_of_first_active_raw_shiftable_tc
-    (hparser : LFParserTermFirstActiveRawShiftableTCInterface) :
-    LFRecRawParserRawTCInterface := by
-  intro toks
-  let toksAst := Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks
-  let call := tm (peano 64) Nil toksAst
-  obtain ⟨Nchild, hchild, hchildGuard⟩ := hparser toks
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_recK_active_with_guard Nchild (s := call) (v := eval pTC Nchild call)
-      rfl hchildGuard
-  have hlfstep : eval pTC 1 (lfrec toksAst) = recK call := by
-    rfl
-  have hlfGuard :
-      ∀ k, k < 1 + (Mctx + 1) ->
-        LFCheckKChildOpenShape (eval pTC k (lfrec toksAst)) := by
-    intro k hk
-    cases k with
-    | zero =>
-        simpa only [eval] using LFCheckKChildOpenShape.recCall toksAst
-    | succ k =>
-        have hkBound : k < Mctx + 1 := by
-          exact Nat.succ_lt_succ_iff.mp (by simpa only [Nat.one_add] using hk)
-        have hshift : eval pTC (Nat.succ k) (lfrec toksAst) =
-            eval pTC k (recK call) := by
-          have h := eval_trans_tc 1 k (lfrec toksAst) (recK call)
-            (eval pTC k (recK call)) hlfstep rfl
-          simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-        rw [hshift]
-        by_cases hkM : k < Mctx
-        · exact hMguard k hkM
-        · have hge : Mctx ≤ k := Nat.le_of_not_gt hkM
-          have hle : k ≤ Mctx := Nat.le_of_lt_succ hkBound
-          have hkEq : k = Mctx := Nat.le_antisymm hle hge
-          subst k
-          rw [hMctx]
-          exact LFCheckKChildOpenShape.recKCall (eval pTC Nchild call)
-  cases hterm : LF.pTerm 64 [] toks with
-  | none =>
-      simp [MatchesParseShiftableRawTC, hterm] at hchild
-      obtain ⟨e, hv⟩ := hchild
-      refine ⟨1 + (Mctx + 1), ?_, hlfGuard⟩
-      refine ⟨e, ?_⟩
-      have hend : eval pTC 1 (recK (eval pTC Nchild call)) = Err e := by
-        rw [hv]
-        rfl
-      have hrecK :
-          eval pTC (Mctx + 1) (recK call) = Err e :=
-        eval_trans_tc Mctx 1 _ _ _ hMctx hend
-      exact eval_trans_tc 1 (Mctx + 1) _ _ _ hlfstep hrecK
-  | some pr =>
-      rcases pr with ⟨t, rest⟩
-      cases rest with
-      | nil =>
-          simp [MatchesParseShiftableRawTC, hterm] at hchild
-          obtain ⟨raw, hv, hraw⟩ := hchild
-          refine ⟨1 + (Mctx + 1), ?_, hlfGuard⟩
-          refine ⟨raw, hraw, ?_⟩
-          have hend : eval pTC 1 (recK (eval pTC Nchild call)) = Ok raw := by
-            rw [hv]
-            rfl
-          have hrecK :
-              eval pTC (Mctx + 1) (recK call) = Ok raw :=
-            eval_trans_tc Mctx 1 _ _ _ hMctx hend
-          exact eval_trans_tc 1 (Mctx + 1) _ _ _ hlfstep hrecK
-      | cons tok restTail =>
-          simp [MatchesParseShiftableRawTC, hterm] at hchild
-          obtain ⟨raw, hv, _hraw⟩ := hchild
-          let err := extraToks
-            (Cons (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok tok)
-              (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks restTail))
-          refine ⟨1 + (Mctx + 1), ?_, hlfGuard⟩
-          refine ⟨err, ?_⟩
-          have hend : eval pTC 1 (recK (eval pTC Nchild call)) = Err err := by
-            rw [hv]
-            rfl
-          have hrecK :
-              eval pTC (Mctx + 1) (recK call) = Err err :=
-            eval_trans_tc Mctx 1 _ _ _ hMctx hend
-          exact eval_trans_tc 1 (Mctx + 1) _ _ _ hlfstep hrecK
-
-def LFCheckKParserContextInterface : Prop :=
-  ∀ toks A, IsNormal pTC A -> ∃ N,
-    match LF.recognize 64 toks with
-    | none =>
-        ∃ e, eval pTC N
-          (lfcheckK A (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
-            lfcheckK A (Err e)
-    | some t =>
-        eval pTC N
-          (lfcheckK A (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
-            lfcheckK A (Ok (encTerm t))
-
 def LFCheckKRawParserContextInterface : Prop :=
   ∀ toks A, IsNormal pTC A -> ∃ N,
     match LF.pTerm 64 [] toks with
@@ -19864,6 +16263,114 @@ def LFCheckKRawParserContextRawTCInterface : Prop :=
               (lfcheckK A (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
                 lfcheckK A (Err e)
 
+private def ParsedPayload (Payload : AST → LF.Term → Prop) :
+    Option (LF.Term × List LF.Tok) → AST → Prop
+  | some (term, rest), value =>
+      ∃ raw, value = Pp raw (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks rest) ∧ Payload raw term
+  | none, value => ∃ err, value = PErr err
+
+/-- Full recognition keeps the parser reply and its payload certificate
+only when the remaining token list is empty. -/
+private def RecognitionReply (Payload : AST → LF.Term → Prop)
+    (parsed : Option (LF.Term × List LF.Tok)) (reached : AST → Prop) : Prop :=
+  match parsed with
+  | none => ∃ err, reached (Err err)
+  | some (term, rest) =>
+      match rest with
+      | [] => ∃ raw, Payload raw term ∧ reached (Ok raw)
+      | _ :: _ => ∃ err, reached (Err err)
+
+private def LFRecPayloadInterface (Payload : AST → LF.Term → Prop) : Prop :=
+  ∀ toks, ∃ N,
+    RecognitionReply Payload (LF.pTerm 64 [] toks)
+      (fun reply => eval pTC N (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)) = reply) ∧
+    ∀ k, k < N →
+      LFCheckKChildOpenShape (eval pTC k (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)))
+
+private theorem recognitionReply_of_recK {Payload : AST → LF.Term → Prop}
+    {parsed : Option (LF.Term × List LF.Tok)} {value : AST}
+    (matched : ParsedPayload Payload parsed value)
+    {reached : AST → Prop}
+    (readout : ∀ {reply}, eval pTC 1 (recK value) = reply → reached reply) :
+    RecognitionReply Payload parsed reached := by
+  cases parsed with
+  | none =>
+      obtain ⟨err, rfl⟩ := matched
+      exact ⟨err, readout rfl⟩
+  | some result =>
+      obtain ⟨term, rest⟩ := result
+      obtain ⟨raw, rfl, certificate⟩ := matched
+      cases rest with
+      | nil => exact ⟨raw, certificate, readout rfl⟩
+      | cons tok rest =>
+          exact ⟨extraToks (Cons (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encTok tok)
+            (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks rest)), readout rfl⟩
+
+private theorem lfrec_payload_of_first_active {Payload : AST → LF.Term → Prop}
+    (firstActive : ∀ toks, ∃ N,
+      ParsedPayload Payload (LF.pTerm 64 [] toks)
+        (eval pTC N (tm (peano 64) Nil (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) ∧
+      ∀ k, k < N →
+        Mettapedia.GSLT.LanguageDef.LFParserSim.ParserActiveShape
+          (eval pTC k (tm (peano 64) Nil (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)))) :
+    LFRecPayloadInterface Payload := by
+  intro toks
+  let encoded := Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks
+  let src := lfrec encoded
+  let parserCall := tm (peano 64) Nil encoded
+  obtain ⟨fuel, matched, active⟩ := firstActive toks
+  let value := eval pTC fuel parserCall
+  obtain ⟨used, reached, activeK⟩ :=
+    cong_eval_recK_active_with_guard fuel (s := parserCall) (v := value) rfl active
+  have entry : eval pTC 1 src = recK parserCall := rfl
+  have single {state : AST} (guard : LFCheckKChildOpenShape state) :
+      ∀ k, k < 1 → LFCheckKChildOpenShape (eval pTC k state) := by
+    intro k hk
+    obtain rfl := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hk)
+    exact guard
+  have beforeDispatch : eval pTC (1 + used) src = recK value :=
+    eval_trans_tc 1 used _ _ _ entry reached
+  refine ⟨(1 + used) + 1, ?_, ?_⟩
+  · exact recognitionReply_of_recK matched (fun finish =>
+      eval_trans_tc (1 + used) 1 _ _ _ beforeDispatch finish)
+  · exact GuardedEvaluation.eval_guard_append pTC beforeDispatch
+      (GuardedEvaluation.eval_guard_append pTC entry (single (.recCall encoded)) activeK)
+      (single (.recKCall value))
+
+theorem lfrec_raw_parser_tc_of_first_active_shiftable_tc
+    (hparser : LFParserTermFirstActiveShiftableTCInterface) :
+    LFRecRawParserTCInterface :=
+  lfrec_payload_of_first_active (Payload := Mettapedia.GSLT.LanguageDef.LFParserSim.ShiftablePayload) hparser
+
+theorem lfrec_raw_parser_tc_of_parser_transport
+    (htransport : ParserFirstActiveTransportInterface) :
+    LFRecRawParserTCInterface :=
+  lfrec_raw_parser_tc_of_first_active_shiftable_tc
+    (lf_parser_term_first_active_shiftable_tc_of_transport htransport)
+
+theorem lfrec_raw_parser_raw_tc_of_first_active_raw_shiftable_tc
+    (hparser : LFParserTermFirstActiveRawShiftableTCInterface) :
+    LFRecRawParserRawTCInterface :=
+  lfrec_payload_of_first_active (Payload := RawShiftablePayloadTC) hparser
+
+def LFCheckKParserContextInterface : Prop :=
+  ∀ toks A, IsNormal pTC A -> ∃ N,
+    match LF.recognize 64 toks with
+    | none =>
+        ∃ e, eval pTC N
+          (lfcheckK A (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
+            lfcheckK A (Err e)
+    | some t =>
+        eval pTC N
+          (lfcheckK A (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
+            lfcheckK A (Ok (encTerm t))
+
+private def LFCheckKPayloadContext (Payload : AST → LF.Term → Prop) : Prop :=
+  ∀ toks A, IsNormal pTC A → ∃ N,
+    RecognitionReply Payload (LF.pTerm 64 [] toks) (fun reply =>
+      eval pTC N (lfcheckK A (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
+        lfcheckK A reply)
+
 theorem lfcheckK_parser_context_of_lfrec_tc
     (hrec : LFRecParserTCInterface) : LFCheckKParserContextInterface := by
   intro toks A hA
@@ -19885,104 +16392,71 @@ theorem lfcheckK_parser_context_of_lfrec_tc
       simp
       exact hM
 
-theorem lfcheckK_raw_parser_context_of_lfrec_raw_tc
-    (hrec : LFRecRawParserTCInterface) : LFCheckKRawParserContextInterface := by
-  intro toks A hA
-  obtain ⟨Nrec, hrecMatch, hrecGuard⟩ := hrec toks
-  cases hterm : LF.pTerm 64 [] toks with
+private theorem lfcheckK_payload_context_of_lfrec {Payload : AST → LF.Term → Prop}
+    (hrec : LFRecPayloadInterface Payload) : LFCheckKPayloadContext Payload := by
+  intro toks A normal
+  obtain ⟨fuel, reply, active⟩ := hrec toks
+  let src := lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)
+  change RecognitionReply Payload (LF.pTerm 64 [] toks)
+    (fun result => eval pTC fuel src = result) at reply
+  have transport {result : AST} (h : eval pTC fuel src = result) :
+      ∃ used, eval pTC used (lfcheckK A src) = lfcheckK A result :=
+    cong_eval_lfcheckK_child_open_with_guard A normal fuel h active
+  cases parsed : LF.pTerm 64 [] toks with
   | none =>
-      simp [hterm] at hrecMatch
-      obtain ⟨e, hrecEval⟩ := hrecMatch
-      obtain ⟨M, hM⟩ :=
-        cong_eval_lfcheckK_child_open_with_guard A hA Nrec hrecEval hrecGuard
-      refine ⟨M, ?_⟩
-      simp
-      exact ⟨e, hM⟩
-  | some pr =>
-      rcases pr with ⟨t, rest⟩
+      simp only [RecognitionReply, parsed] at reply ⊢
+      obtain ⟨err, reached⟩ := reply
+      obtain ⟨used, underContext⟩ := transport reached
+      exact ⟨used, err, underContext⟩
+  | some p =>
+      obtain ⟨term, rest⟩ := p
       cases rest with
       | nil =>
-          simp [hterm] at hrecMatch
-          obtain ⟨raw, hraw, hrecEval⟩ := hrecMatch
-          obtain ⟨M, hM⟩ :=
-            cong_eval_lfcheckK_child_open_with_guard A hA Nrec hrecEval hrecGuard
-          refine ⟨M, ?_⟩
-          simp
-          exact ⟨raw, hraw, hM⟩
-      | cons tok restTail =>
-          simp [hterm] at hrecMatch
-          obtain ⟨e, hrecEval⟩ := hrecMatch
-          obtain ⟨M, hM⟩ :=
-            cong_eval_lfcheckK_child_open_with_guard A hA Nrec hrecEval hrecGuard
-          refine ⟨M, ?_⟩
-          simp
-          exact ⟨e, hM⟩
+          simp only [RecognitionReply, parsed] at reply ⊢
+          obtain ⟨raw, cert, reached⟩ := reply
+          obtain ⟨used, underContext⟩ := transport reached
+          exact ⟨used, raw, cert, underContext⟩
+      | cons tok rest =>
+          simp only [RecognitionReply, parsed] at reply ⊢
+          obtain ⟨err, reached⟩ := reply
+          obtain ⟨used, underContext⟩ := transport reached
+          exact ⟨used, err, underContext⟩
+
+theorem lfcheckK_raw_parser_context_of_lfrec_raw_tc
+    (hrec : LFRecRawParserTCInterface) : LFCheckKRawParserContextInterface :=
+  lfcheckK_payload_context_of_lfrec (Payload := Mettapedia.GSLT.LanguageDef.LFParserSim.ShiftablePayload) hrec
 
 theorem lfcheckK_raw_parser_context_raw_tc_of_lfrec_raw_tc
-    (hrec : LFRecRawParserRawTCInterface) : LFCheckKRawParserContextRawTCInterface := by
-  intro toks A hA
-  obtain ⟨Nrec, hrecMatch, hrecGuard⟩ := hrec toks
-  cases hterm : LF.pTerm 64 [] toks with
-  | none =>
-      simp [hterm] at hrecMatch
-      obtain ⟨e, hrecEval⟩ := hrecMatch
-      obtain ⟨M, hM⟩ :=
-        cong_eval_lfcheckK_child_open_with_guard A hA Nrec hrecEval hrecGuard
-      refine ⟨M, ?_⟩
-      simp
-      exact ⟨e, hM⟩
-  | some pr =>
-      rcases pr with ⟨t, rest⟩
-      cases rest with
-      | nil =>
-          simp [hterm] at hrecMatch
-          obtain ⟨raw, hraw, hrecEval⟩ := hrecMatch
-          obtain ⟨M, hM⟩ :=
-            cong_eval_lfcheckK_child_open_with_guard A hA Nrec hrecEval hrecGuard
-          refine ⟨M, ?_⟩
-          simp
-          exact ⟨raw, hraw, hM⟩
-      | cons tok restTail =>
-          simp [hterm] at hrecMatch
-          obtain ⟨e, hrecEval⟩ := hrecMatch
-          obtain ⟨M, hM⟩ :=
-            cong_eval_lfcheckK_child_open_with_guard A hA Nrec hrecEval hrecGuard
-          refine ⟨M, ?_⟩
-          simp
-          exact ⟨e, hM⟩
+    (hrec : LFRecRawParserRawTCInterface) : LFCheckKRawParserContextRawTCInterface :=
+  lfcheckK_payload_context_of_lfrec (Payload := RawShiftablePayloadTC) hrec
 
 def LFCheckKSuccessInterface : Prop :=
   ∀ t A_spec, ∃ N,
     MatchesCheckVerdict (some (LFTyping.check checkerFuel LFTyping.corpusSig [] t A_spec))
       (eval pTC N (lfcheckK (encTy A_spec) (Ok (encTerm t))))
 
+protected def LFPayloadChecking (build : AST → AST → AST)
+    (Payload : AST → LF.Term → Prop) : Prop :=
+  ∀ t A_spec raw, Payload raw t →
+    ∃ N, MatchesCheckVerdict (some (LFTyping.check checkerFuel LFTyping.corpusSig [] t A_spec))
+      (eval pTC N (build (encTy A_spec) raw))
+open Mettapedia.GSLT.LanguageDef.LFCheckerSim (LFPayloadChecking)
+
 def LFCheckKRawSuccessInterface : Prop :=
-  ∀ t A_spec raw,
-    Mettapedia.GSLT.LanguageDef.LFParserSim.ShiftablePayload raw t ->
-      ∃ N,
-        MatchesCheckVerdict (some (LFTyping.check checkerFuel LFTyping.corpusSig [] t A_spec))
-          (eval pTC N (lfcheckK (encTy A_spec) (Ok raw)))
+  LFPayloadChecking (fun A raw => lfcheckK A (Ok raw))
+    Mettapedia.GSLT.LanguageDef.LFParserSim.ShiftablePayload
 
 def LFCheckKRawTCSuccessInterface : Prop :=
-  ∀ t A_spec raw,
-    RawShiftablePayloadTC raw t ->
-      ∃ N,
-        MatchesCheckVerdict (some (LFTyping.check checkerFuel LFTyping.corpusSig [] t A_spec))
-          (eval pTC N (lfcheckK (encTy A_spec) (Ok raw)))
+  LFPayloadChecking (fun A raw => lfcheckK A (Ok raw))
+    RawShiftablePayloadTC
 
 def LFCheckIRawSuccessInterface : Prop :=
-  ∀ t A_spec raw,
-    Mettapedia.GSLT.LanguageDef.LFParserSim.ShiftablePayload raw t ->
-      ∃ N,
-        MatchesCheckVerdict (some (LFTyping.check checkerFuel LFTyping.corpusSig [] t A_spec))
-          (eval pTC N (lfcheckI (encTy A_spec) (internTerm raw)))
+  LFPayloadChecking (fun A raw => lfcheckI A (internTerm raw))
+    Mettapedia.GSLT.LanguageDef.LFParserSim.ShiftablePayload
 
 def LFCheckIRawTCSuccessInterface : Prop :=
-  ∀ t A_spec raw,
-    RawShiftablePayloadTC raw t ->
-      ∃ N,
-        MatchesCheckVerdict (some (LFTyping.check checkerFuel LFTyping.corpusSig [] t A_spec))
-          (eval pTC N (lfcheckI (encTy A_spec) (internTerm raw)))
+  LFPayloadChecking (fun A raw => lfcheckI A (internTerm raw))
+    RawShiftablePayloadTC
 
 def RawInternSuccessInterface : Prop :=
   ∀ t raw u,
@@ -20260,58 +16734,37 @@ theorem raw_intern_success_tc_of_shift_interface
         (internTerm_success_first_active (LF.resolve ctx s) out henc)
   | app hF hA ihF ihA =>
       rename_i _ _ f a
-      simp [encTyCore?] at henc
-      cases hFenc : encTyCore? f with
-      | none => simp [hFenc] at henc
-      | some fAst =>
-          cases hAenc : encTyCore? a with
-          | none => simp [hFenc, hAenc] at henc
-          | some aAst =>
-              simp [hFenc, hAenc] at henc
-              subst out
-              rcases hA.toShiftableTC.reduces with ⟨NA, hNA⟩
-              exact intern_app_raw_success_first_active
-                (f := f) (a := a)
-                ⟨NA, hNA⟩
-                (ihF fAst hFenc)
-                (internTerm_success_first_active a aAst hAenc)
-                (isnormal_encTyCore?_tc f fAst hFenc)
+      obtain ⟨fAst, aAst, hFenc, hAenc, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_app_bind f a)).mp henc
+      rcases hA.toShiftableTC.reduces with ⟨NA, hNA⟩
+      exact intern_app_raw_success_first_active
+        (f := f) (a := a)
+        ⟨NA, hNA⟩
+        (ihF fAst hFenc)
+        (internTerm_success_first_active a aAst hAenc)
+        (isnormal_encTyCore?_tc f fAst hFenc)
   | pi hA hB ihA ihB =>
       rename_i _ _ A B
-      simp [encTyCore?] at henc
-      cases hAenc : encTyCore? A with
-      | none => simp [hAenc] at henc
-      | some AAst =>
-          cases hBenc : encTyCore? B with
-          | none => simp [hAenc, hBenc] at henc
-          | some BAst =>
-              simp [hAenc, hBenc] at henc
-              subst out
-              rcases hB.toShiftableTC.reduces with ⟨NB, hNB⟩
-              exact intern_pi_raw_success_first_active
-                (A := A) (B := B)
-                ⟨NB, hNB⟩
-                (ihA AAst hAenc)
-                (internTerm_success_first_active B BAst hBenc)
-                (isnormal_encTyCore?_tc A AAst hAenc)
+      obtain ⟨AAst, BAst, hAenc, hBenc, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_pi_bind A B)).mp henc
+      rcases hB.toShiftableTC.reduces with ⟨NB, hNB⟩
+      exact intern_pi_raw_success_first_active
+        (A := A) (B := B)
+        ⟨NB, hNB⟩
+        (ihA AAst hAenc)
+        (internTerm_success_first_active B BAst hBenc)
+        (isnormal_encTyCore?_tc A AAst hAenc)
   | lam hA hb ihA ihb =>
       rename_i _ _ A b
-      simp [encTyCore?] at henc
-      cases hAenc : encTyCore? A with
-      | none => simp [hAenc] at henc
-      | some AAst =>
-          cases hbenc : encTyCore? b with
-          | none => simp [hAenc, hbenc] at henc
-          | some bAst =>
-              simp [hAenc, hbenc] at henc
-              subst out
-              rcases hb.toShiftableTC.reduces with ⟨Nb, hNb⟩
-              exact intern_lam_raw_success_first_active
-                (A := A) (b := b)
-                ⟨Nb, hNb⟩
-                (ihA AAst hAenc)
-                (internTerm_success_first_active b bAst hbenc)
-                (isnormal_encTyCore?_tc A AAst hAenc)
+      obtain ⟨AAst, bAst, hAenc, hbenc, rfl⟩ :=
+        (encTyCore_binary_some (encTyCore_lam_bind A b)).mp henc
+      rcases hb.toShiftableTC.reduces with ⟨Nb, hNb⟩
+      exact intern_lam_raw_success_first_active
+        (A := A) (b := b)
+        ⟨Nb, hNb⟩
+        (ihA AAst hAenc)
+        (internTerm_success_first_active b bAst hbenc)
+        (isnormal_encTyCore?_tc A AAst hAenc)
   | shifted c h ih =>
       exact hshift c _ _ out h henc
 
@@ -22444,188 +18897,98 @@ theorem lfcheckI_raw_tc_success_of_checkT_and_fuel_bridge_interfaces
   lfcheckI_raw_tc_success_of_checkT_and_bad_target_interfaces
     hcheckT (reference_rejects_bad_target_of_fuel_bridge hbridge)
 
+private theorem lfcheckK_ready_of_lfcheckI {Payload : AST → LF.Term → Prop}
+    (hcheck : LFPayloadChecking (fun A raw => lfcheckI A (internTerm raw)) Payload) :
+    LFPayloadChecking (fun A raw => lfcheckK A (Ok raw)) Payload := by
+  intro term A raw certificate
+  obtain ⟨fuel, checked⟩ := hcheck term A raw certificate
+  exact ⟨1 + fuel, by
+    rw [eval_trans_tc 1 fuel _ _ _ rfl rfl]
+    exact checked⟩
+
 theorem lfcheckK_raw_success_of_lfcheckI_raw_success
-    (hcheckI : LFCheckIRawSuccessInterface) : LFCheckKRawSuccessInterface := by
-  intro t A_spec raw hraw
-  obtain ⟨N, hN⟩ := hcheckI t A_spec raw hraw
-  refine ⟨1 + N, ?_⟩
-  have hstep :
-      eval pTC 1 (lfcheckK (encTy A_spec) (Ok raw)) =
-        lfcheckI (encTy A_spec) (internTerm raw) := by
-    rfl
-  have htotal :
-      eval pTC (1 + N) (lfcheckK (encTy A_spec) (Ok raw)) =
-        eval pTC N (lfcheckI (encTy A_spec) (internTerm raw)) := by
-    exact eval_trans_tc 1 N _ _ _ hstep rfl
-  rw [htotal]
-  exact hN
+    (hcheckI : LFCheckIRawSuccessInterface) : LFCheckKRawSuccessInterface :=
+  lfcheckK_ready_of_lfcheckI (Payload := Mettapedia.GSLT.LanguageDef.LFParserSim.ShiftablePayload) hcheckI
 
 theorem lfcheckK_raw_tc_success_of_lfcheckI_raw_tc_success
-    (hcheckI : LFCheckIRawTCSuccessInterface) : LFCheckKRawTCSuccessInterface := by
-  intro t A_spec raw hraw
-  obtain ⟨N, hN⟩ := hcheckI t A_spec raw hraw
-  refine ⟨1 + N, ?_⟩
-  have hstep :
-      eval pTC 1 (lfcheckK (encTy A_spec) (Ok raw)) =
-        lfcheckI (encTy A_spec) (internTerm raw) := by
-    rfl
-  have htotal :
-      eval pTC (1 + N) (lfcheckK (encTy A_spec) (Ok raw)) =
-        eval pTC N (lfcheckI (encTy A_spec) (internTerm raw)) := by
-    exact eval_trans_tc 1 N _ _ _ hstep rfl
-  rw [htotal]
-  exact hN
+    (hcheckI : LFCheckIRawTCSuccessInterface) : LFCheckKRawTCSuccessInterface :=
+  lfcheckK_ready_of_lfcheckI (Payload := RawShiftablePayloadTC) hcheckI
+
+private theorem lfcheckK_pipeline_finish {toks : List LF.Tok} {A : LF.Term}
+    {output : AST} {result : Option Bool} {parserFuel nextFuel : Nat}
+    (verdict : referencePipeline toks A = result)
+    (reached : eval pTC parserFuel
+        (lfcheckK (encTy A) (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) = output)
+    (checked : MatchesCheckVerdict result (eval pTC nextFuel output)) :
+    ∃ N, MatchesCheckVerdict (referencePipeline toks A)
+      (eval pTC N (lfcheckK (encTy A) (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)))) := by
+  refine ⟨parserFuel + nextFuel, ?_⟩
+  rwa [verdict, eval_trans_tc parserFuel nextFuel _ _ _ reached rfl]
+
+private theorem lfcheckK_pipeline_reject {toks : List LF.Tok} {A : LF.Term}
+    {parserFuel : Nat}
+    (missing : LF.recognize 64 toks = none)
+    (reached : ∃ err, eval pTC parserFuel
+        (lfcheckK (encTy A) (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
+          lfcheckK (encTy A) (Err err)) :
+    ∃ N, MatchesCheckVerdict (referencePipeline toks A)
+      (eval pTC N (lfcheckK (encTy A) (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks)))) := by
+  obtain ⟨err, evalErr⟩ := reached
+  exact lfcheckK_pipeline_finish (nextFuel := 1)
+    (by simp only [referencePipeline, missing, Option.bind]) evalErr
+    (MatchesCheckVerdict.rejectParse (e := err) rfl)
 
 theorem lfcheckK_pipeline_interface_of_parser_and_checker
     (hparser : LFCheckKParserContextInterface)
     (hcheck : LFCheckKSuccessInterface) : LFCheckKPipelineInterface := by
-  intro toks A_spec
-  obtain ⟨Nparser, hparserN⟩ := hparser toks (encTy A_spec) (isnormal_encTy_tc A_spec)
-  cases hrec : LF.recognize 64 toks with
+  intro toks A
+  obtain ⟨fuel, reached⟩ := hparser toks (encTy A) (isnormal_encTy_tc A)
+  cases parsed : LF.recognize 64 toks with
   | none =>
-      simp [hrec] at hparserN
-      obtain ⟨e, hparserEval⟩ := hparserN
-      refine ⟨Nparser + 1, ?_⟩
-      have herr :
-          eval pTC 1 (lfcheckK (encTy A_spec) (Err e)) = checkErr e := by
-        rfl
-      have htotal :
-          eval pTC (Nparser + 1)
-              (lfcheckK (encTy A_spec)
-                (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
-            checkErr e := by
-        exact eval_trans_tc Nparser 1 _ _ _ hparserEval herr
-      unfold referencePipeline
-      simp [hrec, htotal]
-      exact MatchesCheckVerdict.rejectParse rfl
-  | some t =>
-      simp [hrec] at hparserN
-      obtain ⟨Ncheck, hcheckN⟩ := hcheck t A_spec
-      refine ⟨Nparser + Ncheck, ?_⟩
-      have htotal :
-          eval pTC (Nparser + Ncheck)
-              (lfcheckK (encTy A_spec)
-                (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
-            eval pTC Ncheck (lfcheckK (encTy A_spec) (Ok (encTerm t))) := by
-        exact eval_trans_tc Nparser Ncheck _ _ _ hparserN rfl
-      unfold referencePipeline
-      simp [hrec]
-      rw [htotal]
-      exact hcheckN
+      simp only [parsed] at reached
+      exact lfcheckK_pipeline_reject parsed reached
+  | some term =>
+      simp only [parsed] at reached
+      obtain ⟨used, checked⟩ := hcheck term A
+      exact lfcheckK_pipeline_finish
+        (by simp only [referencePipeline, parsed, Option.bind]) reached checked
+
+private theorem lfcheckK_pipeline_of_payload {Payload : AST → LF.Term → Prop}
+    (hparser : LFCheckKPayloadContext Payload)
+    (hcheck : LFPayloadChecking (fun A raw => lfcheckK A (Ok raw)) Payload) :
+    LFCheckKPipelineInterface := by
+  intro toks A
+  obtain ⟨fuel, reached⟩ := hparser toks (encTy A) (isnormal_encTy_tc A)
+  change RecognitionReply Payload (LF.pTerm 64 [] toks) (fun reply =>
+    eval pTC fuel (lfcheckK (encTy A) (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
+      lfcheckK (encTy A) reply) at reached
+  cases parsed : LF.pTerm 64 [] toks with
+  | none =>
+      simp only [RecognitionReply, parsed] at reached
+      exact lfcheckK_pipeline_reject (by simp only [LF.recognize, parsed]) reached
+  | some p =>
+      obtain ⟨term, rest⟩ := p
+      cases rest with
+      | nil =>
+          simp only [RecognitionReply, parsed] at reached
+          obtain ⟨raw, certificate, evalOk⟩ := reached
+          obtain ⟨used, checked⟩ := hcheck term A raw certificate
+          exact lfcheckK_pipeline_finish
+            (by simp only [referencePipeline, LF.recognize, parsed, Option.bind])
+            evalOk checked
+      | cons tok rest =>
+          simp only [RecognitionReply, parsed] at reached
+          exact lfcheckK_pipeline_reject (by simp only [LF.recognize, parsed]) reached
 
 theorem lfcheckK_pipeline_interface_of_raw_parser_and_checker
     (hparser : LFCheckKRawParserContextInterface)
-    (hcheck : LFCheckKRawSuccessInterface) : LFCheckKPipelineInterface := by
-  intro toks A_spec
-  obtain ⟨Nparser, hparserN⟩ := hparser toks (encTy A_spec) (isnormal_encTy_tc A_spec)
-  cases hterm : LF.pTerm 64 [] toks with
-  | none =>
-      simp [hterm] at hparserN
-      obtain ⟨e, hparserEval⟩ := hparserN
-      refine ⟨Nparser + 1, ?_⟩
-      have herr :
-          eval pTC 1 (lfcheckK (encTy A_spec) (Err e)) = checkErr e := by
-        rfl
-      have htotal :
-          eval pTC (Nparser + 1)
-              (lfcheckK (encTy A_spec)
-                (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
-            checkErr e := by
-        exact eval_trans_tc Nparser 1 _ _ _ hparserEval herr
-      unfold referencePipeline
-      simp [LF.recognize, hterm, htotal]
-      exact MatchesCheckVerdict.rejectParse rfl
-  | some pr =>
-      rcases pr with ⟨t, rest⟩
-      cases rest with
-      | nil =>
-          simp [hterm] at hparserN
-          obtain ⟨raw, hraw, hparserEval⟩ := hparserN
-          obtain ⟨Ncheck, hcheckN⟩ := hcheck t A_spec raw hraw
-          refine ⟨Nparser + Ncheck, ?_⟩
-          have htotal :
-              eval pTC (Nparser + Ncheck)
-                  (lfcheckK (encTy A_spec)
-                    (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
-                eval pTC Ncheck (lfcheckK (encTy A_spec) (Ok raw)) := by
-            exact eval_trans_tc Nparser Ncheck _ _ _ hparserEval rfl
-          unfold referencePipeline
-          simp [LF.recognize, hterm]
-          rw [htotal]
-          exact hcheckN
-      | cons tok restTail =>
-          simp [hterm] at hparserN
-          obtain ⟨e, hparserEval⟩ := hparserN
-          refine ⟨Nparser + 1, ?_⟩
-          have herr :
-              eval pTC 1 (lfcheckK (encTy A_spec) (Err e)) = checkErr e := by
-            rfl
-          have htotal :
-              eval pTC (Nparser + 1)
-                  (lfcheckK (encTy A_spec)
-                    (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
-                checkErr e := by
-            exact eval_trans_tc Nparser 1 _ _ _ hparserEval herr
-          unfold referencePipeline
-          simp [LF.recognize, hterm, htotal]
-          exact MatchesCheckVerdict.rejectParse rfl
+    (hcheck : LFCheckKRawSuccessInterface) : LFCheckKPipelineInterface :=
+  lfcheckK_pipeline_of_payload (Payload := Mettapedia.GSLT.LanguageDef.LFParserSim.ShiftablePayload) hparser hcheck
 
 theorem lfcheckK_pipeline_interface_of_raw_tc_parser_and_checker
     (hparser : LFCheckKRawParserContextRawTCInterface)
-    (hcheck : LFCheckKRawTCSuccessInterface) : LFCheckKPipelineInterface := by
-  intro toks A_spec
-  obtain ⟨Nparser, hparserN⟩ := hparser toks (encTy A_spec) (isnormal_encTy_tc A_spec)
-  cases hterm : LF.pTerm 64 [] toks with
-  | none =>
-      simp [hterm] at hparserN
-      obtain ⟨e, hparserEval⟩ := hparserN
-      refine ⟨Nparser + 1, ?_⟩
-      have herr :
-          eval pTC 1 (lfcheckK (encTy A_spec) (Err e)) = checkErr e := by
-        rfl
-      have htotal :
-          eval pTC (Nparser + 1)
-              (lfcheckK (encTy A_spec)
-                (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
-            checkErr e := by
-        exact eval_trans_tc Nparser 1 _ _ _ hparserEval herr
-      unfold referencePipeline
-      simp [LF.recognize, hterm, htotal]
-      exact MatchesCheckVerdict.rejectParse rfl
-  | some pr =>
-      rcases pr with ⟨t, rest⟩
-      cases rest with
-      | nil =>
-          simp [hterm] at hparserN
-          obtain ⟨raw, hraw, hparserEval⟩ := hparserN
-          obtain ⟨Ncheck, hcheckN⟩ := hcheck t A_spec raw hraw
-          refine ⟨Nparser + Ncheck, ?_⟩
-          have htotal :
-              eval pTC (Nparser + Ncheck)
-                  (lfcheckK (encTy A_spec)
-                    (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
-                eval pTC Ncheck (lfcheckK (encTy A_spec) (Ok raw)) := by
-            exact eval_trans_tc Nparser Ncheck _ _ _ hparserEval rfl
-          unfold referencePipeline
-          simp [LF.recognize, hterm]
-          rw [htotal]
-          exact hcheckN
-      | cons tok restTail =>
-          simp [hterm] at hparserN
-          obtain ⟨e, hparserEval⟩ := hparserN
-          refine ⟨Nparser + 1, ?_⟩
-          have herr :
-              eval pTC 1 (lfcheckK (encTy A_spec) (Err e)) = checkErr e := by
-            rfl
-          have htotal :
-              eval pTC (Nparser + 1)
-                  (lfcheckK (encTy A_spec)
-                    (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
-                checkErr e := by
-            exact eval_trans_tc Nparser 1 _ _ _ hparserEval herr
-          unfold referencePipeline
-          simp [LF.recognize, hterm, htotal]
-          exact MatchesCheckVerdict.rejectParse rfl
+    (hcheck : LFCheckKRawTCSuccessInterface) : LFCheckKPipelineInterface :=
+  lfcheckK_pipeline_of_payload (Payload := RawShiftablePayloadTC) hparser hcheck
 
 theorem pipeline_sim_from_lfcheckK_interface
     (hK : LFCheckKPipelineInterface) : PipelineSimStatement := by
@@ -23351,23 +19714,8 @@ theorem corpus_mp_accepted_is_derivable :
 
 /-! ## Boundary/reference normalization regression. -/
 
-def typeOnlyToksLF : List LF.Tok := [.type]
-
-def betaDiscardUnknownTy : LF.Term :=
-  .app (.lam (.srt .type) (.srt .kind)) (.con "unknown")
-
 theorem regression_reference_accepts_beta_discard_unknown :
     referencePipeline typeOnlyToksLF betaDiscardUnknownTy = some true := by
-  rfl
-
-theorem regression_encTy_beta_discard_unknown :
-    encTy betaDiscardUnknownTy = Srt kindS := by
-  rfl
-
-theorem regression_engine_accepts_beta_discard_unknown :
-    eval pTC 1000
-      (lfcheck (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks typeOnlyToksLF)
-        (encTy betaDiscardUnknownTy)) = checkOk := by
   rfl
 
 theorem regression_beta_discard_pipeline_matches :
@@ -23728,3 +20076,5 @@ theorem regression_beta_discard_accepted_is_derivable :
 #print axioms regression_beta_discard_accepted_is_derivable
 
 end Mettapedia.GSLT.LanguageDef.LFCheckerSim
+
+end

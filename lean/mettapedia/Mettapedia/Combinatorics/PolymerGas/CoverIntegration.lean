@@ -98,7 +98,7 @@ theorem nonlinear_local (S : Finset (Label supp)) (x y : E)
     (he : ∀ p ∈ S, ∀ i ∈ p.val, ∀ w, f i w x = f i w y) :
     nonlinear supp μ f S x = nonlinear supp μ f S y := by
   unfold nonlinear
-  congr 1
+  refine congrArg₂ (fun a b : ℝ => a - b) ?_ ?_
   · apply coefficient_eq_of_subset
     intro U hu
     apply congrArg Real.log
@@ -253,8 +253,8 @@ theorem integral_eq (base : H) (hne : ∀ i, (supp i).Nonempty)
     refine Integrable.of_bound hu.aestronglyMeasurable
       (∏ p ∈ Γ, ∏ i ∈ p, (Real.exp (m i) + 1)) (ae_of_all _ fun w => ?_)
     simp_rw [norm_prod]
-    exact Finset.prod_le_prod (fun p _ => prod_nonneg fun _ _ => norm_nonneg _)
-      (fun p _ => Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun i _ => hb i w))
+    exact Finset.prod_le_prod₀ (fun p _ => prod_nonneg fun _ _ => norm_nonneg _)
+      (fun p _ => Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => hb i w))
   have he := integral_prod_one_add_eq_labelledPartition ν base supp hne g hg hl ht
   rw [← partition_reindex] at he
   simp only [Real.exp_sum, g, add_sub_cancel] at he ⊢

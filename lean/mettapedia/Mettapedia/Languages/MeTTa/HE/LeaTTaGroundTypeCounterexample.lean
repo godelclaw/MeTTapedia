@@ -1,6 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
-import MettaHyperonFull.Minimal.Interpreter
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.TypeSoundness
+
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 /-!
 # External-ground type-tag counterexample
@@ -23,21 +32,21 @@ open Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
 /-- Translation-tag contract: the first external component is exactly the
 intrinsic type of the source custom grounded value. -/
 theorem nativeCustom_externalTag_contract (typeName payload : String) :
-    toLeaTTaGround (.custom typeName payload) =
+    encodeModelGround (.custom typeName payload) =
         .external typeName payload ∧
       IntrinsicGroundedTypeRel (.custom typeName payload)
         (.symbol typeName) := by
   exact ⟨rfl, .custom typeName payload⟩
 
-private def customNative : Atom :=
+def customNative : Atom :=
   .grounded (.custom "T" "payload")
 
-private def customLea : Metta.Atom :=
+def customLea : Metta.Atom :=
   .gnd (.external "T" "payload")
 
 /-- The exact pre-repair residual-ground branch, retained locally as the
 negative capability canary. -/
-private def legacyResidualGroundType (_ : Metta.Ground) : List Metta.Atom :=
+def legacyResidualGroundType (_ : Metta.Ground) : List Metta.Atom :=
   [.sym "Grounded"]
 
 /-- Negative legacy witness: the carried intrinsic tag was flattened to the
@@ -52,15 +61,15 @@ intrinsic type rather than its grounded meta-type. -/
 theorem spec_custom_ground_has_carried_type :
     TypeOfRel Space.empty customNative (.symbol "T") := by
   refine ⟨[.symbol "T"], ?_, by simp⟩
-  exact TypesOfRel.groundedKnown
+  exact StorageTypesRel.groundedKnown
     (IntrinsicGroundedTypeRel.custom "T" "payload") (by decide)
 
 /-- The translated witness really is the external payload named above. -/
 theorem customNative_translates_to_customLea :
-    toLeaTTaAtom customNative = customLea := by
+    encodeModelAtom customNative = customLea := by
   rfl
 
-private def emptyEnv : Metta.Minimal.MinEnv :=
+def emptyEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [] []
 
 /-- Positive repair witness: the runtime reads the preserved intrinsic tag. -/
@@ -69,7 +78,7 @@ theorem repaired_external_type_preserves_tag :
   simpa [customLea] using
     (Metta.Minimal.getTypes.eq_5 emptyEnv "T" "payload")
 
-private def customApplicabilityEnv : Metta.Minimal.MinEnv :=
+def customApplicabilityEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT
     [.expr [.sym ":", .sym "acceptsT",
       .expr [.sym "->", .sym "T", .sym "R"]]] []
@@ -102,10 +111,15 @@ theorem repaired_external_tag_accepted_by_applicability :
   have hcheck :
       Metta.Minimal.typeCheckArgsOutcome customApplicabilityEnv
           Metta.Minimal.World.empty [.sym "T"] 0 [] [customLea] = .success [] := by
-    simp [Metta.Minimal.typeCheckArgsOutcome, hprep, htypes,
+    simp [Metta.Minimal.typeCheckArgsOutcome,
+      Metta.Minimal.typeCheckArgsDetailedOutcome,
+      Metta.Minimal.typeCheckArgsDetailedOutcomeScoped,
+      Metta.Minimal.scanActualTypes, hprep, htypes,
       Metta.Minimal.freshenTypeCandidate, Metta.Minimal.renameAllVars,
       Metta.instantiate, hmatch]
-  rw [Metta.Minimal.typeMismatch, Metta.Minimal.selectFunctionType, hopPrep, hopTypes]
-  simp [Metta.Minimal.scanFunctionTypeCandidates, hcheck]
+  have selected := Metta.selectFunctionType_singleton_arrow_selected_of_outcome
+    customApplicabilityEnv Metta.Minimal.World.empty "acceptsT" [customLea]
+    [.sym "T"] (.sym "R") [] (by simpa [hopPrep] using hopTypes) rfl hcheck
+  simp [Metta.Minimal.typeMismatch, selected]
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaGroundTypeCounterexample

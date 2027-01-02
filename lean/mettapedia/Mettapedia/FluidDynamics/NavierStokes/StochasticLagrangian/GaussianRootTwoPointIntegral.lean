@@ -104,7 +104,10 @@ theorem integrable_twoPointBudget (gamma : ℝ) (hg : 0 < gamma)
     (integrable_projectorCoordinateDerivative_sq gamma hg chi modes u hu j)
     (((LocalSquaredGapGradient.continuous_fullCurlGradient u j).norm.pow 2).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)) (fun i : ↑centers ↦ P i.1) tau M hM a b ha hb
-  simpa only [twoPointBudget, B, P, w] using h
+  refine h.congr ?_
+  filter_upwards with p
+  unfold twoPointBudget
+  dsimp only [B, P, w]
 
 /-- The density-to-cost comparison holds for genuine iterated integrals,
 with either measurable order of the two input displacements. -/
@@ -120,9 +123,7 @@ theorem integral_twoPointDerivativeDensity_le (gamma : ℝ) (hg : 0 < gamma)
   have hd := integrable_twoPointDerivativeDensity gamma hg chi modes u
     (summable_fourierMoment_of_le u (by omega : 2 ≤ 3) hu) centers hc tau j M hM hMn a b ha hb
   have hB := integrable_twoPointBudget gamma hg chi modes u hu centers hc tau j M hM a b ha hb
-  have h := integral_mono_ae hd hB (show ∀ᵐ p ∂((volume : Measure T6).prod (volume : Measure T3)),
-      M p.1 * twoPointDerivativeDensity gamma chi modes u centers tau j (p.2 - a p.1) (p.2 - b p.1) ≤
-      M p.1 * twoPointBudget gamma chi modes u centers tau j (p.2 - a p.1) (p.2 - b p.1) from by
+  have h := integral_mono_ae hd hB (by
     filter_upwards [ae_translated_twoPointDerivativeDensity_le gamma hg chi modes u hu centers hc tau j a b ha]
       with p hp
     exact mul_le_mul_of_nonneg_left hp (hMn p.1))

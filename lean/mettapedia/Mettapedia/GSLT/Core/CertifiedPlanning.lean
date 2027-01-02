@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Core.Composition
-import Mathlib.Data.Finset.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.Composition
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Observation cells and finitely supported realization plans
@@ -26,9 +29,11 @@ when its finite support changes.
 Finite support is a deliberately useful planning class, not a completeness or
 necessity theorem about every possible compiler.  A realization with genuinely
 infinite or dynamically discovered dependencies would require a broader
-dependency contract; nothing here rules one out or identifies this interface
-with a final architecture.
+dependency model. The interface here covers only the declared finite
+dependencies.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 
@@ -140,7 +145,7 @@ theorem sourceAgreement {Base : Type uBase}
 
 /-- Two adequate realizations with the same source observation admit a
 canonical semantic comparison. -/
-def ofSourceAgreement {Base : Type uBase}
+theorem ofSourceAgreement {Base : Type uBase}
     {Source : Base → Type uSource}
     {LeftArtifact : Base → Type uArtifactLeft}
     {RightArtifact : Base → Type uArtifactRight}
@@ -156,7 +161,7 @@ def ofSourceAgreement {Base : Type uBase}
     exact agreement base source
 
 /-- Identity 2-cell. -/
-def refl {Base : Type uBase}
+theorem refl {Base : Type uBase}
     {Source : Base → Type uSource}
     {Artifact : Base → Type uArtifactLeft}
     {Observation : Base → Type uObservation}
@@ -165,7 +170,7 @@ def refl {Base : Type uBase}
   compiled := by intros; rfl
 
 /-- Reverse a semantic comparison. -/
-def symm {Base : Type uBase}
+theorem symm {Base : Type uBase}
     {Source : Base → Type uSource}
     {LeftArtifact : Base → Type uArtifactLeft}
     {RightArtifact : Base → Type uArtifactRight}
@@ -176,7 +181,7 @@ def symm {Base : Type uBase}
   compiled := fun base source => (cell.compiled base source).symm
 
 /-- Vertical composition of semantic comparisons. -/
-def trans {Base : Type uBase}
+theorem trans {Base : Type uBase}
     {Source : Base → Type uSource}
     {LeftArtifact : Base → Type uArtifactLeft}
     {MiddleArtifact : Base → Type uArtifactMiddle}
@@ -191,7 +196,7 @@ def trans {Base : Type uBase}
     (first.compiled base source).trans (second.compiled base source)
 
 /-- Precomposition by the same certified stage preserves a 2-cell. -/
-def precompose {Base : Type uBase}
+theorem precompose {Base : Type uBase}
     {PrefixSource : Base → Type uPrefix}
     {Source : Base → Type uSource}
     {LeftArtifact : Base → Type uArtifactLeft}
@@ -211,7 +216,7 @@ def precompose {Base : Type uBase}
 
 /-- Postcomposition by separately certified lowering stages preserves a
 2-cell when each shared boundary names the same observation. -/
-def postcompose {Base : Type uBase}
+theorem postcompose {Base : Type uBase}
     {Source : Base → Type uSource}
     {LeftArtifact : Base → Type uArtifactLeft}
     {RightArtifact : Base → Type uArtifactRight}
@@ -243,7 +248,7 @@ def postcompose {Base : Type uBase}
 
 /-- Whiskering by an observation quotient preserves route agreement while
 making the information loss explicit. -/
-def mapObservation {Base : Type uBase}
+theorem mapObservation {Base : Type uBase}
     {Source : Base → Type uSource}
     {LeftArtifact : Base → Type uArtifactLeft}
     {RightArtifact : Base → Type uArtifactRight}
@@ -261,7 +266,7 @@ def mapObservation {Base : Type uBase}
 
 /-- A hybrid backend selected from two adequate realizations remains joined to
 the left route by a semantic 2-cell. -/
-def selectToLeft {Base : Type uBase}
+theorem selectToLeft {Base : Type uBase}
     {Source : Base → Type uSource}
     {LeftArtifact : Base → Type uArtifactLeft}
     {RightArtifact : Base → Type uArtifactRight}
@@ -276,7 +281,7 @@ def selectToLeft {Base : Type uBase}
 
 /-- The same hybrid selection remains joined to the right route.  Thus
 backend choice is a two-dimensional comparison, not a new semantic root. -/
-def selectToRight {Base : Type uBase}
+theorem selectToRight {Base : Type uBase}
     {Source : Base → Type uSource}
     {LeftArtifact : Base → Type uArtifactLeft}
     {RightArtifact : Base → Type uArtifactRight}
@@ -368,7 +373,7 @@ end Trace
 /-- The GSLT induced by independently accepted compiler transitions.  This is
 the trace theory itself, not yet a claim that a particular native compiler
 implements an authored language semantics. -/
-def toGSLT : GSLT where
+abbrev toGSLT : GSLT where
   Term := State
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun source target =>
@@ -469,20 +474,23 @@ inductive State where
   | admitted (payload : Nat)
   | planned (payload : Nat)
   | serialized (payload : Nat)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.CompilationTraceCanary.State
 
 inductive Stage where
   | sourceSelection
   | sourceAdmission
   | planCompilation
   | artifactSerialization
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.CompilationTraceCanary.Stage
 
 /-- Raw evidence may lie about either the stage or the payload. -/
 structure Evidence where
   stage : Stage
   claimedPayload : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.CompilationTraceCanary.Evidence
 
 def observe : State → Nat
   | .authored payload
@@ -653,7 +661,7 @@ theorem withFallback_compile_fast {Base : Type uBase}
     (accepted : fast.accepts base source = true) :
     (fast.withFallback fallback agreement).compile base source =
       .inl (fast.compile base source accepted) := by
-  simp only [withFallback, dif_pos accepted]
+  simp only [withFallback, dite_eq_left accepted]
 
 theorem withFallback_compile_fallback {Base : Type uBase}
     {Source : Base → Type uSource}
@@ -668,11 +676,11 @@ theorem withFallback_compile_fallback {Base : Type uBase}
     (rejected : fast.accepts base source ≠ true) :
     (fast.withFallback fallback agreement).compile base source =
       .inr (fallback.compile base source) := by
-  simp only [withFallback, dif_neg rejected]
+  simp only [withFallback, dite_eq_right rejected]
 
 /-- The total fallback assembly is semantically joined to its reference
 backend for every request, including requests admitted by the fast path. -/
-def withFallbackToReferenceCell {Base : Type uBase}
+theorem withFallbackToReferenceCell {Base : Type uBase}
     {Source : Base → Type uSource}
     {FastArtifact : Base → Type uArtifactLeft}
     {FallbackArtifact : Base → Type uArtifactRight}

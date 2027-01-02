@@ -639,9 +639,9 @@ theorem coherentSource_curve_deriv_sq_le {n : ℕ} (S : Finset (Plaquette 4 n))
     intro t
     have h := mul_le_mul_of_nonneg_left (coherentSource_difference_sq_le S (U 0) (U t) hM)
       (sq_nonneg ‖t⁻¹‖)
-    convert! h using 1 <;>
-      simp only [f,slope,vsub_eq_sub,sub_zero,norm_smul,mul_pow,Real.norm_eq_abs,
-        sq_abs,fieldChord,←mul_sum,mul_left_comm,norm_sub_rev,smul_eq_mul]; ring
+    rw [← neg_sub (coherentSource S (U t)) (coherentSource S (U 0)), neg_sq] at h
+    simpa only [f,slope,vsub_eq_sub,sub_zero,norm_smul,mul_pow,Real.norm_eq_abs,
+      sq_abs,fieldChord,←mul_sum,mul_left_comm,norm_sub_rev,smul_eq_mul] using! h
   change (deriv f 0)^2≤198144*f 0*(∑e,‖D e‖^2)
   nlinarith only [ht]
 

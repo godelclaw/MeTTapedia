@@ -287,7 +287,7 @@ theorem sum_powerset_prod_le_exp {T : Finset (Finset Y)} {v : Finset Y → ℝ}
     (hv : ∀ γ, 0 ≤ v γ) :
     ∑ Γ ∈ T.powerset, ∏ γ ∈ Γ, v γ ≤ Real.exp (∑ γ ∈ T, v γ) := by
   rw [← Finset.prod_one_add, Real.exp_sum]
-  exact Finset.prod_le_prod (fun γ _ => by linarith [hv γ]) fun γ _ => by
+  exact Finset.prod_le_prod₀ (fun γ _ => by linarith [hv γ]) fun γ _ => by
     linarith [Real.add_one_le_exp (v γ)]
 
 /-- The number of blocks of `S ∪ ⋃ Γ` is at most `|S| + ∑_{γ ∈ Γ} |γ|`. -/

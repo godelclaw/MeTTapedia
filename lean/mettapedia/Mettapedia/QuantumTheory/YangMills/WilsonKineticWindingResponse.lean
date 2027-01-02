@@ -204,9 +204,9 @@ private lemma path_response_majorant (k : Fin 4 → ℤ) (r : ℕ) {t : ℝ} (ht
       mul_le_mul_of_nonneg_left hh (by norm_num)
     _=(2*integerResponseOrder r)*(Real.exp (rotationRadius*L)*Real.exp (rotationRadius*L)) :=by ring
     _=(2*integerResponseOrder r)*(Real.exp (factorDecayRate/16)*Real.exp ((factorDecayRate/32)*(length k:ℝ))) :=by
-      congr 1
+      refine congrArg₂ (fun x y : ℝ => x * y) rfl ?_
       rw [←Real.exp_add,←Real.exp_add]
-      congr 1
+      refine congrArg Real.exp ?_
       dsimp [L]
       unfold rotationRadius
       ring

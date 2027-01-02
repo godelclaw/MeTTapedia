@@ -1,4 +1,10 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+import all Init.Data.Repr
+
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.Dispatch
 
@@ -29,12 +35,12 @@ structure CompatRewriteInterface (σ : Type) where
   applyBindings : Bindings → Pattern → Pattern
   matchPattern : Pattern → Pattern → List Bindings
 
-private partial def listConcatMap (f : Pattern → List String) :
+partial def listConcatMap (f : Pattern → List String) :
     List Pattern → List String
   | [] => []
   | x :: xs => f x ++ listConcatMap f xs
 
-private partial def listConcatMapP (f : Pattern → List (List Pattern)) :
+partial def listConcatMapP (f : Pattern → List (List Pattern)) :
     List Pattern → List (List Pattern)
   | [] => []
   | x :: xs => f x ++ listConcatMapP f xs
@@ -61,7 +67,7 @@ private theorem map_pair_snd (bs : Bindings) (xs : List Pattern) :
   | cons x xs ih =>
       simp [ih]
 
-private partial def lambdaParamNames : Pattern → List String
+partial def lambdaParamNames : Pattern → List String
   | .fvar x => [x]
   | .apply "Expr" elems =>
       listConcatMap lambdaParamNames elems
@@ -75,7 +81,7 @@ private partial def lambdaParamNames : Pattern → List String
       headNames ++ (listConcatMap lambdaParamNames args)
   | _ => []
 
-private partial def hasFreeVar : Pattern → Bool
+partial def hasFreeVar : Pattern → Bool
   | .fvar _ => true
   | .bvar _ => false
   | .apply _ args => args.any hasFreeVar
@@ -84,19 +90,19 @@ private partial def hasFreeVar : Pattern → Bool
   | .subst body repl => hasFreeVar body || hasFreeVar repl
   | .collection _ elems _ => elems.any hasFreeVar
 
-private def isTruthTarget : Pattern → Bool
+def isTruthTarget : Pattern → Bool
   | .apply "T" [] => true
   | .apply "True" [] => true
   | .apply "true" [] => true
   | _ => false
 
-private def isVarLikePattern : Pattern → Bool
+def isVarLikePattern : Pattern → Bool
   | .fvar _ => true
   | .apply ctor [] =>
       ctor.startsWith "$" && !(ctor.drop 1).isEmpty
   | _ => false
 
-private def varNameOf? : Pattern → Option String
+def varNameOf? : Pattern → Option String
   | .fvar x => some x
   | .apply ctor [] =>
       if ctor.startsWith "$" then
@@ -106,7 +112,7 @@ private def varNameOf? : Pattern → Option String
         none
   | _ => none
 
-private def dollarHeadVarName? : Pattern → Option String
+def dollarHeadVarName? : Pattern → Option String
   | .apply ctor [] =>
       if ctor.startsWith "$" then
         let name := (ctor.drop 1).toString
@@ -115,7 +121,7 @@ private def dollarHeadVarName? : Pattern → Option String
         none
   | _ => none
 
-private partial def containsCompatTaggedVar : Pattern → Bool
+partial def containsCompatTaggedVar : Pattern → Bool
   | .fvar x => x.contains "__fh::"
   | .bvar _ => false
   | .apply ctor args =>
@@ -126,7 +132,7 @@ private partial def containsCompatTaggedVar : Pattern → Bool
   | .collection _ elems _ => elems.any containsCompatTaggedVar
 
 mutual
-private def renameFVarsWith (tag : String) : Pattern → Pattern
+def renameFVarsWith (tag : String) : Pattern → Pattern
   | .fvar x =>
       if x == "constraint" then
         .fvar x
@@ -149,7 +155,7 @@ private def renameFVarsWith (tag : String) : Pattern → Pattern
   | .subst body repl => .subst (renameFVarsWith tag body) (renameFVarsWith tag repl)
   | .collection ct elems rest => .collection ct (renameFVarsWithList tag elems) rest
 
-private def renameFVarsWithList (tag : String) : List Pattern → List Pattern
+def renameFVarsWithList (tag : String) : List Pattern → List Pattern
   | [] => []
   | x :: xs => renameFVarsWith tag x :: renameFVarsWithList tag xs
 end
@@ -173,15 +179,15 @@ private theorem renameFVarsWithList_length (tag : String) (args : List Pattern) 
   | nil => simp [renameFVarsWithList]
   | cons x xs ih => simp [renameFVarsWithList, ih]
 
-private def fnv64Offset : UInt64 := 14695981039346656037
-private def fnv64Prime : UInt64 := 1099511628211
+def fnv64Offset : UInt64 := 14695981039346656037
+def fnv64Prime : UInt64 := 1099511628211
 
-private def hashText (text : String) : UInt64 :=
+def hashText (text : String) : UInt64 :=
   text.toList.foldl
     (fun h c => (h ^^^ (UInt64.ofNat c.toNat)) * fnv64Prime)
     fnv64Offset
 
-private def scopedRuleTag (ruleName : String) (args : List Pattern) : String :=
+def scopedRuleTag (ruleName : String) (args : List Pattern) : String :=
   let scopeText := String.intercalate "|" (args.map reprStr)
   let h := hashText scopeText
   s!"__fh::{ruleName}::{h.toNat}::"
@@ -353,7 +359,7 @@ theorem enumerateCallByRules_preserves
               · simp [hEq]
                 simpa using hSt
 
-private def enumerateArgCallVariants (I : Interface σ) (s : σ)
+def enumerateArgCallVariants (I : Interface σ) (s : σ)
     (args : List Pattern) : σ × List (List Pattern) :=
   match args with
   | [] => (s, [[]])
@@ -390,7 +396,7 @@ private theorem enumerateArgCallVariants_preserves
               simp [enumerateArgCallVariants, hEnumA, hEnumRest]
               simpa using hsR
 
-private def truthBindingVariantsForArgs (I : Interface σ) (s : σ)
+def truthBindingVariantsForArgs (I : Interface σ) (s : σ)
     (args : List Pattern) : List Bindings :=
   args.foldl
     (fun states arg =>
@@ -502,7 +508,7 @@ theorem refineCallableOutWithArgEnumeration_preserves
                   simpa [hFoldRun] using hFinal
                 simpa [refineCallableOutWithArgEnumeration, hFree, hEnumArgs, folded] using hFinalFolded
 
-private def refineDollarHeadCallableOut (I : Interface σ) (s : σ)
+def refineDollarHeadCallableOut (I : Interface σ) (s : σ)
     (expr : Pattern) : σ × List Pattern :=
   match expr with
   | .apply ctor args =>
@@ -705,7 +711,7 @@ def matchHeadArgsWithEval (I : Interface σ) (s : σ)
       matchHeadArgsWithEval I s ps ts nextStates
   | _, _ => []
 
-private def hasCompatHeadConstraintArg : Pattern → Bool
+def hasCompatHeadConstraintArg : Pattern → Bool
   | .apply _ [] => true
   | .apply _ (_ :: _) => true
   | .collection _ (_ :: _) _ => true
@@ -1140,13 +1146,13 @@ private theorem flatMap_eq_nil_of_forall' {α β : Type _} (l : List α) (f : α
     The caller proves `hMatchDiffHead` and `hMatchNonApply` from the concrete
     `matchPatternMeTTa` semantics; the `h ≠ "cons"` condition handles the
     cons-decomposition fallback path in `matchPatternMeTTa`. -/
-theorem compatRewriteStep_empty_of_disjoint_heads
+theorem compatRewriteStep_empty_of_disjoint_nonvariable_heads
     (I : CompatRewriteInterface σ) (s : σ)
     (ctor : String) (args : List Pattern)
     (hRules : ∀ r ∈ I.rewrites s,
       (∀ h as, r.left = .apply h as → h ≠ ctor ∧ h.startsWith "$" = false ∧ h ≠ "cons") ∧
       (∀ x, r.left ≠ .fvar x))
-    (hMatchDiffHead : ∀ h pArgs, h ≠ ctor → h ≠ "cons" →
+    (hMatchDiffHead : ∀ h pArgs, h ≠ ctor → h.startsWith "$" = false → h ≠ "cons" →
       I.matchPattern (.apply h pArgs) (.apply ctor args) = [])
     (hMatchNonApply : ∀ p,
       (∀ h as, p ≠ .apply h as) → (∀ x, p ≠ .fvar x) →
@@ -1162,7 +1168,7 @@ theorem compatRewriteStep_empty_of_disjoint_heads
     | apply h as =>
         obtain ⟨hNe, hND, hNCons⟩ := hHead h as hL
         obtain ⟨pArgs, hLeft⟩ := renameFVarsWith_apply_head _ h as hND
-        rw [hLeft, hMatchDiffHead h pArgs hNe hNCons]
+        rw [hLeft, hMatchDiffHead h pArgs hNe hND hNCons]
         simp
     | fvar x => exact absurd hL (hNoFvar x)
     | bvar n =>
@@ -1187,5 +1193,27 @@ theorem compatRewriteStep_empty_of_disjoint_heads
         simp
   · simp at hPrem
     simp [hPrem]
+
+/-- `compatRewriteStep` returns `[]` for `.apply ctor args` when every rule's LHS
+    has a head disjoint from `ctor` (and not "$"-prefixed, not "cons"),
+    and `matchPattern` returns `[]` for mismatched heads.
+
+    The caller proves `hMatchDiffHead` and `hMatchNonApply` from the concrete
+    `matchPatternMeTTa` semantics; the `h ≠ "cons"` condition handles the
+    cons-decomposition fallback path in `matchPatternMeTTa`. -/
+theorem compatRewriteStep_empty_of_disjoint_heads
+    (I : CompatRewriteInterface σ) (s : σ)
+    (ctor : String) (args : List Pattern)
+    (hRules : ∀ r ∈ I.rewrites s,
+      (∀ h as, r.left = .apply h as → h ≠ ctor ∧ h.startsWith "$" = false ∧ h ≠ "cons") ∧
+      (∀ x, r.left ≠ .fvar x))
+    (hMatchDiffHead : ∀ h pArgs, h ≠ ctor → h ≠ "cons" →
+      I.matchPattern (.apply h pArgs) (.apply ctor args) = [])
+    (hMatchNonApply : ∀ p,
+      (∀ h as, p ≠ .apply h as) → (∀ x, p ≠ .fvar x) →
+      I.matchPattern p (.apply ctor args) = []) :
+    compatRewriteStep I s (.apply ctor args) = [] :=
+  compatRewriteStep_empty_of_disjoint_nonvariable_heads I s ctor args hRules
+    (fun h pArgs different _ notCons => hMatchDiffHead h pArgs different notCons) hMatchNonApply
 
 end Algorithms.MeTTa.Simple.Semantics.Dispatch

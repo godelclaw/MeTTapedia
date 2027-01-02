@@ -52,7 +52,7 @@ theorem prod_cellBad_le_tilt {n : ℕ} {θ v : ℝ} (hθ : 0 < θ) (hv : 0 ≤ v
       hface.trans (single_le_sum (fun q _ => sq_nonneg (faceChord q U)) hp)
     exact (cellBad_bounds θ x U).2.trans (Real.one_le_exp (by
       linarith only [mul_le_mul_of_nonneg_left hc hv]))
-  have hp := prod_le_prod (s := M) (fun x _ => (cellBad_bounds θ x U).1) (fun x _ => h x)
+  have hp := prod_le_prod₀ (s := M) (fun x _ => (cellBad_bounds θ x U).1) (fun x _ => h x)
   have hs : (∑ x ∈ M, (-(v * (θ / 2) ^ 2) + v * centerCurvature x U)) =
       -(v * (θ / 2) ^ 2 * M.card) + v * markedCurvature M U := by
     rw [sum_add_distrib, sum_const, nsmul_eq_mul, ← mul_sum]
@@ -176,6 +176,8 @@ private lemma winding_source_le_kinetic {n j : ℕ} {β β' t : ℝ}
 
 def adjacentEnergyRate : ℝ :=
   min (localHistoryCoercivity 4 / (2 * (1 + energyWitnessCost))) (1 / 256)
+
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity
 
 theorem adjacentEnergyRate_pos : 0 < adjacentEnergyRate :=
   lt_min (div_pos (localHistoryCoercivity_pos (by norm_num)) (by positivity [energyWitnessCost_pos]))

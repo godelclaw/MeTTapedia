@@ -44,7 +44,7 @@ theorem endpoints {f : List E → R} {w : ℕ → ℕ} (h : Minimum n f s w) (nz
     apply nz
     funext u
     by_cases le : u.length ≤ n
-    · simpa [face,le,mul_apply] using congrArg (fun M => M [] u) t
+    · simpa [face,le,Matrix.mul_apply] using congrArg (fun M => M [] u) t
     · exact short _ (by omega)
   · by_contra! e
     have z := (h.2 n).1
@@ -53,7 +53,7 @@ theorem endpoints {f : List E → R} {w : ℕ → ℕ} (h : Minimum n f s w) (nz
     apply nz
     funext u
     by_cases le : u.length ≤ n
-    · simpa [face,le,mul_apply] using congrArg (fun M => M u []) t
+    · simpa [face,le,Matrix.mul_apply] using congrArg (fun M => M u []) t
     · exact short _ (by omega)
 
 theorem sum_cuts (w : ℕ → ℕ) :

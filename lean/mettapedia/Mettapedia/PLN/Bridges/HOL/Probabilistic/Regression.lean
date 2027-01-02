@@ -1,6 +1,8 @@
-import Mathlib.Probability.Distributions.Geometric
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.EmpiricalSpecialCase
-import Mettapedia.Logic.HOL.Probabilistic.IndexedSpaces
+module
+
+public import Mathlib.Probability.Distributions.Geometric
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.EmpiricalSpecialCase
+public import Mettapedia.Logic.HOL.Probabilistic.IndexedSpaces
 
 /-!
 # Regression Interface for Probabilistic HOL Semantics
@@ -17,6 +19,8 @@ This semantic layer remains distinct from the dynamic belief-process overlay
 motivated by Garrabrant, Benson-Tilsen, Critch, Soares, and Taylor,
 *Logical Induction*, arXiv:1609.03543v5 (2020).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 
@@ -81,7 +85,6 @@ private theorem halfUnitInterval_ne_zero : halfUnitInterval ≠ 0 := by
   have hval := congrArg Subtype.val h
   norm_num [halfUnitInterval] at hval
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Positive infinitary canary: under a geometric measure on the genuinely
 infinite index type `Nat`, the sentence probability of `flag` is `1/2`. -/
 theorem regression_nat_geometric_flag_half :
@@ -90,7 +93,8 @@ theorem regression_nat_geometric_flag_half :
         MeasureTheory.Measure natFlagSpace.Idx)
       flagSentence =
       (1 / 2 : ℝ≥0∞) := by
-  rw [sentenceProb, natFlagSpace_sentenceEvent_flag]
+  unfold sentenceProb
+  erw [natFlagSpace_sentenceEvent_flag]
   have hsingleton :
       ProbabilityTheory.geometricMeasure halfUnitInterval ({0} : Set Nat) =
         (1 / 2 : ℝ≥0∞) := by
@@ -166,7 +170,7 @@ expected half/half sentence probability on a two-point sample. -/
 theorem regression_empirical_pair_flag_half :
     sentenceProb
         (empiricalModelSpace (Base := FixtureBase) (Const := FixtureConst) empiricalPair)
-        (PMF.ofMultiset empiricalPair empiricalPair_ne_zero).toMeasure
+        (MeasureTheory.Measure.ofMultiset empiricalPair)
         flagSentence =
       (1 / 2 : ℝ≥0∞) := by
   classical
@@ -188,9 +192,9 @@ query-strength semantics. -/
 theorem regression_empirical_probStrength_eq_static :
     probQueryStrength
         (empiricalModelSpace (Base := FixtureBase) (Const := FixtureConst) empiricalPair)
-        (PMF.ofMultiset empiricalPair empiricalPair_ne_zero).toMeasure
+        (MeasureTheory.Measure.ofMultiset empiricalPair)
         flagSentence =
-      Mettapedia.PLN.WorldModel.PLNWorldModel.BinaryWorldModel.queryStrength
+      Mettapedia.PLN.WorldModel.BinaryWorldModel.queryStrength
         (State := Multiset (HenkinModel FixtureBase FixtureConst))
         (Query := HOLQuery FixtureConst)
         empiricalPair

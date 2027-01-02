@@ -6,9 +6,12 @@ chooses one open hole and one checker-legal head.  Spine construction and
 acceptance are deliberately absent from the action type: the elaborator owns
 the successor state, while terminality is observed as a state predicate.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.RefinementInterface
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.RefinementInterface
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.AtomicRefinement
 
@@ -22,6 +25,9 @@ structure RefineAction (Hole : Type uHole) (Head : Type uHead) where
   head : Head
   deriving DecidableEq, Repr
 
+-- State, hole, head and program carriers may have different universes; the
+-- bundled root itself necessarily lives in their maximum.
+set_option linter.checkUnivs false in
 /--
 Data for an atomic refinement root.  `legalHeads` is the finite policy support;
 `refine?` remains the checker-owned transition and must be proved exact by the

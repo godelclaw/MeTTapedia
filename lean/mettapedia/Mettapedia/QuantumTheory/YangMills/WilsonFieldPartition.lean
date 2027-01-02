@@ -146,7 +146,7 @@ lemma cellGood_bounds {n : ℕ} (θ : ℝ) (x : Site 4 n) (U : Field n) :
     0≤cellGood θ x U ∧ cellGood θ x U≤1 := by
   constructor
   · exact prod_nonneg (fun a _=>(plaquetteGood_bounds θ (x,a) U).1)
-  · exact prod_le_one (fun a _=>(plaquetteGood_bounds θ (x,a) U).1)
+  · exact prod_le_one₀ (fun a _=>(plaquetteGood_bounds θ (x,a) U).1)
       (fun a _=>(plaquetteGood_bounds θ (x,a) U).2)
 
 /-- Every complementary cell cutoff dominates the complementary cutoff of
@@ -155,7 +155,7 @@ lemma cellGood_le_plaquetteGood {n : ℕ} (θ : ℝ) (x : Site 4 n) (a : Plane 4
     cellGood θ x U≤plaquetteGood θ (x,a) U := by
   rw [cellGood,←mul_prod_erase univ (fun a : Plane 4=>plaquetteGood θ (x,a) U) (mem_univ a)]
   exact mul_le_of_le_one_right (plaquetteGood_bounds θ (x,a) U).1
-    (prod_le_one (fun b _=>(plaquetteGood_bounds θ (x,b) U).1)
+    (prod_le_one₀ (fun b _=>(plaquetteGood_bounds θ (x,b) U).1)
       (fun b _=>(plaquetteGood_bounds θ (x,b) U).2))
 
 @[fun_prop] lemma continuous_cellGood {n : ℕ} (θ : ℝ) (x : Site 4 n) :
@@ -377,9 +377,9 @@ lemma sector_bounds {n : ℕ} (θ : ℝ) (B : Finset (Site 4 n)) (U : Field n) :
   have hb (x : Site 4 n) : 0≤1-cellGood θ x U := sub_nonneg.mpr (cellGood_bounds θ x U).2
   constructor
   · exact mul_nonneg (prod_nonneg (fun x _=>hb x)) (prod_nonneg (fun x _=>hg x))
-  · exact mul_le_one₀ (prod_le_one (fun x _=>hb x) (fun x _=>by linarith only [hg x]))
+  · exact mul_le_one₀ (prod_le_one₀ (fun x _=>hb x) (fun x _=>by linarith only [hg x]))
       (prod_nonneg (fun x _=>hg x))
-      (prod_le_one (fun x _=>hg x) (fun x _=>(cellGood_bounds θ x U).2))
+      (prod_le_one₀ (fun x _=>hg x) (fun x _=>(cellGood_bounds θ x U).2))
 
 @[fun_prop] lemma continuous_sector {n : ℕ} (θ : ℝ) (B : Finset (Site 4 n)) :
     Continuous (sector θ B) := by unfold sector;fun_prop
@@ -619,7 +619,7 @@ theorem badMask_relativeScore_le {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (B : Finset
   have hg (x : Site 4 n) : g x 0 = cellGood θ x U := by simp [g]
   have hp0 (t : ℝ) : 0 ≤ p t := prod_nonneg (fun x _ =>
     sub_nonneg.mpr (cellGood_bounds θ x (rotate U (t • H))).2)
-  have hp1 (t : ℝ) : p t ≤ 1 := prod_le_one (fun x _ =>
+  have hp1 (t : ℝ) : p t ≤ 1 := prod_le_one₀ (fun x _ =>
     sub_nonneg.mpr (cellGood_bounds θ x (rotate U (t • H))).2)
       (fun x _ => sub_le_self _ (cellGood_bounds θ x (rotate U (t • H))).1)
   have hp : p 0 = badMask θ B U := by simp [p]

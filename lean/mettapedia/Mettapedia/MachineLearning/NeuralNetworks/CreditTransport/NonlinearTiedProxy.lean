@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.HilbertGradient
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.HilbertGradient
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
 
 /-!
 # Nonlinear tied-parameter proxy credit
@@ -19,6 +21,8 @@ nonzero local errors can cancel after tied aggregation, while equally small
 same-sign errors accumulate and a stale proxy can reverse the aggregate
 direction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -319,7 +323,6 @@ def reinforcingProxy (_ : ScalarOwner) (_ : Fin 2) : ℝ := 3
 
 def reversedProxy (_ : ScalarOwner) (_ : Fin 2) : ℝ := -2
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Two nonzero local errors cancel after tied aggregation.  Therefore the
 occurrencewise `L¹` error budget is sufficient but not necessary. -/
 theorem cancelling_local_errors_preserve_tied_update :
@@ -329,10 +332,9 @@ theorem cancelling_local_errors_preserve_tied_update :
         allActive identityDerivative exactCredit ∧
     cancellingProxy 0 0 ≠ exactCredit 0 0 ∧
     cancellingProxy 0 1 ≠ exactCredit 0 1 := by
-  norm_num [tiedOccurrenceUpdate, allActive, identityDerivative,
+  norm_num [tiedOccurrenceUpdate, allActive, identityDerivative, ContinuousLinearMap.adjoint_id,
     cancellingProxy, exactCredit, Fin.sum_univ_two, Finset.univ_unique]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Equal same-sign local errors reinforce: the aggregate error is twice the
 error of either occurrence.  A bound that silently takes only one tied use is
 unsound. -/
@@ -344,12 +346,11 @@ theorem reinforcing_local_errors_accumulate :
       (∀ occurrence : Fin 2,
         ‖reinforcingProxy 0 occurrence - exactCredit 0 occurrence‖ = 1) := by
   constructor
-  · norm_num [tiedOccurrenceUpdate, allActive, identityDerivative,
+  · norm_num [tiedOccurrenceUpdate, allActive, identityDerivative, ContinuousLinearMap.adjoint_id,
       reinforcingProxy, exactCredit, Fin.sum_univ_two, Finset.univ_unique]
   · intro occurrence
     norm_num [reinforcingProxy, exactCredit]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A stale sign-reversed local proxy becomes an aggregate ascent direction
 even though the shared-parameter occurrence accounting itself is exact. -/
 theorem stale_proxy_reverses_tied_alignment :
@@ -360,7 +361,7 @@ theorem stale_proxy_reverses_tied_alignment :
       tiedOccurrenceUpdate (fun _ : ScalarOwner => ℝ) TwoOccurrences
         allActive identityDerivative reversedProxy
     @inner ℝ ℝ _ exactUpdate proxyUpdate = -16 := by
-  norm_num [tiedOccurrenceUpdate, allActive, identityDerivative,
+  norm_num [tiedOccurrenceUpdate, allActive, identityDerivative, ContinuousLinearMap.adjoint_id,
     exactCredit, reversedProxy, Fin.sum_univ_two, Finset.univ_unique]
 
 def squareUse (_ : ScalarOwner) (_ : Fin 2) (parameter : ℝ) : ℝ :=

@@ -442,6 +442,8 @@ private lemma currentPlaquetteCost_one_le : 1 ≤ currentPlaquetteCost := by
 and the finer local history comparison. -/
 def currentCost : ℝ := 1 + 1664 * 264 * currentPlaquetteCost
 
+attribute [local irreducible] currentPlaquetteCost
+
 lemma currentCost_pos : 0 < currentCost := by
   have h := currentPlaquetteCost_one_le
   unfold currentCost
@@ -485,6 +487,7 @@ private lemma rebase_budget_le_factorsIn (n j : ℕ) (c : Site 4 (doubleIndex n)
     _ ≤ _ := mul_le_mul_of_nonneg_left (action_add_penalty_le_factorsIn n (j+1) accept hβ V u)
       historyCostMultiplier_pos.le
 
+attribute [local irreducible] Real.instMul in
 private lemma currentPlaquette_le_stencil (n j : ℕ) {β : ℝ} (hβ : 0 ≤ β)
     (V : Field n) (u : NoiseConfig n j) (i : RootIndex n)
     (p : Plaquette 4 (doubleIndex n)) (hp : p ∈ curvatureSupport {rootLink n i}) :

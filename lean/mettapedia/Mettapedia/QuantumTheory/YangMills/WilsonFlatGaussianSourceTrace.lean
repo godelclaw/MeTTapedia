@@ -100,6 +100,7 @@ theorem reference_entropy_adaptive {α δ β t : ℝ} (hα : 4 ≤ α) (hδ : 4 
   le_min (reference_entropy hα hδ hβ ht0 ht n j k V hV T).2
     (reference_entropy_trace hα hδ hβ ht0 ht n j k V hV T)
 
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity in
 /-- Retaining the existing small classical coefficient sharpens the uniform entropy price. -/
 theorem reference_entropy_classical {α δ β t : ℝ} (hα : 4 ≤ α) (hδ : 4 ≤ δ)
     (hβ : 0 < β) (ht0 : 0 ≤ t) (ht : t ≤ sourceRate) (n j k : ℕ)

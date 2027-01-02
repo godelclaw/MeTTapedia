@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
-import Mettapedia.GSLT.LanguageDef.ReflectiveStructuralCategory
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
+public import Mettapedia.GSLT.LanguageDef.ReflectiveStructuralCategory
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Static-theory transport for Cost
@@ -18,6 +20,9 @@ equation mentioning an interaction principal need not survive continuation
 retyping.  Such a theory is rejected by `EquationRetypable`; no malformed
 equation is silently admitted by the weaker syntactic validation gate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -163,20 +168,20 @@ theorem costWrappedReflectiveName_ne_base (wrapped base : String) :
   (costBaseReflectiveName_ne_wrapped base wrapped).symm
 
 /-- Uniform symbol action for the unchanged base copy of the static theory. -/
-def costBaseStaticSymbols : PresentationSymbols :=
-  { costBasePresentationSymbols with
+def costBaseStaticSymbols : LanguageDefSymbolMap :=
+  { costBaseLanguageDefSymbolMap with
     equation := costBaseEquationName }
 
 /-- Reflection-namespace action paired with the base static symbol action. -/
 def costBaseStaticReflectiveSymbols : ReflectiveSymbols where
-  toPresentationSymbols := costBaseStaticSymbols
+  toLanguageDefSymbolMap := costBaseStaticSymbols
   reflection :=
     { presentation := costBaseReflectiveName
       rule := costBaseReflectiveRuleName }
 
 /-- Uniform symbol action for the hereditary wrapped copy of the static
 theory.  Its sort action agrees exactly with `costWrappedTypeExpr`. -/
-def costWrappedStaticSymbols (theory : IGSLT) : PresentationSymbols where
+def costWrappedStaticSymbols (theory : IGSLT) : LanguageDefSymbolMap where
   sort := fun sort =>
     if sort = theory.presentation.interactingSort.1.name then
       costWrappedSortName
@@ -190,7 +195,7 @@ def costWrappedStaticSymbols (theory : IGSLT) : PresentationSymbols where
 /-- Reflection-namespace action paired with the wrapped static symbol action. -/
 def costWrappedStaticReflectiveSymbols (theory : IGSLT) :
     ReflectiveSymbols where
-  toPresentationSymbols := costWrappedStaticSymbols theory
+  toLanguageDefSymbolMap := costWrappedStaticSymbols theory
   reflection :=
     { presentation := costWrappedReflectiveName
       rule := costWrappedReflectiveRuleName }
@@ -199,7 +204,7 @@ def costWrappedStaticReflectiveSymbols (theory : IGSLT) :
 theorem mapTypeExpr_costBaseStaticSymbols (type : TypeExpr) :
     mapTypeExpr costBaseStaticSymbols type = costBaseTypeExpr type := by
   induction type <;>
-    simp_all [costBaseStaticSymbols, costBasePresentationSymbols,
+    simp_all [costBaseStaticSymbols, costBaseLanguageDefSymbolMap,
       mapTypeExpr, costBaseTypeExpr]
 
 @[simp]
@@ -226,9 +231,9 @@ theorem mapTypeExpr_costWrappedStaticSymbols (theory : IGSLT)
 @[simp]
 theorem mapPattern_costBaseStaticSymbols (pattern : Pattern) :
     mapPattern costBaseStaticSymbols pattern =
-      mapPattern costBasePresentationSymbols pattern := by
+      mapPattern costBaseLanguageDefSymbolMap pattern := by
   induction pattern using Pattern.inductionOn <;>
-    simp_all [costBaseStaticSymbols, costBasePresentationSymbols,
+    simp_all [costBaseStaticSymbols, costBaseLanguageDefSymbolMap,
       mapPattern, List.map_inj_left]
 
 /-- The declaration-derived base equation candidate. -/
@@ -256,15 +261,41 @@ def costWrappedReflectivePresentationDecl (theory : IGSLT)
 /-- Exact intermediate language used to validate reflective static transport.
 It adds no Cost apparatus or reduction: only the two declaration-derived
 images of the source equations and reflective presentations. -/
-def reflectiveRetypingLanguage {theory : IGSLT}
+def ContinuationDecorationProfile.reflectiveRetypingLanguage {theory : IGSLT}
     {cut : InteractionCutPresentation theory}
-    (plan : ContinuationRetypingPlan cut) : LanguageDef :=
-  { plan.generatedLanguage with
+    (profile : ContinuationDecorationProfile cut) : LanguageDef :=
+  { profile.generatedLanguage with
     equations :=
       theory.presentation.presentation.language.equations.map
           costBaseEquation ++
         theory.presentation.presentation.language.equations.map
           (costWrappedEquation theory) }
+
+/-- The intermediate language of the two-slot plan. -/
+def reflectiveRetypingLanguage {theory : IGSLT}
+    {cut : InteractionCutPresentation theory}
+    (plan : ContinuationRetypingPlan cut) : LanguageDef :=
+  (ContinuationDecorationProfile.ofRetypingPlan plan).reflectiveRetypingLanguage
+
+theorem reflectiveRetypingLanguage_def {theory : IGSLT}
+    {cut : InteractionCutPresentation theory}
+    (plan : ContinuationRetypingPlan cut) :
+    reflectiveRetypingLanguage plan =
+      { plan.generatedLanguage with
+        equations :=
+          theory.presentation.presentation.language.equations.map
+              costBaseEquation ++
+            theory.presentation.presentation.language.equations.map
+              (costWrappedEquation theory) } :=
+  rfl
+
+@[simp]
+theorem ContinuationDecorationProfile.ofRetypingPlan_reflectiveRetypingLanguage
+    {theory : IGSLT} {cut : InteractionCutPresentation theory}
+    (plan : ContinuationRetypingPlan cut) :
+    (ContinuationDecorationProfile.ofRetypingPlan plan).reflectiveRetypingLanguage =
+      Mettapedia.GSLT.LanguageDef.reflectiveRetypingLanguage plan :=
+  rfl
 
 mutual
   /-- A schema contains no open collection-tail metavariable.  Such tails
@@ -305,7 +336,7 @@ mutual
   closure nor any other schema-instantiation boundary. -/
   @[simp]
   theorem schemaHasNoCollectionRest_mapPattern
-      (symbols : PresentationSymbols) (pattern : Pattern) :
+      (symbols : LanguageDefSymbolMap) (pattern : Pattern) :
       schemaHasNoCollectionRest (mapPattern symbols pattern) =
         schemaHasNoCollectionRest pattern := by
     cases pattern with
@@ -332,7 +363,7 @@ mutual
   /-- List companion to `schemaHasNoCollectionRest_mapPattern`. -/
   @[simp]
   theorem schemaListHasNoCollectionRest_map
-      (symbols : PresentationSymbols) (patterns : List Pattern) :
+      (symbols : LanguageDefSymbolMap) (patterns : List Pattern) :
       schemaListHasNoCollectionRest
           (patterns.map (mapPattern symbols)) =
         schemaListHasNoCollectionRest patterns := by
@@ -348,7 +379,7 @@ end
 renaming. -/
 @[simp]
 theorem schemaInstantiationStable_mapPattern
-    (symbols : PresentationSymbols) (pattern : Pattern) :
+    (symbols : LanguageDefSymbolMap) (pattern : Pattern) :
     schemaInstantiationStable (mapPattern symbols pattern) =
       schemaInstantiationStable pattern := by
   simp [schemaInstantiationStable]
@@ -358,7 +389,7 @@ mutual
   presentation labels. -/
   @[simp]
   theorem isMatchCorrectAux_mapPattern
-      (symbols : PresentationSymbols) (pattern : Pattern) :
+      (symbols : LanguageDefSymbolMap) (pattern : Pattern) :
       isMatchCorrectAux (mapPattern symbols pattern) =
         isMatchCorrectAux pattern := by
     cases pattern with
@@ -375,7 +406,7 @@ mutual
   /-- List companion to `isMatchCorrectAux_mapPattern`. -/
   @[simp]
   theorem isMatchCorrectListAux_map
-      (symbols : PresentationSymbols) (patterns : List Pattern) :
+      (symbols : LanguageDefSymbolMap) (patterns : List Pattern) :
       isMatchCorrectListAux (patterns.map (mapPattern symbols)) =
         isMatchCorrectListAux patterns := by
     cases patterns with
@@ -388,7 +419,7 @@ end
 /-- Public matcher-correctness invariance under structural symbol renaming. -/
 @[simp]
 theorem isMatchCorrect_mapPattern
-    (symbols : PresentationSymbols) (pattern : Pattern) :
+    (symbols : LanguageDefSymbolMap) (pattern : Pattern) :
     Pattern.isMatchCorrect (mapPattern symbols pattern) =
       Pattern.isMatchCorrect pattern := by
   exact isMatchCorrectAux_mapPattern symbols pattern
@@ -428,13 +459,16 @@ theorem schemaInstantiationStable_of_mem
 The two sorting fields retain the original declaration-derived retyping
 obligation.  The premise, instantiation, and matcher fields state the
 additional operational boundary explicitly: this first exact transport
-handles no premise evaluator, both orientations must commute with the
-injective schema namespace used by generated Cost equations, and both sides
-must reconstruct their matched instances exactly. -/
+handles no premise evaluator and no binder declaration (the schema renaming
+does not rename a declaration's metavariables), both orientations must
+commute with the injective schema namespace used by generated Cost
+equations, and both sides must reconstruct their matched instances
+exactly. -/
 structure EquationRetypable {theory : IGSLT}
     {cut : InteractionCutPresentation theory}
     (plan : ContinuationRetypingPlan cut) (equation : Equation) : Prop where
   premiseFree : equation.premises = []
+  undeclared : equation.bindings = none
   leftInstantiationStable : schemaInstantiationStable equation.left = true
   rightInstantiationStable : schemaInstantiationStable equation.right = true
   leftMatchCorrect :
@@ -446,6 +480,8 @@ structure EquationRetypable {theory : IGSLT}
   wrappedWellSorted :
     EquationWellSorted plan.generatedLanguage
       (costWrappedEquation theory equation)
+  /-- It keeps its places, so plain substitution reads it, in both fibres. -/
+  keepsPlace : EquationSemantics.keepsPlace equation = true
 
 /-- Every equation of the sole authored source presentation survives the
 same deterministic Cost transport. -/
@@ -481,7 +517,7 @@ def ReflectivePresentationsRetypable {theory : IGSLT}
 tags back to the source declaration. -/
 theorem costBaseEquation_left (equation : Equation) :
     (costBaseEquation equation).left =
-      mapPattern costBasePresentationSymbols equation.left := by
+      mapPattern costBaseLanguageDefSymbolMap equation.left := by
   simp [costBaseEquation, mapEquation]
 
 /-- The wrapped candidate uses the wrapped constructor namespace

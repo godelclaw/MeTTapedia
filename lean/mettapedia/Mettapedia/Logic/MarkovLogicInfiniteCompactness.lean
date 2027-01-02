@@ -1,9 +1,11 @@
-import Mathlib.Topology.Sequences
-import Mathlib.Topology.Constructions
-import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
-import Mettapedia.Logic.MarkovLogicInfiniteSpecification
-import Mettapedia.Logic.MarkovLogicInfiniteProjective
+module
+
+public import Mathlib.Topology.Sequences
+public import Mathlib.Topology.Constructions
+public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+public import Mettapedia.Logic.MarkovLogicInfiniteSpecification
+public import Mettapedia.Logic.MarkovLogicInfiniteProjective
 
 /-!
 # Infinite MLN Compactness Frontend
@@ -30,6 +32,9 @@ This does **not** yet produce the final global infinite-MLN Gibbs measure.
 Instead it identifies the compactness/extraction theorem object that the next
 existence step must feed into the fixed-region DLR layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteCompactness
 
@@ -90,11 +95,10 @@ theorem exists_stageProbabilityFamily_tendsto_subseq_of_equiv
       ∃ φ : ℕ → ℕ,
         StrictMono φ ∧
           Tendsto (fun n => stageProbabilityFamily E M ξ (φ n)) atTop (𝓝 P) := by
-  letI : Countable Atom := (Equiv.countable_iff e).1 inferInstance
+  let : Countable Atom := (Equiv.countable_iff e).1 inferInstance
   exact exists_stageProbabilityFamily_tendsto_subseq
     (E := E) (M := M) (ξ := ξ)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Any subsequential limit of the stage probability families remains
 projective, because the finite-coordinate restriction maps are continuous and
 the stage families are projective at every finite volume. -/
@@ -124,30 +128,29 @@ theorem isProjectiveMeasureFamily_of_tendsto_stageProbabilityFamily
       Tendsto
         (fun n =>
           ProbabilityMeasure.map
-            (stageProbabilityFamily E M ξ (φ n) I)
-            hr_cont.measurable.aemeasurable)
+            (stageProbabilityFamily E M ξ (φ n) I) r)
         atTop
-        (𝓝 (ProbabilityMeasure.map (P I) hr_cont.measurable.aemeasurable)) := by
+        (𝓝 (ProbabilityMeasure.map (P I) r)) := by
     exact (ProbabilityMeasure.continuous_map hr_cont).continuousAt.tendsto.comp hI
   have hStageEq :
       (fun n =>
         ProbabilityMeasure.map
-          (stageProbabilityFamily E M ξ (φ n) I)
-          hr_cont.measurable.aemeasurable) =
+          (stageProbabilityFamily E M ξ (φ n) I) r) =
       (fun n => stageProbabilityFamily E M ξ (φ n) J) := by
     funext n
     apply ProbabilityMeasure.toMeasure_injective
-    simpa [stageProbabilityFamily, r] using
+    rw [ProbabilityMeasure.toMeasure_map]
+    exact
       (Mettapedia.Logic.MarkovLogicInfiniteProjective.RegionExhaustion.isProjectiveMeasureFamily_stageMarginal
         E M ξ (φ n) (I := I) (J := J) hJI).symm
   have hMapI :
       Tendsto
         (fun n => stageProbabilityFamily E M ξ (φ n) J)
         atTop
-        (𝓝 (ProbabilityMeasure.map (P I) hr_cont.measurable.aemeasurable)) := by
+        (𝓝 (ProbabilityMeasure.map (P I) r)) := by
     simpa [hStageEq] using hMapJ
   have hEqProb :
-      ProbabilityMeasure.map (P I) hr_cont.measurable.aemeasurable = P J :=
+      ProbabilityMeasure.map (P I) r = P J :=
     tendsto_nhds_unique hMapI hJ
   simpa [r] using
     (congrArg (fun ν : ProbabilityMeasure (LocalAssignment Atom J) =>

@@ -1,0 +1,239 @@
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableTemplateSafety
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSubtermSafety
+
+@[expose] public section
+
+/-!
+# Compatible-input executable replay safety
+
+A compatible MM2 rule may reissue a directive selected as one complete input
+carrier.  That is distinct from constructing a new directive from unrelated
+matched fields.  This module makes the distinction structural and proves that
+the former preserves a fixed recursive executable inventory.
+-/
+
+set_option autoImplicit false
+
+namespace Mettapedia.Languages.ProcessCalculi.MORK.Conformance.Computable
+
+open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
+open Mettapedia.Languages.ProcessCalculi.MORK
+
+mutual
+  /-- A template is compatible-replay-safe when each executable directive is
+  either fixed and inventory-authorized, or occurs as one complete compatible
+  input factor. -/
+  def compatibleExecutableTemplateSafe
+      (allowed : List RawExecFact) (pattern : Pattern) : Atom → Bool
+    | .var _ | .symbol _ | .grounded _ => true
+    | atom@(.expression children) =>
+        match children with
+        | .var _ :: _ => false
+        | .symbol head :: _ =>
+            if head == "exec" then
+              match extractRawExecFact atom with
+              | none => compatibleExecutableTemplatesSafe allowed pattern children
+              | some raw =>
+                  ((atomFreeVars atom == []) && raw ∈ allowed) ||
+                    raw.atom ∈ pattern.atoms
+            else compatibleExecutableTemplatesSafe allowed pattern children
+        | _ => compatibleExecutableTemplatesSafe allowed pattern children
+
+  /-- List companion of `compatibleExecutableTemplateSafe`. -/
+  def compatibleExecutableTemplatesSafe
+      (allowed : List RawExecFact) (pattern : Pattern) : List Atom → Bool
+    | [] => true
+    | atom :: atoms =>
+        compatibleExecutableTemplateSafe allowed pattern atom &&
+          compatibleExecutableTemplatesSafe allowed pattern atoms
+end
+
+/-! ## Replay transport -/
+
+mutual
+  /-- Instantiating a compatible-replay-safe template preserves recursive
+  executable authority.  A dynamic directive is admitted only through an
+  exact input-carrier replay witness. -/
+  theorem compatibleExecutableTemplateSafe_applySubst
+      (allowed : List RawExecFact) (pattern : Pattern) (space : CSpace)
+      (substitution : Subst)
+      (fixed : ∀ raw ∈ allowed,
+        ExecutableSubtermsWithin allowed raw.atom)
+      (spaceWithin : AtomsWithin (ExecutableSubtermsWithin allowed) space)
+      (values : SubstitutionValuesWithin
+        (ExecutableSubtermsWithin allowed) substitution)
+      (replay : ∀ factor ∈ pattern.atoms,
+        ∃ carrier ∈ space, applySubst substitution factor = carrier) : ∀ template,
+      compatibleExecutableTemplateSafe allowed pattern template = true →
+        ExecutableSubtermsWithin allowed (applySubst substitution template)
+    | .var name, _ => by
+        cases found : substitution.lookup name with
+        | none =>
+            intro raw member
+            simp only [applySubst, found] at member
+            cases member
+        | some value =>
+            simpa [applySubst, found] using values.lookup found
+    | .symbol _, _ | .grounded _, _ => by
+        intro raw member
+        simp only [applySubst, rawExecSubterms, Option.mem_toList] at member
+        cases member
+    | .expression children, safe => by
+        cases children with
+        | nil =>
+            exact rawExecSubterms_applySubst_expression_of_none substitution []
+              (fun _ _ h => by cases h) rfl (executableSubtermListWithin_nil allowed)
+        | cons head tail =>
+            cases head with
+            | var _ => simp [compatibleExecutableTemplateSafe] at safe
+            | symbol name =>
+                cases headEq : name == "exec" with
+                | false =>
+                    have notName : name ≠ "exec" := by
+                      intro equal; subst name; simp at headEq
+                    exact rawExecSubterms_applySubst_expression_of_none substitution
+                      (.symbol name :: tail) (fun _ _ h => by cases h)
+                      (by simp [extractRawExecFact, notName])
+                      (compatibleExecutableTemplatesSafe_applySubst allowed pattern space
+                        substitution fixed spaceWithin values replay (.symbol name :: tail)
+                        (by simpa [compatibleExecutableTemplateSafe, headEq] using safe))
+                | true =>
+                    have nameEq : name = "exec" := by simpa using headEq
+                    subst name
+                    cases extracted : extractRawExecFact (.expression (.symbol "exec" :: tail)) with
+                    | none =>
+                        exact rawExecSubterms_applySubst_expression_of_none substitution
+                          (.symbol "exec" :: tail) (fun _ _ h => by cases h) extracted
+                          (compatibleExecutableTemplatesSafe_applySubst allowed pattern space
+                            substitution fixed spaceWithin values replay (.symbol "exec" :: tail)
+                            (by simpa [compatibleExecutableTemplateSafe, extracted] using safe))
+                    | some raw =>
+                        have authorizedOrReplay :
+                            (((atomFreeVars (.expression (.symbol "exec" :: tail)) = []) &&
+                              raw ∈ allowed) || (raw.atom ∈ pattern.atoms)) = true := by
+                          simpa [compatibleExecutableTemplateSafe, extracted] using safe
+                        rw [Bool.or_eq_true] at authorizedOrReplay
+                        have rawAtom := rawExecFact_atom_eq_of_extract extracted
+                        rcases authorizedOrReplay with fixedBranch | replayBranch
+                        · have fixedParts :
+                              atomFreeVars (.expression (.symbol "exec" :: tail)) = [] ∧
+                                raw ∈ allowed := by
+                            simpa [Bool.and_eq_true] using fixedBranch
+                          change ExecutableSubtermsWithin allowed
+                            (applySubst substitution (.expression (.symbol "exec" :: tail)))
+                          rw [applySubst_eq_self_of_atomFreeVars_nil
+                            substitution (.expression (.symbol "exec" :: tail)) fixedParts.1, ← rawAtom]
+                          exact fixed raw fixedParts.2
+                        · have factorMember : raw.atom ∈ pattern.atoms := by
+                            simpa [List.contains_iff_mem] using replayBranch
+                          obtain ⟨carrier, carrierMember, replayEqual⟩ :=
+                            replay raw.atom factorMember
+                          change ExecutableSubtermsWithin allowed
+                            (applySubst substitution (.expression (.symbol "exec" :: tail)))
+                          rw [← rawAtom, replayEqual]
+                          exact spaceWithin carrier carrierMember
+            | grounded value =>
+                exact rawExecSubterms_applySubst_expression_of_none substitution
+                  (.grounded value :: tail) (fun _ _ h => by cases h) rfl
+                  (compatibleExecutableTemplatesSafe_applySubst allowed pattern space
+                    substitution fixed spaceWithin values replay (.grounded value :: tail) safe)
+            | expression inner =>
+                exact rawExecSubterms_applySubst_expression_of_none substitution
+                  (.expression inner :: tail) (fun _ _ h => by cases h) rfl
+                  (compatibleExecutableTemplatesSafe_applySubst allowed pattern space
+                    substitution fixed spaceWithin values replay (.expression inner :: tail) safe)
+
+  /-- List companion of
+  `compatibleExecutableTemplateSafe_applySubst`. -/
+  theorem compatibleExecutableTemplatesSafe_applySubst
+      (allowed : List RawExecFact) (pattern : Pattern) (space : CSpace)
+      (substitution : Subst)
+      (fixed : ∀ raw ∈ allowed,
+        ExecutableSubtermsWithin allowed raw.atom)
+      (spaceWithin : AtomsWithin (ExecutableSubtermsWithin allowed) space)
+      (values : SubstitutionValuesWithin
+        (ExecutableSubtermsWithin allowed) substitution)
+      (replay : ∀ factor ∈ pattern.atoms,
+        ∃ carrier ∈ space, applySubst substitution factor = carrier) : ∀ templates,
+      compatibleExecutableTemplatesSafe allowed pattern templates = true →
+        ExecutableSubtermListWithin allowed
+          (applySubst.applySubstList substitution templates)
+    | [], _ => executableSubtermListWithin_nil allowed
+    | template :: templates, safe => by
+        simp only [compatibleExecutableTemplatesSafe, Bool.and_eq_true] at safe
+        simp only [applySubst.applySubstList]
+        exact executableSubtermListWithin_cons.mpr
+          ⟨compatibleExecutableTemplateSafe_applySubst allowed pattern space substitution
+            fixed spaceWithin values replay template safe.1,
+           compatibleExecutableTemplatesSafe_applySubst allowed pattern space substitution
+            fixed spaceWithin values replay templates safe.2⟩
+end
+
+/-- A complete compatible match supplies both the inherited substitution
+authority and the exact replay witnesses required by the transport theorem. -/
+theorem cmatchInputSpec_compat_compatibleExecutableTemplateSafe_applySubst
+    (allowed : List RawExecFact) (pattern : Pattern) (space : CSpace)
+    {substitution : Subst}
+    (fixed : ∀ raw ∈ allowed,
+      ExecutableSubtermsWithin allowed raw.atom)
+    (spaceWithin : AtomsWithin (ExecutableSubtermsWithin allowed) space)
+    (matchMember : substitution ∈
+      (cmatchInputSpec [] space (.compat pattern)).map Prod.fst) :
+    ∀ template,
+      compatibleExecutableTemplateSafe allowed pattern template = true →
+        ExecutableSubtermsWithin allowed (applySubst substitution template) := by
+  intro template safe
+  apply compatibleExecutableTemplateSafe_applySubst
+    allowed pattern space substitution fixed spaceWithin
+  · exact cmatchInputSpec_compat_substitutionValuesWithin
+      (ExecutableSubtermsWithin allowed)
+      (executableSubtermsWithin_hereditary allowed)
+      space spaceWithin pattern matchMember
+  · intro factor factorMember
+    exact cmatchInputSpec_compat_factor_replay_origin
+      space pattern factor factorMember matchMember
+  · exact safe
+
+/-! ## Controls -/
+
+/-- A compiler-fixed directive is accepted when it belongs to the fixed
+inventory. -/
+theorem fixed_authorized_directive_is_compatible_replay_safe :
+    compatibleExecutableTemplateSafe [controlRawDirective]
+      (mkPattern []) controlDirective = true := by
+  decide
+
+/-- A whole directive listed as an input factor is accepted for exact replay
+even when the fixed inventory is empty. -/
+theorem input_directive_is_compatible_replay_safe :
+    compatibleExecutableTemplateSafe []
+      (mkPattern [controlDirective]) controlDirective = true := by
+  decide
+
+/-- An executable shell assembled from a variable payload is not an exact
+input-factor replay and remains rejected. -/
+theorem assembled_directive_is_not_compatible_replay_safe :
+    compatibleExecutableTemplateSafe []
+      (mkPattern [.var "payload"])
+      (.expression [.symbol "exec", .symbol "location",
+        .expression [.symbol "I", .var "payload"],
+        .expression [.symbol "O"]]) = false := by
+  decide
+
+section AxiomAudit
+
+#print axioms compatibleExecutableTemplateSafe_applySubst
+#print axioms compatibleExecutableTemplatesSafe_applySubst
+#print axioms cmatchInputSpec_compat_compatibleExecutableTemplateSafe_applySubst
+#print axioms fixed_authorized_directive_is_compatible_replay_safe
+#print axioms input_directive_is_compatible_replay_safe
+#print axioms assembled_directive_is_not_compatible_replay_safe
+
+end AxiomAudit
+
+end Mettapedia.Languages.ProcessCalculi.MORK.Conformance.Computable
+
+end

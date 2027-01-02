@@ -35,7 +35,7 @@ theorem eq_zero_of_all_powers {I : Set ℝ} (ho : IsOpen I) (hc : IsPreconnected
   let g := dslope G a
   have hg : ContinuousAt g a := continuousAt_dslope_same.mpr hG.differentiableAt
   have ht : ContinuousAt (fun x => C * |x - a| * |g x| ^ (n + 1)) a :=
-    (continuousAt_const.mul (continuousAt_id.sub continuousAt_const).abs).mul (hg.abs.pow _)
+    (continuousAt_const.mul (continuousAt_id.sub continuousAt_const).abs).mul (hg.abs.pow (n+1))
   have hz : |f a| ≤ C * |a - a| * |g a| ^ (n + 1) := by
     refine le_of_tendsto_of_tendsto
       (tendsto_nhdsWithin_of_tendsto_nhds (s := {a}ᶜ) hf.continuousAt.abs)

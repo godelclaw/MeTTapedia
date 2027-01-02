@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactObstruction
 
 /-!
 # Finite-Mode Fixed-Pressure Exact Classification
@@ -12,6 +14,8 @@ gradient supplies the missing viscous Laplacian residual on the certified slab.
 Likewise, a fixed smooth pressure promotes the same velocity to an exact
 whole-space output precisely when that compensation identity holds everywhere.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -79,7 +83,7 @@ theorem oneOneTwoModeSchwartzVelocity_finiteTimeWitness_pressure_iff_inviscidClo
       simpa using
         (spatialDivergence_twoModeSchwartzVelocity_zero
           (fun _ : NSTime => 1) (fun _ : NSTime => 1) f g hfDiv hgDiv t x)
-    · simpa [twoModeSchwartzVelocity, timeIndependentVelocity, twoModeSchwartzInitialVelocity] using
+    · exact
         (boundedKineticEnergyUpTo_timeIndependentVelocity
           (u₀ := twoModeSchwartzInitialVelocity 1 1 f g)
           (T := T)
@@ -140,7 +144,7 @@ theorem oneOneTwoModeSchwartzVelocity_globalOutputWithVelocityPressure_iff_invis
           (fun _ : NSTime => 1) (fun _ : NSTime => 1) f g hfDiv hgDiv t x)
     · exact MatchesInitialVelocity_twoModeSchwartzVelocity
         (fun _ : NSTime => 1) (fun _ : NSTime => 1) f g
-    · simpa [twoModeSchwartzVelocity, timeIndependentVelocity, twoModeSchwartzInitialVelocity] using
+    · exact
         (boundedKineticEnergy_timeIndependentVelocity
           (u₀ := twoModeSchwartzInitialVelocity 1 1 f g)
           (finiteInitialKineticEnergy_twoModeSchwartzInitialVelocity 1 1 f g))

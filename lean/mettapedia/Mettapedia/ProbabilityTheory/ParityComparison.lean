@@ -195,7 +195,7 @@ theorem log_odds (s : Finset ι) (w : Ω → ℝ) (hw : ∀ z, 0 < w z)
     f hf hflip).trans ?_
   refine mul_le_mul_of_nonneg_right (add_le_add ?_ ?_) (sum_nonneg fun z _ => (hw z).le)
   · rw [← sum_neg_distrib, exp_sum]
-    refine prod_le_prod (fun i _ => abs_nonneg _) fun i _ => (bias_le (d i)).trans ?_
+    refine prod_le_prod₀ (fun i _ => abs_nonneg _) fun i _ => (bias_le (d i)).trans ?_
     linarith only [add_one_le_exp (-exp (-|d i|))]
   · have hp : 0 ≤ ∏ i ∈ s, |(bias ∘ d) i| := prod_nonneg fun i _ => abs_nonneg _
     exact mul_le_of_le_one_right (sub_nonneg.mpr (one_le_exp_iff.mpr hd)) (by linarith)

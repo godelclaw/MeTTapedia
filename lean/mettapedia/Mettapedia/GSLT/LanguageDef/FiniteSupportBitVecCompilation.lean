@@ -1,5 +1,7 @@
-import Mathlib.Data.BitVec
-import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
+module
+
+public import Mathlib.Data.BitVec
+public import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
 
 /-!
 # Certified finite-support compilation to bit vectors
@@ -14,6 +16,8 @@ inventory.  The refinement theorem identifies every decoded bit with source
 membership.  Further theorems justify bitwise union and the standard
 intersection-with-zero disjointness test.  No meaning of the keys is assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FiniteSupportBitVecCompilation
 
@@ -241,11 +245,10 @@ private inductive Field where
   | apartness
 deriving DecidableEq
 
-private def fieldInventory : Inventory Field where
+private abbrev fieldInventory : Inventory Field where
   keys := [.binder, .body, .support, .apartness]
   nodup := by decide
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A role-shaped support compiles to the expected four-bit carrier. -/
 example :
     compile? fieldInventory [.binder, .apartness] =
@@ -259,14 +262,12 @@ example :
     decodeMember inventory (encode inventory [20, 50]) 50 = true := by
   decide
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Disjoint admitted supports have a zero packed intersection. -/
 example :
     encode fieldInventory [.binder, .body] &&&
         encode fieldInventory [.support, .apartness] = BitVec.zero 4 := by
   decide
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A shared key remains visible to the packed intersection test. -/
 example :
     encode fieldInventory [.binder, .body] &&&

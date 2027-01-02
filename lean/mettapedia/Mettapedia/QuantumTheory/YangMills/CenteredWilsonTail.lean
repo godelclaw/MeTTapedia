@@ -103,7 +103,7 @@ theorem generated_large_le (hk : 1 ≤ k) (hγ : 0 < γ) (hβ : γ ≤ β)
       ∂generatedLaw β k n r) ≤ 2 ^ H.card := by
   refine (generated_large H r hk hγ hβ hs he u).trans ?_
   rw [← prod_const]
-  refine prod_le_prod (fun _ _ => by positivity) fun x hx => ?_
+  refine prod_le_prod₀ (fun _ _ => by positivity) fun x hx => ?_
   have h := Real.exp_le_one_iff.mpr (show ancestry k r.length - rate k * γ / 2 * u x ≤ 0 by
     linarith only [hu x hx])
   linarith only [h]

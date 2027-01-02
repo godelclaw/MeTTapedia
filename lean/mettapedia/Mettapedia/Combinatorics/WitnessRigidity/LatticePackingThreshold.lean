@@ -43,8 +43,8 @@ theorem recover [PartialOrder X] (s : Finset X) (f g : X → M)
   suffices ∀ n : ℕ, ∀ z ∈ s, (s.filter (· ≤ z)).card = n → f z = g z from
     this _ x hx rfl
   intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     intro z hz hn
     have mem : z ∈ s.filter (· ≤ z) := mem_filter.mpr ⟨hz,le_rfl⟩
     have h := he z hz

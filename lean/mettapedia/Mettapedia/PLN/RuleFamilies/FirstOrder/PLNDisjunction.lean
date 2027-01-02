@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNegation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
-import Mettapedia.ProbabilityTheory.Basic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNegation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
+public import Mettapedia.ProbabilityTheory.Basic
 
 /-!
 # PLN Disjunction Introduction Rule
@@ -34,10 +36,12 @@ $$\max(P(A), P(B)) ≤ P(A ∨ B) ≤ \min(1, P(A) + P(B))$$
 - Nil's nuPLN.tex (De Morgan section)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDisjunction
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNegation
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
 open Mettapedia.ProbabilityTheory

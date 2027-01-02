@@ -1,10 +1,14 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.NARS.TruthFunctions
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.NARS.TruthFunctions
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.NARS.TruthFunctions
 
 /-!

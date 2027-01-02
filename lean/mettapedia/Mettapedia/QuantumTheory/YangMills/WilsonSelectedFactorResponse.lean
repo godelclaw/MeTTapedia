@@ -92,7 +92,7 @@ private theorem jet_exp_add (a : Vector) (L : X →L[ℝ] Vector) (hL : ‖L‖ 
       _ ≤ ‖iteratedFDeriv ℝ (k+1) g (K x)‖*(∏ _ : Fin (k+1), ‖K‖) :=
         ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
       _ ≤ 3*1 := mul_le_mul hm
-        (prod_le_one (fun _ _ => norm_nonneg K) (fun _ _ => hK))
+        (prod_le_one₀ (fun _ _ => norm_nonneg K) (fun _ _ => hK))
         (prod_nonneg (fun _ _ => norm_nonneg K)) (by norm_num)
       _ ≤ _ := by
         rw [mul_one]
@@ -822,7 +822,7 @@ theorem factorGroupRay_eq_shiftedFactor (β α : ℝ) (V : Field n) (a A : S →
     factorGroupRay β α V a A 1 m f (fun i => expChart (B i)*u i) t =
       shiftedFactor S β α V a u f (B,t • joinSelectedLinear S (A,m)) := by
   unfold factorGroupRay shiftedFactor
-  congr 1
+  refine congrArg (factorValue n j β α V f) ?_
   funext i
   by_cases hi : i ∈ S
   · have h : joinSelectedLinear S (A,m) i = A ⟨i,hi⟩ := dite_eq_left hi

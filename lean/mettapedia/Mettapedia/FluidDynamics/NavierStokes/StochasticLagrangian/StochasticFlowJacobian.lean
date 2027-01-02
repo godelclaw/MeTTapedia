@@ -260,7 +260,7 @@ theorem trace_liftedGradient (hd : ∀ q, modeDot q (u q) = 0) (x : X3) :
   have hcomp : ∀ i : Fin 3, liftedGradient u x (Pi.single i 1) i =
       (∑' q, charDeriv q x (Pi.single i 1) * u q i).re := by
     intro i
-    rw [liftedGradient_apply u hu, realPartCLM_apply, tsum_apply (hsv i)]
+    rw [liftedGradient_apply u hu, realPartCLM_apply, Pi.tsum_apply (hsv i)]
     try rfl
   simp_rw [hcomp]
   rw [← Complex.re_sum, ← Summable.tsum_finsetSum (fun i _ ↦ hs i)]

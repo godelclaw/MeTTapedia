@@ -40,8 +40,8 @@ theorem integrable_l2_riesz_pair {f : Space → ℝ} (hf : MemLp f 2 volume)
     Integrable (fun x : Space ↦ (f x : ℂ) * rieszTest i j ψ x) := by
   have hp := hf.norm.integrable_mul (RieszTestOperators.memLp_rieszTest i j ψ).norm
   apply hp.mono'
-  · exact (Complex.continuous_ofReal.comp_aestronglyMeasurable hf.1).mul
-      (RieszTestOperators.memLp_rieszTest i j ψ).1
+  · exact (Complex.continuous_ofReal.comp_aestronglyMeasurable hf.aestronglyMeasurable).mul
+      (RieszTestOperators.memLp_rieszTest i j ψ).aestronglyMeasurable
   · exact Filter.Eventually.of_forall fun x ↦ by simp
 
 /-- The actual coefficient/Riesz-test pairing has the same L2 bound as

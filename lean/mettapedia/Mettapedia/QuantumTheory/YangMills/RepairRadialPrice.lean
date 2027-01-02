@@ -80,7 +80,7 @@ theorem exists_prepared (hk : 1 ≤ k) (w R m L : ℕ) (hw : 16 ≤ w) (hf : w �
   have he₂ : shellCostSq m * e^2 ≤ a := by
     unfold C at hc
     linarith only [hc,he,mul_nonneg he.le (linearFill_nn m),
-      mul_le_mul_of_nonneg_left (show e^2 ≤ e by nlinarith) hs]
+      mul_le_mul_of_nonneg_left (show e^2 ≤ e by nlinarith only [he, he']) hs]
   have he₁ : linearFill m * e ≤ a/2 := by
     unfold C at hc
     linarith only [hc,he,mul_nonneg he.le hs]

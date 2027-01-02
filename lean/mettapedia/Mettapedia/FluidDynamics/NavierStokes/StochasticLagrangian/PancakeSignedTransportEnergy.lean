@@ -289,8 +289,6 @@ theorem hasDerivAt_coefficientEnergy
     have hre := (Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hd i)).pow 2
     have him := (Complex.imCLM.hasFDerivAt.comp_hasDerivAt t (hd i)).pow 2
     convert hre.add him using 1
-    · rfl
-    · rfl
     · funext tau
       simp [Complex.normSq_apply, pow_two]
     · simp [Complex.mul_re]
@@ -314,9 +312,6 @@ theorem hasDerivAt_weightedEnergy
     ((hw q hq).pow 2).mul (hasDerivAt_coefficientEnergy (fun tau ↦ eta tau q)
       (etaDot q) t (he q hq)))
   convert hh using 1
-  · rfl
-  · rfl
-  · rfl
   · simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one, Pi.pow_apply,
       Finset.sum_add_distrib, Finset.mul_sum]
     congr 1

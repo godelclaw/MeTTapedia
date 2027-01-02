@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.Syntax.Closed
-import Mettapedia.Logic.HOL.Derivation
-import Mettapedia.Logic.HOL.DerivationExtensionality
-import Mettapedia.Logic.HOL.LindenbaumSet
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Closed
+public import Mettapedia.Logic.HOL.Derivation
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+public import Mettapedia.Logic.HOL.LindenbaumSet
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
 
 /-!
 # Heyting-valued substitutional models
@@ -21,6 +23,8 @@ supply the whole valuation, and the Lindenbaum term model supplies it
 syntactically, with quantifier exactness furnished by the fresh-parameter
 generalization lemma.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace HeytingSem
@@ -644,7 +648,7 @@ noncomputable def lindenbaumModel (T : ClosedTheorySet (WithParams Const))
       NoConstOccurrence (param σ k : WithParams Const σ) ψ) :
     HeytingGeneralModel Base (WithParams Const) :=
   lindenbaumModelOfAllIntro (Base := Base) T
-    (fun {σ' φb ω} h => all_intro_of_instances hT0 h)
+    (fun {_σ' _φb _ω} h => all_intro_of_instances hT0 h)
 
 end Lindenbaum
 

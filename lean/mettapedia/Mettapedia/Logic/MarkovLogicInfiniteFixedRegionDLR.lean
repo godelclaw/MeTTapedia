@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicInfiniteCylinderDLR
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteCylinderDLR
 
 /-!
 # Infinite MLN Fixed-Region Cylinder DLR Preliminaries
@@ -22,6 +24,9 @@ fixed-region cylinder law
 
 `∫ γ_Λ(MeasureTheory.cylinder I S | ω) ∂μ = μ (MeasureTheory.cylinder I S)`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
 
@@ -1303,7 +1308,7 @@ theorem MarginalClusterPoint.tendsto_lintegral_stageMarginal
         ∑ x, g x * limitMarginal μ J ({x} : Set (LocalAssignment Atom J)) := by
     simpa using (MeasureTheory.lintegral_fintype (μ := limitMarginal μ J) g)
   rw [hleft, hright]
-  refine tendsto_finset_sum (s := Finset.univ)
+  refine tendsto_finsetSum (s := Finset.univ)
     (f := fun x n => g x * stageMarginal E M ξ n J ({x} : Set (LocalAssignment Atom J)))
     (a := fun x => g x * limitMarginal μ J ({x} : Set (LocalAssignment Atom J))) ?_
   intro x hx

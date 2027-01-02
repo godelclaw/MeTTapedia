@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.Core
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+module
+
+public import Mettapedia.Logic.BDD.Core
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-!
 # BDD Weighted Model Counting — Correctness
@@ -11,6 +13,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 - ProbMeTTa `lib_bdd.metta`, function `bdd-wmc`
 - Bryant (1986), "Graph-Based Algorithms for Boolean Function Manipulation"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 
@@ -24,10 +28,10 @@ noncomputable def assignmentWeight (env : Fin n → ℝ≥0∞) (a : Fin n → B
   Finset.univ.prod (fun i => varWeight env i (a i))
 
 @[simp] theorem varWeight_true (env : Fin n → ℝ≥0∞) (i : Fin n) :
-    varWeight env i true = env i := if_pos rfl
+    varWeight env i true = env i := ite_eq_left rfl
 
 @[simp] theorem varWeight_false (env : Fin n → ℝ≥0∞) (i : Fin n) :
-    varWeight env i false = 1 - env i := if_neg Bool.noConfusion
+    varWeight env i false = 1 - env i := ite_eq_right Bool.noConfusion
 
 noncomputable def bdd_wmc (f : BDD n) (env : Fin n → ℝ≥0∞) : ℝ≥0∞ :=
   match f with

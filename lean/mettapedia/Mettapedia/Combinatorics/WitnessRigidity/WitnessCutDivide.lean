@@ -51,7 +51,7 @@ theorem divide_node (hu : Positioned c B U) (hn : Narrow r c B)
   obtain ⟨q,hq,hq'⟩ := hr hb
   have hd : Disjoint (U ∩ scope a) (U \ scope a) :=
     disjoint_left.mpr fun _ h h' => (mem_sdiff.mp h').2 (mem_inter.mp h).2
-  have he : U ∩ scope a ∪ (U \ scope a) = U := by ext; simp; tauto
+  have he : U ∩ scope a ∪ (U \ scope a) = U := by ext; simp
   apply (hp.combine hq hd he hc ho).divide hu hn
   have hs : U \ (p.combine q).closed ⊆ ((U ∩ scope a) \ p.closed) ∪
       ((U \ scope a) \ q.closed) := by

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.DeclarativeSpec
-import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
-import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
-import Mettapedia.Languages.MeTTa.HE.Certification
+module
+
+public import Mettapedia.Languages.MeTTa.HE.DeclarativeSpec
+public import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
+public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+public import Mettapedia.Languages.MeTTa.HE.Certification
 
 /-!
 # HE Semantic Forms
@@ -12,7 +14,7 @@ Light public facade making the major HE semantic layers explicit.
 
 1. **Declarative evaluation semantics**
    `EvalAtom` and its five mutually-recursive companion relations in
-   `EvalSpec.lean`, with the auditable clause-form representation in
+   `EvalSpec.lean`, with the auditable rule-form representation in
    `DeclarativeSpec.lean`.
 2. **Operational instruction semantics**
    `MinimalStep` in `MinimalMeTTa.lean`.
@@ -29,6 +31,9 @@ Negative example:
 - a coarse `EvalAtom` derivation can still be transient and therefore fail to
   inhabit the certified boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

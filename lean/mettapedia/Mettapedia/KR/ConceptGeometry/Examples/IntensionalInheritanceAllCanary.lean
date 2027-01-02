@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.IntensionalInheritanceAll
-import Mettapedia.KR.ConceptOntology.Examples
+module
+
+public import Mettapedia.KR.ConceptGeometry.IntensionalInheritanceAll
+public import Mettapedia.KR.ConceptOntology.Examples
 
 /-!
 # Intensional Inheritance Entry-Point Canary
@@ -9,10 +11,12 @@ pulling the tiny empirical 2x2 inheritance object through the new factor-graph /
 VE / BP bridge theorems.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.KR.ConceptGeometry.Examples.IntensionalInheritanceAllCanary
 
 open Mettapedia.KR.ConceptGeometry.IntensionalInheritance
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.KR.ConceptOntology.Examples
 
 instance : Nonempty (MembershipCounts.EmpiricalObject MembershipCounts.positiveExample) :=
@@ -205,12 +209,12 @@ theorem positiveExample_semantic_induction_conf_eq_min_capped :
           MembershipConcept.witness
           MembershipConcept.feature))).c =
     min
-      (Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions.capConf
+      (Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions.capConf
         (Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence.inheritanceTV
           (MembershipCounts.semanticInterpretation MembershipCounts.positiveExample)
           MembershipConcept.feature
           MembershipConcept.witness).confidence)
-      (Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions.capConf
+      (Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions.capConf
         (Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence.inheritanceTV
           (MembershipCounts.semanticInterpretation MembershipCounts.positiveExample)
           MembershipConcept.witness
@@ -332,37 +336,21 @@ noncomputable def toyObservationData : Multiset ToyMembershipObservation :=
     {ToyMembershipObservation.seen Creature.pingu Concept.penguin}
 
 noncomputable def toyObservationContext :
-    letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-      Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
     Mettapedia.KR.ConceptOntology.EvidenceMembershipContext
       (Multiset ToyMembershipObservation) Creature Concept BinaryEvidence := by
-  letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
   exact toyObservationEncoder.inducedContext
 
 noncomputable def toyObservationInterpretation :
-    letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-      Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
     Interpretation Concept Creature Concept := by
-  letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
   exact EvidenceMembershipContext.crispInterpretationAt toyObservationContext gate toyObservationData
 
 noncomputable def toyObservationPenguinBirdTable :
-    letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-      Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
     FiniteWitnessFeatureTable := by
-  letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
   exact Interpretation.toFiniteWitnessFeatureTable
     toyObservationInterpretation Concept.penguin Concept.bird
 
 noncomputable def toyObservationBirdFlyTable :
-    letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-      Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
     FiniteWitnessFeatureTable := by
-  letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
   exact Interpretation.toFiniteWitnessFeatureTable
     toyObservationInterpretation Concept.bird Concept.fly
 
@@ -479,16 +467,12 @@ theorem toy_birdFly_generic_semantic_score_eq_generated_ve_query_score :
       (witness := Concept.fly)
 
 theorem toyObservation_penguinBird_prior_eq_generated_ve_ratio :
-    letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-      Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
     Interpretation.finitePriorProb toyObservationInterpretation Concept.bird =
       (FiniteWitnessFeatureTable.veWeight
         toyObservationPenguinBirdTable
         [⟨MembershipConcept.witness, true⟩] : ℝ) /
         FiniteWitnessFeatureTable.veWeight toyObservationPenguinBirdTable [] := by
-  letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
-  simpa [toyObservationContext, toyObservationInterpretation, toyObservationPenguinBirdTable] using
+  exact
     Mettapedia.KR.ConceptGeometry.IntensionalInheritance.ObservationEncoderBridge.finitePriorProb_inducedContext_eq_veWeight_ratio
       (S := toyObservationEncoder)
       (G := gate)
@@ -496,10 +480,7 @@ theorem toyObservation_penguinBird_prior_eq_generated_ve_ratio :
       (feature := Concept.penguin)
       (witness := Concept.bird)
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem toyObservation_penguinBird_ext_eq_generated_bp_ratio :
-    letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-      Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
     Interpretation.finiteExtensionalProb
         toyObservationInterpretation
         Concept.penguin
@@ -511,9 +492,7 @@ theorem toyObservation_penguinBird_ext_eq_generated_bp_ratio :
           toyObservationPenguinBirdTable
           (FiniteWitnessFeatureTable.ttJointAssign toyObservationPenguinBirdTable) : ℝ) /
           FiniteWitnessFeatureTable.featureMessage toyObservationPenguinBirdTable true := by
-  letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
-  simpa [toyObservationContext, toyObservationInterpretation, toyObservationPenguinBirdTable] using
+  exact
     Mettapedia.KR.ConceptGeometry.IntensionalInheritance.ObservationEncoderBridge.finiteExtensionalProb_inducedContext_eq_bp_ratio
       (S := toyObservationEncoder)
       (G := gate)
@@ -521,10 +500,7 @@ theorem toyObservation_penguinBird_ext_eq_generated_bp_ratio :
       (feature := Concept.penguin)
       (witness := Concept.bird)
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem toyObservation_birdFly_score_eq_generated_ve_query_score :
-    letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-      Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
     Interpretation.finitePointwiseLogRatioBits
         toyObservationInterpretation
         Concept.bird
@@ -545,9 +521,7 @@ theorem toyObservation_birdFly_score_eq_generated_ve_query_score :
             toyObservationBirdFlyTable
             [⟨MembershipConcept.witness, true⟩] : ℝ) /
           FiniteWitnessFeatureTable.veWeight toyObservationBirdFlyTable []) := by
-  letI : Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType (Multiset ToyMembershipObservation) :=
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditive.multisetEvidenceType ToyMembershipObservation
-  simpa [toyObservationContext, toyObservationInterpretation, toyObservationBirdFlyTable] using
+  exact
     Mettapedia.KR.ConceptGeometry.IntensionalInheritance.ObservationEncoderBridge.finitePointwiseLogRatioBits_inducedContext_eq_ve_query_score
       (S := toyObservationEncoder)
       (G := gate)

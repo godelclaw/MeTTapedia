@@ -71,7 +71,7 @@ theorem exists_distinct_components_card_three_four_of_not_connected_of_card_eq_s
     calc
       d.supp.ncard ≤ (Set.univ \ c.supp).ncard := Set.ncard_le_ncard hdsubset
       _ = 4 := by
-        rw [Set.ncard_diff (show c.supp ⊆ (Set.univ : Set V) by intro x hx; simp)]
+        rw [Set.ncard_sdiff (show c.supp ⊆ (Set.univ : Set V) by intro x hx; simp)]
         simp [Set.ncard_univ, Nat.card_eq_fintype_card, hcard, hc3]
   have hne3 : d.supp.ncard ≠ 3 := by
     intro hd3
@@ -106,7 +106,7 @@ theorem exists_distinct_components_card_three_four_of_not_connected_of_card_eq_s
       calc
         e.supp.ncard ≤ (Set.univ \ (c.supp ∪ d.supp)).ncard := Set.ncard_le_ncard hesubset
         _ = 1 := by
-          rw [Set.ncard_diff (show c.supp ∪ d.supp ⊆ (Set.univ : Set V) by intro x hx; simp)]
+          rw [Set.ncard_sdiff (show c.supp ∪ d.supp ⊆ (Set.univ : Set V) by intro x hx; simp)]
           simp [Set.ncard_univ, Nat.card_eq_fintype_card, hcard, hunion6]
     have hege3 : 3 ≤ e.supp.ncard :=
       connectedComponent_ncard_ge_three_of_isRegularOfDegree_two hreg e

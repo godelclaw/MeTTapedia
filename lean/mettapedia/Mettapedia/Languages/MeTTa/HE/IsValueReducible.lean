@@ -8,7 +8,9 @@
 -- Error atoms ARE values even if their subterms are reducible (errors
 -- propagate unchanged per EvalSpec.EvalAtom.empty_or_error).
 
-import Mettapedia.Languages.MeTTa.HE.Space
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Space
 
 /-!
 # IsValue / IsReducible for MeTTa Dispatch
@@ -39,6 +41,9 @@ ARE reducible. This file makes the distinction formal.
 - Peyton Jones, "Implementing lazy functional languages" (1992)
   — constructor vs function distinction by tag
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -210,7 +215,7 @@ example : IsReducible' Space.empty GroundedDispatch.none
 example : IsValue' Space.empty GroundedDispatch.none
     (.expression [.symbol "S", .symbol "Z"]) := by
   apply IsValue'.constructor_app
-  · intro fuel; simp [queryEquations, Space.empty]
+  · intro fuel; cases fuel <;> simp [queryEquations, Space.empty]
   · rfl
   · rfl
   · intro a ha; simp at ha; exact ha ▸ .symbol "Z"

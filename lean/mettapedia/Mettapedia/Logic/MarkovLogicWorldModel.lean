@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicFactorGraph
+module
+
+public import Mettapedia.Logic.MarkovLogicFactorGraph
 
 /-!
 # MLN Factor Graphs as World Models
@@ -11,9 +13,11 @@ This module closes the semantic bridge:
 - therefore `queryStrength` matches the MLN query probability.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovLogicWorldModel
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicCountable
 open Mettapedia.Logic.MarkovLogicFiniteRestriction

@@ -13,12 +13,15 @@ We demonstrate the three fundamental structures:
 - Pearl, "Probabilistic Reasoning in Intelligent Systems" (1988)
 - Koller & Friedman, "Probabilistic Graphical Models" (2009), Chapter 3
 -/
+module
 
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
 
@@ -81,7 +84,7 @@ theorem chainGraph_acyclic : chainGraph.IsAcyclic := by
     exact absurd this (by decide)
 
 /-- The chain Bayesian network. -/
-noncomputable def chainBN : BayesianNetwork Three where
+noncomputable abbrev chainBN : BayesianNetwork Three where
   graph := chainGraph
   acyclic := chainGraph_acyclic
   stateSpace := fun _ => Bool
@@ -189,7 +192,7 @@ noncomputable def colliderBN : BayesianNetwork Three where
 theorem chain_parents_B : chainBN.parents Three.B = {Three.A} := by
   ext u
   unfold BayesianNetwork.parents DirectedGraph.parents chainBN chainGraph
-  simp only [Set.mem_setOf_eq, Set.mem_singleton_iff]
+  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · intro h; rcases h with ⟨rfl, _⟩ | ⟨_, h⟩ <;> [rfl; exact absurd h (by decide)]
   · intro rfl; left; exact ⟨rfl, trivial⟩
@@ -198,7 +201,7 @@ theorem chain_parents_B : chainBN.parents Three.B = {Three.A} := by
 theorem chain_parents_C : chainBN.parents Three.C = {Three.B} := by
   ext u
   unfold BayesianNetwork.parents DirectedGraph.parents chainBN chainGraph
-  simp only [Set.mem_setOf_eq, Set.mem_singleton_iff]
+  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · intro h; rcases h with ⟨_, h⟩ | ⟨rfl, _⟩ <;> [exact absurd h (by decide); rfl]
   · intro rfl; right; exact ⟨rfl, trivial⟩
@@ -207,7 +210,7 @@ theorem chain_parents_C : chainBN.parents Three.C = {Three.B} := by
 theorem chain_parents_A : chainBN.parents Three.A = ∅ := by
   ext u
   unfold BayesianNetwork.parents DirectedGraph.parents chainBN chainGraph
-  simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+  simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
   intro h
   rcases h with ⟨_, h⟩ | ⟨_, h⟩ <;> exact absurd h (by decide)
 
@@ -215,7 +218,7 @@ theorem chain_parents_A : chainBN.parents Three.A = ∅ := by
 theorem fork_parents_B : forkBN.parents Three.B = ∅ := by
   ext u
   unfold BayesianNetwork.parents DirectedGraph.parents forkBN forkGraph
-  simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+  simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
   intro h
   rcases h with ⟨rfl, h⟩ | ⟨rfl, h⟩ <;> exact absurd h (by decide)
 
@@ -223,7 +226,7 @@ theorem fork_parents_B : forkBN.parents Three.B = ∅ := by
 theorem collider_parents_C : colliderBN.parents Three.C = {Three.A, Three.B} := by
   ext u
   unfold BayesianNetwork.parents DirectedGraph.parents colliderBN colliderGraph
-  simp only [Set.mem_setOf_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
   · intro h
     rcases h with ⟨rfl, _⟩ | ⟨rfl, _⟩
@@ -498,11 +501,11 @@ theorem chain_descendants_C_empty :
     exact False.elim (Set.notMem_empty _ hu)
 
 theorem chain_graph_descendants_C_empty :
-    chainBN.graph.descendants Three.C = (∅ : Set Three) := by
+    chainGraph.descendants Three.C = (∅ : Set Three) := by
   simpa [BayesianNetwork.descendants] using chain_descendants_C_empty
 
 theorem chain_graph_parents_C :
-    chainBN.graph.parents Three.C = ({Three.B} : Set Three) := by
+    chainGraph.parents Three.C = ({Three.B} : Set Three) := by
   simpa [BayesianNetwork.parents] using chain_parents_C
 
 theorem chain_nonDescExceptParentsSelf_C :
@@ -688,7 +691,7 @@ theorem fork_dsepFull_A_C_given_B :
 theorem fork_parents_C : forkBN.parents Three.C = ({Three.B} : Set Three) := by
   ext u
   unfold BayesianNetwork.parents DirectedGraph.parents forkBN forkGraph
-  simp only [Set.mem_setOf_eq, Set.mem_singleton_iff]
+  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · intro h; rcases h with ⟨rfl, _⟩ | ⟨rfl, _⟩
     · rfl
@@ -895,7 +898,7 @@ instance colliderBN_jointSpace_standardBorel :
 theorem collider_parents_A : colliderBN.parents Three.A = ∅ := by
   ext u
   unfold BayesianNetwork.parents DirectedGraph.parents colliderBN colliderGraph
-  simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+  simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
   intro h
   rcases h with ⟨rfl, h⟩ | ⟨rfl, h⟩ <;> exact Three.noConfusion h
 
@@ -908,7 +911,7 @@ private theorem collider_descendants_A :
     colliderBN.descendants Three.A = {Three.C} := by
   ext v
   unfold BayesianNetwork.descendants DirectedGraph.descendants
-  simp only [Set.mem_setOf_eq, Set.mem_singleton_iff]
+  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · intro ⟨hreach, hne⟩
     cases hreach with

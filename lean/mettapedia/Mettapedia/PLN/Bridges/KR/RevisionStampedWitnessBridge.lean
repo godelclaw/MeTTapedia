@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+module
+
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 
 /-!
 # Stamped Witnesses as Guarded PLN Revision Inputs
@@ -10,10 +12,12 @@ PLN Revision rule.  Raw Revision stays additive; stamped inputs are allowed to
 feed it only when the existing pairwise stamp-disjointness certificate succeeds.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
 
 open Mettapedia.KR.ConceptGeometry.AbstractInheritance
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 
@@ -190,7 +194,7 @@ structure RevisionStampedWitnessBridgeProfile where
 
 /-- Compact profile for the stamped-provenance guard in front of raw
 finite-source Revision. -/
-noncomputable def revisionStampedWitnessBridgeProfile :
+theorem revisionStampedWitnessBridgeProfile :
     RevisionStampedWitnessBridgeProfile (Stamp := Stamp) where
   guardedComputesRawRevisionIffPairwise :=
     guardedRevisionManyEvidence_eq_some_revisionMany_iff_pairwise

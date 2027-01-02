@@ -85,10 +85,9 @@ theorem stress_trace_integrable {τ : ℝ} (hτ : 0 < τ) {u : Space → Space}
     (hu : MemLp u 2 volume) : Integrable (fun x => ∑ i : Fin 3, stress τ u x i i) volume := by
   have hsq := (memLp_two_iff_integrable_sq_norm hu.aestronglyMeasurable).1 hu
   have ha := (average_memLp_and_bound hτ hu).1
-  have hi := (average_integrable hτ hsq).sub
+  simp_rw [stress_trace hτ hu]
+  exact (average_integrable hτ hsq).sub'
     ((memLp_two_iff_integrable_sq_norm ha.aestronglyMeasurable).1 ha)
-  change Integrable (fun x => average τ (fun y => ‖u y‖ ^ 2) x - ‖average τ u x‖ ^ 2) volume at hi
-  simpa only [stress_trace hτ hu] using hi
 
 /-- Exact integrated covariance trace: no multiplicative dimension loss. -/
 theorem integral_stress_trace {τ : ℝ} (hτ : 0 < τ) {u : Space → Space}

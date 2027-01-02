@@ -1,10 +1,14 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
 
 /-!
 # Lookup → Entries Bridge
 
 Proves: if `lookup p = some v` then `(p, v) ∈ entries`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 
@@ -36,11 +40,11 @@ mutual
     | (k, child) :: tl =>
       simp only [lookupChild] at h; simp only [entriesChildren, List.mem_append]
       by_cases hkb : (k == b) = true
-      · rw [if_pos hkb] at h
+      · rw [ite_eq_left hkb] at h
         left; exact List.mem_map.mpr ⟨(rest, v),
           FTrie.lookup_mem_entries child rest v h,
           by rw [beq_iff_eq.mp hkb]⟩
-      · rw [if_neg hkb] at h
+      · rw [ite_eq_right hkb] at h
         right; exact lookupChild_mem_entries tl b rest v h
 end
 

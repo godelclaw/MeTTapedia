@@ -1,5 +1,10 @@
 ; ============================================================================
 ; LCFCore (PeTTa edition) -- a tiny LCF/HOL proof kernel as a MeTTa GSLT.
+; Source anchors: lcf_core.metta and Curriculum/oracle_cases.tsv
+; KERN-OBJECT-SIGNATURES plus HOL-side-by-side-showcase rows.
+; DIVERGES: hand-maintained PeTTa edition with collision-avoiding names; theorem
+; literal forgery remains an explicit trust-boundary warning.
+;
 ; Identical logic to lcf_core.metta, but every helper is given an underscore
 ; m_-prefixed name (m_union/m_remove/m_subst) so it does NOT collide with a
 ; SWI-Prolog builtin predicate -- in particular `union` collides with the static
@@ -13,8 +18,8 @@
 ; Soundness rests on (a) only these rule equations producing Thm, and (b) each
 ; rule being sound -- which is why the trusted core is tiny + audited.
 ;
-; Run:  cd lean/externals/PeTTa && ./run.sh \
-;         MettaKernel/kernel/lcf_core_petta.metta --silent
+; Run:  cd "$PETTA_ROOT" && ./run.sh \
+;         "$METTAPEDIA_ROOT"/MettaKernel/kernel/lcf_core_petta.metta --silent
 ; ============================================================================
 
 ; ---- hypothesis lists (HCons/HNil of Prop) ---------------------------------

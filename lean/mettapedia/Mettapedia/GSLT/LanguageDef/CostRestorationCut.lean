@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
 
 /-!
 # Context-indexed cuts through common restoration
@@ -13,6 +15,9 @@ throughout a cut.  Contextual descent records the actual paired context
 evidence; it cannot change the semantic namespace or manufacture an enclosing
 normal-form equality.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -94,7 +99,7 @@ def descend
   .under contexts inner
 
 /-- Compose every retained contextual layer to the enclosing apex. -/
-def toApex
+theorem toApex
     {source : CIGSLT}
     {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
-import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
+module
+
+public import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
+public import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
 
 /-!
 # WM ↔ Probability-Hypercube Embedding/Projection
@@ -19,6 +21,9 @@ The bridge is intentionally explicit:
 5. Monotonicity: WM axis-steps and WM cube paths transport to the probability
    strength order (`≤`) on `ProbabilityVertex`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMProbabilityEmbedding
 
@@ -139,7 +144,6 @@ def probabilityToWMVertex (v : ProbabilityVertex) : WMVertex :=
     (additivityToWMInterval v.additivity)
     (supportToWMTyping v.support)
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem probabilityToWMVertex_wmToProbabilityVertex (v : WMVertex) :
     probabilityToWMVertex (wmToProbabilityVertex v) = v := by
   funext a
@@ -147,19 +151,19 @@ set_option backward.isDefEq.respectTransparency.types false in
   | logic =>
       cases h : v .logic <;>
         simp [probabilityToWMVertex, wmToProbabilityVertex, mkWMVertex,
-          logicToDistributivity, distributivityToWMLogic, h]
+          logicToDistributivity, distributivityToWMLogic, h] <;> rfl
   | truthValue =>
       cases h : v .truthValue <;>
         simp [probabilityToWMVertex, wmToProbabilityVertex, mkWMVertex,
-          truthValueToPrecision, precisionToTruthValue, h]
+          truthValueToPrecision, precisionToTruthValue, h] <;> rfl
   | interval =>
       cases h : v .interval <;>
         simp [probabilityToWMVertex, wmToProbabilityVertex, mkWMVertex,
-          intervalToAdditivity, additivityToWMInterval, h]
+          intervalToAdditivity, additivityToWMInterval, h] <;> rfl
   | typing =>
       cases h : v .typing <;>
         simp [probabilityToWMVertex, wmToProbabilityVertex, mkWMVertex,
-          typingToSupport, supportToWMTyping, h]
+          typingToSupport, supportToWMTyping, h] <;> rfl
 
 theorem wmToProbabilityVertex_injective : Function.Injective wmToProbabilityVertex := by
   intro v w h

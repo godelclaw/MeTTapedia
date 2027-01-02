@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
 
 /-!
 # Parallel composition of observation disciplines
@@ -7,7 +9,9 @@ Two observers may consume different event types and retain genuinely different
 witness containers.  Their parallel composition does not require a distributive
 law that merges those containers into one collection monad.  Instead, a joint
 history is an interleaving of the two event types, each observer receives its
-own projection, and the composite retains the product of both observations.
+own projection, and the composite retains both observations on common
+collection success.  Its outer partiality is synchronized: retaining
+unilateral failure as data requires the separate independent product.
 
 This is the minimal positive construction behind a composite learner with
 separate observational capabilities.  It proves that each total component is
@@ -16,6 +20,8 @@ component remains visible jointly.  It deliberately makes no claim that the
 two collection disciplines support a monad distributive law or a single merged
 logic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 
@@ -295,7 +301,6 @@ theorem parallelComposite_distinguishes_of_right
   exact map_snd_parallelComposite_observe_of_left_total
     left right leftTotal second
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Independent interleaving order is invisible to a composite whose two
 components observe only their own projected histories. -/
 theorem parallelComposite_commutes_adjacent_cross_events
@@ -311,6 +316,7 @@ theorem parallelComposite_commutes_adjacent_cross_events
       (parallelComposite left right).observe
         (front ++ [.inr rightEvent, .inl leftEvent] ++ back) := by
   simp [parallelComposite_observe]
+  rfl
 
 end ObservationDiscipline
 

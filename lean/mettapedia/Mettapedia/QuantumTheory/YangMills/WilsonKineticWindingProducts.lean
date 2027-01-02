@@ -341,7 +341,9 @@ lemma summable_convolution_abs (a b : (Fin 4→ℤ)→ℝ)
     Summable (fun r : Fin 4→ℤ=>|∑'k,a k*b (r-k)|) := by
   have hp := ha.mul_of_nonneg hb (fun _=>abs_nonneg _) (fun _=>abs_nonneg _)
   have hs : Summable (fun k : (Fin 4→ℤ)×(Fin 4→ℤ)=>|a k.2| * |b (k.1-k.2)|) :=
-    hp.comp_injective sumPairEquiv.injective
+    by
+      have h := hp.comp_injective sumPairEquiv.injective
+      exact h
   apply Summable.of_nonneg_of_le (fun _=>abs_nonneg _) _ hs.prod
   intro r
   have ht : Summable (fun k : Fin 4→ℤ=>‖a k*b (r-k)‖) := by

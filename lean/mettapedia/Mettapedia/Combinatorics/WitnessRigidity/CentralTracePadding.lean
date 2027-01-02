@@ -21,7 +21,7 @@ def pad (M : Matrix (Fin a) (Fin b) R) (s : ℕ) :
 theorem pad_apply (M : Matrix (Fin a) (Fin b) R) (N : Matrix (Fin s) (Fin s) R)
     (l : a ≤ s) (r : b ≤ s) (i : Fin a) (k : Fin s) :
     (pad M s * N) (i.castLE l) k = ∑ j, M i j * N (j.castLE r) k := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   symm
   apply Fintype.sum_of_injective (Fin.castLE r) (Fin.castLE_injective r)
   · intro j missing

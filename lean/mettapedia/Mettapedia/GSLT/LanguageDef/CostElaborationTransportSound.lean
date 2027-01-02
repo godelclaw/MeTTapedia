@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
 
 /-!
 # Semantic soundness of proof-relevant Cost transport
@@ -8,6 +10,9 @@ equation semantics.  The static-region case is isolated as the one
 substitution/occurrence kernel; every surrounding frame is discharged by
 generic typed contextual congruence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -62,7 +67,6 @@ def ArgumentFiberEquation
         rightParameterType rightCanonical rightObject rightScope
         ).reindexFiber fiber.1.symm fiber.2.1.symm fiber.2.2.symm)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- A split-fiber term path automatically preserves a simple authored
 parameter, whose representation predicate imposes no additional syntax. -/
 theorem simpleArgument_of_fiberEquation
@@ -136,9 +140,9 @@ theorem simpleArgument_of_fiberEquation
     apply WellSorted.AvailableOpenArgument.ext
     dsimp only [pack]
     simp only [WellSorted.AvailableOpenArgument.reindexFiber_pattern,
-      WellSorted.AvailableOpenPattern.reindexFiber_pattern,
-      CostRegionTree.originalArgument_pattern,
-      CostRegionTree.originalAvailableOpenPattern_pattern]
+      WellSorted.AvailableOpenPattern.reindexFiber_pattern]
+    exact (CostRegionTree.originalArgument_pattern right (.simple name declared)
+      True.intro rightParameterType rightCanonical rightObject rightScope).symm
   rw [leftEndpoint, rightEndpoint] at packed
   exact packed
 
@@ -191,14 +195,14 @@ def FiberEquations
     (leftObjects : WellSorted.isObjectPatternList leftArguments = true)
     (leftScope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         leftArguments = true)
     (rightCanonical :
       Pattern.hasCanonicalBinderMetadataList rightArguments = true)
     (rightObjects : WellSorted.isObjectPatternList rightArguments = true)
     (rightScope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         rightArguments = true),
     WellSorted.AvailableOpenArguments.EquationForall₂
       source.costWholeReflectionProfile source.costWholeLanguage targetFree
@@ -228,14 +232,14 @@ def FiberEquations
     (leftObjects : WellSorted.isObjectPatternList leftElements = true)
     (leftScope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         leftElements = true)
     (rightCanonical :
       Pattern.hasCanonicalBinderMetadataList rightElements = true)
     (rightObjects : WellSorted.isObjectPatternList rightElements = true)
     (rightScope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         rightElements = true),
     WellSorted.AvailableOpenElements.EquationForall₂
       source.costWholeReflectionProfile source.costWholeLanguage targetFree
@@ -358,41 +362,21 @@ theorem neutralApplicationOrdinary_semanticEquations
       simpa [WellSorted.isObjectPattern] using rightObject
     have leftArgumentScope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-        binderSafeListAt presentation.quoteConstructor available.length
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
           leftArguments = true := by
       intro presentation presentationMembership
-      have notThisQuote : rule.label ≠ presentation.quoteConstructor := by
-        intro labelEquality
-        have detected : ReflectiveContextSupport.isQuoteConstructor
-            source.costWholeReflectionProfile rule.label = true := by
-          unfold ReflectiveContextSupport.isQuoteConstructor
-          rw [List.any_eq_true]
-          exact ⟨presentation, presentationMembership,
-            by simp [labelEquality]⟩
-        rw [detected] at ordinary
-        contradiction
-      exact binderSafeListAt_of_binderSafeAt_apply_of_ne
-        presentation.quoteConstructor rule.label available.length
-          leftArguments notThisQuote
+      have notThisQuote :=
+        ReflectiveContextSupport.not_sealing_of_ordinary presentationMembership ordinary
+      exact scopeSafeListAt_of_apply notThisQuote
             (leftScope presentation presentationMembership)
     have rightArgumentScope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-        binderSafeListAt presentation.quoteConstructor available.length
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
           rightArguments = true := by
       intro presentation presentationMembership
-      have notThisQuote : rule.label ≠ presentation.quoteConstructor := by
-        intro labelEquality
-        have detected : ReflectiveContextSupport.isQuoteConstructor
-            source.costWholeReflectionProfile rule.label = true := by
-          unfold ReflectiveContextSupport.isQuoteConstructor
-          rw [List.any_eq_true]
-          exact ⟨presentation, presentationMembership,
-            by simp [labelEquality]⟩
-        rw [detected] at ordinary
-        contradiction
-      exact binderSafeListAt_of_binderSafeAt_apply_of_ne
-        presentation.quoteConstructor rule.label available.length
-          rightArguments notThisQuote
+      have notThisQuote :=
+        ReflectiveContextSupport.not_sealing_of_ordinary presentationMembership ordinary
+      exact scopeSafeListAt_of_apply notThisQuote
             (rightScope presentation presentationMembership)
     have assembled :=
       (argumentsSound leftArgumentCanonical leftArgumentObjects
@@ -504,14 +488,14 @@ theorem neutralApplicationQuote_semanticEquations
           source.costWholeReflectionProfile
           (available ++ outer).length (.apply rule.label leftArguments) := by
       intro presentation presentationMembership
-      exact binderSafeAt_mono presentation.quoteConstructor
+      exact scopeSafeAt_mono
         (leftScope presentation presentationMembership) (by simp)
     have rightParentScopeAtBound :
         ReflectiveWellSorted.ReflectiveScopeSafeAt
           source.costWholeReflectionProfile
           (available ++ outer).length (.apply rule.label rightArguments) := by
       intro presentation presentationMembership
-      exact binderSafeAt_mono presentation.quoteConstructor
+      exact scopeSafeAt_mono
         (rightScope presentation presentationMembership) (by simp)
     have leftArgumentsTyped :
         WellSorted.ArgumentsHaveTypes source.costWholeLanguage targetFree
@@ -676,7 +660,7 @@ theorem lambda_semanticEquations
   | abstractionNamed binderName bodyName declared =>
       cases binder with
       | some display =>
-          simp [WellSorted.MatchesParameterRepresentation] at leftRepresentation
+          simp [Pattern.hasCanonicalBinderMetadata] at leftCanonical
       | none =>
           have leftBodyCanonical :
               leftBody.hasCanonicalBinderMetadata = true := by
@@ -857,7 +841,7 @@ theorem multiLambda_semanticEquations
   | multiAbstractionNamed binderNames bodyName declared =>
       cases binders with
       | cons display displays =>
-          simp [WellSorted.MatchesParameterRepresentation] at leftRepresentation
+          simp [Pattern.hasCanonicalBinderMetadata] at leftCanonical
       | nil =>
           have leftBodyCanonical :
               leftBody.hasCanonicalBinderMetadata = true := by
@@ -1042,14 +1026,14 @@ theorem collection_semanticEquations
           simpa [WellSorted.isObjectPattern] using rightObject
         have leftElementScope : ∀ presentation ∈
             source.costWholeReflectionProfile.presentations,
-            binderSafeListAt presentation.quoteConstructor available.length
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               leftElements = true := by
           intro presentation presentationMembership
           simpa [binderSafeAt] using
             leftScope presentation presentationMembership
         have rightElementScope : ∀ presentation ∈
             source.costWholeReflectionProfile.presentations,
-            binderSafeListAt presentation.quoteConstructor available.length
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               rightElements = true := by
           intro presentation presentationMembership
           simpa [binderSafeAt] using
@@ -1187,9 +1171,9 @@ theorem cons_fiberEquations
         available.length leftArgument := by
     intro presentation presentationMembership
     have parts :
-        binderSafeAt presentation.quoteConstructor available.length
+        scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
               leftArgument = true ∧
-          binderSafeListAt presentation.quoteConstructor available.length
+          scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               leftArguments = true := by
       simpa [binderSafeListAt] using
         leftScope presentation presentationMembership
@@ -1200,35 +1184,35 @@ theorem cons_fiberEquations
         available.length rightArgument := by
     intro presentation presentationMembership
     have parts :
-        binderSafeAt presentation.quoteConstructor available.length
+        scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
               rightArgument = true ∧
-          binderSafeListAt presentation.quoteConstructor available.length
+          scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               rightArguments = true := by
       simpa [binderSafeListAt] using
         rightScope presentation presentationMembership
     exact parts.1
   have leftTailScope : ∀ presentation ∈
       source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         leftArguments = true := by
     intro presentation presentationMembership
     have parts :
-        binderSafeAt presentation.quoteConstructor available.length
+        scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
               leftArgument = true ∧
-          binderSafeListAt presentation.quoteConstructor available.length
+          scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               leftArguments = true := by
       simpa [binderSafeListAt] using
         leftScope presentation presentationMembership
     exact parts.2
   have rightTailScope : ∀ presentation ∈
       source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         rightArguments = true := by
     intro presentation presentationMembership
     have parts :
-        binderSafeAt presentation.quoteConstructor available.length
+        scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
               rightArgument = true ∧
-          binderSafeListAt presentation.quoteConstructor available.length
+          scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               rightArguments = true := by
       simpa [binderSafeListAt] using
         rightScope presentation presentationMembership
@@ -1352,9 +1336,9 @@ theorem cons_fiberEquations
         available.length leftElement := by
     intro presentation presentationMembership
     have parts :
-        binderSafeAt presentation.quoteConstructor available.length
+        scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
               leftElement = true ∧
-          binderSafeListAt presentation.quoteConstructor available.length
+          scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               leftElements = true := by
       simpa [binderSafeListAt] using
         leftScope presentation presentationMembership
@@ -1365,35 +1349,35 @@ theorem cons_fiberEquations
         available.length rightElement := by
     intro presentation presentationMembership
     have parts :
-        binderSafeAt presentation.quoteConstructor available.length
+        scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
               rightElement = true ∧
-          binderSafeListAt presentation.quoteConstructor available.length
+          scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               rightElements = true := by
       simpa [binderSafeListAt] using
         rightScope presentation presentationMembership
     exact parts.1
   have leftTailScope : ∀ presentation ∈
       source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         leftElements = true := by
     intro presentation presentationMembership
     have parts :
-        binderSafeAt presentation.quoteConstructor available.length
+        scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
               leftElement = true ∧
-          binderSafeListAt presentation.quoteConstructor available.length
+          scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               leftElements = true := by
       simpa [binderSafeListAt] using
         leftScope presentation presentationMembership
     exact parts.2
   have rightTailScope : ∀ presentation ∈
       source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         rightElements = true := by
     intro presentation presentationMembership
     have parts :
-        binderSafeAt presentation.quoteConstructor available.length
+        scopeSafeAt presentation.quoteScope presentation.quoteConstructor available.length
               rightElement = true ∧
-          binderSafeListAt presentation.quoteConstructor available.length
+          scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
               rightElements = true := by
       simpa [binderSafeListAt] using
         rightScope presentation presentationMembership
@@ -1597,7 +1581,7 @@ theorem reindex_act_ofTarget
     {firstSort secondSort :
       LangSort source.theory.presentation.presentation.language}
     (term : CostStaticSourceTerm source color free support
-      (CostStaticBinderThinning.sourceContextOfTarget source color
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color
         secondTargetBound) secondTargetBound secondSort)
     (targetBoundEq : firstTargetBound = secondTargetBound)
     (sortEq : firstSort = secondSort)
@@ -1606,13 +1590,13 @@ theorem reindex_act_ofTarget
         assignmentFree targetFree assignmentSupport) :
     (term.reindex
         (congrArg
-          (CostStaticBinderThinning.sourceContextOfTarget source color)
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color)
           targetBoundEq)
         targetBoundEq sortEq).act
-          (CostStaticBinderThinning.ofTargetThinning source color
+          (CostStaticTypeThinning.ofTargetThinning source.theory color
             firstTargetBound) assignment =
       term.act
-        (CostStaticBinderThinning.ofTargetThinning source color
+        (CostStaticTypeThinning.ofTargetThinning source.theory color
           secondTargetBound) assignment := by
   cases targetBoundEq
   cases sortEq
@@ -1683,7 +1667,7 @@ theorem restoreMappedAbstractPatternIn_eq_term
   change ReflectiveContextSupport.substituteAt source.costWholeReflectionProfile
       globalTable.restorationSupport globalTable.restorationAssignment
       node.targetBound.length
-      ((CostStaticBinderThinning.ofTargetThinning source color
+      ((CostStaticTypeThinning.ofTargetThinning source.theory color
         node.targetBound).thickenAmbientBVars 0
           (mapPattern (color.symbols source) node.plan.abstractPattern)) =
     node.term.1
@@ -1733,7 +1717,7 @@ theorem costStaticRegionTransportSound_of_mappedGeneratorFiberAction
       ((staticLift.preservesFiber planStep).targetBound_eq.trans
         rightNode.plan.decoration_targetBound)
   let sourceBoundEq : leftNode.sourceBound = rightNode.sourceBound :=
-    congrArg (CostStaticBinderThinning.sourceContextOfTarget source color)
+    congrArg (CostStaticTypeThinning.sourceContextOfTarget source.theory color)
       targetBoundEq
   have targetTypeEq :
       TypeExpr.base
@@ -1754,6 +1738,7 @@ theorem costStaticRegionTransportSound_of_mappedGeneratorFiberAction
       CostStaticRegionNode.CostStaticSourceTerm.generator leftSource
         rightSource := by
     unfold CostStaticRegionNode.CostStaticSourceTerm.generator
+      ContinuationDecorationProfile.StaticSourceTerm.generator
     simpa only [leftSource, rightSource, rightSourceRaw,
       CostStaticRegionNode.CostStaticSourceTerm.reindex_pattern,
       CostStaticRegionNode.sourceActionTermIn_pattern,

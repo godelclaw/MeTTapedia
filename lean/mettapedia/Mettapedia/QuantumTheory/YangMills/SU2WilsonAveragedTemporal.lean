@@ -551,8 +551,8 @@ theorem cyclicBarePropagator_spatial_residues (L : ℕ) [NeZero L] (z : Fin 4 �
     (spatialAliasMass L z σ) (aliasAmplitude L z σ) (aliasPole L z σ) (cycleCos ((z 0)^L))
     (Nat.cast_ne_zero.mpr (NeZero.ne L)) (spatialFineSymbol_ne_zero L z hz hgeneric σ μ)
     (spatialAliasMass_ne_zero L z hz hgeneric σ) (ne_of_gt (aliasPole_den_pos L z hz hgeneric σ))
-  convert! hsplit using 1 <;>
-    simp only [aliasDiagonalConstant,aliasResidueScale,aliasAmplitude,aliasPole,cycleAliasWeight] <;> ring
+  conv_lhs => rw [← mul_assoc, ← mul_assoc]
+  exact hsplit
 
 /-- The time component divided by its coarse Maxwell symbol has the exact
 center pole, constant term and negative rank-one part of each massive residue. -/
@@ -577,8 +577,8 @@ theorem cyclicBarePropagator_time_residues (L : ℕ) [NeZero L] (z : Fin 4 → �
     (spatialAliasMass L z σ) (aliasAmplitude L z σ) (aliasPole L z σ) (cycleCos ((z 0)^L))
     (Nat.cast_ne_zero.mpr (NeZero.ne L)) (spatialAliasMass_ne_zero L z hz hgeneric σ) hX
     (ne_of_gt (aliasPole_den_pos L z hz hgeneric σ))
-  convert! hsplit using 1 <;>
-    simp only [aliasCenterResidue,aliasRankConstant,aliasResidueScale,aliasAmplitude,aliasPole] <;> ring
+  conv_lhs => rw [← mul_assoc]
+  exact hsplit
 
 
 lemma spatialAliasWeight_pos (L : ℕ) [NeZero L] (z : Fin 4 → ℂ)
@@ -712,8 +712,6 @@ theorem gaugeSliceMatrix_det (d D : Fin 4 → ℂ) (h0 : star (d 0)*d 0≠0) :
   simp only [gaugeSliceMatrix,Matrix.add_apply,Matrix.diagonal_apply,
     Matrix.smul_apply,smul_eq_mul,Matrix.vecMulVec_apply,Pi.star_apply]
   norm_num [Fin.ext_iff]
-  have he : Fin.succ (2:Fin 3)=(3:Fin 4):=by decide
-  simp only [he]
   field_simp [h0,hd,hs]
   ring
 

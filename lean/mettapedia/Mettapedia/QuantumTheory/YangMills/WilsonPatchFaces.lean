@@ -145,7 +145,7 @@ theorem generated_squares (r : List ℝ)
     let M := partialMass (squares p H) (evolve β n (schedule k r))
     let t := rate k * γ
     log (M U) - log (M 1) + 4*t*squareSum p H U ≤
-      (97+patchPrice β r/t)*(ancestry k r.length * H.card) := by
+      (97+precisionPatchPrice β r/t)*(ancestry k r.length * H.card) := by
   have hm := generated_patch H r hk hγ hβ hs he (fix_family hi hj hd)
     (T := squares p H) subset_union_left (C := 1/4) (by norm_num)
     (free_branches p H) U (e := 4 * squareSum p H U) (by
@@ -154,8 +154,8 @@ theorem generated_squares (r : List ℝ)
       exact patch_covers p H X)
   have hn := rate_pos k
   dsimp only at hm ⊢
-  rw [show 1+4*(patchPrice β r+96*(rate k*γ))*(1/4)/(rate k*γ) =
-      97+patchPrice β r/(rate k*γ) by field_simp [hn.ne']; ring] at hm
+  rw [show 1+4*(precisionPatchPrice β r+96*(rate k*γ))*(1/4)/(rate k*γ) =
+      97+precisionPatchPrice β r/(rate k*γ) by field_simp [hn.ne']; ring] at hm
   linarith only [hm]
 
 end Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.HaarVolume

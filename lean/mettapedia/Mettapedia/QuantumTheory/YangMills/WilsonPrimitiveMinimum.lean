@@ -164,7 +164,8 @@ lemma groupCost_weighted_hessian (n : ℕ) {β α p : ℝ}
         fderiv ℝ (fderiv ℝ (haarSum (ι:=RootIndex n))) B A C:=by
     have hh:=iteratedFDeriv_sub_apply hH hJ
     have hh':=congrArg (fun H : ContinuousMultilinearMap ℝ (fun _ : Fin 2=>Tangent n) ℝ=>H ![A,C]) hh
-    change fderiv ℝ (fderiv ℝ (hamiltonian n β α V-haarSum)) B A C=_
+    have heq : groupCost n β α V = hamiltonian n β α V - haarSum := rfl
+    rw [heq]
     simpa only [iteratedFDeriv_two_apply,_root_.sub_apply,
       Matrix.cons_val_zero,Matrix.cons_val_one] using hh'
   have hgap:=hamiltonian_weighted_hessian n hα4 hα8 hp hβ hlarge V B A hB hV o
@@ -533,7 +534,8 @@ theorem exists_centered_cost_bounds (p : ℝ) (hp : 0 ≤ p) {β α : ℝ}
   change (β / (2 : ℝ) ^ 22) * D ≤ jointCost β α V U - jointCost β α V W at hlo
   have hsqrt : 0 < Real.sqrt β := Real.sqrt_pos.mpr (by linarith only [hβ1])
   have hsize : (2 : ℝ) ^ 115 * (1 + primitiveCenterConstant) * p ≤ Real.sqrt β := by
-    exact (sq_le_sq₀ (by positivity) hsqrt.le).mp (by rwa [Real.sq_sqrt hβ0])
+    have hsq := hlarge.trans_eq (Real.sq_sqrt hβ0).symm
+    exact le_of_sq_le_sq hsq hsqrt.le
   have h32 : (32 * primitiveCenterConstant * p) ^ 2 ≤ β := by
     rw [← Real.sq_sqrt hβ0]
     apply (sq_le_sq₀ (by positivity) hsqrt.le).mpr

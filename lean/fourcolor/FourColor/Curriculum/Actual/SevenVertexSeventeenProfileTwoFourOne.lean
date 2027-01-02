@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import FourColor.Curriculum.Actual.SevenVertexSeventeenProfileOneSixZero
 
 namespace FourColor.Curriculum.Actual
@@ -27,7 +27,7 @@ theorem SimpleGraph.existsUnique_adj_of_degree_eq_one
   have hvM : M.degree v = 1 := by
     rw [← SimpleGraph.Subgraph.degree_spanningCoe (G' := M) (v := v)]
     simpa [M, SimpleGraph.Subgraph.spanningCoe_top] using hv
-  exact (SimpleGraph.Subgraph.degree_eq_one_iff_unique_adj (G' := M) (v := v)).mp hvM
+  exact (SimpleGraph.Subgraph.degree_eq_one_iff_existsUnique_adj (G' := M) (v := v)).mp hvM
 
 /-- If a degree-`2` vertex has one known neighbor, then it has exactly one other neighbor.
 
@@ -290,7 +290,7 @@ theorem colorable_four_of_compl_zero_two_two_profile_of_adj
     rw [ht_eq] at hx_in_t
     simp [Set.mem_insert_iff, Set.mem_singleton_iff] at hx_in_t
     rcases hx_in_t with rfl | rfl
-    · exact False.elim (Gᶜ.loopless _ hcx)
+    · exact False.elim (Gᶜ.loopless.irrefl _ hcx)
     · exact hcx
   have hcover : ∀ y : V, y = u ∨ y = p ∨ y = q ∨ y = a ∨ y = b ∨ y = c ∨ y = d := by
     intro y
@@ -390,14 +390,14 @@ theorem colorable_four_of_compl_zero_two_two_profile_of_adj
     by_cases hy0 : color y = 0
     · have hz0 : color z = 0 := by rw [← hyzEq, hy0]
       rw [bucket0 hy0, bucket0 hz0] at hyz
-      exact G.loopless _ hyz
+      exact G.loopless.irrefl _ hyz
     · by_cases hy1 : color y = 1
       · have hz1 : color z = 1 := by rw [← hyzEq, hy1]
         rcases bucket1 hy1 with hyp' | hya'
         · subst y
           rcases bucket1 hz1 with hzp | hza
           · subst z
-            exact G.loopless _ hyz
+            exact G.loopless.irrefl _ hyz
           · subst z
             exact ((SimpleGraph.compl_adj G p a).1 hpa).2 hyz
         · subst y
@@ -405,14 +405,14 @@ theorem colorable_four_of_compl_zero_two_two_profile_of_adj
           · subst z
             exact ((SimpleGraph.compl_adj G a p).1 hpa.symm).2 hyz
           · subst z
-            exact G.loopless _ hyz
+            exact G.loopless.irrefl _ hyz
       · by_cases hy2 : color y = 2
         · have hz2 : color z = 2 := by rw [← hyzEq, hy2]
           rcases bucket2 hy2 with hyq' | hyb'
           · subst y
             rcases bucket2 hz2 with hzq | hzb
             · subst z
-              exact G.loopless _ hyz
+              exact G.loopless.irrefl _ hyz
             · subst z
               exact ((SimpleGraph.compl_adj G q b).1 hqb).2 hyz
           · subst y
@@ -420,7 +420,7 @@ theorem colorable_four_of_compl_zero_two_two_profile_of_adj
             · subst z
               exact ((SimpleGraph.compl_adj G b q).1 hqb.symm).2 hyz
             · subst z
-              exact G.loopless _ hyz
+              exact G.loopless.irrefl _ hyz
         · have hy3 : color y = 3 := by
             rcases hcover y with rfl | rfl | rfl | rfl | rfl | rfl | rfl
             · exact False.elim (hy0 hcolor_u)
@@ -435,7 +435,7 @@ theorem colorable_four_of_compl_zero_two_two_profile_of_adj
           · subst y
             rcases bucket3 hz3 with hzc | hzd
             · subst z
-              exact G.loopless _ hyz
+              exact G.loopless.irrefl _ hyz
             · subst z
               exact ((SimpleGraph.compl_adj G c d).1 hcd_adj).2 hyz
           · subst y
@@ -443,7 +443,7 @@ theorem colorable_four_of_compl_zero_two_two_profile_of_adj
             · subst z
               exact ((SimpleGraph.compl_adj G d c).1 hcd_adj.symm).2 hyz
             · subst z
-              exact G.loopless _ hyz
+              exact G.loopless.irrefl _ hyz
   exact hcoloring.colorable
 
 /-- If the remaining complement profile has one isolated vertex, two degree-`2` vertices, and the
@@ -460,13 +460,13 @@ theorem not_cliqueFree_of_compl_zero_two_two_profile_of_not_adj
   classical
   have hu_not_mem : u ∉ Gᶜ.support := by
     exact (SimpleGraph.degree_eq_zero_iff_notMem_support (G := Gᶜ) (v := u)).mp hu0
-  obtain ⟨a, b, hab, hp_neigh⟩ := Set.ncard_eq_two.mp <| by
+  obtain ⟨a, b, hab, hp_neigh⟩ := (Set.ncard_eq_two (s := Gᶜ.neighborSet p)).mp <| by
     have hcard : Fintype.card ↥(Gᶜ.neighborSet p) = 2 := by
       simpa [hp2] using (Gᶜ.card_neighborSet_eq_degree (v := p))
     have hcard_eq : Fintype.card ↥(Gᶜ.neighborSet p) = (Gᶜ.neighborSet p).ncard := by
       rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
     simpa [hcard_eq] using hcard
-  obtain ⟨c, d, hcd, hq_neigh⟩ := Set.ncard_eq_two.mp <| by
+  obtain ⟨c, d, hcd, hq_neigh⟩ := (Set.ncard_eq_two (s := Gᶜ.neighborSet q)).mp <| by
     have hcard : Fintype.card ↥(Gᶜ.neighborSet q) = 2 := by
       simpa [hq2] using (Gᶜ.card_neighborSet_eq_degree (v := q))
     have hcard_eq : Fintype.card ↥(Gᶜ.neighborSet q) = (Gᶜ.neighborSet q).ncard := by

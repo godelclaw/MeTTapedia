@@ -150,7 +150,7 @@ theorem scan_target [Fintype ι] {V : Type*} [AddCommGroup V] [DecidableEq V] [M
     funext x
     have same : (∀ j, (∑ i ∈ x, a j i) = e v j) ↔ total c x = v := by
       rw [← e.injective.eq_iff,total,map_sum,funext_iff]
-      simp only [sum_apply,a]
+      simp only [Finset.sum_apply, a]
     simp only [system,same,f]
   have deg : DegreeLE (fun x => f (total c x)) (2 * Module.finrank F V) := by
     rw [eq]

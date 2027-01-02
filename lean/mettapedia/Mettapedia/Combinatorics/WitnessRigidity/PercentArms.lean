@@ -60,7 +60,7 @@ theorem arm_price (hm : Law G (fixedSide G side t O z) z 179 m) (hx : m x ≠ 0)
       ∏ i ∈ S, armAt G side t x i := by
     simp only [armCost,onSide,idle,← prod_const,prod_filter,armAt,prod_mul_distrib]
   rw [he,← prod_mul_distrib]
-  exact one_le_prod (fun i _ => arm_point hm hx hs ho i)
+  exact one_le_prod₀ (fun i _ => arm_point hm hx hs ho i)
 
 end
 

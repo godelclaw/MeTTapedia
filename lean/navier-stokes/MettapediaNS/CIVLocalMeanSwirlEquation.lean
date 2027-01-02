@@ -75,7 +75,8 @@ theorem original_swirl_equation_on_cylinder {u : VelocityField} {p : PressureFie
   have hP : ContDiff ℝ ∞ P := meanPressure_smooth (canonicalPressure_smooth hg)
   have hgSlice : ContDiff ℝ ∞ (fun y : Space => g (t, y)) :=
     hg.comp (f := fun y : Space => (t, y)) (contDiff_const.prodMk contDiff_id)
-  have hrot : AxisymmetricVelocity E t := meanVel_rot hgSlice.continuous
+  have hrot : AxisymmetricVelocity E t :=
+    meanVel_rot (U := fun y : Space => g (t, y)) hgSlice.continuous
   have hpress : angularDerivative P t (meridian x) = 0 := by
     apply angularDerivative_eq_zero
       (fun θ y => meanPressure_rot (canonicalPressure_smooth hg).continuous t θ y)

@@ -1,9 +1,11 @@
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Constructions.Projective
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.ProductMeasure
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mathlib.Data.NNReal.Defs
+module
+
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Constructions.Projective
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProductMeasure
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.Data.NNReal.Defs
 
 /-!
 # Cantor Space and Fair Coin Measure
@@ -31,6 +33,8 @@ measure such that:
 * Mathlib's `Probability.ProbabilityMassFunction.Constructions` for Bernoulli
 
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Filter
 open scoped ENNReal NNReal
@@ -96,7 +100,7 @@ def finPrefixProj {n m : ℕ} (h : n ≤ m) : (Fin m → Bool) → (Fin n → Bo
 /-- The projection is measurable. -/
 theorem finPrefixProj_measurable {n m : ℕ} (h : n ≤ m) :
     Measurable (finPrefixProj h) := by
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro i
   exact measurable_pi_apply _
 
@@ -163,7 +167,7 @@ theorem finPrefixMeasure_projective :
   · -- Surjectivity: for j in filter, find i in Fin n with embed i = j
     intro j hj
     -- hj : j ∈ ↑{x : Fin m | x.val < n}
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_univ, true_and] at hj
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] at hj
     refine ⟨⟨j.val, hj⟩, ?_, ?_⟩
     · simp only [Finset.coe_univ, Set.mem_univ]
     · simp only [embed, Fin.eta]
@@ -182,7 +186,7 @@ def prefixProj (n : ℕ) : CantorSpace → (Fin n → Bool) :=
 
 /-- The prefix projection is measurable. -/
 theorem prefixProj_measurable (n : ℕ) : Measurable (prefixProj n) := by
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro i
   exact measurable_pi_apply _
 
@@ -262,14 +266,13 @@ theorem cylinderSet_measurable (n : ℕ) (bits : Fin n → Bool) :
   -- The set {f | ∀ i, f i = bits i} = ⋂ i, {f | f i = bits i}
   have : {f : CantorSpace | ∀ i : Fin n, f i.val = bits i} =
          ⋂ i : Fin n, {f : CantorSpace | f i.val = bits i} := by
-    ext f; simp only [Set.mem_setOf_eq, Set.mem_iInter]
+    ext f; simp only [Set.mem_ofPred_eq, Set.mem_iInter]
   rw [this]
   apply MeasurableSet.iInter
   intro i
   have h : Measurable (fun f : CantorSpace => f i.val) := measurable_pi_apply i.val
   exact h (measurableSet_singleton _)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The measure of a cylinder set is 2^{-n}.
 
 This is a key property: fixing n fair coin flips has probability 2^{-n}.
@@ -281,7 +284,7 @@ theorem coinMeasure_cylinderSet (n : ℕ) (bits : Fin n → Bool) :
   have h_eq : {f : CantorSpace | ∀ i : Fin n, f i.val = bits i} =
       Set.pi (Finset.range n) (fun i => if h : i < n then {bits ⟨i, h⟩} else Set.univ) := by
     ext f
-    simp only [Set.mem_setOf_eq, Set.mem_pi, Finset.coe_range, Set.mem_Iio]
+    simp only [Set.mem_ofPred_eq, Set.mem_pi, Finset.coe_range, Set.mem_Iio]
     constructor
     · intro hf i hi
       simp only [hi, dite_true, Set.mem_singleton_iff]
@@ -307,11 +310,11 @@ theorem coinMeasure_cylinderSet (n : ℕ) (bits : Fin n → Bool) :
     intro i hi
     simp only [Finset.mem_range] at hi
     simp only [hi, dite_true]
-    unfold bernoulliHalfMeasure bernoulliHalf half
-    rw [(PMF.bernoulli 2⁻¹ half_le_one).toMeasure_apply_singleton
+    unfold bernoulliHalfMeasure bernoulliHalf
+    rw [(PMF.bernoulli half half_le_one).toMeasure_apply_singleton
         (bits ⟨i, hi⟩) (measurableSet_singleton _)]
     rw [PMF.bernoulli_apply]
-    cases bits ⟨i, hi⟩ <;> simp
+    cases bits ⟨i, hi⟩ <;> simp [half]
   rw [Finset.prod_congr rfl h_half]
   rw [Finset.prod_const, Finset.card_range]
 

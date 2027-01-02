@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.SelfModification.ValueFunctions
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Order.Basic
+module
+
+public import Mettapedia.UniversalAI.SelfModification.ValueFunctions
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Order.Basic
 
 /-!
 # Compactness Bridge for Optimal Policy Existence
@@ -33,6 +35,8 @@ We build on the compactness results in ValueUnderIgnorance.lean:
 - Lattimore & Hutter (2014), "General Time Consistent Discounting", Theorem 10
 - Everitt et al. (2016), Appendix A
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SelfModification
 
@@ -194,7 +198,7 @@ theorem exists_optimal_worldAction_policy (data : RealisticValueData)
         vValue_worldAction data fixedName π h horizon ≤
         vValue_worldAction data fixedName π_opt h horizon := by
   -- The policy space is compact
-  haveI : CompactSpace WorldActionPolicy := worldActionPolicy_compactSpace
+  have : CompactSpace WorldActionPolicy := worldActionPolicy_compactSpace
   -- The value function is continuous
   have h_cont := vValue_worldAction_continuous data fixedName h horizon
   -- The space is nonempty

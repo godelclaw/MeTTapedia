@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrder
 
 /-!
 # Ordered occurrence-lock examples
@@ -9,13 +11,16 @@ order: it contains a concrete mutual-wait cycle and therefore fails the
 ordered-acquisition invariant.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 
 namespace AtomicResourceLockOrderExamples
 
 open OrderedOccurrenceLocks
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 inductive Transaction
   | alice
   | bob

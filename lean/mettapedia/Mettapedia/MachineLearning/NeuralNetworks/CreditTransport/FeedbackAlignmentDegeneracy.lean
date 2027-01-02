@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FeedbackAlignmentDynamics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FeedbackAlignmentDynamics
 
 /-!
 # Feedback alignment and degeneracy breaking
@@ -23,6 +25,8 @@ These results describe the geometry and combinatorics of the proposed
 mechanism.  They do not assert that a particular optimizer reaches the selected
 minimum or that independent uniform feedback signs model a trained network.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -199,22 +203,22 @@ def recoverySignSets
     ((Finset.pairwise_disjoint_powersetCard
       (Finset.univ : Finset (Fin width))).set_pairwise _)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Membership is exactly the source criterion: at least `required` compatible
 signs. -/
 theorem mem_recoverySignSets_iff
     (width required : ℕ) (signSet : Finset (Fin width)) :
     signSet ∈ recoverySignSets width required ↔
       required ≤ signSet.card ∧ signSet.card ≤ width := by
-  simp [recoverySignSets, Finset.mem_powersetCard]
+  unfold recoverySignSets
+  erw [Finset.mem_disjiUnion]
+  simp [Finset.mem_powersetCard]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The number of compatible sign configurations is the upper binomial tail. -/
 theorem card_recoverySignSets
     (width required : ℕ) :
     (recoverySignSets width required).card =
       ∑ k ∈ Finset.Icc required width, width.choose k := by
-  rw [recoverySignSets, Finset.card_disjiUnion]
+  erw [recoverySignSets, Finset.card_disjiUnion]
   simp [Finset.card_powersetCard]
 
 /-- Partial binomial sum through index `radius`. -/

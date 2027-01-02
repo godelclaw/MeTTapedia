@@ -34,8 +34,12 @@ or ordinal recursion explicitly when a theorem pays for it.  Nothing here
 claims semantic self-consistency or supplies a model — longer indices give
 longer stratification, not soundness.
 -/
-import Mathlib.SetTheory.Ordinal.Arithmetic
-import Mathlib.Order.Max
+module
+
+public import Mathlib.SetTheory.Ordinal.Arithmetic
+public import Mathlib.Order.Max
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DescentInterface
 
@@ -63,7 +67,7 @@ theorem descent_composes {l m n : Level} (h₁ : l < m) (h₂ : m < n) : l < n :
 sequence of levels. -/
 theorem no_infinite_descent (f : ℕ → Level)
     (desc : ∀ n, f (n + 1) < f n) : False := by
-  have wf : WellFounded fun a b : Level => a < b := IsWellFounded.wf
+  have wf : WellFounded ((· < ·) : Level → Level → Prop) := wellFounded_lt
   have key : ∀ l : Level, ∀ n, f n ≠ l := fun l =>
     wf.induction (C := fun l => ∀ n, f n ≠ l) l fun x ih n hn =>
       ih (f (n + 1)) (hn ▸ desc n) (n + 1) rfl

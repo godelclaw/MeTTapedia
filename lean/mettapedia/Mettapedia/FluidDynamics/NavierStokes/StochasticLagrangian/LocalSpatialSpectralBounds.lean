@@ -94,7 +94,7 @@ theorem norm_projectorFirst_apply_bottom_le (chi : Wavevector → ℂ) (modes : 
       intro w
       simp only [add_apply, mul_apply_eq_comp, neg_apply]
       abel]
-    exact he
+    simpa only [S, SG, bottomEigenvalueFirst] using! he
   have hc := norm_bottomProjector_tangent_apply_le S (SG + S.1 * S.1) _ _ hg
     (projectorFirst_tangent chi modes u j x hg) he'
   have hz : (S.1 * S.1) (bottomVector S) = thirdEigenvalue S ^ 2 • bottomVector S := by

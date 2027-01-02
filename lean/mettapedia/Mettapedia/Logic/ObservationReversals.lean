@@ -1,0 +1,21 @@
+module
+
+public import Mettapedia.Logic.WitnessObservations
+public import Mettapedia.Logic.ConstructiveObservationReversals
+public import Mettapedia.Logic.JoinedWitnessCoverage
+public import Mettapedia.Logic.ProjectedObservations
+public import Mettapedia.Logic.FiniteHornClosureCharacterization
+public import Mettapedia.Logic.FiniteImplicationPresentation
+public import Mettapedia.Logic.DirectedSupportCharacterization
+public import Mettapedia.Logic.ClosureBoundaryControls
+public import Mettapedia.Logic.ObservationReversalBoundaryControls
+public import Mettapedia.Logic.FiniteObservationFactorization
+public import Mettapedia.Logic.RandomClosure.PresentationCharacterization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ObservationCoverageReversals
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ObservationCoverageReversalControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualObservationReversals
+
+/-! Qualification entry point for exact observation, coverage, permission,
+finite-rule and factorization characterizations, with separating controls.
+These are semantic equivalences inside Lean, not an axiomatic-strength
+classification over a subsystem of second-order arithmetic. -/

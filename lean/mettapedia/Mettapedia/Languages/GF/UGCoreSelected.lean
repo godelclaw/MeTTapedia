@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.UniversalGrammarCore
-import Mettapedia.Languages.GF.OSLFToNTT
+module
+
+public import Mettapedia.Languages.GF.UniversalGrammarCore
+public import Mettapedia.Languages.GF.OSLFToNTT
 
 /-!
 # Selected Weakest UG Core
@@ -15,6 +17,9 @@ This avoids the vacuity of defining “semantics-preserving” by already assumi
 factorization through `semanticCore`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.GF.UGCoreSelected
 
 open Mettapedia.Languages.GF
@@ -28,9 +33,9 @@ open Mettapedia.OSLF.Formula
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.QuantifiedFormula2
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.CategoryTheory.NativeTypeTheory
+open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
 open scoped ENNReal
 
 universe u
@@ -167,9 +172,9 @@ noncomputable def englishCzechSelectedSignature
     | .czechSem => Prop
     | .evidence => BinaryEvidence
     | .strength => ℝ≥0∞
-    | .scopeNT => Sigma fun A : NativeTypeBundle => Sigma fun B : NativeTypeBundle => Hom A B
-    | .closedNT₁ => NativeTypeBundle
-    | .closedNT₂ => NativeTypeBundle
+    | .scopeNT => Sigma fun A : EvidenceObject => Sigma fun B : EvidenceObject => Hom A B
+    | .closedNT₁ => EvidenceObject
+    | .closedNT₂ => EvidenceObject
   observe
     | .englishSem => fun t =>
         sem (langReduces englishGFLanguageDef) Isem φsem (gfAbstractToPattern t)

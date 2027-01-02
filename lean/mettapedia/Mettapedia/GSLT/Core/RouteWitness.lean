@@ -1,5 +1,9 @@
-import Mathlib.Logic.Equiv.Prod
-import Mettapedia.GSLT.Core.LooseRelationEquipment
+module
+
+public import Mathlib.Logic.Equiv.Prod
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
+
+@[expose] public section
 
 /-!
 # Finite routes with compatible witnesses

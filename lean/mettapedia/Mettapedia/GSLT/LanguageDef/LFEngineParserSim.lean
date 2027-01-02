@@ -8,7 +8,12 @@ bricks needed by the eventual mutual `parser_sim` / `lfrec_sim` theorem.
 
 Integrity: 0 sorry / 0 native_decide.
 -/
-import Mettapedia.GSLT.LanguageDef.LFEngineResolveSim
+module
+
+public import Mettapedia.GSLT.LanguageDef.GuardedReachability
+public import Mettapedia.GSLT.LanguageDef.LFEngineResolveSim
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFParserSim
 
@@ -93,112 +98,41 @@ theorem first_active_to_raw {r : Option (LF.Term × List LF.Tok)} {call : AST}
   exact ⟨N, hN⟩
 
 theorem first_matches_zero {r : Option (LF.Term × List LF.Tok)} {call : AST}
-    (h : MatchesParseRaw r call) : FirstMatchesParseRaw r call := by
-  refine ⟨0, ?_, ?_⟩
-  · simpa only [eval] using h
-  · intro k hk
-    exact False.elim (Nat.not_lt_zero k hk)
+    (h : MatchesParseRaw r call) : FirstMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.zero (p := pLF) (guard := fun state => ¬ ParserResultShape state)
+    h
 
 theorem first_matches_one {r : Option (LF.Term × List LF.Tok)} {call v : AST}
     (hstep : eval pLF 1 call = v) (h : MatchesParseRaw r v)
-    (hnot : ¬ ParserResultShape call) : FirstMatchesParseRaw r call := by
-  refine ⟨1, ?_, ?_⟩
-  · rw [hstep]
-    exact h
-  · intro k hk
-    have hk0 : k = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hk)
-    subst k
-    simpa only [eval] using hnot
+    (hnot : ¬ ParserResultShape call) : FirstMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.one (p := pLF) (guard := fun state => ¬ ParserResultShape state)
+    hstep h hnot
 
 theorem first_matches_prepend {r : Option (LF.Term × List LF.Tok)} {call next : AST}
     (hstep : eval pLF 1 call = next) (hnot : ¬ ParserResultShape call)
-    (hnext : FirstMatchesParseRaw r next) : FirstMatchesParseRaw r call := by
-  rcases hnext with ⟨N, hN, hguard⟩
-  refine ⟨1 + N, ?_, ?_⟩
-  · have htotal : eval pLF (1 + N) call = eval pLF N next :=
-      eval_trans pLF 1 N call next (eval pLF N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    cases k with
-    | zero =>
-        simpa only [eval] using hnot
-    | succ k =>
-        have hk' : Nat.succ k < Nat.succ N := by
-          simpa [Nat.succ_eq_add_one, Nat.add_comm] using hk
-        have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-        have htotal : eval pLF (Nat.succ k) call = eval pLF k next := by
-          have h := eval_trans pLF 1 k call next (eval pLF k next) hstep rfl
-          simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-        rw [htotal]
-        exact hguard k hkN
+    (hnext : FirstMatchesParseRaw r next) : FirstMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.prepend (p := pLF) (guard := fun state => ¬ ParserResultShape state)
+    hstep hnot hnext
 
 theorem first_active_zero {r : Option (LF.Term × List LF.Tok)} {call : AST}
-    (h : MatchesParseRaw r call) : FirstActiveMatchesParseRaw r call := by
-  refine ⟨0, ?_, ?_⟩
-  · simpa only [eval] using h
-  · intro k hk
-    exact False.elim (Nat.not_lt_zero k hk)
+    (h : MatchesParseRaw r call) : FirstActiveMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.zero h
 
 theorem first_active_one {r : Option (LF.Term × List LF.Tok)} {call v : AST}
     (hstep : eval pLF 1 call = v) (h : MatchesParseRaw r v)
-    (hactive : ParserActiveShape call) : FirstActiveMatchesParseRaw r call := by
-  refine ⟨1, ?_, ?_⟩
-  · rw [hstep]
-    exact h
-  · intro k hk
-    have hk0 : k = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hk)
-    subst k
-    simpa only [eval] using hactive
+    (hactive : ParserActiveShape call) : FirstActiveMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.one hstep h hactive
 
 theorem first_active_prepend {r : Option (LF.Term × List LF.Tok)} {call next : AST}
     (hstep : eval pLF 1 call = next) (hactive : ParserActiveShape call)
-    (hnext : FirstActiveMatchesParseRaw r next) : FirstActiveMatchesParseRaw r call := by
-  rcases hnext with ⟨N, hN, hguard⟩
-  refine ⟨1 + N, ?_, ?_⟩
-  · have htotal : eval pLF (1 + N) call = eval pLF N next :=
-      eval_trans pLF 1 N call next (eval pLF N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    cases k with
-    | zero =>
-        simpa only [eval] using hactive
-    | succ k =>
-        have hk' : Nat.succ k < Nat.succ N := by
-          simpa [Nat.succ_eq_add_one, Nat.add_comm] using hk
-        have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-        have htotal : eval pLF (Nat.succ k) call = eval pLF k next := by
-          have h := eval_trans pLF 1 k call next (eval pLF k next) hstep rfl
-          simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-        rw [htotal]
-        exact hguard k hkN
+    (hnext : FirstActiveMatchesParseRaw r next) : FirstActiveMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.prepend hstep hactive hnext
 
 theorem first_active_prepend_eval {r : Option (LF.Term × List LF.Tok)} {call next : AST}
     {M : Nat} (hstep : eval pLF M call = next)
     (hguard : ∀ k, k < M → ParserActiveShape (eval pLF k call))
-    (hnext : FirstActiveMatchesParseRaw r next) : FirstActiveMatchesParseRaw r call := by
-  rcases hnext with ⟨N, hN, hnextGuard⟩
-  refine ⟨M + N, ?_, ?_⟩
-  · have htotal : eval pLF (M + N) call = eval pLF N next :=
-      eval_trans pLF M N call next (eval pLF N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    by_cases hkM : k < M
-    · exact hguard k hkM
-    · have hge : M ≤ k := Nat.le_of_not_gt hkM
-      let j := k - M
-      have hjN : j < N := by
-        omega
-      have hk_eq : k = M + j := by
-        omega
-      have hshift : eval pLF k call = eval pLF j next := by
-        have htotal : eval pLF (M + j) call = eval pLF j next :=
-          eval_trans pLF M j call next (eval pLF j next) hstep rfl
-        simpa [hk_eq] using htotal
-      rw [hshift]
-      exact hnextGuard j hjN
+    (hnext : FirstActiveMatchesParseRaw r next) : FirstActiveMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.prepend_eval hstep hguard hnext
 
 theorem not_result_tm (f ctx toks : AST) : ¬ ParserResultShape (tm f ctx toks) := by
   intro h
@@ -1081,70 +1015,26 @@ theorem matches_parse_shiftable_exact (t : LF.Term) (rest : List LF.Tok) :
   matches_parse_shiftable_some_of_payload (shiftable_encTerm t)
 
 theorem first_active_shiftable_zero {r : Option (LF.Term × List LF.Tok)} {call : AST}
-    (h : MatchesParseShiftable r call) : FirstActiveMatchesParseShiftable r call := by
-  refine ⟨0, ?_, ?_⟩
-  · simpa only [eval] using h
-  · intro k hk
-    exact False.elim (Nat.not_lt_zero k hk)
+    (h : MatchesParseShiftable r call) : FirstActiveMatchesParseShiftable r call :=
+  GuardedEvaluation.GuardedReach.zero h
 
 theorem first_active_shiftable_one {r : Option (LF.Term × List LF.Tok)} {call v : AST}
     (hstep : eval pLF 1 call = v) (h : MatchesParseShiftable r v)
-    (hactive : ParserActiveShape call) : FirstActiveMatchesParseShiftable r call := by
-  refine ⟨1, ?_, ?_⟩
-  · rw [hstep]
-    exact h
-  · intro k hk
-    have hk0 : k = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hk)
-    subst k
-    simpa only [eval] using hactive
+    (hactive : ParserActiveShape call) : FirstActiveMatchesParseShiftable r call :=
+  GuardedEvaluation.GuardedReach.one hstep h hactive
 
 theorem first_active_shiftable_prepend {r : Option (LF.Term × List LF.Tok)} {call next : AST}
     (hstep : eval pLF 1 call = next) (hactive : ParserActiveShape call)
     (hnext : FirstActiveMatchesParseShiftable r next) :
-    FirstActiveMatchesParseShiftable r call := by
-  rcases hnext with ⟨N, hN, hguard⟩
-  refine ⟨1 + N, ?_, ?_⟩
-  · have htotal : eval pLF (1 + N) call = eval pLF N next :=
-      eval_trans pLF 1 N call next (eval pLF N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    cases k with
-    | zero => simpa only [eval] using hactive
-    | succ k =>
-        have hk' : Nat.succ k < Nat.succ N := by
-          simpa [Nat.succ_eq_add_one, Nat.add_comm] using hk
-        have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-        have htotal : eval pLF (Nat.succ k) call = eval pLF k next := by
-          have h := eval_trans pLF 1 k call next (eval pLF k next) hstep rfl
-          simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-        rw [htotal]
-        exact hguard k hkN
+    FirstActiveMatchesParseShiftable r call :=
+  GuardedEvaluation.GuardedReach.prepend hstep hactive hnext
 
 theorem first_active_shiftable_prepend_eval {r : Option (LF.Term × List LF.Tok)}
     {call next : AST} {M : Nat} (hstep : eval pLF M call = next)
     (hguard : ∀ k, k < M → ParserActiveShape (eval pLF k call))
     (hnext : FirstActiveMatchesParseShiftable r next) :
-    FirstActiveMatchesParseShiftable r call := by
-  rcases hnext with ⟨N, hN, hNguard⟩
-  refine ⟨M + N, ?_, ?_⟩
-  · have htotal : eval pLF (M + N) call = eval pLF N next :=
-      eval_trans pLF M N call next (eval pLF N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    by_cases hkM : k < M
-    · exact hguard k hkM
-    · have hge : M ≤ k := Nat.le_of_not_gt hkM
-      let j := k - M
-      have hjlt : j < N := by omega
-      have hk_eq : k = M + j := by omega
-      have hshift : eval pLF k call = eval pLF j next := by
-        have htotal : eval pLF (M + j) call = eval pLF j next :=
-          eval_trans pLF M j call next (eval pLF j next) hstep rfl
-        simpa [hk_eq] using htotal
-      rw [hshift]
-      exact hNguard j hjlt
+    FirstActiveMatchesParseShiftable r call :=
+  GuardedEvaluation.GuardedReach.prepend_eval hstep hguard hnext
 
 /-! ## Normal forms for encoded tokens, token streams, and parser result shapes -/
 
@@ -1239,34 +1129,8 @@ theorem cong_eval_raw_until_result (F : AST → AST)
       oneStep pLF (F s) = some (F s')) :
     ∀ (N : Nat) {s v : AST}, eval pLF N s = v →
       (∀ k, k < N → ¬ ParserResultShape (eval pLF k s)) →
-        ∃ M, eval pLF M (F s) = F v := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h _
-      simp only [eval] at h
-      subst h
-      exact ⟨0, rfl⟩
-  | succ n ih =>
-      intro s v h hguard
-      simp only [eval] at h
-      cases hstep : oneStep pLF s with
-      | none =>
-          rw [hstep] at h
-          subst h
-          exact ⟨0, rfl⟩
-      | some s' =>
-          rw [hstep] at h
-          have hsnot : ¬ ParserResultShape s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguard' : ∀ k, k < n → ¬ ParserResultShape (eval pLF k s') := by
-            intro k hk
-            have hk' : k + 1 < n + 1 := Nat.succ_lt_succ hk
-            simpa only [eval, hstep] using hguard (k + 1) hk'
-          obtain ⟨M, hM⟩ := ih h hguard'
-          refine ⟨M + 1, ?_⟩
-          simp only [eval, hcong s s' hsnot hstep]
-          exact hM
+        ∃ M, eval pLF M (F s) = F v :=
+  GuardedEvaluation.eval_result pLF pLF F (fun s => ¬ ParserResultShape s) hcong
 
 theorem first_matches_bind {r : Option (LF.Term × List LF.Tok)} {call : AST}
     (F : AST → AST) (Goal : AST → Prop)
@@ -1290,34 +1154,8 @@ theorem cong_eval_active (F : AST → AST)
       oneStep pLF (F s) = some (F s')) :
     ∀ (N : Nat) {s v : AST}, eval pLF N s = v →
       (∀ k, k < N → ParserActiveShape (eval pLF k s)) →
-        ∃ M, eval pLF M (F s) = F v := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h _
-      simp only [eval] at h
-      subst h
-      exact ⟨0, rfl⟩
-  | succ n ih =>
-      intro s v h hguard
-      simp only [eval] at h
-      cases hstep : oneStep pLF s with
-      | none =>
-          rw [hstep] at h
-          subst h
-          exact ⟨0, rfl⟩
-      | some s' =>
-          rw [hstep] at h
-          have hsactive : ParserActiveShape s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguard' : ∀ k, k < n → ParserActiveShape (eval pLF k s') := by
-            intro k hk
-            have hk' : k + 1 < n + 1 := Nat.succ_lt_succ hk
-            simpa only [eval, hstep] using hguard (k + 1) hk'
-          obtain ⟨M, hM⟩ := ih h hguard'
-          refine ⟨M + 1, ?_⟩
-          simp only [eval, hcong s s' hsactive hstep]
-          exact hM
+        ∃ M, eval pLF M (F s) = F v :=
+  GuardedEvaluation.eval_result pLF pLF F ParserActiveShape hcong
 
 theorem first_active_bind {r : Option (LF.Term × List LF.Tok)} {call : AST}
     (F : AST → AST) (Goal : AST → Prop)
@@ -1343,46 +1181,8 @@ theorem cong_eval_active_with_guard (F : AST → AST)
     ∀ (N : Nat) {s v : AST}, eval pLF N s = v →
       (∀ k, k < N → ParserActiveShape (eval pLF k s)) →
         ∃ M, eval pLF M (F s) = F v ∧
-          ∀ k, k < M → ParserActiveShape (eval pLF k (F s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h _
-      simp only [eval] at h
-      subst h
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v h hguard
-      simp only [eval] at h
-      cases hstep : oneStep pLF s with
-      | none =>
-          rw [hstep] at h
-          subst h
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at h
-          have hsactive : ParserActiveShape s := by
-            simpa only [eval] using hguard 0 (Nat.zero_lt_succ n)
-          have hguard' : ∀ k, k < n → ParserActiveShape (eval pLF k s') := by
-            intro k hk
-            have hk' : k + 1 < n + 1 := Nat.succ_lt_succ hk
-            simpa only [eval, hstep] using hguard (k + 1) hk'
-          obtain ⟨M, hM, hMguard⟩ := ih h hguard'
-          refine ⟨M + 1, ?_, ?_⟩
-          · simp only [eval, hcong s s' hsactive hstep]
-            exact hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using hwrap s hsactive
-            | succ k =>
-                have hkM : k < M := by
-                  exact Nat.succ_lt_succ_iff.mp (by
-                    simpa [Nat.succ_eq_add_one] using hk)
-                have htotal : eval pLF (Nat.succ k) (F s) = eval pLF k (F s') := by
-                  simp only [eval, hcong s s' hsactive hstep]
-                rw [htotal]
-                exact hMguard k hkM
+          ∀ k, k < M → ParserActiveShape (eval pLF k (F s)) :=
+  GuardedEvaluation.eval_with_guard pLF pLF F ParserActiveShape ParserActiveShape hwrap hcong
 
 theorem cong_eval_with_active_wrapper (F : AST → AST)
     (hwrap : ∀ s, ParserActiveShape (F s))
@@ -1390,40 +1190,8 @@ theorem cong_eval_with_active_wrapper (F : AST → AST)
       oneStep pLF (F s) = some (F s')) :
     ∀ (N : Nat) {s v : AST}, eval pLF N s = v →
         ∃ M, eval pLF M (F s) = F v ∧
-          ∀ k, k < M → ParserActiveShape (eval pLF k (F s)) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s v h
-      simp only [eval] at h
-      subst h
-      exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-  | succ n ih =>
-      intro s v h
-      simp only [eval] at h
-      cases hstep : oneStep pLF s with
-      | none =>
-          rw [hstep] at h
-          subst h
-          exact ⟨0, rfl, fun k hk => False.elim (Nat.not_lt_zero k hk)⟩
-      | some s' =>
-          rw [hstep] at h
-          obtain ⟨M, hM, hMguard⟩ := ih h
-          refine ⟨M + 1, ?_, ?_⟩
-          · simp only [eval, hcong s s' hstep]
-            exact hM
-          · intro k hk
-            cases k with
-            | zero =>
-                simpa only [eval] using hwrap s
-            | succ k =>
-                have hkM : k < M := by
-                  exact Nat.succ_lt_succ_iff.mp (by
-                    simpa [Nat.succ_eq_add_one] using hk)
-                have htotal : eval pLF (Nat.succ k) (F s) = eval pLF k (F s') := by
-                  simp only [eval, hcong s s' hstep]
-                rw [htotal]
-                exact hMguard k hkM
+          ∀ k, k < M → ParserActiveShape (eval pLF k (F s)) :=
+  GuardedEvaluation.eval_with_wrapper pLF pLF F ParserActiveShape hwrap hcong
 
 theorem first_active_bind_active {r q : Option (LF.Term × List LF.Tok)} {call : AST}
     (F : AST → AST)
@@ -1432,33 +1200,8 @@ theorem first_active_bind_active {r q : Option (LF.Term × List LF.Tok)} {call :
       oneStep pLF (F s) = some (F s'))
     (hfirst : FirstActiveMatchesParseRaw r call)
     (hend : ∀ {v : AST}, MatchesParseRaw r v → FirstActiveMatchesParseRaw q (F v)) :
-    FirstActiveMatchesParseRaw q (F call) := by
-  rcases hfirst with ⟨Nchild, hchild, hguard⟩
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_active_with_guard F hwrap hcong Nchild rfl hguard
-  rcases hend hchild with ⟨Nend, hendRaw, hendGuard⟩
-  refine ⟨Mctx + Nend, ?_, ?_⟩
-  · have htotal : eval pLF (Mctx + Nend) (F call)
-        = eval pLF Nend (F (eval pLF Nchild call)) :=
-      eval_trans pLF Mctx Nend _ _ _ hMctx rfl
-    rw [htotal]
-    exact hendRaw
-  · intro k hk
-    by_cases hkctx : k < Mctx
-    · exact hMguard k hkctx
-    · have hge : Mctx ≤ k := Nat.le_of_not_gt hkctx
-      let j := k - Mctx
-      have hjlt : j < Nend := by
-        omega
-      have hk_eq : k = Mctx + j := by
-        omega
-      have hshift : eval pLF k (F call) = eval pLF j (F (eval pLF Nchild call)) := by
-        have htotal : eval pLF (Mctx + j) (F call)
-            = eval pLF j (F (eval pLF Nchild call)) :=
-          eval_trans pLF Mctx j _ _ _ hMctx rfl
-        simpa [hk_eq] using htotal
-      rw [hshift]
-      exact hendGuard j hjlt
+    FirstActiveMatchesParseRaw q (F call) :=
+  GuardedEvaluation.GuardedReach.bind F hwrap hcong hfirst hend
 
 theorem first_active_shiftable_bind_active {r q : Option (LF.Term × List LF.Tok)} {call : AST}
     (F : AST → AST)
@@ -1467,31 +1210,8 @@ theorem first_active_shiftable_bind_active {r q : Option (LF.Term × List LF.Tok
       oneStep pLF (F s) = some (F s'))
     (hfirst : FirstActiveMatchesParseShiftable r call)
     (hend : ∀ {v : AST}, MatchesParseShiftable r v → FirstActiveMatchesParseShiftable q (F v)) :
-    FirstActiveMatchesParseShiftable q (F call) := by
-  rcases hfirst with ⟨Nchild, hchild, hguard⟩
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_active_with_guard F hwrap hcong Nchild rfl hguard
-  rcases hend hchild with ⟨Nend, hendRaw, hendGuard⟩
-  refine ⟨Mctx + Nend, ?_, ?_⟩
-  · have htotal : eval pLF (Mctx + Nend) (F call)
-        = eval pLF Nend (F (eval pLF Nchild call)) :=
-      eval_trans pLF Mctx Nend _ _ _ hMctx rfl
-    rw [htotal]
-    exact hendRaw
-  · intro k hk
-    by_cases hkctx : k < Mctx
-    · exact hMguard k hkctx
-    · have hge : Mctx ≤ k := Nat.le_of_not_gt hkctx
-      let j := k - Mctx
-      have hjlt : j < Nend := by omega
-      have hk_eq : k = Mctx + j := by omega
-      have hshift : eval pLF k (F call) = eval pLF j (F (eval pLF Nchild call)) := by
-        have htotal : eval pLF (Mctx + j) (F call)
-            = eval pLF j (F (eval pLF Nchild call)) :=
-          eval_trans pLF Mctx j _ _ _ hMctx rfl
-        simpa [hk_eq] using htotal
-      rw [hshift]
-      exact hendGuard j hjlt
+    FirstActiveMatchesParseShiftable q (F call) :=
+  GuardedEvaluation.GuardedReach.bind F hwrap hcong hfirst hend
 
 theorem hcong_Ok : ∀ s s', oneStep pLF s = some s' →
     oneStep pLF (Ok s) = some (Ok s') := by
@@ -3391,6 +3111,145 @@ theorem tmLam1_matches_raw_of_app_result (fuel : Nat) (ctx : List String) (x : S
               simp only [eval, encToks, encTok, os_tmLam1_id]
               exact matches_parse_raw_none (con0 "lam-malformed")
 
+private inductive BinderKind where
+  | pi
+  | lam
+
+private def BinderKind.token : BinderKind → LF.Tok
+  | .pi => .pi
+  | .lam => .lam
+
+private def BinderKind.bind : BinderKind → LF.Term → LF.Term → LF.Term
+  | .pi => .pi
+  | .lam => .lam
+
+private def BinderKind.domainFrame : BinderKind → AST → AST → AST → AST → AST
+  | .pi => tmPi1
+  | .lam => tmLam1
+
+private def BinderKind.bodyFrame : BinderKind → AST → AST → AST
+  | .pi => tmPi2
+  | .lam => tmLam2
+
+private def BinderKind.error : BinderKind → AST
+  | .pi => con0 "pi-malformed"
+  | .lam => con0 "lam-malformed"
+
+private def binderBody (kind : BinderKind) (fuel : Nat) (ctx : List String)
+    (x : String) (domain : LF.Term) (tokens : List LF.Tok) :
+    Option (LF.Term × List LF.Tok) :=
+  match LF.pTerm fuel (x :: ctx) tokens with
+  | some (body, rest) => some (kind.bind domain body, rest)
+  | none => none
+
+private theorem binder_after_domain (kind : BinderKind) (fuel : Nat)
+    (ctx : List String) (x : String) (tokens : List LF.Tok) :
+    LF.pTerm (fuel + 1) ctx (kind.token :: .id x :: .colon :: tokens) =
+      match LF.pApp fuel ctx tokens with
+      | some (domain, .dot :: rest) => binderBody kind fuel ctx x domain rest
+      | _ => none := by
+  cases kind <;> cases domain : LF.pApp fuel ctx tokens with
+  | none => simp [BinderKind.token, LF.pTerm, domain]
+  | some result =>
+      obtain ⟨domainTerm, rest⟩ := result
+      cases rest with
+      | nil => simp [BinderKind.token, LF.pTerm, domain]
+      | cons delimiter suffix =>
+          cases delimiter <;>
+            simp [BinderKind.token, binderBody, BinderKind.bind, LF.pTerm, domain] <;> rfl
+
+private theorem binder_domain_error (kind : BinderKind) (f ctx x e : AST) :
+    eval pLF 1 (kind.domainFrame f ctx x (PErr e)) = PErr kind.error := by
+  cases kind <;> simp only [BinderKind.domainFrame, BinderKind.error, eval,
+    os_tmPi1_err, os_tmLam1_err]
+
+private theorem binder_missing_dot (kind : BinderKind) (f ctx x u : AST)
+    (rest : List LF.Tok) (wrong : ∀ tail, rest ≠ .dot :: tail) :
+    eval pLF 1 (kind.domainFrame f ctx x (Pp u (encToks rest))) = PErr kind.error := by
+  cases kind <;> cases rest with
+  | nil =>
+      simp only [BinderKind.domainFrame, BinderKind.error, eval, encToks,
+        os_tmPi1_nil, os_tmLam1_nil]
+  | cons tok rest =>
+      cases tok <;> first
+        | exact (wrong rest rfl).elim
+        | simp only [BinderKind.domainFrame, BinderKind.error, eval, encToks, encTok,
+            os_tmPi1_pi, os_tmPi1_lam, os_tmPi1_arr, os_tmPi1_colon, os_tmPi1_lp,
+            os_tmPi1_rp, os_tmPi1_type, os_tmPi1_id, os_tmLam1_pi, os_tmLam1_lam,
+            os_tmLam1_arr, os_tmLam1_colon, os_tmLam1_lp, os_tmLam1_rp,
+            os_tmLam1_type, os_tmLam1_id]
+
+private theorem binder_continue (kind : BinderKind) (fuel : Nat) (ctx : List String)
+    (x : String) (raw : AST) (rest : List LF.Tok) :
+    eval pLF 1
+      (kind.domainFrame (peano fuel) (encCtx ctx) (con0 x) (Pp raw (encToks (.dot :: rest)))) =
+      kind.bodyFrame raw (tm (peano fuel) (encCtx (x :: ctx)) (encToks rest)) := by
+  cases kind <;>
+    rw [show encCtx (x :: ctx) = Cons (con0 x) (encCtx ctx) from rfl] <;>
+    simp only [BinderKind.domainFrame, BinderKind.bodyFrame, eval, encToks, encTok,
+      os_tmPi1_dot, os_tmLam1_dot]
+
+private def parseWith (payload : AST → LF.Term → Prop) :
+    Option (LF.Term × List LF.Tok) → AST → Prop
+  | some (term, rest), v => ∃ raw, v = Pp raw (encToks rest) ∧ payload raw term
+  | none, v => ∃ e, v = PErr e
+
+private def firstParseWith (payload : AST → LF.Term → Prop) (guard : AST → Prop)
+    (result : Option (LF.Term × List LF.Tok)) (call : AST) : Prop :=
+  ∃ fuel, parseWith payload result (eval pLF fuel call) ∧
+    ∀ k, k < fuel → guard (eval pLF k call)
+
+private theorem prepend_parser_step {payload : AST → LF.Term → Prop}
+    {guard : AST → Prop} {result : Option (LF.Term × List LF.Tok)} {call next : AST}
+    (step : eval pLF 1 call = next) (admissible : guard call)
+    (tail : firstParseWith payload guard result next) :
+    firstParseWith payload guard result call := by
+  obtain ⟨fuel, readout, guards⟩ := tail
+  refine ⟨1 + fuel, ?_, GuardedEvaluation.eval_guard_append pLF step ?_ guards⟩
+  · simpa only [eval_add, step] using readout
+  · intro k small
+    obtain rfl := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ small)
+    exact admissible
+
+/-- Observe a binder after reading its domain. The same transition preserves
+any licensed trace guard and any payload relation used by the continuation. -/
+private theorem binder_plan (kind : BinderKind) (fuel : Nat) (ctx : List String)
+    (x : String) (tokens : List LF.Tok) {v : AST}
+    {payload : AST → LF.Term → Prop} {guard : AST → Prop}
+    (licensed : ∀ r, guard (kind.domainFrame (peano fuel) (encCtx ctx) (con0 x) r))
+    (domain : parseWith payload (LF.pApp fuel ctx tokens) v)
+    (body : ∀ A rest raw, LF.pApp fuel ctx tokens = some (A, .dot :: rest) →
+      payload raw A → firstParseWith payload guard (binderBody kind fuel ctx x A rest)
+        (kind.bodyFrame raw (tm (peano fuel) (encCtx (x :: ctx)) (encToks rest)))) :
+    firstParseWith payload guard
+      (LF.pTerm (fuel + 1) ctx (kind.token :: .id x :: .colon :: tokens))
+      (kind.domainFrame (peano fuel) (encCtx ctx) (con0 x) v) := by
+  rw [binder_after_domain]
+  cases read : LF.pApp fuel ctx tokens with
+  | none =>
+      rw [read] at domain
+      obtain ⟨error, rfl⟩ := domain
+      exact prepend_parser_step (binder_domain_error _ _ _ _ _) (licensed _)
+        ⟨0, ⟨kind.error, rfl⟩, fun _ smaller => (Nat.not_lt_zero _ smaller).elim⟩
+  | some result =>
+      obtain ⟨A, rest⟩ := result
+      rw [read] at domain
+      obtain ⟨raw, rfl, evidence⟩ := domain
+      by_cases dot : ∃ tail, rest = .dot :: tail
+      · obtain ⟨tail, rfl⟩ := dot
+        exact prepend_parser_step (binder_continue _ _ _ _ _ _) (licensed _)
+          (body A tail raw read evidence)
+      · have wrong : ∀ tail, rest ≠ .dot :: tail := fun tail eq => dot ⟨tail, eq⟩
+        have refused : (match some (A, rest) with
+          | some (A, .dot :: tail) => binderBody kind fuel ctx x A tail
+          | _ => none) = none := by
+          cases rest with
+          | nil => rfl
+          | cons token tail => cases token <;> first | rfl | exact (wrong tail rfl).elim
+        rw [refused]
+        exact prepend_parser_step (binder_missing_dot _ _ _ _ _ _ wrong) (licensed _)
+          ⟨0, ⟨kind.error, rfl⟩, fun _ smaller => (Nat.not_lt_zero _ smaller).elim⟩
+
 theorem tmPi1_matches_first_raw_of_app_result (fuel : Nat) (ctx : List String) (x : String)
     (argToks : List LF.Tok) {v : AST}
     (h : MatchesParseRaw (LF.pApp fuel ctx argToks) v)
@@ -3402,105 +3261,10 @@ theorem tmPi1_matches_first_raw_of_app_result (fuel : Nat) (ctx : List String) (
            | none => none)
           (tmPi2 Araw (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)))) :
     FirstMatchesParseRaw (LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks))
-      (tmPi1 (peano fuel) (encCtx ctx) (con0 x) v) := by
-  cases happ : LF.pApp fuel ctx argToks with
-  | none =>
-      rw [happ] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-        simp [LF.pTerm, happ]]
-      exact first_matches_one (by simp only [eval, os_tmPi1_err])
-        (matches_parse_raw_none (con0 "pi-malformed"))
-        (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x) (PErr e))
-  | some pr =>
-      rcases pr with ⟨A, restAfterA⟩
-      rw [happ] at h
-      rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-            simp [LF.pTerm, happ]]
-          exact first_matches_one (by simp only [eval, encToks, os_tmPi1_nil])
-            (matches_parse_raw_none (con0 "pi-malformed"))
-            (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | dot =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pLF 1
-                  (tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                    (Pp Araw (encToks (.dot :: bodyToks))))
-                  = tmPi2 Araw
-                    (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)) := by
-                rw [show encCtx (x :: ctx) = Cons (con0 x) (encCtx ctx) from rfl]
-                simp only [eval, encToks, encTok, os_tmPi1_dot]
-              rw [show
-                LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks)
-                  =
-                    (match LF.pTerm fuel (x :: ctx) bodyToks with
-                     | some (B, rest) => some (.pi A B, rest)
-                     | none => none) by
-                simp [LF.pTerm, happ]
-                rfl]
-              exact first_matches_prepend hstep
-                (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.dot :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmPi1_pi])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmPi1_lam])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lam :: bodyToks))))
-          | arr =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmPi1_arr])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.arr :: bodyToks))))
-          | colon =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmPi1_colon])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.colon :: bodyToks))))
-          | lpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmPi1_lp])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmPi1_rp])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmPi1_type])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmPi1_id])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.id s :: bodyToks))))
+      (tmPi1 (peano fuel) (encCtx ctx) (con0 x) v) :=
+  binder_plan .pi fuel ctx x argToks
+    (payload := ReducesToEncTerm) (guard := (fun state => ¬ ParserResultShape state))
+    (fun r => not_result_tmPi1 (peano fuel) (encCtx ctx) (con0 x) r) h tail
 
 theorem tmPi1_matches_first_active_of_app_result (fuel : Nat) (ctx : List String)
     (x : String) (argToks : List LF.Tok) {v : AST}
@@ -3513,105 +3277,10 @@ theorem tmPi1_matches_first_active_of_app_result (fuel : Nat) (ctx : List String
            | none => none)
           (tmPi2 Araw (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)))) :
     FirstActiveMatchesParseRaw (LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks))
-      (tmPi1 (peano fuel) (encCtx ctx) (con0 x) v) := by
-  cases happ : LF.pApp fuel ctx argToks with
-  | none =>
-      rw [happ] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-        simp [LF.pTerm, happ]]
-      exact first_active_one (by simp only [eval, os_tmPi1_err])
-        (matches_parse_raw_none (con0 "pi-malformed"))
-        (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x) (PErr e))
-  | some pr =>
-      rcases pr with ⟨A, restAfterA⟩
-      rw [happ] at h
-      rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-            simp [LF.pTerm, happ]]
-          exact first_active_one (by simp only [eval, encToks, os_tmPi1_nil])
-            (matches_parse_raw_none (con0 "pi-malformed"))
-            (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | dot =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pLF 1
-                  (tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                    (Pp Araw (encToks (.dot :: bodyToks))))
-                  = tmPi2 Araw
-                    (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)) := by
-                rw [show encCtx (x :: ctx) = Cons (con0 x) (encCtx ctx) from rfl]
-                simp only [eval, encToks, encTok, os_tmPi1_dot]
-              rw [show
-                LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks)
-                  =
-                    (match LF.pTerm fuel (x :: ctx) bodyToks with
-                     | some (B, rest) => some (.pi A B, rest)
-                     | none => none) by
-                simp [LF.pTerm, happ]
-                rfl]
-              exact first_active_prepend hstep
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.dot :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmPi1_pi])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmPi1_lam])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lam :: bodyToks))))
-          | arr =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmPi1_arr])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.arr :: bodyToks))))
-          | colon =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmPi1_colon])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.colon :: bodyToks))))
-          | lpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmPi1_lp])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmPi1_rp])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmPi1_type])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmPi1_id])
-                (matches_parse_raw_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.id s :: bodyToks))))
+      (tmPi1 (peano fuel) (encCtx ctx) (con0 x) v) :=
+  binder_plan .pi fuel ctx x argToks
+    (payload := ReducesToEncTerm) (guard := ParserActiveShape)
+    (fun r => ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x) r) h tail
 
 theorem tmPi1_matches_first_active_of_app_first_active (fuel : Nat) (ctx : List String)
     (x : String) (argToks : List LF.Tok)
@@ -3646,105 +3315,10 @@ theorem tmLam1_matches_first_raw_of_app_result (fuel : Nat) (ctx : List String) 
            | none => none)
           (tmLam2 Araw (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)))) :
     FirstMatchesParseRaw (LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks))
-      (tmLam1 (peano fuel) (encCtx ctx) (con0 x) v) := by
-  cases happ : LF.pApp fuel ctx argToks with
-  | none =>
-      rw [happ] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-        simp [LF.pTerm, happ]]
-      exact first_matches_one (by simp only [eval, os_tmLam1_err])
-        (matches_parse_raw_none (con0 "lam-malformed"))
-        (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x) (PErr e))
-  | some pr =>
-      rcases pr with ⟨A, restAfterA⟩
-      rw [happ] at h
-      rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-            simp [LF.pTerm, happ]]
-          exact first_matches_one (by simp only [eval, encToks, os_tmLam1_nil])
-            (matches_parse_raw_none (con0 "lam-malformed"))
-            (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | dot =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pLF 1
-                  (tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                    (Pp Araw (encToks (.dot :: bodyToks))))
-                  = tmLam2 Araw
-                    (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)) := by
-                rw [show encCtx (x :: ctx) = Cons (con0 x) (encCtx ctx) from rfl]
-                simp only [eval, encToks, encTok, os_tmLam1_dot]
-              rw [show
-                LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks)
-                  =
-                    (match LF.pTerm fuel (x :: ctx) bodyToks with
-                     | some (b, rest) => some (.lam A b, rest)
-                     | none => none) by
-                simp [LF.pTerm, happ]
-                rfl]
-              exact first_matches_prepend hstep
-                (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.dot :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmLam1_pi])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmLam1_lam])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lam :: bodyToks))))
-          | arr =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmLam1_arr])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.arr :: bodyToks))))
-          | colon =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmLam1_colon])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.colon :: bodyToks))))
-          | lpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmLam1_lp])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmLam1_rp])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmLam1_type])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_tmLam1_id])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.id s :: bodyToks))))
+      (tmLam1 (peano fuel) (encCtx ctx) (con0 x) v) :=
+  binder_plan .lam fuel ctx x argToks
+    (payload := ReducesToEncTerm) (guard := (fun state => ¬ ParserResultShape state))
+    (fun r => not_result_tmLam1 (peano fuel) (encCtx ctx) (con0 x) r) h tail
 
 theorem tmLam1_matches_first_active_of_app_result (fuel : Nat) (ctx : List String)
     (x : String) (argToks : List LF.Tok) {v : AST}
@@ -3757,105 +3331,10 @@ theorem tmLam1_matches_first_active_of_app_result (fuel : Nat) (ctx : List Strin
            | none => none)
           (tmLam2 Araw (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)))) :
     FirstActiveMatchesParseRaw (LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks))
-      (tmLam1 (peano fuel) (encCtx ctx) (con0 x) v) := by
-  cases happ : LF.pApp fuel ctx argToks with
-  | none =>
-      rw [happ] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-        simp [LF.pTerm, happ]]
-      exact first_active_one (by simp only [eval, os_tmLam1_err])
-        (matches_parse_raw_none (con0 "lam-malformed"))
-        (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x) (PErr e))
-  | some pr =>
-      rcases pr with ⟨A, restAfterA⟩
-      rw [happ] at h
-      rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-            simp [LF.pTerm, happ]]
-          exact first_active_one (by simp only [eval, encToks, os_tmLam1_nil])
-            (matches_parse_raw_none (con0 "lam-malformed"))
-            (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | dot =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pLF 1
-                  (tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                    (Pp Araw (encToks (.dot :: bodyToks))))
-                  = tmLam2 Araw
-                    (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)) := by
-                rw [show encCtx (x :: ctx) = Cons (con0 x) (encCtx ctx) from rfl]
-                simp only [eval, encToks, encTok, os_tmLam1_dot]
-              rw [show
-                LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks)
-                  =
-                    (match LF.pTerm fuel (x :: ctx) bodyToks with
-                     | some (b, rest) => some (.lam A b, rest)
-                     | none => none) by
-                simp [LF.pTerm, happ]
-                rfl]
-              exact first_active_prepend hstep
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.dot :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmLam1_pi])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmLam1_lam])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lam :: bodyToks))))
-          | arr =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmLam1_arr])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.arr :: bodyToks))))
-          | colon =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmLam1_colon])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.colon :: bodyToks))))
-          | lpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmLam1_lp])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmLam1_rp])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmLam1_type])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_tmLam1_id])
-                (matches_parse_raw_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.id s :: bodyToks))))
+      (tmLam1 (peano fuel) (encCtx ctx) (con0 x) v) :=
+  binder_plan .lam fuel ctx x argToks
+    (payload := ReducesToEncTerm) (guard := ParserActiveShape)
+    (fun r => ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x) r) h tail
 
 theorem tmLam1_matches_first_active_of_app_first_active (fuel : Nat) (ctx : List String)
     (x : String) (argToks : List LF.Tok)
@@ -3890,105 +3369,10 @@ theorem tmPi1_matches_first_active_shiftable_of_app_result (fuel : Nat) (ctx : L
            | none => none)
           (tmPi2 Araw (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)))) :
     FirstActiveMatchesParseShiftable (LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks))
-      (tmPi1 (peano fuel) (encCtx ctx) (con0 x) v) := by
-  cases happ : LF.pApp fuel ctx argToks with
-  | none =>
-      rw [happ] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-        simp [LF.pTerm, happ]]
-      exact first_active_shiftable_one (by simp only [eval, os_tmPi1_err])
-        (matches_parse_shiftable_none (con0 "pi-malformed"))
-        (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x) (PErr e))
-  | some pr =>
-      rcases pr with ⟨A, restAfterA⟩
-      rw [happ] at h
-      rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-            simp [LF.pTerm, happ]]
-          exact first_active_shiftable_one (by simp only [eval, encToks, os_tmPi1_nil])
-            (matches_parse_shiftable_none (con0 "pi-malformed"))
-            (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | dot =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pLF 1
-                  (tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                    (Pp Araw (encToks (.dot :: bodyToks))))
-                  = tmPi2 Araw
-                    (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)) := by
-                rw [show encCtx (x :: ctx) = Cons (con0 x) (encCtx ctx) from rfl]
-                simp only [eval, encToks, encTok, os_tmPi1_dot]
-              rw [show
-                LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks)
-                  =
-                    (match LF.pTerm fuel (x :: ctx) bodyToks with
-                     | some (B, rest) => some (.pi A B, rest)
-                     | none => none) by
-                simp [LF.pTerm, happ]
-                rfl]
-              exact first_active_shiftable_prepend hstep
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.dot :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmPi1_pi])
-                (matches_parse_shiftable_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmPi1_lam])
-                (matches_parse_shiftable_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lam :: bodyToks))))
-          | arr =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmPi1_arr])
-                (matches_parse_shiftable_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.arr :: bodyToks))))
-          | colon =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmPi1_colon])
-                (matches_parse_shiftable_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.colon :: bodyToks))))
-          | lpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmPi1_lp])
-                (matches_parse_shiftable_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmPi1_rp])
-                (matches_parse_shiftable_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmPi1_type])
-                (matches_parse_shiftable_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pTerm (fuel + 1) ctx (.pi :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmPi1_id])
-                (matches_parse_shiftable_none (con0 "pi-malformed"))
-                (ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.id s :: bodyToks))))
+      (tmPi1 (peano fuel) (encCtx ctx) (con0 x) v) :=
+  binder_plan .pi fuel ctx x argToks
+    (payload := ShiftablePayload) (guard := ParserActiveShape)
+    (fun r => ParserActiveShape.tmPi1 (peano fuel) (encCtx ctx) (con0 x) r) h tail
 
 theorem tmPi1_matches_first_active_shiftable_of_app_first_active (fuel : Nat)
     (ctx : List String) (x : String) (argToks : List LF.Tok)
@@ -4024,105 +3408,10 @@ theorem tmLam1_matches_first_active_shiftable_of_app_result (fuel : Nat) (ctx : 
            | none => none)
           (tmLam2 Araw (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)))) :
     FirstActiveMatchesParseShiftable (LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks))
-      (tmLam1 (peano fuel) (encCtx ctx) (con0 x) v) := by
-  cases happ : LF.pApp fuel ctx argToks with
-  | none =>
-      rw [happ] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-        simp [LF.pTerm, happ]]
-      exact first_active_shiftable_one (by simp only [eval, os_tmLam1_err])
-        (matches_parse_shiftable_none (con0 "lam-malformed"))
-        (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x) (PErr e))
-  | some pr =>
-      rcases pr with ⟨A, restAfterA⟩
-      rw [happ] at h
-      rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-            simp [LF.pTerm, happ]]
-          exact first_active_shiftable_one (by simp only [eval, encToks, os_tmLam1_nil])
-            (matches_parse_shiftable_none (con0 "lam-malformed"))
-            (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | dot =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pLF 1
-                  (tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                    (Pp Araw (encToks (.dot :: bodyToks))))
-                  = tmLam2 Araw
-                    (tm (peano fuel) (encCtx (x :: ctx)) (encToks bodyToks)) := by
-                rw [show encCtx (x :: ctx) = Cons (con0 x) (encCtx ctx) from rfl]
-                simp only [eval, encToks, encTok, os_tmLam1_dot]
-              rw [show
-                LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks)
-                  =
-                    (match LF.pTerm fuel (x :: ctx) bodyToks with
-                     | some (b, rest) => some (.lam A b, rest)
-                     | none => none) by
-                simp [LF.pTerm, happ]
-                rfl]
-              exact first_active_shiftable_prepend hstep
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.dot :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmLam1_pi])
-                (matches_parse_shiftable_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmLam1_lam])
-                (matches_parse_shiftable_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lam :: bodyToks))))
-          | arr =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmLam1_arr])
-                (matches_parse_shiftable_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.arr :: bodyToks))))
-          | colon =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmLam1_colon])
-                (matches_parse_shiftable_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.colon :: bodyToks))))
-          | lpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmLam1_lp])
-                (matches_parse_shiftable_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmLam1_rp])
-                (matches_parse_shiftable_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmLam1_type])
-                (matches_parse_shiftable_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pTerm (fuel + 1) ctx (.lam :: .id x :: .colon :: argToks) = none by
-                simp [LF.pTerm, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_tmLam1_id])
-                (matches_parse_shiftable_none (con0 "lam-malformed"))
-                (ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x)
-                  (Pp Araw (encToks (.id s :: bodyToks))))
+      (tmLam1 (peano fuel) (encCtx ctx) (con0 x) v) :=
+  binder_plan .lam fuel ctx x argToks
+    (payload := ShiftablePayload) (guard := ParserActiveShape)
+    (fun r => ParserActiveShape.tmLam1 (peano fuel) (encCtx ctx) (con0 x) r) h tail
 
 theorem tmLam1_matches_first_active_shiftable_of_app_first_active (fuel : Nat)
     (ctx : List String) (x : String) (argToks : List LF.Tok)
@@ -4147,6 +3436,85 @@ theorem tmLam1_matches_first_active_shiftable_of_app_first_active (fuel : Nat)
     (fun {v} hv =>
       tmLam1_matches_first_active_shiftable_of_app_result fuel ctx x argToks hv tail)
 
+private def arrowBody (fuel : Nat) (ctx : List String) (domain : LF.Term)
+    (tokens : List LF.Tok) : Option (LF.Term × List LF.Tok) :=
+  match LF.pTerm fuel ctx tokens with
+  | some (codomain, rest) => some (.pi domain (LF.shift 0 codomain), rest)
+  | none => none
+
+private def arrowAfterApp (fuel : Nat) (ctx : List String) :
+    Option (LF.Term × List LF.Tok) → Option (LF.Term × List LF.Tok)
+  | some (domain, .arr :: rest) => arrowBody fuel ctx domain rest
+  | result => result
+
+private theorem arrow_after_app (fuel : Nat) (ctx : List String) (tokens : List LF.Tok) :
+    LF.pArrow (fuel + 1) ctx tokens = arrowAfterApp fuel ctx (LF.pApp fuel ctx tokens) := by
+  rw [LF.pArrow]
+  cases LF.pApp fuel ctx tokens with
+  | none => rfl
+  | some result =>
+      obtain ⟨domain, rest⟩ := result
+      cases rest with
+      | nil => rfl
+      | cons token tail => cases token <;> rfl
+
+private theorem arrow_stop (fuel : Nat) (ctx : List String) (domain : LF.Term)
+    (raw : AST) (rest : List LF.Tok) (other : ∀ tail, rest ≠ .arr :: tail) :
+    arrowAfterApp fuel ctx (some (domain, rest)) = some (domain, rest) ∧
+      eval pLF 1 (arK (peano fuel) (encCtx ctx) (Pp raw (encToks rest))) =
+        Pp raw (encToks rest) := by
+  cases rest with
+  | nil => exact ⟨rfl, by simp only [eval, encToks, os_arK_nil]⟩
+  | cons token tail =>
+      cases token <;> first
+        | exact (other tail rfl).elim
+        | exact ⟨rfl, by simp only [eval, encToks, encTok, os_arK_pi, os_arK_lam,
+            os_arK_colon, os_arK_dot, os_arK_lp, os_arK_rp, os_arK_type, os_arK_id]⟩
+
+/-- The arrow frame propagates an error, preserves an unconsumed suffix, or
+continues on the codomain. Each observation supplies its rules for these steps. -/
+private theorem arrow_continuation (fuel : Nat) (ctx : List String) (tokens : List LF.Tok)
+    {value : AST} {payload : AST → LF.Term → Prop}
+    {observe : Option (LF.Term × List LF.Tok) → AST → Prop}
+    (terminal : ∀ {result v}, parseWith payload result v → observe result v)
+    (prepend : ∀ {result v next}, eval pLF 1 (arK (peano fuel) (encCtx ctx) v) = next →
+      observe result next → observe result (arK (peano fuel) (encCtx ctx) v))
+    (app : parseWith payload (LF.pApp fuel ctx tokens) value)
+    (body : ∀ domain rest raw, LF.pApp fuel ctx tokens = some (domain, .arr :: rest) →
+      payload raw domain → observe (arrowBody fuel ctx domain rest)
+        (arK2 raw (tm (peano fuel) (encCtx ctx) (encToks rest)))) :
+    observe (LF.pArrow (fuel + 1) ctx tokens) (arK (peano fuel) (encCtx ctx) value) := by
+  rw [arrow_after_app]
+  cases read : LF.pApp fuel ctx tokens with
+  | none =>
+      rw [read] at app
+      obtain ⟨error, rfl⟩ := app
+      exact prepend (by simp only [eval, os_arK_err]) (terminal ⟨error, rfl⟩)
+  | some result =>
+      obtain ⟨domain, rest⟩ := result
+      rw [read] at app
+      obtain ⟨raw, rfl, evidence⟩ := app
+      by_cases more : ∃ tail, rest = .arr :: tail
+      · obtain ⟨tail, rfl⟩ := more
+        exact prepend (by simp only [eval, encToks, encTok, os_arK_arr])
+          (body domain tail raw read evidence)
+      · obtain ⟨readout, step⟩ := arrow_stop fuel ctx domain raw rest
+          (fun tail eq => more ⟨tail, eq⟩)
+        rw [readout]
+        exact prepend step (terminal ⟨raw, rfl, evidence⟩)
+
+example (fuel : Nat) (ctx : List String) (domain : LF.Term) (raw : AST) (rest : List LF.Tok) :
+    arrowAfterApp fuel ctx (some (domain, .dot :: rest)) = some (domain, .dot :: rest) ∧
+      eval pLF 1 (arK (peano fuel) (encCtx ctx) (Pp raw (encToks (.dot :: rest)))) =
+        Pp raw (encToks (.dot :: rest)) :=
+  arrow_stop fuel ctx domain raw (.dot :: rest) (fun _ eq => by cases eq)
+
+example (fuel : Nat) (ctx : List String) (raw : AST) (rest : List LF.Tok) :
+    ¬ ParserResultShape
+      (eval pLF 1 (arK (peano fuel) (encCtx ctx) (Pp raw (encToks (.arr :: rest))))) := by
+  simpa only [eval, encToks, encTok, os_arK_arr] using
+    not_result_arK2 raw (tm (peano fuel) (encCtx ctx) (encToks rest))
+
 theorem arK_matches_raw_of_app_result (fuel : Nat) (ctx : List String) (toks : List LF.Tok)
     {v : AST}
     (h : MatchesParseRaw (LF.pApp fuel ctx toks) v)
@@ -4158,93 +3526,13 @@ theorem arK_matches_raw_of_app_result (fuel : Nat) (ctx : List String) (toks : L
            | none => none)
           (eval pLF N (arK2 Araw (tm (peano fuel) (encCtx ctx) (encToks bodyToks))))) :
     ∃ N, MatchesParseRaw (LF.pArrow (fuel + 1) ctx toks)
-      (eval pLF N (arK (peano fuel) (encCtx ctx) v)) := by
-  cases happ : LF.pApp fuel ctx toks with
-  | none =>
-      rw [happ] at h
-      rcases h with ⟨e, rfl⟩
-      refine ⟨1, ?_⟩
-      rw [show LF.pArrow (fuel + 1) ctx toks = none by simp [LF.pArrow, happ]]
-      simp only [eval, os_arK_err]
-      exact matches_parse_raw_none e
-  | some pr =>
-      rcases pr with ⟨A, restAfterA⟩
-      rw [happ] at h
-      rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          refine ⟨1, ?_⟩
-          rw [show LF.pArrow (fuel + 1) ctx toks = some (A, []) by simp [LF.pArrow, happ]]
-          simp only [eval, encToks, os_arK_nil]
-          exact matches_parse_raw_some_of_reduces [] hA
-      | cons tok bodyToks =>
-          cases tok with
-          | arr =>
-              obtain ⟨Ntail, htail⟩ := tail A bodyToks Araw happ hA
-              have hstep : eval pLF 1
-                  (arK (peano fuel) (encCtx ctx) (Pp Araw (encToks (.arr :: bodyToks))))
-                  = arK2 Araw (tm (peano fuel) (encCtx ctx) (encToks bodyToks)) := by
-                simp only [eval, encToks, encTok, os_arK_arr]
-              have htotal := eval_trans pLF 1 Ntail _ _ _ hstep rfl
-              refine ⟨1 + Ntail, ?_⟩
-              rw [htotal]
-              rw [show
-                LF.pArrow (fuel + 1) ctx toks
-                  =
-                    (match LF.pTerm fuel ctx bodyToks with
-                     | some (B, rest) => some (.pi A (LF.shift 0 B), rest)
-                     | none => none) by
-                simp [LF.pArrow, happ]
-                rfl]
-              exact htail
-          | pi =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .pi :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              simp only [eval, encToks, encTok, os_arK_pi]
-              exact matches_parse_raw_some_of_reduces (.pi :: bodyToks) hA
-          | lam =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .lam :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              simp only [eval, encToks, encTok, os_arK_lam]
-              exact matches_parse_raw_some_of_reduces (.lam :: bodyToks) hA
-          | colon =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .colon :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              simp only [eval, encToks, encTok, os_arK_colon]
-              exact matches_parse_raw_some_of_reduces (.colon :: bodyToks) hA
-          | dot =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .dot :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              simp only [eval, encToks, encTok, os_arK_dot]
-              exact matches_parse_raw_some_of_reduces (.dot :: bodyToks) hA
-          | lpar =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .lpar :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              simp only [eval, encToks, encTok, os_arK_lp]
-              exact matches_parse_raw_some_of_reduces (.lpar :: bodyToks) hA
-          | rpar =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .rpar :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              simp only [eval, encToks, encTok, os_arK_rp]
-              exact matches_parse_raw_some_of_reduces (.rpar :: bodyToks) hA
-          | type =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .type :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              simp only [eval, encToks, encTok, os_arK_type]
-              exact matches_parse_raw_some_of_reduces (.type :: bodyToks) hA
-          | id s =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .id s :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              simp only [eval, encToks, encTok, os_arK_id]
-              exact matches_parse_raw_some_of_reduces (.id s :: bodyToks) hA
+      (eval pLF N (arK (peano fuel) (encCtx ctx) v)) :=
+  arrow_continuation fuel ctx toks
+    (payload := ReducesToEncTerm)
+    (observe := fun result call => ∃ N, MatchesParseRaw result (eval pLF N call))
+    (fun matched => ⟨0, matched⟩)
+    (fun step ⟨N, readout⟩ => ⟨1 + N, by simpa only [eval_add, step] using readout⟩)
+    h tail
 
 theorem arK_matches_first_raw_of_app_result (fuel : Nat) (ctx : List String) (toks : List LF.Tok)
     {v : AST}
@@ -4257,100 +3545,12 @@ theorem arK_matches_first_raw_of_app_result (fuel : Nat) (ctx : List String) (to
            | none => none)
           (arK2 Araw (tm (peano fuel) (encCtx ctx) (encToks bodyToks)))) :
     FirstMatchesParseRaw (LF.pArrow (fuel + 1) ctx toks)
-      (arK (peano fuel) (encCtx ctx) v) := by
-  cases happ : LF.pApp fuel ctx toks with
-  | none =>
-      rw [happ] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pArrow (fuel + 1) ctx toks = none by simp [LF.pArrow, happ]]
-      exact first_matches_one (by simp only [eval, os_arK_err])
-        (matches_parse_raw_none e)
-        (not_result_arK (peano fuel) (encCtx ctx) (PErr e))
-  | some pr =>
-      rcases pr with ⟨A, restAfterA⟩
-      rw [happ] at h
-      rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pArrow (fuel + 1) ctx toks = some (A, []) by simp [LF.pArrow, happ]]
-          exact first_matches_one (by simp only [eval, encToks, os_arK_nil])
-            (matches_parse_raw_some_of_reduces [] hA)
-            (not_result_arK (peano fuel) (encCtx ctx) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | arr =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pLF 1
-                  (arK (peano fuel) (encCtx ctx) (Pp Araw (encToks (.arr :: bodyToks))))
-                  = arK2 Araw (tm (peano fuel) (encCtx ctx) (encToks bodyToks)) := by
-                simp only [eval, encToks, encTok, os_arK_arr]
-              rw [show
-                LF.pArrow (fuel + 1) ctx toks
-                  =
-                    (match LF.pTerm fuel ctx bodyToks with
-                     | some (B, rest) => some (.pi A (LF.shift 0 B), rest)
-                     | none => none) by
-                simp [LF.pArrow, happ]
-                rfl]
-              exact first_matches_prepend hstep
-                (not_result_arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.arr :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .pi :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_arK_pi])
-                (matches_parse_raw_some_of_reduces (.pi :: bodyToks) hA)
-                (not_result_arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .lam :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_arK_lam])
-                (matches_parse_raw_some_of_reduces (.lam :: bodyToks) hA)
-                (not_result_arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.lam :: bodyToks))))
-          | colon =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .colon :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_arK_colon])
-                (matches_parse_raw_some_of_reduces (.colon :: bodyToks) hA)
-                (not_result_arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.colon :: bodyToks))))
-          | dot =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .dot :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_arK_dot])
-                (matches_parse_raw_some_of_reduces (.dot :: bodyToks) hA)
-                (not_result_arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.dot :: bodyToks))))
-          | lpar =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .lpar :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_arK_lp])
-                (matches_parse_raw_some_of_reduces (.lpar :: bodyToks) hA)
-                (not_result_arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .rpar :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_arK_rp])
-                (matches_parse_raw_some_of_reduces (.rpar :: bodyToks) hA)
-                (not_result_arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .type :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_arK_type])
-                (matches_parse_raw_some_of_reduces (.type :: bodyToks) hA)
-                (not_result_arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .id s :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_arK_id])
-                (matches_parse_raw_some_of_reduces (.id s :: bodyToks) hA)
-                (not_result_arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.id s :: bodyToks))))
+      (arK (peano fuel) (encCtx ctx) v) :=
+  arrow_continuation fuel ctx toks
+    (payload := ReducesToEncTerm) (observe := FirstMatchesParseRaw)
+    first_matches_zero
+    (fun step => first_matches_prepend step (not_result_arK (peano fuel) (encCtx ctx) _))
+    h tail
 
 theorem arK_matches_first_active_of_app_result (fuel : Nat) (ctx : List String)
     (toks : List LF.Tok) {v : AST}
@@ -4363,100 +3563,12 @@ theorem arK_matches_first_active_of_app_result (fuel : Nat) (ctx : List String)
            | none => none)
           (arK2 Araw (tm (peano fuel) (encCtx ctx) (encToks bodyToks)))) :
     FirstActiveMatchesParseRaw (LF.pArrow (fuel + 1) ctx toks)
-      (arK (peano fuel) (encCtx ctx) v) := by
-  cases happ : LF.pApp fuel ctx toks with
-  | none =>
-      rw [happ] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pArrow (fuel + 1) ctx toks = none by simp [LF.pArrow, happ]]
-      exact first_active_one (by simp only [eval, os_arK_err])
-        (matches_parse_raw_none e)
-        (ParserActiveShape.arK (peano fuel) (encCtx ctx) (PErr e))
-  | some pr =>
-      rcases pr with ⟨A, restAfterA⟩
-      rw [happ] at h
-      rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pArrow (fuel + 1) ctx toks = some (A, []) by simp [LF.pArrow, happ]]
-          exact first_active_one (by simp only [eval, encToks, os_arK_nil])
-            (matches_parse_raw_some_of_reduces [] hA)
-            (ParserActiveShape.arK (peano fuel) (encCtx ctx) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | arr =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pLF 1
-                  (arK (peano fuel) (encCtx ctx) (Pp Araw (encToks (.arr :: bodyToks))))
-                  = arK2 Araw (tm (peano fuel) (encCtx ctx) (encToks bodyToks)) := by
-                simp only [eval, encToks, encTok, os_arK_arr]
-              rw [show
-                LF.pArrow (fuel + 1) ctx toks
-                  =
-                    (match LF.pTerm fuel ctx bodyToks with
-                     | some (B, rest) => some (.pi A (LF.shift 0 B), rest)
-                     | none => none) by
-                simp [LF.pArrow, happ]
-                rfl]
-              exact first_active_prepend hstep
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.arr :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .pi :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_arK_pi])
-                (matches_parse_raw_some_of_reduces (.pi :: bodyToks) hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .lam :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_arK_lam])
-                (matches_parse_raw_some_of_reduces (.lam :: bodyToks) hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.lam :: bodyToks))))
-          | colon =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .colon :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_arK_colon])
-                (matches_parse_raw_some_of_reduces (.colon :: bodyToks) hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.colon :: bodyToks))))
-          | dot =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .dot :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_arK_dot])
-                (matches_parse_raw_some_of_reduces (.dot :: bodyToks) hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.dot :: bodyToks))))
-          | lpar =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .lpar :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_arK_lp])
-                (matches_parse_raw_some_of_reduces (.lpar :: bodyToks) hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .rpar :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_arK_rp])
-                (matches_parse_raw_some_of_reduces (.rpar :: bodyToks) hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .type :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_arK_type])
-                (matches_parse_raw_some_of_reduces (.type :: bodyToks) hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .id s :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_arK_id])
-                (matches_parse_raw_some_of_reduces (.id s :: bodyToks) hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.id s :: bodyToks))))
+      (arK (peano fuel) (encCtx ctx) v) :=
+  arrow_continuation fuel ctx toks
+    (payload := ReducesToEncTerm) (observe := FirstActiveMatchesParseRaw)
+    first_active_zero
+    (fun step => first_active_prepend step (ParserActiveShape.arK (peano fuel) (encCtx ctx) _))
+    h tail
 
 theorem arrow_succ_first_active_of_app_term (fuel : Nat) (ctx : List String)
     (toks : List LF.Tok)
@@ -4499,100 +3611,12 @@ theorem arK_matches_first_active_shiftable_of_app_result (fuel : Nat)
            | none => none)
           (arK2 Araw (tm (peano fuel) (encCtx ctx) (encToks bodyToks)))) :
     FirstActiveMatchesParseShiftable (LF.pArrow (fuel + 1) ctx toks)
-      (arK (peano fuel) (encCtx ctx) v) := by
-  cases happ : LF.pApp fuel ctx toks with
-  | none =>
-      rw [happ] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pArrow (fuel + 1) ctx toks = none by simp [LF.pArrow, happ]]
-      exact first_active_shiftable_one (by simp only [eval, os_arK_err])
-        (matches_parse_shiftable_none e)
-        (ParserActiveShape.arK (peano fuel) (encCtx ctx) (PErr e))
-  | some pr =>
-      rcases pr with ⟨A, restAfterA⟩
-      rw [happ] at h
-      rcases h with ⟨Araw, rfl, hA⟩
-      cases restAfterA with
-      | nil =>
-          rw [show LF.pArrow (fuel + 1) ctx toks = some (A, []) by simp [LF.pArrow, happ]]
-          exact first_active_shiftable_one (by simp only [eval, encToks, os_arK_nil])
-            (matches_parse_shiftable_some_of_payload hA)
-            (ParserActiveShape.arK (peano fuel) (encCtx ctx) (Pp Araw Nil))
-      | cons tok bodyToks =>
-          cases tok with
-          | arr =>
-              obtain htail := tail A bodyToks Araw happ hA
-              have hstep : eval pLF 1
-                  (arK (peano fuel) (encCtx ctx) (Pp Araw (encToks (.arr :: bodyToks))))
-                  = arK2 Araw (tm (peano fuel) (encCtx ctx) (encToks bodyToks)) := by
-                simp only [eval, encToks, encTok, os_arK_arr]
-              rw [show
-                LF.pArrow (fuel + 1) ctx toks
-                  =
-                    (match LF.pTerm fuel ctx bodyToks with
-                     | some (B, rest) => some (.pi A (LF.shift 0 B), rest)
-                     | none => none) by
-                simp [LF.pArrow, happ]
-                rfl]
-              exact first_active_shiftable_prepend hstep
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.arr :: bodyToks)))) htail
-          | pi =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .pi :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_arK_pi])
-                (matches_parse_shiftable_some_of_payload hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.pi :: bodyToks))))
-          | lam =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .lam :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_arK_lam])
-                (matches_parse_shiftable_some_of_payload hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.lam :: bodyToks))))
-          | colon =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .colon :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_arK_colon])
-                (matches_parse_shiftable_some_of_payload hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.colon :: bodyToks))))
-          | dot =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .dot :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_arK_dot])
-                (matches_parse_shiftable_some_of_payload hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.dot :: bodyToks))))
-          | lpar =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .lpar :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_arK_lp])
-                (matches_parse_shiftable_some_of_payload hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.lpar :: bodyToks))))
-          | rpar =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .rpar :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_arK_rp])
-                (matches_parse_shiftable_some_of_payload hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.rpar :: bodyToks))))
-          | type =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .type :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_arK_type])
-                (matches_parse_shiftable_some_of_payload hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.type :: bodyToks))))
-          | id s =>
-              rw [show LF.pArrow (fuel + 1) ctx toks = some (A, .id s :: bodyToks) by
-                simp [LF.pArrow, happ]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_arK_id])
-                (matches_parse_shiftable_some_of_payload hA)
-                (ParserActiveShape.arK (peano fuel) (encCtx ctx)
-                  (Pp Araw (encToks (.id s :: bodyToks))))
+      (arK (peano fuel) (encCtx ctx) v) :=
+  arrow_continuation fuel ctx toks
+    (payload := ShiftablePayload) (observe := FirstActiveMatchesParseShiftable)
+    first_active_shiftable_zero
+    (fun step => first_active_shiftable_prepend step (ParserActiveShape.arK (peano fuel) (encCtx ctx) _))
+    h tail
 
 theorem arrow_succ_first_active_shiftable_of_app_term (fuel : Nat) (ctx : List String)
     (toks : List LF.Tok)
@@ -4871,76 +3895,62 @@ theorem atom_lpar_no_fuel_raw_matches (ctx : List String) (rest : List LF.Tok) :
   obtain ⟨N, hN⟩ := atom_lpar_no_fuel_matches ctx rest
   exact ⟨N, matches_parse_to_raw hN⟩
 
+private def closeParen : Option (LF.Term × List LF.Tok) → Option (LF.Term × List LF.Tok)
+  | some (term, .rpar :: rest) => some (term, rest)
+  | _ => none
+
+private theorem atom_after_lpar (fuel : Nat) (ctx : List String) (tokens : List LF.Tok) :
+    LF.pAtom (fuel + 1) ctx (.lpar :: tokens) = closeParen (LF.pTerm fuel ctx tokens) := by
+  rw [LF.pAtom] <;> rfl
+
+/-- Replay the closing delimiter, preserving the raw payload and the exact
+unused tokens. A malformed inner result takes the parser's refusal step. -/
+private theorem close_paren_readout (fuel ctx : AST)
+    (parsed : Option (LF.Term × List LF.Tok)) {value : AST} {payload : AST → LF.Term → Prop}
+    (inner : parseWith payload parsed value) :
+    parseWith payload (closeParen parsed) (eval pLF 1 (atLPk fuel ctx value)) := by
+  have malformed : parseWith payload none (PErr (con0 "paren-malformed")) := ⟨_, rfl⟩
+  cases parsed with
+  | none =>
+      obtain ⟨err, rfl⟩ := inner
+      simpa only [closeParen, eval, os_atLPk_err] using malformed
+  | some pair =>
+      obtain ⟨term, rest⟩ := pair
+      obtain ⟨raw, rfl, hraw⟩ := inner
+      cases rest with
+      | nil =>
+          simpa only [closeParen, eval, encToks, os_atLPk_nil] using malformed
+      | cons delimiter suffix =>
+          cases delimiter
+          case rpar =>
+            simp only [closeParen, eval, encToks, encTok, os_atLPk_rp]
+            exact ⟨raw, rfl, hraw⟩
+          all_goals
+            simpa only [closeParen, eval, encToks, encTok, os_atLPk_pi, os_atLPk_lam,
+              os_atLPk_arr, os_atLPk_colon, os_atLPk_dot, os_atLPk_lp, os_atLPk_type,
+              os_atLPk_id] using malformed
+
+private theorem parenthesis_readout (fuel : Nat) (ctx : List String) (tokens : List LF.Tok)
+    {value : AST} {payload : AST → LF.Term → Prop}
+    (inner : parseWith payload (LF.pTerm fuel ctx tokens) value) :
+    parseWith payload (LF.pAtom (fuel + 1) ctx (.lpar :: tokens))
+      (eval pLF 1 (atLPk (peano fuel) (encCtx ctx) value)) := by
+  rw [atom_after_lpar]
+  exact close_paren_readout _ _ _ inner
+
+example (fuel ctx raw : AST) (rest : List LF.Tok) :
+    eval pLF 1 (atLPk fuel ctx (Pp raw (encToks (.rpar :: rest)))) = Pp raw (encToks rest) := by
+  simp only [eval, encToks, encTok, os_atLPk_rp]
+
+example (fuel ctx raw : AST) (rest : List LF.Tok) :
+    eval pLF 1 (atLPk fuel ctx (Pp raw (encToks (.dot :: rest)))) = PErr (con0 "paren-malformed") := by
+  simp only [eval, encToks, encTok, os_atLPk_dot]
+
 theorem atLPk_matches_raw_of_term_result (fuel : Nat) (ctx : List String) (rest : List LF.Tok)
     {v : AST} (h : MatchesParseRaw (LF.pTerm fuel ctx rest) v) :
     ∃ N, MatchesParseRaw (LF.pAtom (fuel + 1) ctx (.lpar :: rest))
-      (eval pLF N (atLPk (peano fuel) (encCtx ctx) v)) := by
-  cases hterm : LF.pTerm fuel ctx rest with
-  | none =>
-      rw [hterm] at h
-      rcases h with ⟨e, rfl⟩
-      refine ⟨1, ?_⟩
-      rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-      simp only [eval, os_atLPk_err]
-      exact matches_parse_raw_none (con0 "paren-malformed")
-  | some pr =>
-      rcases pr with ⟨t, rest'⟩
-      rw [hterm] at h
-      rcases h with ⟨u, rfl, hu⟩
-      cases rest' with
-      | nil =>
-          refine ⟨1, ?_⟩
-          rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-          simp only [eval, encToks, os_atLPk_nil]
-          exact matches_parse_raw_none (con0 "paren-malformed")
-      | cons tok rest2 =>
-          cases tok with
-          | rpar =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = some (t, rest2) by
-                simp [LF.pAtom, hterm]]
-              simp only [eval, encToks, encTok, os_atLPk_rp]
-              exact matches_parse_raw_some_of_reduces rest2 hu
-          | pi =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              simp only [eval, encToks, encTok, os_atLPk_pi]
-              exact matches_parse_raw_none (con0 "paren-malformed")
-          | lam =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              simp only [eval, encToks, encTok, os_atLPk_lam]
-              exact matches_parse_raw_none (con0 "paren-malformed")
-          | arr =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              simp only [eval, encToks, encTok, os_atLPk_arr]
-              exact matches_parse_raw_none (con0 "paren-malformed")
-          | colon =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              simp only [eval, encToks, encTok, os_atLPk_colon]
-              exact matches_parse_raw_none (con0 "paren-malformed")
-          | dot =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              simp only [eval, encToks, encTok, os_atLPk_dot]
-              exact matches_parse_raw_none (con0 "paren-malformed")
-          | lpar =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              simp only [eval, encToks, encTok, os_atLPk_lp]
-              exact matches_parse_raw_none (con0 "paren-malformed")
-          | type =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              simp only [eval, encToks, encTok, os_atLPk_type]
-              exact matches_parse_raw_none (con0 "paren-malformed")
-          | id s =>
-              refine ⟨1, ?_⟩
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              simp only [eval, encToks, encTok, os_atLPk_id]
-              exact matches_parse_raw_none (con0 "paren-malformed")
+      (eval pLF N (atLPk (peano fuel) (encCtx ctx) v)) :=
+  ⟨1, parenthesis_readout fuel ctx rest (payload := ReducesToEncTerm) h⟩
 
 theorem atLPk_matches_raw_of_term_first_active (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok)
@@ -4977,153 +3987,16 @@ theorem atom_lpar_raw_of_term_first_active (fuel : Nat) (ctx : List String)
 theorem atLPk_matches_first_raw_of_term_result (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok) {v : AST} (h : MatchesParseRaw (LF.pTerm fuel ctx rest) v) :
     FirstMatchesParseRaw (LF.pAtom (fuel + 1) ctx (.lpar :: rest))
-      (atLPk (peano fuel) (encCtx ctx) v) := by
-  cases hterm : LF.pTerm fuel ctx rest with
-  | none =>
-      rw [hterm] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-      exact first_matches_one (by simp only [eval, os_atLPk_err])
-        (matches_parse_raw_none (con0 "paren-malformed"))
-        (not_result_atLPk (peano fuel) (encCtx ctx) (PErr e))
-  | some pr =>
-      rcases pr with ⟨t, rest'⟩
-      rw [hterm] at h
-      rcases h with ⟨u, rfl, hu⟩
-      cases rest' with
-      | nil =>
-          rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-          exact first_matches_one (by simp only [eval, encToks, os_atLPk_nil])
-            (matches_parse_raw_none (con0 "paren-malformed"))
-            (not_result_atLPk (peano fuel) (encCtx ctx) (Pp u Nil))
-      | cons tok rest2 =>
-          cases tok with
-          | rpar =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = some (t, rest2) by
-                simp [LF.pAtom, hterm]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_atLPk_rp])
-                (matches_parse_raw_some_of_reduces rest2 hu)
-                (not_result_atLPk (peano fuel) (encCtx ctx) (Pp u (encToks (.rpar :: rest2))))
-          | pi =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_atLPk_pi])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (not_result_atLPk (peano fuel) (encCtx ctx) (Pp u (encToks (.pi :: rest2))))
-          | lam =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_atLPk_lam])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (not_result_atLPk (peano fuel) (encCtx ctx) (Pp u (encToks (.lam :: rest2))))
-          | arr =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_atLPk_arr])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (not_result_atLPk (peano fuel) (encCtx ctx) (Pp u (encToks (.arr :: rest2))))
-          | colon =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_atLPk_colon])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (not_result_atLPk (peano fuel) (encCtx ctx) (Pp u (encToks (.colon :: rest2))))
-          | dot =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_atLPk_dot])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (not_result_atLPk (peano fuel) (encCtx ctx) (Pp u (encToks (.dot :: rest2))))
-          | lpar =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_atLPk_lp])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (not_result_atLPk (peano fuel) (encCtx ctx) (Pp u (encToks (.lpar :: rest2))))
-          | type =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_atLPk_type])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (not_result_atLPk (peano fuel) (encCtx ctx) (Pp u (encToks (.type :: rest2))))
-          | id s =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_matches_one (by simp only [eval, encToks, encTok, os_atLPk_id])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (not_result_atLPk (peano fuel) (encCtx ctx) (Pp u (encToks (.id s :: rest2))))
+      (atLPk (peano fuel) (encCtx ctx) v) :=
+  first_matches_one rfl (parenthesis_readout fuel ctx rest (payload := ReducesToEncTerm) h)
+    (not_result_atLPk (peano fuel) (encCtx ctx) v)
 
 theorem atLPk_matches_first_active_of_term_result (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok) {v : AST} (h : MatchesParseRaw (LF.pTerm fuel ctx rest) v) :
     FirstActiveMatchesParseRaw (LF.pAtom (fuel + 1) ctx (.lpar :: rest))
-      (atLPk (peano fuel) (encCtx ctx) v) := by
-  cases hterm : LF.pTerm fuel ctx rest with
-  | none =>
-      rw [hterm] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-      exact first_active_one (by simp only [eval, os_atLPk_err])
-        (matches_parse_raw_none (con0 "paren-malformed"))
-        (ParserActiveShape.atLPk (peano fuel) (encCtx ctx) (PErr e))
-  | some pr =>
-      rcases pr with ⟨t, rest'⟩
-      rw [hterm] at h
-      rcases h with ⟨u, rfl, hu⟩
-      cases rest' with
-      | nil =>
-          rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-          exact first_active_one (by simp only [eval, encToks, os_atLPk_nil])
-            (matches_parse_raw_none (con0 "paren-malformed"))
-            (ParserActiveShape.atLPk (peano fuel) (encCtx ctx) (Pp u Nil))
-      | cons tok rest2 =>
-          cases tok with
-          | rpar =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = some (t, rest2) by
-                simp [LF.pAtom, hterm]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_atLPk_rp])
-                (matches_parse_raw_some_of_reduces rest2 hu)
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.rpar :: rest2))))
-          | pi =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_atLPk_pi])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.pi :: rest2))))
-          | lam =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_atLPk_lam])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.lam :: rest2))))
-          | arr =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_atLPk_arr])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.arr :: rest2))))
-          | colon =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_atLPk_colon])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.colon :: rest2))))
-          | dot =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_atLPk_dot])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.dot :: rest2))))
-          | lpar =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_atLPk_lp])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.lpar :: rest2))))
-          | type =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_atLPk_type])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.type :: rest2))))
-          | id s =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_one (by simp only [eval, encToks, encTok, os_atLPk_id])
-                (matches_parse_raw_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.id s :: rest2))))
+      (atLPk (peano fuel) (encCtx ctx) v) :=
+  first_active_one rfl (parenthesis_readout fuel ctx rest (payload := ReducesToEncTerm) h)
+    (ParserActiveShape.atLPk (peano fuel) (encCtx ctx) v)
 
 theorem atLPk_matches_first_active_of_term_first_active (fuel : Nat) (ctx : List String)
     (rest : List LF.Tok)
@@ -5544,82 +4417,9 @@ theorem atLPk_matches_first_active_shiftable_of_term_result (fuel : Nat)
     (ctx : List String) (rest : List LF.Tok) {v : AST}
     (h : MatchesParseShiftable (LF.pTerm fuel ctx rest) v) :
     FirstActiveMatchesParseShiftable (LF.pAtom (fuel + 1) ctx (.lpar :: rest))
-      (atLPk (peano fuel) (encCtx ctx) v) := by
-  cases hterm : LF.pTerm fuel ctx rest with
-  | none =>
-      rw [hterm] at h
-      rcases h with ⟨e, rfl⟩
-      rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-      exact first_active_shiftable_one (by simp only [eval, os_atLPk_err])
-        (matches_parse_shiftable_none (con0 "paren-malformed"))
-        (ParserActiveShape.atLPk (peano fuel) (encCtx ctx) (PErr e))
-  | some pr =>
-      rcases pr with ⟨t, rest'⟩
-      rw [hterm] at h
-      rcases h with ⟨u, rfl, hu⟩
-      cases rest' with
-      | nil =>
-          rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-          exact first_active_shiftable_one (by simp only [eval, encToks, os_atLPk_nil])
-            (matches_parse_shiftable_none (con0 "paren-malformed"))
-            (ParserActiveShape.atLPk (peano fuel) (encCtx ctx) (Pp u Nil))
-      | cons tok rest2 =>
-          cases tok with
-          | rpar =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = some (t, rest2) by
-                simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_atLPk_rp])
-                (matches_parse_shiftable_some_of_payload hu)
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.rpar :: rest2))))
-          | pi =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_atLPk_pi])
-                (matches_parse_shiftable_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.pi :: rest2))))
-          | lam =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_atLPk_lam])
-                (matches_parse_shiftable_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.lam :: rest2))))
-          | arr =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_atLPk_arr])
-                (matches_parse_shiftable_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.arr :: rest2))))
-          | colon =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_atLPk_colon])
-                (matches_parse_shiftable_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.colon :: rest2))))
-          | dot =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_atLPk_dot])
-                (matches_parse_shiftable_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.dot :: rest2))))
-          | lpar =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_atLPk_lp])
-                (matches_parse_shiftable_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.lpar :: rest2))))
-          | type =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_atLPk_type])
-                (matches_parse_shiftable_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.type :: rest2))))
-          | id s =>
-              rw [show LF.pAtom (fuel + 1) ctx (.lpar :: rest) = none by simp [LF.pAtom, hterm]]
-              exact first_active_shiftable_one (by simp only [eval, encToks, encTok, os_atLPk_id])
-                (matches_parse_shiftable_none (con0 "paren-malformed"))
-                (ParserActiveShape.atLPk (peano fuel) (encCtx ctx)
-                  (Pp u (encToks (.id s :: rest2))))
+      (atLPk (peano fuel) (encCtx ctx) v) :=
+  first_active_shiftable_one rfl (parenthesis_readout fuel ctx rest (payload := ShiftablePayload) h)
+    (ParserActiveShape.atLPk (peano fuel) (encCtx ctx) v)
 
 theorem atLPk_matches_first_active_shiftable_of_term_first_active (fuel : Nat)
     (ctx : List String) (rest : List LF.Tok)

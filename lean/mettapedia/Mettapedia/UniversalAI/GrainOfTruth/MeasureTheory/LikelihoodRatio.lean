@@ -1,13 +1,15 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PolicyFactorization
-import Mathlib.Probability.Martingale.Basic
-import Mathlib.Probability.Martingale.Convergence
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Data.Set.Finite.Range
-import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PolicyFactorization
+public import Mathlib.Probability.Martingale.Basic
+public import Mathlib.Probability.Martingale.Convergence
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Data.Set.Finite.Range
+public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Phase 2: Likelihood Ratio as Supermartingale
@@ -47,14 +49,16 @@ decrease our belief in P (on average), never increase it.
 - Leike (2016). PhD Thesis, Chapter 7
 -/
 
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.LikelihoodRatio
 
-open MeasureTheory ProbabilityTheory Real
+open ProbabilityTheory Real
 open Mettapedia.UniversalAI.BayesianAgents
-open Mettapedia.UniversalAI.GrainOfTruth.FixedPoint
+open Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
 open Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
 open Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PolicyFactorization
-open scoped ENNReal NNReal MeasureTheory
+open scoped ENNReal NNReal
 
 /-! ## Support Condition
 
@@ -597,7 +601,7 @@ theorem logLikelihoodRatio_decomposition_ae (ν ν_star : Environment) (t : ℕ)
       have h_star_toReal_ne0 :
           (historyProbability ν_star (trajectoryToHistory traj t.succ)).toReal ≠ 0 :=
         ne_of_gt h_star_hist_toReal_pos
-      simp [if_neg h_star_toReal_ne0]
+      simp [ite_eq_right h_star_toReal_ne0]
       -- Replace the full-history probabilities using the chain rule and `ENNReal.toReal_mul`.
       simp [h_chain_star, h_chain_nu, ENNReal.toReal_mul]
       -- At this point, `simp` has already reduced the `if`-branches in `stepLogLikelihood`
@@ -617,7 +621,7 @@ theorem logLikelihoodRatio_decomposition_ae (ν ν_star : Environment) (t : ℕ)
         ne_of_gt h_star_step_toReal_pos
       -- After these rewrites, the RHS matches `h_log`.
       simpa [logLikelihoodRatio, stepLogLikelihood, h, a, x,
-        if_neg h_star_toReal_ne0_t, if_neg h_star_step_toReal_ne0,
+        ite_eq_right h_star_toReal_ne0_t, ite_eq_right h_star_step_toReal_ne0,
         mul_assoc, add_assoc, add_left_comm, add_comm] using h_log
 
     -- Finish by rewriting with the one-step increment identity.
@@ -671,7 +675,7 @@ theorem conditional_stepLogLikelihood (ν ν_star : Environment) (h : History) (
     have h_all_zero : ∀ x, stepLogLikelihood ν ν_star h ⟨a, x⟩ = 0 := by
       intro x
       simp only [stepLogLikelihood]
-      rw [if_pos h_hist]
+      rw [ite_eq_left h_hist]
     simp only [h_all_zero, mul_zero, Finset.sum_const_zero, le_refl]
   · -- History has positive probability
     -- Rewrite stepLogLikelihood using its definition
@@ -679,7 +683,7 @@ theorem conditional_stepLogLikelihood (ν ν_star : Environment) (h : History) (
         if P x = 0 then 0 else Real.log (Q x / P x) := by
       intro x
       simp only [stepLogLikelihood]
-      rw [if_neg h_hist]
+      rw [ite_eq_right h_hist]
 
     -- Terms with P(x) = 0 contribute 0 to the sum
     have h_sum_eq : ∑ x : Percept, P x * stepLogLikelihood ν ν_star h ⟨a, x⟩ =
@@ -765,7 +769,7 @@ theorem conditional_stepLogLikelihood (ν ν_star : Environment) (h : History) (
             intro h_le
             have : P x = 0 := le_antisymm h_le ENNReal.toReal_nonneg
             exact h this
-          push_neg at this
+          push Not at this
           exact this
         by_cases h_Q_zero : Q x = 0
         · -- Q x = 0 case: By the support condition, P x > 0 implies Q x > 0
@@ -779,7 +783,7 @@ theorem conditional_stepLogLikelihood (ν ν_star : Environment) (h : History) (
               intro h_le
               have : Q x = 0 := le_antisymm h_le ENNReal.toReal_nonneg
               exact h_Q_zero this
-            push_neg at this
+            push Not at this
             exact this
           have h_ratio_pos : 0 < Q x / P x := div_pos h_Q_pos h_pos
           have h_log_ineq := Real.log_le_sub_one_of_pos h_ratio_pos
@@ -832,8 +836,8 @@ theorem logLikelihoodRatio_integrable (ν ν_star : Environment) (t : ℕ)
     MeasureTheory.Integrable (logLikelihoodRatio ν ν_star t) (environmentMeasure ν_star h_stoch) := by
   classical
   let μ : MeasureTheory.Measure Trajectory := environmentMeasure ν_star h_stoch
-  haveI : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
-  haveI : MeasureTheory.IsFiniteMeasure μ := inferInstance
+  have : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
+  have : MeasureTheory.IsFiniteMeasure μ := inferInstance
 
   -- `logLikelihoodRatio ν ν_star t` depends only on the first `t` steps, hence has finite range and
   -- is bounded, therefore integrable on a finite measure space.
@@ -942,7 +946,7 @@ theorem truncate_preimage_singleton_eq_cylinderSetAt (t : ℕ) (pfx : Fin t → 
   · intro htraj
     -- Apply `historyToFinPrefix` to recover the truncation.
     have ht : trajectoryToHistory traj t = prefixToHistory t pfx := by
-      simpa [cylinderSetAt, Set.mem_setOf_eq] using htraj
+      simpa [cylinderSetAt, Set.mem_ofPred_eq] using htraj
     have ht' := congrArg (fun h => historyToFinPrefix t h) ht
     have : truncate t traj = pfx := by
       simpa [historyToFinPrefix_trajectoryToHistory, historyToFinPrefix_prefixToHistory] using ht'
@@ -982,8 +986,8 @@ theorem stepLogLikelihoodProcess_integrable (ν ν_star : Environment) (t : ℕ)
       (environmentMeasure ν_star h_stoch) := by
   classical
   let μ : MeasureTheory.Measure Trajectory := environmentMeasure ν_star h_stoch
-  haveI : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
-  haveI : MeasureTheory.IsFiniteMeasure μ := inferInstance
+  have : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
+  have : MeasureTheory.IsFiniteMeasure μ := inferInstance
 
   -- Measurability: `stepLogLikelihoodProcess` is measurable w.r.t. `sigmaAlgebraUpTo (t+1)`.
   have h_meas_sigma :
@@ -1060,8 +1064,8 @@ theorem setIntegral_stepLogLikelihoodProcess_atom_le_zero (ν ν_star : Environm
         stepLogLikelihoodProcess ν ν_star t traj ∂(environmentMeasure ν_star h_stoch)) ≤ 0 := by
   classical
   let μ : MeasureTheory.Measure Trajectory := environmentMeasure ν_star h_stoch
-  haveI : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
-  haveI : MeasureTheory.IsFiniteMeasure μ := inferInstance
+  have : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
+  have : MeasureTheory.IsFiniteMeasure μ := inferInstance
 
   -- Rewrite the atom as a time-`t` cylinder.
   have h_atom :
@@ -1096,7 +1100,7 @@ theorem setIntegral_stepLogLikelihoodProcess_atom_le_zero (ν ν_star : Environm
     have h_single : MeasurableSet ({st} : Set Step) := measurableSet_singleton st
     have h_eval : Measurable fun traj : Trajectory => traj t := measurable_pi_apply t
     have h_evt : MeasurableSet ({traj : Trajectory | traj t = st}) := by
-      simpa [Set.preimage, Set.mem_setOf_eq] using h_eval h_single
+      simpa [Set.preimage, Set.mem_ofPred_eq] using h_eval h_single
     exact h_cyl.inter h_evt
 
   have h_stepSet_pairwise : Pairwise fun st₁ st₂ => Disjoint (stepSet st₁) (stepSet st₂) := by
@@ -1314,8 +1318,8 @@ theorem setIntegral_stepLogLikelihoodProcess_le_zero (ν ν_star : Environment) 
     (∫ traj in s, stepLogLikelihoodProcess ν ν_star t traj ∂(environmentMeasure ν_star h_stoch)) ≤ 0 := by
   classical
   let μ : MeasureTheory.Measure Trajectory := environmentMeasure ν_star h_stoch
-  haveI : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
-  haveI : MeasureTheory.IsFiniteMeasure μ := inferInstance
+  have : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
+  have : MeasureTheory.IsFiniteMeasure μ := inferInstance
 
   -- Represent `s` as a preimage under `truncate`.
   rcases (by
@@ -1421,8 +1425,8 @@ theorem logLikelihoodRatio_supermartingale (ν ν_star : Environment)
       (environmentMeasure ν_star h_stoch) := by
   classical
   let μ : MeasureTheory.Measure Trajectory := environmentMeasure ν_star h_stoch
-  haveI : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
-  haveI : MeasureTheory.IsFiniteMeasure μ := inferInstance
+  have : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
+  have : MeasureTheory.IsFiniteMeasure μ := inferInstance
   -- Prove the supermartingale property via the set integral characterization.
   refine MeasureTheory.supermartingale_of_setIntegral_succ_le (𝒢 := trajectoryFiltration) (μ := μ) ?_ ?_ ?_
   · -- Adapted
@@ -1508,8 +1512,8 @@ theorem logLikelihoodRatio_ae_tendsto_limitProcess_of_eLpNorm_bdd (ν ν_star : 
             (environmentMeasure ν_star h_stoch) traj)) := by
   classical
   let μ : MeasureTheory.Measure Trajectory := environmentMeasure ν_star h_stoch
-  haveI : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
-  haveI : MeasureTheory.IsFiniteMeasure μ := inferInstance
+  have : MeasureTheory.IsProbabilityMeasure μ := environmentMeasure_isProbability ν_star h_stoch
+  have : MeasureTheory.IsFiniteMeasure μ := inferInstance
 
   let f : ℕ → Trajectory → ℝ := fun t traj => -logLikelihoodRatio ν ν_star t traj
 
@@ -1539,7 +1543,7 @@ theorem logLikelihoodRatio_ae_tendsto_limitProcess_of_eLpNorm_bdd (ν ν_star : 
       ∀ᵐ traj ∂μ,
         Filter.Tendsto (fun t => f t traj) Filter.atTop
           (nhds (trajectoryFiltration.limitProcess f μ traj)) :=
-    h_sub.ae_tendsto_limitProcess hbdd'
+    h_sub.ae_tendsto_limitProcess (lt_of_le_of_lt (iSup_le hbdd') ENNReal.coe_lt_top)
 
   filter_upwards [h_tendsto_neg] with traj htraj
   -- Convert convergence of `-L_t` to convergence of `L_t`.
@@ -1569,7 +1573,7 @@ theorem likelihoodRatio_converges_to_zero_of_logLikelihoodRatio_diverges' (ν ν
       (historyProbability ν_star (trajectoryToHistory traj t)).toReal > 0 := by
     filter_upwards [h_eventually_le] with t ht
     by_contra h_not_pos
-    push_neg at h_not_pos
+    push Not at h_not_pos
     -- p_star ≤ 0, but p_star ≥ 0 always, so p_star = 0
     have h_zero : (historyProbability ν_star (trajectoryToHistory traj t)).toReal = 0 :=
       le_antisymm h_not_pos ENNReal.toReal_nonneg
@@ -1588,7 +1592,7 @@ theorem likelihoodRatio_converges_to_zero_of_logLikelihoodRatio_diverges' (ν ν
     -- Since p_star > 0, we're in the else branch
     have h_p_star_ne : (historyProbability ν_star (trajectoryToHistory traj t)).toReal ≠ 0 :=
       ne_of_gt ht
-    simp only [if_neg h_p_star_ne]
+    simp only [ite_eq_right h_p_star_ne]
     -- Now we have exp(log(p_ν / p_star))
     -- Need to show this equals (p_ν_ENNReal / p_star_ENNReal).toReal
     rw [ENNReal.toReal_div]
@@ -1596,7 +1600,7 @@ theorem likelihoodRatio_converges_to_zero_of_logLikelihoodRatio_diverges' (ν ν
     -- We have p_star > 0, so we just need p_ν > 0
     have h_p_nu_pos : (historyProbability ν (trajectoryToHistory traj t)).toReal > 0 := by
       by_contra h_not_pos
-      push_neg at h_not_pos
+      push Not at h_not_pos
       -- p_ν ≤ 0, but p_ν ≥ 0 always, so p_ν = 0
       have h_p_nu_zero : (historyProbability ν (trajectoryToHistory traj t)).toReal = 0 :=
         le_antisymm h_not_pos ENNReal.toReal_nonneg
@@ -1612,7 +1616,7 @@ theorem likelihoodRatio_converges_to_zero_of_logLikelihoodRatio_diverges' (ν ν
       have h_llr_eq : logLikelihoodRatio ν ν_star t traj =
                       Real.log ((historyProbability ν (trajectoryToHistory traj t)).toReal /
                                 (historyProbability ν_star (trajectoryToHistory traj t)).toReal) := by
-        simp only [logLikelihoodRatio, if_neg h_p_star_ne]
+        simp only [logLikelihoodRatio, ite_eq_right h_p_star_ne]
       -- So logLikelihoodRatio = 0
       rw [h_llr_eq, h_log_zero] at ht_le
       -- But ht_le says 0 ≤ -1, contradiction
@@ -1686,7 +1690,7 @@ theorem eventually_historyProbability_toReal_pos_of_logLikelihoodRatio_tendsto_a
   have h_eventually_le : ∀ᶠ t in Filter.atTop, logLikelihoodRatio ν ν_star t traj ≤ -1 := h (-1)
   filter_upwards [h_eventually_le] with t ht
   by_contra h_not_pos
-  push_neg at h_not_pos
+  push Not at h_not_pos
   have h_zero :
       (historyProbability ν_star (trajectoryToHistory traj t)).toReal = 0 :=
     le_antisymm h_not_pos ENNReal.toReal_nonneg
@@ -1806,7 +1810,7 @@ theorem ae_forall_historyProbability_toReal_pos (μ : Environment) (pi : Agent) 
       have : ({traj | historyProbability μ (trajectoryToHistory traj t) ≠ 0} : Set Trajectory) ∈
           MeasureTheory.ae μT := by
         refine (MeasureTheory.mem_ae_iff).2 ?_
-        simpa [Set.compl_setOf, not_not] using h_each t
+        simpa [Set.compl_ofPred, not_not] using h_each t
       simpa using (show ∀ᵐ traj ∂μT, historyProbability μ (trajectoryToHistory traj t) ≠ 0 from this)
     filter_upwards [h_ne0] with traj htraj_ne0
     have h_ne_top :
@@ -1994,7 +1998,7 @@ theorem likelihoodRatio_converges_to_zero_of_refutableWithPolicy (ν ν_star : E
   have h_zero_mono : ∀ t : ℕ, t0 ≤ t → historyProbability ν (trajectoryToHistory traj t) = 0 := by
     intro t ht
     refine Nat.le_induction (m := t0)
-      (P := fun t _ => historyProbability ν (trajectoryToHistory traj t) = 0)
+      (motive := fun t _ => historyProbability ν (trajectoryToHistory traj t) = 0)
       ?_ (fun t ht ih => ?_) t ht
     · simpa using ht0
     · have hw : (trajectoryToHistory traj t).wellFormed := trajectoryToHistory_wellFormed traj t

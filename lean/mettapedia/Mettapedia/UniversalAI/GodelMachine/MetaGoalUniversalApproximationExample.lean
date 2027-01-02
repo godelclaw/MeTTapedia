@@ -1,8 +1,10 @@
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalUniversalApproximationBridge
-import Mettapedia.Logic.MarkovLogicTrustTriangleExample
-import Mettapedia.UniversalAI.UniversalPrediction.Optimality
-import Mettapedia.UniversalAI.UniversalPredictionConditionalApproximation
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalUniversalApproximationBridge
+public import Mettapedia.Logic.MarkovLogicTrustTriangleExample
+public import Mettapedia.UniversalAI.UniversalPrediction.Optimality
+public import Mettapedia.UniversalAI.UniversalPredictionConditionalApproximation
 
 /-!
 # Concrete Example: Protected Goals + Approximate Universal Prediction
@@ -26,6 +28,9 @@ Negative example:
   conditional bound would not apply.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.GodelMachine.MetaGoalUniversalApproximationExample
 
 open Mettapedia.UniversalAI.UniversalPrediction
@@ -39,7 +44,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
 open Mettapedia.Logic.MarkovLogicInfiniteVariableNeighborhoodWorldOfViews
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicTrustTriangleExample
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 
 /-- A tiny semimeasure concentrating all first-step mass on `false`. -/
 def falseFirstBitSemimeasure : Semimeasure where

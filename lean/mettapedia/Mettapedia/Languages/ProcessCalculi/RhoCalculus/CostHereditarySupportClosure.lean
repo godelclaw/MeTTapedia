@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
 
 /-!
 # Reflective-support closure for rho
@@ -21,6 +23,9 @@ alignability alone — equivalently, from the per-colour semantic-cut provider
 alone.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
 open Mettapedia.GSLT.LanguageDef
@@ -34,7 +39,7 @@ theorem rhoHereditaryReflectiveSupportPreserving :
     rhoHereditaryStaticNormalizer_preservesReflectiveSupport_path
 
 /-- The rho cost layer object laws from generator tree alignability alone. -/
-def rhoHereditaryCompactOpenNormalizerLaws_ofAlignable
+theorem rhoHereditaryCompactOpenNormalizerLaws_ofAlignable
     (alignable : CostOpenGeneratorTreeAlignable rhoCIGSLT
       rhoHereditaryNormalizationKernel) :
     Cost.CompactOpenNormalizer.Laws rhoCIGSLT
@@ -52,7 +57,7 @@ def rhoHereditaryCostLayer_ofAlignable
 
 /-- The rho cost layer object laws from the per-colour semantic-cut provider
 alone — the single remaining open obligation of the cost layer chain. -/
-def rhoHereditaryCompactOpenNormalizerLaws_ofProvider
+theorem rhoHereditaryCompactOpenNormalizerLaws_ofProvider
     (provider : ∀ color,
       RhoCanonicalStaticPair.HasSemanticCut color) :
     Cost.CompactOpenNormalizer.Laws rhoCIGSLT

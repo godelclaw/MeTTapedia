@@ -3764,8 +3764,9 @@ adjacencies; the proof establishes preservation of all original graph edges.
 axioms and remaining assembly hypotheses.
 
 To replay the adapters, prepare the pinned reference with the dependency
-revisions above and build Mettapedia's imported GSLT and hypermap modules.
-The reference artifacts must include the generated ring-eight group
+revisions above and build Mettapedia's imported GSLT, graph and hypermap modules.
+The plane drawing adapter requires `FourColor.RealPlaneMathlib` alongside the
+main reference assembly. Include the generated ring-eight group
 `FourColor.Bulk.Cfg.Grp08_00`, `FourColor.Bulk.Cfg.Hyb218`, and
 `FourColor.Present7Chk85`, together with `FourColor.Present10Defs` for the
 periodic discharging consumer.
@@ -3778,7 +3779,8 @@ python3 tools/fourcolor/classical/replay_adapters.py \
 ```
 
 The script checks the reference revision and common toolchain, compiles the
-twenty adapter and audit modules and the package root without native C emission, and runs
+thirty-seven adapter, prerequisite and audit modules plus the package root
+without native C emission, and runs
 the axiom audit. It records source hashes, exit statuses and wall times. Its
 default output is a dedicated directory; the package target instead writes the
 proof artifacts to the package's ordinary build directory. It does not generate
@@ -8707,7 +8709,7 @@ From the repository root:
 
 ```sh
 python3 tools/fourcolor/classical/probe_skeleton_degree_law.py \
-  --rsst "$RSST_SOURCES" --output /tmp/skeleton-degree-probe
+  --rsst "$RSST_SOURCES" --output lean/fourcolor-classical/.lake/skeleton-degree-probe
 python3 tools/fourcolor/classical/replay_family.py \
   --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
   --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \

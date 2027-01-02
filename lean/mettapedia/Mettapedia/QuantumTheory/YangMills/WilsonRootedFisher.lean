@@ -46,7 +46,7 @@ lemma productDensity_patch (s : ℝ) (q : ι→ℍ) (P : ι→Prop) [DecidablePr
       productDensity s (fun i : {i // P i}=>q i) u*(∏i : {i // ¬P i},rho s (q i) (v i)) :=by
   unfold productDensity
   rw [←Fintype.prod_subtype_mul_prod_subtype P]
-  congr 1
+  refine congrArg₂ (fun x y : ℝ => x * y) ?_ ?_
   · apply Finset.prod_congr rfl
     intro i _
     simp only [patch,dite_eq_left i.property]
@@ -91,8 +91,9 @@ def frozenWeight (s : ℝ) (Q : C(X,ι→ℍ)) (W : C(X,ℝ)) (P : ι→Prop) [D
   W*⟨fun x=>∏i : {i // ¬P i},rho s (Q x i) (v i),by
     apply continuous_finsetProd
     intro i _
-    exact SU2WilsonAveragedKernel.continuous_rho.comp
-      ((continuous_const.prodMk ((continuous_apply i.val).comp Q.continuous)).prodMk continuous_const)⟩
+    have hp : Continuous (fun x : X => ((s,Q x i),v i)) := by fun_prop
+    have h := SU2WilsonAveragedKernel.continuous_rho.comp hp
+    exact h⟩
 
 omit [DecidableEq ι] [CompactSpace X] [Nonempty X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] in
 lemma frozenWeight_pos (s : ℝ) (Q : C(X,ι→ℍ)) (W : C(X,ℝ)) (hW : ∀x,0<W x)

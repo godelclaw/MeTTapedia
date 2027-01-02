@@ -1066,7 +1066,7 @@ theorem selectedBoundaryInteriorEdgeEndpointVertices_eq_empty_of_closedWalkEmbed
       simpa [hde] using hve
     have hv_cases : v = d.fst ∨ v = d.snd := by
       have hvd' : v ∈ s(d.fst, d.snd) := by
-        simpa [SimpleGraph.Dart.edge] using hvd
+        simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge] using hvd
       exact Sym2.mem_iff.mp hvd'
 
     have not_interior_of_face_edge_ne (e' : G.edgeSet)
@@ -1128,7 +1128,7 @@ theorem selectedBoundaryInteriorEdgeEndpointVertices_eq_empty_of_closedWalkEmbed
         have htarget : p.snd = d.fst := by
           simpa [SimpleGraph.DartAdj] using hpAdj
         rw [← htarget]
-        simpa [ep, SimpleGraph.Dart.edge] using Sym2.mem_mk_right p.fst p.snd
+        simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, ep, SimpleGraph.Dart.edge] using Sym2.mem_mk_right p.fst p.snd
       exfalso
       exact (havoids ep hepSelected) hvp
     · rcases exists_next_dart_of_mem_closedWalk walk hd with ⟨sd, hsd, hAdj⟩
@@ -1154,7 +1154,7 @@ theorem selectedBoundaryInteriorEdgeEndpointVertices_eq_empty_of_closedWalkEmbed
         have hstart : d.snd = sd.fst := by
           simpa [SimpleGraph.DartAdj] using hAdj
         rw [hstart]
-        simpa [es, SimpleGraph.Dart.edge] using Sym2.mem_mk_left sd.fst sd.snd
+        simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, es, SimpleGraph.Dart.edge] using Sym2.mem_mk_left sd.fst sd.snd
       exfalso
       exact (havoids es hesSelected) hvs
   · intro hv
@@ -1299,7 +1299,7 @@ theorem selectedBoundaryInteriorEdgeEndpointVertices_eq_empty_of_dartSuccessorCy
       simpa [hde] using hve
     have hv_cases : v = d.fst ∨ v = d.snd := by
       have hvd' : v ∈ s(d.fst, d.snd) := by
-        simpa [SimpleGraph.Dart.edge] using hvd
+        simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge] using hvd
       exact Sym2.mem_iff.mp hvd'
 
     have not_interior_of_face_edge_ne (e' : G.edgeSet)
@@ -1367,7 +1367,7 @@ theorem selectedBoundaryInteriorEdgeEndpointVertices_eq_empty_of_dartSuccessorCy
           have hadj := cycle.hsuccessor_adj p hp
           simpa [SimpleGraph.DartAdj, hpSucc] using hadj
         rw [← htarget]
-        simpa [ep, SimpleGraph.Dart.edge] using Sym2.mem_mk_right p.fst p.snd
+        simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, ep, SimpleGraph.Dart.edge] using Sym2.mem_mk_right p.fst p.snd
       exfalso
       exact (havoids ep hepSelected) hvp
     · let sd : G.Dart := cycle.successor d
@@ -1396,7 +1396,7 @@ theorem selectedBoundaryInteriorEdgeEndpointVertices_eq_empty_of_dartSuccessorCy
           have hadj := cycle.hsuccessor_adj d hd
           simpa [sd, SimpleGraph.DartAdj] using hadj
         rw [hstart]
-        simpa [es, sd, SimpleGraph.Dart.edge] using Sym2.mem_mk_left sd.fst sd.snd
+        simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, es, sd, SimpleGraph.Dart.edge] using Sym2.mem_mk_left sd.fst sd.snd
       exfalso
       exact (havoids es hesSelected) hvs
   · intro hv

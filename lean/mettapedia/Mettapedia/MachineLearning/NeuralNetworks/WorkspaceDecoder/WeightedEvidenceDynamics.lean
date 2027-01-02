@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NaturalEvidenceCoordinates
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NonstationaryFusion
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.BeliefState
-import Mettapedia.PLN.Evidence.WeightedEvidence
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NaturalEvidenceCoordinates
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NonstationaryFusion
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.BeliefState
+public import Mettapedia.PLN.Evidence.WeightedEvidence
 
 /-!
 # Drift-calibrated weighted evidence for workspace belief registers
@@ -18,11 +20,14 @@ evidence, and online fade-then-fuse updates that quantity by
 `retention * oldEffective + freshEffective`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
 open Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 open Mettapedia.PLN.Evidence
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 /-! ## Exact-count chart preservation -/

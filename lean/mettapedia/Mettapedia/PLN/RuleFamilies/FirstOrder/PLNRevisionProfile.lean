@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 
 /-!
 # Revision Rule-Family Profile
@@ -11,10 +13,12 @@ The profile also carries the duplicate-source negative canary, so callers do
 not confuse raw additive revision with provenance-aware duplicate suppression.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open BinaryEvidence
 
 /-- Reader-facing theorem profile for the finite binary-evidence Revision rule.

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.CandidateArchitecture
-import Mettapedia.OSLF.PathMap.ProductOverlayZipper
-import Mettapedia.OSLF.PathMap.CanonicalUniverse
+module
+
+public import Mettapedia.OSLF.PathMap.CandidateArchitecture
+public import Mettapedia.OSLF.PathMap.ProductOverlayZipper
+public import Mettapedia.OSLF.PathMap.CanonicalUniverse
 
 /-!
 # Imported Row Contract: Trust Boundary for PathMap Bridge
@@ -37,6 +39,9 @@ semantics (logical_size vs unique_size).
 - Conjunction query fast paths (`imported_bridge_query_conjunction_fast`)
 - Compiled ACT file materialization
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.ImportedRowContract
 
@@ -269,8 +274,6 @@ variable, where the bridge binding is query-side and ground-valued.
 
 Ground-only is ENABLED (April 2026). Single-variable is SPECIFIED here
 but NOT enabled in the runtime.
-
-Maps to: the next step in `imported-fast-path-checklist.md` Phase 3.
 
 ### Why single-variable is safe (when conditions hold)
 

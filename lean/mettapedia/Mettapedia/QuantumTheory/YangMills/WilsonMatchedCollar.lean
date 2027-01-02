@@ -1040,7 +1040,7 @@ theorem integral_incomingPatch_weight_eq_on {X : Type*} [MeasurableSpace X]
         (Real.exp (-β' * (E U - E U₀)) * a)
     rw [← historyCost_zero_sub_eq_incomingPatch β α D U U₀ (Y x) hD]
     rw [mul_right_comm, ← Real.exp_add, ← mul_assoc, ← Real.exp_add]
-    congr 2
+    refine congrArg (fun x : ℝ => Real.exp x * a) ?_
     ring)
 
 /-- Restore the literal older Haar field in the matched comparison.

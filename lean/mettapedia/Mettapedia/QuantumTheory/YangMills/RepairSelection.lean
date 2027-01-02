@@ -92,15 +92,17 @@ def chance (U : Field (Box n) SU2) (x : Box n) : ℝ :=
   ramp T.θ (peak U x) * ∏ y ∈ T.shell x, (1 - ramp T.ε (peak U y))
 
 theorem chance_continuous (x : Box n) : Continuous (fun U => T.chance U x) := by
-  unfold chance ramp
-  refine Continuous.mul ?_ (continuous_finsetProd _ fun y _ => ?_) <;>
+  have hc (a : ℝ) (y : Box n) : Continuous (fun U => ramp a (peak U y)) := by
+    unfold ramp
     fun_prop
+  exact (hc T.θ x).mul (continuous_finsetProd _ fun y _ =>
+    continuous_const.sub (hc T.ε y))
 
 theorem chance_mem (U : Field (Box n) SU2) (x : Box n) :
     T.chance U x ∈ Set.Icc (0 : ℝ) 1 := by
   have hh (y : Box n) (_ : y ∈ T.shell x) := sub_nonneg.mpr (ramp_mem T.ε (peak U y)).2
   exact ⟨mul_nonneg (ramp_mem _ _).1 (prod_nonneg hh),
-    mul_le_one₀ (ramp_mem _ _).2 (prod_nonneg hh) (prod_le_one hh
+    mul_le_one₀ (ramp_mem _ _).2 (prod_nonneg hh) (prod_le_one₀ hh
       (fun _ _ => sub_le_self _ (ramp_mem _ _).1))⟩
 
 variable [∀ i, NeZero (n i)]

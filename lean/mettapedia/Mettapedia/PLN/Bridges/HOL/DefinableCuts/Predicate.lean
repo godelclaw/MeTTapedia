@@ -1,4 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Core
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Core
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 
@@ -55,7 +59,7 @@ noncomputable def predicateFullInheritanceGeOneCut
     paramFree := hφ0
     represents_ge := by
       intro M
-      letI := hObj M
+      let := hObj M
       constructor
       · intro hModels
         have hEq :
@@ -122,7 +126,7 @@ noncomputable def predicateVocabularyFullInheritanceGeOneCut
     paramFree := hφ0
     represents_ge := by
       intro M
-      letI := hObj M
+      let := hObj M
       constructor
       · intro hModels
         have hEq :
@@ -269,7 +273,7 @@ noncomputable def predicateVocabularySimilarityGeOneCut
     paramFree := hφ0
     represents_ge := by
       intro M
-      letI := hObj M
+      let := hObj M
       constructor
       · intro hModels
         have hEq :

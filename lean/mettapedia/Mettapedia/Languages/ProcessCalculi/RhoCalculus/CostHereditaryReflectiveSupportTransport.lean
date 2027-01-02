@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObject
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryTreeReflectiveSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObject
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryTreeReflectiveSupport
 
 /-!
 # Context transport for reflective support, and the supported-executor reduction
@@ -28,6 +30,9 @@ therefore leaves exactly one semantic obligation on the support side of the
 rho cost layer object: the local static-node law
 `RhoCostStaticReflectiveSupportPreserving rhoHereditaryStaticNormalizer`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -305,7 +310,7 @@ theorem rhoHereditaryReflectiveSupportPreserving_of
 the local static-node reflective-support law alone.  The whole-tree and
 supported-executor layers of the support obligation are discharged by the
 structural theorem and the context transport above. -/
-def rhoHereditaryCompactOpenNormalizerLaws_ofStaticLaw
+theorem rhoHereditaryCompactOpenNormalizerLaws_ofStaticLaw
     (alignable : CostOpenGeneratorTreeAlignable rhoCIGSLT
       rhoHereditaryNormalizationKernel)
     (staticPreserves :

@@ -32,8 +32,9 @@ theorem contDiffAt_topEigenvalue {E : Type*} [NormedAddCommGroup E] [NormedSpace
   apply Mettapedia.Analysis.contDiffAt_of_simple_implicit_root
     (f := fun p : E × ℝ ↦ characteristicValue (S p.1).1 p.2)
     (c := spectralWidth (S x) * topGap (S x))
-  · exact contDiff_characteristicValue.contDiffAt.comp (x, topEigenvalue (S x))
+  · have h := contDiff_characteristicValue.contDiffAt.comp (x, topEigenvalue (S x))
       ((hS.comp (x, topEigenvalue (S x)) contDiffAt_fst).prodMk contDiffAt_snd)
+    exact h
   · exact hn
   · exact lipschitzWith_topEigenvalue.continuous.continuousAt.comp hc
   · exact Filter.Eventually.of_forall (fun y ↦ characteristicValue_top_eq_zero (S y))

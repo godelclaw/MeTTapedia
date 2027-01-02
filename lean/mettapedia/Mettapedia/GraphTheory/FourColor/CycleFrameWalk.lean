@@ -158,7 +158,7 @@ theorem exists_cycle :
       rw [hv]
       change (C.star hk hG (rowIndex i) 1).edge = (C.star hk hG v 2).edge
       rw [hi]
-      simp [star, next_prev, SimpleGraph.Dart.edge, Sym2.eq_swap]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, star, next_prev, SimpleGraph.Dart.edge, Sym2.eq_swap]
 
 end Frame
 end

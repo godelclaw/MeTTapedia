@@ -38,7 +38,7 @@ theorem drop (ht : T ⊆ right side) (G : I → I → Prop) (x : Bits I) :
     intro i _
     unfold term
     split <;> positivity
-  apply prod_le_one
+  apply prod_le_one₀
   · intro i _
     unfold term
     split <;> positivity

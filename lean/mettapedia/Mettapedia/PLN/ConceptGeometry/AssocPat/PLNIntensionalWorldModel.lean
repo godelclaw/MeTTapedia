@@ -1,4 +1,7 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModel
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # PLN Intensional World-Model Query Layer
@@ -14,11 +17,13 @@ This module introduces query-level infrastructure and typed rule constructors.
 Specific ASSOC/PAT probabilistic semantics are represented as explicit side conditions.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 
 /-- Sort index for inheritance channels. -/
 inductive InheritanceSort where
@@ -26,7 +31,8 @@ inductive InheritanceSort where
   | intensionalAssoc
   | intensionalPAT
   | mixed
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort
 
 /-- Sort-indexed query wrapper for inheritance channels. -/
 inductive InheritanceQueryFamily (Query : Type) : InheritanceSort → Type where

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Diverse double-compiling
@@ -17,6 +19,8 @@ compiler-under-test source: equality can also hold for equal failures.
 Neither theorem establishes that the audited source is desirable or
 non-malicious.  Nor does a mismatch identify which premise failed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -369,7 +373,6 @@ theorem replacedCompiler_has_no_proofTwoPremises :
 
 /-! ### Every proof-two premise is material -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The nine independently stated premises of Wheeler proof 2. -/
 inductive ProofTwoRequirement where
   | defineExactlyCorrespond
@@ -381,7 +384,11 @@ inductive ProofTwoRequirement where
   | parentCompilerCorrespondsToSource
   | defineCompile
   | definitionCompilerUnderTest
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype ProofTwoRequirement where
+  elems := { .defineExactlyCorrespond, .trustedCompilerTranslatesParent, .definitionStageOne, .definitionStageTwo, .parentSourcePortableAndDeterministic, .definePortableAndDeterministic, .parentCompilerCorrespondsToSource, .defineCompile, .definitionCompilerUnderTest }
+  complete x := by cases x <;> simp
 
 namespace ProofTwoRequirement
 
@@ -543,14 +550,17 @@ theorem every_proofTwo_requirement_is_material
 
 /-! ### Every proof-one premise is material -/
 
-set_option backward.isDefEq.respectTransparency false in
 inductive ProofOneRequirement where
   | defineExactlyCorrespond
   | trustedCompilerTranslatesParent
   | parentSourceCompilesCompilerSource
   | definitionStageOne
   | definitionStageTwo
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype ProofOneRequirement where
+  elems := { .defineExactlyCorrespond, .trustedCompilerTranslatesParent, .parentSourceCompilesCompilerSource, .definitionStageOne, .definitionStageTwo }
+  complete x := by cases x <;> simp
 
 namespace ProofOneRequirement
 

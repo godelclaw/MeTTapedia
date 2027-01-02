@@ -35,7 +35,8 @@ FRESH_REFERENCE="$LOGDIR/metamath_native_source_calculus_reference_v0.fresh.mett
 LEAN_EXPORT_LOG="$LOGDIR/native-source-calculus-export.log"
 if ! (
   cd "$LEAN_ROOT"
-  lake env lean --run "$LEAN_EXPORTER" "$SOURCE" "$FRESH_REFERENCE"
+  LEAN_NUM_THREADS=1 LAKE_JOBS=1 \
+    lake env lean --run "$LEAN_EXPORTER" "$SOURCE" "$FRESH_REFERENCE"
 ) >"$LEAN_EXPORT_LOG" 2>&1; then
   fail "Lean native-source export; log: $LEAN_EXPORT_LOG"
 fi
@@ -62,7 +63,7 @@ run_expression() {
   local log="$LOGDIR/$label.log"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_native_source_calculus_v0_suite)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -100,7 +101,7 @@ run_expression accepted-source \
 EXACT_COMPARISON_LOG="$LOGDIR/operational-reference-exact-agreement.log"
 if ! (
   cd "$ROOT"
-  "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+  "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
     -e '!(import! &self metamath_native_source_calculus_reference_v0)' \
     -e "!(== $slice (mm-native-reference-slice-v0))"
 ) >"$EXACT_COMPARISON_LOG" 2>&1; then

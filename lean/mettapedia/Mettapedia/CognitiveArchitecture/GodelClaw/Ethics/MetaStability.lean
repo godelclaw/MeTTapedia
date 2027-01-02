@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Foundation
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Foundation
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
 
 /-!
 # GodelClaw Ethics Meta-Stability
@@ -25,6 +27,9 @@ stable under remote rewrites.
 the Dobrushin budget fails, these theorems do not apply.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 
 open Mettapedia.Logic.MarkovLogicClauseSemantics
@@ -36,7 +41,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteUniqueness.ClassicalInfiniteGroundMLNSp
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicOntologyGrowth
 open Mettapedia.Logic.MarkovLogicDynamicIndividuation
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open Mettapedia.UniversalAI.GodelMachine

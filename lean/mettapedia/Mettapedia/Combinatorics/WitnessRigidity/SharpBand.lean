@@ -85,8 +85,8 @@ theorem Attains.zeroWide : Attains 0 1 1 := by
   exact i.elim
 
 theorem attain_layer (h : c+2 ≤ n) (e : 5*c ≤ 3*n) : Attains c n 0 := by
-  induction c using Nat.strong_induction_on generalizing n with
-  | h c ih =>
+  induction c using Nat.strongRecOn generalizing n with
+  | ind c ih =>
     match c with
     | 0 => exact Attains.zero.pad h
     | 1 => exact Attains.one.pad h

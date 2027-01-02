@@ -57,7 +57,7 @@ private lemma jet_root_exp (n : ℕ) (B : Tangent n) (hB : ∀ i,‖B i‖ ≤ 1
     simpa only [L,ContinuousLinearMap.comp_apply,imaginaryL_apply,norm_imaginary,ContinuousLinearMap.proj_apply,one_mul] using
       norm_le_pi_norm A i
   have hc : ContDiff ℝ ω (fun A : Tangent n => quaternion (expChart (A i))) :=
-    contDiff_quaternion_expChart.comp (contDiff_apply ℝ Vector i)
+    contDiff_quaternion_expChart.comp (contDiff_apply ℝ (fun _ => Vector) i)
   refine ⟨hc,fun k => ?_⟩
   cases k with
   | zero => simp [norm_iteratedFDeriv_zero]
@@ -490,6 +490,7 @@ theorem factor_third_local (n : ℕ) {α β : ℝ} (hα0 : 0 ≤ α) (hα8 : α 
       exact mul_le_mul hp hpc (norm_nonneg _) (Finset.sum_nonneg (fun _ _ => sq_nonneg _))
     _ = _ := by ring
 
+attribute [local irreducible] projectSupport factorSupport finePlaquetteMark in
 /-- The second response of the actual Wilson mark uses squared
 fluctuations on its declared support. -/
 theorem finePlaquetteMark_hessian_local (n : ℕ) (V : Field n) (B A : Tangent n)
@@ -527,10 +528,8 @@ theorem finePlaquetteMark_hessian_local (n : ℕ) (V : Field n) (B A : Tangent n
   rw [hd,ContinuousMultilinearMap.compContinuousLinearMap_apply]
   have hh := (iteratedFDeriv ℝ 2 F (P B)).le_opNorm (fun i : Fin 2 => P (![A,A] i))
   simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
-  have hp : ‖P A‖*‖P A‖ ≤ ∑ i ∈ S,‖A i‖^2 := by
-    calc
-      _ = ‖P A‖^2 := (sq _).symm
-      _ ≤ _ := projectSupport_square n S A
+  have hp := projectSupport_square n S A
+  rw [sq] at hp
   exact hh.trans ((mul_le_mul_of_nonneg_right hjet (by positivity)).trans
     (mul_le_mul_of_nonneg_left hp (by norm_num : (0:ℝ) ≤ 144)))
 

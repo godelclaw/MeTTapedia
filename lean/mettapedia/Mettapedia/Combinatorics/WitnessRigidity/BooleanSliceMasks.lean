@@ -49,7 +49,7 @@ theorem layer_term (hw : Balanced F w) (hf : Lower F) (d : V →₀ ℕ) (a : R)
   rw [map_smul,reduce_term,above d a _ he,smul_zero]
 
 theorem layer_sum (w : Finset V → R) (f : MvPolynomial V R) :
-    layer w f = ∑ d ∈ f.support, layer w (monomial d (coeff d f)) := by
+    layer w f = ∑ d ∈ f.support, layer w (monomial d (f.coeff d)) := by
   unfold layer
   rw [sum_comm (s := f.support)]
   apply sum_congr rfl
@@ -58,7 +58,7 @@ theorem layer_sum (w : Finset V → R) (f : MvPolynomial V R) :
 
 theorem layer_slice (hw : Balanced F w) (hf : Lower F) (h : Covers F k f) :
     homogeneousComponent k (layer w f) =
-      ∑ d ∈ f.support, homogeneousComponent k (term univ d (coeff d f)) := by
+      ∑ d ∈ f.support, homogeneousComponent k (term univ d (f.coeff d)) := by
   rw [layer_sum,map_sum]
   exact sum_congr rfl (fun d hd => layer_term hw hf d _ (h d hd))
 

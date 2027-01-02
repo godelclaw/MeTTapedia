@@ -74,7 +74,7 @@ theorem Separates.rank (h : Separates P s τ) (K : Type*) [Field K] :
     ext x y
     have iff := h.diag x y
     unfold accepts at iff
-    simp [M,cut,indicator,one_apply,iff]
+    simp [M,cut,indicator,Matrix.one_apply,iff]
   have low := rank_submatrix_le M (pick P τ) (pick P τ)
   rw [minor,rank_one,Fintype.card_coe] at low
   refine le_antisymm ?_ low

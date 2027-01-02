@@ -1,17 +1,21 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMUniformBridges
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzDivergenceFreeBridge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionTimeIndependent
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionPressureGauge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBoxed
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMUniformBridges
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzDivergenceFreeBridge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionTimeIndependent
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionPressureGauge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBoxed
 
 /-!
 # Navier-Stokes Finite-Mode Schwartz BKM: BridgeCore
 
 Core finite-time witness and BKM-premise packaging for bounded two-mode Schwartz data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,7 +52,7 @@ theorem
             (a 0) (b 0) f g hfDiv hgDiv).1 : NSInitialVelocity) T,
         W.velocity = twoModeSchwartzVelocity a b f g ∧
           W.pressure = affineAddScalarSchwartzPressure c π ρ q := by
-  simpa [twoModeSchwartzDivergenceFreeInitialVelocity, twoModeSchwartzInitialVelocity] using
+  exact
     (show ∃ W :
         ExplicitFiniteTimeRegularityWitness ν
           (twoModeSchwartzInitialVelocity (a 0) (b 0) f g) T,

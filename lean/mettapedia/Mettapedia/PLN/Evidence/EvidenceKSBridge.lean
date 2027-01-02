@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import KnuthSkilling.Core.Basic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import KnuthSkilling.Core.Basic
 
 /-!
 # BinaryEvidence ↔ Knuth-Skilling Bridge: Intuitionistic Probability Theory
@@ -33,9 +35,11 @@ still has to be supplied, and Boolean complement laws do not follow.
 - PLN_KS_Bridge.lean (proves BinaryEvidence is NOT Boolean)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence.EvidenceKSBridge
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open KnuthSkilling
 
 /-! ## BinaryEvidence IS a PlausibilitySpace

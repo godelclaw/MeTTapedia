@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GauthierOEISPruningSoundness
+module
+
+public import Mettapedia.OSLF.Framework.GauthierOEISPruningSoundness
 
 /-!
 # Gauthier OEIS Mod-k Residue Pruning
@@ -8,13 +10,16 @@ evaluator.  The modulus is configurable; the `k = 2` instance is the parity
 base case, while larger `k` refine search pruning with more residue classes.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.GauthierOEISModKPruning
 
 open Mettapedia.GSLT.LanguageDef.GauthierE1
 open Mettapedia.GSLT.LanguageDef.GauthierProperties
 open Mettapedia.OSLF.Framework.GauthierOEISNativeTypes
 open Mettapedia.OSLF.Framework.GauthierOEISPruningSoundness
-open Mettapedia.OSLF.NativeType
+open Mettapedia.OSLF.PresheafNativeType
 
 /-- Integer congruence modulo `k`.  For `k = 0` this degenerates to equality;
 the measurement/pruning use sites use positive moduli. -/
@@ -405,11 +410,11 @@ theorem modkAnalyzeFuel_sound (k : Nat) :
                                       | some rc =>
                                           simp [hcnd] at heval
                                           by_cases hle : rc.1 ≤ 0
-                                          · rw [if_pos hle] at heval
+                                          · rw [ite_eq_left hle] at heval
                                             exact Or.inl
                                               (modkAnalyzeFuel_sound k fuelA t evalFuel xVal yVal
                                                 cfg rc.2 st' v hx hy heval)
-                                          · rw [if_neg hle] at heval
+                                          · rw [ite_eq_right hle] at heval
                                             exact Or.inr
                                               (modkAnalyzeFuel_sound k fuelA e' evalFuel xVal yVal
                                                 cfg rc.2 st' v hx hy heval)
@@ -565,14 +570,14 @@ theorem certified_modk_pruning_admissible {k : Nat} {p : Prog} {target : List Ob
   exact hobs (certified_modk_sound (k := k) heval)
 
 /-- Native type of certified mod-k observations. -/
-def modKNatType (k : Nat) : ConstructorNatType gauthierOEIS where
-  sort := signNatType.sort
+def modKNativeType (k : Nat) : ConstructorNativeType gauthierOEIS where
+  sort := signNativeType.sort
   pred := fun pat =>
     ∃ p n v, pat = evalObsPattern p v ∧ (certifiedModKAnalysis k n p).denote v
 
-theorem modKNatType_sound {k : Nat} {p : Prog} {fuel : Nat} {n v : Int} {st' : Store}
+theorem modKNativeType_sound {k : Nat} {p : Prog} {fuel : Nat} {n v : Int} {st' : Store}
     (heval : eval fuel orgE1Signature p (seed n) Store.zero = some (v, st')) :
-    (modKNatType k).pred (evalObsPattern p v) := by
+    (modKNativeType k).pred (evalObsPattern p v) := by
   exact ⟨p, n, v, rfl, certified_modk_sound (k := k) heval⟩
 
 /-! ## Non-vacuity canaries -/

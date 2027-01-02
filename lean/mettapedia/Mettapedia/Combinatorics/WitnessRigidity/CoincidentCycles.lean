@@ -36,7 +36,7 @@ theorem cycle_upper (a : V) :
 
 omit [Nontrivial R] in
 theorem cycle_read (a : V) (u : Finset ((V × V) ⊕ (V × V))) :
-    coeff (index u) (lift (recognize R a)) = eval (point R u) (lift (recognize R a)) ∧
+    (lift (recognize R a)).coeff (index u) = eval (point R u) (lift (recognize R a)) ∧
     eval (point R u) (lift (recognize R a)) =
       if permitted u.toLeft u.toRight then accept R (u.toLeft ∩ u.toRight) else 0 := by
   simpa only [recognizes] using one_query (recognize R a) u
@@ -47,7 +47,7 @@ theorem separation (a : V) (h : ¬ Cost (hamiltonian V R) (n*fee (Fintype.card V
     ∃ p : MvPolynomial ((V × V) ⊕ (V × V)) R, AgreesWithSelf p ∧ ¬ Cost p n ∧
       ∃ q, Cost q (cycleCost (Fintype.card V) + 30*Fintype.card (V × V) + 12) ∧
         (∀ u, eval (point R u) p = eval (point R u) q) ∧
-        ∀ d : (V × V) ⊕ (V × V) →₀ ℕ, coeff d p =
+        ∀ d : (V × V) ⊕ (V × V) →₀ ℕ, p.coeff d =
           if ∀ i, d i ≤ 1 then eval (point R d.support) q else 0 := by
   obtain ⟨q,hq,he⟩ := cycle_upper (R := R) a
   refine ⟨lift (recognize R a),coincident _,fun hc => h (cycle_lower a hc),q,hq,

@@ -6,12 +6,14 @@ LLM primer:
 - `categoricalProductPMF_eq_power` is the key: ∏ᵢ θ(xsᵢ) = ∏ₐ θ(a)^countVector(a)
 - Permutation invariance of countVector gives exchangeability for free
 -/
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Categorical Mixture Distributions (Generalized de Finetti)
@@ -52,6 +54,8 @@ k-ary categorical (`Fin k`) observations.
 * EvidenceDirichlet.lean (the k-ary Bayesian update side)
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 noncomputable section
@@ -72,8 +76,15 @@ lemma probSimplex_nonneg {k : ℕ} (θ : ProbSimplex k) (a : Fin k) :
 lemma probSimplex_sum_one {k : ℕ} (θ : ProbSimplex k) :
     ∑ a, (θ : Fin k → ℝ) a = 1 := θ.2.2
 
-lemma measurableSet_stdSimplex (k : ℕ) : MeasurableSet (stdSimplex ℝ (Fin k)) :=
-  (isClosed_stdSimplex ℝ (Fin k)).measurableSet
+lemma measurableSet_stdSimplex (k : ℕ) : MeasurableSet (stdSimplex ℝ (Fin k)) := by
+  have hclosed : IsClosed ((⋂ i : Fin k, { f : Fin k → ℝ | 0 ≤ f i }) ∩ { f | ∑ i, f i = 1 }) :=
+    IsClosed.inter
+      (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i))
+      (isClosed_eq (by fun_prop) continuous_const)
+  convert hclosed.measurableSet using 1
+  ext f
+  simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
+  rfl
 
 /-! ## Categorical PMF -/
 
@@ -160,7 +171,7 @@ theorem categoricalProductPMF_nonneg {k n : ℕ} (θ : ProbSimplex k) (xs : Fin 
 theorem categoricalProductPMF_le_one {k n : ℕ} (θ : ProbSimplex k) (xs : Fin n → Fin k) :
     categoricalProductPMF (θ : Fin k → ℝ) xs ≤ 1 := by
   rw [categoricalProductPMF_eq_power]
-  refine Finset.prod_le_one (fun a _ => ?_) (fun a _ => ?_)
+  refine Finset.prod_le_one₀ (fun a _ => ?_) (fun a _ => ?_)
   · exact pow_nonneg (probSimplex_nonneg θ a) _
   · exact pow_le_one₀ (probSimplex_nonneg θ a) (by
       have hsum := probSimplex_sum_one θ

@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Find
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
+module
+
+public import Mathlib.Data.Nat.Find
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
 
 /-!
 # Exact scope of the finite Buechi progress authority
@@ -14,6 +16,9 @@ in which the root execution is recurrent but an unreachable active component
 is not.  Consequently root-only recurrence is not, in general, complete for
 the existing progress-certificate language.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
@@ -44,7 +49,7 @@ theorem ProgressMeasure.uniformBuchi_sound
     apply ProgressMeasure.buchi_sound
     exact ⟨⟨active, valid.1.2⟩, valid.2⟩
 
-private theorem eventuallyAccepting_of_buchi
+theorem eventuallyAccepting_of_buchi
     {State : Type uState} {Action : Type uAction}
     {system : LabeledSystem State Action}
     {controller : MemorylessController State Action} {root : State}
@@ -79,7 +84,7 @@ private theorem firstAcceptingRank_eq_zero_of_accepting
     {state : State} (active : controller.active state = true)
     (accepted : system.accepting state = true) :
     controller.firstAcceptingRank system uniform state = 0 := by
-  rw [MemorylessController.firstAcceptingRank, dif_pos active]
+  rw [MemorylessController.firstAcceptingRank, dite_eq_left active]
   apply Nat.eq_zero_of_le_zero
   apply Nat.find_min'
   simpa using accepted
@@ -95,8 +100,8 @@ private theorem firstAcceptingRank_decreases
     (notAccepted : system.accepting state = false) :
     controller.firstAcceptingRank system uniform (controller.next state) <
       controller.firstAcceptingRank system uniform state := by
-  simp only [MemorylessController.firstAcceptingRank, dif_pos active,
-    dif_pos nextActive]
+  simp only [MemorylessController.firstAcceptingRank, dite_eq_left active,
+    dite_eq_left nextActive]
   let sourceWitness := eventuallyAccepting_of_buchi (uniform state active)
   let nextWitness :=
     eventuallyAccepting_of_buchi (uniform (controller.next state) nextActive)
@@ -163,11 +168,11 @@ theorem ProgressMeasure.exists_valid_iff_uniformBuchi
 
 /-! ## Root-only recurrence is strictly weaker -/
 
-private def splitSystem : LabeledSystem Bool Unit where
+def splitSystem : LabeledSystem Bool Unit where
   step := fun source _ target => decide (target = source)
   accepting := fun state => state
 
-private def splitController : MemorylessController Bool Unit where
+def splitController : MemorylessController Bool Unit where
   active := fun _ => true
   action := fun _ => ()
   next := id

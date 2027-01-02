@@ -23,7 +23,7 @@ an exact terminal test when the signs and permitted edits are specified.
 The [two-exchange example](MettapediaFourColor/LocalTwinCut.lean)
 explains why a pentagon may require a change of mark before a finishing
 exchange. The open premise is a geometric improvement for one exposed
-pair. The complete classical assembly still uses Lean 4.34.
+pair. The earlier complete classical assembly was checked on Lean 4.34. Its replay on 4.36 is a separate build.
 
 The [source theorem](MettapediaFourColor/LocalPortFloodOriginalSource.lean)
 colours every finite connected simple spherical triangulation with vertex
@@ -1777,27 +1777,62 @@ results change neither the 633 coverage configurations nor the 629 original
 certificate dependencies.
 
 The source dependency is `../externals/fourcolor`, prepared by the repository's
-`lean/bootstrap_local_repos.sh`. It uses Lean 4.34.0-rc2 and the same pinned
-Mathlib as Mettapedia. The compatibility preparation changes the obsolete
-`Mathlib.Basic.Denumerable` import to `Mathlib.Logic.Denumerable`; it changes no
-proof body.
+`lean/bootstrap_local_repos.sh`. The reference uses the same Lean 4.36 and Mathlib
+pins as the compositional package. Its original `Mathlib.Basic.Denumerable`
+import is available on this toolchain.
 
 ```sh
 python3 lean/fourcolor-classical/scripts/prepare_reference.py
 ```
 
-The preparation verifies the source revision and the complete original file
-before making the import edit. It refuses unrelated local changes.
+The preparation verifies the source revision and the original import before
+aligning the toolchain and dependency manifest. It preserves any unrelated
+local changes.
+
+If this package has already been configured on an earlier toolchain, refresh
+the Lake configuration once from `lean/fourcolor-classical`.
+
+```sh
+lake --reconfigure env true
+```
+
+This loads the `classicalFourColor` option for the Mettapedia dependency.
+The reference then supplies the `FourColor` modules for this package.
+The companion curriculum remains available in the main project.
 
 ## Kernel build
 
-First prepare the reference's generated certificates and proof artifacts, as
-described in [the source and measurement record](../../tools/fourcolor/classical/README.md).
-The reference uses `scripts/build_pool.py` to avoid unnecessary native C output
-for its large proof certificates. Its artifacts do not have Lake's ordinary
-incremental-build traces, so a normal `lake build` would repeat that work.
+On a fresh reference checkout, generate the certificate modules from the
+633 configurations. Run the following commands from the repository root
+after the preparation step above. The generator replaces previous copies
+of the generated modules.
 
-With the reference and the imported Mettapedia libraries already built:
+```sh
+(cd lean/externals/fourcolor && bash scripts/gen_certificates.sh)
+```
+
+For a build with ordinary Lake traces, prepare both reference roots and the
+seven Mettapedia imports needed by the adapter, presentation and completion
+checks. The plane drawing adapter uses `FourColor.RealPlaneMathlib`.
+
+```sh
+cd lean/fourcolor-classical
+lake build FourColor.Complete FourColor.RealPlaneMathlib
+lake build Mettapedia.GSLT.Core.ProofRelevantPresentation \
+  Mettapedia.GSLT.Core.RelationalRouteSemantics \
+  Mettapedia.GraphTheory.FourColor.BoundaryTriangleAlternatives \
+  Mettapedia.GraphTheory.FourColor.GoertzelV24BridgelessFaceTwoSided \
+  Mettapedia.GraphTheory.FourColor.RotationConservedFacePotential \
+  Mettapedia.GraphTheory.FourColor.SourceConstructionGSLT \
+  Mettapedia.GraphTheory.FourColor.TwoDiamondBoundaryElimination
+```
+
+The [source and measurement record](../../tools/fourcolor/classical/README.md)
+also describes the reference's `scripts/build_pool.py` approach. It avoids
+native C output for the large certificates. Its artifacts lack ordinary
+Lake traces, so a later `lake build` would repeat that work.
+
+With the reference and Mettapedia imports built, start from the repository root.
 
 ```sh
 cd lean/fourcolor-classical
@@ -1885,8 +1920,9 @@ lake build kernelComplete
 ```
 
 The target first audits the uncompressed reference in a separate Lean process.
-It then checks `DiamondFamilyReducibility`, the three `Sector7` modules,
-`Complete` and `CompleteAudit`.
+It then builds `TwoDiamondConfigurations` and `TwoDiamondSplitRepair` for
+`DiamondFamilyReducibility`. It checks the degree-seven and orbit-nine assemblies
+and their audits before `Complete` and `CompleteAudit`.
 The compositional theorem does
 not import the original unconditional theorem or the superseded arity-nine,
 arity-ten and arity-eleven presentations. Its audit follows the dependencies
@@ -1937,8 +1973,11 @@ The separate configuration-family gate is:
 lake build kernelConfigurationFamilies
 ```
 
-It reuses prepared reference artifacts and checks thirty-six modules without native
-code generation. `ExecutableConfiguration` proves its executable decoder equal
+Run `kernelAdapters` first. The adapter gate checks fifteen configuration-family
+modules through `DiamondJointRepair` before `Config4Reconstruction` imports it.
+The family gate checks the remaining twenty-five, including `DiamondSplitTransport`.
+Both gates reuse prepared reference artifacts and disable native code generation.
+`ExecutableConfiguration` proves its executable decoder equal
 to the reference pointed map; `DiamondConfigurations` supplies exact finite
 presentations of configurations 1, 2 and 4. `DiamondInsertion` proves both
 boundary-triangle insertions, including cyclic order, ring order and all

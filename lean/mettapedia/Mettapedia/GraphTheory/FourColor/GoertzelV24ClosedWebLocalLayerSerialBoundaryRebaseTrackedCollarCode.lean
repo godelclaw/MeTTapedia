@@ -281,6 +281,18 @@ theorem sourceLocalLayerBoundaryRebaseTrackedCollarCodeAt_true_reachable_iff_loc
     left right
   simpa [sourceLocalLayerBoundaryRebaseTrackedCollarCodeAt] using hcode
 
+private theorem reflTransGen_coordinate_iff {α β : Type*}
+    (e : α ≃ β) {r : α → α → Prop} {s : β → β → Prop}
+    (hstep : ∀ a b, r a b ↔ s (e a) (e b)) (a b : α) :
+    Relation.ReflTransGen r a b ↔ Relation.ReflTransGen s (e a) (e b) := by
+  constructor
+  · exact Relation.ReflTransGen.lift e (fun x y h => (hstep x y).1 h) a b
+  · intro h
+    have hback (x y : β) (hxy : s x y) : r (e.symm x) (e.symm y) :=
+      (hstep _ _).2 (by simpa only [Equiv.apply_symm_apply] using hxy)
+    simpa only [Function.onFun, Equiv.symm_apply_apply] using
+      Relation.ReflTransGen.lift e.symm hback _ _ h
+
 /-- Successor tracked reachability is exactly the closure computed by the
 bounded two-factor code. -/
 theorem sourceLocalLayerBoundaryRebaseSuccessorTracked_reachable_iff_collarCode
@@ -314,50 +326,14 @@ theorem sourceLocalLayerBoundaryRebaseSuccessorTracked_reachable_iff_collarCode
   let coordinate := carrierCoordinate carrier
   rw [sourceLocalLayerBoundaryRebaseSuccessorTracked_reachable_iff_collarComponentClosure
     corridor hunique offset hnext pair left right hleft hright]
-  have hstep (first second : {edge // edge ∈ carrier}) :
-      (sourceLocalLayerBoundaryRebaseCoreTrackedGraphAt corridor hunique offset
-          hnext pair).Reachable first.1 second.1 ∨
-        (sourceLocalLayerBoundaryRebaseLocalTrackedGraphAt corridor hunique
-          offset hnext pair).Reachable first.1 second.1 ↔
-      ((sourceLocalLayerBoundaryRebaseTrackedCollarCodeAt corridor hunique offset
-        hnext).graph (pair, false)).Reachable
-          (coordinate first) (coordinate second) ∨
-        ((sourceLocalLayerBoundaryRebaseTrackedCollarCodeAt corridor hunique
-          offset hnext).graph (pair, true)).Reachable
-            (coordinate first) (coordinate second) := by
-    constructor
-    · rintro (hcore | hlocal)
-      · exact Or.inl
-          ((sourceLocalLayerBoundaryRebaseTrackedCollarCodeAt_false_reachable_iff_core
-            corridor hunique offset hnext pair first second).2 hcore)
-      · exact Or.inr
-          ((sourceLocalLayerBoundaryRebaseTrackedCollarCodeAt_true_reachable_iff_local
-            corridor hunique offset hnext pair first second).2 hlocal)
-    · rintro (hcore | hlocal)
-      · exact Or.inl
-          ((sourceLocalLayerBoundaryRebaseTrackedCollarCodeAt_false_reachable_iff_core
-            corridor hunique offset hnext pair first second).1 hcore)
-      · exact Or.inr
-          ((sourceLocalLayerBoundaryRebaseTrackedCollarCodeAt_true_reachable_iff_local
-            corridor hunique offset hnext pair first second).1 hlocal)
-  constructor
-  · intro hclosure
-    exact Relation.ReflTransGen.lift coordinate
-      (fun first second h => (hstep first second).1 h) _ _ hclosure
-  · intro hclosure
-    have hlift : Relation.ReflTransGen
-        (fun first second : {edge // edge ∈ carrier} =>
-          (sourceLocalLayerBoundaryRebaseCoreTrackedGraphAt corridor hunique
-              offset hnext pair).Reachable first.1 second.1 ∨
-            (sourceLocalLayerBoundaryRebaseLocalTrackedGraphAt corridor hunique
-              offset hnext pair).Reachable first.1 second.1)
-        (coordinate.symm (coordinate ⟨left, hleft⟩))
-        (coordinate.symm (coordinate ⟨right, hright⟩)) :=
-      Relation.ReflTransGen.lift coordinate.symm
-        (fun first second h =>
-          (hstep (coordinate.symm first) (coordinate.symm second)).2 (by
-            simpa only [Equiv.apply_symm_apply] using h)) _ _ hclosure
-    simpa only [Function.onFun, Equiv.symm_apply_apply] using hlift
+  have hstep (first second : {edge // edge ∈ carrier}) :=
+    (or_congr
+      (sourceLocalLayerBoundaryRebaseTrackedCollarCodeAt_false_reachable_iff_core
+        corridor hunique offset hnext pair first second)
+      (sourceLocalLayerBoundaryRebaseTrackedCollarCodeAt_true_reachable_iff_local
+        corridor hunique offset hnext pair first second)).symm
+  refine reflTransGen_coordinate_iff coordinate ?_ ⟨left, hleft⟩ ⟨right, hright⟩
+  exact hstep
 
 end LocalLayerFormation
 

@@ -216,6 +216,8 @@ open WilsonCurrentChartMargin WilsonRegularCovariance
 def currentCenterThreshold (p : ℝ) : ℝ :=
   max (couplingThreshold p) ((32*sourceCenterConstant*p)^2)
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate
+
 lemma currentCenterThreshold_pos (p : ℝ) : 0<currentCenterThreshold p:=
   (couplingThreshold_pos p).trans_le (le_max_left _ _)
 

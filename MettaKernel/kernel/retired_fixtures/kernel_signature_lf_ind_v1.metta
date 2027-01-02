@@ -33,7 +33,7 @@
 ;   from ParamsNil would be a masquerade.
 ;
 ; Run:
-;   lean/externals/CeTTa/cetta kernel_signature_lf_ind_v0.metta
+;   cetta kernel_signature_lf_ind_v0.metta
 ; =============================================================================
 
 ; ---------- list helpers -----------------------------------------------------

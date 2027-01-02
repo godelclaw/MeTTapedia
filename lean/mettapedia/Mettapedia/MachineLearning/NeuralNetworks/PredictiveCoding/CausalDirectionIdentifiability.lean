@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
 
 /-!
 # Observational and interventional causal-direction boundary for quadratic PC
@@ -29,6 +31,8 @@ The structural-equation frame is also checked against Halpern,
 *Axiomatizing Causal Reasoning* (2000), local PDF SHA-256
 `af8987f17d4dafe51f9ff46af7d817ec172f1bf748e138a4bb4b24b4ceefca5a`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 
@@ -572,7 +576,6 @@ def IsXInterventionalEquilibrium
 
 end TwoNodeQuadraticResidualModel
 
-set_option backward.isDefEq.respectTransparency false in
 theorem forward_xClampOperatorModel_posteriorMean
     (covariance : PositiveBivariateCovariance) (x : ℝ) :
     ((forwardNodeResidualModel covariance).xClampOperatorModel x).posteriorMean () =
@@ -581,6 +584,10 @@ theorem forward_xClampOperatorModel_posteriorMean
     LinearGaussianOperatorModel.precision_mul_posteriorMean
       ((forwardNodeResidualModel covariance).xClampOperatorModel x)
   have hcoordinate := congrFun hsolve ()
+  simp only [LinearGaussianOperatorModel.posteriorPrecision,
+    LinearGaussianOperatorModel.naturalParameter, Matrix.mul_apply,
+    Matrix.transpose_apply, Matrix.mulVec, dotProduct] at hcoordinate
+  dsimp only [Matrix.transpose] at hcoordinate
   simp [LinearGaussianOperatorModel.posteriorPrecision,
     LinearGaussianOperatorModel.naturalParameter,
     TwoNodeQuadraticResidualModel.xClampOperatorModel,
@@ -592,7 +599,6 @@ theorem forward_xClampOperatorModel_posteriorMean
     forwardNodeResidualModel] using
     hcoordinate.resolve_right (ne_of_gt covariance.forwardResidualVariance_pos)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem reverse_xClampOperatorModel_posteriorMean
     (covariance : PositiveBivariateCovariance) (x : ℝ) :
     ((reverseNodeResidualModel covariance).xClampOperatorModel x).posteriorMean () =
@@ -601,6 +607,10 @@ theorem reverse_xClampOperatorModel_posteriorMean
     LinearGaussianOperatorModel.precision_mul_posteriorMean
       ((reverseNodeResidualModel covariance).xClampOperatorModel x)
   have hcoordinate := congrFun hsolve ()
+  simp only [LinearGaussianOperatorModel.posteriorPrecision,
+    LinearGaussianOperatorModel.naturalParameter, Matrix.mul_apply,
+    Matrix.transpose_apply, Matrix.mulVec, dotProduct] at hcoordinate
+  dsimp only [Matrix.transpose] at hcoordinate
   simp [LinearGaussianOperatorModel.posteriorPrecision,
     LinearGaussianOperatorModel.naturalParameter,
     TwoNodeQuadraticResidualModel.xClampOperatorModel,
@@ -693,7 +703,6 @@ theorem clamp_is_conditioning_and_direction_blind
 
 /-! ## I2: severing changes the equilibrium -/
 
-set_option backward.isDefEq.respectTransparency false in
 theorem forward_xInterveneOperatorModel_posteriorMean
     (covariance : PositiveBivariateCovariance) (x : ℝ) :
     ((forwardNodeResidualModel covariance).xInterveneOperatorModel x).posteriorMean () =
@@ -702,6 +711,10 @@ theorem forward_xInterveneOperatorModel_posteriorMean
     LinearGaussianOperatorModel.precision_mul_posteriorMean
       ((forwardNodeResidualModel covariance).xInterveneOperatorModel x)
   have hcoordinate := congrFun hsolve ()
+  simp only [LinearGaussianOperatorModel.posteriorPrecision,
+    LinearGaussianOperatorModel.naturalParameter, Matrix.mul_apply,
+    Matrix.transpose_apply, Matrix.mulVec, dotProduct] at hcoordinate
+  dsimp only [Matrix.transpose] at hcoordinate
   simp [LinearGaussianOperatorModel.posteriorPrecision,
     LinearGaussianOperatorModel.naturalParameter,
     TwoNodeQuadraticResidualModel.xInterveneOperatorModel,
@@ -711,7 +724,6 @@ theorem forward_xInterveneOperatorModel_posteriorMean
     forwardNodeResidualModel] using
     hcoordinate.resolve_right (ne_of_gt covariance.forwardResidualVariance_pos)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem reverse_xInterveneOperatorModel_posteriorMean
     (covariance : PositiveBivariateCovariance) (x : ℝ) :
     ((reverseNodeResidualModel covariance).xInterveneOperatorModel x).posteriorMean () =
@@ -720,6 +732,10 @@ theorem reverse_xInterveneOperatorModel_posteriorMean
     LinearGaussianOperatorModel.precision_mul_posteriorMean
       ((reverseNodeResidualModel covariance).xInterveneOperatorModel x)
   have hcoordinate := congrFun hsolve ()
+  simp only [LinearGaussianOperatorModel.posteriorPrecision,
+    LinearGaussianOperatorModel.naturalParameter, Matrix.mul_apply,
+    Matrix.transpose_apply, Matrix.mulVec, dotProduct] at hcoordinate
+  dsimp only [Matrix.transpose] at hcoordinate
   simp [LinearGaussianOperatorModel.posteriorPrecision,
     LinearGaussianOperatorModel.naturalParameter,
     TwoNodeQuadraticResidualModel.xInterveneOperatorModel,

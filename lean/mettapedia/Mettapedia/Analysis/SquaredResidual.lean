@@ -202,7 +202,6 @@ theorem second (m t : ℝ → ℝ) {v d : ℝ} (hd : 0 < d)
   have hD := ((ht'.hasDerivAt.div_const 2).add
     (((hm'.mul (hg 0)).add ((hm 0).hasDerivAt.mul hg')).div_const (16384*d^2))).deriv
   convert hD using 1
-  · rfl
   dsimp [variation,g,g']
   ring
 

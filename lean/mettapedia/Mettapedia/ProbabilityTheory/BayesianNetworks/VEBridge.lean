@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets
 
 /-!
 # VE ↔ Joint-Measure Bridge (Discrete BN)
@@ -14,13 +16,15 @@ Key results:
   in the joint measure (with the usual positivity side-conditions).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 
 open scoped Classical BigOperators ENNReal
 
 namespace VariableElimination
 
-open FactorGraph
+open _root_.Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination.FactorGraph
 
 variable {V K : Type*} [DecidableEq V]
 variable {fg : FactorGraph V K}
@@ -114,7 +118,6 @@ open Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (bn : BayesianNetwork V)
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma weightOfConstraints_eq_jointWeight_sum
     (cpt : bn.DiscreteCPT) (cs : List (Σ v : V, bn.stateSpace v))
     [DecidableRel bn.graph.edges]
@@ -136,7 +139,7 @@ lemma weightOfConstraints_eq_jointWeight_sum
     have h :=
       VariableElimination.combineAll_factorsOfGraph_potential_eq_unnormalizedJoint
         (fg := DiscreteCPT.toFactorGraph (bn := bn) cpt) (x := x)
-    simpa [DiscreteCPT.toFactorGraph_unnormalizedJoint_eq] using h
+    exact h.trans (DiscreteCPT.toFactorGraph_unnormalizedJoint_eq cpt x)
   -- Expand the semantic weight into a full-config sum.
   unfold VariableElimination.weightOfConstraints
   simp [VariableElimination.weightOfConstraintsList]
@@ -155,11 +158,11 @@ lemma weightOfConstraints_eq_jointWeight_sum
         (VariableElimination.combineAll (factorsOfGraph cpt.toFactorGraph)).potential
           (FactorGraph.fullAssign cpt.toFactorGraph x
             (VariableElimination.combineAll (factorsOfGraph cpt.toFactorGraph)).scope) := by
-          exact if_pos hsat
+          exact ite_eq_left hsat
       _ = cpt.jointWeight x := hpot x
       _ = (if x ∈ BayesianNetwork.eventOfConstraints (bn := bn) cs then
             cpt.jointWeight x else 0) := by
-          exact (if_pos hmem).symm
+          exact (ite_eq_left hmem).symm
   ·
     have hsat : ¬∀ c ∈ cs, x c.1 = c.2 := by
       intro hsat
@@ -170,12 +173,11 @@ lemma weightOfConstraints_eq_jointWeight_sum
             (FactorGraph.fullAssign cpt.toFactorGraph x
               (VariableElimination.combineAll (factorsOfGraph cpt.toFactorGraph)).scope)
         else 0) = 0 := by
-          exact if_neg hsat
+          exact ite_eq_right hsat
       _ = (if x ∈ BayesianNetwork.eventOfConstraints (bn := bn) cs then
             cpt.jointWeight x else 0) := by
-          exact (if_neg hmem).symm
+          exact (ite_eq_right hmem).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma veQueryWeight_eq_jointWeight_sum
     (cpt : bn.DiscreteCPT) (cs : List (Σ v : V, bn.stateSpace v))
     [DecidableRel bn.graph.edges]
@@ -185,8 +187,8 @@ lemma veQueryWeight_eq_jointWeight_sum
         if x ∈ BayesianNetwork.eventOfConstraints (bn := bn) cs then
           cpt.jointWeight x
         else 0 := by
-  simpa using
-    (weightOfConstraints_eq_jointWeight_sum (bn := bn) (cpt := cpt) cs)
+  rw [VariableElimination.veQueryWeight_eq_weightOfConstraints]
+  exact weightOfConstraints_eq_jointWeight_sum (bn := bn) (cpt := cpt) cs
 
 lemma weightOfConstraints_eq_jointMeasure_eventOfConstraints
     (cpt : bn.DiscreteCPT) (cs : List (Σ v : V, bn.stateSpace v))
@@ -204,7 +206,6 @@ lemma weightOfConstraints_eq_jointMeasure_eventOfConstraints
   -- Align both sums.
   simpa [hsum] using hμ.symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma veQueryWeight_eq_jointMeasure_eventOfConstraints
     (cpt : bn.DiscreteCPT) (cs : List (Σ v : V, bn.stateSpace v))
     [DecidableRel bn.graph.edges]
@@ -213,8 +214,8 @@ lemma veQueryWeight_eq_jointMeasure_eventOfConstraints
     [∀ v, Nonempty (bn.stateSpace v)] :
     VariableElimination.veQueryWeight (fg := DiscreteCPT.toFactorGraph (bn := bn) cpt) cs =
       cpt.jointMeasure (BayesianNetwork.eventOfConstraints (bn := bn) cs) := by
-  simpa using
-    (weightOfConstraints_eq_jointMeasure_eventOfConstraints (bn := bn) (cpt := cpt) (cs := cs))
+  rw [VariableElimination.veQueryWeight_eq_weightOfConstraints]
+  exact weightOfConstraints_eq_jointMeasure_eventOfConstraints (bn := bn) (cpt := cpt) (cs := cs)
 
 lemma weightOfConstraints_eq_jointMeasure_eventEq
     (cpt : bn.DiscreteCPT) (v : V) (val : bn.stateSpace v)
@@ -277,7 +278,7 @@ lemma propProbVE_eq_jointMeasure_eventEq
           else VariableElimination.veQueryWeight (fg := DiscreteCPT.toFactorGraph (bn := bn) cpt) [⟨v, val⟩] /
             VariableElimination.veQueryWeight (fg := DiscreteCPT.toFactorGraph (bn := bn) cpt) []
         from rfl,
-    hden, hden', if_neg one_ne_zero, hnum, div_one]
+    hden, hden', ite_eq_right one_ne_zero, hnum, div_one]
 
 lemma linkProbVE_eq_jointMeasure_eventEq
     (cpt : bn.DiscreteCPT) (a b : V) (valA : bn.stateSpace a) (valB : bn.stateSpace b)

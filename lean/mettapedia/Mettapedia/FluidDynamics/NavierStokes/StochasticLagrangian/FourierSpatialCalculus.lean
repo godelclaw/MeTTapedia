@@ -222,7 +222,7 @@ theorem summable_term (ha : Rapid a) (x : ℝ³) : Summable (fun k ↦ character
 
 theorem field_apply (ha : Rapid a) (x : ℝ³) (i : Fin 3) :
     field a x i = ∑' k, character k x * a k i := by
-  rw [field, tsum_apply (summable_term ha x)]
+  rw [field, Pi.tsum_apply (summable_term ha x)]
   rfl
 
 theorem field_add (ha : Rapid a) (hb : Rapid b) (x : ℝ³) :
@@ -299,7 +299,7 @@ theorem Rapid.derivCoeff (ha : Rapid a) {n : ℕ} (m : Fin n → ℝ³) : Rapid 
       _ = _ := by ring
   calc ∏ i, ‖unitTorusDerivativePhase * (modeFunctional k (m i) : ℂ)‖
       ≤ ∏ i, 2 * Real.pi * (3 * ‖m i‖) * (1 + ‖frequencyVec k‖) :=
-        Finset.prod_le_prod (fun i _ ↦ norm_nonneg _) fun i _ ↦ hb i
+        Finset.prod_le_prod₀ (fun i _ ↦ norm_nonneg _) fun i _ ↦ hb i
     _ = _ := by rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 /-- **Termwise Laplacian.** -/
@@ -452,7 +452,7 @@ theorem infiniteConvection_eq_of_summable {a : FourierVelocity} {q : Wavevector}
     (hs : Summable (fun p ↦ modeDot q (a p) • a (q - p))) :
     infiniteConvection a q = ∑' p, modeDot q (a p) • a (q - p) := by
   funext i
-  rw [tsum_apply hs]
+  rw [Pi.tsum_apply hs]
   rfl
 
 /-- The Fourier convection as a series of vectors. -/

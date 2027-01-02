@@ -325,13 +325,16 @@ lemma haar_lower_of_log_modulus (f : C(ι→SU2,ℝ)) (hf : ∀x,0<f x) (c : ℝ
         ring
       _≤Real.exp (Real.log (f (fun i=>u i*ξ i))) := Real.exp_le_exp.mpr (by linarith only [(abs_le.mp hm).2,hy])
       _=_ := Real.exp_log (hf _)
+  have htrans : Continuous (fun u : ι→SU2 => fun i => u i * ξ i) := by
+    exact continuous_pi fun i => (continuous_apply i).mul continuous_const
+  have hftrans := f.continuous.comp htrans
   calc
     _=∫u : ι→SU2,f ξ*Real.exp (-(Fintype.card ι:ℝ)/2)*
         Real.exp (-c^2*SU2HaarLaplace.coordinatePotential u) := by
       rw [integral_const_mul,integral_exp_coordinatePotential]
     _≤∫u : ι→SU2,f (fun i=>u i*ξ i) :=
       integral_mono (ci volume (by unfold SU2HaarLaplace.coordinatePotential;fun_prop))
-        (ci volume (by fun_prop)) hp
+        (ci volume hftrans) hp
     _=_ := integral_root_translate ξ f
 
 lemma haar_log_partition_lower (f : C(ι→SU2,ℝ)) (hf : ∀x,0<f x) {c : ℝ} (hc : 1≤c)

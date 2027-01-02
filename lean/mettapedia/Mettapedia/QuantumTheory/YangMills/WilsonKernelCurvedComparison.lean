@@ -170,9 +170,13 @@ lemma relativeKernelCost_high_jet {s : ℝ} (hs : 0≤s) (q : ℍ)
       ‖iteratedFDeriv ℝ k (fun q : ℍ=>Real.log (Z s q)) q‖ := by
     interval_cases k
     · rw [←norm_iteratedFDeriv_fderiv,←norm_iteratedFDeriv_fderiv,he]
-      exact (norm_iteratedFDeriv_fderiv (n:=0)).trans (norm_iteratedFDeriv_fderiv (n:=1))
+      have h := norm_iteratedFDeriv_fderiv (𝕜 := ℝ) (x := q) (n := 0)
+        (f := fderiv ℝ (fun a : ℍ => Real.log (Z s a)))
+      exact h.trans (norm_iteratedFDeriv_fderiv (n := 1) (f := fun a : ℍ => Real.log (Z s a)))
     · rw [←norm_iteratedFDeriv_fderiv,←norm_iteratedFDeriv_fderiv,he]
-      exact (norm_iteratedFDeriv_fderiv (n:=1)).trans (norm_iteratedFDeriv_fderiv (n:=2))
+      have h := norm_iteratedFDeriv_fderiv (𝕜 := ℝ) (x := q) (n := 1)
+        (f := fderiv ℝ (fun a : ℍ => Real.log (Z s a)))
+      exact h.trans (norm_iteratedFDeriv_fderiv (n := 2) (f := fun a : ℍ => Real.log (Z s a)))
   rw [hn]
   exact logZ_jet_annulus hs q hhalf hone k hk3
 
@@ -313,9 +317,9 @@ private lemma logZ_fderiv_one (s : ℝ) (d : ℍ) :
     simpa [q] using (((hasDerivAt_id (0:ℝ)).smul_const d).const_add (1:ℍ))
   have hn:=SU2WilsonAveragedHessian.hasDerivAt_norm hq (by simp [q])
   simp only [q,zero_smul,add_zero,norm_one,inner_one,div_one] at hn
-  have hrad:=(hasDerivAt_log_radialZ s ‖q 0‖).comp 0 hn
+  have hrad:=(hasDerivAt_log_radialZ s ‖q 0‖).comp (h := fun t => ‖q t‖) 0 hn
   have hd:=(((contDiff_Z s).log (fun a=>(Z_pos s a).ne')).differentiable
-    (by simp) (q 0)).hasFDerivAt.comp_hasDerivAt 0 hq
+    (by simp) (q 0)).hasFDerivAt.comp_hasDerivAt (f := q) 0 hq
   have he : (fun t=>Real.log (Z s (q t)))=fun t=>Real.log (radialZ s ‖q t‖) := by
     funext t
     rw [Z_eq_radial]
@@ -855,7 +859,7 @@ lemma hasDerivAt_cellFirstResponse {n : ℕ} (s : ℝ) (U W : Link 4 (doubleInde
   change HasDerivAt (fun t=>(1/16:ℝ) • ∑i,quaternion (path (f t) l i)*quaternion V⁻¹) _ 0 at hm
   rw [he] at hm
   have hg:=((relativeKernelCost_smooth s 1).differentiable (by simp)
-    (mean (f 0) l*quaternion V⁻¹)).hasFDerivAt.comp_hasDerivAt 0 hm
+    (mean (f 0) l*quaternion V⁻¹)).hasFDerivAt.comp_hasDerivAt (f := fun t => mean (f t) l * quaternion V⁻¹) 0 hm
   simp only [hf] at hg
   have heq : (fun t=>relativeKernelCost s (mean (f t) l) V)=
       fun t=>relativeKernelCost s (mean (f t) l*quaternion V⁻¹) 1 :=

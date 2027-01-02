@@ -63,7 +63,7 @@ theorem sufficient (u : List E) : Through (face (atom R u) i j) (count u.length 
       x.length ≤ i ∧ y.length ≤ j ∧ x ++ y = u ∧ x.length = atCut p := by
     obtain ⟨le,lp,lq⟩ := admissible p
     simp [ex,ey,min_eq_left le,lp,lq]
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   by_cases e : x.length ≤ i ∧ y.length ≤ j ∧ x ++ y = u
   · obtain ⟨hx,hy,rfl⟩ := e
     let p : Fin (count (x++y).length i j) :=

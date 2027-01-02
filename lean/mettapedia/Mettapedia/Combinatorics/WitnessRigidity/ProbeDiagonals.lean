@@ -101,7 +101,7 @@ theorem diagonal_pair (h : T ∈ grid D 2 2) (floor : 5 * 2^Dᶜ.card ≤ 4 * n)
   let A := D ∩ T
   have ed : D = insert i (insert j A) := by
     rw [← show {i,j} ∪ A = insert i (insert j A) by simp,← e]
-    ext x; simp [A]; tauto
+    ext x; simp [A]
   have et : T = insert l (insert s A) := by
     rw [← show {l,s} ∪ A = insert l (insert s A) by simp,← u]
     ext x; simp [A]; tauto

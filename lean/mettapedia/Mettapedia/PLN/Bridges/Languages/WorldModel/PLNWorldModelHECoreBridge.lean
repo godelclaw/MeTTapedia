@@ -1,5 +1,33 @@
-import Mettapedia.Languages.MeTTa.HE.CoreFragment
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CoreFragment
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
+
+public meta import Mettapedia.Languages.MeTTa.HE.CoreFragment
+import all Mettapedia.Languages.MeTTa.HE.CoreFragment
+public meta import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
+import all Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # HE Core Fragment -> WM Bridge
@@ -17,13 +45,13 @@ Positive example:
 - a core-fragment HE rule yields a `WMConsequenceRuleOn`.
 
 Negative example:
-- this is not a claim that HE runtime reduces to PureKernel `A` or `B`.
+- this is not a claim that HE runtime reduces to TwoSortPiSigmaId `A` or `B`.
 -/
 
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHECoreBridge
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
 open Mettapedia.Languages.MeTTa.HE.CoreFragment
@@ -74,3 +102,5 @@ def wmConsequenceRuleOn_of_heCoreStepStar
   I.wmConsequenceRuleOn_of_languageStepStar (toLanguageStepStar hstar)
 
 end Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHECoreBridge
+
+end

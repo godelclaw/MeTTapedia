@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PackedForest
+module
+
+public import Mettapedia.GSLT.Parsing.PackedForest
 
 /-!
 # Executable bounded scheduler for guarded scannerless grammars
@@ -14,6 +16,9 @@ Finite terminal sets are interpreted directly.  Their separate compaction
 theorem explains how source exact-terminal alternatives may be merged before
 this scheduler consumes the guarded compiled grammar.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.BoundedScheduler
 
@@ -106,7 +111,7 @@ mutual
 end
 
 mutual
-  def eraseDerivation
+  theorem eraseDerivation
       {grammar : GuardCorrespondence.CompiledGrammar}
       {fullInput fuel category start stop tree} :
       DerivesWithin grammar fullInput fuel category start stop tree →
@@ -115,7 +120,7 @@ mutual
     | .apply production member body guards =>
         .apply production member (eraseBody body) (eraseGuards guards)
 
-  def eraseBody
+  theorem eraseBody
       {grammar : GuardCorrespondence.CompiledGrammar}
       {fullInput fuel symbols start stop trees} :
       BodyDerivesWithin grammar fullInput fuel symbols start stop trees →
@@ -129,7 +134,7 @@ mutual
     | .nonterminal head rest =>
         .nonterminal (eraseDerivation head) (eraseBody rest)
 
-  def eraseGuards
+  theorem eraseGuards
       {grammar : GuardCorrespondence.CompiledGrammar}
       {fullInput fuel guards cursor} :
       GuardsHoldWithin grammar fullInput fuel guards cursor →
@@ -145,7 +150,7 @@ mutual
 end
 
 mutual
-  def liftDerivationOne
+  theorem liftDerivationOne
       {grammar : GuardCorrespondence.CompiledGrammar}
       {input fuel category start stop tree} :
       DerivesWithin grammar input fuel category start stop tree →
@@ -153,7 +158,7 @@ mutual
     | .apply production member body guards =>
         .apply production member (liftBodyOne body) (liftGuardsOne guards)
 
-  def liftBodyOne
+  theorem liftBodyOne
       {grammar : GuardCorrespondence.CompiledGrammar}
       {input fuel symbols start stop trees} :
       BodyDerivesWithin grammar input fuel symbols start stop trees →
@@ -166,7 +171,7 @@ mutual
     | .nonterminal head rest =>
         .nonterminal (liftDerivationOne head) (liftBodyOne rest)
 
-  def liftGuardsOne
+  theorem liftGuardsOne
       {grammar : GuardCorrespondence.CompiledGrammar}
       {input fuel guards cursor} :
       GuardsHoldWithin grammar input fuel guards cursor →
@@ -181,7 +186,7 @@ mutual
         .lookahead (liftDerivationOne witness) (liftGuardsOne rest)
 end
 
-def liftDerivationBy
+theorem liftDerivationBy
     {grammar : GuardCorrespondence.CompiledGrammar}
     {input fuel category start stop tree} :
     (extra : Nat) → DerivesWithin grammar input fuel category start stop tree →
@@ -190,7 +195,7 @@ def liftDerivationBy
   | extra + 1, derivation =>
       liftDerivationOne (liftDerivationBy extra derivation)
 
-def liftBodyBy
+theorem liftBodyBy
     {grammar : GuardCorrespondence.CompiledGrammar}
     {input fuel symbols start stop trees} :
     (extra : Nat) →
@@ -199,7 +204,7 @@ def liftBodyBy
   | 0, derivation => derivation
   | extra + 1, derivation => liftBodyOne (liftBodyBy extra derivation)
 
-def liftGuardsBy
+theorem liftGuardsBy
     {grammar : GuardCorrespondence.CompiledGrammar}
     {input fuel guards cursor} :
     (extra : Nat) → GuardsHoldWithin grammar input fuel guards cursor →
@@ -207,7 +212,7 @@ def liftGuardsBy
   | 0, derivation => derivation
   | extra + 1, derivation => liftGuardsOne (liftGuardsBy extra derivation)
 
-def liftDerivationTo
+theorem liftDerivationTo
     {grammar : GuardCorrespondence.CompiledGrammar}
     {input fuel target category start stop tree}
     (le : fuel ≤ target)
@@ -216,7 +221,7 @@ def liftDerivationTo
   have lifted := liftDerivationBy (target - fuel) derivation
   simpa [Nat.add_sub_of_le le] using lifted
 
-def liftBodyTo
+theorem liftBodyTo
     {grammar : GuardCorrespondence.CompiledGrammar}
     {input fuel target symbols start stop trees}
     (le : fuel ≤ target)
@@ -225,7 +230,7 @@ def liftBodyTo
   have lifted := liftBodyBy (target - fuel) derivation
   simpa [Nat.add_sub_of_le le] using lifted
 
-def liftGuardsTo
+theorem liftGuardsTo
     {grammar : GuardCorrespondence.CompiledGrammar}
     {input fuel target guards cursor}
     (le : fuel ≤ target)
@@ -442,7 +447,7 @@ theorem scheduleBody_sound
       cases symbol with
       | terminal codepoint =>
           by_cases lookup : input[start]? = some codepoint
-          · simp only [scheduleBody, lookup, if_pos] at member
+          · simp only [scheduleBody, lookup, ite_eq_left] at member
             obtain ⟨rest, restMember, rfl⟩ := List.mem_map.mp member
             obtain ⟨restDerivation, restReplay⟩ :=
               inductionHypothesis restMember
@@ -464,7 +469,7 @@ theorem scheduleBody_sound
           | none => simp [scheduleBody, lookup] at member
           | some codepoint =>
               by_cases codepointMember : codepoint ∈ codepoints
-              · simp only [scheduleBody, lookup, codepointMember, if_pos] at member
+              · simp only [scheduleBody, lookup, codepointMember, ite_eq_left] at member
                 obtain ⟨rest, restMember, rfl⟩ := List.mem_map.mp member
                 obtain ⟨restDerivation, restReplay⟩ :=
                   inductionHypothesis restMember
@@ -522,7 +527,7 @@ theorem scheduleBody_complete
                       candidate.certificates
                   trees := .terminal codepoint :: candidate.trees }
               refine ⟨result, ?_, stopEq, ?_, ?_⟩
-              · simp only [scheduleBody, lookup, if_pos]
+              · simp only [scheduleBody, lookup, ite_eq_left]
                 exact List.mem_map.mpr ⟨candidate, member, rfl⟩
               · simp [result, treesEq]
               · simpa [result, treesEq] using
@@ -560,7 +565,7 @@ theorem scheduleBody_complete
                       candidate.certificates
                   trees := .terminal codepoint :: candidate.trees }
               refine ⟨result, ?_, stopEq, ?_, ?_⟩
-              · simp only [scheduleBody, lookup, codepointMember, if_pos]
+              · simp only [scheduleBody, lookup, codepointMember, ite_eq_left]
                 exact List.mem_map.mpr ⟨candidate, member, rfl⟩
               · simp [result, treesEq]
               · simpa [result, treesEq] using
@@ -690,13 +695,13 @@ theorem scheduleCategory_sound
       obtain ⟨production, productionMember, productionBranch⟩ :=
         List.mem_flatMap.mp member
       by_cases categoryEq : production.category = category
-      · simp only [categoryEq, if_pos] at productionBranch
+      · simp only [categoryEq, ite_eq_left] at productionBranch
         obtain ⟨body, bodyMember, candidateBranch⟩ :=
           List.mem_flatMap.mp productionBranch
         by_cases guardsAccepted :
             guardsPass (scheduleCategory grammar input fuel) input
               production.guards body.stop = true
-        · simp only [guardsAccepted, if_pos] at candidateBranch
+        · simp only [guardsAccepted, ite_eq_left] at candidateBranch
           have candidateEq : candidate =
               { stop := body.stop
                 certificate := .node production.sourceRule
@@ -758,14 +763,14 @@ theorem scheduleCategory_complete
           refine ⟨result, ?_, bodyStop, ?_, ?_⟩
           · simp only [scheduleCategory, List.mem_flatMap]
             refine ⟨production, productionMember, ?_⟩
-            rw [if_pos (by rfl)]
+            rw [ite_eq_left (by rfl)]
             apply List.mem_flatMap.mpr
             refine ⟨bodyCandidate, bodyMember, ?_⟩
             have guardsAtCandidate :
                 guardsPass (scheduleCategory grammar input fuel) input
                   production.guards bodyCandidate.stop = true := by
               simpa [bodyStop] using guardsAccepted
-            rw [if_pos guardsAtCandidate]
+            rw [ite_eq_left guardsAtCandidate]
             simp [result]
           · simp [result, bodyTrees]
           · simpa [result, bodyStop, bodyTrees] using
@@ -832,7 +837,7 @@ theorem compiledDerivation_eventually_scheduled
   exact ⟨fuel, candidate, member, stopEq, treeEq, replay⟩
 
 theorem sourceDerivation_eventually_scheduled
-    {presentation : GuardCorrespondence.SourcePresentation}
+    {presentation : GuardCorrespondence.SourceDefinition}
     {input : List Codepoint} {tree : ParseTree}
     (derivation : SourceDerivesAt presentation input presentation.start
       0 input.length tree) :
@@ -858,7 +863,7 @@ def scheduleForest (grammar : GuardCorrespondence.CompiledGrammar)
     ((scheduleRoot grammar input fuel).map fun candidate => candidate.certificate)
 
 theorem sourceDerivation_hasScheduledPackedWitness
-    {presentation : GuardCorrespondence.SourcePresentation}
+    {presentation : GuardCorrespondence.SourceDefinition}
     {input : List Codepoint} {tree : ParseTree}
     (derivation : SourceDerivesAt presentation input presentation.start
       0 input.length tree) :
@@ -910,7 +915,7 @@ theorem bounded_ambiguity_agreement
   rw [bounded_result_set_agreement]
 
 def BoundedComplete (forest : Forest)
-    (presentation : GuardCorrespondence.SourcePresentation)
+    (presentation : GuardCorrespondence.SourceDefinition)
     (input : List Codepoint) (fuel : Nat) : Prop :=
   ∀ tree,
     DerivesWithin (GuardCorrespondence.compile presentation) input fuel
@@ -918,7 +923,7 @@ def BoundedComplete (forest : Forest)
     ∃ certificate, PackedReplays forest presentation input certificate tree
 
 theorem scheduleForest_bounded_complete
-    (presentation : GuardCorrespondence.SourcePresentation)
+    (presentation : GuardCorrespondence.SourceDefinition)
     (input : List Codepoint) (fuel : Nat) :
     BoundedComplete
       (scheduleForest (GuardCorrespondence.compile presentation) input fuel)
@@ -941,7 +946,7 @@ theorem scheduleForest_bounded_complete
 
 /-! ## Executable scheduler controls -/
 
-def schedulerToyPresentation : GuardCorrespondence.SourcePresentation :=
+def schedulerToyPresentation : GuardCorrespondence.SourceDefinition :=
   { start := "start"
     rules := [
       { sourceRule := "left", category := "start",
@@ -972,7 +977,7 @@ theorem toyScheduleForest_retainsAlternatives :
     (scheduleForest schedulerToyGrammar [97] 1).families.length = 2 := by
   decide
 
-def leftRecursivePresentation : GuardCorrespondence.SourcePresentation :=
+def leftRecursivePresentation : GuardCorrespondence.SourceDefinition :=
   { start := "start"
     rules := [
       { sourceRule := "grow", category := "start",

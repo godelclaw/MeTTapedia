@@ -165,7 +165,7 @@ theorem norm_le_of_resampling (f : ι → X → ℂ) (g : X → Y → ℂ)
   have hf (x : X) (t : Finset ι) :
       ‖∏ i ∈ t, f i x‖ ≤ ∏ i ∈ t, w i := by
     rw [norm_prod]
-    exact prod_le_prod (fun _ _ => norm_nonneg _) (fun i _ => hw i x)
+    exact prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => hw i x)
   rw [resample f g s hs]
   apply norm_coeff_le _ _ _ _ le_rfl _ hM hn
   · intro t

@@ -195,7 +195,7 @@ lemma generatedInverse_entry_multiCoefficient (n j : ℕ) (x y : Site 4 n) (e f 
   rw [hc,Nat.cast_pow]
   rw [←Equiv.sum_comp (momentumEquiv n) (fun ψ : AddChar (Site 4 n) ℂ=>
     ψ x*star (ψ y)*(currentCell n j (fun _ _=>1) ψ)⁻¹ e f)]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   apply sum_congr rfl
   intro p _
   change momentumChar n p x*star (momentumChar n p y)*(currentCell n j (fun _ _=>1) (momentumChar n p))⁻¹ e f=_
@@ -400,7 +400,7 @@ lemma generated_entry_multiCoefficient (n j : ℕ) (x y : Site 4 n) (e f : FreeC
   rw [hc,Nat.cast_pow]
   rw [←Equiv.sum_comp (momentumEquiv n) (fun ψ : AddChar (Site 4 n) ℂ=>
     ψ x*star (ψ y)*(currentCell n j (fun _ _=>1) ψ) e f)]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   apply sum_congr rfl
   intro p _
   change momentumChar n p x*star (momentumChar n p y)*(currentCell n j (fun _ _=>1) (momentumChar n p)) e f=_

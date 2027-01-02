@@ -72,11 +72,14 @@ theorem stronglyMeasurable_gradientSmoothing {f : T → E → F}
   let L : F →L[ℝ] (E →L[ℝ] ℝ) →L[ℝ] E →L[ℝ] F :=
     ((lsmul ℝ ℝ).flip).precompR E
   have hm : StronglyMeasurable (fun p : (T × E) × E =>
-      L (f p.1.1 p.2) (fderiv ℝ (kernel μ ε hε) (p.1.2 - p.2))) :=
-    L.continuous₂.comp_stronglyMeasurable
-      ((hf.comp_measurable (measurable_fst.fst.prodMk measurable_snd)).prodMk
-        (((kernel_smooth ε hε).continuous_fderiv (by simp)).measurable.comp
-          (measurable_fst.snd.sub measurable_snd)).stronglyMeasurable)
+      L (f p.1.1 p.2) (fderiv ℝ (kernel μ ε hε) (p.1.2 - p.2))) := by
+    have h₁ : StronglyMeasurable (fun p : (T × E) × E => f p.1.1 p.2) := by
+      simpa only [Function.comp_def, uncurry] using
+        hf.comp_measurable ((measurable_fst.fst : Measurable (fun p : (T × E) × E => p.1.1)).prodMk measurable_snd)
+    have h₂ : Measurable (fun p : (T × E) × E => p.1.2 - p.2) :=
+      measurable_fst.snd.sub measurable_snd
+    have h₃ := (((kernel_smooth (μ := μ) ε hε).continuous_fderiv (by simp)).measurable.comp h₂).stronglyMeasurable
+    simpa only [Function.comp_def, uncurry] using L.continuous₂.comp_stronglyMeasurable (h₁.prodMk h₃)
   simpa only [gradientSmoothing, convolution_def, L] using
     hm.integral_prod_right' (ν := μ)
 

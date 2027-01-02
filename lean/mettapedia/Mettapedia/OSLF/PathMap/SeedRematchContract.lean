@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.OSLF.PathMap.CandidateArchitecture
-import Mettapedia.OSLF.PathMap.ImportedRowContract
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.OSLF.PathMap.CandidateArchitecture
+public import Mettapedia.OSLF.PathMap.ImportedRowContract
 
 /-!
 # Seed Rematch Contract: Seeded Pattern Matching for Conjunction Chains
@@ -34,8 +37,10 @@ CeTTa's conjunction query evaluates patterns left-to-right:
   = direct matching (for binding-level parity)
 - `skip_rematch_correct` / `full_rematch_required` — honest boundary
 
-## 0 sorry, 0 warnings, 0 errors
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.SeedRematchContract
 

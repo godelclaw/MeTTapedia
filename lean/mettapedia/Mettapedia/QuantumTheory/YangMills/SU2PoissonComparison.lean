@@ -134,7 +134,7 @@ theorem integrable_physical {E : X → X → G → ℝ}
     Integrable (physical E b) volume := by
   refine integrable_bounded (measurable_physical hE b) (M := 1) fun w => ?_
   rw [physical,Finset.abs_prod]
-  exact Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => hb _ _ _
+  exact Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => hb _ _ _
 
 omit [Fintype ι] in
 theorem integrated_physical {E : X → X → G → ℝ}

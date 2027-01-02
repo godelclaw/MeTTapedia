@@ -46,7 +46,7 @@ def total (P : ℕ → ℕ) (k : ℕ) := ∏ i ∈ Ico 1 k, P i
 
 theorem Labels.upper (h : Labels k P) : total P k ≤ (k^2)^k := by
   calc
-    _ ≤ ∏ _i ∈ Ico 1 k, k^2 := prod_le_prod' h.small
+    _ ≤ ∏ _i ∈ Ico 1 k, k^2 := prod_le_prod h.small
     _ ≤ _ := by
       rw [prod_const,Nat.card_Ico]
       have := h.size

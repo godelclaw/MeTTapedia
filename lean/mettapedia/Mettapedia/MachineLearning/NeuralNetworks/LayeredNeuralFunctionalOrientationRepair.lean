@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalTransposeSymmetry
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalTransposeSymmetry
 
 /-!
 # Orientation-aware repair of isolated-square transpose symmetry
@@ -13,6 +15,8 @@ The source layer is recovered at coefficients `(1, 1)`; asymmetric
 coefficients can distinguish orientation.  No claim of universal minimal
 equivariance is made here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 
@@ -59,7 +63,6 @@ def singleSquareHeadWeightedAttention
           (Sum.inl (row, column)) channel
   | Sum.inr empty, _ => nomatch empty
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Equal unit coefficients recover the executable source attention layer
 exactly on a one-matrix network. -/
 theorem singleSquareHeadWeightedAttention_one_one
@@ -79,9 +82,9 @@ theorem singleSquareHeadWeightedAttention_one_one
       layeredNeuralFunctionalAttentionFrom
       neuralFunctionalAttentionEntry
     simp
+    rfl
   · exact nomatch empty
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Exact repair law: transposing the matrix exchanges the row and column
 coefficients.  Hence transpose is an internal symmetry only at the symmetric
 coefficient boundary, or on inputs whose two head values coincide. -/
@@ -163,7 +166,7 @@ theorem singleSquareHeadWeightedAttention_transpose
           (Sum.inl (row, column)) channel
     rw [rowSliceAttention_transpose_single]
     rw [columnSliceAttention_transpose_single]
-    rw [pointWeightAttention_transport]
+    rw [pointWeightAttention_transport (singleSquareTransposeEquiv layer) queries keys values (Sum.inl (row, column)) channel]
     ring
   · exact nomatch empty
 

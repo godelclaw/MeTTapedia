@@ -117,7 +117,8 @@ theorem full_stretching_perturbation_on_cylinder {u : VelocityField} {a b r t R 
   have hS := quadratic_stretching_le_strain χ W U hd hY hwd
   change |quadraticStretching χ U U - quadraticStretching χ V V| ≤ _
   calc
-    _ = |quadraticStretching χ V W + quadraticStretching χ W U| := by congr 1; linarith
+    _ = |quadraticStretching χ V W + quadraticStretching χ W U| := by
+      rw [hsplit, add_sub_right_comm, add_sub_cancel_left]
     _ ≤ |quadraticStretching χ V W| + |quadraticStretching χ W U| := abs_add_le _ _
     _ ≤ _ := by
       have hh := add_le_add hQ hS

@@ -278,7 +278,7 @@ theorem degree_raise {j : J} {k : ℕ} {x : Form J D P} (hx : Degree j k x)
 theorem degree_boundary {j : J} {k : ℕ} {x : Form J D P} (hx : Degree j k x)
     (v : D → P) : Degree j (k - 1) (boundary j v x) := by
   intro c hc
-  rw [boundary, LinearMap.sum_apply, sum_apply]
+  rw [boundary, LinearMap.sum_apply, Finset.sum_apply]
   apply sum_eq_zero
   intro d _
   rw [lower_apply]
@@ -292,7 +292,7 @@ theorem degree_boundary {j : J} {k : ℕ} {x : Form J D P} (hx : Degree j k x)
 theorem degree_boundary_other {i j : J} (h : i ≠ j) {k : ℕ} {x : Form J D P}
     (hx : Degree i k x) (v : D → P) : Degree i k (boundary j v x) := by
   intro c hc
-  rw [boundary, LinearMap.sum_apply, sum_apply]
+  rw [boundary, LinearMap.sum_apply, Finset.sum_apply]
   apply sum_eq_zero
   intro d _
   rw [lower_apply]
@@ -468,7 +468,7 @@ theorem boundary_fill_scalar {j : J} (a : Frame D P) {x : Form J D P}
     boundary j a.steps (fill j a x) = x - push a.reset x := by
   have hc : boundary j a.steps x = 0 := by
     funext c
-    rw [boundary, LinearMap.sum_apply, sum_apply]
+    rw [boundary, LinearMap.sum_apply, Finset.sum_apply]
     apply sum_eq_zero
     intro d _
     rw [lower_apply]
@@ -495,7 +495,7 @@ def FirstZero (x : Form J D P) := ∀ c (p : P →+ ℤ), moment p (x c) = 0
 theorem vanishes_boundary (j : J) (v : D → P) (x : Form J D P) :
     Vanishes (boundary j v x) := by
   intro c
-  rw [boundary, LinearMap.sum_apply, sum_apply, map_sum]
+  rw [boundary, LinearMap.sum_apply, Finset.sum_apply, map_sum]
   apply sum_eq_zero
   intro d _
   rw [lower_apply]
@@ -504,7 +504,7 @@ theorem vanishes_boundary (j : J) (v : D → P) (x : Form J D P) :
 theorem firstZero_boundary (j : J) (v : D → P) {x : Form J D P} (hx : Vanishes x) :
     FirstZero (boundary j v x) := by
   intro c p
-  rw [boundary, LinearMap.sum_apply, sum_apply, map_sum]
+  rw [boundary, LinearMap.sum_apply, Finset.sum_apply, map_sum]
   apply sum_eq_zero
   intro d _
   rw [lower_apply]

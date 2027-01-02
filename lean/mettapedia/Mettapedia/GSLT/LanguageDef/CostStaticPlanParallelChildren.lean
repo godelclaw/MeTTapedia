@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanLockstep
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanLockstep
 
 /-!
 # Strict child alignment beneath a bare-parallel stop
@@ -8,6 +10,9 @@ interface stops there.  This module exposes the child alignment underneath
 it, with every stop certified strictly below the parent measure, which is
 what licenses well-founded recursion in the restoration layer.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -142,14 +147,14 @@ theorem CostStaticRegionPlan.parallelChildrenCanonicalStopAligned_of_rawAlignmen
                   rightAdmission.wellSorted.1.2.2.1
               have leftReflectiveElements : ∀ presentation ∈
                   source.costWholeReflectionProfile.presentations,
-                  binderSafeListAt presentation.quoteConstructor
+                  scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                     leftAvailable.length leftElements = true := by
                 intro presentation membership
                 simpa [binderSafeAt] using
                   leftAdmission.wellSorted.2 presentation membership
               have rightReflectiveElements : ∀ presentation ∈
                   source.costWholeReflectionProfile.presentations,
-                  binderSafeListAt presentation.quoteConstructor
+                  scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                     rightAvailable.length rightElements = true := by
                 intro presentation membership
                 simpa [binderSafeAt] using

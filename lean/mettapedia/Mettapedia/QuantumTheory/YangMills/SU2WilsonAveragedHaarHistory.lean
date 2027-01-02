@@ -183,7 +183,7 @@ lemma contDiff_finest_chart (n : ℕ) : ∀j (V : Field n) (e : Link 4 (scaleInd
       (ih V l).comp hp
     have hu (i : RootIndex (scaleIndex n (j+1))) : ContDiff ℝ ω (fun A=>quaternion (u A i)):=by
       simp only [u,quaternion_expChart]
-      exact (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp (contDiff_apply ℝ Vector ((Sum.inr i) : NoiseIndex n (j+1)))
+      exact (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp (contDiff_apply ℝ (fun _ => Vector) ((Sum.inr i) : NoiseIndex n (j+1)))
     exact contDiff_quaternion_section B u hB hu e
 
 lemma contDiffAt_historyPenalty_chart (n : ℕ) : ∀j (V : Field n),
@@ -195,7 +195,7 @@ lemma contDiffAt_historyPenalty_chart (n : ℕ) : ∀j (V : Field n),
     exact contDiffAt_softPenalty_section (fun _ : HistoryTangent n 0=>V) (fun A i=>expChart (A i))
       (fun _=>contDiff_const) (fun i=>by
         simp only [quaternion_expChart]
-        exact (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp (contDiff_apply ℝ Vector i))
+        exact (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp (contDiff_apply ℝ (fun _ => Vector) i))
       (by funext i;simp only [Pi.zero_apply,expChart_zero,Pi.one_apply])
   | succ j ih=>
     intro V
@@ -206,7 +206,7 @@ lemma contDiffAt_historyPenalty_chart (n : ℕ) : ∀j (V : Field n),
       (contDiff_finest_chart n j V l).comp hp
     have hu (i : RootIndex (scaleIndex n (j+1))) : ContDiff ℝ ω (fun A=>quaternion (u A i)):=by
       simp only [u,quaternion_expChart]
-      exact (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp (contDiff_apply ℝ Vector ((Sum.inr i) : NoiseIndex n (j+1)))
+      exact (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp (contDiff_apply ℝ (fun _ => Vector) ((Sum.inr i) : NoiseIndex n (j+1)))
     have hnew:=contDiffAt_softPenalty_section B u hB hu
       (by funext i;simp only [u,Pi.zero_apply,expChart_zero,Pi.one_apply])
     have hprev:= (ih V).comp (0:HistoryTangent n (j+1)) hp.contDiffAt

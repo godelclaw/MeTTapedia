@@ -298,7 +298,10 @@ theorem shallow_ambientPath_outside_deep_closureSide
   have hreachSupport := shallowCycle.connected_induce_support.preconnected
     ⟨(cycleVertexOrder sigma bond.site outer.left).1, hrootMem⟩
     ⟨vertex, hvertexMem⟩
-  let inclusion := G.induceHomOfLE hsupportSubset
+  let inclusion := G.induceHomOfLE
+    (s := {point | point ∈ shallowCycle.support})
+    (s' := {point | ¬cut.filledCycleSide rotation separator selected point})
+    (fun {_} hp => hsupportSubset _ hp)
   have hreachComplement := hreachSupport.map inclusion.toHom
   apply hclosure
   refine ⟨hsupportSubset vertex hvertexMem, ?_⟩
@@ -322,12 +325,12 @@ theorem incidentEdgeShore_ssubset_of_path_material
   refine ⟨edge, ?_, ?_⟩
   · apply (mem_incidentEdgeShore_iff larger edge).2
     refine ⟨start, ?_, hlarger start (by simp)⟩
-    simp [edge, dart, SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, edge, dart, SimpleGraph.Dart.edge]
   · intro hedge
     rcases (mem_incidentEdgeShore_iff smaller edge).1 hedge with
       ⟨vertex, hvertexEdge, hvertexSmaller⟩
     have hcases : vertex = start ∨ vertex = path.snd := by
-      simpa [edge, dart, SimpleGraph.Dart.edge] using hvertexEdge
+      simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, edge, dart, SimpleGraph.Dart.edge] using hvertexEdge
     rcases hcases with hstart | hsnd
     · exact hsmaller vertex (by simpa [hstart]) hvertexSmaller
     · exact hsmaller vertex (by

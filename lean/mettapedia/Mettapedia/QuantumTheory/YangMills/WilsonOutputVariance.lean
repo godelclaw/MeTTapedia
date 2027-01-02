@@ -78,9 +78,9 @@ private lemma cost_integral (G f : C(ι → SU2,ℝ)) (i : ι) :
       ∫ a, marginal volume (cost G f i) a := by
   rw [integral_marginal, integral_prod_symm _ (integrable_continuous_fun _ (cost G f i).continuous)]
   refine integral_congr_ae (ae_of_all _ fun v ↦ ?_)
-  change G v * _ = ∫ a, G v * (f (turn i a v) - f v)^2
+  have hc (a : SU2) : cost G f i (a, v) = G v * (f (turn i a v) - f v)^2 := rfl
+  simp_rw [hc, turn_update]
   rw [integral_const_mul]
-  simp_rw [turn_update]
   exact congrArg (G v * ·)
     (integral_mul_right_eq_self (fun x ↦ (f (update v i x) - f v)^2) (v i)).symm
 

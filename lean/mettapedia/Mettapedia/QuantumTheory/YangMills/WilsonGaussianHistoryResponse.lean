@@ -223,7 +223,7 @@ private lemma schur_normal {ι κ : Type*} [Fintype ι] [Fintype κ]
   refine (eq_sub_of_add_eq hm).trans ?_
   simp only [Matrix.sub_mulVec,Matrix.smul_mulVec,Matrix.one_mulVec,
     ←Matrix.mulVec_mulVec,Matrix.mulVec_sub,Matrix.mulVec_smul]
-  congr 1
+  refine congrArg₂ (fun x y : ι → ℂ => x - y) rfl ?_
   dsimp only [m,minimizer]
   simp only [Matrix.mulVec_smul,smul_smul,pow_two]
   rfl
@@ -1071,6 +1071,7 @@ private lemma sideSixAxial_at : sideSixAxial (step (0:Fin 4)) ≠ 1 := by
   · simpa only [hν] using h
   · exact sideSixAxial_off ν hν
 
+attribute [local irreducible] elementaryGrowthRate sideSixAxial in
 /-- A fixed side-six current torus and side-three parent suffice to rule out
 a depth-uniform oldest-layer counting-mass bound for the elementary Gaussian
 source columns. The lower bound concerns gauge-invariant curvature. -/

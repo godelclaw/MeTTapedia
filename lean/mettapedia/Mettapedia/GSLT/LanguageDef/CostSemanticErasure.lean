@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticSoundness
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticSoundness
 
 /-!
 # Authored erasure and the exact semantic Cost object
@@ -9,6 +11,9 @@ exact normalization, this packages semantic Cost as a
 `ReflectiveElaboratedOpenTheory` without imposing compact faithfulness or a
 second equation authority.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -43,10 +48,8 @@ theorem supportedOpenAssignment_cons_fiberEquivalent_of_values
     (tailEquivalent :
       (leftValues.supportedOpenAssignment tail).FiberEquivalent
         (rightValues.supportedOpenAssignment tail)) :
-    ((Values.cons leftValue leftValues).supportedOpenAssignment
-      (.cons boundary content tail)).FiberEquivalent
-    ((Values.cons rightValue rightValues).supportedOpenAssignment
-      (.cons boundary content tail)) := by
+    (supportedOpenAssignment (.cons boundary content tail) (Values.cons leftValue leftValues)).FiberEquivalent
+    (supportedOpenAssignment (.cons boundary content tail) (Values.cons rightValue rightValues)) := by
   intro name type lookup inner
   cases decodedName : decodeCostRegionSourceVariableName name with
   | some sourceName =>
@@ -57,11 +60,9 @@ theorem supportedOpenAssignment_cons_fiberEquivalent_of_values
           source.costWholeReflectionProfile defaultBasePremises
           source.costWholeLanguage targetFree
             (inner ++
-              (TypedCostRegionBoundaryTable.cons boundary content tail
-                ).restorationSupport name) type).iseqv.refl
+              (TypedCostRegionBoundaryTable.restorationSupport (.cons boundary content tail)) name) type).iseqv.refl
           (WellSorted.SupportedOpenAssignment.weakenedValue
-            ((Values.cons leftValue leftValues).supportedOpenAssignment
-              (.cons boundary content tail)) lookup inner))
+            (supportedOpenAssignment (.cons boundary content tail) (Values.cons leftValue leftValues)) lookup inner))
   | none =>
       by_cases keyEquality :
           name = costRegionBoundaryVariableName boundary.boundary
@@ -72,8 +73,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent_of_values
             decodeCostRegionSourceVariableName_boundary] using lookup
         subst type
         have supportEquality :
-            (TypedCostRegionBoundaryTable.cons boundary content tail
-              ).restorationSupport
+            (TypedCostRegionBoundaryTable.restorationSupport (.cons boundary content tail))
                 (costRegionBoundaryVariableName boundary.boundary) =
               boundary.boundary.targetSupport := by
           simp [TypedCostRegionBoundaryTable.restorationSupport,
@@ -82,8 +82,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent_of_values
         let boundEquality :
             inner ++ boundary.boundary.targetSupport =
               inner ++
-                (TypedCostRegionBoundaryTable.cons boundary content tail
-                  ).restorationSupport
+                (TypedCostRegionBoundaryTable.restorationSupport (.cons boundary content tail))
                     (costRegionBoundaryVariableName boundary.boundary) :=
           congrArg (fun support => inner ++ support) supportEquality.symm
         have transported :=
@@ -93,8 +92,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent_of_values
         have leftEndpoint :
             (leftValue.weakenRoot inner).reindexBound boundEquality =
               WellSorted.SupportedOpenAssignment.weakenedValue
-                ((Values.cons leftValue leftValues).supportedOpenAssignment
-                  (.cons boundary content tail)) lookup inner := by
+                (supportedOpenAssignment (.cons boundary content tail) (Values.cons leftValue leftValues)) lookup inner := by
           apply Subtype.ext
           simp [WellSorted.SupportedOpenAssignment.weakenedValue,
             supportedOpenAssignment, supportedAssignment, assignment, resolve,
@@ -102,8 +100,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent_of_values
         have rightEndpoint :
             (rightValue.weakenRoot inner).reindexBound boundEquality =
               WellSorted.SupportedOpenAssignment.weakenedValue
-                ((Values.cons rightValue rightValues).supportedOpenAssignment
-                  (.cons boundary content tail)) lookup inner := by
+                (supportedOpenAssignment (.cons boundary content tail) (Values.cons rightValue rightValues)) lookup inner := by
           apply Subtype.ext
           simp [WellSorted.SupportedOpenAssignment.weakenedValue,
             supportedOpenAssignment, supportedAssignment, assignment, resolve,
@@ -116,16 +113,14 @@ theorem supportedOpenAssignment_cons_fiberEquivalent_of_values
             using lookup
         have tailStep := tailEquivalent tailLookup inner
         have supportEquality :
-            (TypedCostRegionBoundaryTable.cons boundary content tail
-              ).restorationSupport name =
+            (TypedCostRegionBoundaryTable.restorationSupport (.cons boundary content tail)) name =
               tail.restorationSupport name := by
           simp [TypedCostRegionBoundaryTable.restorationSupport,
             TypedCostRegionBoundaryTable.resolve, decodedName, keyEquality]
         let boundEquality :
             inner ++ tail.restorationSupport name =
               inner ++
-                (TypedCostRegionBoundaryTable.cons boundary content tail
-                  ).restorationSupport name :=
+                (TypedCostRegionBoundaryTable.restorationSupport (.cons boundary content tail)) name :=
           congrArg (fun support => inner ++ support) supportEquality.symm
         have transported :=
           ReflectiveWellSorted.reflectiveOpenPatternEquationSetoid_reindexBound
@@ -134,8 +129,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent_of_values
         have leftEndpoint :
             ((leftValues.supportedOpenAssignment tail).weakenedValue
               tailLookup inner).reindexBound boundEquality =
-              ((Values.cons leftValue leftValues).supportedOpenAssignment
-                (.cons boundary content tail)).weakenedValue lookup inner := by
+              (supportedOpenAssignment (.cons boundary content tail) (Values.cons leftValue leftValues)).weakenedValue lookup inner := by
           apply Subtype.ext
           simp [WellSorted.SupportedOpenAssignment.weakenedValue,
             supportedOpenAssignment, supportedAssignment, assignment, resolve,
@@ -143,8 +137,7 @@ theorem supportedOpenAssignment_cons_fiberEquivalent_of_values
         have rightEndpoint :
             ((rightValues.supportedOpenAssignment tail).weakenedValue
               tailLookup inner).reindexBound boundEquality =
-              ((Values.cons rightValue rightValues).supportedOpenAssignment
-                (.cons boundary content tail)).weakenedValue lookup inner := by
+              (supportedOpenAssignment (.cons boundary content tail) (Values.cons rightValue rightValues)).weakenedValue lookup inner := by
           apply Subtype.ext
           simp [WellSorted.SupportedOpenAssignment.weakenedValue,
             supportedOpenAssignment, supportedAssignment, assignment, resolve,
@@ -298,7 +291,7 @@ def NormalizationSound {source : CIGSLT}
     (objects : WellSorted.isObjectPatternList arguments = true)
     (scope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true),
     WellSorted.AvailableOpenArguments.EquationForall₂
       source.costWholeReflectionProfile source.costWholeLanguage targetFree
@@ -322,7 +315,7 @@ def NormalizationSound {source : CIGSLT}
     (objects : WellSorted.isObjectPatternList elements = true)
     (scope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true),
     WellSorted.AvailableOpenElements.EquationForall₂
       source.costWholeReflectionProfile source.costWholeLanguage targetFree
@@ -491,7 +484,6 @@ theorem CostSemanticTree.normalizationSound
         simp [current, CostSemanticTree.normalizedAvailable_pattern,
           CostSemanticTree.originalAvailable_pattern, CostSemanticTree.normalize]
       rw [endpoint]
-      exact Relation.EqvGen.refl _
     refine ⟨termSound, ?_⟩
     intro parameter representation parameterType canonical object scope
     cases parameter with
@@ -523,7 +515,6 @@ theorem CostSemanticTree.normalizationSound
         simp [current, CostSemanticTree.normalizedAvailable_pattern,
           CostSemanticTree.originalAvailable_pattern, CostSemanticTree.normalize]
       rw [endpoint]
-      exact Relation.EqvGen.refl _
     refine ⟨termSound, ?_⟩
     intro parameter representation parameterType canonical object scope
     cases parameter with
@@ -563,21 +554,12 @@ theorem CostSemanticTree.normalizationSound
         simpa [current, WellSorted.isObjectPattern] using object
       have argumentScope : ∀ presentation ∈
           source.costWholeReflectionProfile.presentations,
-          binderSafeListAt presentation.quoteConstructor available'.length
+          scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available'.length
             arguments = true := by
         intro presentation presentationMembership
-        have notThisQuote : rule.label ≠ presentation.quoteConstructor := by
-          intro labelEquality
-          have detected : ReflectiveContextSupport.isQuoteConstructor
-              source.costWholeReflectionProfile rule.label = true := by
-            unfold ReflectiveContextSupport.isQuoteConstructor
-            rw [List.any_eq_true]
-            exact ⟨presentation, presentationMembership, by simp [labelEquality]⟩
-          rw [detected] at ordinary
-          contradiction
-        exact binderSafeListAt_of_binderSafeAt_apply_of_ne
-          presentation.quoteConstructor rule.label available'.length arguments
-          notThisQuote (scope presentation presentationMembership)
+        have notThisQuote :=
+          ReflectiveContextSupport.not_sealing_of_ordinary presentationMembership ordinary
+        exact scopeSafeListAt_of_apply notThisQuote (scope presentation presentationMembership)
       have assembled := (childrenSound argumentCanonical argumentObjects
         argumentScope).assembleOrdinary membership notBareCollection ordinary
       have leftEndpoint :
@@ -633,7 +615,7 @@ theorem CostSemanticTree.normalizationSound
             source.costWholeReflectionProfile
             (available' ++ outer').length (.apply rule.label arguments) := by
         intro presentation presentationMembership
-        exact binderSafeAt_mono presentation.quoteConstructor
+        exact scopeSafeAt_mono
           (scope presentation presentationMembership) (by simp)
       have argumentsTyped :
           WellSorted.ArgumentsHaveTypes source.costWholeLanguage targetFree
@@ -725,7 +707,7 @@ theorem CostSemanticTree.normalizationSound
     | abstractionNamed binderName bodyName declared =>
         cases binder with
         | some display =>
-            simp [WellSorted.MatchesParameterRepresentation] at representation
+            simp [Pattern.hasCanonicalBinderMetadata] at canonical
         | none =>
             have bodyCanonical : body.hasCanonicalBinderMetadata = true := by
               simpa [current, Pattern.hasCanonicalBinderMetadata] using canonical
@@ -837,7 +819,7 @@ theorem CostSemanticTree.normalizationSound
     | multiAbstractionNamed binderNames bodyName declared =>
         cases binders with
         | cons display displays =>
-            simp [WellSorted.MatchesParameterRepresentation] at representation
+            simp [Pattern.hasCanonicalBinderMetadata] at canonical
         | nil =>
             have bodyCanonical : body.hasCanonicalBinderMetadata = true := by
               simpa [current, Pattern.hasCanonicalBinderMetadata] using canonical
@@ -926,7 +908,7 @@ theorem CostSemanticTree.normalizationSound
             simpa [current, WellSorted.isObjectPattern] using object
           have elementScope : ∀ presentation ∈
               source.costWholeReflectionProfile.presentations,
-              binderSafeListAt presentation.quoteConstructor available'.length
+              scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available'.length
                 elements = true := by
             intro presentation presentationMembership
             simpa [binderSafeAt] using scope presentation presentationMembership
@@ -994,19 +976,19 @@ theorem CostSemanticTree.normalizationSound
         source.costWholeReflectionProfile available'.length argument := by
       intro presentation presentationMembership
       have parts :
-          binderSafeAt presentation.quoteConstructor available'.length argument = true ∧
-            binderSafeListAt presentation.quoteConstructor available'.length
+          scopeSafeAt presentation.quoteScope presentation.quoteConstructor available'.length argument = true ∧
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available'.length
               arguments = true := by
         simpa [binderSafeListAt] using scope presentation presentationMembership
       exact parts.1
     have tailScope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-        binderSafeListAt presentation.quoteConstructor available'.length
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available'.length
           arguments = true := by
       intro presentation presentationMembership
       have parts :
-          binderSafeAt presentation.quoteConstructor available'.length argument = true ∧
-            binderSafeListAt presentation.quoteConstructor available'.length
+          scopeSafeAt presentation.quoteScope presentation.quoteConstructor available'.length argument = true ∧
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available'.length
               arguments = true := by
         simpa [binderSafeListAt] using scope presentation presentationMembership
       exact parts.2
@@ -1070,19 +1052,19 @@ theorem CostSemanticTree.normalizationSound
         source.costWholeReflectionProfile available'.length element := by
       intro presentation presentationMembership
       have parts :
-          binderSafeAt presentation.quoteConstructor available'.length element = true ∧
-            binderSafeListAt presentation.quoteConstructor available'.length
+          scopeSafeAt presentation.quoteScope presentation.quoteConstructor available'.length element = true ∧
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available'.length
               elements = true := by
         simpa [binderSafeListAt] using scope presentation presentationMembership
       exact parts.1
     have tailScope : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-        binderSafeListAt presentation.quoteConstructor available'.length
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available'.length
           elements = true := by
       intro presentation presentationMembership
       have parts :
-          binderSafeAt presentation.quoteConstructor available'.length element = true ∧
-            binderSafeListAt presentation.quoteConstructor available'.length
+          scopeSafeAt presentation.quoteScope presentation.quoteConstructor available'.length element = true ∧
+            scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available'.length
               elements = true := by
         simpa [binderSafeListAt] using scope presentation presentationMembership
       exact parts.2
@@ -1112,7 +1094,6 @@ theorem CostSemanticTree.normalizationSound
     rename_i color
     intro name type lookup inner
     simp [CostSemanticBoundaryTrees.normalize]
-    exact Relation.EqvGen.refl _
   · intros
     rename_i color occurrence occurrences boundary content tail value values head
       children headSound childrenSound

@@ -445,7 +445,7 @@ theorem second_chart_response_le {E : Type*} [NormedAddCommGroup E] [NormedSpace
     funext y
     have h:=reconstruct D hs ht r hinv (fun i=>expChart (L i y)*U i)
     rw [←h]
-    congr 1
+    refine congrArg (cycleFunction D r) ?_
     funext i
     exact (eval_cycleLetters D a i.val y).symm
   simp_rw [show ∀y,r (fun i=>expChart (L i y)*U i)=

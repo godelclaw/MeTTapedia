@@ -1,8 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
 /-!
 # ParserPack and occurrence-preserving JSON native-type diagnostics
@@ -12,6 +15,9 @@ ParserPack produces a complete packed forest or an explicit rejection/fault;
 a later elaboration maps a selected JSON CST into the occurrence-preserving
 value carrier.  Neither generalized parser backend defines these semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.JSONParserPackNTT
 
@@ -23,7 +29,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.GSLT.LanguageDef.TotalGSLT
 open Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String))
     (policy : Option TermEvalPolicy := none) : GrammarRule := {
   label := label
@@ -34,16 +40,16 @@ private def ctor (label category : String)
   evalPolicy? := policy
 }
 
-private def v (name : String) : Pattern := .fvar name
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def v (name : String) : Pattern := .fvar name
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
-private def query (relation : String) (arguments : List Pattern) : Premise :=
+def query (relation : String) (arguments : List Pattern) : Premise :=
   .relationQuery relation arguments
 
-private def running (grammar input worklist forest fuel : Pattern) : Pattern :=
+def running (grammar input worklist forest fuel : Pattern) : Pattern :=
   a "parser:running" [grammar, input, worklist, forest, fuel]
 
-private def halted (outcome : Pattern) : Pattern :=
+def halted (outcome : Pattern) : Pattern :=
   a "parser:halted" [outcome]
 
 /-- Backend-neutral operational ParserPack target.  `Forest` is deliberately
@@ -166,13 +172,13 @@ theorem no_forest_config_crossing :
       unaryCrossings parserPack := by
   decide
 
-private def demoGrammar : Pattern := a "parser:demo-grammar"
-private def demoInput : Pattern := a "parser:demo-input"
-private def demoWorklist : Pattern := a "parser:demo-worklist"
-private def demoForest : Pattern := a "parser:demo-packed-forest"
-private def fuelZero : Pattern := a "parser:fuel-zero"
-private def fuelOne : Pattern := a "parser:fuel-succ" [fuelZero]
-private def stepLimitFault : Pattern := a "parser:step-limit"
+def demoGrammar : Pattern := a "parser:demo-grammar"
+def demoInput : Pattern := a "parser:demo-input"
+def demoWorklist : Pattern := a "parser:demo-worklist"
+def demoForest : Pattern := a "parser:demo-packed-forest"
+def fuelZero : Pattern := a "parser:fuel-zero"
+def fuelOne : Pattern := a "parser:fuel-succ" [fuelZero]
+def stepLimitFault : Pattern := a "parser:step-limit"
 
 def parserDemoRelationEnv : RelationEnv where
   tuples := fun relation _arguments =>
@@ -195,7 +201,7 @@ denoted transition system. -/
 def parserPackTheoryUsing (relationEnv : RelationEnv) :
     Mettapedia.GSLT.GSLT :=
   languageGSLTUsing relationEnv parserPack
-    (ReductionRespectsEquationsUsing.of_no_equations _ rfl)
+    (ReductionRespectsEquationsUsing.of_equation_free _ rfl)
 
 /-- The small concrete environment below is a positive and negative control,
 not the authority for ParserPack's effective structure. -/
@@ -204,16 +210,8 @@ abbrev parserPackTheory : Mettapedia.GSLT.GSLT :=
 
 private theorem parserPack_rules_noncontextual :
     ∀ rule, rule ∈ parserPack.rewrites →
-      NoncontextualPremises rule.premises := by
-  intro rule ruleMember
-  simp only [parserPack, List.mem_cons, List.mem_nil_iff, or_false] at ruleMember
-  rcases ruleMember with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact .relationQuery .nil
-  · exact .relationQuery (.relationQuery .nil)
-  · exact .relationQuery (.relationQuery .nil)
-  · exact .relationQuery (.relationQuery .nil)
-  · exact .relationQuery .nil
-  · exact .relationQuery .nil
+      NoncontextualPremises rule.premises :=
+  (check_noncontextualRules_iff _).mp (by decide +kernel)
 
 private theorem parserPack_rootStep_iff_mem_executor_using
     (relationEnv : RelationEnv)
@@ -233,7 +231,8 @@ theorem parserPackTheoryUsing_step_iff_mem_executor
     (parserPackTheoryUsing relationEnv).Step source target ↔
       target ∈ rewriteStepWithPremisesUsing
         relationEnv parserPack source := by
-  change langReducesUsing relationEnv parserPack source target ↔ _
+  unfold parserPackTheoryUsing
+  rw [languageGSLTUsing_step]
   unfold langReducesUsing
   rw [step_iff_rootStep_of_noncontextualRules
     parserPack_rules_noncontextual]
@@ -285,10 +284,10 @@ theorem parserPack_galois :
       (langBoxUsing parserDemoRelationEnv parserPack) :=
   parserPack_galois_using parserDemoRelationEnv
 
-private def demoRunning : Pattern :=
+def demoRunning : Pattern :=
   running demoGrammar demoInput demoWorklist demoForest fuelOne
 
-private def demoCompleted : Pattern :=
+def demoCompleted : Pattern :=
   halted (a "parser:completed" [demoForest])
 
 theorem complete_forest_exact :
@@ -304,8 +303,9 @@ theorem completed_is_normal :
 theorem demo_completion_is_decided :
     parserPackStepDecision.decideStep demoRunning demoCompleted = true := by
   apply (parserPackStepDecision.correct demoRunning demoCompleted).2
-  change langReducesUsing parserDemoRelationEnv parserPack
-    demoRunning demoCompleted
+  apply (languageGSLTUsing_step parserDemoRelationEnv parserPack
+    (ReductionRespectsEquationsUsing.of_equation_free _ rfl)
+    demoRunning demoCompleted).2
   apply exec_to_langReducesUsing
   refine ⟨1, ?_⟩
   rw [complete_forest_exact]
@@ -377,12 +377,13 @@ in separate presentations, so this carrier intentionally has no reduction
 steps of its own. -/
 def jsonValueTheory : Mettapedia.GSLT.GSLT :=
   languageGSLT jsonValue
-    (ReductionRespectsEquations.of_no_equations rfl)
+    (ReductionRespectsEquations.of_equation_free rfl)
 
 theorem jsonValueTheory_no_step (source target : Pattern) :
     ¬ jsonValueTheory.Step source target := by
   intro reduction
-  change langReducesUsing RelationEnv.empty jsonValue source target at reduction
+  unfold jsonValueTheory at reduction
+  rw [languageGSLT_step] at reduction
   unfold langReducesUsing at reduction
   rcases reduction with ⟨_, step⟩
   cases step with
@@ -405,23 +406,23 @@ theorem jsonValue_galois :
     GaloisConnection (langDiamond jsonValue) (langBox jsonValue) :=
   langGalois jsonValue
 
-private def occurrenceZero : Pattern := a "json:occurrence-0"
-private def occurrenceOne : Pattern := a "json:occurrence-1"
-private def keyX : Pattern := a "json:key-x"
-private def spanZero : Pattern := a "json:span-0"
-private def spanOne : Pattern := a "json:span-1"
-private def numberOne : Pattern := a "JsonNumberV1" [a "json:lexeme-1"]
-private def numberTwo : Pattern := a "JsonNumberV1" [a "json:lexeme-2"]
-private def memberZero : Pattern :=
+def occurrenceZero : Pattern := a "json:occurrence-0"
+def occurrenceOne : Pattern := a "json:occurrence-1"
+def keyX : Pattern := a "json:key-x"
+def spanZero : Pattern := a "json:span-0"
+def spanOne : Pattern := a "json:span-1"
+def numberOne : Pattern := a "JsonNumberV1" [a "json:lexeme-1"]
+def numberTwo : Pattern := a "JsonNumberV1" [a "json:lexeme-2"]
+def memberZero : Pattern :=
   a "JsonMemberV1" [occurrenceZero, keyX, numberOne, spanZero]
-private def memberOne : Pattern :=
+def memberOne : Pattern :=
   a "JsonMemberV1" [occurrenceOne, keyX, numberTwo, spanOne]
-private def memberNil : Pattern := a "json:member-nil"
-private def duplicateObject : Pattern :=
+def memberNil : Pattern := a "json:member-nil"
+def duplicateObject : Pattern :=
   a "JsonObjectV1"
     [a "json:member-cons"
       [memberZero, a "json:member-cons" [memberOne, memberNil]]]
-private def collapsedObject : Pattern :=
+def collapsedObject : Pattern :=
   a "JsonObjectV1" [a "json:member-cons" [memberOne, memberNil]]
 
 /-- Equal keys do not collapse distinct member occurrences. -/

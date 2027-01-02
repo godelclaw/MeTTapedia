@@ -33,14 +33,14 @@ omit [Fintype Y] in
 theorem first (M : ↥F → Matrix X Y K) (x : X × ↥F) (y : Y × ↥F) :
     (zeta F X K * blockDiagonal M) x y =
       if y.2.val ⊆ x.2.val then M y.2 x.1 y.1 else 0 := by
-  rw [mul_apply,Fintype.sum_prod_type]
+  rw [Matrix.mul_apply,Fintype.sum_prod_type]
   simp only [blockDiagonal_apply,mul_ite,mul_zero,Finset.sum_ite_eq',Finset.mem_univ,ite_true,
     zeta,of_apply,ite_and,ite_mul,zero_mul,one_mul,Finset.sum_ite_eq]
 
 theorem split (M : ↥F → Matrix X Y K) :
     together F M = zeta F X K * blockDiagonal M * (zeta F Y K)ᵀ := by
   ext x y
-  rw [mul_apply,Fintype.sum_prod_type,Finset.sum_comm]
+  rw [Matrix.mul_apply,Fintype.sum_prod_type,Finset.sum_comm]
   simp only [first]
   simp only [transpose_apply,zeta,together,of_apply,ite_and,mul_ite,mul_zero,
     mul_one,Finset.sum_ite_eq,Finset.mem_univ,ite_true]

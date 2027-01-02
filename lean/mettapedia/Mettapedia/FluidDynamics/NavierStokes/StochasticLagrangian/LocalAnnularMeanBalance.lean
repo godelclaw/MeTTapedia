@@ -126,7 +126,9 @@ include hI hSum hu in
 theorem locallyLipschitz_extendedProductVelocity (t : ℝ) (j : Fin 3 ⊕ Fin 3) :
     LocallyLipschitz (fun r : X6 ↦ productVelocity
       (LocalSpaceTimeExtension.coefficients s a b hab t) (torusPoint r) j) :=
-  locallyLipschitz_pairVelocity _ _
+  locallyLipschitz_pairVelocity
+    (fun x i ↦ LocalMeanAlignmentBalance.velocity (LocalSpaceTimeExtension.coefficients s a b hab t) x i)
+    (fun x i ↦ LocalMeanAlignmentBalance.velocity (LocalSpaceTimeExtension.coefficients s a b hab t) x i)
     (LocalMeanAlignmentBalance.locallyLipschitz_extendedVelocity s a b hab hI g hSum hu t)
     (LocalMeanAlignmentBalance.locallyLipschitz_extendedVelocity s a b hab hI g hSum hu t) j
 

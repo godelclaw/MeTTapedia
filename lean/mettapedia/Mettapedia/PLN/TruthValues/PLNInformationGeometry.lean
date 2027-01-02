@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.PLN.TruthValues.PLNTruthTower
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # PLN Information-Geometric Coordinates
@@ -20,6 +22,8 @@ concentration coordinate.  Different valid links can be applied to the same
 mean/concentration point, so the confidence display is not determined until a
 link law is chosen.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNInformationGeometry
 
@@ -612,12 +616,12 @@ theorem binaryRevisionStrength_is_mixture_coordinate
 /-- Tensor/deductive composition is additive in the natural/e-coordinate:
 log support-odds add under evidence tensor in the finite nonzero regime. -/
 theorem binaryTruthLogOdds_tensor_is_natural_coordinate
-    (x y : Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence)
+    (x y : Mettapedia.PLN.Evidence.BinaryEvidence)
     (hx_neg : x.neg ≠ 0) (hy_neg : y.neg ≠ 0)
     (hx_odds0 : x.truthOdds ≠ 0) (hy_odds0 : y.truthOdds ≠ 0)
     (hx_oddsTop : x.truthOdds ≠ ⊤) (hy_oddsTop : y.truthOdds ≠ ⊤) :
     (x * y).truthLogOdds = x.truthLogOdds + y.truthLogOdds :=
-  Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.truthLogOdds_tensor_add
+  Mettapedia.PLN.Evidence.BinaryEvidence.truthLogOdds_tensor_add
     x y hx_neg hy_neg hx_odds0 hy_odds0 hx_oddsTop hy_oddsTop
 
 /-- Binary Beta-style coordinates: posterior mean/strength together with

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 
 /-!
 # PLN Link Calculus: Measure-Theoretic Soundness (Deduction)
@@ -18,7 +20,9 @@ We intentionally do **not** claim anything about weights here: weight/evidence s
 separate meta-level story.
 -/
 
-namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness
+@[expose] public section
+
+namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -191,7 +195,7 @@ theorem truth_sourceRule_sound
     · exact hB
     · exact hBA
   have hpln :
-      plnSourceRuleStrength tBA.strength tBC.strength tA.strength tB.strength tC.strength =
+      plnInductionStrength tBA.strength tBC.strength tA.strength tB.strength tC.strength =
         μ.real (interp C ∩ interp A) / μ.real (interp A) := by
     -- Rewrite the RHS of the PLN theorem (`hctx`) into the induction form.
     have : μ.real (interp C ∩ interp A) / μ.real (interp A) =
@@ -212,7 +216,7 @@ theorem truth_sourceRule_sound
           bayesInversion tBA.strength tA.strength tB.strength := by
         simpa using h_bayes.symm
       -- Rewrite `μ.real (interp B)` and `μ.real (interp C)` to TV strengths.
-      -- `plnSourceRuleStrength` expands to Bayes+Deduction.
+      -- `plnInductionStrength` expands to Bayes+Deduction.
       -- We convert stepwise to keep simp stable.
       -- Step: rewrite marginals.
       have h3 :
@@ -225,7 +229,7 @@ theorem truth_sourceRule_sound
       -- Combine.
       simpa [h3] using h1
     -- Now unfold the SourceRule strength alias.
-    simpa [plnSourceRuleStrength, plnInductionStrength] using this.symm
+    simpa [plnInductionStrength] using this.symm
   -- Replace by the semantic conditional probability and clamp away.
   rw [hpln]
   have hmem :
@@ -336,4 +340,4 @@ theorem truth_sinkRule_sound
     condProb_mem_unit (μ := μ) (A := interp A) (C := interp C) ctx.hA_pos
   simpa using (clamp01_of_mem_unit hmem)
 
-end Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness
+end Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness

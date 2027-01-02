@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.MizarBenchmark
-import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
+module
+
+public import Mettapedia.KR.ConceptOntology.MizarBenchmark
+public import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
 
 /-!
 # Mizar Benchmark Crown 3 Endpoint
@@ -14,6 +16,8 @@ This module packages the current public Crown 3 endpoint at three scales:
 * the current narrow duality-ghost scan, again recorded as a Lean summary
   interface so the artifact-backed candidate list is part of the formal endpoint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 
@@ -41,7 +45,7 @@ theorem objectDerivationLooseConcept_selfInheritance_imprecise :
 
 /-- The inheritance truth-coordinate crown specialized to the unstable
 `ObjectDerivation` self-query. -/
-def objectDerivationSelfInheritanceTruthCoordinate :
+theorem objectDerivationSelfInheritanceTruthCoordinate :
     CredalInheritanceTruthCoordinate
       mizarGateFamily articleContext.evidence
       objectDerivationLooseConcept objectDerivationLooseConcept :=
@@ -114,7 +118,6 @@ theorem objectDerivationCredalInheritanceBenchmark :
     objectDerivationLooseConcept_selfInheritance_widthComplement
   selfInheritanceMidpointReadout := objectDerivationLooseConcept_selfInheritance_midpoint
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Static Lean interface for the current 13-article lattice/FCA-family pilot
 artifacts. This is intentionally a summary object, not a claim that the pilot
 already constitutes a benchmark result. -/
@@ -132,7 +135,11 @@ inductive MizarFamilyPilotArticle where
   | lattice3
   | lattice4
   | lattice6
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype MizarFamilyPilotArticle where
+  elems := { .conlat_1, .conlat_2, .yellow_0, .yellow_1, .yellow_2, .yellow_3, .waybel_0, .waybel_1, .lattices, .lattice2, .lattice3, .lattice4, .lattice6 }
+  complete x := by cases x <;> simp
 
 def sampledThresholds : MizarFamilyPilotArticle → List Nat
   | .conlat_1 => [1, 12, 23, 42]
@@ -188,7 +195,7 @@ def totalUnstableConceptCount : Nat :=
 
 theorem mizarFamilyPilotArticle_card :
     Fintype.card MizarFamilyPilotArticle = 13 := by
-  native_decide
+  decide +kernel
 
 theorem sampledThresholds_length_eq_four
     (a : MizarFamilyPilotArticle) :
@@ -207,7 +214,7 @@ theorem unstableConceptCount_pos
 
 theorem totalUnstableConceptCount_eq :
     totalUnstableConceptCount = 917 := by
-  native_decide
+  decide +kernel
 
 theorem unstableConceptCount_le_conlat_1
     (a : MizarFamilyPilotArticle) :
@@ -239,14 +246,17 @@ theorem mizarFamilyThresholdPilot :
   totalUnstableConcepts := totalUnstableConceptCount_eq
   conlat1IsTopUnstableArticle := unstableConceptCount_le_conlat_1
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The three named dual pairs scanned in the current narrow ghost hunt
 artifact. -/
 inductive MizarFamilyDualityTrackedPair where
   | objectDerivation_attributeDerivation
   | conceptAllObjects_conceptAllAttributes
   | top_bottom
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype MizarFamilyDualityTrackedPair where
+  elems := { .objectDerivation_attributeDerivation, .conceptAllObjects_conceptAllAttributes, .top_bottom }
+  complete x := by cases x <;> simp
 
 def dualityGhostCandidateArticles : Finset MizarFamilyPilotArticle :=
   [.conlat_1, .yellow_2, .waybel_0].toFinset
@@ -271,11 +281,11 @@ def bottomMentionCount : MizarFamilyPilotArticle → Nat
 
 theorem mizarFamilyDualityTrackedPair_card :
     Fintype.card MizarFamilyDualityTrackedPair = 3 := by
-  native_decide
+  decide +kernel
 
 theorem dualityGhostCandidateArticles_card :
     dualityGhostCandidateArticles.card = 3 := by
-  native_decide
+  decide +kernel
 
 theorem mem_dualityGhostCandidateArticles_iff
     (a : MizarFamilyPilotArticle) :
@@ -361,7 +371,7 @@ def prefixCompletionTotalUnstableConceptCount : Nat := 1652
 
 theorem prefixCompletionArticleNames_card :
     prefixCompletionArticleNames.card = 31 := by
-  native_decide
+  decide +kernel
 
 theorem prefixCompletionDegenerateHoldouts_eq :
     prefixCompletionDegenerateHoldouts = ["yellow_5"].toFinset := by
@@ -369,7 +379,7 @@ theorem prefixCompletionDegenerateHoldouts_eq :
 
 theorem prefixCompletionNondegenerateArticleCount :
     prefixCompletionArticleNames.card - prefixCompletionDegenerateHoldouts.card = 30 := by
-  native_decide
+  decide +kernel
 
 theorem prefixCompletionAttributePresenceCount_eq :
     prefixCompletionAttributePresenceCount = 269 := by
@@ -390,7 +400,7 @@ theorem prefixCompletionTopUnstableArticles_eq :
 
 theorem prefixCompletionTopUnstableArticles_length :
     prefixCompletionTopUnstableArticles.length = 5 := by
-  native_decide
+  decide +kernel
 
 /-- Review-facing package for the current less-curated prefix-completion slice.
 It records the 31-article expansion, its single degenerate holdout, and the

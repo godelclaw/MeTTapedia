@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.Util.LinearHash
-import Std.Data.HashMap.Lemmas
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.Util.LinearHash
+public import Std.Data.HashMap.Lemmas
 
 /-!
 # Monotone unique-key index compilation
@@ -20,7 +23,11 @@ claim that open addressing performs one physical probe: collision and growth
 accounting belong to the concrete realization refinement.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
+
+universe uKey uValue
 
 /-- Effects declared locally for the table selected by storage analysis. -/
 inductive Effect where
@@ -28,19 +35,22 @@ inductive Effect where
   | insertFresh
   | overwrite
   | erase
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation.Effect
 
 /-- The portion of a generated table description inspected by this pass. -/
 structure TableShape where
   keyBits : Nat
   effects : List Effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation.TableShape
 
 /-- Persistent certificate payload emitted by successful recognition. -/
 structure Plan where
   keyBits : Nat
   effects : List Effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation.Plan
 
 def effectSupported : Effect → Bool
   | .lookup | .insertFresh => true
@@ -62,6 +72,10 @@ structure SourceProgram (Key Value : Type) where
   shape : TableShape
   entries : List (Key × Value)
   queries : List Key
+
+section Lookup
+
+variable {Key : Type uKey} {Value : Type uValue}
 
 /-- The clear source specification scans entries in authored order. -/
 def sourceLookup [BEq Key] (query : Key) :
@@ -118,6 +132,10 @@ theorem size_compileIndex_of_nodup [BEq Key] [Hashable Key]
         rw [Std.HashMap.mem_iff_contains, contains_compileIndex]
         simpa [List.contains_iff_mem] using absent
       simp [notMem, inductionHypothesis tailDistinct]
+
+end Lookup
+
+variable {Key Value : Type}
 
 /-- Generated physical artifact.  The concrete C refinement realizes this
 map with an append-only open-addressed table and rejects duplicate insertion. -/
@@ -274,6 +292,16 @@ def certify? [BEq Key] [Hashable Key]
       else
         none
 
+theorem certify?_isSome [BEq Key] [Hashable Key]
+    (source : SourceProgram Key Value) :
+    (certify? source).isSome =
+      ((recognize source.shape).isSome &&
+        Mettapedia.Util.LinearHash.allDistinct (source.entries.map Prod.fst)) := by
+  unfold certify?
+  split
+  · simp_all
+  · split <;> simp_all
+
 /-- The executable uniqueness check carries the ordinary `Nodup` invariant
 needed by the semantic cardinality theorem. -/
 theorem admitted_keys_nodup [BEq Key] [Hashable Key]
@@ -307,6 +335,10 @@ theorem compiled_size [BEq Key] [Hashable Key]
 
 /-! ## Abstract operation-cost certificate -/
 
+section LookupCosts
+
+variable {Key : Type uKey} {Value : Type uValue}
+
 /-- Association-list cells inspected by one source lookup. -/
 def sourceLookupCost [BEq Key] (query : Key) :
     List (Key × Value) → Nat
@@ -328,6 +360,8 @@ theorem indexedLookupOperationCost_le_sourceLookupCost [BEq Key]
       simp only [indexedLookupOperationCost, List.isEmpty_cons,
         Bool.false_eq_true, ↓reduceIte, sourceLookupCost]
       split <;> omega
+
+end LookupCosts
 
 def sourceRunCost [BEq Key] (source : SourceProgram Key Value) : Nat :=
   (source.queries.map fun query =>
@@ -364,9 +398,9 @@ private def grammarProgram : SourceProgram String Nat :=
     entries := [("term", 7), ("expression", 11), ("document", 19)]
     queries := ["expression", "missing", "term"] }
 
-set_option backward.isDefEq.respectTransparency false in
 example : (certify? grammarProgram).isSome = true := by
-  simp [certify?, grammarProgram, admittedShape, recognize, effectSupported,
+  rw [certify?_isSome]
+  simp [grammarProgram, admittedShape, recognize, effectSupported,
     Mettapedia.Util.LinearHash.allDistinct_eq_eraseDupsLength]
   decide
 
@@ -396,12 +430,11 @@ example : indexedLookupOperationCost inferenceProgram.entries = 1 ∧
 private def duplicateProgram : SourceProgram String Nat :=
   { grammarProgram with entries := [("term", 7), ("term", 99)] }
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Duplicate insertion is rejected rather than silently overwriting. -/
 example : (certify? duplicateProgram).isSome = false := by
-  simp [certify?, duplicateProgram, grammarProgram, admittedShape, recognize,
-    effectSupported,
-    Mettapedia.Util.LinearHash.allDistinct_eq_eraseDupsLength]
+  rw [certify?_isSome]
+  simp [duplicateProgram, grammarProgram, admittedShape, recognize,
+    effectSupported, Mettapedia.Util.LinearHash.allDistinct_eq_eraseDupsLength]
   decide
 
 private def wideCarrierProgram : SourceProgram Nat String :=

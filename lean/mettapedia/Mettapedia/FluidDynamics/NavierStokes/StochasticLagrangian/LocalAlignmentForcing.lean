@@ -123,7 +123,11 @@ theorem continuous_nonviscousRemainder (chi : Wavevector → ℂ) (modes outputs
       Complex.continuous_re.comp ((continuous_apply k).comp hrec)
     simp only [LocalFilteredStrain.transportCorrectionCoeff, realModeDot,
       Pi.sub_apply, Matrix.smul_apply, smul_eq_mul]
-    fun_prop
+    apply (UnitAddTorus.mFourier q).continuous.mul
+    apply Continuous.mul _ continuous_const
+    apply continuous_const.mul
+    apply Complex.continuous_ofReal.comp
+    exact continuous_finsetSum _ (fun k _ ↦ continuous_const.mul ((hv k).sub (hf k)))
   exact ((hW.mul hW).neg.add hF).add (realMatrixOperatorCLM.continuous.comp hC)
 
 theorem continuous_forcingEnvelope (chi : Wavevector → ℂ) (modes outputs : Finset Wavevector)
@@ -172,13 +176,13 @@ theorem integral_materialRate_lower_bound_paid
   have hR : Integrable (forcingEnvelope chi modes outputs u delta) volume :=
     (continuous_forcingEnvelope chi modes outputs u hu1 delta).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
+  have hsum := hF.fun_add (hres.const_mul (1 / 2 : ℝ))
   have h := integral_laplacian_diffusion_energy_paid modes chi u hu
     (fun x ↦ F x + (1 / 2 : ℝ) * ‖residual chi modes u x‖ ^ 2)
     (forcingEnvelope chi modes outputs u delta) delta nu hd hnu
-    (hF.add (hres.const_mul _)) hR (by
+    hsum hR (by
       filter_upwards [hpoint] with x hx
-      have hr := materialRate_le chi modes outputs u delta nu x
-      linarith)
+      exact (add_le_add_left hx _).trans (materialRate_le chi modes outputs u delta nu x))
   rw [integral_add hF (hres.const_mul _), integral_const_mul] at h
   exact h
 

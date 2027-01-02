@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Meredith.InteractiveReducesNBridge
-import Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
-import Mettapedia.GSLT.Synthesis.MainConservation
+module
+
+public import Mettapedia.GSLT.Meredith.InteractiveReducesNBridge
+public import Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
+public import Mettapedia.GSLT.Synthesis.MainConservation
 
 /-!
 # Continued-Cost Bridge for the ρ Example
@@ -16,6 +18,8 @@ The bridge is now intrinsic:
 - concrete bridge theorems are clients of the shared `RewritePath` and
   `traceAccount` infrastructure
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith.RhoExample
 
@@ -208,7 +212,6 @@ theorem continuedCommDirectSpent_ticks_eq_length
     ⟨_, _, _, _, hticks⟩
   exact hticks
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The singleton trace contributes one temporal tick. -/
 theorem continuedCommTraceAccount_ticks
     (chan payload body : Pattern) :
@@ -225,7 +228,7 @@ theorem continuedCommTraceAccount_ticks
               exact rhoIntrinsicStepCost_apply_one h)
             (continuedCommPath chan payload body)
     _ = 1 := by
-        simp [continuedCommPath]
+        rfl
 
 /-- The temporal coordinate of the one-step bridge is exactly the path length. -/
 theorem continuedCommTotalCost_ticks_eq_length
@@ -292,15 +295,17 @@ def continuedTwoStepMid : Pattern :=
 def continuedTwoStepFinal : Pattern :=
   .collection .hashBag [twoStepNil] none
 
-private theorem continuedTwoStep_outer_contract :
+protected theorem continuedTwoStep_outer_contract :
     semanticCommSubst twoStepOuterBody twoStepForwarder = twoStepForwarder := by
   simpa [twoStepOuterBody, twoStepForwarder, twoStepInnerChan, twoStepNil] using!
     semanticCommSubst_collapses_bound_drop twoStepForwarder
+open Mettapedia.GSLT.Meredith.RhoExample (continuedTwoStep_outer_contract)
 
-private theorem continuedTwoStep_inner_contract :
+protected theorem continuedTwoStep_inner_contract :
     semanticCommSubst twoStepInnerBody twoStepNil = twoStepNil := by
   simp [twoStepInnerBody, twoStepNil, semanticCommSubst, semanticSubstProc,
     semanticSubstProcList, semanticNormalizeProc, semanticNormalizeProcList]
+open Mettapedia.GSLT.Meredith.RhoExample (continuedTwoStep_inner_contract)
 
 /-- The first concrete rho COMM step in the two-step bridge. -/
 def continuedTwoStepFirstStep :
@@ -567,250 +572,15 @@ noncomputable def continuedTwoStepDirectSpent : RhoDirectStack :=
   rhoIntrinsicDirectSpentStack continuedTwoStepPath
 
 theorem continuedTwoStepStepAppendSemanticBridge :
-    continuedTwoStepDirectSpent.toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-      rhoLedgerShadow continuedTwoStepDirectSpent.toLedger =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-      continuedTwoStepDirectSpent.depth = continuedTwoStepPath.length ∧
-      rhoSpentSyntaxAccount continuedTwoStepDirectSpent.toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-      rhoSpentSyntaxTicks continuedTwoStepDirectSpent.toPattern =
-        continuedTwoStepPath.length ∧
-      continuedTwoStepDirectSpent =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectSpentStack
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))
-          (rhoIntrinsicDirectSpentStack
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)) ∧
-      continuedTwoStepDirectSpent =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectStepSpent continuedTwoStepFirstStep)
-          (rhoIntrinsicDirectStepSpent continuedTwoStepSecondStep) ∧
-      rhoIntrinsicDirectSpentTrace continuedTwoStepPath =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectStepSpent continuedTwoStepFirstStep)
-          (rhoIntrinsicDirectStepSpent continuedTwoStepSecondStep) ∧
-      rhoSpentSyntaxAccount
-        (rhoLedgerToSpentSyntax
-          (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-            rhoSpentSyntaxAccount
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-            rhoSpentSyntaxAccount
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-      rhoSpentSyntaxWidth
-        (rhoLedgerToSpentSyntax
-          (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-            rhoSpentSyntaxWidth
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-            rhoSpentSyntaxWidth
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-      rhoSpentSyntaxTicks
-        (rhoLedgerToSpentSyntax
-          (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-            rhoSpentSyntaxTicks
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-            rhoSpentSyntaxTicks
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-      rhoSpentSyntaxAccount
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          rhoSpentSyntaxAccount
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-          rhoSpentSyntaxAccount
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-      rhoSpentSyntaxWidth
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          rhoSpentSyntaxWidth
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-          rhoSpentSyntaxWidth
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-      rhoSpentSyntaxTicks
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          rhoSpentSyntaxTicks
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-          rhoSpentSyntaxTicks
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-      RhoLedger.TraceCoherent
-        ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger) := by
-  rcases
-      (rhoIntrinsicDirectSpentStack_semantics_rewritePathAppend_steps
-        continuedTwoStepFirstStep
-        continuedTwoStepSecondStep) with
-    ⟨hledger, hshadow, hdepth, haccount, hticksLen, happend, hsteps, htrace⟩
-  rcases
-      (rhoIntrinsicLedgerTotalAction_publicSpentSyntax_no_leak_rewritePathAppend
-        (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)
-        (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)) with
-    ⟨hpublicAcc, hpublicWidth, hpublicTicks⟩
-  rcases
-      (rhoIntrinsicDirectSpentTrace_no_leak_rewritePathAppend
-        (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)
-        (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)) with
-    ⟨hdirectAcc, hdirectWidth, hdirectTicks, hcoherent⟩
-  exact
-    ⟨by simpa [continuedTwoStepDirectSpent, continuedTwoStepPath] using hledger,
-      by simpa [continuedTwoStepDirectSpent, continuedTwoStepPath] using hshadow,
-      by simpa [continuedTwoStepDirectSpent, continuedTwoStepPath] using hdepth,
-      by simpa [continuedTwoStepDirectSpent, continuedTwoStepPath] using haccount,
-      by simpa [continuedTwoStepDirectSpent, continuedTwoStepPath] using hticksLen,
-      by simpa [continuedTwoStepDirectSpent, continuedTwoStepPath] using happend,
-      by simpa [continuedTwoStepDirectSpent, continuedTwoStepPath] using hsteps,
-      by simpa [continuedTwoStepPath] using htrace,
-      by simpa [continuedTwoStepPath] using hpublicAcc,
-      by simpa [continuedTwoStepPath] using hpublicWidth,
-      by simpa [continuedTwoStepPath] using hpublicTicks,
-      by simpa [continuedTwoStepPath] using hdirectAcc,
-      by simpa [continuedTwoStepPath] using hdirectWidth,
-      by simpa [continuedTwoStepPath] using hdirectTicks,
-      by
-        exact hcoherent⟩
+    RhoStepAppendSemantics continuedTwoStepFirstStep continuedTwoStepSecondStep :=
+  rhoIntrinsicSemanticBridge_rewritePathAppend_steps
+    continuedTwoStepFirstStep continuedTwoStepSecondStep
 
 theorem continuedTwoStepStepAppendFullSemanticBridge :
-    (continuedTwoStepDirectSpent.toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-      rhoLedgerShadow continuedTwoStepDirectSpent.toLedger =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-      continuedTwoStepDirectSpent.depth = continuedTwoStepPath.length ∧
-      rhoSpentSyntaxAccount continuedTwoStepDirectSpent.toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-      rhoSpentSyntaxTicks continuedTwoStepDirectSpent.toPattern =
-        continuedTwoStepPath.length ∧
-      continuedTwoStepDirectSpent =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectSpentStack
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))
-          (rhoIntrinsicDirectSpentStack
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)) ∧
-      continuedTwoStepDirectSpent =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectStepSpent continuedTwoStepFirstStep)
-          (rhoIntrinsicDirectStepSpent continuedTwoStepSecondStep) ∧
-      rhoIntrinsicDirectSpentTrace continuedTwoStepPath =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectStepSpent continuedTwoStepFirstStep)
-          (rhoIntrinsicDirectStepSpent continuedTwoStepSecondStep) ∧
-      rhoSpentSyntaxAccount
-        (rhoLedgerToSpentSyntax
-          (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-            rhoSpentSyntaxAccount
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-            rhoSpentSyntaxAccount
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-      rhoSpentSyntaxWidth
-        (rhoLedgerToSpentSyntax
-          (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-            rhoSpentSyntaxWidth
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-            rhoSpentSyntaxWidth
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-      rhoSpentSyntaxTicks
-        (rhoLedgerToSpentSyntax
-          (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-            rhoSpentSyntaxTicks
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-            rhoSpentSyntaxTicks
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-      rhoSpentSyntaxAccount
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          rhoSpentSyntaxAccount
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-          rhoSpentSyntaxAccount
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-      rhoSpentSyntaxWidth
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          rhoSpentSyntaxWidth
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-          rhoSpentSyntaxWidth
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-      rhoSpentSyntaxTicks
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          rhoSpentSyntaxTicks
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-          rhoSpentSyntaxTicks
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-      RhoLedger.TraceCoherent
-        ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger)) ∧
-    ((totalAction rhoIntrinsicLedgerAction continuedTwoStepPath).temporalList.length =
-        continuedTwoStepPath.length ∧
-      rhoSpentSyntaxTicks
-        (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-          continuedTwoStepPath.length ∧
-      rhoSpentSyntaxTicks
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          continuedTwoStepPath.length ∧
-      rhoSpentSyntaxTicks
-        (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) = 2 ∧
-      rhoSpentSyntaxTicks
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern = 2 ∧
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-        continuedTwoStepTrace 1 = 2 ∧
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-        continuedTwoStepTrace 1 = continuedTwoStepPath.length) := by
-  rcases continuedTwoStepStepAppendSemanticBridge with
-    ⟨hledger, hshadow, hdepth, haccount, hstackTicksLen, happend, hsteps, htrace,
-      hpublicAcc, hpublicWidth, hpublicTicksAppend, hdirectAcc, hdirectWidth,
-      hdirectTicksAppend, hdirectCoherent⟩
-  rcases continuedTwoStepTemporalSemanticBridge with
-    ⟨htemporalLen, hpublicTicksLen, hdirectTicksLen, htraceTicksLen, htraceTicksTwo⟩
-  have hpublicTicksTwo :
-      rhoSpentSyntaxTicks
-        (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) = 2 := by
-    calc
-      rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-            continuedTwoStepPath.length := hpublicTicksLen
-      _ = 2 := by
-        simp [continuedTwoStepPath, rewritePathAppend, GSLT.RewritePath.length, oneStepPath]
-  have hdirectTicksTwo :
-      rhoSpentSyntaxTicks
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern = 2 := by
-    calc
-      rhoSpentSyntaxTicks
-          (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-            continuedTwoStepPath.length := hdirectTicksLen
-      _ = 2 := by
-        simp [continuedTwoStepPath, rewritePathAppend, GSLT.RewritePath.length, oneStepPath]
-  exact
-    ⟨⟨hledger, hshadow, hdepth, haccount, hstackTicksLen, happend, hsteps, htrace,
-        hpublicAcc, hpublicWidth, hpublicTicksAppend, hdirectAcc, hdirectWidth,
-        hdirectTicksAppend, hdirectCoherent⟩,
-      ⟨htemporalLen, hpublicTicksLen, hdirectTicksLen, hpublicTicksTwo, hdirectTicksTwo,
-        htraceTicksTwo, htraceTicksLen⟩⟩
+    RhoStepAppendSemantics continuedTwoStepFirstStep continuedTwoStepSecondStep ∧
+    RhoTwoStepTemporalSemantics continuedTwoStepFirstStep continuedTwoStepSecondStep :=
+  rhoIntrinsicSemanticBridge_rewritePathAppend_steps_full
+    continuedTwoStepFirstStep continuedTwoStepSecondStep
 
 /-- Concrete public spent-syntax append package for the continued two-step bridge.
 This is the append/no-leak slice of the full step-append bridge. -/
@@ -1247,265 +1017,21 @@ theorem continuedTwoStepReducesN_concat_path_eq :
       continuedTwoStepFirstReducesN
       continuedTwoStepSecondReducesN)
 
-theorem continuedTwoStepNativeSemanticBundle :
-    (traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-      continuedTwoStepTrace =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxAccount
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath).spatial.card ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        continuedTwoStepPath.length ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 0 ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 1 ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2) continuedTwoStepTrace ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).CanonicalShape ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPublicPattern =
-      rhoLedgerToSpentSyntax
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    RhoLedger.TraceCoherent
-      ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 0 ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 1 ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        continuedTwoStepPath.length) ∧
-    (traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-      continuedTwoStepTrace =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2) continuedTwoStepTrace ∧
-    rhoSpentSyntaxAccount
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        2 ∧
-    RhoLedger.TraceCoherent (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).CanonicalShape ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPublicPattern =
-      rhoLedgerToSpentSyntax
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    RhoLedger.TraceCoherent
-      ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxAccount
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxAccount
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxWidth
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxWidth
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxTicks
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxTicks
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        2) := by
-  rcases continuedTwoStepTraceShadowSemanticBridge with
-    ⟨hTrace, hShadowTrace⟩
-  rcases continuedTwoStepLedgerPublicTemporalSemanticBridge with
-    ⟨_, hShadowCost, hPublicAccCost, hPublicWidthSpatial, hPublicWidthCost,
-      hPublicTicksCost, hPublicTicksLen, _, _⟩
-  rcases continuedTwoStepPublicSpentSyntaxFullSemanticBridge with
-    ⟨_, _, _, _, hPublicCoherent⟩
-  rcases continuedTwoStepStepAppendPublicSemanticBridge with
-    ⟨hPublicAccAppend, hPublicWidthAppend, hPublicTicksAppend⟩
-  rcases continuedTwoStepDirectSpentTraceFullSemanticBridge with
-    ⟨hDirectSubject, hDirectLedger, hDirectPublic, hDirectCoherent,
-      hDirectAccPublic, hDirectAccCost, hDirectWidthPublic, hDirectWidthCost,
-      hDirectTicksPublic, hDirectTicksCost, hDirectTicksLen⟩
-  rcases continuedTwoStepStepAppendDirectTraceSemanticBridge with
-    ⟨hDirectAccAppend, hDirectWidthAppend, hDirectTicksAppend, _⟩
-  have hPublicTicksTwo :
-      rhoSpentSyntaxTicks
-        (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-          2 := by
-    calc
-      rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-              continuedTwoStepPath.length := hPublicTicksLen
-      _ = 2 := by
-        simp [continuedTwoStepPath, rewritePathAppend, GSLT.RewritePath.length, oneStepPath]
-  have hDirectTicksTwo :
-      rhoSpentSyntaxTicks
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          2 := by
-    calc
-      rhoSpentSyntaxTicks
-          (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-            continuedTwoStepPath.length := hDirectTicksLen
-      _ = 2 := by
-        simp [continuedTwoStepPath, rewritePathAppend, GSLT.RewritePath.length, oneStepPath]
-  exact
-    ⟨⟨hTrace, hShadowCost, hPublicAccCost, hPublicWidthSpatial, hPublicTicksLen,
-        hPublicWidthCost, hPublicTicksCost, hShadowTrace, hDirectSubject,
-        hDirectLedger, hDirectPublic, hDirectCoherent, hDirectAccPublic,
-        hDirectAccCost, hDirectWidthPublic, hDirectWidthCost, hDirectTicksPublic,
-        hDirectTicksCost, hDirectTicksLen⟩,
-      ⟨hTrace, hShadowCost, hShadowTrace, hPublicAccAppend, hPublicWidthAppend,
-        hPublicTicksAppend, hPublicTicksTwo, hPublicCoherent, hDirectSubject,
-        hDirectLedger, hDirectPublic, hDirectCoherent, hDirectAccAppend,
-        hDirectWidthAppend, hDirectTicksAppend, hDirectTicksTwo⟩⟩
+/-- The composition readout for the two concrete COMM steps. -/
+abbrev ContinuedTwoStepConcatSemantics : Prop :=
+  RhoPathConcatSemantics
+    (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)
+    (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep) continuedTwoStepPath 2
 
-theorem continuedTwoStepNativeConcatSemanticBridge :
-    traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-      continuedTwoStepTrace =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2) continuedTwoStepTrace ∧
-    rhoSpentSyntaxAccount
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        2 ∧
-    RhoLedger.TraceCoherent (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).CanonicalShape ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPublicPattern =
-      rhoLedgerToSpentSyntax
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    RhoLedger.TraceCoherent
-      ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxAccount
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxAccount
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxWidth
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxWidth
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxTicks
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxTicks
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        2 := by
-  exact continuedTwoStepNativeSemanticBundle.2
+theorem continuedTwoStepNativeSemanticBundle :
+    RhoPathSemantics continuedTwoStepPath ∧ ContinuedTwoStepConcatSemantics :=
+  ⟨rhoIntrinsicPathSemantics continuedTwoStepPath,
+    rhoIntrinsicPathConcatSemantics
+      (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)
+      (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)⟩
+
+theorem continuedTwoStepNativeConcatSemanticBridge : ContinuedTwoStepConcatSemantics :=
+  continuedTwoStepNativeSemanticBundle.2
 
 /-- Concrete exact-step public spent-syntax concat package for the continued
 two-step bridge. This gives the `reducesN_concat` public wrappers a local owner
@@ -2155,436 +1681,18 @@ theorem continuedTwoStepDirectSpentTrace_semantics_reducesN :
             2 := by
   exact continuedTwoStepDirectSpentTraceFullSemanticBridge_reducesN
 
-theorem continuedTwoStepNativeSemanticBridge :
-    traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-      continuedTwoStepTrace =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxAccount
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath).spatial.card ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        continuedTwoStepPath.length ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 0 ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 1 ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2) continuedTwoStepTrace ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).CanonicalShape ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPublicPattern =
-      rhoLedgerToSpentSyntax
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    RhoLedger.TraceCoherent
-      ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 0 ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 1 ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        continuedTwoStepPath.length := by
-  exact continuedTwoStepNativeSemanticBundle.1
+theorem continuedTwoStepNativeSemanticBridge : RhoPathSemantics continuedTwoStepPath :=
+  continuedTwoStepNativeSemanticBundle.1
 
 theorem continuedTwoStepNativeFullSemanticBridge :
-    (traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-      continuedTwoStepTrace =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxAccount
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath).spatial.card ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        continuedTwoStepPath.length ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 0 ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 1 ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2) continuedTwoStepTrace ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).CanonicalShape ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPublicPattern =
-      rhoLedgerToSpentSyntax
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    RhoLedger.TraceCoherent
-      ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 0 ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 1 ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        continuedTwoStepPath.length) ∧
-    (traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-      continuedTwoStepTrace =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2) continuedTwoStepTrace ∧
-    rhoSpentSyntaxAccount
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        2 ∧
-    RhoLedger.TraceCoherent (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).CanonicalShape ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPublicPattern =
-      rhoLedgerToSpentSyntax
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    RhoLedger.TraceCoherent
-      ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxAccount
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxAccount
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxWidth
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxWidth
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxTicks
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxTicks
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        2) := by
-  exact continuedTwoStepNativeSemanticBundle
+    RhoPathSemantics continuedTwoStepPath ∧ ContinuedTwoStepConcatSemantics :=
+  continuedTwoStepNativeSemanticBundle
 
 theorem continuedTwoStepCombinedFullSemanticBridge :
-    ((traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-      continuedTwoStepTrace =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxAccount
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath).spatial.card ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        continuedTwoStepPath.length ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 0 ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 1 ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2) continuedTwoStepTrace ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).CanonicalShape ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPublicPattern =
-      rhoLedgerToSpentSyntax
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    RhoLedger.TraceCoherent
-      ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 0 ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath 1 ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        continuedTwoStepPath.length) ∧
-    (traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-      continuedTwoStepTrace =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-    rhoLedgerShadow (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) =
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2) continuedTwoStepTrace ∧
-    rhoSpentSyntaxAccount
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxAccount
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxWidth
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxWidth
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-        rhoSpentSyntaxTicks
-          (rhoLedgerToSpentSyntax
-            (totalAction rhoIntrinsicLedgerAction
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-    rhoSpentSyntaxTicks
-      (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-        2 ∧
-    RhoLedger.TraceCoherent (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).CanonicalShape ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-    (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPublicPattern =
-      rhoLedgerToSpentSyntax
-        (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath) ∧
-    RhoLedger.TraceCoherent
-      ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger) ∧
-    rhoSpentSyntaxAccount
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxAccount
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxAccount
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxWidth
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxWidth
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxWidth
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        rhoSpentSyntaxTicks
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-        rhoSpentSyntaxTicks
-          (rhoIntrinsicDirectSpentTrace
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-    rhoSpentSyntaxTicks
-      (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-        2)) ∧
-    ((continuedTwoStepDirectSpent.toLedger =
-      totalAction rhoIntrinsicLedgerAction continuedTwoStepPath ∧
-      rhoLedgerShadow continuedTwoStepDirectSpent.toLedger =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-      continuedTwoStepDirectSpent.depth = continuedTwoStepPath.length ∧
-      rhoSpentSyntaxAccount continuedTwoStepDirectSpent.toPattern =
-        totalCost rhoIntrinsicCostMap continuedTwoStepPath ∧
-      rhoSpentSyntaxTicks continuedTwoStepDirectSpent.toPattern =
-        continuedTwoStepPath.length ∧
-      continuedTwoStepDirectSpent =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectSpentStack
-            (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))
-          (rhoIntrinsicDirectSpentStack
-            (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)) ∧
-      continuedTwoStepDirectSpent =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectStepSpent continuedTwoStepFirstStep)
-          (rhoIntrinsicDirectStepSpent continuedTwoStepSecondStep) ∧
-      rhoIntrinsicDirectSpentTrace continuedTwoStepPath =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectStepSpent continuedTwoStepFirstStep)
-          (rhoIntrinsicDirectStepSpent continuedTwoStepSecondStep) ∧
-      rhoSpentSyntaxAccount
-        (rhoLedgerToSpentSyntax
-          (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-            rhoSpentSyntaxAccount
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-            rhoSpentSyntaxAccount
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-      rhoSpentSyntaxWidth
-        (rhoLedgerToSpentSyntax
-          (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-            rhoSpentSyntaxWidth
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-            rhoSpentSyntaxWidth
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-      rhoSpentSyntaxTicks
-        (rhoLedgerToSpentSyntax
-          (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-            rhoSpentSyntaxTicks
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep))) +
-            rhoSpentSyntaxTicks
-              (rhoLedgerToSpentSyntax
-                (totalAction rhoIntrinsicLedgerAction
-                  (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep))) ∧
-      rhoSpentSyntaxAccount
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          rhoSpentSyntaxAccount
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-          rhoSpentSyntaxAccount
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-      rhoSpentSyntaxWidth
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          rhoSpentSyntaxWidth
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-          rhoSpentSyntaxWidth
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-      rhoSpentSyntaxTicks
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          rhoSpentSyntaxTicks
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepFirstStep)).toPattern +
-          rhoSpentSyntaxTicks
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) continuedTwoStepSecondStep)).toPattern ∧
-      RhoLedger.TraceCoherent
-        ((rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toLedger)) ∧
-    ((totalAction rhoIntrinsicLedgerAction continuedTwoStepPath).temporalList.length =
-        continuedTwoStepPath.length ∧
-      rhoSpentSyntaxTicks
-        (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) =
-          continuedTwoStepPath.length ∧
-      rhoSpentSyntaxTicks
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern =
-          continuedTwoStepPath.length ∧
-      rhoSpentSyntaxTicks
-        (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction continuedTwoStepPath)) = 2 ∧
-      rhoSpentSyntaxTicks
-        (rhoIntrinsicDirectSpentTrace continuedTwoStepPath).toPattern = 2 ∧
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-        continuedTwoStepTrace 1 = 2 ∧
-      traceAccount (S := rhoGSLT) (A := Nat) (k := 2)
-        continuedTwoStepTrace 1 = continuedTwoStepPath.length)) := by
-  exact ⟨continuedTwoStepNativeFullSemanticBridge,
-    continuedTwoStepStepAppendFullSemanticBridge⟩
+    (RhoPathSemantics continuedTwoStepPath ∧ ContinuedTwoStepConcatSemantics) ∧
+    (RhoStepAppendSemantics continuedTwoStepFirstStep continuedTwoStepSecondStep ∧
+      RhoTwoStepTemporalSemantics continuedTwoStepFirstStep continuedTwoStepSecondStep) :=
+  ⟨continuedTwoStepNativeFullSemanticBridge, continuedTwoStepStepAppendFullSemanticBridge⟩
 
 /-- Concrete public spent-syntax semantic package for the continued two-step bridge.
 This gathers the path-level public cost facts together with the additive two-step

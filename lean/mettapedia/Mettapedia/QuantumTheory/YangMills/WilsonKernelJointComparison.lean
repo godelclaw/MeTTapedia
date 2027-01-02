@@ -154,7 +154,7 @@ lemma hasDerivAt_jointFirstResponse {n : ℕ} (s : ℝ)
   change HasDerivAt (fun t=>(1/16:ℝ) • ∑i,quaternion (path (f t) l i*(g t l)⁻¹)) _ 0 at hm
   rw [he] at hm
   have hh:=((WilsonConditionalThird.analytic_relativeKernelCost s 1).differentiable (by simp)
-    (mean (f 0) l*quaternion (g 0 l)⁻¹)).hasFDerivAt.comp_hasDerivAt 0 hm
+    (mean (f 0) l*quaternion (g 0 l)⁻¹)).hasFDerivAt.comp_hasDerivAt (f := fun t => mean (f t) l*quaternion (g t l)⁻¹) 0 hm
   have heq : (fun t=>relativeKernelCost s (mean (f t) l) (g t l))=
       fun t=>relativeKernelCost s (mean (f t) l*quaternion (g t l)⁻¹) 1 :=
     funext (fun t=>relativeKernelCost_retained_frame s _ (g t l))

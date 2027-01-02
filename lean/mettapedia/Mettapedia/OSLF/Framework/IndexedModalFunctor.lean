@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Whiskering
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+module
+
+public import Mathlib.CategoryTheory.Whiskering
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
 /-!
 # Indexed and lax OSLF modal transport
@@ -22,13 +24,17 @@ pro-object on the native side.  No such preservation theorem is assumed
 here.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.IndexedModalFunctor
 
-open CategoryTheory
-open scoped CategoryTheory
+open _root_.CategoryTheory
+open scoped _root_.CategoryTheory
 open Mettapedia.GSLT
 open Mettapedia.GSLT.IndexedOperational
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+open Mettapedia.OSLF.Framework.GSLTQuotientCoherence
 open Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
 universe uTerm uIndex vIndex
@@ -134,13 +140,13 @@ theorem preimage_diamond_le
     {source target : GSLT.{uTerm}}
     (translation : OperationalTranslation source target)
     (predicate : Set target.Term) :
-    gsltDiamond source (Set.preimage translation.mapTerm predicate) <=
-      Set.preimage translation.mapTerm (gsltDiamond target predicate) := by
+    Set.ofPred (gsltDiamond source (· ∈ Set.preimage translation.mapTerm predicate)) <=
+      Set.preimage translation.mapTerm (Set.ofPred (gsltDiamond target (· ∈ predicate))) := by
   intro sourceTerm sourceDiamond
   obtain ⟨sourceTarget, sourceStep, targetMeaning⟩ :=
     (gsltDiamond_spec source
-      (Set.preimage translation.mapTerm predicate) sourceTerm).mp sourceDiamond
-  apply (gsltDiamond_spec target predicate
+      (· ∈ Set.preimage translation.mapTerm predicate) sourceTerm).mp sourceDiamond
+  apply (gsltDiamond_spec target (· ∈ predicate)
     (translation.mapTerm sourceTerm)).mpr
   exact ⟨translation.mapTerm sourceTarget,
     translation.mapStep sourceStep, targetMeaning⟩
@@ -151,13 +157,13 @@ theorem preimage_box_le
     {source target : GSLT.{uTerm}}
     (translation : OperationalTranslation source target)
     (predicate : Set target.Term) :
-    Set.preimage translation.mapTerm (gsltBox target predicate) <=
-      gsltBox source (Set.preimage translation.mapTerm predicate) := by
+    Set.preimage translation.mapTerm (Set.ofPred (gsltBox target (· ∈ predicate))) <=
+      Set.ofPred (gsltBox source (· ∈ Set.preimage translation.mapTerm predicate)) := by
   intro sourceTerm targetBox
   apply (gsltBox_spec source
-    (Set.preimage translation.mapTerm predicate) sourceTerm).mpr
+    (· ∈ Set.preimage translation.mapTerm predicate) sourceTerm).mpr
   intro sourcePredecessor sourceStep
-  exact (gsltBox_spec target predicate
+  exact (gsltBox_spec target (· ∈ predicate)
     (translation.mapTerm sourceTerm)).mp targetBox
       (translation.mapTerm sourcePredecessor)
       (translation.mapStep sourceStep)
@@ -169,9 +175,22 @@ def pullbackLax
     (translation : OperationalTranslation source target) :
     ForwardModalPredicateTheory.Hom
       ⟨oslfModalObject target⟩ ⟨oslfModalObject source⟩ where
-  mapPred := CompleteLatticeHom.setPreimage translation.mapTerm
-  map_diamond_lax := preimage_diamond_le translation
-  map_box_lax := preimage_box_le translation
+  mapPred := CompleteLatticeHom.setPreimage
+    translation.onSemanticTheories.mapTerm
+  map_diamond_lax := by
+    intro predicate
+    change Set.ofPred (gsltDiamond (semanticTheory source)
+        (· ∈ Set.preimage translation.onSemanticTheories.mapTerm predicate)) ≤
+      Set.preimage translation.onSemanticTheories.mapTerm
+        (Set.ofPred (gsltDiamond (semanticTheory target) (· ∈ predicate)))
+    exact preimage_diamond_le translation.onSemanticTheories predicate
+  map_box_lax := by
+    intro predicate
+    change Set.preimage translation.onSemanticTheories.mapTerm
+        (Set.ofPred (gsltBox (semanticTheory target) (· ∈ predicate))) ≤
+      Set.ofPred (gsltBox (semanticTheory source)
+        (· ∈ Set.preimage translation.onSemanticTheories.mapTerm predicate))
+    exact preimage_box_le translation.onSemanticTheories predicate
 
 end OperationalTranslation
 
@@ -189,10 +208,18 @@ def oslfForwardModalFunctor :
   map translation := OperationalTranslation.pullbackLax translation.unop
   map_id object := by
     apply ForwardModalPredicateTheory.Hom.ext
-    rfl
+    apply CompleteLatticeHom.ext
+    intro predicate
+    ext term
+    induction term using Quotient.inductionOn with
+    | _ representative => rfl
   map_comp earlier later := by
     apply ForwardModalPredicateTheory.Hom.ext
-    rfl
+    apply CompleteLatticeHom.ext
+    intro predicate
+    ext term
+    induction term using Quotient.inductionOn with
+    | _ representative => rfl
 
 /-! ## Exact maps embed in the lax category -/
 
@@ -259,10 +286,20 @@ def forwardIndexedOSLFFunctor
       oslfForwardModalFunctor
   map_id diagram := by
     ext stage
-    rfl
+    apply ForwardModalPredicateTheory.Hom.ext
+    apply CompleteLatticeHom.ext
+    intro predicate
+    ext term
+    induction term using Quotient.inductionOn with
+    | _ representative => rfl
   map_comp first second := by
     ext stage
-    rfl
+    apply ForwardModalPredicateTheory.Hom.ext
+    apply CompleteLatticeHom.ext
+    intro predicate
+    ext term
+    induction term using Quotient.inductionOn with
+    | _ representative => rfl
 
 /-- Exact indexed OSLF as a functor on diagrams whose stage maps have both
 outgoing and incoming local coverage. -/
@@ -278,10 +315,20 @@ def exactIndexedOSLFFunctor
       oslfModalFunctor
   map_id diagram := by
     ext stage
-    rfl
+    apply ModalPredicateTheory.Hom.ext
+    apply CompleteLatticeHom.ext
+    intro predicate
+    ext term
+    induction term using Quotient.inductionOn with
+    | _ representative => rfl
   map_comp first second := by
     ext stage
-    rfl
+    apply ModalPredicateTheory.Hom.ext
+    apply CompleteLatticeHom.ext
+    intro predicate
+    ext term
+    induction term using Quotient.inductionOn with
+    | _ representative => rfl
 
 /-! ## Exactness canaries -/
 
@@ -290,23 +337,27 @@ equality. -/
 theorem modal_pullback_diamond_exact
     {source target : GSLT.{uTerm}}
     (translation : ModalTranslation source target)
-    (predicate : Set target.Term) :
-    gsltDiamond source (Set.preimage translation.mapTerm predicate) =
-      Set.preimage translation.mapTerm (gsltDiamond target predicate) := by
+    (predicate : Set (SemanticTerm target)) :
+    Set.ofPred (equationQuotientDiamond source
+        (· ∈ Set.preimage translation.toOperational.mapSemantic predicate)) =
+      Set.preimage translation.toOperational.mapSemantic
+        (Set.ofPred (equationQuotientDiamond target (· ∈ predicate))) := by
   exact
     (Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.CoveredTranslation.preimage_diamond
-      translation.toCoveredTranslation predicate).symm
+      translation.onSemanticTheories.toCoveredTranslation predicate).symm
 
 /-- Positive: a bounded operational map's lax box law is actually an
 equality. -/
 theorem modal_pullback_box_exact
     {source target : GSLT.{uTerm}}
     (translation : ModalTranslation source target)
-    (predicate : Set target.Term) :
-    Set.preimage translation.mapTerm (gsltBox target predicate) =
-      gsltBox source (Set.preimage translation.mapTerm predicate) :=
+    (predicate : Set (SemanticTerm target)) :
+    Set.preimage translation.toOperational.mapSemantic
+        (Set.ofPred (equationQuotientBox target (· ∈ predicate))) =
+      Set.ofPred (equationQuotientBox source
+        (· ∈ Set.preimage translation.toOperational.mapSemantic predicate)) :=
   Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.ModalTranslation.preimage_box
-    translation predicate
+    translation.onSemanticTheories predicate
 
 section AxiomAudit
 

@@ -263,10 +263,9 @@ theorem continuous_regularizedKernel_coordinateProduct {δ : ℝ} (hδ : δ ≠ 
       NS.Lit.CZ.homKer
         (Mettapedia.Analysis.QuadraticSingularIntegral.coordinateProduct i j) z) := by
   simp_rw [hessianMultiplier_mul_coordinateProduct]
-  apply Complex.continuous_ofReal.comp
-  apply Continuous.div
-  · fun_prop
-  · fun_prop
+  have hn : Continuous (fun z : Space ↦ z i * z j) := by fun_prop
+  have hd : Continuous (fun z : Space ↦ Real.sqrt (‖z‖ ^ 2 + δ ^ 2) ^ 5) := by fun_prop
+  refine Complex.continuous_ofReal.comp (hn.div hd ?_)
   · intro z
     exact pow_ne_zero 5 (Real.sqrt_pos.mpr
       (add_pos_of_nonneg_of_pos (sq_nonneg ‖z‖) (sq_pos_of_ne_zero hδ))).ne'
@@ -276,10 +275,9 @@ theorem continuous_regularizedKernel_coordinateSquareDifference {δ : ℝ} (hδ 
       NS.Lit.CZ.homKer
         (Mettapedia.Analysis.QuadraticSingularIntegral.coordinateSquareDifference i j) z) := by
   simp_rw [hessianMultiplier_mul_coordinateSquareDifference]
-  apply Complex.continuous_ofReal.comp
-  apply Continuous.div
-  · fun_prop
-  · fun_prop
+  have hn : Continuous (fun z : Space ↦ z i ^ 2 - z j ^ 2) := by fun_prop
+  have hd : Continuous (fun z : Space ↦ Real.sqrt (‖z‖ ^ 2 + δ ^ 2) ^ 5) := by fun_prop
+  refine Complex.continuous_ofReal.comp (hn.div hd ?_)
   · intro z
     exact pow_ne_zero 5 (Real.sqrt_pos.mpr
       (add_pos_of_nonneg_of_pos (sq_nonneg ‖z‖) (sq_pos_of_ne_zero hδ))).ne'
@@ -316,7 +314,7 @@ theorem newtonianHessian_eq_principalValue {f : Space → ℝ}
   simp_rw [Complex.ofReal_mul, regularizedHessian_eq_coordinateProduct (ne_of_gt hδ) i j hij,
     mul_assoc]
   rw [integral_const_mul]
-  congr 1
+  refine congrArg (fun w : ℂ ↦ (-(3 / (4 * Real.pi) : ℝ) : ℂ) * w) ?_
   have h := integral_sub_left_eq_self
     (fun z : Space ↦ ((hessianMultiplier δ z : ℂ) * NS.Lit.CZ.homKer Ω z) *
       (f (x - z) : ℂ)) volume x
@@ -366,11 +364,17 @@ theorem newtonianHessian_sub_eq_principalValue {f : Space → ℝ}
   simp_rw [← sub_mul, Complex.ofReal_mul, Complex.ofReal_sub,
     regularizedHessian_sub_eq_coordinateSquareDifference (ne_of_gt hδ) i j, mul_assoc]
   rw [integral_const_mul]
-  congr 1
+  refine congrArg (fun w : ℂ ↦ (-(3 / (4 * Real.pi) : ℝ) : ℂ) * w) ?_
   have h := integral_sub_left_eq_self
     (fun z : Space ↦ ((hessianMultiplier δ z : ℂ) * NS.Lit.CZ.homKer Ω z) *
       (f (x - z) : ℂ)) volume x
   simpa only [sub_sub_cancel, mul_assoc] using h.symm
+
+theorem continuous_newtonianHessian {f : Space → ℝ} (hf : ContDiff ℝ ∞ f)
+    (hc : HasCompactSupport f) (i j : Fin 3) :
+    Continuous (pd3 i (pd3 j (newton3 f))) :=
+  (Lit3.newton3_poisson_aux_pdSmooth _
+    (Lit3.newton3_poisson_aux_pdSmooth _ (Lit3.newton3_smooth _ hf hc).1 j) i).continuous
 
 /-- The imported singular-integral estimate now bounds an actual derivative
 of the Newtonian potential, without differentiating its source. -/
@@ -388,7 +392,8 @@ theorem exists_eLpNorm_newtonianHessian_le (i j : Fin 3) (hij : i ≠ j)
   have hcφ := hc.comp_left (g := fun r : ℝ ↦ (r : ℂ)) rfl
   have hn : eLpNorm (fun y ↦ (f y : ℂ)) (ENNReal.ofReal p) volume =
       eLpNorm f (ENNReal.ofReal p) volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun _ ↦ by simp)
+    eLpNorm_congr_norm_ae hφ.continuous.aestronglyMeasurable
+      hf.continuous.aestronglyMeasurable (ae_of_all _ fun _ ↦ by simp)
   have hpoint : ∀ x, ‖pd3 i (pd3 j (newton3 f)) x‖ ≤ 3 / (4 * Real.pi) *
       ‖NS.Lit.CZ.pvOp (Mettapedia.Analysis.QuadraticSingularIntegral.coordinateProduct i j)
         (fun y ↦ (f y : ℂ)) x‖ := by
@@ -396,9 +401,11 @@ theorem exists_eLpNorm_newtonianHessian_le (i j : Fin 3) (hij : i ≠ j)
     rw [← Complex.norm_real (pd3 i (pd3 j (newton3 f)) x),
       newtonianHessian_eq_principalValue hf hc i j hij x,
       norm_mul, norm_neg, Complex.norm_real, Real.norm_of_nonneg ha]
-  have h := (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (ae_of_all volume hpoint) (ENNReal.ofReal p)).trans
+  have h := (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (continuous_newtonianHessian hf hc i j).aestronglyMeasurable
+    (ae_of_all volume hpoint) (ENNReal.ofReal p)).trans
     (mul_le_mul_right (hb _ hφ hcφ) (ENNReal.ofReal (3 / (4 * Real.pi))))
-  simpa only [hn, ENNReal.ofReal_mul ha, mul_assoc] using h
+  simpa only [hn, ENNReal.ofReal_mul ha, mul_assoc] using! h
 
 theorem exists_eLpNorm_newtonianHessian_sub_le (i j : Fin 3) (p : ℝ) (hp : 1 < p) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f : Space → ℝ, ContDiff ℝ ∞ f → HasCompactSupport f →
@@ -413,7 +420,8 @@ theorem exists_eLpNorm_newtonianHessian_sub_le (i j : Fin 3) (p : ℝ) (hp : 1 <
   have hcφ := hc.comp_left (g := fun r : ℝ ↦ (r : ℂ)) rfl
   have hn : eLpNorm (fun y ↦ (f y : ℂ)) (ENNReal.ofReal p) volume =
       eLpNorm f (ENNReal.ofReal p) volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun _ ↦ by simp)
+    eLpNorm_congr_norm_ae hφ.continuous.aestronglyMeasurable
+      hf.continuous.aestronglyMeasurable (ae_of_all _ fun _ ↦ by simp)
   have hpoint : ∀ x, ‖pd3 i (pd3 i (newton3 f)) x - pd3 j (pd3 j (newton3 f)) x‖ ≤
       3 / (4 * Real.pi) * ‖NS.Lit.CZ.pvOp
         (Mettapedia.Analysis.QuadraticSingularIntegral.coordinateSquareDifference i j)
@@ -422,8 +430,11 @@ theorem exists_eLpNorm_newtonianHessian_sub_le (i j : Fin 3) (p : ℝ) (hp : 1 <
     rw [← Complex.norm_real (pd3 i (pd3 i (newton3 f)) x - pd3 j (pd3 j (newton3 f)) x),
       Complex.ofReal_sub, newtonianHessian_sub_eq_principalValue hf hc i j x,
       norm_mul, norm_neg, Complex.norm_real, Real.norm_of_nonneg ha]
-  have h := (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (ae_of_all volume hpoint) (ENNReal.ofReal p)).trans
+  have h := (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    ((continuous_newtonianHessian hf hc i i).sub
+      (continuous_newtonianHessian hf hc j j)).aestronglyMeasurable
+    (ae_of_all volume hpoint) (ENNReal.ofReal p)).trans
     (mul_le_mul_right (hb _ hφ hcφ) (ENNReal.ofReal (3 / (4 * Real.pi))))
-  simpa only [hn, ENNReal.ofReal_mul ha, mul_assoc] using h
+  simpa only [hn, ENNReal.ofReal_mul ha, mul_assoc] using! h
 
 end Mettapedia.FluidDynamics.NavierStokes.WholeSpaceBiotSavart

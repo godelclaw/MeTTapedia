@@ -484,13 +484,18 @@ private theorem orderedTangent_product (q : Fin 4 → SU2) (a : Fin 4 → ℍ)
   have hc (r : SU2) : star (quaternion r)*quaternion r=1 := by
     rw [Quaternion.star_mul_self,normSq_quaternion]
     simp
-  have hd (r : SU2) : quaternion r*star (quaternion r)=1 := by
-    rw [Quaternion.self_mul_star,normSq_quaternion]
-    simp
-  simp only [orderedTangent,adjointQuaternion,LinearIsometry.coe_mk,
-    LinearMap.coe_mk,AddHom.coe_mk,holonomy,quaternion_mul,quaternion_inv_star,
-    star_mul,star_star,ha,sub_mul,add_mul,mul_add,mul_sub,mul_neg,neg_mul,mul_assoc]
-  simp only [←mul_assoc,hc,hd,one_mul,mul_one]
+  have hconj (r : SU2) (x : ℍ) : adjointQuaternion r x * quaternion r = quaternion r * x := by
+    change quaternion r * x * star (quaternion r) * quaternion r = _
+    rw [mul_assoc, hc, mul_one]
+  change (a 0 + adjointQuaternion (q 0) (a 1) -
+      adjointQuaternion (holonomy q * q 3) (a 2) - adjointQuaternion (holonomy q) (a 3)) *
+      quaternion (holonomy q) = _
+  have hh : holonomy q * q 3 = q 0 * q 1 * (q 2)⁻¹ := by simp [holonomy]
+  rw [hh, sub_mul, sub_mul, add_mul, hconj, holonomy, quaternion_mul, quaternion_inv_star]
+  rw [← mul_assoc (adjointQuaternion _ (a 2)), hconj]
+  simp only [quaternion_mul, quaternion_inv_star, star_mul, ha]
+  rw [← mul_assoc (adjointQuaternion _ (a 1)), ← mul_assoc (adjointQuaternion _ (a 1)),
+    ← mul_assoc (adjointQuaternion _ (a 1)), hconj]
   noncomm_ring
 
 private theorem hasDerivAt_holonomy (f : ℝ → Fin 4 → SU2) (a : Fin 4 → ℍ)

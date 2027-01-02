@@ -193,12 +193,17 @@ theorem lower (hw : ∀ U, 0 < W U) (hg : Invariant W) (hk : 0 ≤ K)
     log (tilt W h U) ≤ log (∫ V, tilt W h V) +
       (3*(Fintype.card (Box n) : ℝ) + 1) * kernelCorrection (4*K+24*h) := by
   let F := cost (Tree.tree n)ᶜ (4*K+24*h)
-  let G : C(Config n,ℝ) := ⟨fun X => tilt W h (Tree.vary X U), by
-    refine (tilt W h).continuous.comp ?_
+  have hv : Continuous (fun X : Config n => Tree.vary X U) := by
     apply continuous_pi
     intro l
-    unfold Tree.vary
-    split <;> fun_prop⟩
+    by_cases h : l ∈ Tree.tree n
+    · simp only [Tree.vary, h, ↓reduceIte]
+      exact continuous_const
+    · simp only [Tree.vary, h, ↓reduceIte]
+      exact (continuous_apply l).mul continuous_const
+  let G : C(Config n,ℝ) := ⟨fun X => tilt W h (Tree.vary X U), by
+    have hc := (tilt W h).continuous.comp hv
+    simpa only [Function.comp_def] using! hc⟩
   let H : C(Config n,ℝ) := ⟨fun X => G X⁻¹,by fun_prop⟩
   have hi : (∫ X, H X) = ∫ X, G X := by
     have hm := integral_map_of_stronglyMeasurable (μ := volume) (Exterior.preserving_inv n).measurable
@@ -227,8 +232,8 @@ theorem lower (hw : ∀ U, 0 < W U) (hg : Invariant W) (hk : 0 ≤ K)
     rw [hy,he,he'] at hq
     simp only [F,cost,G,H,ContinuousMap.coe_mk,log_exp]
     linarith only [hq]
-  have ho := log_pair F G H (fun x => exp_pos _) (fun x => tilt_pos hw _ _)
-    (fun x => tilt_pos hw _ _) hb
+  have ho := log_pair F G H (fun x => exp_pos _) (fun x => tilt_pos hw h (Tree.vary x U))
+    (fun x => tilt_pos hw h (Tree.vary x⁻¹ U)) hb
   rw [hi,show (∫ X, G X) = _ from chart_integral ht U,
     show (∫ X, F X) = _ from integral_cost _ _, log_exp,Tree.free_card] at ho
   push_cast at ho

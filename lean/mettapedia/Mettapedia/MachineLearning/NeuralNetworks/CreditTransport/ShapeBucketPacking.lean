@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Exact shape-and-operator bucket packing
@@ -18,6 +20,8 @@ The operator part of the signature is essential.  A two-node fixture has equal
 feature widths but different logical operators; grouping those nodes by shape
 alone and applying one shared operator gives the wrong result.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -345,7 +349,6 @@ def shapeOnlyTrueNode :
     Fiber shapeOnlySignature () :=
   ⟨true, rfl⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Equal feature shapes do not license a shared operator: the shape-only
 packed execution disagrees with the true heterogeneous logical update. -/
 theorem shape_only_bucket_is_not_semantically_sufficient :
@@ -355,7 +358,7 @@ theorem shape_only_bucket_is_not_semantically_sufficient :
         () shapeOnlyTrueNode shapeOnlyFeature ≠
       heterogeneousLogicalMap shapeOnlyInitial
         () shapeOnlyTrueNode shapeOnlyFeature := by
-  rw [unpack_packedMap_pack_eq_logicalMap]
+  erw [unpack_packedMap_pack_eq_logicalMap]
   norm_num [logicalMap, sharedIdentityOperator, shapeOnlyInitial,
     heterogeneousLogicalMap, shapeOnlyTrueNode]
 
@@ -370,7 +373,6 @@ def boolEdgeTarget : Bool → Bool :=
 def boolEdgeContribution (edge : Bool) : ℕ :=
   if edge then 3 else 2
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Dropping the signature tag merges the two singleton buckets and therefore
 changes the segment sum at `false` from two to five. -/
 theorem untagged_bucket_index_merges_distinct_targets :
@@ -382,6 +384,8 @@ theorem untagged_bucket_index_merges_distinct_targets :
       logicalSegmentSum boolEdgeTarget boolEdgeContribution false = 2 := by
   norm_num [logicalSegmentSum, boolEdgeTarget, boolEdgeContribution,
     untaggedBoolIndex, Finset.sum_filter]
+  erw [Finset.sum_filter]
+  norm_num
 
 #print axioms unpack_pack
 #print axioms pack_unpack

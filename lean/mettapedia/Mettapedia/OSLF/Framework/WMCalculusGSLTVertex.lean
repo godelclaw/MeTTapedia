@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.OSLF.Framework.WMProbabilityEmbedding
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.OSLF.Framework.WMProbabilityEmbedding
 
 /-!
 # WM Calculus as GSLT Vertex Family
@@ -31,6 +33,9 @@ by rule-subset containment with `mapTerm = id`.
 - `WMProbabilityEmbedding.lean` — `wmToProbabilityVertex`, monotonicity
 - `WMCalculusLanguageDef.lean` — `wmVertexLanguageDef`, `wmExtVertexLanguageDef`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusGSLTVertex
 
@@ -67,6 +72,10 @@ theorem wmVertexLanguageDef_eq (v w : WMVertex) :
 def wmVertexIdMorphism (v w : WMVertex) :
     LanguageMorphism (wmVertexLanguageDef v) (wmVertexLanguageDef w) Eq where
   mapTerm := id
+  map_equiv := by
+    intro left right equivalent
+    rw [← wmVertexLanguageDef_eq v w]
+    exact equivalent
   forward_sim := by
     intro p q h
     refine ⟨q, LangReducesStar.single ?_, rfl⟩
@@ -172,7 +181,7 @@ private theorem intervalRules_nil (i : WMIntervalSemantics) : intervalRules i = 
 /-- All typing axis rules are empty. -/
 private theorem typingRules_nil (q : WMQueryTyping) : typingRules q = [] := by cases q <;> rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 theorem wmFullVertexLanguageDef_base_eq (v w : WMFullVertex)
     (hov : v.overlap = w.overlap) (hfg : v.forgetting = w.forgetting)
     (hpv : v.provenance = w.provenance) (hfp : v.fixpoint = w.fixpoint)
@@ -190,6 +199,10 @@ def wmFullVertexIdMorphism (v w : WMFullVertex)
     (heq : wmFullVertexLanguageDef v = wmFullVertexLanguageDef w) :
     LanguageMorphism (wmFullVertexLanguageDef v) (wmFullVertexLanguageDef w) Eq where
   mapTerm := id
+  map_equiv := by
+    intro left right equivalent
+    rw [← heq]
+    exact equivalent
   forward_sim := by
     intro p q h
     refine ⟨q, LangReducesStar.single ?_, rfl⟩
@@ -199,7 +212,7 @@ def wmFullVertexIdMorphism (v w : WMFullVertex)
     refine ⟨t, LangReducesStar.single ?_, rfl⟩
     rw [heq]; exact h
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- The minimal full vertex has the same rewrite rules as the core WM calculus. -/
 theorem wmFullVertexMinimal_rewrites_eq_core :
     (wmFullVertexLanguageDef wmFullVertexMinimal).rewrites =
@@ -241,7 +254,7 @@ noncomputable def wmMaximalOSLF :=
 def wmFullVertexRuleCount (v : WMFullVertex) : Nat :=
   (wmFullVertexLanguageDef v).rewrites.length
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- The minimal vertex has exactly the 5 core rules. -/
 theorem wmFullVertexMinimal_ruleCount :
     wmFullVertexRuleCount wmFullVertexMinimal = 5 := by
@@ -251,12 +264,12 @@ theorem wmFullVertexMinimal_ruleCount :
         provenanceRules, fixpointRules, costRules,
         conservationRules, experimentRules, kripkeRules, carrierRules]
 
-set_option backward.isDefEq.respectTransparency.types false in
-/-- The maximal vertex has 5 core + 1 overlap + 2 forgetting + 1 support +
+set_option backward.isDefEq.respectTransparency false in
+/-- The maximal vertex has 5 core + 1 overlap + 2 forgetting + 2 support +
     6 provenance + 4 fixpoint + 3 cost + 2 conservation + 7 experiment +
-    3 kripke + 2 generic = 36 rules. -/
+    3 kripke + 2 generic = 37 rules. -/
 theorem wmFullVertexMaximal_ruleCount :
-    wmFullVertexRuleCount wmFullVertexMaximal = 36 := by
+    wmFullVertexRuleCount wmFullVertexMaximal = 37 := by
   simp [wmFullVertexRuleCount, wmFullVertexLanguageDef, wmFullVertexMaximal,
         coreRules, logicRules_nil, tvRules_nil, intervalRules_nil, typingRules_nil,
         overlapRules, forgettingRules, supportTrackedRules,

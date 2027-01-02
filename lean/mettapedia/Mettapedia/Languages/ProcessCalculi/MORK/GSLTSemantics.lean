@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ClosureCriteria
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+module
+
+public import Mettapedia.GSLT.Core.ClosureCriteria
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
 
 /-!
 # MM2 as a graph-structured lambda theory
@@ -23,7 +25,16 @@ policy, keeping the open-world language semantics distinct from the
 remove-before-interpret implementation boundary.  The consuming member is
 relative to the modeled interpreter; it does not classify unmodeled upstream
 factory cases.  Neither profile assigns those cases invented meaning.
+
+Every profile here fires with the support model's matcher and sink order (one-way
+matching, sinks finalized in their authored order).  The kernel's step is
+`Mainline.mainlineStep`; their firings agree on ground stored atoms when every `+`
+sink precedes every `-` sink and the support queue's instances are ground
+(`MM2SupportKernelBridge`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -76,7 +87,6 @@ theorem step_deterministic (profile : ExecutionProfile)
   rw [profile.toGSLT_step_iff] at leftStep rightStep
   exact Option.some.inj (leftStep.symm.trans rightStep)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Profile quiescence is exactly absence of a next state. -/
 theorem normalForm_iff (profile : ExecutionProfile) (space : Space) :
     profile.toGSLT.IsNormalForm space ↔ profile.step space = none := by
@@ -88,10 +98,9 @@ theorem normalForm_iff (profile : ExecutionProfile) (space : Space) :
         exact False.elim
           (normal ⟨next, (profile.toGSLT_step_iff space next).2 moved⟩)
   · intro stopped ⟨next, moved⟩
-    rw [profile.toGSLT_step_iff, stopped] at moved
+    erw [profile.toGSLT_step_iff, stopped] at moved
     simp at moved
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The canonical driver for every MM2 profile has no private control state.
 All pending directives and their scheduling locations remain in the term. -/
 noncomputable def driver (profile : ExecutionProfile) :
@@ -109,6 +118,8 @@ noncomputable def driver (profile : ExecutionProfile) :
     | none => simp [found] at moved
     | some actual =>
         simp [found] at moved
+        have same := congrArg Prod.fst moved
+        dsimp at same
         subst next
         exact found
 
@@ -362,7 +373,7 @@ theorem unsupported_exec_separates_source_profiles
 
 /-! ### Closed policy canary -/
 
-private def supportedCanaryAtom : Atom :=
+def supportedCanaryAtom : Atom :=
   .expression
     [.symbol "exec", .symbol "0",
       .expression [.symbol ",", .symbol "seed"],
@@ -374,7 +385,7 @@ theorem supported_exec_canary_decodes :
     (extractSupportedSourceExecFact supportedCanaryAtom).isSome = true :=
   rfl
 
-private def malformedCanaryAtom : Atom :=
+def malformedCanaryAtom : Atom :=
   .expression
     [.symbol "exec", .symbol "0", .symbol "unknown-input",
       .expression [.symbol ","]]
@@ -421,7 +432,6 @@ theorem ExecutionProfile.runReport_completed_normalForm
   | none => rfl
   | some next => simp [ExecutionProfile.driver, found] at stopped
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Expiration from any family member certifies that the retained residual
 still has a profile-relative next step. -/
 theorem ExecutionProfile.runReport_expired_has_step
@@ -436,6 +446,8 @@ theorem ExecutionProfile.runReport_expired_has_step
   | none => simp [ExecutionProfile.driver, found] at moved
   | some actual =>
       simp [ExecutionProfile.driver, found] at moved
+      have same := congrArg Prod.fst moved
+      dsimp at same
       subst next
       rfl
 
@@ -485,7 +497,9 @@ theorem runReport_zero_of_step {space next : Space}
        | none => none
        | some next => some (next, ())) = some (next, ())
     rw [moved]
-  erw [HostedDriver.runReport, driverMoved]
+  erw [HostedDriver.runReport.eq_def]
+  dsimp only
+  erw [driverMoved]
   rfl
 
 /-- A completed report certifies that its residual MM2 space is quiescent. -/

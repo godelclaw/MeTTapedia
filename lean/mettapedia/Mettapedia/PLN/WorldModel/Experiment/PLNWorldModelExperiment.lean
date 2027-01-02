@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.WorldModel.PLNWorldModelCalculus
+module
+
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # WM Experiment Interface (Minimal Core)
@@ -18,11 +20,13 @@ It also adds a Blackwell-style factorization wrapper:
   strong query, yielding a WM consequence rule.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 variable {Θ Ω : Type*}
@@ -43,8 +47,6 @@ def queryOf (c : ExperimentChannel Θ Ω) (p : Ω → Prop) : ExperimentQuery Θ
 /-- Pointwise query satisfiability at one hypothesis. -/
 def queryHolds (θ : Θ) (q : ExperimentQuery Θ Ω) : Prop :=
   q.outcome (q.channel.run θ)
-
-instance : EvidenceType (Multiset Θ) where
 
 /-- BinaryEvidence for an experiment query:
 positive count = satisfying hypotheses; negative count = refuting hypotheses. -/
@@ -89,7 +91,6 @@ def pullbackQuery
     (p : Ω → Prop) : ExperimentQuery Θ Ω :=
   queryOf strong (fun o => p (κ o))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Factorization yields query-level equivalence (evidence equality) under pullback. -/
 theorem wmQueryEq_of_blackwellFactor
     (strong weak : ExperimentChannel Θ Ω)
@@ -112,7 +113,9 @@ theorem wmQueryEq_of_blackwellFactor
     simpa [hpred] using congrArg Not (congrArg p (hfactor θ))
   apply BinaryEvidence.ext'
   · simp [BinaryWorldModel.evidence, experimentEvidence, queryOf, pullbackQuery, queryHolds, hpred]
+    rfl
   · simp [BinaryWorldModel.evidence, experimentEvidence, queryOf, pullbackQuery, queryHolds, hpredNeg]
+    rfl
 
 /-- Strength equality transport for Blackwell-style factorization. -/
 theorem queryStrength_eq_of_blackwellFactor

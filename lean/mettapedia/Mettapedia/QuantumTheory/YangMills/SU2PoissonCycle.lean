@@ -43,7 +43,7 @@ theorem joint_pos (hr : 0 ≤ r) (hr' : r < 1) (x y : Directions ι) :
 
 theorem joint_bound (hr : 0 ≤ r) (hr' : r < 1) (x y : Directions ι) :
     joint r A x y ≤ (1 / (1-r)^4)^Fintype.card ι := by
-  simpa only [joint,Finset.prod_const, Finset.card_univ] using Finset.prod_le_prod (s := Finset.univ)
+  simpa only [joint,Finset.prod_const, Finset.card_univ] using Finset.prod_le_prod₀ (s := Finset.univ)
     (fun i _ => (pos (A i) hr hr' (x i) (y i)).le)
     (fun i _ => bound (A i) hr hr' (x i) (y i))
 

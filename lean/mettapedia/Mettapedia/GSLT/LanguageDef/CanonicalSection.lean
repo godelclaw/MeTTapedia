@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContextSupport
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
 
 /-!
 # Computable canonical sections of presented GSLTs
@@ -11,6 +13,9 @@ that equivalent terms normalize identically.  The quotient representative is
 therefore compiled with `Quotient.lift`; no representative is selected by
 classical choice.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -397,8 +402,8 @@ def openEquationSetoid (theory : IGSLT)
 only syntactic equality. -/
 theorem openEquationSetoid_iff_eq_of_no_generators
     (theory : IGSLT)
-    (equationsEmpty :
-      theory.presentation.presentation.language.equations = [])
+    (equationFree :
+      theory.presentation.presentation.language.isEquationFree = true)
     {free : WellSorted.FreeTypeContext} {bound : List TypeExpr}
     {sort : LangSort theory.presentation.presentation.language}
     (left right : OpenTerm theory free bound sort) :
@@ -410,7 +415,7 @@ theorem openEquationSetoid_iff_eq_of_no_generators
     | rel left right step =>
         apply Subtype.ext
         exact (EquationSemantics.equationEquiv_iff_eq_of_no_generators
-          equationsEmpty left.1 right.1).mp
+          equationFree left.1 right.1).mp
             (Relation.EqvGen.rel _ _ step)
     | refl term => rfl
     | symm left right relation inductionHypothesis =>

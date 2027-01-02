@@ -1,5 +1,7 @@
-import Mathlib.Order.Closure
-import Mettapedia.Cybernetics.ObservedVariety
+module
+
+public import Mathlib.Order.Closure
+public import Mettapedia.Cybernetics.ObservedVariety
 
 /-!
 # Relational closure with derivation receipts
@@ -24,6 +26,8 @@ Reference:
 - F. Heylighen, *Relational Closure: a mathematical concept for
   distinction-making and complexity analysis* (1990).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -133,7 +137,7 @@ theorem symmetricClose_laws {Node : Type uNode} :
     intro network
     ext connection
     rcases connection with ⟨source, target⟩
-    simp only [symmetricClose, reverse, Set.mem_union, Set.mem_setOf_eq]
+    simp only [symmetricClose, reverse, Set.mem_union, Set.mem_ofPred_eq]
     aesop
 
 /-- Symmetric closure as a proved relational closure system. -/

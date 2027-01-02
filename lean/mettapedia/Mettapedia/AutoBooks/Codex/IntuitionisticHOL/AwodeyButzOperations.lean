@@ -1,6 +1,10 @@
-import Mathlib.Data.Set.Prod
-import Mathlib.Topology.Category.TopCat.Opens
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSections
+module
+
+public import Mathlib.Data.Set.Prod
+public import Mathlib.Topology.Category.TopCat.Opens
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSections
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -287,19 +291,18 @@ def pullback (f : C(Y, X)) {W : Opens X} (s : E.SectionOn W) :
   ext x
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem snd_pair (s : E.SectionOn U) (t : F.SectionOn U) :
     (pair s t).snd = t := by
   ext x
   simp [snd, pair, prodSnd, Function.Pullback.snd]
+  rfl
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem pair_fst_snd (s : (prod E F).SectionOn U) :
     pair s.fst s.snd = s := by
   ext x
   apply Subtype.ext
   apply Prod.ext <;> simp [pair, fst, snd, prodFst, prodSnd, Function.Pullback.fst,
-    Function.Pullback.snd]
+    Function.Pullback.snd] <;> rfl
 
 end SectionOn
 

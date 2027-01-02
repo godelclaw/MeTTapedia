@@ -1,4 +1,23 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRuntimeStateAgreement
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTRuntimeStateAgreement
+-- List.mergeSort unfolding in mergeSort_congr_of_nodup and String checks in decide
+import all Init.Data.List.Sort.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Compare
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
 
 /-!
 # Runtime co-evolution: the shipped operations preserve agreement
@@ -18,6 +37,8 @@ The keystone is the canonical-order representation theorem: inserting
 a fresh label into the runtime object map splits the label-sorted
 entry list at the insertion point, with everything else unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -508,9 +529,11 @@ theorem projectPrefix?_eq_some_of {db : RuntimeDB}
         callerFrame := proofFacingCallerFrame db
         activeHypotheses := hyps
         assertions := asserts } := by
+  simp [List.all_eq_true] at h6
   simp [projectPrefix?, h1, h2, h3, h4, h5, hhyps, h7,
     hasserts, h8, guard]
-  simpa using h6
+  rw [ite_eq_left h6]
+  rfl
 
 /-! ## Hypothesis-projection stability -/
 
@@ -1357,7 +1380,7 @@ theorem hypOK?_of_pointwise {db : RuntimeDB} {hyp : HypothesisView}
         (ConstantHeadedFormula.ofRuntime?_eq_some_iff _ _).mp (by
           simpa [HypothesisView.formula] using hform)
       subst hrf
-      simp only [hypothesisEssentialBit, if_true]
+      simp only [hypothesisEssentialBit, ite_true]
       exact toRuntime_hasConstHead f
   | floating lbl typecode variableName =>
       have hrf : rf = (⟨typecode, [.var variableName]⟩ :
@@ -1496,7 +1519,7 @@ theorem frameFloatVarsUnique?_of_pointwise {db : RuntimeDB}
               ConstantHeadedFormula.toRuntime, hvne]
 
 open Mettapedia.Languages.Metamath.SourceGSLTState in
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 theorem frameDvVars_of_pointwise {db : RuntimeDB}
     {state : SourceState} {formula : ConstantHeadedFormula}
     (hpoint : ∀ hyp ∈ mandatoryHypotheses state formula,
@@ -2075,8 +2098,10 @@ theorem projectSourcePrefix?_insert_assert {db : RuntimeDB}
         match e.2 with
         | .assert _ _ _ => some e.1
         | _ => none := by
-      rw [← hvpreLabels]
-      exact List.mem_map_of_mem hv
+      have hmem : v.label ∈ vpre.map AssertionView.label := List.mem_map_of_mem hv
+      rw [hvpreLabels] at hmem
+      convert hmem using 1
+      congr 1
     obtain ⟨e, he, hkey⟩ := List.mem_filterMap.mp hvl
     have hbound := hpreB e he
     obtain ⟨ekey, eobj⟩ := e
@@ -2093,8 +2118,10 @@ theorem projectSourcePrefix?_insert_assert {db : RuntimeDB}
         match e.2 with
         | .assert _ _ _ => some e.1
         | _ => none := by
-      rw [← hvpostLabels]
-      exact List.mem_map_of_mem hv
+      have hmem : v.label ∈ vpost.map AssertionView.label := List.mem_map_of_mem hv
+      rw [hvpostLabels] at hmem
+      convert hmem using 1
+      congr 1
     obtain ⟨e, he, hkey⟩ := List.mem_filterMap.mp hvl
     have hge := hpostGe e he
     obtain ⟨ekey, eobj⟩ := e
@@ -2757,7 +2784,7 @@ theorem newHyp_wellFormedObj (db₀ : RuntimeDB)
   cases view with
   | essential lbl f =>
       simp only [DB.wellFormedObj?, hypothesisEssentialBit,
-        HypothesisView.formula, if_true]
+        HypothesisView.formula, ite_true]
       exact toRuntime_hasConstHead f
   | floating lbl typecode variableName =>
       simp [DB.wellFormedObj?, hypothesisEssentialBit,
@@ -3076,7 +3103,7 @@ theorem runtimeNamespaceAfterInsert' {db : RuntimeDB}
     by_cases hsame : label = candidate
     · subst hsame
       simp
-    · simp only [hsame, if_false]
+    · simp only [hsame, ite_false]
       constructor
       · intro hocc
         exact List.mem_append_left _
@@ -3158,7 +3185,7 @@ theorem allDistinctDJ_def (names : List String) :
     allDistinctDJ names = allDistinctPairs names := rfl
 
 set_option maxHeartbeats 2000000 in
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Distinct-variable lane discharge**: appending the generated
 pairs to the raw caller frame projects to the canonical after-view. -/
 theorem projectSourcePrefix?_declareDisjoint {db : RuntimeDB}
@@ -4181,7 +4208,7 @@ theorem runtimeNamespaceAfterInsertMem {db : RuntimeDB}
     by_cases hsame : label = candidate
     · subst hsame
       simp
-    · simp only [hsame, if_false]
+    · simp only [hsame, ite_false]
       constructor
       · intro hocc
         exact Or.inl
@@ -5682,8 +5709,8 @@ theorem trimFrame_eq_functional (db : DB) (fmla : Formula)
     funext v dj
     by_cases h : ((trimVarsOf db fmla fr).contains v.1 &&
         (trimVarsOf db fmla fr).contains v.2) = true
-    · rw [if_pos h, if_pos h]
-    · rw [if_neg h, if_neg h]
+    · rw [ite_eq_left h, ite_eq_left h]
+    · rw [ite_eq_right h, ite_eq_right h]
   have hbody₃ : (fun (l : String) (w : HashSet String) =>
       match db.find? l with
       | some (.hyp false f _) =>
@@ -5707,8 +5734,8 @@ theorem trimFrame_eq_functional (db : DB) (fmla : Formula)
       · rcases ess with _ | _
         · by_cases h : (trimVarsOf db fmla fr).contains
               (f[1]!.value) = true
-          · simp only [if_pos h]
-          · simp only [if_neg h]
+          · simp only [ite_eq_left h]
+          · simp only [ite_eq_right h]
         · rfl
       · rfl
   have hbody₄ : ∀ (varsWithF : HashSet String),
@@ -5721,8 +5748,8 @@ theorem trimFrame_eq_functional (db : DB) (fmla : Formula)
     intro varsWithF
     funext v ok
     by_cases h : varsWithF.contains v = true
-    · rw [if_pos h, if_pos h]
-    · rw [if_neg h, if_neg h]
+    · rw [ite_eq_left h, ite_eq_left h]
+    · rw [ite_eq_right h, ite_eq_right h]
   have key : db.trimFrame fmla fr = Id.run (do
       let collectVars (fmla : Formula) vars :=
         fmla.foldlVars vars HashSet.insert
@@ -6073,8 +6100,10 @@ theorem contains_trimVarsOf_iff {db : RuntimeDB}
       projectHypothesis? db hyp.label = some hyp :=
     fun hyp hh => activeHyp_project_self agreement hyp hh
   unfold trimVarsOf
-  rw [trimVars_fold_contains_iff, foldlVars_contains_iff,
-    mem_mandatoryVariableNames_iff]
+  refine Iff.trans (Iff.of_eq ?_) (Iff.trans (trimVars_fold_contains_iff db v db.frame.hyps.toList
+    (Formula.foldlVars formula.toRuntime ∅ HashSet.insert)) ?_)
+  · congr 3
+  rw [foldlVars_contains_iff, mem_mandatoryVariableNames_iff]
   constructor
   · rintro (⟨l, hl, f, e, hfind, hv⟩ | hv | hemp)
     · rw [agreement.rawFrame.2] at hl
@@ -6142,7 +6171,7 @@ private theorem toList_trimDJOf_fold (vars : HashSet String) :
   | v :: rest, acc => by
       rw [List.foldl_cons]
       by_cases h : (vars.contains v.1 && vars.contains v.2) = true
-      · rw [if_pos h, toList_trimDJOf_fold vars rest _,
+      · rw [ite_eq_left h, toList_trimDJOf_fold vars rest _,
           show (v :: rest).filter
               (fun v => vars.contains v.1 && vars.contains v.2) =
             v :: rest.filter
@@ -6150,7 +6179,7 @@ private theorem toList_trimDJOf_fold (vars : HashSet String) :
             from by rw [List.filter_cons]; simp [h],
           Array.toList_push]
         simp
-      · rw [if_neg h, toList_trimDJOf_fold vars rest acc,
+      · rw [ite_eq_right h, toList_trimDJOf_fold vars rest acc,
           show (v :: rest).filter
               (fun v => vars.contains v.1 && vars.contains v.2) =
             rest.filter
@@ -6345,7 +6374,7 @@ private theorem trimVarsWithF_fold_preserves (db : RuntimeDB)
                       (if vars.contains (f[1]!.value) = true then
                         acc.insert (f[1]!.value)
                       else acc)).contains v = true)
-                    rw [if_pos hc]
+                    rw [ite_eq_left hc]
                     refine trimVarsWithF_fold_preserves db vars
                       rest _ ?_
                     rw [Std.HashSet.contains_insert]
@@ -6354,7 +6383,7 @@ private theorem trimVarsWithF_fold_preserves (db : RuntimeDB)
                       (if vars.contains (f[1]!.value) = true then
                         acc.insert (f[1]!.value)
                       else acc)).contains v = true)
-                    rw [if_neg hc]
+                    rw [ite_eq_right hc]
                     exact trimVarsWithF_fold_preserves db vars
                       rest acc h
               | true =>
@@ -6391,7 +6420,7 @@ private theorem trimVarsWithF_fold_of_witness (db : RuntimeDB)
           (if vars.contains (f[1]!.value) = true then
             acc.insert (f[1]!.value)
           else acc)).contains v = true)
-        rw [hval, if_pos hvc]
+        rw [hval, ite_eq_left hvc]
         refine trimVarsWithF_fold_preserves db vars rest _ ?_
         rw [Std.HashSet.contains_insert]
         simp
@@ -6408,7 +6437,7 @@ private theorem foldl_guard_true_of_all
         true
   | [], _ => rfl
   | v :: rest, h => by
-      rw [List.foldl_cons, if_pos (h v (by simp))]
+      rw [List.foldl_cons, ite_eq_left (h v (by simp))]
       exact foldl_guard_true_of_all varsWithF rest
         (fun x hx => h x (List.mem_cons_of_mem _ hx))
 
@@ -6560,7 +6589,7 @@ theorem insertAxiom_eq_insert {db : RuntimeDB}
           (mandatoryFrame before formula).toRuntime) := by
   unfold DB.insertAxiom
   simp only [toRuntime_hasConstHead, DB.error, agreement.errorFree,
-    if_true]
+    ite_true]
   rw [trimFrame'_eq_mandatory agreement formula
     (mandatory_covered_of_insert hdecl)]
   simp [hint]

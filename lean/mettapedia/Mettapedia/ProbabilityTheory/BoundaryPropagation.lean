@@ -326,7 +326,7 @@ theorem iterate {L p : ℕ → ℝ} {M : ℝ} (hM : 0 ≤ M)
       have h₁ : 0 ≤ M * ∏ i ∈ range n, L i :=
         mul_nonneg hM (prod_nonneg fun i h => hL i (by have := mem_range.mp h; omega))
       have h₂ : (∏ i ∈ range n, p i) ∈ Set.Icc (0:ℝ) 1 :=
-        ⟨prod_nonneg (fun i h => (ht i h).1), prod_le_one (fun i h => (ht i h).1)
+        ⟨prod_nonneg (fun i h => (ht i h).1), prod_le_one₀ (fun i h => (ht i h).1)
           (fun i h => (ht i h).2)⟩
       rw [prod_range_succ, prod_range_succ, ← mul_assoc]
       exact h.step h₁ h₂ (hp n (by omega)) (hs n (by omega))
@@ -348,10 +348,10 @@ theorem iterate_tapered {L C p : ℕ → ℝ} {M Q : ℝ} (hM : 0 ≤ M) (hQ : 0
       (∏ i ∈ range n, p i) := by
   let D (j : ℕ) := ∏ i ∈ range j, L i
   have hd (j : ℕ) (hj : j ≤ n) : 1 ≤ D j :=
-    one_le_prod (fun i h => hL i (lt_of_lt_of_le (mem_range.mp h) hj))
+    one_le_prod₀ (fun i h => hL i (lt_of_lt_of_le (mem_range.mp h) hj))
   have ht (j : ℕ) (hj : j ≤ n) : (∏ i ∈ range j, p i) ∈ Set.Icc (0:ℝ) 1 := by
     have hh (i : ℕ) (h : i ∈ range j) := hp i (lt_of_lt_of_le (mem_range.mp h) hj)
-    exact ⟨prod_nonneg fun i h => (hh i h).1, prod_le_one (fun i h => (hh i h).1)
+    exact ⟨prod_nonneg fun i h => (hh i h).1, prod_le_one₀ (fun i h => (hh i h).1)
       (fun i h => (hh i h).2)⟩
   have run (j : ℕ) (hj : j ≤ n) : Profile (μ j) (R j) (U j)
       (fun e => M * price Q (D j) j (s j e)) (∏ i ∈ range j, p i) := by

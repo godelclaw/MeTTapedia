@@ -37,7 +37,7 @@ theorem lift_add (f g : (V → A) → Law V A) (w : Law V A) :
 theorem observe_sum {I : Type*} (i : Finset I) (f : I → Law V A) (s : Finset V)
     (a : V → A) :
     observe (∑ j ∈ i, f j) s a = ∑ j ∈ i, observe (f j) s a := by
-  simp only [observe,sum_apply]
+  simp only [observe,Finset.sum_apply]
   exact sum_comm
 
 theorem observe_atom (s : Finset V) (a b : V → A) :

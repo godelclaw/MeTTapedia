@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
-import Mettapedia.CognitiveArchitecture.Values.RelationalValues
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
+public import Mettapedia.CognitiveArchitecture.Values.RelationalValues
 
 /-!
 # GodelClaw Ethics Protected Goals
@@ -24,6 +26,9 @@ direction while staying inside the WM shell-preservation machinery we have
 actually proved.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 
 open Mettapedia.Logic.MarkovLogicClauseSemantics
@@ -35,7 +40,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteUniqueness.ClassicalInfiniteGroundMLNSp
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicOntologyGrowth
 open Mettapedia.Logic.MarkovLogicDynamicIndividuation
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open Mettapedia.UniversalAI.GodelMachine

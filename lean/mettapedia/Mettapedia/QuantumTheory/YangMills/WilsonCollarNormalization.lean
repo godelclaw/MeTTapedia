@@ -51,11 +51,11 @@ theorem chartBall_eq_potential_lt {r : ℝ} (hr : 0 < r) (hrπ : r ≤ Real.pi) 
   constructor
   · rintro ⟨x,hx,rfl⟩
     have hx' : ‖x‖ < r := by simpa only [Metric.mem_ball,dist_zero_right] using hx
-    change potential (expChart x) < _
+    change potential (expChart x) < 1 - Real.cos r
     rw [potential_eq,scalar_expChart,sub_lt_sub_iff_left]
     exact Real.strictAntiOn_cos ⟨norm_nonneg _,hx'.le.trans hrπ⟩ ⟨hr.le,hrπ⟩ hx'
   · intro hv
-    change potential v < _ at hv
+    change potential v < 1 - Real.cos r at hv
     rw [potential_eq,sub_lt_sub_iff_left] at hv
     have hv' : -1 < scalar v := (Real.neg_one_le_cos r).trans_lt hv
     refine ⟨logChart v,?_,expChart_logChart v hv'⟩
@@ -75,7 +75,7 @@ theorem integral_regionLaw_eq_pinnedLaw (n j : ℕ) (β α : ℝ) (V : Field n)
       ∫ w,F (fun i : D => w i) ∂pinnedLaw n j β α V Dᶜ ξ := by
   let W := fixedWeight n j β α V
   let G : NoiseConfig n j → ℝ := fun w => F (fun i : D => w i)
-  have hG : Measurable G := hF.comp (measurable_pi_lambda _ fun _ => measurable_pi_apply _)
+  have hG : Measurable G := hF.comp (Measurable.of_eval fun _ => measurable_pi_apply _)
   have hI (L : NoiseConfig n j → ℝ) (hL : Measurable L) :
       (∫ u,L (fill Dᶜ ξ u) ∂Measure.pi (fun _ : {i : NoiseIndex n j // i ∉ Dᶜ} => volume)) =
         ∫ u,L (Function.updateFinset ξ D u) ∂Measure.pi (fun _ : D => volume) :=

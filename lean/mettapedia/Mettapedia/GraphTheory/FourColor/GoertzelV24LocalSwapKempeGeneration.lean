@@ -298,8 +298,8 @@ theorem mem_edgeKempeClosure_of_locallySwapRelated
     target ∈ G.EdgeKempeClosure source := by
   classical
   generalize hmeasure : (disagreementEdges source target).card = measure
-  induction measure using Nat.strong_induction_on generalizing source with
-  | h measure ih =>
+  induction measure using Nat.strongRecOn generalizing source with
+  | ind measure ih =>
       by_cases heq : source = target
       · subst target
         exact G.mem_edgeKempeClosure_self source
@@ -418,8 +418,8 @@ theorem taitKempeReachable_of_locallySwapRelated
     TaitKempeReachable source target := by
   classical
   generalize hmeasure : (disagreementEdges source target).card = measure
-  induction measure using Nat.strong_induction_on generalizing source with
-  | h measure ih =>
+  induction measure using Nat.strongRecOn generalizing source with
+  | ind measure ih =>
       by_cases heq : source = target
       · subst target
         exact Relation.ReflTransGen.refl

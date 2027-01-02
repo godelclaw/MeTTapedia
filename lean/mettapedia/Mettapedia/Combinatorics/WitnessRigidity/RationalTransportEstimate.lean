@@ -37,7 +37,7 @@ theorem height (A : Matrix R U ℤ) {K : ℕ} (h : ∀ i, ∑ j, |A j i| ≤ K)
   rw [← Nat.cast_le (α := ℤ),Int.natCast_natAbs,Nat.cast_pow]
   apply (estimate _).trans
   rw [← card_univ,← prod_const]
-  apply prod_le_prod (fun _ _ => sum_nonneg fun _ _ => abs_nonneg _)
+  apply prod_le_prod₀ (fun _ _ => sum_nonneg fun _ _ => abs_nonneg _)
   exact fun i _ => (smaller g hg (fun j => |A j i|) (fun _ => abs_nonneg _)).trans (h i)
 
 end Mettapedia.Combinatorics.WitnessRigidity.RationalTransport

@@ -35,14 +35,17 @@ but the 2D structure provides more granularity than 1D intervals:
 This file proves that restricting to crisp evidence does NOT recover classical
 Boolean structure.
 -/
+module
 
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.PLNCrispEvidence
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
 open LO.Propositional
 

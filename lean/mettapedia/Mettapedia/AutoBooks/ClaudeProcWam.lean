@@ -39,6 +39,9 @@ Formalization of operational semantics and machine models for logic programming.
 - Robaldo (2024): Conflict-tolerant deontic RDF
 -/
 
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM
-import Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi
-import Mettapedia.AutoBooks.ClaudeProcWam.Governance
+module
+
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM
+public import Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi
+
+@[expose] public section

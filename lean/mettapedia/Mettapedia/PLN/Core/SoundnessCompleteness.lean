@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.Soundness
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
-import Mettapedia.PLN.Comparisons.StructuralAdvantages
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.Soundness
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
+public import Mettapedia.PLN.Comparisons.StructuralAdvantages
 
 /-!
 # PLN Soundness and Completeness Analysis
@@ -42,9 +44,11 @@ properties, including:
 - PLNQuantaleSemantics/Soundness.lean for algebraic soundness
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Core.SoundnessCompleteness
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 open Mettapedia.PLN.RuleFamilies.QuantaleSemantics.Soundness
 open Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic

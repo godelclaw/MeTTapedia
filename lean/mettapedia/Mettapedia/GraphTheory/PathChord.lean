@@ -533,7 +533,8 @@ theorem cycleWalk_isCycle (boundary : SamePathChordBoundary G) :
     boundary.cycleWalk.IsCycle := by
   rw [cycleWalk, SimpleGraph.Walk.cons_isCycle_iff]
   refine ⟨boundary.subarc_isPath.reverse, ?_⟩
-  simpa [SimpleGraph.Dart.edge] using boundary.chord_not_mem_subarc
+  simpa only [SimpleGraph.Dart.edge, SimpleGraph.Walk.edges_reverse, List.mem_reverse] using
+    boundary.chord_not_mem_subarc
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 /-- The first dart of the oriented chord cycle is its chord dart. -/
@@ -551,8 +552,9 @@ theorem mem_wall_iff_mem_cycleWalk_edges
     (boundary : SamePathChordBoundary G) (edge : G.edgeSet) :
     edge ∈ boundary.wall ↔ edge.1 ∈ boundary.cycleWalk.edges := by
   classical
-  simp [cycleWalk, SamePathChordBoundary.mem_wall_iff, chordEdge,
-    SimpleGraph.Dart.edge, Subtype.ext_iff]
+  simp only [cycleWalk, SamePathChordBoundary.mem_wall_iff, chordEdge,
+    SimpleGraph.Dart.edge, Subtype.ext_iff, SimpleGraph.Walk.edges_cons, List.mem_cons,
+    SimpleGraph.Walk.edges_reverse, List.mem_reverse]
 
 end SamePathChordBoundary
 

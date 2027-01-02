@@ -1,10 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ExactEndpointCodec
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExactEndpointCodec
 
 /-!
 # Exact endpoint identity realizations
 
-NIK replay needs exact equality for semantic endpoints.  This module gives
-three representations and states their different proof obligations:
+External-certificate replay needs exact equality for semantic endpoints.  This
+module gives three representations and states their different proof
+obligations:
 
 * a canonical left-invertible codec is exact directly;
 * a revisioned registry is exact when every issued key resolves back to its
@@ -16,6 +19,9 @@ three representations and states their different proof obligations:
 The last distinction keeps cryptographic addressing outside the logical
 equality trusted by a checker.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.EndpointIdentityRealizations
 

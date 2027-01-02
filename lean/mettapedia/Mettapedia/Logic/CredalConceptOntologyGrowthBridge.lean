@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFixpointClosureBridge
-import Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFullInheritanceClosureBridge
-import Mettapedia.Logic.MarkovLogicOntologyGrowth
+module
+
+public import Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFixpointClosureBridge
+public import Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFullInheritanceClosureBridge
+public import Mettapedia.Logic.MarkovLogicOntologyGrowth
 
 /-!
 # Credal Lower-Formed Concept ↔ Ontology-Growth Bridge
@@ -18,11 +20,14 @@ closure can then be re-applied on the grown side without re-proving the robust
 semantic slice.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.CredalConceptOntologyGrowthBridge
 
 open Mettapedia.Logic
 open Mettapedia.Logic.MarkovLogicClauseFactorGraph
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 open Mettapedia.PLN.Bridges.KR.ConceptClosure
 open Mettapedia.Logic.MarkovLogicAbstract

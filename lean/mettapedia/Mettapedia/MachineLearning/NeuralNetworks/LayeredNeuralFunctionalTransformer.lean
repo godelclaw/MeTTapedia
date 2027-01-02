@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalAttention
-import Mettapedia.MachineLearning.NeuralNetworks.LayeredWeightSpaceMinimality
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalAttention
+public import Mettapedia.MachineLearning.NeuralNetworks.LayeredWeightSpaceMinimality
 
 /-!
 # Layer-encoded neural functional self-attention
@@ -16,6 +18,8 @@ minimality proof: moving weights across matrices, using a row action that
 depends on the column, and decoupling the two appearances of a shared hidden
 layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 
@@ -199,19 +203,17 @@ def movedFirstRowFeatures :
     LayeredWeightFeatures squareShape (Fin 1) :=
   transportRows partialRowCellSwap firstRowFeatures
 
-set_option backward.isDefEq.respectTransparency false in
 theorem movedFirstRowFeatures_grid00 :
     movedFirstRowFeatures grid00 0 = 0 := by
-  simp
-    [movedFirstRowFeatures, transportRows, partialRowCellSwap,
-      firstRowFeatures, grid00, grid10]
+  unfold movedFirstRowFeatures transportRows
+  rw [show partialRowCellSwap.symm grid00 = grid10 from Equiv.swap_apply_left _ _]
+  norm_num [firstRowFeatures, grid10]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem movedFirstRowFeatures_grid10 :
     movedFirstRowFeatures grid10 0 = 1 := by
-  simp
-    [movedFirstRowFeatures, transportRows, partialRowCellSwap,
-      firstRowFeatures, grid00, grid10]
+  unfold movedFirstRowFeatures transportRows
+  rw [show partialRowCellSwap.symm grid10 = grid00 from Equiv.swap_apply_right _ _]
+  norm_num [firstRowFeatures, grid00]
 
 theorem movedFirstRowFeatures_grid11 :
     movedFirstRowFeatures grid11 0 = 0 := by
@@ -230,7 +232,6 @@ theorem movedFirstRowFeatures_grid11 :
       simp at equality]
   norm_num [firstRowFeatures, grid11]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem firstRowFeatures_sum :
     (∑ coordinate : LayeredWeightCoordinate squareShape,
       firstRowFeatures coordinate 0) = 2 := by
@@ -240,6 +241,7 @@ theorem firstRowFeatures_sum :
   rw [Fintype.sum_sum_type]
   simp only [Fintype.sum_prod_type]
   simp [firstRowFeatures]
+  exact Finset.sum_empty
 
 theorem movedFirstRowFeatures_sum :
     (∑ coordinate : LayeredWeightCoordinate squareShape,

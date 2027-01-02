@@ -1,7 +1,9 @@
-import Mathlib.Data.List.OfFn
-import Mathlib.Tactic
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
 
 /-!
 # Higher-Order Finite Markov Parameters via Context Reduction
@@ -18,6 +20,8 @@ The key design choice is to keep the higher-order interface literal:
 We keep the theorem family honest by reusing the existing first-order sequence
 kernel, rather than re-proving trajectory measure facts from scratch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -107,10 +111,12 @@ theorem measurable_shiftEncoded (ctx : EncodedContext k m) :
 Markov parameter. -/
 noncomputable def toMarkovParam (θ : HigherOrderMarkovParam k m) :
     MarkovParam (Fintype.card (Context k m)) where
-  init := θ.init.map measurable_encodeContext.aemeasurable
+  init := θ.init.map (Fintype.equivFin (Context k m))
   trans ctx :=
     (θ.next ((Fintype.equivFin (Context k m)).symm ctx)).map
-      (measurable_shiftEncoded (k := k) (m := m) ctx).aemeasurable
+      (fun a : Fin k =>
+        (Fintype.equivFin (Context k m)) (shift (k := k) (m := m)
+          ((Fintype.equivFin (Context k m)).symm ctx) a))
 
 /-- Context-word probability is just ordinary `wordProb` on the reduced
 context-state chain. -/
@@ -255,7 +261,6 @@ omit [Fact (0 < m)] in
   simp [contextPathOfWord]
 
 omit [Fact (0 < m)] in
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem contextPathOfWord_get
     (xs : List (Fin k)) (hxs : m ≤ xs.length)
     (i : Fin (xs.length - m + 1)) (j : Fin m) :
@@ -264,10 +269,10 @@ set_option backward.isDefEq.respectTransparency false in
         have hi : i.1 < xs.length - m + 1 := i.2
         have hj : j.1 < m := j.2
         omega⟩ := by
-  simp [contextPathOfWord]
+  unfold contextPathOfWord
+  exact congrFun (List.getElem_ofFn _) j
 
 omit [Fact (0 < m)] in
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem contextPathOfWord_zero
     (xs : List (Fin k)) (hxs : m ≤ xs.length) :
     (contextPathOfWord (k := k) (m := m) xs hxs)[0] =
@@ -275,7 +280,8 @@ set_option backward.isDefEq.respectTransparency false in
         rw [List.length_take]
         omega) := by
   funext j
-  simp [contextOfList, contextPathOfWord]
+  simpa only [contextOfList, List.get_eq_getElem, List.getElem_take, Nat.zero_add] using!
+    contextPathOfWord_get xs hxs ⟨0, by omega⟩ j
 
 /-- Recover the raw symbol word determined by a nonempty finite context
 prefix. -/
@@ -411,7 +417,7 @@ theorem measurable_symbolSequenceOfContextTrajectory :
   · let idx : Fin m := ⟨n, h⟩
     -- 4.31: the `Measurable.comp` term is `(· ⟨n,h⟩) ∘ (· 0)`, defeq to the eta-reduced goal
     -- `fun x => x 0 ⟨n,⋯⟩`; `simp only [Function.comp_def]` bridges the two normal forms.
-    simp only [symbolSequenceOfContextTrajectory, h, idx, ↓reduceDIte]
+    simp only [symbolSequenceOfContextTrajectory, h, ↓reduceDIte]
     exact ((measurable_pi_apply (a := idx) :
       Measurable (fun ctx : Context k m => ctx idx)).comp
         (measurable_pi_apply (a := (0 : ℕ))))
@@ -877,7 +883,6 @@ theorem contextPathTupleOfWord_mem_matchingContextPrefixFinset
   classical
   simp [matchingContextPrefixFinset, wordOfContextPrefix_contextPathTupleOfWord]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem wordOfContextPrefix_contextPrefixMap_eq_symbolPrefix
     (ω : ℕ → Context k m) (n : ℕ) :
     wordOfContextPrefix (k := k) (m := m)
@@ -904,7 +909,9 @@ theorem wordOfContextPrefix_contextPrefixMap_eq_symbolPrefix
               symbolSequenceOfContextTrajectory (k := k) (m := m) ω i.1)).get
               ⟨i, hiSeq⟩ := by
             rw [List.get_ofFn]
-            simp [symbolSequenceOfContextTrajectory, hi]
+            change ω 0 ⟨i, hi⟩ =
+              symbolSequenceOfContextTrajectory (k := k) (m := m) ω i
+            simp only [symbolSequenceOfContextTrajectory, dite_eq_left hi]
     · have hiSeq' : i < m + n := by
         simpa using hiSeq
       let j : Fin n := ⟨i - m, by omega⟩
@@ -1031,8 +1038,9 @@ theorem toMarkovParam_stepProb_eq_zero_of_ne_shift
   simp only [MarkovDeFinettiHard.stepProb, toMarkovParam]
   have hmap :
       ((θ.next ((Fintype.equivFin (Context k m)).symm ((Fintype.equivFin (Context k m)) ctx))).map
-          (measurable_shiftEncoded (k := k) (m := m)
-            ((Fintype.equivFin (Context k m)) ctx)).aemeasurable)
+          (fun a : Fin k =>
+            (Fintype.equivFin (Context k m)) (shift (k := k) (m := m)
+              ((Fintype.equivFin (Context k m)).symm ((Fintype.equivFin (Context k m)) ctx)) a)))
         (Set.singleton ((Fintype.equivFin (Context k m)) nextCtx)) =
         (θ.next ((Fintype.equivFin (Context k m)).symm ((Fintype.equivFin (Context k m)) ctx)))
           ((fun a : Fin k =>

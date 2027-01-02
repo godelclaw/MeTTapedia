@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CoreFragment
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreFragment
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeBridge
 
 /-!
 # PeTTa Core Fragment -> WM Bridge
@@ -17,13 +19,16 @@ Positive example:
 - a core-fragment `evalStep` yields a `WMConsequenceRuleOn`.
 
 Negative example:
-- this is not a claim that PeTTa runtime reduces to PureKernel `A` or `B`.
+- this is not a claim that PeTTa runtime reduces to TwoSortPiSigmaId `A` or `B`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaCoreBridge
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeBridge
 open Mettapedia.Languages.MeTTa.PeTTa

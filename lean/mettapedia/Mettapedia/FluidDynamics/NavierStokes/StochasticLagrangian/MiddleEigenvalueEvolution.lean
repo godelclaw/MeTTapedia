@@ -118,7 +118,8 @@ theorem normSq_symm_gradAlong (s : LocalInfiniteVelocitySolution nu u₀ T B) (X
       (symmetricStrainAlong s X t).2).eigenbasis i) =
       (orderedEigenframe (symmetricStrainAlong s X t).1 (symmetricStrainAlong s X t).2).eigenvalue i •
         (orderedEigenframe (symmetricStrainAlong s X t).1 (symmetricStrainAlong s X t).2).eigenbasis i :=
-    (orderedEigenframe _ _).apply_eigenbasis i
+    (orderedEigenframe (symmetricStrainAlong s X t).1
+      (symmetricStrainAlong s X t).2).apply_eigenbasis i
   have hunit (i : Fin 3) := (orderedEigenframe (symmetricStrainAlong s X t).1
     (symmetricStrainAlong s X t).2).eigenbasis.norm_eq_one i
   rw [hnorm, ← trace_matCLM_sq, ← strainAlong_eq, trace_eigen (symmetricStrainAlong s X t)]

@@ -1,6 +1,12 @@
-import Mettapedia.Logic.LP.Substitution
-import Mathlib.Order.FixedPoints
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mettapedia.Logic.LP.Substitution
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
 
 /-!
 # Logic Programming Kernel: T_P Operator and Least Herbrand Model
@@ -14,7 +20,7 @@ These definitions work for **full first-order logic programming** with function 
 constraint appears only in specialized modules (`FunctionFreeEvaluation.lean`,
 `BDD/Compilation.lean`) where finite Herbrand bases are needed.
 
-See `LP/PrologInstance.lean` for a concrete example with function symbols (successor
+See `LP/HornClauseExamples.lean` for a concrete example with function symbols (successor
 arithmetic: `nat(s(s(0)))` proved in the least Herbrand model).
 
 ## Design
@@ -32,6 +38,8 @@ arithmetic: `nat(s(s(0)))` proved in the least Herbrand model).
 - van Emden & Kowalski, "Semantics of predicate logic as a programming language", 1976
 - Lloyd, *Foundations of Logic Programming*, Ch. 2
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 
@@ -91,7 +99,7 @@ noncomputable def T_P_LP {σ : LPSignature} (kb : KnowledgeBase σ) (I : Interpr
 theorem T_P_LP_mono {σ : LPSignature} (kb : KnowledgeBase σ) :
     Monotone (T_P_LP kb) := by
   intro I J hIJ a ha
-  simp only [T_P_LP, Set.mem_union, Set.mem_setOf_eq] at ha ⊢
+  simp only [T_P_LP, Set.mem_union, Set.mem_ofPred_eq] at ha ⊢
   rcases ha with ha | ⟨c, g, hc, hhead, hbody⟩
   · exact Or.inl ha
   · exact Or.inr ⟨c, g, hc, hhead, fun b hb => hIJ (hbody b hb)⟩
@@ -167,7 +175,7 @@ theorem T_P_LP_le_iff {σ : LPSignature} (kb : KnowledgeBase σ) (I : Interpreta
     · intro c g hc hbody
       exact h (Set.mem_union_right _ ⟨c, g, hc, rfl, hbody⟩)
   · intro ⟨hdb, hclauses⟩ a ha
-    simp only [T_P_LP, Set.mem_union, Set.mem_setOf_eq] at ha
+    simp only [T_P_LP, Set.mem_union, Set.mem_ofPred_eq] at ha
     rcases ha with ha | ⟨c, g, hc, hhead, hbody⟩
     · exact hdb ha
     · exact hhead ▸ hclauses c g hc hbody
@@ -210,5 +218,68 @@ theorem T_P_LP_iter_le_leastHerbrandModel {σ : LPSignature} (kb : KnowledgeBase
     calc T_P_LP kb (T_P_LP_iter kb n)
         ⊆ T_P_LP kb (leastHerbrandModel kb) := T_P_LP_mono kb ih
       _ = leastHerbrandModel kb              := leastHerbrandModel_fixpoint kb
+
+/-! ## Semi-naive rounds -/
+
+/-- Rule consequences whose body reads at least one fact in the frontier.
+Database facts and rules with empty bodies are supplied by the first full round. -/
+noncomputable def T_P_LP_delta {σ : LPSignature} (kb : KnowledgeBase σ)
+    (I delta : Interpretation σ) : Interpretation σ :=
+  { a | ∃ (c : Clause σ) (g : Grounding σ), c ∈ kb.prog ∧
+      g.groundAtom c.head = a ∧
+      (∀ b ∈ c.body, g.groundAtom b ∈ I) ∧
+      ∃ b ∈ c.body, g.groundAtom b ∈ delta }
+
+theorem T_P_LP_delta_empty {σ : LPSignature} (kb : KnowledgeBase σ)
+    (I : Interpretation σ) : T_P_LP_delta kb I ∅ = ∅ := by
+  ext a
+  constructor
+  · rintro ⟨_, _, _, _, _, _, _, h⟩
+    exact h
+  · intro h
+    exact h.elim
+
+/-- Once the previous full round is included, omitting bodies supported
+entirely by old facts changes no accumulated consequence. -/
+theorem T_P_LP_delta_step {σ : LPSignature} (kb : KnowledgeBase σ)
+    (old current : Interpretation σ) (covered : T_P_LP kb old ⊆ current) :
+    current ∪ T_P_LP kb current =
+      current ∪ T_P_LP_delta kb current (current \ old) := by
+  classical
+  ext a
+  constructor
+  · rintro (ha | ha)
+    · exact Or.inl ha
+    · rcases ha with ha | ⟨c, g, hc, hhead, hbody⟩
+      · exact Or.inl (covered (Or.inl ha))
+      · by_cases hOld : ∀ b ∈ c.body, g.groundAtom b ∈ old
+        · exact Or.inl (covered (Or.inr ⟨c, g, hc, hhead, hOld⟩))
+        · obtain ⟨b, hb, hNew⟩ : ∃ b ∈ c.body, g.groundAtom b ∉ old := by
+            by_contra noNew
+            apply hOld
+            intro b hb
+            by_contra notOld
+            exact noNew ⟨b, hb, notOld⟩
+          exact Or.inr ⟨c, g, hc, hhead, hbody, b, hb, hbody b hb, hNew⟩
+  · rintro (ha | ⟨c, g, hc, hhead, hbody, _⟩)
+    · exact Or.inl ha
+    · exact Or.inr (Or.inr ⟨c, g, hc, hhead, hbody⟩)
+
+/-- Each full iteration after the first is exactly an accumulated delta round. -/
+theorem T_P_LP_iter_delta {σ : LPSignature} (kb : KnowledgeBase σ) (n : ℕ) :
+    T_P_LP_iter kb (n + 2) = T_P_LP_iter kb (n + 1) ∪
+      T_P_LP_delta kb (T_P_LP_iter kb (n + 1))
+        (T_P_LP_iter kb (n + 1) \ T_P_LP_iter kb n) := by
+  calc
+    T_P_LP_iter kb (n + 2) = T_P_LP kb (T_P_LP_iter kb (n + 1)) := rfl
+    _ = T_P_LP_iter kb (n + 1) ∪ T_P_LP kb (T_P_LP_iter kb (n + 1)) :=
+      (Set.union_eq_right.mpr (T_P_LP_iter_succ_le kb (n + 1))).symm
+    _ = _ := T_P_LP_delta_step kb _ _ (fun _ ha => ha)
+
+/-- Negative control: skipping the first full round can lose even an EDB fact. -/
+theorem T_P_LP_delta_requires_initial_round {σ : LPSignature} (a : GroundAtom σ) :
+    let kb : KnowledgeBase σ := ⟨[], {a}⟩
+    (∅ : Interpretation σ) ∪ T_P_LP kb ∅ ≠ ∅ ∪ T_P_LP_delta kb ∅ ∅ := by
+  simp [T_P_LP_delta_empty, T_P_LP]
 
 end Mettapedia.Logic.LP

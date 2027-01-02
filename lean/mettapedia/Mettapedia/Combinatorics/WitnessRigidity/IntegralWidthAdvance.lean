@@ -27,7 +27,7 @@ theorem mix_rank (f : U → Word E (n+1) → K)
   let r (i : U × E) := (i.1,cons i.2 x)
   have e : (joint (C * front f) m).row (j,x) = ∑ i, C j i • A.row (r i) := by
     funext y
-    simp [joint,front,c,A,r,splice_cons,mul_apply]
+    simp [joint,front,c,A,r,splice_cons,Matrix.mul_apply]
   rw [e]
   apply Submodule.sum_mem
   intro i _

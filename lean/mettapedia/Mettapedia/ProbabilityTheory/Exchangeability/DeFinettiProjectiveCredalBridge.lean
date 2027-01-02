@@ -1,11 +1,13 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
-import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
-import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveFiniteWindowRealization
-import Exchangeability.Core
-import Exchangeability.Probability.InfiniteProduct
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
+public import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
+public import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveFiniteWindowRealization
+public import Exchangeability.Core
+public import Exchangeability.Probability.InfiniteProduct
 
 /-!
 # de Finetti Projective Credal Bridge
@@ -17,6 +19,9 @@ The bridge is intentionally explicit: a de Finetti mixture becomes a compatible
 global precise prevision only after the caller supplies the interpretation map
 from mixture objects to precise previsions over the chosen global state space.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
 
@@ -207,12 +212,12 @@ theorem bernoulliMixturePrefixPrevision_takePrefix_eq
   unfold bernoulliMixtureKyburgPrefixPrevision
   let μn : Measure (Fin n → Bool) :=
     ParametrizedDistribution.flatten (DeFinettiConnection.pd M n)
-  haveI : IsProbabilityMeasure μn := by
+  have : IsProbabilityMeasure μn := by
     dsimp [μn]
     infer_instance
   let μm : Measure (Fin m → Bool) :=
     ParametrizedDistribution.flatten (DeFinettiConnection.pd M m)
-  haveI : IsProbabilityMeasure μm := by
+  have : IsProbabilityMeasure μm := by
     dsimp [μm]
     infer_instance
   have hmap :
@@ -338,8 +343,7 @@ noncomputable def externalIIDProductPrefixPrevision
     (Exchangeability.Probability.iidProduct ν).map
       (Exchangeability.prefixProj (α := Bool) n)
   haveI : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+    inferInstance
   PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision μprefix
 
 theorem externalIIDProductPrefixPrevision_precise
@@ -348,9 +352,8 @@ theorem externalIIDProductPrefixPrevision_precise
   let μprefix : Measure (Fin n → Bool) :=
     (Exchangeability.Probability.iidProduct ν).map
       (Exchangeability.prefixProj (α := Bool) n)
-  haveI : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+  have : IsProbabilityMeasure μprefix :=
+    inferInstance
   change
     (PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision
       μprefix).toLowerPrevision.isPrecise
@@ -431,7 +434,7 @@ noncomputable def externalProcessPrefixBoundedMeasurableGamble
     BoundedMeasurableGamble Ω :=
   BoundedMeasurableGamble.pullback
     (fun ω => fun i : Fin n => X i ω)
-    (measurable_pi_lambda _ fun i => hX i)
+    (Measurable.of_eval fun i => hX i)
     (externalPrefixBoundedMeasurableGamble n Y)
 
 @[simp] theorem externalProcessPrefixBoundedMeasurableGamble_apply
@@ -452,13 +455,11 @@ noncomputable def externalPathLawPrefixPrevision
   let path : Measure (ℕ → Bool) := Exchangeability.pathLaw (α := Bool) μ X
   haveI : IsProbabilityMeasure path := by
     dsimp [path, Exchangeability.pathLaw]
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_pi_lambda _ fun i => hX i).aemeasurable)
+    infer_instance
   let μprefix : Measure (Fin n → Bool) :=
     Measure.map (Exchangeability.prefixProj (α := Bool) n) path
   haveI : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+    inferInstance
   PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision μprefix
 
 theorem externalPathLawPrefixPrevision_precise
@@ -467,15 +468,13 @@ theorem externalPathLawPrefixPrevision_precise
     (X : ℕ → Ω → Bool) (hX : ∀ i : ℕ, Measurable (X i)) (n : ℕ) :
     (externalPathLawPrefixPrevision μ X hX n).toLowerPrevision.isPrecise := by
   let path : Measure (ℕ → Bool) := Exchangeability.pathLaw (α := Bool) μ X
-  haveI : IsProbabilityMeasure path := by
+  have : IsProbabilityMeasure path := by
     dsimp [path, Exchangeability.pathLaw]
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_pi_lambda _ fun i => hX i).aemeasurable)
+    infer_instance
   let μprefix : Measure (Fin n → Bool) :=
     Measure.map (Exchangeability.prefixProj (α := Bool) n) path
-  haveI : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+  have : IsProbabilityMeasure μprefix :=
+    inferInstance
   change
     (PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision
       μprefix).toLowerPrevision.isPrecise
@@ -494,22 +493,19 @@ theorem externalPathLawPrefixBoundedMeasurablePrevision_eq_prefixPrevision
     let path : Measure (ℕ → Bool) := Exchangeability.pathLaw (α := Bool) μ X
     haveI : IsProbabilityMeasure path := by
       dsimp [path, Exchangeability.pathLaw]
-      exact Measure.isProbabilityMeasure_map
-        ((measurable_pi_lambda _ fun i => hX i).aemeasurable)
+      infer_instance
     BoundedMeasurablePrecisePrevision.ofProbabilityMeasure path
         (externalPathLawPrefixBoundedMeasurableGamble n Y) =
       externalPathLawPrefixPrevision μ X hX n Y := by
   dsimp only
   let path : Measure (ℕ → Bool) := Exchangeability.pathLaw (α := Bool) μ X
-  haveI : IsProbabilityMeasure path := by
+  have : IsProbabilityMeasure path := by
     dsimp [path, Exchangeability.pathLaw]
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_pi_lambda _ fun i => hX i).aemeasurable)
+    infer_instance
   let μprefix : Measure (Fin n → Bool) :=
     Measure.map (Exchangeability.prefixProj (α := Bool) n) path
-  haveI : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+  have : IsProbabilityMeasure μprefix :=
+    inferInstance
   unfold externalPathLawPrefixPrevision
     externalPathLawPrefixBoundedMeasurableGamble
     externalPrefixBoundedMeasurableGamble
@@ -563,7 +559,7 @@ theorem prefixPrevision_precise
     {Ω : Type*} [MeasurableSpace Ω]
     (A : ExternalBoolProcessLaw Ω) (n : ℕ) :
     (A.prefixPrevision n).toLowerPrevision.isPrecise := by
-  haveI : IsProbabilityMeasure A.μ := A.prob
+  have : IsProbabilityMeasure A.μ := A.prob
   exact externalPathLawPrefixPrevision_precise A.μ A.X A.measurable n
 
 /-- Prefix-cylinder evaluation for the path law carried by an external Boolean
@@ -588,8 +584,7 @@ noncomputable def pathBoundedMeasurablePrevision
     Exchangeability.pathLaw (α := Bool) A.μ A.X
   haveI : IsProbabilityMeasure path := by
     dsimp [path, Exchangeability.pathLaw]
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_pi_lambda _ fun i => A.measurable i).aemeasurable)
+    infer_instance
   exact BoundedMeasurablePrecisePrevision.ofProbabilityMeasure path
 
 /-- On finite-prefix cylinders, the infinite-path bounded-observable prevision
@@ -604,7 +599,7 @@ theorem pathBoundedMeasurablePrevision_prefix_eq_prefixPrevision
         (externalPathLawPrefixBoundedMeasurableGamble n Y) =
       A.prefixPrevision n Y := by
   unfold pathBoundedMeasurablePrevision prefixPrevision
-  haveI : IsProbabilityMeasure A.μ := A.prob
+  have : IsProbabilityMeasure A.μ := A.prob
   exact externalPathLawPrefixBoundedMeasurablePrevision_eq_prefixPrevision
     A.μ A.X A.measurable n Y
 
@@ -2773,7 +2768,7 @@ end DeFinettiProjectiveCredalSpecialization
 
 /-- Select the finite-prefix law at window `n` from an all-prefix family of
 Bernoulli-mixture laws. -/
-def bernoulliMixturePrefixLawAt
+theorem bernoulliMixturePrefixLawAt
     (C : Set BernoulliMixture)
     (hLaw : ∀ M : BernoulliMixture, M ∈ C → ∀ n : ℕ,
       BernoulliMixturePrefixLaw M n)
@@ -2783,7 +2778,7 @@ def bernoulliMixturePrefixLawAt
 
 /-- The canonical infinite Boolean prefix cylinder system: window `n` is the
 first `n` bits of an infinite Boolean path. -/
-def bernoulliMixturePrefixProcessCylinderSystem :
+abbrev bernoulliMixturePrefixProcessCylinderSystem :
     ProjectiveCylinderSystem ℕ (ℕ → Bool) where
   Local n := Fin n → Bool
   project n ω := fun i => ω i
@@ -2810,7 +2805,7 @@ imprecise de Finetti set of Bernoulli mixtures.
 
 At each finite prefix length `n`, the local lower prevision is exactly the lower
 envelope of the admissible Bernoulli-mixture prefix previsions. -/
-noncomputable def bernoulliMixturePrefixProcessLowerSpec
+noncomputable abbrev bernoulliMixturePrefixProcessLowerSpec
     (C : Set BernoulliMixture)
     (hLaw : ∀ M : BernoulliMixture, M ∈ C → ∀ n : ℕ,
       BernoulliMixturePrefixLaw M n)
@@ -2903,7 +2898,6 @@ def bernoulliMixturePrefixProcessMarginalConsistent
         xs (Fin.castLE (prefixWindow_le_jointLength u hi) t))) =
     ((bernoulliMixturePrefixLawAt C hLaw i) M hM).toPrecisePrevision X
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Prefix marginal consistency supplies local coherence for the canonical
 largest-prefix finite joint-window system of an imprecise Bernoulli-mixture
 family. -/
@@ -2938,9 +2932,7 @@ theorem bernoulliMixturePrefixProcessFiniteJointWindowSystem_localCoherent_of_ma
           C hLaw hCw).jointMarginalPrevision u i hi R X =
         ((bernoulliMixturePrefixLawAt C hLaw i) M₀ hM₀).toPrecisePrevision X := by
     rw [ProjectiveLocalLowerPrevisionSpec.FiniteJointWindowSystem.jointMarginalPrevision_apply]
-    simpa [R, ProjectiveLocalLowerPrevisionSpec.FiniteJointWindowSystem.jointCylinderGamble,
-      bernoulliMixturePrefixProcessFiniteJointWindowSystem] using
-      (hMarginal M₀ hM₀ u (i := i) hi X)
+    exact hMarginal M₀ hM₀ u (i := i) hi X
   exact hLower.trans_eq hMarginalEq.symm
 
 /-- The canonical analytic Bernoulli-mixture prefix laws are automatically
@@ -3201,7 +3193,7 @@ theorem posteriorBernoulliMixture_mem_posteriorSet
 
 /-- Every member of the posterior singleton set has analytic Bernoulli prefix
 laws. -/
-def posteriorBernoulliMixtureSetPrefixLaw
+theorem posteriorBernoulliMixtureSetPrefixLaw
     (M : BernoulliMixture) (k l : ℕ)
     (hZ : M.countEvidenceMass k l ≠ 0) :
     ∀ P : BernoulliMixture, P ∈ posteriorBernoulliMixtureSet M k l hZ →
@@ -3253,7 +3245,7 @@ theorem posteriorBernoulliMixture_mem_posteriorFamilySet
   ⟨M, hM, rfl⟩
 
 /-- Every member of the posterior family has analytic Bernoulli prefix laws. -/
-def posteriorBernoulliMixtureFamilyPrefixLaw
+theorem posteriorBernoulliMixtureFamilyPrefixLaw
     (C : Set BernoulliMixture) (k l : ℕ)
     (hZ : ∀ M : BernoulliMixture, M ∈ C →
       M.countEvidenceMass k l ≠ 0) :
@@ -3940,11 +3932,11 @@ theorem posteriorBernoulliMixturePrefixProcess_cylinderEnvelopeWidth_eq_zero
     ((posteriorBernoulliMixturePrefixProcessLowerSpec M k l hZ).toCredalSpec).cylinderEnvelopeWidth
       n X = 0 := by
   let S := (posteriorBernoulliMixturePrefixProcessLowerSpec M k l hZ).toCredalSpec
-  haveI : Fintype (S.cylinders.Local n) := by
+  have : Fintype (S.cylinders.Local n) := by
     dsimp [S, posteriorBernoulliMixturePrefixProcessLowerSpec,
       bernoulliMixturePrefixProcessLowerSpec, bernoulliMixturePrefixProcessCylinderSystem]
     infer_instance
-  haveI : Nonempty (S.cylinders.Local n) := by
+  have : Nonempty (S.cylinders.Local n) := by
     dsimp [S, posteriorBernoulliMixturePrefixProcessLowerSpec,
       bernoulliMixturePrefixProcessLowerSpec, bernoulliMixturePrefixProcessCylinderSystem]
     infer_instance
@@ -3972,11 +3964,11 @@ theorem posteriorBernoulliMixturePrefixProcess_cylinderEnvelopeWidthComplement_e
     ((posteriorBernoulliMixturePrefixProcessLowerSpec M k l hZ).toCredalSpec).cylinderEnvelopeWidthComplement
       n X = 1 := by
   let S := (posteriorBernoulliMixturePrefixProcessLowerSpec M k l hZ).toCredalSpec
-  haveI : Fintype (S.cylinders.Local n) := by
+  have : Fintype (S.cylinders.Local n) := by
     dsimp [S, posteriorBernoulliMixturePrefixProcessLowerSpec,
       bernoulliMixturePrefixProcessLowerSpec, bernoulliMixturePrefixProcessCylinderSystem]
     infer_instance
-  haveI : Nonempty (S.cylinders.Local n) := by
+  have : Nonempty (S.cylinders.Local n) := by
     dsimp [S, posteriorBernoulliMixturePrefixProcessLowerSpec,
       bernoulliMixturePrefixProcessLowerSpec, bernoulliMixturePrefixProcessCylinderSystem]
     infer_instance
@@ -4047,7 +4039,7 @@ theorem firstTrueCylinderGamble_eq_cylinderGamble
       | cast j =>
           have hfalse : ω j = false := h.2 j j.2
           simpa [firstTruePrefix, allFalsePrefix] using hfalse
-    rw [if_pos h, if_pos hEq]
+    rw [ite_eq_left h, ite_eq_left hEq]
   · have hNe : (fun i : Fin (n + 1) => ω i) ≠ firstTruePrefix n := by
       intro hEq
       have htrue : ω n = true := by
@@ -4064,7 +4056,7 @@ theorem firstTrueCylinderGamble_eq_cylinderGamble
           simp [allFalsePrefix]
         exact hcast.trans hprefix
       exact h ⟨htrue, hfalse⟩
-    rw [if_neg h, if_neg hNe]
+    rw [ite_eq_right h, ite_eq_right hNe]
 
 @[simp] theorem firstTrueCylinderGamble_apply
     (n : ℕ) (ω : ℕ → Bool) :
@@ -4089,7 +4081,7 @@ theorem firstTrueCylinderGamble_find
       ω (Nat.find hω) = true ∧ ∀ m < Nat.find hω, ω m = false :=
     ⟨htrue, hbefore⟩
   unfold firstTrueCylinderGamble
-  rw [if_pos hcond]
+  rw [ite_eq_left hcond]
 
 theorem firstTrueCylinderGamble_eq_zero_of_ne_find
     {ω : ℕ → Bool}
@@ -4178,7 +4170,7 @@ theorem firstTruePartialGamble_le_exploding
       by_cases hfirst : ω n = true ∧ ∀ m < n, ω m = false
       · exact (hω ⟨n, hfirst.1⟩).elim
       · show (w n)⁻¹ * firstTrueCylinderGamble n ω = 0
-        simp only [firstTrueCylinderGamble, if_neg hfirst, mul_zero]
+        simp only [firstTrueCylinderGamble, ite_eq_right hfirst, mul_zero]
     rw [hsum]
     simp [firstTrueExplodingGamble, hω]
 
@@ -4479,7 +4471,7 @@ theorem posteriorBernoulliMixturePrefixProcessWitness_exists_zeroFirstTrueEviden
     (hWitness : posteriorBernoulliMixturePrefixProcessWitness M k l hZ) :
     ∃ n : ℕ, M.countEvidenceMass (k + 1) (l + n) = 0 := by
   by_contra hNoZero
-  push_neg at hNoZero
+  push Not at hNoZero
   have hPos : ∀ n : ℕ, 0 < M.countEvidenceMass (k + 1) (l + n) := by
     intro n
     exact
@@ -4787,7 +4779,6 @@ theorem posteriorBernoulliMixture_prefixAtom_eq_zero_of_zeroInteriorMixingMass_o
       hInterior
   rw [hNumZero, zero_div]
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem posteriorBernoulliMixturePrefixProcessWitness_of_zeroInteriorMixingMass
     (M : BernoulliMixture) (k l : ℕ)
     (hZ : M.countEvidenceMass k l ≠ 0)
@@ -4861,7 +4852,6 @@ theorem posteriorBernoulliMixturePrefixProcessWitness_of_zeroInteriorMixingMass
           ht0 ht1
     rw [ProjectiveCylinderSystem.marginalPrevision_mix]
     rw [hMarginalTrue, hMarginalFalse]
-    rfl
   have hLocalEq :
       (posteriorBernoulliMixturePrefixProcessLowerSpec M k l hZ).cylinders.marginalPrevision n P =
         (bernoulliMixturePrefixLaw_analytic
@@ -5036,7 +5026,6 @@ theorem posteriorBernoulliMixturePrefixProcessCarrierWitness_exists_iff_zeroInte
   simpa [posteriorBernoulliMixturePrefixProcessWitness_iff_existsCarrierWitness M k l hZ] using
     (posteriorBernoulliMixturePrefixProcessWitness_iff_zeroInteriorMixingMass M k l hZ)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Prefix marginal consistency supplies local coherence for the canonical
 largest-prefix finite joint-window system. -/
 theorem posteriorBernoulliMixturePrefixProcessFiniteJointWindowSystem_localCoherent_of_marginalConsistent
@@ -5075,10 +5064,7 @@ theorem posteriorBernoulliMixturePrefixProcessFiniteJointWindowSystem_localCoher
         (bernoulliMixturePrefixLaw_analytic
           (M.posteriorBernoulliMixture k l hZ) i).toPrecisePrevision X := by
     rw [ProjectiveLocalLowerPrevisionSpec.FiniteJointWindowSystem.jointMarginalPrevision_apply]
-    simpa [R, ProjectiveLocalLowerPrevisionSpec.FiniteJointWindowSystem.jointCylinderGamble,
-      posteriorBernoulliMixturePrefixProcessFiniteJointWindowSystem,
-      bernoulliMixturePrefixProcessFiniteJointWindowSystem] using
-      (hMarginal u (i := i) hi X)
+    exact hMarginal u hi X
   exact hLower.trans_eq hMarginalEq.symm
 
 /-- Extend a finite Boolean prefix to an infinite path by padding the tail with
@@ -5107,7 +5093,6 @@ noncomputable def prefixTailFalseExtensionPrevision
     (PrecisePrevision.FiniteWeights.ofPrecisePrevision R).pushForwardPrevision
       prefixTailFalseExtension
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem prefixTailFalseExtensionPrevision_marginal_eq
     {n i : ℕ} (hi : i ≤ n)
     (R : PrecisePrevision (Fin n → Bool))
@@ -5135,7 +5120,7 @@ theorem prefixTailFalseExtensionPrevision_marginal_eq
 /-- Explicit raw carrier generated by finite prefix laws extended with `false`
 tails.  This is the honest family of per-window realizers for the canonical
 largest-prefix joint system. -/
-def prefixTailFalseExtensionCarrier : CredalPrevisionSet (ℕ → Bool) :=
+noncomputable def prefixTailFalseExtensionCarrier : CredalPrevisionSet (ℕ → Bool) :=
   Set.range (fun s : Σ n : ℕ, PrecisePrevision (Fin n → Bool) =>
     prefixTailFalseExtensionPrevision s.2)
 
@@ -5964,7 +5949,6 @@ theorem posteriorBernoulliMixture_processLaw_of_prefixCarrierRealization
     (posteriorBernoulliMixturePrefixProcessMarginalConsistent_analytic M k l hZ)
     hRealize
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- A single global carrier witness with the analytic posterior prefix
 marginals implies the stronger canonical finite-joint realization predicate. -/
 theorem posteriorBernoulliMixturePrefixProcess_jointPrevisionsRealizedInCarrier_of_carrierWitness
@@ -6021,8 +6005,8 @@ theorem posteriorBernoulliMixture_processLaw_of_prefixCarrierWitness
     PosteriorBernoulliMixtureProcessLaw M k l hZ := by
   rcases hWitness with ⟨P, _hPcarrier, hPmarg⟩
   let carrier' : CredalPrevisionSet (ℕ → Bool) := ({P} : CredalPrevisionSet (ℕ → Bool))
-  letI : TopologicalSpace (PrecisePrevision (ℕ → Bool)) := ⊥
-  letI : DiscreteTopology (PrecisePrevision (ℕ → Bool)) :=
+  let : TopologicalSpace (PrecisePrevision (ℕ → Bool)) := ⊥
+  let : DiscreteTopology (PrecisePrevision (ℕ → Bool)) :=
     discreteTopology_bot (PrecisePrevision (ℕ → Bool))
   have hCompact : IsCompact carrier' := by
     exact isCompact_singleton
@@ -6231,7 +6215,7 @@ instance bernoulliMixtureCanonicalProcessMeasure_isProbability
   unfold bernoulliMixtureCanonicalProcessMeasure
   infer_instance
 
-private theorem bernoulliMixtureCanonical_coordProcess_measurable :
+theorem bernoulliMixtureCanonical_coordProcess_measurable :
     ∀ i : ℕ, Measurable (coordProcess i) := by
   intro i
   exact measurable_pi_apply (a := i)
@@ -6305,15 +6289,13 @@ theorem externalPathLawPrefixPrevision_eq_bernoulliMixturePrefixPrevision_of_rep
   ext Y
   unfold externalPathLawPrefixPrevision
   let path : Measure (ℕ → Bool) := Exchangeability.pathLaw (α := Bool) μ X
-  haveI : IsProbabilityMeasure path := by
+  have : IsProbabilityMeasure path := by
     dsimp [path, Exchangeability.pathLaw]
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_pi_lambda _ fun i => hX i).aemeasurable)
+    infer_instance
   let μprefix : Measure (Fin n → Bool) :=
     Measure.map (Exchangeability.prefixProj (α := Bool) n) path
-  haveI : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+  have : IsProbabilityMeasure μprefix :=
+    inferInstance
   have hprefix :
       μprefix = Measure.map (fun ω => fun i : Fin n => X i.val ω) μ := by
     dsimp [μprefix, path]
@@ -6327,7 +6309,7 @@ theorem externalPathLawPrefixPrevision_eq_bernoulliMixturePrefixPrevision_of_rep
         μ {ω | ∀ i : Fin n, X i.val ω = xs i} := by
     rw [hprefix]
     rw [Measure.map_apply
-      (measurable_pi_lambda _ fun i : Fin n => hX i.val)
+      (Measurable.of_eval fun i : Fin n => hX i.val)
       (measurableSet_singleton xs)]
     congr 1
     ext ω
@@ -6901,7 +6883,6 @@ def BernoulliMixtureAnalyticPrefixProcessWitness
       (bernoulliMixturePrefixProcessCylinderSystem.marginalPrevision n P) X =
         (bernoulliMixturePrefixLaw_analytic M n).toPrecisePrevision X
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- A zero-interior Bernoulli mixture has a raw all-gambles analytic prefix-process
 witness: the infinite process is the two-point mixture of the all-true and
 all-false paths, with weight determined by the one-bit true prefix. -/
@@ -6964,15 +6945,8 @@ theorem BernoulliMixtureAnalyticPrefixProcessWitness_of_zeroInteriorMixingMass
           (PrecisePrevision.dirac (allTruePrefix n))
           (PrecisePrevision.dirac (allFalsePrefix n))
           ht0 ht1 := by
-    change
-      bernoulliMixturePrefixProcessCylinderSystem.marginalPrevision n P =
-        PrecisePrevision.mix t
-          (PrecisePrevision.dirac (allTruePrefix n))
-          (PrecisePrevision.dirac (allFalsePrefix n))
-          ht0 ht1
     rw [ProjectiveCylinderSystem.marginalPrevision_mix]
     rw [hMarginalTrue, hMarginalFalse]
-    rfl
   have hLocalEq :
       bernoulliMixturePrefixProcessCylinderSystem.marginalPrevision n P =
         (bernoulliMixturePrefixLaw_analytic M n).toPrecisePrevision := by
@@ -7271,7 +7245,6 @@ theorem AnalyticMixingFamilyRawProcessCompatible_of_respectsLocalLower
     ImpreciseDeFinettiRawProcessCompatible_of_respectsLocalLower
       C (fun M _ n => bernoulliMixturePrefixLaw_analytic M n) hC L hL
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- If one admissible mixture has an all-gambles analytic prefix-process
 witness, then the whole analytic family lower envelope is raw-compatible. -/
 theorem AnalyticMixingFamilyRawProcessCompatible_of_mem_analyticPrefixProcessWitness
@@ -7356,8 +7329,7 @@ theorem not_AnalyticMixingFamilyRawProcessCompatible_of_positiveFirstTrueLowerEn
     exact hP (n + 1) (firstTruePrefixGamble n)
   have hLocalPos :
       0 < S.localLower (n + 1) (firstTruePrefixGamble n) := by
-    simpa [S, AnalyticMixingFamilyPositiveFirstTrueLowerEnvelope,
-      bernoulliMixturePrefixProcessLowerSpec_localLower_apply] using hPos n
+    exact hPos n
   have hMarginalPos :
       0 <
         (S.cylinders.marginalPrevision (n + 1) P)
@@ -8980,7 +8952,7 @@ theorem conditionedTailExternalBoolProcessLaw_realizes_posteriorBernoulliMixture
       (M.posteriorBernoulliMixture (countTrue obs) (countFalse obs) hZ)
       (conditionedTailExternalBoolProcessLaw M X μ hX hrep obs hZ) := by
   unfold conditionedTailExternalBoolProcessLaw
-  letI : IsProbabilityMeasure
+  let : IsProbabilityMeasure
       (BernoulliMixture.conditionedOnPrefixMeasure μ X obs) :=
     BernoulliMixture.conditionedOnPrefixMeasure_isProbability M X μ hrep obs hZ
   exact
@@ -9517,8 +9489,8 @@ theorem posteriorBernoulliMixture_conditionedTail_processCarrier_of_prefixCarrie
       M obs hZ μ X hX hrep := by
   rcases hWitness with ⟨P, _hPcarrier, hPmarg⟩
   let carrier' : CredalPrevisionSet (ℕ → Bool) := ({P} : CredalPrevisionSet (ℕ → Bool))
-  letI : TopologicalSpace (PrecisePrevision (ℕ → Bool)) := ⊥
-  letI : DiscreteTopology (PrecisePrevision (ℕ → Bool)) :=
+  let : TopologicalSpace (PrecisePrevision (ℕ → Bool)) := ⊥
+  let : DiscreteTopology (PrecisePrevision (ℕ → Bool)) :=
     discreteTopology_bot (PrecisePrevision (ℕ → Bool))
   have hCompact : IsCompact carrier' := by
     exact isCompact_singleton

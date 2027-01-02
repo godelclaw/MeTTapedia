@@ -35,26 +35,33 @@ instance : DecidableRel sevenVertexSixteenWitness.Adj := by
   unfold sevenVertexSixteenWitness
   infer_instance
 
+-- Use the computable subtype enumerations consistently in degree formulas.
+instance : sevenVertexSixteenWitnessCompl.LocallyFinite :=
+  fun vertex => Subtype.fintype (Membership.mem (sevenVertexSixteenWitnessCompl.neighborSet vertex))
+
+instance : sevenVertexSixteenWitness.LocallyFinite :=
+  fun vertex => Subtype.fintype (Membership.mem (sevenVertexSixteenWitness.neighborSet vertex))
+
 /-- The isolated complement vertices in the concrete witness have degree `0`. -/
 theorem sevenVertexSixteenWitnessCompl_degree_inl (i : Fin 2) :
     sevenVertexSixteenWitnessCompl.degree (Sum.inl i) = 0 := by
-  fin_cases i <;> decide
+  fin_cases i <;> decide +kernel
 
 /-- The support-side complement vertices in the concrete witness have degree `2`. -/
 theorem sevenVertexSixteenWitnessCompl_degree_inr (i : Fin 5) :
     sevenVertexSixteenWitnessCompl.degree (Sum.inr i) = 2 := by
-  fin_cases i <;> decide
+  fin_cases i <;> decide +kernel
 
 /-- The concrete witness lives on seven vertices. -/
 theorem sevenVertexSixteenWitness_card :
     Fintype.card (Fin 2 ⊕ Fin 5) = 7 := by
-  decide
+  decide +kernel
 
 /-- The concrete witness complement has support of cardinality `5`. -/
 theorem sevenVertexSixteenWitnessCompl_card_support :
     Fintype.card sevenVertexSixteenWitnessCompl.support = 5 := by
   set_option maxRecDepth 10000 in
-    decide
+    decide +kernel
 
 /-- The complement support of the concrete witness is `2`-regular. -/
 theorem sevenVertexSixteenWitnessCompl_induce_support_isRegularOfDegree_two :
@@ -84,14 +91,14 @@ theorem sevenVertexSixteenWitness_compl_induce_support_isRegularOfDegree_two :
   | inl i =>
       exfalso
       have hdeg0 : (sevenVertexSixteenWitnessᶜ).degree (Sum.inl i) = 0 := by
-        fin_cases i <;> decide
+        fin_cases i <;> decide +kernel
       exact
         ((SimpleGraph.degree_eq_zero_iff_notMem_support
           (G := sevenVertexSixteenWitnessᶜ) (v := Sum.inl i)).mp hdeg0) hx
   | inr i =>
       rw [SimpleGraph.degree_induce_support]
       change (sevenVertexSixteenWitnessᶜ).degree (Sum.inr i) = 2
-      fin_cases i <;> decide
+      fin_cases i <;> decide +kernel
 
 /-- The concrete witness is `K₅`-free. -/
 theorem sevenVertexSixteenWitness_cliqueFree_five :
@@ -99,13 +106,13 @@ theorem sevenVertexSixteenWitness_cliqueFree_five :
   set_option maxRecDepth 10000 in
     intro s
     revert s
-    decide
+    decide +kernel
 
 /-- The concrete witness has exactly sixteen edges. -/
 theorem sevenVertexSixteenWitness_card_edgeFinset :
     sevenVertexSixteenWitness.edgeFinset.card = 16 := by
   set_option maxRecDepth 10000 in
-    decide
+    decide +kernel
 
 /-- The concrete witness is not `4`-colorable.
 
@@ -116,9 +123,19 @@ theorem sevenVertexSixteenWitness_not_colorable_four :
   refine
     not_colorable_four_of_two_compl_degree_eq_zero_card_support_eq_five_and_induce_support_isRegularOfDegree_two
       (G := sevenVertexSixteenWitness) (u := Sum.inl 0) (v := Sum.inl 1) ?_ ?_ ?_ ?_ ?_
-  · decide
-  · simpa [sevenVertexSixteenWitness] using sevenVertexSixteenWitnessCompl_degree_inl 0
-  · simpa [sevenVertexSixteenWitness] using sevenVertexSixteenWitnessCompl_degree_inl 1
+  · decide +kernel
+  · apply (SimpleGraph.degree_eq_zero_iff_notMem_support
+      (G := sevenVertexSixteenWitnessᶜ) (v := Sum.inl 0)).2
+    simpa only [sevenVertexSixteenWitness, compl_compl] using
+      (SimpleGraph.degree_eq_zero_iff_notMem_support
+        (G := sevenVertexSixteenWitnessCompl) (v := Sum.inl 0)).1
+        (sevenVertexSixteenWitnessCompl_degree_inl 0)
+  · apply (SimpleGraph.degree_eq_zero_iff_notMem_support
+      (G := sevenVertexSixteenWitnessᶜ) (v := Sum.inl 1)).2
+    simpa only [sevenVertexSixteenWitness, compl_compl] using
+      (SimpleGraph.degree_eq_zero_iff_notMem_support
+        (G := sevenVertexSixteenWitnessCompl) (v := Sum.inl 1)).1
+        (sevenVertexSixteenWitnessCompl_degree_inl 1)
   · simpa [sevenVertexSixteenWitness] using sevenVertexSixteenWitnessCompl_card_support
   · exact sevenVertexSixteenWitness_compl_induce_support_isRegularOfDegree_two
 

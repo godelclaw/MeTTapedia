@@ -76,9 +76,10 @@ theorem continuous_depletedForcingEnvelope (chi : Wavevector → ℂ)
   have hE := SpectralCommutatorEnvelope.continuous_envelope _ _ _ epsilon heps
     (PancakeMaterialDiffusionBudget.continuous_strain modes (filteredVelocity chi u))
     (continuous_nonviscousRemainder chi modes outputs u) hw
+  have hstretchingContinuous := hw.inner (𝕜 := ℝ) ((continuous_fullStrainOperator u hu).clm_apply hw)
   exact (hE.add (continuous_const.mul ((continuous_residual chi modes u hu).inner
     (continuous_strainMismatch chi modes u hu)))).add
-    (continuous_const.mul (hw.inner ((continuous_fullStrainOperator u hu).clm_apply hw)))
+    (continuous_const.mul hstretchingContinuous)
 
 theorem continuous_depletedForcingEnvelope_spaceTime {nu T B : ℝ} {u₀ : FourierVelocity}
     (s : LocalInfiniteVelocitySolution nu u₀ T B)
@@ -98,9 +99,10 @@ theorem continuous_depletedForcingEnvelope_spaceTime {nu T B : ℝ} {u₀ : Four
     chi C hchi modes outputs
   have hF := continuous_fullStrainOperator_parametric _ hc g hSum (fun t ↦ hu t t.2)
   have hE := SpectralCommutatorEnvelope.continuous_envelope _ _ _ epsilon heps hS hR hw
+  have hstretchingContinuous := hw.inner (𝕜 := ℝ) (hF.clm_apply hw)
   exact (hE.add (continuous_const.mul ((continuous_residual_spaceTime s g hSum hu chi modes).inner
     (continuous_strainMismatch_spaceTime s g hSum hu chi modes)))).add
-    (continuous_const.mul (hw.inner (hF.clm_apply hw)))
+    (continuous_const.mul hstretchingContinuous)
 
 theorem integral_materialRate_add_residual_le
     (chi : Wavevector → ℂ) (modes outputs : Finset Wavevector) (u : FourierVelocity)
@@ -117,9 +119,10 @@ theorem integral_materialRate_add_residual_le
   have hR : Integrable (depletedForcingEnvelope chi modes outputs u delta epsilon) :=
     (continuous_depletedForcingEnvelope chi modes outputs u hu1 delta epsilon heps).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
+  have hsum := hF.fun_add hz
   have h := integral_laplacian_diffusion_energy_paid modes chi u hu
     (fun x ↦ materialRate chi modes outputs u delta nu x + ‖residual chi modes u x‖ ^ 2)
-    (depletedForcingEnvelope chi modes outputs u delta epsilon) delta nu hd hnu (hF.add hz) hR
+    (depletedForcingEnvelope chi modes outputs u delta epsilon) delta nu hd hnu hsum hR
     (Filter.Eventually.of_forall (materialRate_depleted_le chi modes outputs u delta nu epsilon heps))
   rw [integral_add hF hz] at h
   exact h

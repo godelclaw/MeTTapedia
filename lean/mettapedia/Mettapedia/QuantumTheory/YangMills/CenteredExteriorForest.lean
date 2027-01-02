@@ -260,8 +260,8 @@ theorem forest (r : Box n → Rank) (h : ∀ x, U (A.selected r x).val = 1) :
   let S : Set (Box (dilate k n)) := {v | v ∉ box R o}
   have travel (x : Box (dilate k n)) (hx : x ∉ box R o) :
       ∃ u m, u ∉ box R (parent k n o) ∧ m ≤ A.rank x ∧ FixedPath S U m x (anchor k n u) := by
-    induction hn : A.rank x using Nat.strong_induction_on generalizing x with
-    | h d ih =>
+    induction hn : A.rank x using Nat.strongRecOn generalizing x with
+    | ind d ih =>
       by_cases hr : retained k R o x
       · obtain ⟨u,hu,rfl⟩ := hr
         exact ⟨u,0,hu,Nat.zero_le _,.start hx⟩

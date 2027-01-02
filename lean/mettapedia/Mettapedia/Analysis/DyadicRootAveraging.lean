@@ -107,7 +107,7 @@ theorem filter_sq_bounds (J : ℕ) (z : ℕ → ℂ)
     (hprincipal : ∀k,0≤(z (k+1)).re) : 1/4≤‖filter z J‖^2 ∧ ‖filter z J‖^2≤1 := by
   have hu : ‖filter z J‖^2≤1 := by
     rw [filter,norm_prod,←prod_pow]
-    exact prod_le_one (fun k _=>sq_nonneg _) (fun k _=>by rw [norm_mean_sq (hunit (k+1))];exact (meanSquare_bounds (hunit (k+1))).2)
+    exact prod_le_one₀ (fun k _=>sq_nonneg _) (fun k _=>by rw [norm_mean_sq (hunit (k+1))];exact (meanSquare_bounds (hunit (k+1))).2)
   refine ⟨?_,hu⟩
   cases J with
   | zero=>norm_num [filter_zero]
@@ -265,7 +265,7 @@ theorem continuedFilter_norm_le (q : ℕ → ℂ) (hunit : ∀k,‖q k‖=1)
     linarith [hn k,radialRadius_ge_one hδ k]
   calc
     _=∏k∈range J,‖(1+perturbedPhase q t (k+1))/2‖:=by rw [continuedFilter,filter,norm_prod]
-    _≤radialProduct (radialRadius δ) J:=prod_le_prod (fun _ _=>norm_nonneg _) (fun k _=>hstep (k+1))
+    _≤radialProduct (radialRadius δ) J:=prod_le_prod₀ (fun _ _=>norm_nonneg _) (fun k _=>hstep (k+1))
     _≤radialRadius δ 0:=radialProduct_le _ (radialRadius_ge_one hδ) (radialRadius_square δ) J
     _=Real.exp δ:=by simp [radialRadius]
 

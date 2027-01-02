@@ -142,11 +142,16 @@ variable [Fintype X]
 
 def density (s : ℝ) : C(Field X SU2 × Field Y SU2, ℝ) :=
   ⟨fun p => ∏ l, rho s (B.center p.2 l) (p.1 l), by
-    apply continuous_finsetProd
-    intro l _
-    exact continuous_rho.comp
-      ((continuous_const.prodMk ((continuous_mean B.fine B.k (B.anchor l.1)
-        (l.2,false)).comp continuous_snd)).prodMk ((continuous_apply l).comp continuous_fst))⟩
+    have hc (l : X × Axis) : Continuous (fun p : Field X SU2 × Field Y SU2 =>
+        rho s (B.center p.2 l) (p.1 l)) := by
+      have hm : Continuous (fun p : Field X SU2 × Field Y SU2 => B.center p.2 l) :=
+        (continuous_mean B.fine B.k (B.anchor l.1) (l.2,false)).comp continuous_snd
+      have hu : Continuous (fun p : Field X SU2 × Field Y SU2 => p.1 l) :=
+        (continuous_apply l).comp continuous_fst
+      have h := continuous_rho.comp (((continuous_const (y := s)).prodMk hm).prodMk hu)
+      exact h
+    have h := continuous_finsetProd (Finset.univ : Finset (X × Axis)) fun l _ => hc l
+    exact h⟩
 
 theorem density_pos (s : ℝ) (p : Field X SU2 × Field Y SU2) :
     0 < B.density s p := prod_pos fun _ _ => rho_pos _ _ _

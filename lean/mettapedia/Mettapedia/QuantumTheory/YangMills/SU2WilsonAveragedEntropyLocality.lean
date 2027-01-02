@@ -156,7 +156,7 @@ theorem entropy_mark_local (n j : ℕ) (α : ℝ) (b : ℕ → Fin 4 → Circle)
     have hh:=he x (by change dist (origin n j i) (origin n j x)≤(N:ℝ)*4 at hx;linarith only [hx]) y
     simp only [FiniteRangeLogDet.step,Matrix.sub_apply,Matrix.smul_apply,hh]
   simp only [logPolynomial,Matrix.sub_apply,Matrix.sum_apply,Matrix.smul_apply]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x - y) rfl ?_
   apply sum_congr rfl
   intro k hk
   rw [pow_row_eq_of_local_rows _ _ (by norm_num : (0:ℝ)≤4) hp i N hs (k+1)

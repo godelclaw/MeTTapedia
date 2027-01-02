@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationSourceVariable
-import Mettapedia.GSLT.LanguageDef.CostRestorationBoundaryVariable
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanProvenancedReification
-import Mettapedia.GSLT.LanguageDef.CostStaticRootView
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationSourceVariable
+public import Mettapedia.GSLT.LanguageDef.CostRestorationBoundaryVariable
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanProvenancedReification
+public import Mettapedia.GSLT.LanguageDef.CostStaticRootView
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
 
 /-!
 # Restoration of membership-certified static free variables
@@ -19,6 +21,9 @@ and unambiguous static decomposition identifies the two independently built
 child normal forms.  The resulting complete semantic-key equality places both
 endpoint spellings in one slot of the common restoration cospan.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -145,7 +150,7 @@ theorem normalizedBoundaryResolved_normal_eq_of_name_eq
 apex after semantic-atom reification.  The source namespace uses the generic
 authored-variable theorem; the boundary namespace uses collision-free raw
 boundary identity plus rho's unambiguous child normalization. -/
-noncomputable def memberFVar_commonRestorationApex
+theorem memberFVar_commonRestorationApex
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -358,7 +363,7 @@ noncomputable def memberFVar_commonRestorationApex
 depth-indexed semantic-leaf callback used by source-frame canonicalization.
 The ordering keys are irrelevant at a free-variable root; all semantic content
 comes from the uniform common-restoration apex above. -/
-noncomputable def memberFVar_sourcePatternLeafAligned
+theorem memberFVar_sourcePatternLeafAligned
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -432,13 +437,13 @@ noncomputable def memberFVar_sourcePatternLeafAligned
           rightTrees leftEnvironment rightEnvironment name leftMembership
             rightMembership rhoReflectivePresentation depth)
   simpa [relation, cospan, mapPattern,
-    CostStaticBinderThinning.thickenAmbientBVars] using restores
+    CostStaticTypeThinning.thickenAmbientBVars_fvar] using restores
 
 /-- Rho source-frame alignment from a raw stop descent, with every rigid
 free-variable callback discharged internally.  The caller is responsible
 only for provenance-bearing plan stops; arbitrary or one-sided names are not
 part of the interface. -/
-noncomputable def reifiedSourceAlignment_of_rawAlignment
+theorem reifiedSourceAlignment_of_rawAlignment
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)

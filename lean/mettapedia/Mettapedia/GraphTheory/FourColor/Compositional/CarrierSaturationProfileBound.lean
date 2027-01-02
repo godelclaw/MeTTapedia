@@ -82,9 +82,9 @@ theorem exists_connectedCarrierCut_at_commonRoot
     hcut bound hboundary hprefixLarge hsuffixLarge
   have hrootCut := carrierPrefixExteriorComponent_mono hG sigma hSigma site
     hcutAnchor outsideRoot hrootAnchor
-  have hsideConnected : (G.induce raw.side).Connected := by
+  have hsideConnected : (G.induce {vertex | raw.side vertex}).Connected := by
     change (G.induce
-      (carrierPrefixReturnSaturation hG sigma hSigma site cut)).Connected
+      {v | carrierPrefixReturnSaturation hG sigma hSigma site cut v}).Connected
     exact induce_carrierPrefixReturnSaturation_connected
       hG sigma hSigma site cut hcut
   have hsupportCut : ∀ vertex, vertex ∈ outsideCycle.support →

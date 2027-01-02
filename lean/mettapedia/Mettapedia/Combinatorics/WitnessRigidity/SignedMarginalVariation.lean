@@ -30,7 +30,7 @@ theorem upper (d : V → A) (F : Visible V) (w : (V → A) → ℤ) :
     variation (project d F w) ≤ price F * variation w := by
   rw [formula]
   unfold variation price
-  simp only [sum_apply,sum_mul]
+  simp only [Finset.sum_apply,sum_mul]
   apply le_trans (sum_le_sum (fun _ _ => abs_sum_le_sum_abs _ _))
   rw [sum_comm]
   apply sum_le_sum
@@ -59,7 +59,7 @@ theorem injective (h : ∀ i, a i ≠ d i) : Function.Injective (reset d a) := b
 
 theorem coefficient_at (h : ∀ i, a i ≠ d i) (F : Visible V) (s : Finset V) :
     project d F (atom a) (reset d a s) = coefficient F s := by
-  rw [formula,sum_apply,sum_eq_single s]
+  rw [formula,Finset.sum_apply,sum_eq_single s]
   · simp [restrict_atom,atom]
   · intro t _ ht
     have ne := mt (injective h).eq_iff.mp ht.symm

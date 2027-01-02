@@ -340,7 +340,7 @@ lemma hasDerivAt_cutoffKernelJet (s δ : ℝ) (q : ℍ) (k : ℕ) (hk : k<4)
       (mark s 1 q (flow a 0*v)) := by
     simpa only [flow_zero,one_mul] using
       hasDerivAt_weightedScalarJet (-(s*δ)⁻¹) (‖q‖/δ-1) k hk (mark s 1 q v)
-  have hh:=(hf.comp (0:ℝ) hd).div_const (Z s q)
+  have hh := (hf.comp (0:ℝ) (h := fun t => mark s 1 q (flow a t*v)) hd).div_const (Z s q)
   convert! hh using 1
   unfold cutoffKernelJet
   ring
@@ -683,8 +683,11 @@ lemma continuous_cutoffKernelJet_joint (s δ : ℝ) (k : ℕ) (hk : k≤4) :
   · have hc : Continuous (fun z : ℍ×SU2 => (‖z.1‖/δ-1,mark s 1 z.1 z.2)) := by
       unfold mark pairing
       fun_prop
-    exact (continuous_weightedScalarJet_joint (-(s*δ)⁻¹) k hk).comp hc
-  · exact continuous_Z.comp (continuous_const.prodMk continuous_fst)
+    have h := (continuous_weightedScalarJet_joint (-(s*δ)⁻¹) k hk).comp hc
+    exact h
+  · have h := continuous_Z.comp (show Continuous (fun z : ℍ × SU2 => (s, z.1)) from
+      continuous_const.prodMk continuous_fst)
+    exact h
   · intro z;exact (Z_pos s z.1).ne'
 
 lemma continuous_cutoff_response4_joint (s δ : ℝ) (a b c d : Frame) :

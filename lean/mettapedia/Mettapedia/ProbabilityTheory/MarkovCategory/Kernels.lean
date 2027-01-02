@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.MarkovCategory
-import Mathlib.Probability.Kernel.Composition.Comp
+module
+
+public import Mettapedia.ProbabilityTheory.MarkovCategory
+public import Mathlib.Probability.Kernel.Composition.Comp
 
 /-!
 # Kernel Instance for `MarkovCategoryCore`
@@ -8,6 +10,8 @@ This file instantiates `MarkovCategoryCore` for measurable spaces with
 Markov kernels as morphisms.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 noncomputable section
@@ -15,7 +19,7 @@ noncomputable section
 namespace Mettapedia.ProbabilityTheory
 
 open MeasureTheory
-open ProbabilityTheory
+open _root_.Mettapedia.ProbabilityTheory
 
 /-- Object type for the kernel Markov-category core: measurable spaces
 packaged as `MeasCat` objects. -/

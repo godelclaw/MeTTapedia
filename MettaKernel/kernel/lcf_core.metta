@@ -20,7 +20,12 @@
 ; Thm, and (b) each rule being sound -- which is why the trusted core is tiny +
 ; audited (a separate Lean reference spec will PROVE the rules sound).
 ;
-; Run:  lean/externals/CeTTa/cetta lcf_core.metta
+; Source anchors: LCF/HOL primitive-rule discipline and standard equality/
+; implication rules; this file is a runnable seed for the corresponding
+; curriculum HOL/LCF rows.  DIVERGES: untyped MeTTa cannot enforce theorem
+; abstraction, so the trust boundary is documented rather than hidden.
+;
+; Run:  cetta lcf_core.metta
 ; ============================================================================
 
 ; ---- hypothesis lists (HCons/HNil of Prop) ---------------------------------

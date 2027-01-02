@@ -1,10 +1,16 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.Substitution
-import MettaHyperonFull.Proofs.TypeInferenceFreshening
-import MettaHyperonFull.Proofs.TypeSoundness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.Substitution
+public import MettaHyperonFull.Proofs.TypeInferenceFreshening
+public import MettaHyperonFull.Proofs.TypeSoundness
+import all Init.Data.Repr
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Expected-return bindings must remain public
@@ -79,13 +85,13 @@ private theorem merge_public :
     Metta.Bindings.lookupVal, Metta.Bindings.addValRaw,
     Metta.Bindings.removeVal]
 
-private def selectedWithPublicBinding : SelectedFunctionType :=
+def selectedWithPublicBinding : SelectedFunctionType :=
   { functionType := .expr [.sym "->", .sym "Atom", .sym "B"]
     argumentTypes := [.sym "Atom"]
     returnType := .sym "B"
     typeBindings := [.val "t" (.sym "B")] }
 
-private def selectedWithPrivateBinding : SelectedFunctionType :=
+def selectedWithPrivateBinding : SelectedFunctionType :=
   { functionType := .expr [.sym "->", .sym "Atom", .sym "B"]
     argumentTypes := [.sym "Atom"]
     returnType := .sym "B"
@@ -138,13 +144,13 @@ private theorem restrict_public_with_private :
     Metta.Bindings.lookupVal, Metta.Bindings.addValRaw,
     Metta.Bindings.removeVal]
 
-private def echoExpected
+def echoExpected
     (st : St) (bindings : Metta.Bindings) (atom : Metta.Atom)
     (_expected : Metta.Atom) :
     List (Metta.Atom × Metta.Bindings) × St :=
   ([(atom, bindings)], st)
 
-private def emitUnresolvedT
+def emitUnresolvedT
     (st : St) (_application : Metta.Atom) :
     List (Metta.Atom × Metta.Bindings) × St :=
   ([(.var "t", [])], st)
@@ -196,17 +202,12 @@ theorem selected_public_binding_is_not_seeded_into_evaluation :
         resolveAtom ([] : Metta.Bindings) 1 (.var "t") = .var "t" := by
       simp [resolveAtom, instantiate_nil]
     simp [restrictBnd, restrictBndRaw, resolveEmpty, Metta.Bindings.merge]
-  have emptyRetention :
-      restrictBnd
-          (expectedApplicationRetentionScope [] [(.var "t" : Metta.Atom)])
-          [] = [] := by
-    simpa [expectedApplicationRetentionScope, variableVars] using
-      emptyRestriction
   simp [evaluateExpectedApplication, evaluateExpectedApplicationFrom,
-    policies, returnsNotAtom,
+    expectedApplicationRetentionScope, policies, returnsNotAtom,
     echoExpected, emitUnresolvedT, instantiate_nil, variableNotSelf,
     variableNotError, variableNotNotReducible, variableNotApplication,
-    emptyRetention]
+    emptyA,
+    variableVars, emptyRestriction, emptyMerge]
 
 /-- POSITIVE repair canary: the expected-return assignment visible in the
 post-instantiation expression/expected scope becomes the initial application
@@ -215,7 +216,7 @@ theorem selected_public_binding_is_seeded_into_expected_application :
     selectedApplicationInitialBindings []
       (.expr [.sym "f", .var "t"]) (.var "t")
       selectedWithPublicBinding = [[.val "t" (.sym "B")]] := by
-  rw [selectedApplicationInitialBindings, selectedApplicationVisibleBindings,
+  rw [selectedApplicationInitialBindings, selectedApplicationInitialBindingsFromTheory,
     visibleScope_eq]
   change
     Metta.Bindings.merge []
@@ -230,20 +231,20 @@ theorem selected_private_binding_does_not_leak_into_expected_application :
       (selectedApplicationInitialBindings []
         (.expr [.sym "f", .var "t"]) (.var "t")
         selectedWithPrivateBinding).flatten := by
-  rw [selectedApplicationInitialBindings, selectedApplicationVisibleBindings,
+  rw [selectedApplicationInitialBindings, selectedApplicationInitialBindingsFromTheory,
     visibleScope_eq, restrict_public_with_private, merge_public]
   simp
 
-private def selectedWithPublicPrivateAlias : SelectedFunctionType :=
+def selectedWithPublicPrivateAlias : SelectedFunctionType :=
   { functionType := .expr [.sym "->", .var "####u#0"]
     argumentTypes := []
     returnType := .var "####u#0"
     typeBindings := [.eq "t" "####u#0"] }
 
-private def liveCollisionRawArrow : Metta.Atom :=
+def liveCollisionRawArrow : Metta.Atom :=
   .expr [.sym "->", .var "u"]
 
-private def liveCollisionEnv : MinEnv :=
+def liveCollisionEnv : MinEnv :=
   MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "f", liveCollisionRawArrow]] []
 
@@ -401,7 +402,7 @@ theorem ground_expected_application_seed_is_neutral :
       expectedApplicationVisibleScope
         (.expr [.sym "f", .sym "a"]) (.sym "B") = [] := by
     simp [expectedApplicationVisibleScope, Metta.Atom.vars]
-  rw [selectedApplicationInitialBindings, selectedApplicationVisibleBindings,
+  rw [selectedApplicationInitialBindings, selectedApplicationInitialBindingsFromTheory,
     hscope]
   change
     Metta.Bindings.merge []

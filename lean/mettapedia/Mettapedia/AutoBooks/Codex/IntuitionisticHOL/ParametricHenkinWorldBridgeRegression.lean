@@ -1,9 +1,13 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ParametricHenkinWorldBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ParametricHenkinWorldBridge
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ParametricHenkinWorldBridgeRegression
 
 open Mettapedia.Logic.HOL
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open CompletenessFrontier
 open CertifiedHeadPriorityCompletion
 open ClosedTermCanonicalWorldModel

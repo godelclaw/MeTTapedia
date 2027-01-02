@@ -54,7 +54,7 @@ theorem contDiff_previousAction (s : ℝ) (M : ι → ℍ) : ContDiff ℝ 2 (pre
   unfold previousAction
   apply ContDiff.sum
   intro i _
-  exact contDiff_const.sub (contDiff_const.mul ((contDiff_apply ℝ ℍ i).inner ℝ contDiff_const))
+  exact contDiff_const.sub (contDiff_const.mul ((contDiff_apply ℝ (fun _ => ℍ) i).inner ℝ contDiff_const))
 
 theorem contDiff_incomingAction (s : ℝ) (A B : ι → SU2) (v : SU2) :
     ContDiff ℝ 2 (incomingAction s A B v) := by
@@ -182,9 +182,11 @@ theorem continuous_rowScore (H : (ι → ℍ) → ℝ) (hH : ContDiff ℝ 2 H)
     ((hH.differentiable (by norm_num) _).hasFDerivAt.comp_hasDerivAt 0
       (hasDerivAt_quaternionMotion r hr 0 x)).deriv
   rw [funext he]
-  exact ((hH.continuous_fderiv (by norm_num)).comp
-    ((continuous_quaternionMotion r hr).comp (continuous_const.prodMk continuous_id))).clm_apply
-    ((continuous_quaternionVelocity r hr).comp (continuous_const.prodMk continuous_id))
+  have h0 : Continuous (fun x : ι → SU2 => ((0:ℝ),x)) := continuous_const.prodMk continuous_id
+  have h := ((hH.continuous_fderiv (by norm_num)).comp
+    ((continuous_quaternionMotion r hr).comp h0)).clm_apply
+    ((continuous_quaternionVelocity r hr).comp h0)
+  exact h
 
 /-- Haar integration by parts with both adjacent terms, at fixed row
 parameters. The mark is any smooth function of the crossing quaternions. -/
@@ -295,8 +297,15 @@ def rowPinPotentialBudget (A B : ι → SU2) (v : SU2) (M : ι → ℍ) (x : ι 
 theorem continuous_rowPinPotentialBudget (A B : ι → SU2) (v : SU2) (M : ι → ℍ) :
     Continuous (rowPinPotentialBudget A B v M) := by
   unfold rowPinPotentialBudget
-  simp only [SU2WilsonBlockIntegration.Thermal.potential_eq, scalar_eq_quaternion_re]
-  fun_prop
+  apply continuous_finsetSum
+  intro i _
+  have hx : Continuous (fun x : ι → SU2 => x i) := continuous_apply i
+  have hl := potential.continuous.comp ((hx.const_mul (A i)).mul_const v⁻¹)
+  have hr := potential.continuous.comp ((hx.mul_const (B i)).mul_const v⁻¹)
+  have hq := (continuous_quaternion.comp hx).inner (continuous_const (y := M i)) (𝕜 := ℝ)
+  have h := ((continuous_const (y := 6 * (potential (A i) + potential (B i)))).add
+    ((hl.add hr).const_mul (4:ℝ))).add (((continuous_const (y := (1:ℝ))).sub hq).const_mul (2:ℝ))
+  exact h
 
 theorem rowPinDefect_le_potentials (A B : ι → SU2) (v : SU2) (M : ι → ℍ)
     (hM : ∀ i, ‖M i‖ ≤ 1) (x : ι → SU2) :
@@ -664,7 +673,8 @@ theorem rowPinMean_abs_sub_affine_le {s : ℝ} (hs : 0 ≤ s) (A B : ι → SU2)
   have hF : Continuous F := by
     have hm := (contDiff_rowCenter A B).continuous.comp
       (continuous_pi (fun i => continuous_quaternion.comp (continuous_apply i)))
-    exact continuous_const.mul (continuous_const.inner hm)
+    have h := ((continuous_const (y := quaternion v * imaginary a)).inner hm (𝕜 := ℝ)).const_mul (-s)
+    exact h
   have hQ : Continuous Q := continuous_rowPinDefect A B v M
   have iR := CompactTransferGap.IntegralKernel.integrable_continuous_fun ν hR
   have iF := CompactTransferGap.IntegralKernel.integrable_continuous_fun ν hF
@@ -792,7 +802,7 @@ theorem rowWeight_eq_wilson_row (s : ℝ) (U : Field n) (X : Field (doubleIndex 
       (∏ ε : CrossingOffset l.2, rho s (mean Y (crossingLink l ε)) (X (crossingLink l ε)))*
         rho s (mean X l) (U l) := by
   rw [rowWeight_eq, rowCenter_eq_mean]
-  congr 1
+  refine congrArg₂ (fun x y : ℝ => x * y) ?_ rfl
   apply prod_congr rfl
   intro ε _
   simpa only [previousCenters, rowCrossings, gaugeFix, gaugeAct] using
@@ -841,7 +851,7 @@ theorem normalizedWilsonRows_eq_pi (s : ℝ) (U : Field n) (X : Field (doubleInd
   rw [Mettapedia.ProbabilityTheory.ConditionalMoments.tilted_sum_pi
     (fun l : Link 4 n => (volume : Measure (CrossingOffset l.2 → SU2)))
     (fun l x => Real.log (W l x))]
-  congr 1
+  refine congrArg (fun μ : (l : Link 4 n) → Measure (CrossingOffset l.2 → SU2) => Measure.pi μ) ?_
   funext l
   exact (normalizedLaw_eq_tilted_log volume (W l) (hW l)).symm
 

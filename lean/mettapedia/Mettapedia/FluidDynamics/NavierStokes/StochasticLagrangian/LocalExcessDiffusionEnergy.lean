@@ -163,11 +163,9 @@ theorem integral_limitingDiffusionCost_le_half_residual_add_excessCost
       (HasCompactSupport.of_compactSpace _)
   have he := integrable_excessCost chi modes u hu delta nu hd hnu
   have h := integral_mono (integrable_limitingDiffusionCost chi modes u hu delta nu)
-    ((hr.const_mul (1 / 2 : ℝ)).add he) (fun x ↦ by
-      simpa only [Pi.add_apply, div_eq_mul_inv, one_div, one_mul, mul_comm] using
+    ((hr.const_mul (1 / 2 : ℝ)).fun_add he) (fun x ↦ by
+      simpa only [div_eq_mul_inv, one_div, one_mul, mul_comm] using!
         limitingDiffusionCost_le_half_residual_add_excessCost chi modes u delta nu x)
-  change (∫ x : T3, limitingDiffusionCost chi modes u delta nu x) ≤
-    ∫ x : T3, (1 / 2 : ℝ) * ‖residual chi modes u x‖ ^ 2 + excessCost chi modes u delta nu x at h
   rw [integral_add (hr.const_mul (1 / 2 : ℝ)) he, integral_const_mul] at h
   exact h
 

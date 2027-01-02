@@ -1,5 +1,8 @@
 import FourColor.Curriculum.Actual.SevenVertexCycles
 
+-- Preserve the established uniform graph assumptions.
+set_option linter.unusedSectionVars false
+
 namespace FourColor.Curriculum.Actual
 
 section Generic
@@ -90,7 +93,7 @@ theorem exists_component_card_three_or_seven_of_card_eq_seven_of_isRegularOfDegr
       calc
         d.supp.ncard ≤ (Set.univ \ c.supp).ncard := Set.ncard_le_ncard hdsubset
         _ = 2 := by
-          rw [Set.ncard_diff (show c.supp ⊆ (Set.univ : Set V) by intro x hx; simp)]
+          rw [Set.ncard_sdiff (show c.supp ⊆ (Set.univ : Set V) by intro x hx; simp)]
           simp [Set.ncard_univ, Nat.card_eq_fintype_card, hcard, hc5]
     have hdge3 : 3 ≤ d.supp.ncard :=
       connectedComponent_ncard_ge_three_of_isRegularOfDegree_two hreg d

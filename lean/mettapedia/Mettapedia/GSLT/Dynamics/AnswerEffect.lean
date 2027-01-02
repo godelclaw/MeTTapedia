@@ -1,8 +1,10 @@
-import Mathlib.Data.Finset.Functor
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Multiset.Bind
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mathlib.Data.Finset.Functor
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Multiset.Bind
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Answer effects and their information-preserving maps
@@ -19,7 +21,7 @@ idempotent.  Those are separate profile properties:
 * multisets forget order but retain occurrence multiplicity;
 * finite support forgets both order and duplicate occurrences.
 
-`Morphism` is the translation contract between answer profiles.  It preserves
+`Morphism` is the translation law between answer profiles.  It preserves
 empty choice, finite choice, singleton answers, and bind.  Thus a morphism
 commutes with arbitrary Kleisli composition, not only with one isolated query.
 
@@ -32,6 +34,8 @@ List -> Multiset -> Finset
 is constructed below.  Both arrows preserve answer-effect structure, while
 negative theorems state exactly what they forget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.AnswerEffects
 
@@ -213,7 +217,7 @@ noncomputable def supportEffect : AnswerEffect.{u} := by
     { Carrier := Finset
       pure := fun value => {value}
       empty := Finset.empty
-      choice := fun first second => Union.union first second
+      choice := fun first second => first ∪ second
       bind := fun answers next => answers.biUnion next
       pure_bind := by
         intros
@@ -273,13 +277,13 @@ theorem support_choice_commutative : supportEffect.ChoiceCommutative := by
   classical
   intro alpha
   change forall first second : Finset alpha,
-    Union.union first second = Union.union second first
+    first ∪ second = second ∪ first
   exact fun first second => Finset.union_comm first second
 
 theorem support_choice_idempotent : supportEffect.ChoiceIdempotent := by
   classical
   intro alpha
-  change forall answers : Finset alpha, Union.union answers answers = answers
+  change forall answers : Finset alpha, answers ∪ answers = answers
   exact Finset.union_idempotent
 
 theorem support_bind_distributes_choice : supportEffect.BindDistributesChoice := by
@@ -288,8 +292,8 @@ theorem support_bind_distributes_choice : supportEffect.BindDistributesChoice :=
   change forall (answers : Finset alpha)
     (first second : alpha -> Finset beta),
     answers.biUnion
-        (fun answer => Union.union (first answer) (second answer)) =
-      Union.union (answers.biUnion first) (answers.biUnion second)
+        (fun answer => first answer ∪ second answer) =
+      answers.biUnion first ∪ answers.biUnion second
   exact fun _ _ _ => Finset.biUnion_union
 
 /-- Ordered list choice is not commutative. -/
@@ -359,7 +363,7 @@ noncomputable def bagToSupport :
         intro alpha first second
         change Multiset alpha at first second
         change (first + second).toFinset =
-          Union.union first.toFinset second.toFinset
+          first.toFinset ∪ second.toFinset
         exact Multiset.toFinset_add first second
       map_bind := by
         intro alpha beta answers next
@@ -401,7 +405,6 @@ theorem listToBag_not_faithful : Not listToBag.{0}.Faithful := by
     faithful sameImage
   simp at impossible
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Quotienting an occurrence bag to support is not faithful. -/
 theorem bagToSupport_not_faithful : Not bagToSupport.{0}.Faithful := by
   intro faithful
@@ -410,12 +413,12 @@ theorem bagToSupport_not_faithful : Not bagToSupport.{0}.Faithful := by
         bagToSupport.{0}.map ({(), ()} : Multiset Unit) := by
     classical
     simp
+    rfl
   have impossible : ({()} : Multiset Unit) = {(), ()} :=
     faithful sameImage
   have cardEquality := congrArg Multiset.card impossible
   simp at cardEquality
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- No post-processing of support can recover every occurrence bag. -/
 theorem no_bag_recovery_from_support :
     Not (exists restore : Finset Unit -> Multiset Unit,
@@ -431,6 +434,7 @@ theorem no_bag_recovery_from_support :
         bagToSupport.{0}.map ({(), ()} : Multiset Unit) := by
     classical
     simp
+    rfl
   rw [sameSupport, two] at one
   have cardEquality := congrArg Multiset.card one
   simp at cardEquality
@@ -523,10 +527,10 @@ theorem occurrenceStep_target_isNormalForm [DecidableEq Answer]
 
 /-- The generated occurrence theory has the generic one-step-terminal
 capability. -/
-def occurrenceOneStepTerminal [DecidableEq Answer]
+theorem occurrenceOneStepTerminal [DecidableEq Answer]
     (source : OccurrenceSource Space Request Answer) :
-    OneStepTerminal (occurrenceGSLT source) where
-  target_normal := occurrenceStep_target_isNormalForm source
+    OneStepTerminal (occurrenceGSLT source) :=
+  ⟨occurrenceStep_target_isNormalForm source⟩
 
 /-- No generated occurrence theory has internal re-entry. -/
 theorem occurrenceGSLT_not_hasComposableSteps [DecidableEq Answer]

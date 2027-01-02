@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
 
 /-!
 # OSLF Paper Section 12 Worked Examples
@@ -12,6 +14,9 @@ This file formalizes concrete theorem-level worked examples for the three
 - §12.2 race detection
 - §12.3 secrecy
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PaperSection12Examples
 
@@ -39,8 +44,8 @@ def racePayload : Pattern := .apply "PZero" []
 /-- First race body. -/
 def raceBody1 : Pattern := .bvar 0
 
-/-- Second race body (distinct from `raceBody1`). -/
-def raceBody2 : Pattern := .apply "PDrop" [.apply "NQuote" [.bvar 0]]
+/-- Second race body (distinct from `raceBody1`): run the received name. -/
+def raceBody2 : Pattern := .apply "PDrop" [.bvar 0]
 
 /-- Bag with one output and two competing inputs on the same channel. -/
 def raceElems : List Pattern :=
@@ -127,7 +132,7 @@ theorem secrecy_secret_not_external :
     secretChan ∉ externalChannels secrecyAgent secrecyEnv := by
   intro hsurf
   unfold externalChannels at hsurf
-  simp only [Set.mem_setOf, Set.mem_inter_iff] at hsurf
+  simp only [Set.mem_ofPred, Set.mem_inter_iff] at hsurf
   exact secrecy_secret_not_in_env_freeNames hsurf.1.2
 
 /-- OSLF paper §12.3 (secrecy): concrete private channel remains hidden

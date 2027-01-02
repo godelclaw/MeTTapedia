@@ -27,7 +27,7 @@ theorem middle [Nonempty E] (f : Word E ((h+h)+(h+h)) → R)
   apply multiply (half l hh) (half r hh) (by omega)
   intro x y
   have t := congrArg (fun M => M (Fin.append x d) (Fin.append d y)) e
-  simpa [cut,splice_append,mul_apply,Fin.sum_univ_one,l,r] using t
+  simpa [cut,splice_append,Matrix.mul_apply,Fin.sum_univ_one,l,r] using t
 
 theorem universal [Nonempty E] {f : Word E n → R}
     (t : BezoutWidth.Tests f 1) (hh : 0 < h) (len : 4*h = n) :

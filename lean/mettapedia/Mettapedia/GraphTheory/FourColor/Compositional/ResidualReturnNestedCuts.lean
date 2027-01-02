@@ -207,10 +207,9 @@ theorem closureSide_subset_of_nested_return_separators
       (fun vertex => ¬middleFaceCut.filledCycleSide rotation middleSeparator
         middleSelected vertex) outsideRoot hrootMiddle
   have hmiddleClosureComplementConnected :
-      (G.induce (fun vertex =>
-        ¬closureSide (G := G)
+      (G.induce {vertex | ¬closureSide (G := G)
           (middleFaceCut.filledCycleSide rotation middleSeparator middleSelected)
-          outsideRoot hrootMiddle vertex)).Connected :=
+          outsideRoot hrootMiddle vertex}).Connected :=
     induce_complement_closureSide_connected
       (middleFaceCut.filledCycleSide rotation middleSeparator middleSelected)
       outsideRoot hrootMiddle
@@ -357,11 +356,11 @@ theorem nestedConnectedReturnCutConstruction
       GoertzelV24SimpleGraphFaceDualConnectedness.rotationPrimalGraph_toRotationSystem_eq
         G rotation]
     exact minimal.primalConnected
-  have hmiddleRawConnected : (G.induce middleRaw.side).Connected := by
+  have hmiddleRawConnected : (G.induce {vertex | middleRaw.side vertex}).Connected := by
     exact induce_filledCycleSide_connected rotation hconnected
       minimal.vertexRotationCyclic middleSeparator hmiddleCycle
         middleFaceCut middleSelected
-  have hinnerRawConnected : (G.induce innerRaw.side).Connected := by
+  have hinnerRawConnected : (G.induce {vertex | innerRaw.side vertex}).Connected := by
     exact induce_filledCycleSide_connected rotation hconnected
       minimal.vertexRotationCyclic innerSeparator hinnerCycle
         innerFaceCut innerSelected

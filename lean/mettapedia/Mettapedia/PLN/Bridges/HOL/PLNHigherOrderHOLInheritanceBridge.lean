@@ -1,11 +1,15 @@
-import Mettapedia.KR.ConceptGeometry.AbstractInheritance
-import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence
+module
+
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritance
+public import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
 
 open Mettapedia.Logic.HOL
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.KR.ConceptOntology
 open Mettapedia.KR.ConceptGeometry.AbstractInheritance
 

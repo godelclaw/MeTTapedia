@@ -1,19 +1,23 @@
-import Mathlib.Probability.UniformOn
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLLinkBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDeductionBridge
+module
+
+public import Mathlib.Probability.UniformOn
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLLinkBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDeductionBridge
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCanary
 
 open Mettapedia.Logic.HOL
 open Mettapedia.Logic.HOL.Probabilistic
 open Mettapedia.PLN.Bridges.HOL.Probabilistic
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open scoped ENNReal
 
 abbrev FixtureBase := PUnit
@@ -77,7 +81,7 @@ theorem canary_hol_higherOrderRefl_provable :
 theorem canary_hol_higherOrderRefl_singleton_strength_one :
     BinaryWorldModel.queryStrength
         (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-        (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+        (Query := Mettapedia.Logic.HOL.HOLQuery
           (Base := FixtureBase) FixtureConst)
         ({fixtureModel} :
           Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
@@ -87,12 +91,12 @@ theorem canary_hol_higherOrderRefl_singleton_strength_one :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSoundness.holProvable_models
       (Const := FixtureConst) canary_hol_higherOrderRefl_provable fixtureModel
   exact
-    Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOL.queryStrength_singleton_of_satisfies
-      (Base := FixtureBase) (Const := FixtureConst)
+    Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.queryStrength_singleton_of_satisfies
+      (Mettapedia.Logic.HOL.holSatisfies (Base := FixtureBase) (Const := FixtureConst))
       fixtureModel fixtureHigherOrderRefl hsatisfies
 
 theorem canary_hol_id_eta_eq :
-    Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLRules.HOLProvEq
+    Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLProvEq
       (Base := FixtureBase) (Const := FixtureConst)
       (.lam (.app (weaken (Base := FixtureBase) (σ := FixtureObjTy) fixtureId) (.var .vz)))
       fixtureId :=
@@ -111,8 +115,9 @@ theorem canary_hol_top_imp_top_link
     W
 
 theorem canary_hol_top_iff_top_queryEq :
-    Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence.HOLWMQueryEq
-      (Base := FixtureBase) (Const := FixtureConst)
+    Mettapedia.PLN.WorldModel.WMQueryEq
+      (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
+      (Query := Mettapedia.Logic.HOL.HOLQuery FixtureConst)
       (.top : ClosedFormula FixtureConst) .top :=
   Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence.holProvIff_to_WMQueryEq
     (Base := FixtureBase) (Const := FixtureConst)
@@ -121,8 +126,9 @@ theorem canary_hol_top_iff_top_queryEq :
       (.top : ClosedFormula FixtureConst))
 
 theorem canary_hol_and_comm_queryEq :
-    Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence.HOLWMQueryEq
-      (Base := FixtureBase) (Const := FixtureConst)
+    Mettapedia.PLN.WorldModel.WMQueryEq
+      (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
+      (Query := Mettapedia.Logic.HOL.HOLQuery FixtureConst)
       (.and (.top : ClosedFormula FixtureConst) .bot)
       (.and (.bot : ClosedFormula FixtureConst) .top) :=
   Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence.holProvIff_to_WMQueryEq
@@ -132,8 +138,9 @@ theorem canary_hol_and_comm_queryEq :
       (.top : ClosedFormula FixtureConst) .bot)
 
 theorem canary_hol_or_comm_queryEq :
-    Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence.HOLWMQueryEq
-      (Base := FixtureBase) (Const := FixtureConst)
+    Mettapedia.PLN.WorldModel.WMQueryEq
+      (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
+      (Query := Mettapedia.Logic.HOL.HOLQuery FixtureConst)
       (.or (.top : ClosedFormula FixtureConst) .bot)
       (.or (.bot : ClosedFormula FixtureConst) .top) :=
   Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence.holProvIff_to_WMQueryEq
@@ -165,52 +172,54 @@ theorem canary_hol_imp_mono_link
     W
 
 theorem canary_hol_not_queryEq_top_bot :
-    ¬ Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence.HOLWMQueryEq
-      (Base := FixtureBase) (Const := FixtureConst)
+    ¬ Mettapedia.PLN.WorldModel.WMQueryEq
+      (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
+      (Query := Mettapedia.Logic.HOL.HOLQuery FixtureConst)
       (.top : ClosedFormula FixtureConst) (.bot : ClosedFormula FixtureConst) := by
   intro hEq
   have hStrength :=
     WMQueryEq.to_queryStrength
       (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-      (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+      (Query := Mettapedia.Logic.HOL.HOLQuery
         (Base := FixtureBase) FixtureConst)
       hEq ({fixtureModel} :
         Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
   have htop :
       BinaryWorldModel.queryStrength
           (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-          (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+          (Query := Mettapedia.Logic.HOL.HOLQuery
             (Base := FixtureBase) FixtureConst)
           ({fixtureModel} :
             Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
           (.top : ClosedFormula FixtureConst) = 1 :=
-    Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOL.queryStrength_singleton_of_satisfies
-      (Base := FixtureBase) (Const := FixtureConst) fixtureModel .top
+    Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.queryStrength_singleton_of_satisfies
+      (Mettapedia.Logic.HOL.holSatisfies (Base := FixtureBase) (Const := FixtureConst)) fixtureModel .top
       (HenkinModel.models_top fixtureModel)
   have hbot :
       BinaryWorldModel.queryStrength
           (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-          (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+          (Query := Mettapedia.Logic.HOL.HOLQuery
             (Base := FixtureBase) FixtureConst)
           ({fixtureModel} :
             Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
           (.bot : ClosedFormula FixtureConst) = 0 :=
-    Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOL.queryStrength_singleton_of_not_satisfies
-      (Base := FixtureBase) (Const := FixtureConst) fixtureModel .bot
+    Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.queryStrength_singleton_of_not_satisfies
+      (Mettapedia.Logic.HOL.holSatisfies (Base := FixtureBase) (Const := FixtureConst)) fixtureModel .bot
       (HenkinModel.models_bot fixtureModel)
   rw [htop, hbot] at hStrength
   exact zero_ne_one hStrength.symm
 
 theorem canary_hol_not_queryEq_and_top_bot_top :
-    ¬ Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence.HOLWMQueryEq
-      (Base := FixtureBase) (Const := FixtureConst)
+    ¬ Mettapedia.PLN.WorldModel.WMQueryEq
+      (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
+      (Query := Mettapedia.Logic.HOL.HOLQuery FixtureConst)
       (.and (.top : ClosedFormula FixtureConst) .bot)
       (.top : ClosedFormula FixtureConst) := by
   intro hEq
   have hStrength :=
     WMQueryEq.to_queryStrength
       (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-      (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+      (Query := Mettapedia.Logic.HOL.HOLQuery
         (Base := FixtureBase) FixtureConst)
       hEq ({fixtureModel} :
         Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
@@ -223,24 +232,24 @@ theorem canary_hol_not_queryEq_and_top_bot_top :
   have hand :
       BinaryWorldModel.queryStrength
           (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-          (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+          (Query := Mettapedia.Logic.HOL.HOLQuery
             (Base := FixtureBase) FixtureConst)
           ({fixtureModel} :
             Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
           (.and (.top : ClosedFormula FixtureConst) .bot) = 0 :=
-    Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOL.queryStrength_singleton_of_not_satisfies
-      (Base := FixtureBase) (Const := FixtureConst) fixtureModel
+    Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.queryStrength_singleton_of_not_satisfies
+      (Mettapedia.Logic.HOL.holSatisfies (Base := FixtureBase) (Const := FixtureConst)) fixtureModel
       (.and (.top : ClosedFormula FixtureConst) .bot) hAndNot
   have htop :
       BinaryWorldModel.queryStrength
           (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-          (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+          (Query := Mettapedia.Logic.HOL.HOLQuery
             (Base := FixtureBase) FixtureConst)
           ({fixtureModel} :
             Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
           (.top : ClosedFormula FixtureConst) = 1 :=
-    Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOL.queryStrength_singleton_of_satisfies
-      (Base := FixtureBase) (Const := FixtureConst) fixtureModel .top
+    Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.queryStrength_singleton_of_satisfies
+      (Mettapedia.Logic.HOL.holSatisfies (Base := FixtureBase) (Const := FixtureConst)) fixtureModel .top
       (HenkinModel.models_top fixtureModel)
   rw [hand, htop] at hStrength
   exact zero_ne_one hStrength
@@ -249,13 +258,13 @@ theorem canary_hol_not_singletonConsequence_top_bot :
     ¬ ∀ M : HenkinModel FixtureBase FixtureConst,
       BinaryWorldModel.queryStrength
           (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-          (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+          (Query := Mettapedia.Logic.HOL.HOLQuery
             (Base := FixtureBase) FixtureConst)
           ({M} : Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
           (.top : ClosedFormula FixtureConst) ≤
         BinaryWorldModel.queryStrength
           (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-          (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+          (Query := Mettapedia.Logic.HOL.HOLQuery
             (Base := FixtureBase) FixtureConst)
           ({M} : Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
           (.bot : ClosedFormula FixtureConst) := by
@@ -263,24 +272,24 @@ theorem canary_hol_not_singletonConsequence_top_bot :
   have htop :
       BinaryWorldModel.queryStrength
           (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-          (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+          (Query := Mettapedia.Logic.HOL.HOLQuery
             (Base := FixtureBase) FixtureConst)
           ({fixtureModel} :
             Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
           (.top : ClosedFormula FixtureConst) = 1 :=
-    Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOL.queryStrength_singleton_of_satisfies
-      (Base := FixtureBase) (Const := FixtureConst) fixtureModel .top
+    Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.queryStrength_singleton_of_satisfies
+      (Mettapedia.Logic.HOL.holSatisfies (Base := FixtureBase) (Const := FixtureConst)) fixtureModel .top
       (HenkinModel.models_top fixtureModel)
   have hbot :
       BinaryWorldModel.queryStrength
           (State := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
-          (Query := Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLQuery
+          (Query := Mettapedia.Logic.HOL.HOLQuery
             (Base := FixtureBase) FixtureConst)
           ({fixtureModel} :
             Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore.HOLState FixtureBase FixtureConst)
           (.bot : ClosedFormula FixtureConst) = 0 :=
-    Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOL.queryStrength_singleton_of_not_satisfies
-      (Base := FixtureBase) (Const := FixtureConst) fixtureModel .bot
+    Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.queryStrength_singleton_of_not_satisfies
+      (Mettapedia.Logic.HOL.holSatisfies (Base := FixtureBase) (Const := FixtureConst)) fixtureModel .bot
       (HenkinModel.models_bot fixtureModel)
   have hcontra := h fixtureModel
   rw [htop, hbot] at hcontra
@@ -743,7 +752,7 @@ theorem canary_hol_two_weightedCapacity_normalized :
   unfold Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyCapacity.IsNormalized
   simp [fixtureTwoWeightedCapacity, fixtureTwoLeftObj, fixtureTwoRightObj]
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 theorem canary_hol_two_predLeft_holds_iff (x : FixtureTwoPredObj) :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge.predicateHoldsAt
       (Base := FixtureBase) (Const := FixtureTwoConst)
@@ -763,7 +772,7 @@ theorem canary_hol_two_predLeft_holds_iff (x : FixtureTwoPredObj) :
               fixtureTwoModel_constDen_left,
               fixtureTwoPredLeft, fixtureTwoLeftObj]
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 theorem canary_hol_two_predRight_holds_iff (x : FixtureTwoPredObj) :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge.predicateHoldsAt
       (Base := FixtureBase) (Const := FixtureTwoConst)
@@ -817,7 +826,7 @@ theorem canary_hol_two_nearOneCut_left_eq_singleton :
       fixtureTwoWeightedQFMParams,
       Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge.predicateCrispProfileInf,
       Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge.predicateCrispProfile]
-    rw [if_pos hholds]
+    rw [ite_eq_left hholds]
     norm_num [fixtureTwoWeightedQFMParams,
       Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierParams.toInf]
   · have hholds :
@@ -855,7 +864,7 @@ theorem canary_hol_two_nearOneCut_right_eq_singleton :
       fixtureTwoWeightedQFMParams,
       Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge.predicateCrispProfileInf,
       Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge.predicateCrispProfile]
-    rw [if_pos hholds]
+    rw [ite_eq_left hholds]
     norm_num [fixtureTwoWeightedQFMParams,
       Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierParams.toInf]
   · have hholds :
@@ -914,7 +923,7 @@ theorem canary_hol_two_nearOneMass_left_eq_four_fifths :
     intro h
     exact hRightNotLeft h.2
   simp [fixtureTwoWeightedCapacity]
-  rw [if_neg hNotBoth]
+  rw [ite_eq_right hNotBoth]
 
 theorem canary_hol_two_nearOneMass_right_eq_one_fifth :
     ((Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.nearOneMassInf
@@ -935,7 +944,7 @@ theorem canary_hol_two_nearOneMass_right_eq_one_fifth :
     intro h
     exact hLeftNotRight h.1
   simp [fixtureTwoWeightedCapacity]
-  rw [if_neg hNotBoth, if_neg hLeftNotRight]
+  rw [ite_eq_right hNotBoth, ite_eq_right hLeftNotRight]
 
 theorem canary_hol_two_nearOneMass_top_eq_one :
     ((Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.nearOneMassInf
@@ -1279,7 +1288,7 @@ theorem canary_hol_two_weightedQFMNoisyOr_hull_dual_lower :
         intro k j
         fin_cases j <;> norm_num)
 
-def fixtureSingletonModelSpace (M : HenkinModel FixtureBase FixtureConst) :
+abbrev fixtureSingletonModelSpace (M : HenkinModel FixtureBase FixtureConst) :
     ModelSpace FixtureBase FixtureConst where
   Idx := Unit
   instMeasurableSpace := inferInstance
@@ -1291,14 +1300,14 @@ def fixtureSingletonModelSpace (M : HenkinModel FixtureBase FixtureConst) :
         {i : Unit | Mettapedia.Logic.HOL.holSatisfies M φ} =
           if Mettapedia.Logic.HOL.holSatisfies M φ then Set.univ else ∅ := by
       by_cases h : Mettapedia.Logic.HOL.holSatisfies M φ
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         ext i
         constructor
         · intro _hp
           trivial
         · intro _hUnit
           exact h
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         ext i
         constructor
         · intro hp
@@ -1308,22 +1317,19 @@ def fixtureSingletonModelSpace (M : HenkinModel FixtureBase FixtureConst) :
     rw [hEvent]
     split <;> simp
 
-def fixtureModelSpace : ModelSpace FixtureBase FixtureConst :=
+abbrev fixtureModelSpace : ModelSpace FixtureBase FixtureConst :=
   fixtureSingletonModelSpace fixtureModel
 
-def fixtureEmptyModelSpace : ModelSpace FixtureBase FixtureConst :=
+abbrev fixtureEmptyModelSpace : ModelSpace FixtureBase FixtureConst :=
   fixtureSingletonModelSpace fixtureEmptyModel
 
-set_option backward.isDefEq.respectTransparency.types false in
-noncomputable def fixtureHierarchicalState : HierarchicalState FixtureBase FixtureConst :=
+noncomputable abbrev fixtureHierarchicalState : HierarchicalState FixtureBase FixtureConst :=
   HierarchicalState.ofConstantMeasure fixtureModelSpace (MeasureTheory.Measure.dirac ())
 
-set_option backward.isDefEq.respectTransparency.types false in
-noncomputable def fixtureEmptyHierarchicalState :
+noncomputable abbrev fixtureEmptyHierarchicalState :
     HierarchicalState FixtureBase FixtureConst :=
   HierarchicalState.ofConstantMeasure fixtureEmptyModelSpace (MeasureTheory.Measure.dirac ())
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_hierarchicalPredicateSimilarityTopTop_strength_one :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge.hierarchicalPredicateSimilarityStrength
       (Base := FixtureBase) (Const := FixtureConst)
@@ -1336,7 +1342,6 @@ theorem canary_hol_hierarchicalPredicateSimilarityTopTop_strength_one :
       cases i
       exact canary_hol_predicateTop_mutualInherits_predicateTop)
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_hierarchicalPredicateSimilarityTopBot_strength_zero :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge.hierarchicalPredicateSimilarityStrength
       (Base := FixtureBase) (Const := FixtureConst)
@@ -1349,7 +1354,6 @@ theorem canary_hol_hierarchicalPredicateSimilarityTopBot_strength_zero :
       cases i
       exact canary_hol_not_predicateTop_mutualInherits_predicateBot)
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_empty_hierarchicalPredicateSimilarityTopBot_strength_one :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge.hierarchicalPredicateSimilarityStrength
       (Base := FixtureBase) (Const := FixtureConst)
@@ -1422,25 +1426,24 @@ theorem canary_hol_twoModelSpace_topBotIff_event :
             fixtureEmptyModel FixtureObjTy fixturePredTop fixturePredBot).1
           canary_hol_empty_predicateTop_mutualInherits_predicateBot
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_twoModelSpace_topBotIff_sentenceProb_half :
     sentenceProb fixtureTwoModelSpace fixtureBoolUniformMeasure fixturePredTopBotIff =
       (1 / 2 : ℝ≥0∞) := by
-  rw [sentenceProb, canary_hol_twoModelSpace_topBotIff_event]
+  unfold sentenceProb
+  erw [canary_hol_twoModelSpace_topBotIff_event]
   have h :=
     ProbabilityTheory.uniformOn_univ (Ω := Bool) (s := ({true} : Set Bool))
   change ProbabilityTheory.uniformOn (Set.univ : Set Bool) ({true} : Set Bool) =
     (1 / 2 : ℝ≥0∞)
   simpa using h
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_twoModelUniform_topBotIff_value_half :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalHOLFormulaValue
       fixtureTwoModelUniformState fixturePredTopBotIff = (1 / 2 : ℝ) := by
   unfold Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalHOLFormulaValue
   rw [hierarchicalProbQueryStrength_eq_sentenceProb]
   unfold fixtureTwoModelUniformState
-  rw [hierarchicalSentenceProb_ofConstantMeasure_eq_sentenceProb]
+  erw [hierarchicalSentenceProb_ofConstantMeasure_eq_sentenceProb]
   rw [canary_hol_twoModelSpace_topBotIff_sentenceProb_half]
   norm_num
 
@@ -1754,7 +1757,6 @@ theorem canary_hol_topBotSimilarityDeductionPointValue_mem_openITV :
       canary_hol_topBotSimilarityDeductionPointValue_open]
     norm_num
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_impTopBot_nonempty_value_zero :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalHOLFormulaValue
       fixtureHierarchicalState fixturePredTopBotImp = 0 := by
@@ -1779,7 +1781,6 @@ theorem canary_hol_impTopBot_nonempty_value_zero :
   rw [hierarchicalSentenceProb_bot_eq_zero]
   simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_impBotTop_nonempty_value_one :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalHOLFormulaValue
       fixtureHierarchicalState fixturePredBotTopImp = 1 := by
@@ -1806,7 +1807,6 @@ theorem canary_hol_impBotTop_nonempty_value_one :
   rw [hierarchicalSentenceProb_top_eq_one]
   simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_impTopBot_empty_value_one :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalHOLFormulaValue
       fixtureEmptyHierarchicalState fixturePredTopBotImp = 1 := by
@@ -1832,7 +1832,6 @@ theorem canary_hol_impTopBot_empty_value_one :
   rw [hierarchicalSentenceProb_top_eq_one]
   simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_impBotTop_empty_value_one :
     Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalHOLFormulaValue
       fixtureEmptyHierarchicalState fixturePredBotTopImp = 1 := by
@@ -2217,7 +2216,6 @@ theorem canary_hol_credalPredicateVocabularySimilarityTopTop_interval_one :
       intro _x hx
       exact hx
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_credalPredicateVocabularySimilarityTopTop_ITV :
     let tv :=
       Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalPredicateVocabularySimilarityITV
@@ -2230,12 +2228,12 @@ theorem canary_hol_credalPredicateVocabularySimilarityTopTop_ITV :
     canary_hol_credalPredicateVocabularySimilarityTopTop_interval_one
   dsimp
   constructor
-  · rw [Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalPredicateVocabularySimilarityITV_lower]
+  · erw [Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalPredicateVocabularySimilarityITV_lower]
     simpa [Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets.constInterval] using congrArg
       Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets.Interval.lower
       hInterval
   constructor
-  · rw [Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalPredicateVocabularySimilarityITV_upper]
+  · erw [Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalPredicateVocabularySimilarityITV_upper]
     simpa [Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets.constInterval] using congrArg
       Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets.Interval.upper
       hInterval
@@ -2326,7 +2324,6 @@ theorem canary_hol_credalPredicateVocabularyPureIntensionalSimilarityTopTop_inte
     cases i
     exact canary_hol_predicateVocabularyTop_sameIntent_self
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem canary_hol_credalPredicateVocabularyPureExtensionalSimilarityTopTop_ITV :
     let tv :=
       Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalPredicateVocabularyPureExtensionalSimilarityITV
@@ -2339,12 +2336,12 @@ theorem canary_hol_credalPredicateVocabularyPureExtensionalSimilarityTopTop_ITV 
     canary_hol_credalPredicateVocabularyPureExtensionalSimilarityTopTop_interval_one
   dsimp
   constructor
-  · rw [Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalPredicateVocabularyPureExtensionalSimilarityITV_lower]
+  · erw [Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalPredicateVocabularyPureExtensionalSimilarityITV_lower]
     simpa [Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets.constInterval] using congrArg
       Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets.Interval.lower
       hInterval
   constructor
-  · rw [Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalPredicateVocabularyPureExtensionalSimilarityITV_upper]
+  · erw [Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge.credalPredicateVocabularyPureExtensionalSimilarityITV_upper]
     simpa [Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets.constInterval] using congrArg
       Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets.Interval.upper
       hInterval

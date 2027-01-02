@@ -1,5 +1,8 @@
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
-import Mathlib.Tactic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
+public import Mathlib.Tactic
 
 /-!
 # Work/span cost algebra
@@ -19,6 +22,8 @@ reduce span without erasing work.
 concrete `WorkSpan` instance is intentionally small enough to serve as a
 readout of richer resource vectors and of occurrence-indexed execution traces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra
 
@@ -54,7 +59,9 @@ structure ConcurrentCostAlgebra (A : Type*) [Preorder A] where
 @[ext] structure WorkSpan where
   work : Nat
   span : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Algebra.WorkSpan
 
 namespace WorkSpan
 
@@ -65,10 +72,9 @@ instance : PartialOrder WorkSpan where
   le_refl value := ⟨le_rfl, le_rfl⟩
   le_trans _ _ _ first second :=
     ⟨first.1.trans second.1, first.2.trans second.2⟩
-  le_antisymm first second firstSecond secondFirst := by
-    ext
-    · exact Nat.le_antisymm firstSecond.1 secondFirst.1
-    · exact Nat.le_antisymm firstSecond.2 secondFirst.2
+  le_antisymm _ _ firstSecond secondFirst :=
+    WorkSpan.ext (Nat.le_antisymm firstSecond.1 secondFirst.1)
+      (Nat.le_antisymm firstSecond.2 secondFirst.2)
 
 /-- No work and no span. -/
 def zero : WorkSpan := ⟨0, 0⟩
@@ -91,8 +97,7 @@ def parallel (left right : WorkSpan) : WorkSpan :=
   ext <;> simp [sequential]
 
 @[simp] theorem sequential_zero_right (value : WorkSpan) :
-    sequential value 0 = value := by
-  ext <;> simp [sequential]
+    sequential value 0 = value := rfl
 
 theorem sequential_assoc (first second third : WorkSpan) :
     sequential (sequential first second) third =
@@ -115,6 +120,10 @@ theorem parallel_assoc (first second third : WorkSpan) :
 theorem parallel_comm (left right : WorkSpan) :
     parallel left right = parallel right left := by
   ext <;> simp [parallel, Nat.add_comm, Nat.max_comm]
+
+instance : Std.Associative sequential := ⟨sequential_assoc⟩
+instance : Std.Associative parallel := ⟨parallel_assoc⟩
+instance : Std.Commutative parallel := ⟨parallel_comm⟩
 
 theorem sequential_mono {first first' second second' : WorkSpan}
     (firstLe : first ≤ first') (secondLe : second ≤ second') :
@@ -162,15 +171,102 @@ theorem parallel_le_sequential (left right : WorkSpan) :
   · rfl
   · exact max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
 
+/-- Fold the independent composition over a finite family of branch receipts.
+Each branch may itself retain a parallel critical path. Independence and the
+accuracy of the input receipts are obligations of the execution model. -/
+def parallelAll (branches : List WorkSpan) : WorkSpan :=
+  branches.foldr parallel 0
+
+/-- Sequential execution of a finite family of receipts. In a fixed worker
+assignment, successive slices on the same worker use this composition. -/
+def sequentialAll (stages : List WorkSpan) : WorkSpan :=
+  stages.foldr sequential 0
+
+@[simp] theorem sequentialAll_nil : sequentialAll [] = 0 := rfl
+
+@[simp] theorem sequentialAll_cons (head : WorkSpan) (tail : List WorkSpan) :
+    sequentialAll (head :: tail) = sequential head (sequentialAll tail) := rfl
+
+theorem sequentialAll_append (first second : List WorkSpan) :
+    sequentialAll (first ++ second) =
+      sequential (sequentialAll first) (sequentialAll second) := by
+  simpa only [sequentialAll, List.foldr_append, sequential_zero_left] using
+    (List.foldr_assoc (op := sequential) (l := first) (a₁ := 0)
+      (a₂ := sequentialAll second))
+
+@[simp] theorem sequentialAll_work (stages : List WorkSpan) :
+    (sequentialAll stages).work = (stages.map WorkSpan.work).sum :=
+  (List.foldr_map_hom (g := work) (f := sequential) (l := stages) (a := 0)
+    (fun _ _ => rfl)).symm
+
+@[simp] theorem sequentialAll_span (stages : List WorkSpan) :
+    (sequentialAll stages).span = (stages.map WorkSpan.span).sum :=
+  (List.foldr_map_hom (g := span) (f := sequential) (l := stages) (a := 0)
+    (fun _ _ => rfl)).symm
+
+@[simp] theorem parallelAll_nil : parallelAll [] = 0 := rfl
+
+@[simp] theorem parallelAll_cons (head : WorkSpan) (tail : List WorkSpan) :
+    parallelAll (head :: tail) = parallel head (parallelAll tail) := rfl
+
+theorem parallelAll_append (first second : List WorkSpan) :
+    parallelAll (first ++ second) = parallel (parallelAll first) (parallelAll second) := by
+  simpa only [parallelAll, List.foldr_append, parallel_zero_left] using
+    (List.foldr_assoc (op := parallel) (l := first) (a₁ := 0)
+      (a₂ := parallelAll second))
+
+@[simp] theorem parallelAll_work (branches : List WorkSpan) :
+    (parallelAll branches).work = (branches.map WorkSpan.work).sum :=
+  (List.foldr_map_hom (g := work) (f := parallel) (l := branches) (a := 0)
+    (fun _ _ => rfl)).symm
+
+@[simp] theorem parallelAll_span (branches : List WorkSpan) :
+    (parallelAll branches).span = (branches.map WorkSpan.span).foldr max 0 :=
+  (List.foldr_map_hom (g := span) (f := parallel) (l := branches) (a := 0)
+    (fun _ _ => rfl)).symm
+
+/-- Publication order cannot change this declared cost readout. Semantic
+coefficients and result order may have different, noncommutative laws. -/
+theorem parallelAll_perm {first second : List WorkSpan} (order : first.Perm second) :
+    parallelAll first = parallelAll second :=
+  order.foldr_op_eq
+
+/-- A fork retains its shared prefix once, followed by the independent
+children and the join suffix. This is a causal cost construction, not an
+authorization to execute branches independently. -/
+def forkJoin (before : WorkSpan) (children : List WorkSpan) (after : WorkSpan) : WorkSpan :=
+  sequential before (sequential (parallelAll children) after)
+
+@[simp] theorem forkJoin_work (before after : WorkSpan) (children : List WorkSpan) :
+    (forkJoin before children after).work =
+      before.work + (children.map WorkSpan.work).sum + after.work := by
+  simp [forkJoin, sequential, Nat.add_assoc]
+
+@[simp] theorem forkJoin_span (before after : WorkSpan) (children : List WorkSpan) :
+    (forkJoin before children after).span =
+      before.span + (children.map WorkSpan.span).foldr max 0 + after.span := by
+  simp [forkJoin, sequential, Nat.add_assoc]
+
+/-- Positive control: an already parallel child retains its smaller span,
+and a common prefix is charged once. -/
+theorem nested_forkJoin_control :
+    forkJoin ⟨3, 3⟩ [parallel ⟨5, 5⟩ ⟨5, 5⟩, ⟨7, 7⟩] ⟨2, 2⟩ = ⟨22, 12⟩ := by
+  decide
+
+/-- Negative control: copying the shared prefix into each child changes
+both the reported work and the critical path. -/
+theorem repeated_prefix_changes_cost :
+    forkJoin ⟨3, 3⟩ [⟨5, 5⟩, ⟨7, 7⟩] ⟨2, 2⟩ ≠
+      forkJoin ⟨3, 3⟩ [sequential ⟨3, 3⟩ ⟨5, 5⟩,
+        sequential ⟨3, 3⟩ ⟨7, 7⟩] ⟨2, 2⟩ := by
+  decide
+
 /-- Positive example: two unit jobs have work two and parallel span one. -/
 example : parallel ⟨1, 1⟩ ⟨1, 1⟩ = ⟨2, 1⟩ := rfl
 
 /-- Negative example: parallel and sequential composition are genuinely
 different, so collapsing the two operations would lose span information. -/
-example : parallel ⟨1, 1⟩ ⟨1, 1⟩ ≠ sequential ⟨1, 1⟩ ⟨1, 1⟩ := by
-  intro equal
-  have spans := congrArg WorkSpan.span equal
-  norm_num [parallel, sequential] at spans
+example : parallel ⟨1, 1⟩ ⟨1, 1⟩ ≠ sequential ⟨1, 1⟩ ⟨1, 1⟩ := by decide
 
 end WorkSpan
 

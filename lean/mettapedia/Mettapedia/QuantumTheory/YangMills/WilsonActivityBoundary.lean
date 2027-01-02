@@ -229,10 +229,17 @@ private lemma wilsonDensity_eq_exp_action (n : ℕ) (β : ℝ)
     (U : SU2WilsonAveragedBlock.Field (WilsonDyadicGeometry.doubleIndex n)) :
     SU2WilsonAveragedBlock.wilsonDensity n β U=
       Real.exp (-β*SU2WilsonAssembly.ScaleTwo.totalAction (WilsonDyadicGeometry.doubleIndex n) U) := by
-  simp only [SU2WilsonAveragedBlock.wilsonDensity,WilsonLocalResponse.realDensity,
-    ContinuousMap.coe_mk,SU2BoundaryResponse.model,InhomogeneousWilsonCrossing.Model.masked,
-    Finset.mem_univ,ite_true,StrongCouplingCrossing.potential,SU2BoundaryResponse.plaquetteEnergy]
-  rw [←Real.exp_sum,SU2WilsonAssembly.ScaleTwo.totalAction_apply,mul_sum]
+  have he (p : Plaquette 4 (WilsonDyadicGeometry.doubleIndex n)) :
+      (SU2BoundaryResponse.model (WilsonDyadicGeometry.doubleIndex n) univ).φ p = SU2BoundaryResponse.plaquetteEnergy := by
+    simp only [SU2BoundaryResponse.model, InhomogeneousWilsonCrossing.Model.masked,
+      Finset.mem_univ, ite_true]
+  change (∏ p : Plaquette 4 (WilsonDyadicGeometry.doubleIndex n), Real.exp (-β * StrongCouplingCrossing.potential
+    ((SU2BoundaryResponse.model (WilsonDyadicGeometry.doubleIndex n) univ).φ p) p U)) = _
+  rw [← Real.exp_sum, SU2WilsonAssembly.ScaleTwo.totalAction_apply, mul_sum]
+  refine congrArg Real.exp (sum_congr rfl ?_)
+  intro p _
+  rw [he]
+  rfl
 
 @[simp] lemma conditionalWeight_apply (β : ℝ) (r v : SU2) :
     conditionalWeight β r v=Real.exp (-β*SU2WilsonAssembly.ScaleTwo.totalAction volumeIndex (updated r v)) := by
@@ -249,7 +256,7 @@ theorem conditionalWeight_eq (β : ℝ) (r : SU2) :
   simp only [conditionalWeight_apply,ContinuousMap.coe_mk,ContinuousMap.smul_apply,smul_eq_mul,
     weight,pairing_eq_re,star_one,mul_one,←scalar_eq_quaternion_re]
   rw [updated_action,Thermal.potential_eq,←Real.exp_add]
-  congr 1
+  refine congrArg Real.exp ?_
   ring
 
 lemma conditional_expectation_eq_kernel (β : ℝ) (r : SU2) (F : C(SU2,ℝ)) :
@@ -365,8 +372,11 @@ private lemma kernel_lower_of_near (θ κ M : ℝ) (hθ : 0<θ) (hκ : 0≤κ)
       have hm:=hf0 v
       have hh:=mul_le_mul_of_nonneg_left he hM
       nlinarith only [hh,hm]
-  have hρ : Continuous (fun v : SU2=>rho κ 1 v) :=
-    continuous_rho.comp ((continuous_const.prodMk continuous_const).prodMk continuous_id)
+  have hrho : Continuous (fun v : SU2 => ((κ, (1:ℍ)), v)) :=
+    (continuous_const.prodMk continuous_const).prodMk continuous_id
+  have hρ : Continuous (fun v : SU2 => rho κ 1 v) := by
+    have h := continuous_rho.comp hrho
+    exact h
   have hψ : Continuous (SU2WilsonBlockIntegration.potential : SU2→ℝ) :=
     SU2WilsonBlockIntegration.potential.continuous
   have hF : Continuous (fun v : SU2=>f v) := f.continuous
@@ -535,7 +545,7 @@ theorem conditionalWeight_eq_incident (β : ℝ) (r : SU2) :
   simp only [conditionalWeight_apply,incidentWeight,ContinuousMap.coe_mk,
     ContinuousMap.smul_apply,smul_eq_mul]
   rw [updated_action,incidentAction_eq,←Real.exp_add]
-  congr 1
+  refine congrArg Real.exp ?_
   ring
 
 lemma incidentWeight_eq (β : ℝ) (r : SU2) :
@@ -630,9 +640,11 @@ lemma conditionalWeight_pos (β : ℝ) (r v : SU2) : 0 < conditionalWeight β r 
   rw [conditionalWeight_apply]
   exact Real.exp_pos _
 
+attribute [local irreducible] conditionalWeight in
 lemma sourceRatio_nonneg (β t : ℝ) (r : SU2) : 0≤sourceRatio β t r := by
-  exact expectation_nonneg volume _ _ (conditionalWeight_pos β r) (fun v=>(Real.exp_pos _).le)
+  exact expectation_nonneg volume (conditionalWeight β r) (sourceMark β t r) (conditionalWeight_pos β r) (fun v=>(Real.exp_pos _).le)
 
+attribute [local irreducible] conditionalWeight in
 lemma badActivity_le_one (β θ : ℝ) (r : SU2) : badActivity β θ r≤1 := by
   have h:=expectation_mono volume (conditionalWeight β r) (cellBadMark θ r) 1
     (conditionalWeight_pos β r) (fun v=>by
@@ -648,8 +660,11 @@ theorem sourceRatio_upper {β t : ℝ} (hβ : 0≤β) (ht : 0≤t) (ht1 : t≤1)
     sourceRatio β t r≤Real.exp (2*t*β*potential r+8*t) := by
   let κ:=β*(4+2*Thermal.scalar r)
   have hκ : 0≤κ := by dsimp only [κ];positivity
-  have hρ : Continuous (fun v : SU2=>rho κ 1 v) :=
-    continuous_rho.comp ((continuous_const.prodMk continuous_const).prodMk continuous_id)
+  have hrho : Continuous (fun v : SU2 => ((κ, (1:ℍ)), v)) :=
+    (continuous_const.prodMk continuous_const).prodMk continuous_id
+  have hρ : Continuous (fun v : SU2 => rho κ 1 v) := by
+    have h := continuous_rho.comp hrho
+    exact h
   have hψ : Continuous (SU2WilsonBlockIntegration.potential : SU2→ℝ) :=
     SU2WilsonBlockIntegration.potential.continuous
   have hm:=kernel_mismatch_exp_moment_le hκ (t:=t/2) (by positivity) (by linarith only [ht1]) (1:ℍ)
@@ -700,6 +715,7 @@ theorem reference_bad_upper {β θ : ℝ} (hβ : 6≤β) (r : SU2) (hr0 : 0≤Th
   apply (mul_le_mul_of_nonneg_left (badActivity_le_one β θ r) (referencePartitionRatio_pos β r).le).trans
   simpa only [mul_one] using referencePartitionRatio_le hβ r hr0
 
+attribute [local irreducible] conditionalWeight in
 /-- A physical selected source and the same bad cell retain a paid
 fixed-reference price at every source rate through one quarter. -/
 theorem reference_source_bad_upper {β θ t : ℝ} (hβ : 6≤β) (ht : 0≤t) (ht1 : t≤1/4)

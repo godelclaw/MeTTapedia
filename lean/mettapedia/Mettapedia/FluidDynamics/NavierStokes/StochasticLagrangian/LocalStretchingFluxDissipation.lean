@@ -89,11 +89,11 @@ theorem continuousOn_stretchingGradientField (k : Fin 3) :
   apply continuousOn_finsetSum
   intro j _
   apply ContinuousOn.add
-  · exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
+  · exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
       ((componentField j).continuous.comp_continuousOn
         (continuousOn_vorticityField s g hSum hu))).clm_apply
           (continuousOn_velocitySecondDerivativeField s g hSum hu j k)
-  · exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
+  · exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
       ((componentField j).continuous.comp_continuousOn
         (continuousOn_vorticityGradientField s g hSum hu k))).clm_apply
           (continuousOn_velocityDerivativeField s g hSum hu j)
@@ -103,11 +103,11 @@ theorem continuousOn_fluxGradientField (j k : Fin 3) :
       (Set.Icc (0 : ℝ) T) := by
   apply ContinuousOn.neg
   apply ContinuousOn.add
-  · exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
+  · exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
       ((componentField j).continuous.comp_continuousOn
         (continuousOn_vorticityField s g hSum hu))).clm_apply
           (continuousOn_stretchingGradientField s g hSum hu k)
-  · exact ((pointwiseCLM (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
+  · exact ((pointwiseCLM (X := T3) (F := R3) (G := R3) (ContinuousLinearMap.lsmul ℝ ℝ)).continuous.comp_continuousOn
       ((componentField j).continuous.comp_continuousOn
         (continuousOn_vorticityGradientField s g hSum hu k))).clm_apply
           (continuousOn_stretchingField s g hSum hu)

@@ -39,7 +39,7 @@ def diagonal : Measure (X → E) :=
   μ.map fun e _ => e
 
 theorem measurable_diag : Measurable fun (e : E) (_ : X) => e :=
-  measurable_pi_lambda _ fun _ => measurable_id
+  Measurable.of_eval fun _ => measurable_id
 
 theorem map_eval_pi [Fintype X] (x : X) : (Measure.pi fun _ : X => μ).map (fun ω => ω x) = μ :=
   (measurePreserving_eval (fun _ : X => μ) x).map_eq

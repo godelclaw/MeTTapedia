@@ -1,11 +1,13 @@
-import Mathlib.Data.Multiset.Fold
-import Mettapedia.PLN.WorldModel.PLNWorldModel
+module
+
+public import Mathlib.Data.Multiset.Fold
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # Additive World-Model Extensions
 
 This module isolates the generic additive extension theorem behind the
-`PLNWorldModel` interface:
+`BinaryWorldModel` interface:
 
 - atomic observations contribute evidence query-wise;
 - multisets of observations extend that contribution additively;
@@ -22,11 +24,13 @@ to `BinaryEvidence`, `MultiEvidence k`, `NormalGammaEvidence`, or any future con
 family. The original `BinaryEvidence`-specific names are preserved as abbreviations.
 -/
 
-namespace Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
+@[expose] public section
+
+namespace Mettapedia.PLN.WorldModel.WorldModelAdditive
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 
 /-! ## Generic Additive Extension (polymorphic over evidence type) -/
 
@@ -37,46 +41,35 @@ section Generic
 
 variable {Obs Query Ev : Type*}
 
-private noncomputable def genFold [AddCommMonoid Ev] (s : Multiset Ev) : Ev :=
-  @Multiset.fold Ev (· + ·)
-    ⟨fun _ _ => add_comm _ _⟩ ⟨fun _ _ _ => add_assoc _ _ _⟩ 0 s
-
 /-- The canonical additive extension, polymorphic over any `AddCommMonoid`. -/
 noncomputable def genAdditiveExtension [AddCommMonoid Ev]
     (a : GenAtomicEvidenceContribution Obs Query Ev)
     (σ : Multiset Obs) (q : Query) : Ev :=
-  genFold (σ.map (fun o => a o q))
+  (σ.map fun o => a o q).sum
 
 @[simp] theorem genAdditiveExtension_zero [AddCommMonoid Ev]
     (a : GenAtomicEvidenceContribution Obs Query Ev) (q : Query) :
     genAdditiveExtension a (0 : Multiset Obs) q = 0 := by
-  simp [genAdditiveExtension, genFold]
+  simp [genAdditiveExtension]
 
 @[simp] theorem genAdditiveExtension_singleton [AddCommMonoid Ev]
     (a : GenAtomicEvidenceContribution Obs Query Ev) (o : Obs) (q : Query) :
     genAdditiveExtension a ({o} : Multiset Obs) q = a o q := by
-  simp [genAdditiveExtension, genFold, Multiset.map_singleton,
-        @Multiset.fold_singleton Ev (· + ·)]
+  simp [genAdditiveExtension]
 
 theorem genAdditiveExtension_cons [AddCommMonoid Ev]
     (a : GenAtomicEvidenceContribution Obs Query Ev)
     (o : Obs) (σ : Multiset Obs) (q : Query) :
     genAdditiveExtension a (o ::ₘ σ) q =
       a o q + genAdditiveExtension a σ q := by
-  simp [genAdditiveExtension, genFold]
+  simp [genAdditiveExtension]
 
 theorem genAdditiveExtension_add [AddCommMonoid Ev]
     (a : GenAtomicEvidenceContribution Obs Query Ev)
     (σ₁ σ₂ : Multiset Obs) (q : Query) :
     genAdditiveExtension a (σ₁ + σ₂) q =
       genAdditiveExtension a σ₁ q + genAdditiveExtension a σ₂ q := by
-  simp only [genAdditiveExtension, genFold, Multiset.map_add]
-  simpa [add_assoc, add_comm, add_left_comm] using
-    @Multiset.fold_add Ev (· + ·)
-      ⟨fun _ _ => add_comm _ _⟩ ⟨fun _ _ _ => add_assoc _ _ _⟩
-      (s₁ := σ₁.map (fun o => a o q))
-      (s₂ := σ₂.map (fun o => a o q))
-      (b₁ := (0 : Ev)) (b₂ := (0 : Ev))
+  simp [genAdditiveExtension, Multiset.sum_add]
 
 /-- A query-wise map on multisets is a generic additive extension when it
 preserves `0`, singletons, and multiset addition. -/
@@ -107,8 +100,7 @@ theorem eq_genAdditiveExtension [AddCommMonoid Ev]
         E (o ::ₘ σ) q = E (({o} : Multiset Obs) + σ) q := by simp
         _ = E ({o} : Multiset Obs) q + E σ q := hE.add ({o} : Multiset Obs) σ q
         _ = a o q + genAdditiveExtension a σ q := by rw [hE.singleton, ih]
-        _ = genAdditiveExtension a (o ::ₘ σ) q := by
-          simp [genAdditiveExtension, genFold]
+        _ = genAdditiveExtension a (o ::ₘ σ) q := (genAdditiveExtension_cons a o σ q).symm
 
 theorem genExistsUnique_additiveExtension [AddCommMonoid Ev]
     (a : GenAtomicEvidenceContribution Obs Query Ev) :
@@ -189,17 +181,10 @@ theorem existsUnique_additiveExtension
     ∃! E : Multiset Obs' → Query' → BinaryEvidence, IsAdditiveExtension a E :=
   genExistsUnique_additiveExtension a
 
-/-- Package multiset addition as an `EvidenceType` when using multisets as
-posterior states. This is a non-instance helper so existing domain-specific
-instances remain free to choose their own import boundaries. -/
-def multisetEvidenceType (Obs : Type*) : EvidenceType (Multiset Obs) where
-
 /-- Any atomic evidence contribution induces a multiset-based world model. -/
-noncomputable def worldModelOfAtomicEvidence
+@[instance_reducible] noncomputable def worldModelOfAtomicEvidence
     (a : AtomicEvidenceContribution Obs' Query') :
-    letI : EvidenceType (Multiset Obs') := multisetEvidenceType Obs'
     BinaryWorldModel (Multiset Obs') Query' := by
-  letI : EvidenceType (Multiset Obs') := multisetEvidenceType Obs'
   exact
     { evidence := additiveExtension a
       evidence_add := additiveExtension_add a
@@ -227,4 +212,4 @@ noncomputable def additiveExtensionProfileHom
     AddMonoidHom (Multiset Obs') (Query' → BinaryEvidence) :=
   genAdditiveExtensionProfileHom a
 
-end Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
+end Mettapedia.PLN.WorldModel.WorldModelAdditive

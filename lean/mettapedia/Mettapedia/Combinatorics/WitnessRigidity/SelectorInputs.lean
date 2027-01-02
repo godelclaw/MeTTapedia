@@ -39,7 +39,7 @@ theorem dimension (J : Type*) [Fintype J] :
 omit [Fintype J] in
 theorem check (x : Finset (J × Fin 6)) (j : J) :
     total col x j = (row x j 1 + row x j 2 - row x j 0,row x j 0 + row x j 3 + row x j 4) := by
-  rw [total,sum_apply]
+  simp only [total, Finset.sum_apply]
   apply Prod.ext
   · rw [Prod.fst_sum]
     simp [col,row,bit,sum_sub_distrib,sum_add_distrib]

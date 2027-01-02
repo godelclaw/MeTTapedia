@@ -107,13 +107,18 @@ theorem conditional_bad_logarithmic_links_le {r β : ℝ} (hr : 0<r)
     (by
       intro T
       have h := conditional_bad_plaquettes_le_exp hs hβ n T
-      convert h using 1 <;> congr 1 <;> ring) S
+      have heq : -β * (r^2/4096) * (T.card : ℝ) / 16384 =
+          -(β * (r^2/4096) / 16384) * (T.card : ℝ) := by ring
+      rw [heq] at h
+      exact h) S
   have hsub : {f : Fluctuation n | ∀l∈S,r≤‖logChart (gaugeFix (chart n (1,f)) l)‖}⊆
       {f | ∀l∈S,∃p∈linkNeighborhood l,r^2/4096≤plaquetteAction p (chart n (1,f))} := by
     intro f hf l hl
     exact exists_bad_plaquette_of_logarithmic_link n (chart n (1,f)) (block_chart n _) hr l (hf l hl)
-  apply (measureReal_mono (μ := conditionalLaw n β 1) hsub).trans
-  convert h using 1 <;> congr 2 <;> congr 1 <;> ring
+  have hexp : -(β * (r^2/4096) / 16384) / 512 = -β*r^2/34359738368 := by ring
+  norm_num only [Nat.cast_ofNat] at h
+  rw [hexp] at h
+  exact (measureReal_mono (μ := conditionalLaw n β 1) hsub).trans h
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
 
@@ -486,12 +491,9 @@ theorem measurePreserving_regionJointLaw (n : ℕ) (β : ℝ) {r : ℝ}
       ((volume : Measure (Field n)).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r)))
       (localHaar n r s) := by
     have h := measurePreserving_pin_mixed su2Haar (smallHaar r) sᶜ
-    convert h using 1
-    · rfl
-    · unfold localHaar
-      congr 1
-      funext l
-      simp only [Finset.mem_compl,ite_not]
+    simp only [Finset.mem_compl,ite_not] at h
+    rw [MeasureTheory.volume_pi]
+    exact h
   rw [selectedLaw_eq n β hr hrπ s,regionJointLaw,
     normalizedLaw_eq_tilted_log _ _ (regionWeight_pos n β s),
     normalizedLaw_eq_tilted_log _ _ (reducedWeight_pos n β 1)]
@@ -783,7 +785,6 @@ theorem measurePreserving_patternLaw (n : ℕ) (β : ℝ) {r : ℝ} (hrπ : r≤
   have he : (expField n ⁻¹' Set.univ.pi (fun l => if l∈B then (chartBall r)ᶜ else chartBall r))=ᵐ[law n β 1]
       {A | coordinateBad n r A=B} := by
     filter_upwards [law_ae_ball n β 1] with A hA
-    apply propext
     exact coordinateBad_exp_event n hrπ A (fun l => (norm_le_pi_norm A l).trans_lt hA) B
   have h := measurePreserving_cond hm hs
   rw [cond_congr_ae he] at h
@@ -1464,6 +1465,7 @@ lemma discardedSpatialConstant_pos : 0<discardedSpatialConstant := by
   have he : Real.exp (-(Spatial.spatialRate/4))<1 := Real.exp_lt_one_iff.mpr (by linarith)
   have hd : 0<1-Real.exp (-(Spatial.spatialRate/4)) := by linarith
   unfold discardedSpatialConstant exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
   positivity
 
 /-- All plaquette orientations and diagonal terms are included. The rate and
@@ -1596,7 +1598,7 @@ lemma measurable_boundaryDifference_collar_log (n : ℕ) (β r : ℝ)
     · simpa only [collarExterior,ite_eq_left hl] using measurable_pi_apply l
     · simpa only [collarExterior,ite_eq_right hl] using (measurable_const (a := (0 : Vector)))
   have hl : Measurable (fun v : Field n × Field n => (fun l => logChart (v.1 l) : LogField n)) :=
-    measurable_pi_lambda _ (fun l => measurable_logChart.comp ((measurable_pi_apply l).comp measurable_fst))
+    Measurable.of_eval (fun l => measurable_logChart.comp ((measurable_pi_apply l).comp measurable_fst))
   exact (measurable_frozenBoundaryDifference n β r s j k).comp (hc.comp hl)
 
 lemma ae_abs_boundaryDifference_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
@@ -2301,7 +2303,7 @@ lemma boundaryMayerEnvelope_dominates {I : Type*} [Fintype I] (n : ℕ) (β r : 
     (∏i : I,|Real.exp (σ i*frozenBoundaryDifference n β r (s i)
       (collarExterior n (s i) (fun l => logChart (v l))) (j i) (k i))-1|)≤
       boundaryMayerEnvelope n β r s j k v := by
-  exact Finset.prod_le_prod (fun _ _ => abs_nonneg _)
+  exact Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _)
     (fun i _ => abs_exp_mul_sub_one_le_exp_abs_sub_one (hσ i) _)
 
 /-- Local factorials record the complete incidence cost of a finite family. -/
@@ -2926,7 +2928,7 @@ theorem thermal_boundaryMayer_family_le {I : Type*} [Fintype I] (n : ℕ) {A β 
     (∏i : I,|Real.exp (σ i*frozenBoundaryDifference n β (thermalRadius A β) (s i)
       (collarExterior n (s i) (b i)) (j i) (k i))-1|)≤
       ∏i : I,(Real.exp (A*boundaryPairCoefficient (j i) (k i))-1) := by
-  apply Finset.prod_le_prod (fun _ _ => abs_nonneg _)
+  apply Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _)
   intro i hi
   apply (abs_exp_mul_sub_one_le_exp_abs_sub_one (hσ i) _).trans
   exact sub_le_sub_right (Real.exp_le_exp.mpr (abs_thermal_boundaryDifference_le n hA hβ (s i) (b i) (hc i) (j i) (k i))) 1
@@ -3237,6 +3239,9 @@ lemma exp_large_dyadic_lower (p q : ℕ) :
   have hp := pow_le_pow_left₀ (by positivity) h q
   simpa only [Real.exp_nat_mul] using hp
 
+-- Keep comparisons of the dyadic bound from evaluating a product of 1100 factors.
+attribute [local irreducible] thermalReconstructionAmplitude
+
 /-- A fixed cutoff makes the deterministic good-boundary row budget small. -/
 theorem thermal_good_row_budget_le :
     (Real.exp 1*thermalReconstructionAmplitude*
@@ -3255,7 +3260,9 @@ theorem thermal_good_row_budget_le :
     have h : (2:ℝ)^2496≤Real.exp ((2:ℝ)^45) := by
       convert exp_large_dyadic_lower 39 64 using 1 <;> norm_num [←pow_mul]
     exact h.trans (Real.exp_le_exp.mpr harg)
-  have hdec := inv_anti₀ (show (0:ℝ)<(2:ℝ)^2496 by positivity) hexp
+  have hdec : (Real.exp ((Spatial.covarianceRate/4)*thermalProtectionScale))⁻¹ ≤
+      ((2:ℝ)^2496)⁻¹ := by
+    with_reducible_and_instances exact inv_anti₀ (pow_pos (show (0:ℝ)<2 by norm_num) 2496) hexp
   have hD : Real.exp (-(Spatial.covarianceRate/4)*thermalProtectionScale)≤1/(2:ℝ)^2496 := by
     simpa only [neg_mul,Real.exp_neg,one_div] using hdec
   have hb : (Real.exp 1*thermalReconstructionAmplitude*
@@ -3314,7 +3321,8 @@ theorem thermal_bad_entropy_budget_le :
     have h : (2:ℝ)^2084≤Real.exp ((2:ℝ)^523) := by
       convert exp_large_dyadic_lower 521 4 using 1 <;> norm_num [←pow_mul]
     exact h.trans (Real.exp_le_exp.mpr harg)
-  have hdec := inv_anti₀ (show (0:ℝ)<(2:ℝ)^2084 by positivity) hexp
+  have hdec : (Real.exp (c/D/2))⁻¹ ≤ ((2:ℝ)^2084)⁻¹ := by
+    with_reducible_and_instances exact inv_anti₀ (pow_pos (show (0:ℝ)<2 by norm_num) 2084) hexp
   have he : Real.exp (-c/D/2)≤1/(2:ℝ)^2084 := by
     simpa only [neg_div,Real.exp_neg,one_div] using hdec
   have hs : Real.sqrt D≤D := by
@@ -3328,6 +3336,8 @@ theorem thermal_bad_entropy_budget_le :
 
 
 end ThermalParameters
+
+attribute [local irreducible] thermalReconstructionAmplitude
 
 
 section ThermalSupportedExpansion
@@ -3368,7 +3378,7 @@ theorem original_thermal_boundaryMayerEnvelope_le {I : Type*} [Fintype I] (n : �
     rw [patternSet_eq_groupBad]
     rfl
   unfold boundaryMayerEnvelope thermalBoundaryFamilyBudget
-  apply Finset.prod_le_prod (fun _ _ => sub_nonneg.mpr (Real.one_le_exp (abs_nonneg _)))
+  apply Finset.prod_le_prod₀ (fun _ _ => sub_nonneg.mpr (Real.one_le_exp (abs_nonneg _)))
   intro i hi
   apply sub_le_sub_right (Real.exp_le_exp.mpr ?_) 1
   exact abs_thermal_boundaryDifference_le n hA hβ _ _
@@ -4653,7 +4663,8 @@ lemma thermalShellBound_small (m : ℕ) : 4*thermalShellBound m≤1 := by
     apply (show 4*(8*thermalReconstructionAmplitude*(Spatial.boundaryPartitionRowConstant*
         Real.exp (-Spatial.spatialRate*thermalProtectionScale)))≤
         4*(8*thermalReconstructionAmplitude)*((2:ℝ)^362*(1/(2:ℝ)^1600)) by
-      convert h2 using 1 <;> first | rfl | ring).trans
+      rw [← mul_assoc 4 (8*thermalReconstructionAmplitude)]
+      exact h2).trans
     norm_num [thermalReconstructionAmplitude]
   exact (mul_le_mul_of_nonneg_left (thermalShellBound_le_zero m) (by norm_num)).trans hb
 
@@ -4774,7 +4785,9 @@ theorem thermal_bad_support_budget_le :
     change (exponentialVolumeBound 4 reconstructionRate)^2*Real.exp (4*reconstructionRate*t)*
       (Real.sqrt 2*Real.exp (-c/2))=_
     have hexp : Real.exp (4*reconstructionRate*t)*Real.exp (-c/2)=
-        Real.exp (4*reconstructionRate*t-c/2) := by rw [←Real.exp_add];congr 1;ring
+        Real.exp (4*reconstructionRate*t-c/2) := by
+      rw [←Real.exp_add]
+      exact congrArg Real.exp (by ring)
     calc
       _ = (exponentialVolumeBound 4 reconstructionRate)^2*Real.sqrt 2*
         (Real.exp (4*reconstructionRate*t)*Real.exp (-c/2)) := by ring
@@ -5007,19 +5020,25 @@ theorem generated_selected_density_swap (n : ℕ) {β : ℝ}
     W (replicaSwap S p).1*W (replicaSwap S p).2*
       activationWeight (fun i => factorActivation (pairRemainder φ c i (replicaSwap S p))) a=
       W p.1*W p.2*activationWeight (fun i => factorActivation (pairRemainder φ c i p)) a := by
-  dsimp only
-  apply density_pair_activation_congr
-    (patternEliminatedWeight n β hr hrπ (markedGoodRegion n K))
+  intro W φ c
+  have hb (i : CoTreeLink n × Fin (n+3)) (v : Field n) : |φ i v| ≤ c i := by
+    have h := generatedNormalizerShell_bound n (A := thermalReconstructionAmplitude)
+      thermalReconstructionAmplitude_pos hβ hr hrπ K e i.1 thermalProtectionScale i.2.val v
+    exact h
+  have heq := density_pair_activation_congr W
     (generatedReferenceLog n β hr hrπ K e thermalProtectionScale)
-    (patternEliminatedWeight_pos n β hr hrπ _) _ _
-    (fun i v => generatedNormalizerShell_bound n thermalReconstructionAmplitude_pos hβ hr hrπ K e i.1 thermalProtectionScale i.2.val v)
+    (patternEliminatedWeight_pos n β hr hrπ (markedGoodRegion n K)) φ c hb
     (log_patternEliminatedWeight_eq_reference_shells n β hr hrπ thermalProtectionScale_pos.le K e)
     a (replicaSwap S p) p
+  refine heq ?_ ?_
   · exact generatedReferenceLog_replica_swap n β hr hrπ thermalProtectionScale_pos.le K S e p hbad hmarked
   · intro i hi
     apply replica_sum_swap _ (hshell i hi) p
     have h := generatedNormalizerShell_local n β hr hrπ K e i.1 thermalProtectionScale_pos.le i.2.val
-    convert h using 1 <;> norm_num only [Nat.cast_add,Nat.cast_one] <;> congr 1 <;> ring
+    have hradius : thermalProtectionScale + ((i.2.val + 1 : ℕ) : ℝ) + 2 =
+        thermalProtectionScale + (i.2.val : ℝ) + 3 := by push_cast; ring
+    rw [hradius] at h
+    exact h
 open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
 open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
 open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
@@ -5735,6 +5754,7 @@ lemma originalPlaquetteDecayConstant_pos : 0<originalPlaquetteDecayConstant := b
 lemma originalPlaquetteSpatialRate_pos : 0<originalPlaquetteSpatialRate := div_pos reconstructionRate_pos (by norm_num)
 lemma originalPlaquetteSpatialConstant_pos : 0<originalPlaquetteSpatialConstant := by
   unfold originalPlaquetteSpatialConstant exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
   have hden : 0<1-Real.exp (-(originalPlaquetteSpatialRate/4)) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (by have := originalPlaquetteSpatialRate_pos;linarith))
   have := originalPlaquetteDecayConstant_pos
@@ -5912,7 +5932,10 @@ lemma continuous_relativeField (n : ℕ) : Continuous (relativeField n) := by
     split_ifs <;> fun_prop
   apply continuous_pi
   intro l
-  exact ((continuous_apply l.val.val).comp continuous_gaugeFix).mul ((href l).comp hb).inv
+  have hg : Continuous (fun U : FineConfig n => gaugeFix U l.val.val) :=
+    (continuous_apply l.val.val).comp (show Continuous (fun U : FineConfig n => gaugeFix U) from continuous_gaugeFix)
+  have hc := (href l).comp hb
+  exact hg.mul hc.inv
 
 /-- The original curvature controls relative logarithmic fluctuations without
 restricting coarse links or global holonomies. -/
@@ -6758,9 +6781,11 @@ lemma pairBad_probability {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) :
 def pairWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) : C(PairField n,ℝ) :=
   ⟨fun v => groupWeight n β c (referenceField n c) (fun l => (v l).1)*
     groupWeight n β c (referenceField n c) (fun l => (v l).2),by
-    apply Continuous.mul
-    · exact (groupWeight n β c (referenceField n c)).continuous.comp (by fun_prop)
-    · exact (groupWeight n β c (referenceField n c)).continuous.comp (by fun_prop)⟩
+    have hp : Continuous (fun v : PairField n => fun l => (v l).1) := by fun_prop
+    have hq : Continuous (fun v : PairField n => fun l => (v l).2) := by fun_prop
+    have hc := (groupWeight n β c (referenceField n c)).continuous
+    have h := (hc.comp hp).mul (hc.comp hq)
+    exact h⟩
 lemma pairWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : PairField n) : 0<pairWeight n β c v :=
   mul_pos (groupWeight_pos n β c _ _) (groupWeight_pos n β c _ _)
 
@@ -7488,6 +7513,7 @@ lemma retainedSpatialRate_pos : 0<retainedSpatialRate := div_pos boundaryRate_po
 def retainedVolumeBound : ℝ := exponentialVolumeBound 4 retainedSpatialRate
 lemma retainedVolumeBound_pos : 0<retainedVolumeBound := by
   unfold retainedVolumeBound exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
   have h : 0<1-Real.exp (-(retainedSpatialRate/4)) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith [retainedSpatialRate_pos]))
   positivity
@@ -8949,10 +8975,9 @@ theorem retainedReconstructionLaw_mark_second_le (n : ℕ) {β : ℝ} (hβ : ret
     (∫z,(pairPlaquetteMark n β p q z.1)^2 ∂retainedReconstructionLaw n β hr hrπ K e)≤replicaMarkBudget^2 := by
   have :=pairEliminatedReplicaLaw_probability n β hr hrπ (relativeMarkedGoodRegion n K)
     (measurable_relativeMarkedGoodRegion n K)
-  have h:=integral_retainedReconstructionLaw_fst n hβ hr hrπ K e ((pairPlaquetteMark n β p q)^2)
-    (IntegralKernel.integrable_continuous_fun _ ((pairPlaquetteMark n β p q)^2).continuous)
-  change (∫z,(pairPlaquetteMark n β p q z.1)^2 ∂retainedReconstructionLaw n β hr hrπ K e)=
-    ∫z,(pairPlaquetteMark n β p q z)^2 ∂pairEliminatedReplicaLaw n β hr hrπ (relativeMarkedGoodRegion n K) at h
+  have h:=integral_retainedReconstructionLaw_fst n hβ hr hrπ K e
+    (fun z => (pairPlaquetteMark n β p q z)^2)
+    (IntegralKernel.integrable_continuous_fun _ ((pairPlaquetteMark n β p q).continuous.pow 2))
   rw [h]
   exact pairEliminatedReplicaLaw_mark_second_le n (retainedCouplingThreshold_pos.trans_le hβ) hr hrπ p q K hp hq
 end RetainedActivationLaw
@@ -9582,6 +9607,7 @@ lemma averagedPlaquetteSpatialRate_pos : 0<averagedPlaquetteSpatialRate :=
   div_pos retainedSpatialRate_pos (by norm_num)
 lemma averagedPlaquetteSpatialConstant_pos : 0<averagedPlaquetteSpatialConstant := by
   unfold averagedPlaquetteSpatialConstant exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
   have hden : 0<1-Real.exp (-(averagedPlaquetteSpatialRate/4)) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (by have :=averagedPlaquetteSpatialRate_pos;linarith))
   have :=averagedPlaquetteDecayConstant_pos
@@ -9802,7 +9828,9 @@ lemma groupWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) (a : GroupField 
 
 lemma integral_groupWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
     (∫a,groupWeight n β c a)=directDensity n 2 (fineDensity (doubleIndex n) β) c :=by
-  exact integral_groupConfiguration_invariant n c _ (fineDensity_gauge (doubleIndex n) β)
+  have h := integral_groupConfiguration_invariant n c (fineDensity (doubleIndex n) β)
+    (fineDensity_gauge (doubleIndex n) β)
+  simpa only [groupWeight, ContinuousMap.coe_mk] using h
 
 def logGroupDensity (n : ℕ) (β : ℝ) (z : CoarseConfig n × GroupField n) : ℝ:=
   Real.log (groupWeight n β z.1 z.2)
@@ -12485,6 +12513,7 @@ lemma retainedSpatialRate_pos : 0<retainedSpatialRate := div_pos boundaryRate_po
 def retainedVolumeBound : ℝ := exponentialVolumeBound 4 retainedSpatialRate
 lemma retainedVolumeBound_pos : 0<retainedVolumeBound := by
   unfold retainedVolumeBound exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
   have h : 0<1-Real.exp (-(retainedSpatialRate/4)) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith [retainedSpatialRate_pos]))
   positivity
@@ -13530,10 +13559,9 @@ theorem retainedReconstructionLaw_mark_second_le (n : ℕ) {β : ℝ} (hβ : ret
     (∫z,(pairPlaquetteMark n β p q z.1)^2 ∂retainedReconstructionLaw n β hr hrπ K e)≤Retained.replicaMarkBudget^2 := by
   have :=pairEliminatedReplicaLaw_probability n β hr hrπ (relativeMarkedGoodRegion n K)
     (measurable_relativeMarkedGoodRegion n K)
-  have h:=integral_retainedReconstructionLaw_fst n hβ hr hrπ K e ((pairPlaquetteMark n β p q)^2)
-    (IntegralKernel.integrable_continuous_fun _ ((pairPlaquetteMark n β p q)^2).continuous)
-  change (∫z,(pairPlaquetteMark n β p q z.1)^2 ∂retainedReconstructionLaw n β hr hrπ K e)=
-    ∫z,(pairPlaquetteMark n β p q z)^2 ∂pairEliminatedReplicaLaw n β hr hrπ (relativeMarkedGoodRegion n K) at h
+  have h:=integral_retainedReconstructionLaw_fst n hβ hr hrπ K e
+    (fun z => (pairPlaquetteMark n β p q z)^2)
+    (IntegralKernel.integrable_continuous_fun _ ((pairPlaquetteMark n β p q).continuous.pow 2))
   rw [h]
   exact pairEliminatedReplicaLaw_mark_second_le n (retainedCouplingThreshold_pos.trans_le hβ) hr hrπ p q K hp hq
 
@@ -14085,6 +14113,7 @@ lemma averagedPlaquetteSpatialRate_pos : 0<averagedPlaquetteSpatialRate :=
   div_pos retainedSpatialRate_pos (by norm_num)
 lemma averagedPlaquetteSpatialConstant_pos : 0<averagedPlaquetteSpatialConstant := by
   unfold averagedPlaquetteSpatialConstant exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
   have hden : 0<1-Real.exp (-(averagedPlaquetteSpatialRate/4)) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (by have :=averagedPlaquetteSpatialRate_pos;linarith))
   have :=averagedPlaquetteDecayConstant_pos

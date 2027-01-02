@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingImprovementObstruction
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingImprovementObstruction
 
 /-!
 # Regression checks for finite-coin postprocessing improvement obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinPostprocessingImprovementObstructi
 These wrappers pin the strict-improvement collision theorems and one concrete
 two-coin collapse canary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinPostprocessingImprovementObstructionRegression
 
@@ -116,8 +120,8 @@ theorem bool_coin_asymmetric_recoding_not_tolerance_one_regression :
   have hcoinTrue : coinTrueFiberCount boolCoinAsymmetricRecoding true = 2 := by
     simp [coinTrueFiberCount, boolCoinAsymmetricRecoding, finiteEventCount]
   have hcoinFalse : coinFalseFiberCount boolCoinAsymmetricRecoding true = 1 := by
-    simpa [coinFalseFiberCount, boolCoinAsymmetricRecoding] using
-      (finiteEventCount_eq_self (α := Bool) true)
+    simp [coinFalseFiberCount, boolCoinAsymmetricRecoding, finiteEventCount]
+    decide
   have himb : finiteCoinFiberImbalance boolCoinAsymmetricRecoding true = 1 := by
     rw [finiteCoinFiberImbalance, hcoinTrue, hcoinFalse]
     norm_num

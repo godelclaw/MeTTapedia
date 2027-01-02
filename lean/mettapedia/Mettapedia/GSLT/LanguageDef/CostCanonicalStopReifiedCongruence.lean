@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalStopEnvironmentReification
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
-import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalStopEnvironmentReification
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+public import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
 
 /-!
 # Keyed congruence fused with semantic-atom reification
@@ -12,6 +14,9 @@ for equal local atom spellings, which may denote different common keys at the
 two endpoints.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -22,7 +27,7 @@ mutual
   /-- Reify a stopped structural alignment and pass it through two keyed
   canonicalizers in one traversal.  Every source free variable is delegated
   to `mapFvar`, even when its two local reified spellings happen to agree. -/
-  def CanonicalStopAligned.environmentReifyCanonicalizeByDepths
+  theorem CanonicalStopAligned.environmentReifyCanonicalizeByDepths
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}
@@ -86,7 +91,7 @@ mutual
           beq_eq_false_iff_ne.mpr ne
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
           finishNormalizeReflectiveApply, notQuoteBeq, Bool.false_eq_true,
-          if_false]
+          ite_false]
         exact .apply constructor normalizedArguments
     | _, _, .lambda binder body, availableDepth, scopeDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths] using
@@ -135,7 +140,7 @@ mutual
 
   /-- Listwise companion of
   `CanonicalStopAligned.environmentReifyCanonicalizeByDepths`. -/
-  def CanonicalStopAlignedList.environmentReifyCanonicalizeByDepths
+  theorem CanonicalStopAlignedList.environmentReifyCanonicalizeByDepths
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}
@@ -203,7 +208,7 @@ mutual
   apex depth are independent indices.  In particular, a reflected Quote from
   another presentation resets the apex depth even though it is not the Quote
   selected by `declaration`. -/
-  def CanonicalStopAligned.environmentMapThickenCanonicalizeCommonApexByDepths
+  theorem CanonicalStopAligned.environmentMapThickenCanonicalizeCommonApexByDepths
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}
@@ -293,7 +298,7 @@ mutual
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith,
-          CostStaticBinderThinning.thickenAmbientBVars]
+          CostStaticTypeThinning.thickenAmbientBVars_bvar]
     | _, _, .fvar name, availableDepth, scopeDepth, rootDepth => by
         simpa only [CostStaticAtomEnvironment.reify] using
           mapFvar availableDepth scopeDepth rootDepth name
@@ -314,8 +319,7 @@ mutual
           beq_eq_false_iff_ne.mpr ne
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
           finishNormalizeReflectiveApply, notQuoteBeq, Bool.false_eq_true,
-          if_false, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          ite_false, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith]
@@ -326,7 +330,7 @@ mutual
           CostStaticAtomKeyCospan.reifyRight] using normalizedArguments
     | _, _, .lambda binder body, availableDepth, scopeDepth, rootDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
-          mapPattern, CostStaticBinderThinning.thickenAmbientBVars,
+          mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
@@ -338,7 +342,7 @@ mutual
     | _, _, .multiLambda arity binders body, availableDepth, scopeDepth,
         rootDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
-          mapPattern, CostStaticBinderThinning.thickenAmbientBVars,
+          mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
@@ -349,7 +353,7 @@ mutual
                 (scopeDepth + arity) (rootDepth + arity)))
     | _, _, .subst body replacement, availableDepth, scopeDepth, rootDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
-          mapPattern, CostStaticBinderThinning.thickenAmbientBVars,
+          mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
@@ -375,7 +379,7 @@ mutual
         simpa [CostStaticAtomEnvironment.reify, Pattern.renameFVars,
           Function.comp_def, canonicalizeByDepths,
           canonicalizeListByDepths_eq_map, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith, notParallelBeq] using
@@ -391,7 +395,7 @@ mutual
         simpa [CostStaticAtomEnvironment.reify, Pattern.renameFVars,
           Function.comp_def, canonicalizeByDepths,
           canonicalizeListByDepths_eq_map, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
@@ -400,7 +404,7 @@ mutual
 
   /-- Listwise companion of
   `CanonicalStopAligned.environmentMapThickenCanonicalizeCommonApexByDepths`. -/
-  def CanonicalStopAlignedList.environmentMapThickenCanonicalizeCommonApexByDepths
+  theorem CanonicalStopAlignedList.environmentMapThickenCanonicalizeCommonApexByDepths
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}
@@ -553,7 +557,7 @@ mutual
   apex depth are independent indices.  In particular, a reflected Quote from
   another presentation resets the apex depth even though it is not the Quote
   selected by `declaration`. -/
-  def CanonicalStopAligned.environmentMapThickenTwoDepthApexByDepths
+  theorem CanonicalStopAligned.environmentMapThickenTwoDepthApexByDepths
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}
@@ -643,7 +647,7 @@ mutual
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith,
-          CostStaticBinderThinning.thickenAmbientBVars]
+          CostStaticTypeThinning.thickenAmbientBVars_bvar]
     | _, _, .fvar name, availableDepth, scopeDepth, restorationDepth, keyDepth => by
         simpa only [CostStaticAtomEnvironment.reify] using
           mapFvar availableDepth scopeDepth restorationDepth keyDepth name
@@ -669,8 +673,7 @@ mutual
           beq_eq_false_iff_ne.mpr ne
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
           finishNormalizeReflectiveApply, notQuoteBeq, Bool.false_eq_true,
-          if_false, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          ite_false, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith]
@@ -681,7 +684,7 @@ mutual
           CostStaticAtomKeyCospan.reifyRight] using normalizedArguments
     | _, _, .lambda binder body, availableDepth, scopeDepth, restorationDepth, keyDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
-          mapPattern, CostStaticBinderThinning.thickenAmbientBVars,
+          mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
@@ -693,7 +696,7 @@ mutual
     | _, _, .multiLambda arity binders body, availableDepth, scopeDepth,
         restorationDepth, keyDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
-          mapPattern, CostStaticBinderThinning.thickenAmbientBVars,
+          mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
@@ -704,7 +707,7 @@ mutual
                 (scopeDepth + arity) (restorationDepth + arity) (keyDepth + arity)))
     | _, _, .subst body replacement, availableDepth, scopeDepth, restorationDepth, keyDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
-          mapPattern, CostStaticBinderThinning.thickenAmbientBVars,
+          mapPattern, CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
@@ -730,7 +733,7 @@ mutual
         simpa [CostStaticAtomEnvironment.reify, Pattern.renameFVars,
           Function.comp_def, canonicalizeByDepths,
           canonicalizeListByDepths_eq_map, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith, notParallelBeq] using
@@ -746,7 +749,7 @@ mutual
         simpa [CostStaticAtomEnvironment.reify, Pattern.renameFVars,
           Function.comp_def, canonicalizeByDepths,
           canonicalizeListByDepths_eq_map, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith] using
@@ -755,7 +758,7 @@ mutual
 
   /-- Listwise companion of
   `CanonicalStopAligned.environmentMapThickenTwoDepthApexByDepths`. -/
-  def CanonicalStopAlignedList.environmentMapThickenTwoDepthApexByDepths
+  theorem CanonicalStopAlignedList.environmentMapThickenTwoDepthApexByDepths
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}

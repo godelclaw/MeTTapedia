@@ -54,9 +54,9 @@ theorem faces_map (faces : Finset (OrbitFace (source O))) (k : Fin 3)
     dartOrbitFace (source O) (pairRoot O k)} : Finset _).map
       (graphFaceEquiv (source O) simple).toEmbedding=_
   rw [Finset.map_insert,Finset.map_singleton]
-  change {graphFaceEquiv (source O) simple
-      (dartOrbitFace (source O) ((source O).rho (pairRoot O k))),
-    graphFaceEquiv (source O) simple (dartOrbitFace (source O) (pairRoot O k))}=
+  change ({(graphFaceEquiv (source O) simple
+      (dartOrbitFace (source O) ((source O).rho (pairRoot O k)))),
+    graphFaceEquiv (source O) simple (dartOrbitFace (source O) (pairRoot O k))} : Finset _) =
       {dartOrbitFace (RS O simple) (root O simple k),
         dartOrbitFace (RS O simple) ((data O simple).vertexRotation (root O simple k))}
   rw [graphFaceEquiv_dartOrbitFace,graphFaceEquiv_dartOrbitFace,primalDartEquiv_rho]

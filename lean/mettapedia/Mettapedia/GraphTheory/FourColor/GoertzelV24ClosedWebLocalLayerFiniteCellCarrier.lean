@@ -77,7 +77,7 @@ theorem cellSide_connected_of_component_boundary
         (layers.cutEdges hunique))).ConnectedComponent)
     (hboundary : localComponentCrossingEdges (layers.cutEdges hunique) component =
       layers.cutEdges hunique) :
-    (G.induce (fun vertex => vertex ∉ component.supp)).Connected := by
+    (G.induce {vertex | vertex ∉ component.supp}).Connected := by
   have hcutNonempty : (layers.cutEdges hunique).Nonempty := by
     apply Finset.card_pos.mp
     rw [layers.cutEdges_card_eq_four hunique]
@@ -143,11 +143,11 @@ theorem sourceLocalLayerPair_cellSide_connected
       (Finset.univ : Finset (OrbitFace web.annular.RS)))
     (leftInterior : CorridorInterior blockLength)
     (hnext : leftInterior.center.val + 2 < blockLength) :
-    (G.induce (fun vertex => vertex ∉
+    (G.induce {vertex | vertex ∉
       ((sourceLocalLayerPair corridor hunique leftInterior hnext).separatedLocalLayerPair
         hunique).componentSide
         (sourceLocalLayerPairCrosscutBoundaryData corridor hunique
-          leftInterior hnext).component)).Connected := by
+          leftInterior hnext).component}).Connected := by
   let layers := sourceLocalLayerPair corridor hunique leftInterior hnext
   let pair := layers.separatedLocalLayerPair hunique
   let boundary := sourceLocalLayerPairCrosscutBoundaryData corridor hunique
@@ -173,7 +173,7 @@ theorem sourceLocalLayerPair_cellSide_connected
     apply propext
     simp only [pair.mem_componentSide_iff]
   change (G.induce
-    (fun vertex => vertex ∉ pair.componentSide boundary.component)).Connected
+    {vertex | vertex ∉ pair.componentSide boundary.component}).Connected
   rw [hsideEq]
   exact hconnected
 

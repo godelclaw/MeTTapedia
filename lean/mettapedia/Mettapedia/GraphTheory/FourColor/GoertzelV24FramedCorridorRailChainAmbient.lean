@@ -49,8 +49,8 @@ local instance graphEdgeSetFintype : Fintype G.edgeSet :=
 are restored. -/
 theorem connected_induce_of_deleteEdges
     (removed : Set (Sym2 V)) (side : V → Prop)
-    (hconnected : ((G.deleteEdges removed).induce side).Connected) :
-    (G.induce side).Connected := by
+    (hconnected : ((G.deleteEdges removed).induce {vertex | side vertex}).Connected) :
+    (G.induce {v | side v}).Connected := by
   apply hconnected.mono
   intro x y hxy
   exact (G.deleteEdges_le removed) hxy
@@ -92,8 +92,8 @@ theorem alignedBoundary_ambientInnerIncidentShore_certificate
     let outerSide : V → Prop := fun vertex ↦ vertex ∈ component.supp
     componentCrossingEdges (alignedBoundaryCutEdges chain) component =
         alignedBoundaryCutEdges chain ∧
-      (G.induce innerSide).Connected ∧
-      (G.induce outerSide).Connected ∧
+      (G.induce {vertex | innerSide vertex}).Connected ∧
+      (G.induce {vertex | outerSide vertex}).Connected ∧
       EdgeShoreConnected G (incidentEdgeShore G innerSide) ∧
       EdgeShoreConnected G
         (Finset.univ \ incidentEdgeShore G innerSide) ∧
@@ -109,10 +109,10 @@ theorem alignedBoundary_ambientInnerIncidentShore_certificate
   let outerSide : V → Prop := fun vertex ↦ vertex ∈ component.supp
   rcases alignedBoundaryOuterComponent_exactBoundary_connectedSides
       chain hseparation with ⟨hboundary, houterDeleted, hinnerDeleted⟩
-  have hinnerAmbient : (G.induce innerSide).Connected :=
+  have hinnerAmbient : (G.induce {vertex | innerSide vertex}).Connected :=
     connected_induce_of_deleteEdges ({s(u, v)} : Set (Sym2 V)) innerSide
       hinnerDeleted
-  have houterAmbient : (G.induce outerSide).Connected :=
+  have houterAmbient : (G.induce {vertex | outerSide vertex}).Connected :=
     connected_induce_of_deleteEdges ({s(u, v)} : Set (Sym2 V)) outerSide
       houterDeleted
   have hpredicate : (fun vertex ↦ ¬ innerSide vertex) = outerSide := by
@@ -121,7 +121,7 @@ theorem alignedBoundary_ambientInnerIncidentShore_certificate
     change (¬ ¬ vertex ∈ component.supp) ↔ vertex ∈ component.supp
     exact Classical.not_not
   have houterAmbient' :
-      (G.induce (fun vertex ↦ ¬ innerSide vertex)).Connected := by
+      (G.induce {vertex | ¬ innerSide vertex}).Connected := by
     rw [hpredicate]
     exact houterAmbient
   have hconnectedShores := connected_edgeShores_of_connected_vertexSides

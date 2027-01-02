@@ -148,7 +148,11 @@ theorem correction_variation (hβ : 0 < f.β) (x : Site 4 (doubleIndex n))
     (V W : Field (doubleIndex n)) :
     |correction (f.box x) f.β f.incoming f.marked V -
       correction (f.box x) f.β f.incoming f.marked W| ≤ f.boxCost x * fieldChordDistance V W := by
-  simp only [correction,ContinuousMap.coe_mk,boxCost,← mul_sub,abs_mul,
+  have hcorr (U : Field (doubleIndex n)) :
+      correction (f.box x) f.β f.incoming f.marked U =
+        21/20 * max (value f.β f.incoming (f.marked ∩ (f.box x).faces) U -
+          199997/200000*f.β*liftPrice (f.box x).items U) 0 := rfl
+  simp only [hcorr,boxCost,← mul_sub,abs_mul,
     abs_of_pos (show (0:ℝ) < 21/20 by norm_num)]
   rw [mul_assoc (21/20:ℝ)]
   apply mul_le_mul_of_nonneg_left _ (by norm_num)

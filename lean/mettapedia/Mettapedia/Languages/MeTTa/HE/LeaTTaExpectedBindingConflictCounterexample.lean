@@ -1,5 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaExpectedBindingThreadingConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeServiceConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaExpectedBindingThreadingConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeServiceConformance
+import all MettaHyperonFull.Core.Substitution
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+@[expose] public section
 
 /-!
 # Conflicting applicability bindings
@@ -32,40 +38,40 @@ open LeaTTaSpecTypeService
 open LeaTTaTypeServiceConformance
 open Metta.Minimal
 
-private def identityPreparation : TypePreparationOracle where
+protected def identityPreparation : TypePreparationOracle where
   prepare := fun _ atom prepared => prepared = atom
 
-private def conflictExpression : Atom :=
+def conflictExpression : Atom :=
   .expression [.symbol "f"]
 
-private def conflictFunctionType : Atom :=
+def conflictFunctionType : Atom :=
   .expression [.symbol "->", .symbol "B"]
 
-private def conflictPolicy : SelectedTypePolicy :=
+def conflictPolicy : SelectedTypePolicy :=
   { functionType := conflictFunctionType
     argumentTypes := []
     returnType := .symbol "B"
     isFunction := rfl }
 
-private def conflictIncoming : Bindings :=
+def conflictIncoming : Bindings :=
   ⟨[("t", .symbol "A")], []⟩
 
 private def conflictPresentation : TypeSubst :=
   [("t", .symbol "B")]
 
-private def conflictOutput : Bindings :=
+def conflictOutput : Bindings :=
   ⟨[("t", .symbol "A"), ("t", .symbol "B")], []⟩
 
-private def conflictSelected : SelectedFunctionType :=
+def conflictSelected : SelectedFunctionType :=
   { functionType := .expr [.sym "->", .sym "B"]
     argumentTypes := []
     returnType := .sym "B"
     typeBindings := [.val "t" (.sym "B")] }
 
-private def conflictRuntimeIncoming : Metta.Bindings :=
+def conflictRuntimeIncoming : Metta.Bindings :=
   [.val "t" (.sym "A")]
 
-private def conflictEnv : MinEnv :=
+def conflictEnv : MinEnv :=
   MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "f", .expr [.sym "->", .sym "B"]]] []
 
@@ -86,7 +92,7 @@ theorem prepared_candidate_success_output_has_no_model :
 contradictory output, because every successful output is represented by a
 normal finite presentation and therefore has a model. -/
 theorem prepared_candidate_success_rejects_inconsistent_output :
-    ¬PreparedCandidateSuccessRel identityPreparation Space.empty
+    ¬PreparedCandidateSuccessRel LeaTTaExpectedBindingConflictCounterexample.identityPreparation Space.empty
       conflictExpression conflictFunctionType (.var "t") conflictIncoming
       [("t", .symbol "A")] conflictPolicy conflictOutput := by
   intro success
@@ -155,14 +161,24 @@ private theorem conflictVisibleBindings :
     have fixedPoint : ((.sym "B" : Metta.Atom) == .sym "B") = true := by
       rfl
     simp [resolveAtom, instantiated, fixed, notVariable, fixedPoint]
+  have raw : restrictBndRaw ["t"] ([.val "t" (.sym "B")] : Metta.Bindings) =
+      [.val "t" (.sym "B")] := by
+    unfold restrictBndRaw
+    simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.reduceAdd]
+    simp only [List.filterMap_cons, List.filterMap_nil, List.filter_cons,
+      List.filter_nil]
+    rw [resolved]
+    rfl
+  have merged : Metta.Bindings.merge [] ([.val "t" (.sym "B")] : Metta.Bindings) =
+      [[.val "t" (.sym "B")]] := by
+    simp [Metta.Bindings.merge, Metta.Bindings.mergeOne,
+      Metta.Bindings.addVarBinding, Metta.Bindings.classValues,
+      Metta.Bindings.lookupVal, Metta.Bindings.addValRaw,
+      Metta.Bindings.removeVal]
   rw [selectedApplicationVisibleBindings, scope]
   change restrictBnd ["t"] ([.val "t" (.sym "B")] : Metta.Bindings) = _
   unfold restrictBnd
-  simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.reduceAdd]
-  simp only [List.filterMap_cons, List.filterMap_nil, List.filter_cons,
-    List.filter_nil]
-  rw [resolved]
-  rfl
+  simp only [raw, merged, List.head?_cons, Option.getD_some]
 
 /-- The runtime half of the same boundary produces no application seed: its
 visible `t = B` presentation is incompatible with incoming `t = A`. -/
@@ -182,7 +198,10 @@ theorem conflicting_selected_application_has_no_seed :
       "t" (.sym "B") = [] :=
     Metta.Bindings.addVarBinding_conflict
       (by intro name equality; cases equality) values (by simp) incompatible
-  rw [selectedApplicationInitialBindings, conflictVisibleBindings]
+  show Metta.Bindings.merge conflictRuntimeIncoming
+      (selectedApplicationVisibleBindings (.expr [.sym "f"]) (.var "t")
+        conflictSelected) = []
+  rw [conflictVisibleBindings]
   simpa [conflictRuntimeIncoming, Metta.Bindings.merge,
     Metta.Bindings.mergeOne] using rejected
 
@@ -251,3 +270,5 @@ theorem seeded_selector_rejects_conflicting_candidate :
     ExpectedFunctionTypeScanOutcome.prependErrors]
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaExpectedBindingConflictCounterexample
+
+end

@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
-import Mathlib.MeasureTheory.Measure.DiracProba
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
+public import Mathlib.MeasureTheory.Measure.DiracProba
 
 /-!
 # Finite Hidden Markov Models at the de Finetti Boundary
@@ -17,6 +19,9 @@ spirit as the Borel-side Markov bridge:
 We deliberately stay at the honest prefix-law level here. A measurable kernel
 on the full HMM parameter space is future work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,9 +72,11 @@ theorem measurable_observedWordProb_borel
         | nil =>
             simp [FiniteHiddenMarkovModel.observationWeight]
         | cons v vs =>
-            simpa [FiniteHiddenMarkovModel.observationWeight,
-              FiniteHiddenMarkovModel.emissionProb] using
-              measurable_const.fun_mul (ih vs)
+            convert (measurable_const (a := (emission u : Measure (Fin obs)) {v})).mul (ih vs) using 1
+            funext θ
+            simp [FiniteHiddenMarkovModel.observationWeight,
+              FiniteHiddenMarkovModel.emissionProb]
+            rfl
   exact
     (measurable_wordProb_borel (k := latent) (List.ofFn xs)).mul
       (hweight (List.ofFn xs) ys)
@@ -361,7 +368,7 @@ noncomputable def observedCylinderPrefixMeasure
     observedSequenceMeasure (latent := latent) (obs := obs) ⟨θ, emission⟩
       (MarkovDeFinettiRecurrence.cylinder (k := obs) ys)
   root_eq_one' := by
-    haveI :
+    have :
         IsProbabilityMeasure
           (observedSequenceMeasure (latent := latent) (obs := obs) ⟨θ, emission⟩) :=
       observedSequenceMeasure_isProbability (latent := latent) (obs := obs) ⟨θ, emission⟩
@@ -462,10 +469,8 @@ noncomputable def finiteHMMLatentMixingLaw
   let p : PMF (Fin n) := PMF.ofFintype w (by simpa using hw)
   let μ : ProbabilityMeasure (Fin n) := ⟨p.toMeasure, PMF.toMeasure.isProbabilityMeasure _⟩
   let g : Fin n → MarkovParam latent := fun i => Θ i
-  let hg : Measurable g := measurable_of_finite g
-  μ.map hg.aemeasurable
+  μ.map g
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The observed-word weight of the encoded finite discrete latent mixture is
 exactly the weighted sum of the component observed-word probabilities. -/
 theorem observedWordWeightViaProbMarkov_eq_finiteDiracMixture
@@ -512,7 +517,7 @@ theorem observedWordWeightViaProbMarkov_eq_finiteDiracMixture
       ∫⁻ i : Fin n,
         observedWordProb (latent := latent) (obs := obs) ⟨g i, emission⟩ ys
           ∂(μ : Measure (Fin n)) := by
-            simpa [finiteHMMLatentMixingLaw, p, μ, g, hg] using hmap
+            exact hmap
     _ =
       ∑ i : Fin n,
         ((μ : Measure (Fin n)) {i}) *

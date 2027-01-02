@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostFvarAlignedCanonicalization
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomPatternLeafReification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostFvarAlignedCanonicalization
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomPatternLeafReification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
 
 /-!
 # Rho source-frame key agreement
@@ -11,6 +13,9 @@ functions.  This module isolates the exact bridge: a positional name relation
 must prove both endpoint-local restoration equality (for ordering) and common-
 cospan restoration equality (for the eventual semantic cut).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -56,7 +61,7 @@ theorem sourceSemanticPatternKeyAt_eq_of_fvarAligned
     simpa only [CostStaticRegionNode.thinning] using
       congrArg
         (fun targetBound =>
-          (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT color
+          (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory color
             targetBound).thickenAmbientBVars depth pattern)
         sameBound
   have mapped : FvarAligned nameRelation
@@ -86,7 +91,7 @@ the source-to-target restoration reducer.
 
 The name token controls both callbacks.  No callback conclusion contains an
 independently quantified name. -/
-noncomputable def sourceCanonicalPatternLeafAligned_of_fvarAligned
+theorem sourceCanonicalPatternLeafAligned_of_fvarAligned
     {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
     {leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree}
     {leftValues : TypedCostRegionBoundaryTable.Values rhoCIGSLT color
@@ -168,7 +173,7 @@ noncomputable def sourceCanonicalPatternLeafAligned_of_fvarAligned
   apply canonicalAligned.toPatternLeafAligned
   intro leftName rightName related sourceDepth
   simpa [relation, cospan, mapPattern,
-    CostStaticBinderThinning.thickenAmbientBVars] using
+    CostStaticTypeThinning.thickenAmbientBVars_fvar] using
       commonRestores related
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus

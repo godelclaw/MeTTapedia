@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Prolog.Core
+module
+
+public import Mettapedia.Languages.Prolog.Core
 
 /-!
 # Prolog Operational Semantics
@@ -28,7 +30,11 @@ spaceMatch), we use a **pairs witness**:
 `PrologEval` appears in the *conclusion* of `h_each` — a positive position — so Lean's
 strict positivity checker accepts this without a `mutual` block.
 
-## Cut semantics
+## Cut signals in the pattern-level evaluator
+
+These rules characterize the PeTTa translation fixtures. In the typed
+Prolog runtime, predicate and meta-call entry capture the cut delimiter
+and disjunction is transparent. See `Logic.LP.RuntimeScopedCommit`.
 
 | Context | Cut behavior |
 |---------|-------------|
@@ -44,6 +50,8 @@ strict positivity checker accepts this without a `mutual` block.
 - Sterling & Shapiro, *The Art of Prolog* (1994), Ch. 11
 - PeTTa `translator.pl`, `translate_expr/3`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Prolog
 

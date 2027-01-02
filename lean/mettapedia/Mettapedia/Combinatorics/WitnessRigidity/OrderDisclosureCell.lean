@@ -51,7 +51,6 @@ theorem sign_near {a b : ℝ} (h : sign a = sign b) :
   · have hb : b = 0 := by
       by_contra hn
       by_cases hl : b < 0 <;> norm_num [sign,hn,hl] at h
-      contradiction
     exact ⟨1,one_pos,by simp [hb]⟩
   obtain ⟨c,hc,hg⟩ := positive_near ha (a-b)
   refine ⟨c,hc,fun u hu he => ?_⟩

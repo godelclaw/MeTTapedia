@@ -23,7 +23,12 @@ Meta-values are critical for AI safety:
 - MacAskill, "Moral Uncertainty" (2014) - Acting under moral uncertainty
 -/
 
-import Mettapedia.CognitiveArchitecture.Values.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Values.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Values.Meta
 
@@ -163,12 +168,14 @@ def highlyCorrigible : CorrigibilityState :=
     transparency := UnitValue.one
     humanDeference := UnitValue.one }
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Completely corrigible system passes any threshold -/
 theorem highlyCorrigible_is_corrigible (threshold : UnitValue) :
     isCorrigible highlyCorrigible threshold = true := by
-  simp only [isCorrigible, highlyCorrigible, UnitValue.one, decide_eq_true_eq]
-  exact ⟨threshold.property.2, threshold.property.2, threshold.property.2, threshold.property.2⟩
+  simp only [isCorrigible, highlyCorrigible, UnitValue.one]
+  change decide (1 ≥ threshold.val ∧ 1 ≥ threshold.val ∧
+    1 ≥ threshold.val ∧ 1 ≥ threshold.val) = true
+  exact decide_eq_true ⟨threshold.property.2, threshold.property.2,
+    threshold.property.2, threshold.property.2⟩
 
 /-! ## Comparison with OpenPsi/MicroPsi -/
 

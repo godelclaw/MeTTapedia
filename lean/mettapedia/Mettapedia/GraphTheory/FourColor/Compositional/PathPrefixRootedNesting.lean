@@ -60,10 +60,12 @@ theorem prefixExteriorComponent_mono
     exact not_lt_of_ge horder
   rcases hvertex with ⟨hvertexOutsideSecond, hsecondToVertex⟩
   have hsecondToVertexFirst :
-      (G.induce firstComplement).Reachable
+      (G.induce {v | firstComplement v}).Reachable
         ⟨path.getVert second, hsecondOutsideFirst⟩
         ⟨vertex, hcomplementMono vertex hvertexOutsideSecond⟩ := by
-    let inclusion := G.induceHomOfLE hcomplementMono
+    have hsubset : {v | secondComplement v} ⊆ {v | firstComplement v} :=
+      fun {v} => hcomplementMono v
+    let inclusion := G.induceHomOfLE hsubset
     have hmapped := hsecondToVertex.map inclusion.toHom
     convert hmapped using 1 <;> apply Subtype.ext <;> rfl
   rcases getVert_mem_prefixExteriorComponent hpath first second horder with

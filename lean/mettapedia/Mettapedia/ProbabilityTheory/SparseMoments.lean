@@ -63,7 +63,7 @@ theorem single (s : Finset ι) (B : Ω → Finset ι)
       exact mul_le_mul_of_nonneg_right (hb t hs) (prod_nonneg fun i h => hn i (hs h))
     _ ≤ _ := by
       rw [← prod_one_add, Real.exp_sum]
-      exact prod_le_prod
+      exact prod_le_prod₀
         (fun i h => add_nonneg zero_le_one (mul_nonneg hp (hn i h)))
         (fun i _ => by rw [add_comm]; exact add_one_le_exp _)
 

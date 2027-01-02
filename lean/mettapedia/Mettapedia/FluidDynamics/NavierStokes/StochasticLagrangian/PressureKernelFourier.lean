@@ -52,7 +52,8 @@ theorem kernelAction_vectorPolynomial (B : T6 → C3 →L[ℂ] C3 →L[ℂ] C3) 
   have hint (p k : Wavevector) : Integrable (fun q : T6 ↦
       B q (UnitAddTorus.mFourier p (x - firstTorusDisplacement q) • w p)
         (UnitAddTorus.mFourier k (x - secondTorusDisplacement q) • v k)) :=
-    integrable_action_integrand B _ _ x hB
+    integrable_action_integrand B (fun y : T3 ↦ UnitAddTorus.mFourier p y • w p)
+      (fun y : T3 ↦ UnitAddTorus.mFourier k y • v k) x hB
       ((UnitAddTorus.mFourier p).continuous.smul continuous_const)
       ((UnitAddTorus.mFourier k).continuous.smul continuous_const)
   unfold kernelAction

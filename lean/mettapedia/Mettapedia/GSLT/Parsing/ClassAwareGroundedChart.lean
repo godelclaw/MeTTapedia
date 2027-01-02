@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestParserCompleteness
-import Mettapedia.GSLT.Parsing.FiniteHornSaturation
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestParserCompleteness
+public import Mettapedia.GSLT.Parsing.FiniteHornSaturation
 
 /-!
 # Finite grounded charts for class-aware ParserPack plans
@@ -15,6 +17,9 @@ Physical lexical and structural table positions remain part of each family.
 Consequently coverage detects a backend that retains one equal-looking
 alternative while dropping another occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,7 +62,7 @@ theorem mem_positionsFrom_iff
     {input : List Nat} {start position : Nat} :
     position ∈ positionsFrom input start ↔
       start ≤ position ∧ position ≤ input.length := by
-  simp [positionsFrom, and_comm]
+  simp [positionsFrom, Nat.lt_succ_iff, and_comm]
 
 /-- Ground a structural item vector without selecting proof trees.  A
 nonterminal contributes its exact result-sort/span node as a Horn premise. -/
@@ -209,7 +214,7 @@ theorem groundInstance_family_mem_chartForest
     grounding.family ∈ (chartForest profile plan input).families := by
   simp only [chartForest, List.mem_filterMap]
   refine ⟨grounding, groundingMember, ?_⟩
-  rw [if_pos familyPresent]
+  rw [ite_eq_left familyPresent]
 
 theorem TerminalMatchesAt.stop_le_length
     {profile : ParserProfileLayer} {input : List Nat}
@@ -778,7 +783,7 @@ theorem rootParserComplete_of_covers
 
 /-- Exact native self-representation plus independent root-relative chart
 coverage supplies the full ParserPack backward lift. -/
-def ParserCompleteRepresentation.ofReferenceCoverage
+theorem ParserCompleteRepresentation.ofReferenceCoverage
     {view : ForestView} {inventory : Inventory}
     {profile : ParserProfileLayer} {plan : CompiledParserPackPlan}
     {target : Forest}
@@ -834,36 +839,36 @@ theorem validateResolvedReferenceCompleteRepresentation_sound
 
 /-! ### Positive and negative occurrence controls -/
 
-private def coverageRoot : NodeKey := ⟨"Root", 0, 1⟩
+def coverageRoot : NodeKey := ⟨"Root", 0, 1⟩
 
-private def coverageFamily (position : Nat) : Family := {
+def coverageFamily (position : Nat) : Family := {
   parent := coverageRoot
   production := .lexical position
   children := [.terminal (.char 97) 0 1]
 }
 
-private def unreachableFamily : Family := {
+def unreachableFamily : Family := {
   parent := ⟨"Unused", 0, 1⟩
   production := .lexical 2
   children := [.terminal (.char 97) 0 1]
 }
 
-private def coverageUnpruned : Forest := {
+def coverageUnpruned : Forest := {
   roots := [coverageRoot]
   families := [coverageFamily 0, coverageFamily 1, unreachableFamily]
 }
 
-private def coverageReference : Forest := {
+def coverageReference : Forest := {
   roots := [coverageRoot]
   families := [coverageFamily 0, coverageFamily 1]
 }
 
-private def coverageBackendWithExtra : Forest := {
+def coverageBackendWithExtra : Forest := {
   roots := [coverageRoot]
   families := [unreachableFamily, coverageFamily 1, coverageFamily 0]
 }
 
-private def coverageBackendMissingOccurrence : Forest := {
+def coverageBackendMissingOccurrence : Forest := {
   roots := [coverageRoot]
   families := [coverageFamily 0]
 }

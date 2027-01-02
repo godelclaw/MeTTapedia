@@ -932,10 +932,10 @@ theorem conditionalColorGaussian_curvature_energy_covariance (n j : ℕ) {β : �
       (by simpa only [Measure.map_snd_prod,measure_univ,one_smul] using (hC q).aestronglyMeasurable)
       measurable_snd.aemeasurable
     simpa only [Measure.map_snd_prod,measure_univ,one_smul] using hh.symm
-  change covariance ((fun az=>conditionalNeutralGaussianCurvatureEnergy n j β p az.1)+
-      (fun az=>conditionalGaussianCurvatureEnergy n j β b p az.2))
-      ((fun az=>conditionalNeutralGaussianCurvatureEnergy n j β q az.1)+
-      (fun az=>conditionalGaussianCurvatureEnergy n j β b q az.2)) (μ.prod ν)=_
+  change covariance ((fun az : (RootIndex n → ℝ) × (RootIndex n → ℂ) =>conditionalNeutralGaussianCurvatureEnergy n j β p az.1)+
+      (fun az : (RootIndex n → ℝ) × (RootIndex n → ℂ) =>conditionalGaussianCurvatureEnergy n j β b p az.2))
+      ((fun az : (RootIndex n → ℝ) × (RootIndex n → ℂ) =>conditionalNeutralGaussianCurvatureEnergy n j β q az.1)+
+      (fun az : (RootIndex n → ℝ) × (RootIndex n → ℂ) =>conditionalGaussianCurvatureEnergy n j β b q az.2)) (μ.prod ν)=_
   rw [covariance_add_left ((hN p).comp_fst ν) ((hC p).comp_snd μ) (((hN q).comp_fst ν).add ((hC q).comp_snd μ)),
     covariance_add_right ((hN p).comp_fst ν) ((hN q).comp_fst ν) ((hC q).comp_snd μ),
     covariance_add_right ((hC p).comp_snd μ) ((hN q).comp_fst ν) ((hC q).comp_snd μ),

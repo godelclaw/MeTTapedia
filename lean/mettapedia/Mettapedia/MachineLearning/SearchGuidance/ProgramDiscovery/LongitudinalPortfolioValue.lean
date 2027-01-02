@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CostAwareOpportunityControl
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.FinitePrefixIndistinguishability
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CostAwareOpportunityControl
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.FinitePrefixIndistinguishability
 
 /-!
 # Longitudinal portfolio value and delayed yield
@@ -9,6 +11,8 @@ with a two-world example: identical first-generation evidence, opposite
 correct horizon decisions.  By the finite-prefix impossibility lemma, no
 decision rule observing only the first generation is correct in both worlds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 
@@ -71,20 +75,29 @@ end LongitudinalValue
 
 namespace DelayedYieldExample
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive Generation where
   | first | second
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype Generation where
+  elems := {.first, .second}
+  complete x := by cases x <;> simp
+
 inductive Arm where
   | primaryBP | opportunityBP | pc
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype Arm where
+  elems := {.primaryBP, .opportunityBP, .pc}
+  complete x := by cases x <;> simp
+
 inductive World where
   | compounding | fading
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype World where
+  elems := {.compounding, .fading}
+  complete x := by cases x <;> simp
 
 open Generation Arm World
 

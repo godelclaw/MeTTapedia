@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import MeTTailCore.Crypto.SHA256
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import MeTTailCore.Crypto.SHA256
 
 /-!
 # HE Runtime Contract
@@ -33,6 +35,9 @@ For each HE op that Rust may execute, this artifact exports:
 - `Types.lean` — Bindings, ResultSet, legacy structural serialization
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.RuntimeContract
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
@@ -53,6 +58,8 @@ inductive BindingsFlow where
   | passthrough
   /-- Output bindings are merged from match/unification result + input. -/
   | mergeFromMatch
+  /-- Output bindings are the endpoint of the selected nested execution. -/
+  | fromNested
   /-- Output bindings gain a new variable assignment. -/
   | assignVariable
   /-- Output bindings come from each collected result (restored by superpose-bind). -/
@@ -162,7 +169,8 @@ def unifyContract : OpRuntimeContract where
   arity := 4
   argRoles := ["target-atom", "pattern", "success-body", "failure-body"]
   specConstructors :=
-    [ "Spec.Eval.Minimal.MinimalStepRel.unify"
+    [ "Spec.Eval.Minimal.CoreStepRel.unifySuccess"
+    , "Spec.Eval.Minimal.CoreStepRel.unifyNoMatch"
     ]
   semanticAuthority :=
     [ "Matching.matchAtoms"
@@ -177,7 +185,7 @@ def unifyContract : OpRuntimeContract where
     , "match fails: failure-body with original input bindings"
     ]
   errorCases :=
-    [ "variable loop in merged bindings: filtered out (may yield no results)"
+    [ "variable loop in merged bindings: candidate refused; if none survive, use failure-body"
     ]
   mutatesSpace := false
   fixtures :=
@@ -195,33 +203,34 @@ def unifyContract : OpRuntimeContract where
         expectedResults := ["failure"]
         expectedBindings := some []
       }
-    , { label := "unify: variable loop filtered"
+    , { label := "unify: cyclic candidate refused, returns else branch"
         positive := false
-        instructionAtom := "(unify $x $y success failure)"
+        instructionAtom := "(unify $x (f $x) success failure)"
         inputBindings := []
-        expectedResults := []
-        expectedBindings := none
+        expectedResults := ["failure"]
+        expectedBindings := some []
       }
     ]
 
 def chainContract : OpRuntimeContract where
   head := "chain"
   arity := 3
-  argRoles := ["atom-to-eval", "variable", "template"]
+  argRoles := ["minimal source", "local variable", "minimal continuation template"]
   specConstructors :=
-    [ "Spec.Eval.Minimal.MinimalStepRel.chain"
-    , "Spec.Eval.Minimal.MinimalStepRel.chainEmpty"
+    [ "Spec.Eval.Minimal.CoreStepRel.chain"
     ]
   semanticAuthority :=
-    [ "EvalAtom"           -- evaluates the atom
-    , "Bindings.assign"    -- binds variable to result
-    , "Bindings.apply"     -- substitutes in template
+    [ "Spec.Eval.Minimal.CoreRunRel"
+    , "Spec.Type.Presentation.BindingTheory.BindingMaterializationRel"
+    , "Spec.Eval.Minimal.substituteName"
     ]
-  determinism := .deterministic
-  bindingsFlow := .assignVariable
+  determinism := .nondeterministic
+  bindingsFlow := .fromNested
   resultCases :=
-    [ "eval succeeds (non-Empty): template with $var substituted, output bindings include $var assignment"
-    , "eval yields Empty: internal Empty sentinel, reported as no user-visible results"
+    [ "each source result: materialize under its output bindings, substitute the local variable and run the minimal template"
+    , "source binding refinements are retained; the local binder is not exported"
+    , "Empty and NotReducible source sentinels are also substituted into the template"
+    , "only final Empty output is omitted at the observation boundary"
     ]
   errorCases := []
   mutatesSpace := false
@@ -231,41 +240,44 @@ def chainContract : OpRuntimeContract where
         instructionAtom := "(chain x $v (tag $v))"
         inputBindings := []
         expectedResults := ["(tag x)"]
-        expectedBindings := some [("v", "x")]
+        expectedBindings := some []
       }
-    , { label := "chain: eval yields Empty → no results"
+    , { label := "chain: Empty source is substituted into the continuation"
         positive := true
         instructionAtom := "(chain Empty $v (tag $v))"
         inputBindings := []
-        expectedResults := []
-        expectedBindings := none
+        expectedResults := ["(tag Empty)"]
+        expectedBindings := some []
       }
     ]
 
-/-- `switch` / `switch-minimal` — the primitive pattern-matching control op.
-    Both interface names are accepted by parseSwitchMinimalCallArgs.
-    Scrutinee is already evaluated; branches are `((pattern template) ...)`.
-    First matching branch wins; on no match, yields no user-visible results. -/
+/-- Authored ordered branching. `switch` calls the standard library's
+`switch-minimal`, whose Atom result demand keeps the selected output raw.
+The outer `switch` uses its own ordinary return demand. Neither name is an
+embedded primitive; equation lookup and the library's function, chain and
+unify instructions determine execution. -/
 def switchContract : OpRuntimeContract where
   head := "switch"
   arity := 2
-  argRoles := ["scrutinee (already evaluated)", "branches ((pattern template) ...)"]
+  argRoles := ["scrutinee under the declared input demand", "branches ((pattern template) ...)"]
   specConstructors :=
-    [ "MC_SwitchMinimal_Start"
-    , "MC_SwitchMinimal_Match"
-    , "MC_SwitchMinimal_NoMatch"
+    [ "Spec.Eval.CallRel.equation"
+    , "Spec.Eval.Minimal.CoreStepRel.functionReturn"
+    , "Spec.Eval.Minimal.CoreStepRel.unifySuccess"
+    , "Spec.Eval.Minimal.CoreStepRel.unifyNoMatch"
     ]
   semanticAuthority :=
-    [ "selectSwitchTemplate" -- iterate branches, first match wins
-    , "Matching.matchAtoms"  -- pattern ↔ scrutinee unification
-    , "Matching.mergeBindings"
-    , "Bindings.hasLoop"     -- filter variable loops
-    , "Bindings.apply"       -- substitute into template
+    [ "authored stdlib switch, switch-minimal and switch-internal equations"
+    , "Spec.Eval.Minimal.CoreInvocationRel"
+    , "Spec.Eval.Steps.UnifyCandidateRel"
+    , "Spec.Eval.CallReturnRel"
     ]
   determinism := .nondeterministic
   bindingsFlow := .mergeFromMatch
   resultCases :=
-    [ "first matching branch: template with pattern variables substituted (may yield multiple results if match is nondeterministic)"
+    [ "first surviving branch: materialize its template with the reached bindings"
+    , "switch-minimal: its Atom result demand holds the selected output"
+    , "switch: its ordinary return demand may interpret the selected output again"
     , "no matching branch: internal Empty sentinel, reported as no user-visible results"
     ]
   errorCases := []
@@ -292,7 +304,7 @@ def switchContract : OpRuntimeContract where
         expectedResults := []
         expectedBindings := none
       }
-    , { label := "switch-minimal: identical to switch"
+    , { label := "switch-minimal: selected Atom result"
         positive := true
         instructionAtom := "(switch-minimal a ((a ok)))"
         inputBindings := []
@@ -352,12 +364,12 @@ def collapseBindContract : OpRuntimeContract where
   arity := 1
   argRoles := ["atom (to evaluate and collect all results)"]
   specConstructors :=
-    [ "Spec.Eval.Minimal.MinimalStepRel.collapseBind"
+    [ "Spec.Eval.Minimal.CoreStepRel.collapseBind"
     ]
   semanticAuthority :=
-    [ "Spec.Eval.EvalRel"
+    [ "Spec.Eval.Minimal.MinimalResultRel"
     , "Spec.Eval.Minimal.EvalEnumeration"
-    , "Spec.Eval.Minimal.EvalEnumerationLaws"
+    , "Spec.Eval.Minimal.MinimalEnumerationLaws"
     , "Spec.Eval.Minimal.encodeResults"
     , "Spec.Eval.Minimal.Services.bindingPayload"
     ]
@@ -379,14 +391,14 @@ def collapseBindContract : OpRuntimeContract where
       }
     , { label := "collapse-bind: empty eval → empty expression"
         positive := false
-        instructionAtom := "(collapse-bind (match &self (= z $w) $w))"
+        instructionAtom := "(collapse-bind (eval (match &self (= z $w) $w)))"
         inputBindings := []
         expectedResults := ["()"]
         expectedBindings := some []
       }
     , { label := "collapse-bind: filters Empty branches"
         positive := true
-        instructionAtom := "(collapse-bind (superpose (a Empty b)))"
+        instructionAtom := "(collapse-bind (eval (superpose (a Empty b))))"
         inputBindings := []
         expectedResults := ["((b {  }) (a {  }))"]
         expectedBindings := some []
@@ -402,7 +414,7 @@ def superposeBindContract : OpRuntimeContract where
   arity := 1
   argRoles := ["encoded-pairs (from collapse-bind output)"]
   specConstructors :=
-    [ "Spec.Eval.Minimal.MinimalStepRel.superposeBind"
+    [ "Spec.Eval.Minimal.CoreStepRel.superposeBind"
     ]
   semanticAuthority :=
     [ "Spec.Eval.Minimal.encodeResults"
@@ -495,31 +507,43 @@ def assertContract : OpRuntimeContract where
     ]
 
 /-- `eval` — one step of evaluation in current space.
-    Ref: `Spec.Eval.Minimal.MinimalStepRel.eval`, metta.md "makes one step of the evaluation". -/
+    Ref: `Spec.Eval.Minimal.CoreStepRel.eval`, metta.md "makes one step of the evaluation". -/
 def evalContract : OpRuntimeContract where
   head := "eval"
   arity := 1
   argRoles := ["atom (to evaluate one step)"]
-  specConstructors := ["Spec.Eval.Minimal.MinimalStepRel.eval"]
+  specConstructors := ["Spec.Eval.Minimal.CoreStepRel.eval"]
   semanticAuthority :=
-    [ "EvalAtom"  -- the 6-function evaluation loop
+    [ "Spec.Eval.Minimal.RawInvocationRel"
+    , "Spec.Eval.Minimal.MinimalRunRel"
+    , "Spec.Type.Presentation.BindingTheory.BindingMaterializationRel"
+    , "Spec.Eval.NativeEmissionRel"
+    , "Spec.Eval.GroundedDispatch.bindingMode"
+    , "Spec.Eval.GroundedDispatch.valueProvenance"
     ]
   determinism := .nondeterministic
   bindingsFlow := .mergeFromMatch
   resultCases :=
-    [ "atom reduces: one or more result atoms with updated bindings"
-    , "atom is irreducible: returned unchanged"
+    [ "materialize the requested atom under the incoming bindings before invocation"
+    , "atom reduces: one or more result atoms with updated bindings"
+    , "producer binding mode determines whether native emissions remain raw or are materialized after merge"
+    , "equation emissions are materialized under their selected output bindings"
+    , "ordinary native emission: emitted function completes before the raw result is returned"
+    , "producer-completed native value: raw invocation retains the value without function execution"
+    , "atom is irreducible: NotReducible"
+    , "empty alternatives: internal Empty sentinel; final Empty output is omitted"
     ]
   errorCases :=
-    [ "stack overflow (fuel exhaustion): atom returned unchanged"
+    [ "runtime failure: structured Error result"
+    , "resource exhaustion: incomplete execution, not an unchanged semantic answer"
     ]
   mutatesSpace := false
   fixtures :=
     [ { label := "eval: symbol is irreducible"
-        positive := true
+        positive := false
         instructionAtom := "(eval x)"
         inputBindings := []
-        expectedResults := ["x"]
+        expectedResults := ["NotReducible"]
         expectedBindings := some []
       }
     , { label := "eval: expression with equation reduces"
@@ -537,7 +561,7 @@ def consAtomContract : OpRuntimeContract where
   head := "cons-atom"
   arity := 2
   argRoles := ["head (atom)", "tail (expression)"]
-  specConstructors := ["Spec.Eval.Minimal.MinimalStepRel.consAtom"]
+  specConstructors := ["Spec.Eval.Minimal.CoreStepRel.consAtom"]
   semanticAuthority := []
   determinism := .deterministic
   bindingsFlow := .passthrough
@@ -569,7 +593,7 @@ def deconsAtomContract : OpRuntimeContract where
   head := "decons-atom"
   arity := 1
   argRoles := ["expression (non-empty, to deconstruct)"]
-  specConstructors := ["Spec.Eval.Minimal.MinimalStepRel.deconsAtom"]
+  specConstructors := ["Spec.Eval.Minimal.CoreStepRel.deconsAtom"]
   semanticAuthority := []
   determinism := .deterministic
   bindingsFlow := .passthrough
@@ -599,23 +623,30 @@ def deconsAtomContract : OpRuntimeContract where
 
 /-- `function` / `return` — evaluate body in a loop until `(return <atom>)`.
     `function` is the loop wrapper; `return` is the exit signal.
-    If the body never produces `(return ...)`, a NoReturn error is returned. -/
+    A noninstruction terminal without `return` produces NoReturn. Minimal
+    chain can carry internal Empty as a datum; only final returned Empty is
+    removed at the observation boundary. -/
 def functionContract : OpRuntimeContract where
   head := "function"
   arity := 1
   argRoles := ["body (to evaluate until return)"]
   specConstructors :=
-    [ "Spec.Eval.Minimal.MinimalStepRel.functionReturn"
-    , "Spec.Eval.Minimal.MinimalStepRel.functionNoReturn"
+    [ "Spec.Eval.Minimal.CoreStepRel.functionReturn"
+    , "Spec.Eval.Minimal.CoreStepRel.functionNoReturn"
     ]
   semanticAuthority :=
-    [ "EvalAtom"  -- evaluates body
+    [ "Spec.Eval.Minimal.CoreFunctionBodyRel"
+    , "Spec.Type.Presentation.BindingTheory.BindingMaterializationRel"
+    , "Spec.Eval.Minimal.functionTerminalResult"
     ]
-  determinism := .deterministic
-  bindingsFlow := .passthrough
+  determinism := .nondeterministic
+  bindingsFlow := .fromNested
   resultCases :=
-    [ "body evaluates to (return <atom>): unwrap and return <atom>"
-    , "body does not produce (return ...): return (Error (function <body>) NoReturn)"
+    [ "materialize every finished body result under its output bindings before classifying it"
+    , "an exposed embedded instruction resumes under the saved function frame"
+    , "a materialized (return <atom>) unwraps and returns <atom>"
+    , "body does not produce (return ...): blame the saved caller, or the terminal at the outermost boundary"
+    , "body returns Empty: no user-visible answer"
     ]
   errorCases :=
     [ "NoReturn: body reached a terminal form that is not (return <atom>)"
@@ -631,9 +662,9 @@ def functionContract : OpRuntimeContract where
       }
     , { label := "function: no return → NoReturn error"
         positive := false
-        instructionAtom := "(function stuck)"
+        instructionAtom := "(function (stuck))"
         inputBindings := []
-        expectedResults := ["(Error (function stuck) NoReturn)"]
+        expectedResults := ["(Error (stuck) NoReturn)"]
         expectedBindings := some []
       }
     ]
@@ -681,7 +712,7 @@ def contextSpaceContract : OpRuntimeContract where
   head := "context-space"
   arity := 0
   argRoles := []
-  specConstructors := ["Spec.Eval.Minimal.MinimalStepRel.contextSpace"]
+  specConstructors := ["Spec.Eval.Minimal.CoreStepRel.contextSpace"]
   semanticAuthority := ["Spec.Eval.Minimal.Services.contextPayload"]
   determinism := .deterministic
   bindingsFlow := .passthrough
@@ -708,7 +739,7 @@ def callNativeContract : OpRuntimeContract where
   head := "call-native"
   arity := 3
   argRoles := ["op (executable grounded atom)", "args (expression of arguments)"]
-  specConstructors := ["Spec.Eval.Minimal.MinimalStepRel.callNative"]
+  specConstructors := ["Spec.Eval.Minimal.CoreStepRel.callNative"]
   semanticAuthority :=
     [ "GroundedDispatch.isExecutable"
     , "GroundedDispatch.execute"
@@ -766,28 +797,29 @@ def heRuntimeContractArtifact : HERuntimeContractArtifact where
 
 /-! ## JSON Rendering -/
 
-private def jsonEscape (s : String) : String :=
+def jsonEscape (s : String) : String :=
   s.foldl (fun acc c =>
     if c == '"' then acc ++ "\\\""
     else if c == '\\' then acc ++ "\\\\"
     else if c == '\n' then acc ++ "\\n"
     else acc.push c) ""
 
-private def jsonStr (s : String) : String := s!"\"{jsonEscape s}\""
-private def jsonBool (b : Bool) : String := if b then "true" else "false"
-private def jsonNat (n : Nat) : String := s!"{n}"
+def jsonStr (s : String) : String := s!"\"{jsonEscape s}\""
+def jsonBool (b : Bool) : String := if b then "true" else "false"
+def jsonNat (n : Nat) : String := s!"{n}"
 
-private def jsonStrList (xs : List String) : String :=
+def jsonStrList (xs : List String) : String :=
   "[" ++ String.intercalate ", " (xs.map jsonStr) ++ "]"
 
-private def determinismToString : Determinism → String
+def determinismToString : Determinism → String
   | .deterministic => "deterministic"
   | .nondeterministic => "nondeterministic"
   | .branchingTwoWay => "branchingTwoWay"
 
-private def bindingsFlowToString : BindingsFlow → String
+def bindingsFlowToString : BindingsFlow → String
   | .passthrough => "passthrough"
   | .mergeFromMatch => "mergeFromMatch"
+  | .fromNested => "fromNested"
   | .assignVariable => "assignVariable"
   | .restoreFromCollapse => "restoreFromCollapse"
   | .encodeBindings => "encodeBindings"
@@ -798,7 +830,7 @@ private def jsonOptStrList : Option (List (String × String)) → String
     let entries := pairs.map fun (k, v) => s!"{jsonStr k}: {jsonStr v}"
     "{" ++ String.intercalate ", " entries ++ "}"
 
-private def renderFixture (f : ConformanceFixture) : String :=
+def renderFixture (f : ConformanceFixture) : String :=
   "      {"
     ++ s!" \"label\": {jsonStr f.label}"
     ++ s!", \"positive\": {jsonBool f.positive}"
@@ -806,7 +838,7 @@ private def renderFixture (f : ConformanceFixture) : String :=
     ++ s!", \"expectedResults\": {jsonStrList f.expectedResults}"
     ++ " }"
 
-private def renderContract (c : OpRuntimeContract) : String :=
+def renderContract (c : OpRuntimeContract) : String :=
   let fixtureLines := String.intercalate ",\n" (c.fixtures.map renderFixture)
   "    {\n"
     ++ s!"      \"head\": {jsonStr c.head},\n"

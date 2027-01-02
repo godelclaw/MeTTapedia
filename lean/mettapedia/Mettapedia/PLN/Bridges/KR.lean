@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Bridges.KR.ConceptClosure
-import Mettapedia.PLN.Bridges.KR.ConceptFormationControlCanary
-import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
-import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
-import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
+module
+
+public import Mettapedia.PLN.Bridges.KR.ConceptClosure
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationControlCanary
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
+public import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
 
 /-!
 # PLN ↔ KR bridges
@@ -10,6 +12,9 @@ import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
 Interfaces between PLN-native closure machinery and knowledge-representation
 concept structures.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.KR
 
@@ -34,7 +39,7 @@ structure PLNKRBridgeProfile (Stamp : Type u) [DecidableEq Stamp] where
       (Stamp := Stamp)
 
 /-- Public profile for the current PLN/KR bridge layer. -/
-noncomputable def plnKRBridgeProfile (Stamp : Type u) [DecidableEq Stamp] :
+theorem plnKRBridgeProfile (Stamp : Type u) [DecidableEq Stamp] :
     PLNKRBridgeProfile Stamp where
   conceptFullInheritanceClosure :=
     Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFullInheritanceClosureBridge.credalConceptFullInheritanceClosureBridgeProfile

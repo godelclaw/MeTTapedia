@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
 
 /-!
 # PeTTa Space-Effect Fragment → MORK Source Rules
@@ -10,26 +13,32 @@ stateful space operations that PeTTa exposes through `PeTTaCmd`.
 
 These rules map the MeTTa-level commands to MORK sink templates:
 
-- `(add-atom &self X)` → `[.remove cmd, .add X, .add ()]`
-- `(remove-atom &self X)` → `[.remove cmd, .remove X, .add ()]`
+- `(add-atom &self X)` → `[.remove cmd, .add X, .add True]`
+- `(remove-atom &self X)` → `[.remove cmd, .remove X, .add True]`
 
 The MORK execution infrastructure (sinks, `applySink`, `fireExecFact`) handles
 these templates natively. The only gap that remains is the `matchAtom`
 round-trip for compound patterns, which is an MM2 compiler invariant.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.SpaceEffectFragment
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.ProcessCalculi.MORK
-open Mettapedia.Languages.MeTTa.PeTTa (unitAtom)
+open Mettapedia.Languages.MeTTa.PeTTa (unitAtom mutationSuccess)
 
-private abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+protected abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
 
 /-! ## Ground atoms -/
 
 /-- The MORK atom for `()` (unit return value). -/
 abbrev unitMorkAtom : Atom := morkPatternToAtom unitAtom
+
+/-- Boolean result of an ordinary PeTTa space mutation. -/
+abbrev mutationSuccessMorkAtom : Atom := morkPatternToAtom mutationSuccess
 
 /-- `unitMorkAtom` is ground. -/
 theorem unitMorkAtom_ground : isGroundAtom unitMorkAtom = true := by
@@ -43,7 +52,7 @@ abbrev addAtomCmdAtom : Atom :=
 
 /-- MORK source exec rule for `(add-atom &self X)`.
 
-Template: remove the command expression, add the argument, add `()`.
+Template: remove the command expression, add the argument, add `True`.
 This is structurally a degenerate unfold step: `[.remove, .add, .add]`. -/
 def addAtomSourceExecRule : SourceExecRule where
   priority := 40
@@ -52,7 +61,7 @@ def addAtomSourceExecRule : SourceExecRule where
   guards   := []
   tmpl     := mkTemplate [mkRemove addAtomCmdAtom,
                            mkAdd (morkPatternToAtom (.fvar "x")),
-                           mkAdd unitMorkAtom]
+                           mkAdd mutationSuccessMorkAtom]
 
 theorem addAtomSourceExecRule_guards : addAtomSourceExecRule.guards = [] := rfl
 
@@ -64,7 +73,7 @@ abbrev removeAtomCmdAtom : Atom :=
 
 /-- MORK source exec rule for `(remove-atom &self X)`.
 
-Template: remove the command expression, remove the argument, add `()`.
+Template: remove the command expression, remove the argument, add `True`.
 The argument removal is the space-mutation side effect. -/
 def removeAtomSourceExecRule : SourceExecRule where
   priority := 40
@@ -73,7 +82,7 @@ def removeAtomSourceExecRule : SourceExecRule where
   guards   := []
   tmpl     := mkTemplate [mkRemove removeAtomCmdAtom,
                            mkRemove (morkPatternToAtom (.fvar "x")),
-                           mkAdd unitMorkAtom]
+                           mkAdd mutationSuccessMorkAtom]
 
 theorem removeAtomSourceExecRule_guards : removeAtomSourceExecRule.guards = [] := rfl
 
@@ -89,7 +98,7 @@ var_fresh) and apply `matchAtom_complete`. -/
 
 /-- `matchAtom` matches `addAtomCmdAtom` against `(add-atom &self p)`,
     binding `"x"` to `morkPatternToAtom p`. -/
-theorem matchAtom_addAtomCmdAtom (p : ILPattern) :
+theorem matchAtom_addAtomCmdAtom (p : SpaceEffectFragment.ILPattern) :
     matchAtom [] addAtomCmdAtom
       (morkPatternToAtom (.apply "add-atom" [.apply "&self" [], p])) =
       some [("x", morkPatternToAtom p)] := by
@@ -106,7 +115,7 @@ theorem matchAtom_addAtomCmdAtom (p : ILPattern) :
 
 /-- `matchAtom` matches `removeAtomCmdAtom` against `(remove-atom &self p)`,
     binding `"x"` to `morkPatternToAtom p`. -/
-theorem matchAtom_removeAtomCmdAtom (p : ILPattern) :
+theorem matchAtom_removeAtomCmdAtom (p : SpaceEffectFragment.ILPattern) :
     matchAtom [] removeAtomCmdAtom
       (morkPatternToAtom (.apply "remove-atom" [.apply "&self" [], p])) =
       some [("x", morkPatternToAtom p)] := by
@@ -126,7 +135,7 @@ the expected workspace transformation via `applySinks`. -/
 /-- `(add-atom &self p)` fires at the source-rule level: when the command
     atom is in the workspace, `addAtomSourceExecRule` fires and produces
     the `applySinks` result with binding `"x" ↦ morkPatternToAtom p`. -/
-theorem addAtom_fireSourceRule_mem (p : ILPattern)
+theorem addAtom_fireSourceRule_mem (p : SpaceEffectFragment.ILPattern)
     {workspace : Space}
     (hcmd_in : morkPatternToAtom (.apply "add-atom" [.apply "&self" [], p]) ∈ workspace) :
     applySinks workspace [("x", morkPatternToAtom p)] addAtomSourceExecRule.tmpl ∈
@@ -148,7 +157,7 @@ theorem addAtom_fireSourceRule_mem (p : ILPattern)
     by simp⟩
 
 /-- `(remove-atom &self p)` fires at the source-rule level. -/
-theorem removeAtom_fireSourceRule_mem (p : ILPattern)
+theorem removeAtom_fireSourceRule_mem (p : SpaceEffectFragment.ILPattern)
     {workspace : Space}
     (hcmd_in : morkPatternToAtom (.apply "remove-atom" [.apply "&self" [], p]) ∈ workspace) :
     applySinks workspace [("x", morkPatternToAtom p)] removeAtomSourceExecRule.tmpl ∈

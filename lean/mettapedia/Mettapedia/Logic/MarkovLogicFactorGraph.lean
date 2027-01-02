@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicFiniteRestriction
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+module
+
+public import Mettapedia.Logic.MarkovLogicFiniteRestriction
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
 
 /-!
 # Finite Restriction as a Factor Graph
@@ -13,6 +15,8 @@ The construction is intentionally extensional:
 This is enough to obtain an exact factor-graph specialization without compromising
 the infinite-first architecture from the preceding modules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicFactorGraph
 
@@ -48,7 +52,6 @@ noncomputable def configOfWorld
   fun _ => w
 
 omit [DecidableEq World] in
-set_option backward.isDefEq.respectTransparency false in
 theorem compiledJoint_eq_restrictedWorldWeight
     (M : CountableMLNSemantics World Query Feature)
     (support : Finset World) (w : RestrictedWorld (World := World) support) :
@@ -119,7 +122,7 @@ theorem compiledPartition_eq_restrictedTotalMass
 /-- The factor-graph specialization also induces a mass semantics object. -/
 noncomputable def compiledMassSemantics
     (M : CountableMLNSemantics World Query Feature)
-    {support : Finset World} (hs : FiniteSupportWitness M support) : MassSemantics Query where
+    {support : Finset World} (hs : FiniteSupportWitness M support) : Mettapedia.ProbabilityTheory.MassSemantics Query where
   queryMass := compiledQueryMass M support
   totalMass := compiledPartition M support
   queryMass_le_total := by
@@ -132,13 +135,13 @@ noncomputable def compiledMassSemantics
     exact (restrictedMassSemantics M hs).totalMass_ne_top
 
 omit [DecidableEq World] in
-set_option backward.isDefEq.respectTransparency false in
 theorem compiled_queryProb_eq_restricted_queryProb
     (M : CountableMLNSemantics World Query Feature)
     {support : Finset World} (hs : FiniteSupportWitness M support) (q : Query) :
     (compiledMassSemantics M hs).queryProb q = (restrictedMassSemantics M hs).queryProb q := by
-  simp [compiledMassSemantics, restrictedMassSemantics, MassSemantics.queryProb,
+  simp [compiledMassSemantics, restrictedMassSemantics, Mettapedia.ProbabilityTheory.MassSemantics.queryProb,
     compiledQueryMass_eq_restrictedQueryMass, compiledPartition_eq_restrictedTotalMass]
+  rfl
 
 omit [DecidableEq World] in
 theorem compiled_queryProb_eq_full_queryProb_of_finite_support

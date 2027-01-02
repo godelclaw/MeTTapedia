@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RelationNames
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RelationNames
 
 /-!
 # MeTTa-Calculus Syntax and LanguageDef
@@ -15,6 +17,8 @@ This formalization follows the calculus specification in:
 especially the `COMM` and `REFL` rules in the "A symmetric reflective
 higher order concurrent calculus with backchaining" section.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
 
@@ -71,7 +75,7 @@ def commSymRule : RewriteRule := {
   right := .collection .hashBag [.fvar "pOut", .fvar "qOut"] (some "rest")
 }
 
-private def reflRule : RewriteRule := {
+def reflRule : RewriteRule := {
   name := "Refl"
   typeContext := [("x", .base "Name"), ("p", .base "Proc"), ("pNext", .base "Proc")]
   premises := [.relationQuery relMettaStepNoReflect [.fvar "p", .fvar "pNext"]]
@@ -81,7 +85,7 @@ private def reflRule : RewriteRule := {
 
 /-- Parallel contextual closure is an authored semantic rule.  The bag
     representation by itself does not grant reduction beneath it. -/
-private def parCongRule : RewriteRule := {
+def parCongRule : RewriteRule := {
   name := "ParCong"
   typeContext := [("p", .base "Proc"), ("pNext", .base "Proc")]
   premises := [.congruence (.fvar "p") (.fvar "pNext")]
@@ -91,7 +95,9 @@ private def parCongRule : RewriteRule := {
 
 /-! ## Language definitions -/
 
-/-- Full MeTTa-calculus language (COMM + REFL). -/
+/-- Authored COMM, REFL and parallel rules. The REFL premise names the
+declared COMM-only query; recursive reflection is a separate comparison
+contract in `ReflectionClosure.lean`. -/
 def mettaCalc : LanguageDef := {
   name := "MeTTaCalc"
   types := ["Proc", "Name", "Term"]
@@ -138,13 +144,12 @@ def mettaCalc : LanguageDef := {
   rewrites := [commSymRule, reflRule, parCongRule]
 }
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The authored MeTTa-calculus definition passes the five-field structural
 validation gate. -/
 theorem mettaCalc_validate_eq_nil : mettaCalc.validate = [] := by
   simp [LanguageDef.validate, mettaCalc, commSymRule, reflRule, parCongRule,
     LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateEquation, LanguageDef.validateRewrite,
+    LanguageDef.validateEquation, LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff,
     LanguageDef.validatePatternConstructors,
     LanguageDef.validateRulePatterns,
     LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseNames,
@@ -152,6 +157,7 @@ theorem mettaCalc_validate_eq_nil : mettaCalc.validate = [] := by
     LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
     LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
     LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
+    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]

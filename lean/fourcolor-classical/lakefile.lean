@@ -7,9 +7,10 @@ package MettapediaFourColor where
 
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4" @
-  "85e3a25e006c35636f0e53b0e9296caca2685bc0"
+  "v4.36.0"
 
-require Mettapedia from "../mettapedia"
+require Mettapedia from "../mettapedia" with
+  ({} : Lean.NameMap String).insert `classicalFourColor "true"
 
 -- Pinned by lean/bootstrap_local_repos.sh; the upstream licence is retained.
 require FourColor from "../externals/fourcolor"

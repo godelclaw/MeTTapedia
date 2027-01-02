@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignResidualSpine
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryVariableLeafRoutes
-import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalFreeRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignResidualSpine
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryVariableLeafRoutes
+public import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalFreeRenaming
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -59,7 +64,7 @@ theorem canonicalize_environmentReify_eq_fvar_of_eq
   simp [Pattern.renameFVars, canonicalize]
 
 /-- Heterogeneously equal thinning witnesses act identically on indices. -/
-theorem CostStaticBinderThinning.embedIndexAt_eq_of_eq_heq
+theorem CostStaticTypeThinning.embedIndexAt_eq_of_eq_heq
     {source : CIGSLT} {color : CostStaticColor}
     {leftSourceBound leftTargetBound rightSourceBound rightTargetBound :
       List TypeExpr}
@@ -79,7 +84,7 @@ theorem CostStaticBinderThinning.embedIndexAt_eq_of_eq_heq
 
 /-- Two same-colour reached plans which canonically expose the same bound
 variable have an exact apex in every enclosing semantic cospan. -/
-noncomputable def rho_reachedPlanPairCommonApex_of_sameColorBVar
+theorem rho_reachedPlanPairCommonApex_of_sameColorBVar
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -120,7 +125,7 @@ noncomputable def rho_reachedPlanPairCommonApex_of_sameColorBVar
       _ = rightReached.thinning.embedIndexAt 0 rightSource.sourceIndex :=
         rightSource.index_eq.symm
       _ = leftReached.thinning.embedIndexAt 0 rightSource.sourceIndex :=
-        (CostStaticBinderThinning.embedIndexAt_eq_of_eq_heq sourceBoundEq
+        (CostStaticTypeThinning.embedIndexAt_eq_of_eq_heq sourceBoundEq
           targetBoundEq thinningEq 0 rightSource.sourceIndex).symm
   let leftValues := leftView.children.normalizeValues
     (normalizeStatic := rhoHereditaryStaticNormalizer)
@@ -162,7 +167,7 @@ noncomputable def rho_reachedPlanPairCommonApex_of_sameColorBVar
         rightView.node.thinning.thickenAmbientBVars callbackScope pattern := by
     simpa only [CostStaticRegionNode.thinning] using congrArg
       (fun targetBound =>
-        (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT color targetBound)
+        (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory color targetBound)
           |>.thickenAmbientBVars callbackScope pattern)
       (leftView.targetBound_eq_targetBound rightView)
   let endpoint := Pattern.bvar
@@ -179,7 +184,7 @@ noncomputable def rho_reachedPlanPairCommonApex_of_sameColorBVar
         endpoint := by
     rw [leftKeyed]
     simp [endpoint, Pattern.renameFVars, mapPattern,
-      CostStaticBinderThinning.thickenAmbientBVars,
+      CostStaticTypeThinning.thickenAmbientBVars_bvar,
       CostStaticAtomKeyCospan.reifyLeft]
   have rightEndpoint :
       cospan.reifyRight rightEnvironment.lookupAtom?
@@ -193,7 +198,7 @@ noncomputable def rho_reachedPlanPairCommonApex_of_sameColorBVar
         endpoint := by
     rw [rightKeyed, ← sourceIndexEq, ← parentThinningEq]
     simp [endpoint, Pattern.renameFVars, mapPattern,
-      CostStaticBinderThinning.thickenAmbientBVars,
+      CostStaticTypeThinning.thickenAmbientBVars_bvar,
       CostStaticAtomKeyCospan.reifyRight]
   change CostStaticAtomKeyCospan.CommonRestorationApex rhoCIGSLT cospan
     targetDeclaration callbackRoot _ _
@@ -204,7 +209,7 @@ noncomputable def rho_reachedPlanPairCommonApex_of_sameColorBVar
 
 /-- Two same-colour reached plans which canonically expose the same authored
 free variable meet at the corresponding common semantic atom. -/
-noncomputable def rho_reachedPlanPairCommonApex_of_sameColorFVar
+theorem rho_reachedPlanPairCommonApex_of_sameColorFVar
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -306,7 +311,7 @@ noncomputable def rho_reachedPlanPairCommonApex_of_sameColorFVar
         cospan.reifyLeft leftEnvironment.lookupAtom?
           (.fvar (leftEnvironment.reifyName sourceName)) := by
     rw [leftKeyed]
-    simp only [mapPattern, CostStaticBinderThinning.thickenAmbientBVars]
+    simp only [mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar]
   have rightEndpoint :
       cospan.reifyRight rightEnvironment.lookupAtom?
           (rightView.node.thinning.thickenAmbientBVars callbackScope
@@ -319,7 +324,7 @@ noncomputable def rho_reachedPlanPairCommonApex_of_sameColorFVar
         cospan.reifyRight rightEnvironment.lookupAtom?
           (.fvar (rightEnvironment.reifyName sourceName)) := by
     rw [rightKeyed]
-    simp only [mapPattern, CostStaticBinderThinning.thickenAmbientBVars]
+    simp only [mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar]
   change CostStaticAtomKeyCospan.CommonRestorationApex rhoCIGSLT cospan
     targetDeclaration callbackRoot _ _
   exact CostStaticAtomKeyCospan.CommonRestorationApex.reindex
@@ -330,7 +335,7 @@ admit the exact parent-cospan apex at arbitrary canonicalization, scope, and
 restoration depths.  The premise concerns the surviving canonical result, so
 it also covers quotation and parallel shells whose noncontributing positions
 collapse to units. -/
-noncomputable def rho_reachedPlanPairCommonApex_of_sameColorVariable
+theorem rho_reachedPlanPairCommonApex_of_sameColorVariable
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern

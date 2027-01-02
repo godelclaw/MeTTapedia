@@ -48,9 +48,29 @@ def affinePinScore (s : ℝ) (U : Field n) (a : Link 4 n → Vector)
 @[fun_prop] theorem continuous_affinePinScore (s : ℝ) (U : Field n) (a : Link 4 n → Vector) :
     Continuous (fun p : Field (doubleIndex n) × Field (doubleIndex (doubleIndex n)) =>
       affinePinScore s U a p.1 p.2) := by
-  unfold affinePinScore affineRowPinScore rowCenter leftLeg rightLeg previousCenters
-  simp only [frame_apply]
-  fun_prop
+  let P := Field (doubleIndex n) × Field (doubleIndex (doubleIndex n))
+  have hX : Continuous (fun p : P => p.1) := continuous_fst
+  have hY : Continuous (fun p : P => p.2) := continuous_snd
+  have hg (x : Site 4 (doubleIndex n)) := (WilsonBlockGauge.continuous_coordinateGauge x).comp hX
+  have hq (e : Link 4 (doubleIndex n)) :=
+    continuous_quaternion.comp ((continuous_apply e).comp (WilsonBlockGauge.continuous_gaugeFix.comp hX))
+  unfold affinePinScore
+  apply continuous_finsetSum
+  intro l _
+  let q := quaternion (U l)
+  have hc : Continuous (fun _ : P => q * imaginary (a l)) := continuous_const
+  have hM (i : CrossingOffset l.2) : Continuous (fun p : P => previousCenters p.1 p.2 l i) := by
+    let e := crossingLink l i
+    have h := ((continuous_quaternion.comp (hg e.1)).mul
+      ((SU2WilsonAveragedPaths.continuous_mean e).comp hY)).mul
+        (continuous_quaternion.comp (hg (e.1 + step e.2)).inv)
+    exact h
+  have hL := continuous_finsetSum (univ : Finset (CrossingOffset l.2)) fun i _ =>
+    hc.inner (hM i) (𝕜 := ℝ)
+  have hR := continuous_finsetSum (univ : Finset (CrossingOffset l.2)) fun i _ =>
+    ((hq (withinLink l i)).mul_const q).add ((hq (withinLink (l.1+step l.2,l.2) i)).const_mul q)
+  have h := (hL.add ((hc.inner (hR.const_smul (1/16:ℝ)) (𝕜 := ℝ)).const_mul (8:ℝ))).const_mul (-(s/9))
+  exact h
 
 private theorem coordinateGauge_one_of_rooted (X : Field (doubleIndex n)) (hX : gaugeFix X = X) :
     coordinateGauge X = 1 := by
@@ -151,8 +171,9 @@ theorem integral_affinePinScore_rooted (s : ℝ) (U : Field n) (a : Link 4 n →
   have hG (X : Field (doubleIndex n)) : G (gaugeFix X) = G X := by
     change (∫ Y,F (gaugeFix X,Y)) = ∫ Y,F (X,Y)
     have hm := SU2WilsonAveragedGauge.measurePreserving_gaugeAct (olderGauge X)
-    have hf : Continuous (fun Y => F (gaugeFix X,Y)) :=
-      F.continuous.comp (continuous_const.prodMk continuous_id)
+    have hp : Continuous (fun Y : Field (doubleIndex (doubleIndex n)) => (gaugeFix X,Y)) :=
+      continuous_const.prodMk continuous_id
+    have hf := F.continuous.comp hp
     have h := integral_map_of_stronglyMeasurable
       (μ := (volume : Measure (Field (doubleIndex (doubleIndex n)))))
       hm.measurable hf.stronglyMeasurable
@@ -161,9 +182,13 @@ theorem integral_affinePinScore_rooted (s : ℝ) (U : Field n) (a : Link 4 n →
     exact integral_congr_ae (ae_of_all _ (hXY X))
   let Froot : C(RootConfig n × RootConfig (doubleIndex n),ℝ) :=
     ⟨fun p => D (rootedSection n 1 p.1) (rootedSection (doubleIndex n) 1 p.2),
-      F.continuous.comp
-        (((SU2WilsonAveragedRooted.continuous_rootedSection n 1).comp continuous_fst).prodMk
-          ((SU2WilsonAveragedRooted.continuous_rootedSection (doubleIndex n) 1).comp continuous_snd))⟩
+      by
+        have hp : Continuous (fun p : RootConfig n × RootConfig (doubleIndex n) =>
+            (rootedSection n 1 p.1, rootedSection (doubleIndex n) 1 p.2)) :=
+          ((SU2WilsonAveragedRooted.continuous_rootedSection n 1).comp continuous_fst).prodMk
+            ((SU2WilsonAveragedRooted.continuous_rootedSection (doubleIndex n) 1).comp continuous_snd)
+        have h := F.continuous.comp hp
+        exact h⟩
   change (∫ p,F p ∂(volume.prod volume)) = ∫ p,Froot p ∂(volume.prod volume)
   rw [integral_prod _ (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ F.continuous),
     integral_prod _ (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ Froot.continuous)]
@@ -172,7 +197,11 @@ theorem integral_affinePinScore_rooted (s : ℝ) (U : Field n) (a : Link 4 n →
   apply integral_congr_ae
   filter_upwards [] with p
   let J : C(Field (doubleIndex (doubleIndex n)),ℝ) :=
-    ⟨fun Y => F (rootedSection n 1 p,Y), F.continuous.comp (continuous_const.prodMk continuous_id)⟩
+    ⟨fun Y => F (rootedSection n 1 p,Y), by
+      have hp : Continuous (fun Y : Field (doubleIndex (doubleIndex n)) => (rootedSection n 1 p,Y)) :=
+        continuous_const.prodMk continuous_id
+      have h := F.continuous.comp hp
+      exact h⟩
   exact integral_rootedSection (doubleIndex n) 1 J (hY (rootedSection n 1 p))
 
 open WilsonBlockElimination (normalizedLaw integral_normalizedLaw expectation)

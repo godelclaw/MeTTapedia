@@ -1,9 +1,11 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Tactic
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Core.ReproducibleBuild
-import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
-import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Tactic
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Core.ReproducibleBuild
+public import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
+public import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
 
 /-!
 # Resource-feasible verification with declared coverage
@@ -40,6 +42,8 @@ References:
 
 The proof-relevant plan, coverage calculus, and independence results are new.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -260,7 +264,7 @@ variable {Case : Type uCase} {property : Case -> Prop}
 retained verification receipt. -/
 def Covers (certificate : VerificationCertificate property)
     (scope : Set Case) : Prop :=
-  forall target, scope target -> target ∈ certificate.plan.checkedOccurrences
+  forall target, target ∈ scope -> target ∈ certificate.plan.checkedOccurrences
 
 /-- Full verification is coverage of the universal scope. -/
 def FullCoverage (certificate : VerificationCertificate property) : Prop :=
@@ -278,7 +282,7 @@ that scope is supplied. -/
 theorem verified_on_scope
     (certificate : VerificationCertificate property)
     {scope : Set Case} (covers : certificate.Covers scope) :
-    forall target, scope target -> property target := by
+    forall target, target ∈ scope -> property target := by
   intro target selected
   exact certificate.verified target (covers target selected)
 
@@ -347,7 +351,7 @@ theorem meetsRequirement_verifies_scope
     {certificate : VerificationCertificate property}
     {requirement : VerificationRequirement Case}
     (meets : MeetsRequirement certificate requirement) :
-    forall target, requirement.required target -> property target :=
+    forall target, target ∈ requirement.required -> property target :=
   certificate.verified_on_scope meets.1
 
 /-! ## Pointwise build semantics and selective determinism -/
@@ -387,7 +391,7 @@ def SelectivelyDeterministic
     (build : RelationalBuild Source Artifact)
     (observation : ArtifactObservation.{u, uObserved} Artifact)
     (selected : Set Source) : Prop :=
-  forall source, selected source ->
+  forall source, source ∈ selected ->
     forall {left right}, build source left -> build source right ->
       observation.observe left = observation.observe right
 
@@ -484,12 +488,13 @@ theorem trueSource_not_reproducible :
   have equal := consistent (left := false) (right := true) ⟨⟩ ⟨⟩
   exact Bool.false_ne_true equal
 
-def falseOnlyScope : Set Bool := fun source => source = false
+def falseOnlyScope : Set Bool := {source | source = false}
 
 theorem selectivelyDeterministic_falseOnly :
     SelectivelyDeterministic selectivelyBranchingBuild exactBool
       falseOnlyScope := by
   intro source selected left right leftBuild rightBuild
+  change source = false at selected
   subst source
   exact falseSource_reproducible.2 leftBuild rightBuild
 
@@ -569,7 +574,7 @@ def lostReceiptSampleCertificate :
     exact reset_retainedByLostReceipt
 
 def authoritativeTrajectoryScope : Set TrajectoryReplay.Canary.Update :=
-  fun event => event ∈ TrajectoryReplay.Canary.authoritativeEvents
+  {event | event ∈ TrajectoryReplay.Canary.authoritativeEvents}
 
 theorem lostReceiptSample_covers_its_checked_event :
     RetainedByLostReceipt TrajectoryReplay.Canary.Update.reset :=

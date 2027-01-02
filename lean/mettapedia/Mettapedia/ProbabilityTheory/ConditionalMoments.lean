@@ -1022,13 +1022,17 @@ lemma measurePreserving_pi_restrict (ν : ι → Measure E) [∀i,IsProbabilityM
     (s : Finset ι) :
     MeasurePreserving (fun A : ι → E => fun i : s => A i) (Measure.pi ν)
       (Measure.pi (fun i : s => ν i)) := by
-  let : Fintype s := Subtype.fintype (fun i => i∈s)
+  let prod (fs : Fintype s) : Measure (s → E) :=
+    letI := fs
+    Measure.pi (fun i : s => ν i)
+  change MeasurePreserving _ _ (prod inferInstance)
+  rw [show (inferInstance : Fintype s) = Subtype.fintype (fun i => i∈s) from Subsingleton.elim _ _]
+  letI : Fintype s := Subtype.fintype (fun i => i∈s)
   have h := (measurePreserving_fst
     (μ := Measure.pi (fun i : s => ν i))
     (ν := Measure.pi (fun i : {i // i∉s} => ν i))).comp
     (measurePreserving_piEquivPiSubtypeProd ν (fun i => i∈s))
-  convert! h using 1
-  all_goals congr!
+  exact h
 
 lemma integral_pi_eq_subtype_of_dependsOn
     (ν : ι → Measure E) [∀i,IsProbabilityMeasure (ν i)]
@@ -1160,6 +1164,7 @@ lemma measurePreserving_cond {μ : Measure X} {ν : Measure Y} {f : X → Y}
   refine ⟨hf.measurable,?_⟩
   unfold ProbabilityTheory.cond
   rw [Measure.map_smul,(hf.restrict_preimage hs).map_eq,hf.measure_preimage hs.nullMeasurableSet]
+  exact hf.measurable.aemeasurable
 
 /-- Measurable exponential weights commute with exact measure transport;
 injectivity of the transport is not required. -/

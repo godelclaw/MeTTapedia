@@ -148,7 +148,7 @@ lemma rootBlockL_eq_canonicalBlock (n : ℕ) (V : Field n) (a : Tangent n) :
     star (quaternion (V l))=_
   rw [←hd'.unique hm,smul_mul_assoc,Finset.sum_mul]
   change (1/16 : ℝ) • _=(1/16 : ℝ) • _
-  congr 1
+  refine congrArg (fun q : ℍ => (1/16:ℝ) • q) ?_
   apply Finset.sum_congr rfl
   intro ε _
   have hpath : path (U 0) l ε=V l := by

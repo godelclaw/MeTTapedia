@@ -181,6 +181,14 @@ def SourceLocalLayerSerialCellRebaseCarrierCoverageBool
     (targetColor : SourceLocalLayerSerialCarrierColorCode) : Bool :=
   decide (∀ slot, targetColor slot ≠ none → (sourceAt slot).isSome)
 
+private theorem coverageBool_iff_slots
+    (sourceAt : Fin 21 → Option SourceLocalLayerSerialCellRebaseCarrierSource)
+    (targetColor : SourceLocalLayerSerialCarrierColorCode) :
+    SourceLocalLayerSerialCellRebaseCarrierCoverageBool sourceAt targetColor = true ↔
+      ∀ slot, targetColor slot ≠ none → (sourceAt slot).isSome := by
+  unfold SourceLocalLayerSerialCellRebaseCarrierCoverageBool
+  with_reducible_and_instances exact ⟨fun h => of_decide_eq_true h, fun h => decide_eq_true h⟩
+
 /-- Relabel the predecessor's post-Cell colour table onto the target carrier.
 Named rebase roles use the successor role state because the rebase may change
 their regional activity; all other slots use the predecessor carrier map. -/
@@ -238,8 +246,7 @@ theorem sourceLocalLayerSerialCellRebaseCarrierCoverageBool_eq_true_iff
             targetEdge.1 ∈
               sourceLocalLayerSerialTrackedTransitionCarrierAt graphData caps
                 coloring web corridor hunique offset := by
-  rw [SourceLocalLayerSerialCellRebaseCarrierCoverageBool,
-    decide_eq_true_eq]
+  rw [coverageBool_iff_slots]
   constructor
   · intro hcoverage targetEdge hactive
     have htargetColor :

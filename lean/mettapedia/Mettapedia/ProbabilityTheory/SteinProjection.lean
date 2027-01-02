@@ -49,8 +49,7 @@ theorem deriv_wave {X : Ω → ℝ} (h : Integrable X μ) (t : ℝ) :
   let G (s : ℝ) (ω : Ω) := I * ((X ω : ℂ) * wave X s ω)
   have he (ω : Ω) (s : ℝ) : HasDerivAt (fun x => wave X x ω) (G s ω) s := by
     have hg := ((((hasDerivAt_id' s).mul_const (X ω)).ofReal_comp).mul_const I).cexp
-    change HasDerivAt (fun x : ℝ => Complex.exp (↑(x * X ω) * I)) _ _
-    convert hg using 1
+    refine hg.congr_deriv ?_
     simp [G, wave]
     ring
   have hh := hasDerivAt_integral_of_dominated_loc_of_deriv_le

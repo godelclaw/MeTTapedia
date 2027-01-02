@@ -52,8 +52,8 @@ theorem BothSums.grow (h : BothSums P) (le : r ≤ p)
 omit [Fintype ι] in
 theorem BothSums.recursion (h : BothSums P) (n : ℕ) :
     ∃ m, m + Nat.clog 2 (n+1) = 2*n ∧ Steps P Set.univ ({∅} : Set (Finset (Fin n))) m := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     by_cases z : n = 0
     · subst n
       exact ⟨0,by simp,Steps.empty (Set.subset_univ _)⟩

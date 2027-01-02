@@ -67,7 +67,7 @@ theorem pattern_bound (D : ℕ) :
   have hh : 1 < 800*gapDenominator D := by unfold gapDenominator; omega
   have hp : 0 < shortWidth D := Nat.clog_pos (by decide) hh
   have hl : 2^(shortWidth D).pred < 800*gapDenominator D :=
-    Nat.pow_pred_clog_lt_self (by decide) hh
+    Nat.pow_pred_clog_lt_self 2 hh
   have hu : 2^shortWidth D ≤ 1600*gapDenominator D := by
     rw [← Nat.succ_pred_eq_of_pos hp,pow_succ]
     omega

@@ -48,7 +48,7 @@ theorem some_scale (A : Finset (Bits Y)) (ha : A.Nonempty) :
   refine ⟨⟨k,by omega⟩,Nat.le_pow_clog (by decide) _,?_⟩
   have hp := card_pos.mpr ha
   have hk : 0 < k := Nat.clog_pos (by decide) (by omega)
-  have hh : 2^k.pred < 2*A.card := Nat.pow_pred_clog_lt_self (by decide) (by omega)
+  have hh : 2^k.pred < 2*A.card := Nat.pow_pred_clog_lt_self 2 (by omega)
   change 2^k ≤ 4*A.card
   rw [← Nat.succ_pred_eq_of_pos hk,pow_succ]
   omega

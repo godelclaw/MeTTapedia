@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Dynamics.ObservationTransport
-import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
-import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Dynamics.ObservationTransport
+public import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
+public import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
 
 /-!
 # Observation transport for represented GSLT-IL routes
@@ -15,6 +18,9 @@ This is an observation theorem, not an admission mechanism.  In particular,
 it neither grants representability to arbitrary loose routes nor turns a
 lossy observation into reflection of execution histories.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.RouteEquipment
 
@@ -191,7 +197,7 @@ theorem mapCollectedPath_container_mem
 
 namespace Canary
 
-abbrev system : GSLT := GSLT.discrete Bool
+abbrev system : GSLT := GSLT.stepFree Bool
 
 def identityRoute : RepresentedOperationalRoute system system :=
   RepresentedOperationalRoute.id system

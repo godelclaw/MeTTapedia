@@ -18,7 +18,6 @@ open SevenPairSector (Label)
 
 set_option linter.style.setOption false
 set_option maxRecDepth 65536
-set_option maxHeartbeats 0
 
 def openFaces : Finset (Fin 31) := {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,20,23,25,27,28,29}
 
@@ -176,7 +175,8 @@ def check : Bool := decide (∀ i ∈ SevenPairSector.observed,
   G.degree (x.vertex i) = SevenPairSectorData.degree i)
 
 theorem check_iff : check x = true ↔ Fits x := by
-  simp only [check, decide_eq_true_eq, Fits]
+  unfold check Fits
+  exact decide_eq_true_iff
 
 /-- Degree closure supplies every omitted facial seam. -/
 noncomputable def complete (tri : Triangular rotation)

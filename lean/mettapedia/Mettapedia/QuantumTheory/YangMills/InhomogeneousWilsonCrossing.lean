@@ -43,7 +43,7 @@ abbrev Model.pinned (M : Model d E) (held : Finset (Link d M.n))
     (value : Link d M.n → E) : Model d E where
   n := M.n
   φ p v := M.φ p (fun i => if linkAt p i ∈ held then value (linkAt p i) else v i)
-  measurable p := (M.measurable p).comp (measurable_pi_lambda _ fun i => by
+  measurable p := (M.measurable p).comp (Measurable.of_eval fun i => by
     by_cases h : linkAt p i ∈ held <;> simp only [h, ↓reduceIte]
     · exact measurable_const
     · exact measurable_pi_apply i)

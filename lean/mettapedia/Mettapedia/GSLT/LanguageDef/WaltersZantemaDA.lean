@@ -1,7 +1,10 @@
-import Mathlib.Tactic
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Nat.Digits.Lemmas
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Nat.Digits.Lemmas
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+import all Init.Data.Repr
 
 /-!
 # Walters--Zantema digit-application arithmetic
@@ -15,6 +18,9 @@ unary applications.
 The DA rules themselves contain addition and multiplication.  No native
 arithmetic relation or host evaluator occurs in the generated presentation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 
@@ -37,7 +43,7 @@ theorem mem_digits_iff (schema : Schema) (digit : Nat) :
 
 end Schema
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String))
     (policy : Option TermEvalPolicy := none) : GrammarRule := {
   label := label
@@ -71,10 +77,10 @@ def digit (index : Nat) (body : Pattern) : Pattern :=
 def star (index : Nat) (body : Pattern) : Pattern :=
   a (starLabel index) [body]
 
-private def natVariable (name : String) : String × TypeExpr :=
+def natVariable (name : String) : String × TypeExpr :=
   (name, .base "Nat")
 
-private def rule (name : String) (metavariables : List String)
+def rule (name : String) (metavariables : List String)
     (left right : Pattern) : RewriteRule := {
   name := name
   typeContext := metavariables.map natVariable
@@ -148,7 +154,7 @@ def Sound {schema : Schema} (authored : AuthoredRule schema) : Prop :=
 
 end AuthoredRule
 
-private def instanceName (family : Nat) (schema : Schema)
+def instanceName (family : Nat) (schema : Schema)
     (indices : List Nat := []) : String :=
   let suffix := indices.foldl (fun text index => text ++ s!",{index}") ""
   s!"wz-da:{family}[radix={schema.radix}{suffix}]"
@@ -197,11 +203,11 @@ theorem semanticDigitProductNumeral_toPattern (schema : Schema)
       digitProductNumeral schema first second := by
   by_cases productZero : first * second = 0
   · simp only [semanticDigitProductNumeral, digitProductNumeral, productZero,
-      if_pos]
+      ite_eq_left]
     rfl
   · by_cases highZero : first * second / schema.radix = 0
     · simp only [semanticDigitProductNumeral, digitProductNumeral, productZero,
-        highZero, if_pos]
+        highZero, ite_eq_left]
       rfl
     · simp only [semanticDigitProductNumeral, digitProductNumeral, productZero,
         highZero]
@@ -371,10 +377,10 @@ def rule10Family (schema : Schema) : List RewriteRule :=
 def rewrites (schema : Schema) : List RewriteRule :=
   (authoredRules schema).map AuthoredRule.toRewriteRule
 
-private def digitCtor (index : Nat) : GrammarRule :=
+def digitCtor (index : Nat) : GrammarRule :=
   ctor (digitLabel index) "Nat" [("body", "Nat")]
 
-private def starCtor (index : Nat) : GrammarRule :=
+def starCtor (index : Nat) : GrammarRule :=
   ctor (starLabel index) "Nat" [("body", "Nat")] (some .rewrite)
 
 /-- Constructor signature of one generated DA instance. -/
@@ -526,7 +532,7 @@ theorem semanticDigitProductNumeral_denote (schema : Schema)
       simp [semanticDigitProductNumeral, productZero, highZero,
         SemanticTerm.denote, Nat.mod_eq_of_lt productLt]
     · have decomposition := Nat.mod_add_div (first * second) schema.radix
-      simp only [semanticDigitProductNumeral, productZero, highZero, if_false,
+      simp only [semanticDigitProductNumeral, productZero, highZero, ite_false,
         SemanticTerm.denote]
       simpa [Nat.add_comm, Nat.mul_comm] using decomposition
 
@@ -570,7 +576,7 @@ theorem authoredRule4_sound (schema : Schema) {first second : Nat}
           rw [quotientOne]
         _ = schema.radix + (first + second) % schema.radix := by ring
     simp only [authoredRule4, SemanticTerm.denote,
-      semanticCarryApply, carry, if_pos, digitSum]
+      semanticCarryApply, carry, ite_eq_left, digitSum]
     calc
       (schema.radix * valuation "x" + first) +
           (schema.radix * valuation "y" + second) =
@@ -587,7 +593,7 @@ theorem authoredRule4_sound (schema : Schema) {first second : Nat}
     have remainder : (first + second) % schema.radix = first + second :=
       Nat.mod_eq_of_lt sumLt
     simp only [authoredRule4, SemanticTerm.denote,
-      semanticCarryApply, carry, if_false, digitSum]
+      semanticCarryApply, carry, ite_false, digitSum]
     calc
       (schema.radix * valuation "x" + first) +
           (schema.radix * valuation "y" + second) =
@@ -636,7 +642,7 @@ theorem authoredRule8_sound (schema : Schema) {index : Nat}
           rw [quotientOne]
         _ = schema.radix + (1 + index) % schema.radix := by ring
     simp only [authoredRule8, SemanticTerm.denote,
-      semanticCarryApply, carry, if_pos, digitSum]
+      semanticCarryApply, carry, ite_eq_left, digitSum]
     calc
       schema.radix * valuation "x" + index + 1 =
           schema.radix * valuation "x" + (1 + index) := by ring
@@ -651,7 +657,7 @@ theorem authoredRule8_sound (schema : Schema) {index : Nat}
     have remainder : (1 + index) % schema.radix = 1 + index :=
       Nat.mod_eq_of_lt sumLt
     simp only [authoredRule8, SemanticTerm.denote,
-      semanticCarryApply, carry, if_false, digitSum]
+      semanticCarryApply, carry, ite_false, digitSum]
     calc
       schema.radix * valuation "x" + index + 1 =
           schema.radix * valuation "x" + (1 + index) := by ring
@@ -752,7 +758,7 @@ def RuleShape.ofRule (generated : RewriteRule) : RuleShape := {
   right := generated.right
 }
 
-private def paperShape (metavariables : List String)
+def paperShape (metavariables : List String)
     (left right : Pattern) : RuleShape := {
   typeContext := metavariables.map natVariable
   premises := []

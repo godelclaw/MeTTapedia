@@ -63,7 +63,7 @@ theorem smoothCorrection_le_one (x : E) : smoothCorrection x ≤ 1 := by
   · subst x
     apply (contDiffAt_const (c := (1 : ℝ))).congr_of_eventuallyEq
     have hU : ∀ᶠ y : E in 𝓝 0, y ∈ Metric.ball 0 (1 / 4 : ℝ) :=
-      Metric.ball_mem_nhds _ (by norm_num)
+      Metric.ball_mem_nhds _ (by positivity : (0 : ℝ) < 1 / 4)
     filter_upwards [hU] with y hy
     have hy' : ‖y‖ < 1 / 4 := by simpa [Metric.mem_ball, dist_zero_right] using hy
     exact smoothCorrection_eq_one_of_norm_le y hy'.le

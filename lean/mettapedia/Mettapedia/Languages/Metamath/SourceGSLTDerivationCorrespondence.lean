@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
-import Mettapedia.Languages.Metamath.SourceGSLTStatementAuthority
-import Mettapedia.Languages.Metamath.SourceGSLTParserExport
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTStatementAuthority
+public import Mettapedia.Languages.Metamath.SourceGSLTParserDefinition
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Derivation correspondence: segmented statements are grammar derivations
@@ -10,7 +12,7 @@ Item 2's derivation legs.  The authored `sourceGrammar` carries no
 token-sort productions — lexical leaves enter only through the generic
 `lexicalizedLanguage` extension (one leaf rule per classified source
 token), exactly as the checked parser path
-(`admitLexicalDAGPresentation`) consumes them.  The correspondence is
+(`admitLexicalDAGDefinition`) consumes them.  The correspondence is
 therefore stated over any language satisfying the two honest
 interfaces:
 
@@ -24,6 +26,9 @@ forward derivations are built per authored production; each statement's
 `tokenStrings` is the exact ordered token image of the segmented
 statement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -1800,7 +1805,7 @@ theorem runSource_ok_inv {files : FileMap} {policy : IncludePolicy}
                       | cons site rest =>
                           simp only [hsites] at h; exact nomatch h
                   | true =>
-                      simp only [hcomplete, if_true] at h
+                      simp only [hcomplete, ite_true] at h
                       simp at h
                       obtain ⟨rfl, rfl⟩ := h
                       exact ⟨spans, tokens, statements, rfl, hres,
@@ -3431,12 +3436,12 @@ theorem emptyCompressedWords_not_derivable {source : ClassifiedSource}
       compressedWordListSort [] tree) : False :=
   (compressedList_reflects (sizeOf tree) tree le_rfl h).1 rfl
 
-private def wSpan (start stop : Nat) :
+def wSpan (start stop : Nat) :
     Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan :=
   ⟨"w", start, stop⟩
 
 /-- `$c wff $. th $p wff $= ( ) $.` as located tokens. -/
-private def emptyCompressedTokens : List LocatedToken :=
+def emptyCompressedTokens : List LocatedToken :=
   [⟨wSpan 0 2, [36, 99]⟩,
    ⟨wSpan 3 6, [119, 102, 102]⟩,
    ⟨wSpan 7 9, [36, 46]⟩,
@@ -3517,7 +3522,7 @@ theorem derives_lexicalized_of_source {source : ClassifiedSource} :
           exact walk _ _ _ hkids hitems
 
 
-open Mettapedia.Languages.Metamath.SourceGSLTParserExport
+open Mettapedia.Languages.Metamath.SourceGSLTParserDefinition
   Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
   Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler in
 /-- The compiled structural-rule boundary embeds into the lexicalized

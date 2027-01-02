@@ -35,7 +35,7 @@ instance (coordinate : Bool) :
 
 @[reducible] def scalarDiscrepancyColorStateFintype (coordinate : Bool) :
     Fintype (ScalarDiscrepancyColorState coordinate) :=
-  Fintype.ofFinset
+  Fintype.subtype
     ((Finset.univ : Finset (Color × Color)).filter
       (fun colors : Color × Color =>
         colors.1 ≠ 0 ∧ colors.2 ≠ 0 ∧
@@ -44,8 +44,7 @@ instance (coordinate : Bool) :
             (colors.1 ≠ crossFaceZeroColor coordinate ∧
               colors.2 = crossFaceZeroColor coordinate)))) (by
       intro state
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      rfl)
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and])
 
 instance (priority := 2000) (coordinate : Bool) :
     Fintype (ScalarDiscrepancyColorState coordinate) :=

@@ -235,7 +235,7 @@ lemma product_response_bound {s : ℝ} (hs : 0<s) (Q : ι→ℍ) (hQ : ∀i,‖Q
   rw [product_response hs Q w hw,Finset.abs_prod]
   calc
     _≤∏i,responseScale s ^ (atLink w i).length * rho s (Q i) (V i) :=
-      Finset.prod_le_prod (fun _ _=>abs_nonneg _) (fun i _=>
+      Finset.prod_le_prod₀ (fun _ _=>abs_nonneg _) (fun i _=>
         rho_word_bound hs.le (Q i) (hQ i) _ ((atLink_length w i).trans hw) _)
     _=_ := by
       rw [Finset.prod_mul_distrib,Finset.prod_pow_eq_pow_sum,sum_atLink_length]

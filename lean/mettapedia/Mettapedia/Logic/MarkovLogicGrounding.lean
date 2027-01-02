@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicClauseWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseWorldModel
 
 /-!
 # First-Order MLN Template Grounding
@@ -30,6 +32,9 @@ there exists a witness assignment satisfying the body.
 - `∏ i : support.attach` gives `i : { x // x ∈ support }`, so `i.1` is the element.
 - `DecidableEq` on function types requires classical; mark instances `noncomputable`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicGrounding
 
@@ -196,17 +201,23 @@ deriving DecidableEq
 
 instance : ∀ n, DecidableEq (SmokePred n) := fun _ => inferInstance
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Two-element domain. -/
 inductive Person where
   | alice | bob
-deriving DecidableEq, Fintype
+deriving DecidableEq
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype Person where
+  elems := {.alice, .bob}
+  complete value := by cases value <;> simp
+
 /-- Single variable. -/
 inductive X where
   | x
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype X where
+  elems := {.x}
+  complete value := by cases value; simp
 
 /-- The clause template `¬Smokes(x) ∨ Cancer(x)` (i.e., `Smokes(x) → Cancer(x)`)
 with satisfied potential 1, unsatisfied potential 0 (hard constraint). -/
@@ -270,7 +281,7 @@ theorem smoke_bob_clause_unsatisfied_when_smokes_no_cancer
     (hNoCancer : W ⟨1, .cancer, fun _ => .bob⟩ = false) :
     ¬ (groundClauseTemplate (Pred := SmokePred) (fun _ : X => Person.bob) smokesCancerWT.clause).holds W := by
   rw [groundClauseTemplate_holds_iff]
-  push_neg
+  push Not
   intro l hl
   simp [smokesCancerWT] at hl
   rcases hl with rfl | rfl
@@ -292,22 +303,21 @@ We resolve this by providing a local equivalence
 
 section SmokesQueryStrength
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 
 /-! ### Local Fintype for grounded smoke atoms -/
 
 /-- A Fintype instance for the 2-element type `SmokePred 1`. -/
-private instance : Fintype (SmokePred 1) :=
+instance : Fintype (SmokePred 1) :=
   ⟨{.smokes, .cancer}, fun p => by cases p <;> simp⟩
 
 /-- Every `SmokePred n` value witnesses `n = 1` (since both constructors target arity 1). -/
-private def smokePredArityOne : SmokePred n → n = 1
-  | .smokes => rfl
-  | .cancer => rfl
+theorem smokePredArityOne (predicate : SmokePred n) : n = 1 := by
+  cases predicate <;> rfl
 
 /-- Canonical equivalence: every ground smoke atom has arity 1,
 so the type is in bijection with `SmokePred 1 × Person`. -/
-private noncomputable def smokeGroundAtomEquiv :
+noncomputable def smokeGroundAtomEquiv :
     GroundAtom SmokePred Person ≃ SmokePred 1 × Person where
   toFun a :=
     let hn := smokePredArityOne a.pred
@@ -324,15 +334,15 @@ private noncomputable def smokeGroundAtomEquiv :
   right_inv p := by simp
 
 /-- Local Fintype instance for `GroundAtom SmokePred Person` (4 elements). -/
-private noncomputable instance : Fintype (GroundAtom SmokePred Person) :=
+noncomputable instance : Fintype (GroundAtom SmokePred Person) :=
   Fintype.ofEquiv (SmokePred 1 × Person) smokeGroundAtomEquiv.symm
 
 /-! ### Named ground atoms, full support, queries -/
 
-private def smokesAliceAtom : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .alice⟩
-private def smokesBobAtom   : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .bob⟩
-private def cancerAliceAtom : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .alice⟩
-private def cancerBobAtom   : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .bob⟩
+def smokesAliceAtom : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .alice⟩
+def smokesBobAtom   : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .bob⟩
+def cancerAliceAtom : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .alice⟩
+def cancerBobAtom   : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .bob⟩
 
 /-- The full grounding support: all (template, substitution) pairs. -/
 noncomputable def smokeFullSupport : Finset (GroundingIdx Unit X Person) := Finset.univ
@@ -597,7 +607,6 @@ theorem smoke_totalMass_eq_nine :
   rw [tsum_eq_sum (s := Finset.univ) (fun W hW => (hW (Finset.mem_univ W)).elim)]
   exact smoke_sum_worldWeight_eq_nine_aux
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem smoke_queryMass_cancerAlice_eq_six :
     (clauseMassSemantics smokeGroundMLN smokeFullSupport).queryMass cancerAliceQuery = 6 := by
   change CountableMLNSemantics.queryMass
@@ -606,9 +615,11 @@ theorem smoke_queryMass_cancerAlice_eq_six :
   simp only [CountableMLNSemantics.queryMass, GroundMLN.toCountableMLNSemantics,
              constraintQueryHolds, satisfiesConstraints]
   rw [tsum_eq_sum (s := Finset.univ) (fun W hW => (hW (Finset.mem_univ W)).elim)]
-  exact smoke_sum_cancerAlice_eq_six_aux
+  convert smoke_sum_cancerAlice_eq_six_aux using 1
+  congr 1
+  funext world
+  congr 1
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem smoke_queryMass_impossible_eq_zero :
     (clauseMassSemantics smokeGroundMLN smokeFullSupport).queryMass impossibleAliceQuery = 0 := by
   change CountableMLNSemantics.queryMass
@@ -617,15 +628,18 @@ theorem smoke_queryMass_impossible_eq_zero :
   simp only [CountableMLNSemantics.queryMass, GroundMLN.toCountableMLNSemantics,
              constraintQueryHolds, satisfiesConstraints]
   rw [tsum_eq_sum (s := Finset.univ) (fun W hW => (hW (Finset.mem_univ W)).elim)]
-  exact smoke_sum_impossible_eq_zero_aux
+  convert smoke_sum_impossible_eq_zero_aux using 1
+  congr 1
+  funext world
+  congr 1
 
 theorem smoke_queryProb_cancerAlice_eq_two_thirds :
     (clauseMassSemantics smokeGroundMLN smokeFullSupport).queryProb cancerAliceQuery =
       (2 : ENNReal) / 3 := by
   have htotal : (clauseMassSemantics smokeGroundMLN smokeFullSupport).totalMass ≠ 0 := by
     rw [smoke_totalMass_eq_nine]; norm_num
-  unfold MassSemantics.queryProb
-  rw [if_neg htotal, smoke_queryMass_cancerAlice_eq_six, smoke_totalMass_eq_nine]
+  unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
+  rw [ite_eq_right htotal, smoke_queryMass_cancerAlice_eq_six, smoke_totalMass_eq_nine]
   have hr : (6 : ℝ) / 9 = (2 : ℝ) / 3 := by
     ring_nf
   simpa [ENNReal.ofReal_div_of_pos] using congrArg ENNReal.ofReal hr
@@ -646,8 +660,8 @@ theorem smoke_queryStrength_impossible_eq_zero :
   rw [clauseWM_queryStrength_eq_queryProb]
   have htotal : (clauseMassSemantics smokeGroundMLN smokeFullSupport).totalMass ≠ 0 := by
     rw [smoke_totalMass_eq_nine]; norm_num
-  unfold MassSemantics.queryProb
-  rw [if_neg htotal, smoke_queryMass_impossible_eq_zero, smoke_totalMass_eq_nine]
+  unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
+  rw [ite_eq_right htotal, smoke_queryMass_impossible_eq_zero, smoke_totalMass_eq_nine]
   simp
 
 end SmokesQueryStrength
@@ -816,11 +830,11 @@ theorem groundMixedTemplate_existential_eval_eq [Fintype Dom]
 For finite-domain MLNs with mixed universal/existential templates, the compiled
 WM world-model state's `queryStrength` equals the exact MLN `queryProb`.
 This composes the full chain:
-  mixed templates → GroundMLN → CountableMLNSemantics → MassSemantics → BinaryWorldModel
+  mixed templates → GroundMLN → CountableMLNSemantics → Mettapedia.ProbabilityTheory.MassSemantics → BinaryWorldModel
 -/
 
 open MarkovLogicClauseWorldModel MarkovLogicClauseFactorGraph
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 
 /-- **Semantic subsumption theorem:** For any finite-domain MLN with mixed
 universal/existential templates, the compiled WM `queryStrength` equals the
@@ -917,31 +931,38 @@ deriving DecidableEq
 
 instance : ∀ n, DecidableEq (RelPred n) := fun _ => inferInstance
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Two-element domain. -/
 inductive Elem where
   | a | b
-deriving DecidableEq, Fintype
+deriving DecidableEq
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype Elem where
+  elems := {.a, .b}
+  complete value := by cases value <;> simp
+
 /-- Two variables: x (universal) and y (existential). -/
 inductive XY where
   | x | y
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype XY where
+  elems := {.x, .y}
+  complete value := by cases value <;> simp
 
 /-! ### Named ground atoms -/
 
-private def relAAAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.a, .a]⟩
-private def relABAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.a, .b]⟩
-private def relBAAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.b, .a]⟩
-private def relBBAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.b, .b]⟩
+def relAAAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.a, .a]⟩
+def relABAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.a, .b]⟩
+def relBAAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.b, .a]⟩
+def relBBAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.b, .b]⟩
 
 /-! ### Fintype instance for GroundAtom RelPred Elem -/
 
-private def relPredArityTwo : RelPred n → n = 2
-  | .rel => rfl
+theorem relPredArityTwo (predicate : RelPred n) : n = 2 := by
+  cases predicate
+  rfl
 
-private noncomputable def existGroundAtomEquiv :
+noncomputable def existGroundAtomEquiv :
     GroundAtom RelPred Elem ≃ Elem × Elem where
   toFun a :=
     have hn : a.n = 2 := relPredArityTwo a.pred
@@ -955,7 +976,7 @@ private noncomputable def existGroundAtomEquiv :
     funext i; fin_cases i <;> rfl
   right_inv p := by simp [Matrix.cons_val_zero, Matrix.cons_val_one]
 
-private noncomputable instance : Fintype (GroundAtom RelPred Elem) :=
+noncomputable instance : Fintype (GroundAtom RelPred Elem) :=
   Fintype.ofEquiv (Elem × Elem) existGroundAtomEquiv.symm
 
 /-! ### Ground MLN: two coupled hard-constraint clauses
@@ -968,7 +989,7 @@ ground MLN with the two clauses that existential grounding produces:
 Then we prove that `groundExistTemplate` produces exactly these clauses. -/
 
 /-- Ground clause for x=a: `Rel(a,a) ∨ Rel(a,b)`. -/
-private noncomputable def existClauseA : WeightedGroundClause (GroundAtom RelPred Elem) where
+noncomputable def existClauseA : WeightedGroundClause (GroundAtom RelPred Elem) where
   clause := ({.pos relAAAtom, .pos relABAtom} : Finset (Literal _))
   satisfiedPotential := 1
   unsatisfiedPotential := 0
@@ -976,17 +997,20 @@ private noncomputable def existClauseA : WeightedGroundClause (GroundAtom RelPre
   unsatisfied_ne_top := by norm_num
 
 /-- Ground clause for x=b: `Rel(b,a) ∨ Rel(b,b)`. -/
-private noncomputable def existClauseB : WeightedGroundClause (GroundAtom RelPred Elem) where
+noncomputable def existClauseB : WeightedGroundClause (GroundAtom RelPred Elem) where
   clause := ({.pos relBAAtom, .pos relBBAtom} : Finset (Literal _))
   satisfiedPotential := 1
   unsatisfiedPotential := 0
   satisfied_ne_top := by norm_num
   unsatisfied_ne_top := by norm_num
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Two-clause index type. -/
 inductive ExistClauseId where | clauseA | clauseB
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype ExistClauseId where
+  elems := {.clauseA, .clauseB}
+  complete value := by cases value <;> simp
 
 /-- The ground MLN with two coupled existential-grounded clauses. -/
 noncomputable def existGroundMLN : GroundMLN (GroundAtom RelPred Elem) ExistClauseId where
@@ -1129,7 +1153,6 @@ theorem exist_totalMass_eq_nine :
   rw [tsum_eq_sum (s := Finset.univ) (fun W hW => (hW (Finset.mem_univ W)).elim)]
   exact exist_sum_worldWeight_eq_nine
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem exist_queryMass_relAB_eq_six :
     (clauseMassSemantics existGroundMLN existFullSupport).queryMass existRelABQuery = 6 := by
   change CountableMLNSemantics.queryMass
@@ -1138,15 +1161,18 @@ theorem exist_queryMass_relAB_eq_six :
   simp only [CountableMLNSemantics.queryMass, GroundMLN.toCountableMLNSemantics,
              constraintQueryHolds, satisfiesConstraints]
   rw [tsum_eq_sum (s := Finset.univ) (fun W hW => (hW (Finset.mem_univ W)).elim)]
-  exact exist_sum_queryMass_relAB_eq_six
+  convert exist_sum_queryMass_relAB_eq_six using 1
+  congr 1
+  funext world
+  congr 1
 
 theorem exist_queryProb_relAB_eq_two_thirds :
     (clauseMassSemantics existGroundMLN existFullSupport).queryProb existRelABQuery =
       (2 : ENNReal) / 3 := by
   have htotal : (clauseMassSemantics existGroundMLN existFullSupport).totalMass ≠ 0 := by
     rw [exist_totalMass_eq_nine]; norm_num
-  unfold MassSemantics.queryProb
-  rw [if_neg htotal, exist_queryMass_relAB_eq_six, exist_totalMass_eq_nine]
+  unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
+  rw [ite_eq_right htotal, exist_queryMass_relAB_eq_six, exist_totalMass_eq_nine]
   have hr : (6 : ℝ) / 9 = (2 : ℝ) / 3 := by ring_nf
   simpa [ENNReal.ofReal_div_of_pos] using congrArg ENNReal.ofReal hr
 

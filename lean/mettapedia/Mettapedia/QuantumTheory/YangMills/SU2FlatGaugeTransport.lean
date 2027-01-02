@@ -110,7 +110,8 @@ theorem gauge_fixedRootMap_between (n : ℕ) (V : Field n) (B : ∀j,Field (scal
     change gaugeAct (G 1) (rootedSection n V (conjugateRootNoise n (G 1) u))=_
     erw [gauge_rootedSection_conjugate]
     funext e
-    exact congrArg (fun R => extendNoise n u e*R e) (hframe 1)
+    have h := congrArg (fun R => extendNoise n u e*R e) (hframe 1)
+    exact h
   | succ j ih =>
     intro u
     change (gaugeAct (G (j+2))
@@ -120,7 +121,8 @@ theorem gauge_fixedRootMap_between (n : ℕ) (V : Field n) (B : ∀j,Field (scal
     erw [gauge_rootedSection_conjugate,ih]
     apply Prod.ext
     · funext e
-      exact congrArg (fun R => extendNoise (scaleIndex n (j+1)) (fun i => u (.inr i)) e*R e) (hframe (j+2))
+      have h := congrArg (fun R => extendNoise (scaleIndex n (j+1)) (fun i => u (.inr i)) e*R e) (hframe (j+2))
+      exact h
     · rfl
 
 /-- The full normalized finite-parameter costs agree, including all normalizers. -/

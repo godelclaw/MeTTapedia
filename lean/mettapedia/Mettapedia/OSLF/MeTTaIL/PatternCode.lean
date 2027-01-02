@@ -1,7 +1,9 @@
-import Mathlib.Data.List.Sort
-import Mathlib.Data.Nat.Pairing
-import Mathlib.Order.Basic
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Nat.Pairing
+public import Mathlib.Order.Basic
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Collision-free structural ordering for MeTTaIL patterns
@@ -11,6 +13,8 @@ This module supplies a computable, injective structural code for the shared
 equational compilers can use the same deterministic ordering without placing
 language-specific callbacks in the generic engine.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.PatternCode
 
@@ -339,11 +343,11 @@ theorem sortPatterns_eq_of_perm {left right : List Pattern}
     sortPatterns left = sortPatterns right := by
   let relation : Pattern → Pattern → Prop :=
     fun first second => patternCode first ≤ patternCode second
-  letI : Std.Total relation :=
+  let : Std.Total relation :=
     ⟨fun first second => Nat.le_total (patternCode first) (patternCode second)⟩
-  letI : IsTrans Pattern relation :=
+  let : IsTrans Pattern relation :=
     ⟨fun _ _ _ firstLe secondLe => Nat.le_trans firstLe secondLe⟩
-  letI : Std.Antisymm relation :=
+  let : Std.Antisymm relation :=
     ⟨fun first second firstLe secondLe =>
       patternCode_injective (Nat.le_antisymm firstLe secondLe)⟩
   apply List.Perm.eq_of_pairwise' (r := relation)

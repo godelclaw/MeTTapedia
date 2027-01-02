@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.CertifiedPlanning
-import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
+module
+
+public import Mettapedia.GSLT.Core.CertifiedPlanning
+public import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
 
 /-!
 # Certified implementation planning for query-first MeTTa Zero
@@ -15,6 +17,9 @@ entry point, with a semantic reference fallback and a one-entry finite support
 certificate.  Changing availability information for an unrelated entry point
 therefore leaves an existing compiled choice unchanged.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZeroCertifiedPlanning
 
@@ -132,9 +137,9 @@ noncomputable def plannedRealization (model : Model) :
         else
           .inr request) = semanticAnswers request
     by_cases available : environment (entryPoint request) = true
-    · rw [if_pos available]
+    · rw [ite_eq_left available]
       exact (authoredRealization model).adequate () request
-    · rw [if_neg available]
+    · rw [ite_eq_right available]
       rfl
 
 /-- Freezing any availability environment yields an ordinary exact-bag

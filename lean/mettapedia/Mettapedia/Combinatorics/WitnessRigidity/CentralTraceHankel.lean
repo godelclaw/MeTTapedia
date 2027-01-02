@@ -28,9 +28,9 @@ theorem move_mul (M : Option E → Matrix (Fin a) (Fin b) R)
     move M L * G = move M (L * G) := by
   ext ⟨i,u⟩ v
   cases u with
-  | nil => simp [move,mul_apply]
+  | nil => simp [move,Matrix.mul_apply]
   | cons x u =>
-    simp only [move,mul_apply,of_apply,add_mul,sum_mul,sum_add_distrib,
+    simp only [move,Matrix.mul_apply,of_apply,add_mul,sum_mul,sum_add_distrib,
       Finset.mul_sum,mul_assoc]
     exact congrArg₂ (· + ·) sum_comm sum_comm
 

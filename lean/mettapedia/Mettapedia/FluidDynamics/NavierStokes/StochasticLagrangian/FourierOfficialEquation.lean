@@ -262,7 +262,7 @@ theorem gradient_physPressure (h : FourierSolution nu c) (x : ℝ³) {t : ℝ} (
     hd).fderiv, ContinuousLinearMap.comp_apply, fderiv_realField_apply hP]
   change (complexRealPartEuclideanCLM _) 0 = _
   rw [realPart_apply, field_apply (hP.smul_poly (K := 2 * Real.pi) (d := 1) ?_)]
-  · congr 1
+  · refine congrArg Complex.re ?_
     refine tsum_congr fun q ↦ ?_
     rw [Pi.smul_apply, pressureCurve_apply, modeFunctional_single, smul_eq_mul]
     push_cast

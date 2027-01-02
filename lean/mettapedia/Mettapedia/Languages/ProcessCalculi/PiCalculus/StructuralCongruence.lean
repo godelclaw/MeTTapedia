@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Syntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Syntax
 
 /-!
 # Structural Congruence for π-Calculus
@@ -8,6 +10,8 @@ Defines α-equivalence and structural congruence (≡).
 ## References
 - Lybech (2022), Section 3, page 98
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 
@@ -81,7 +85,7 @@ inductive StructuralCongruence : Process → Process → Type where
   | replicate_unfold (x y : Name) (P : Process) :
       StructuralCongruence
         (Process.replicate x y P)
-        (Process.input x y (P ||| Process.replicate x y P))
+        ((Process.input x y P) ||| Process.replicate x y P)
 
 notation:50 P " ≡ " Q => StructuralCongruence P Q
 

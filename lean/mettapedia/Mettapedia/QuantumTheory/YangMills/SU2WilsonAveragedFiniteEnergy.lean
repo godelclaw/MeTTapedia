@@ -703,9 +703,11 @@ open SU2WilsonBlockIntegration.Thermal
 def smallFieldCutoff : C(SU2,ℝ):=⟨fun u=>min 1 (max 0 (2*scalar u)),by fun_prop⟩
 
 lemma smallFieldCutoff_bounds (u : SU2) : 0≤smallFieldCutoff u ∧ smallFieldCutoff u≤1:=by
-  exact ⟨le_min (by norm_num) (le_max_left _ _),min_le_left _ _⟩
+  change 0 ≤ min 1 (max 0 (2 * scalar u)) ∧ min 1 (max 0 (2 * scalar u)) ≤ (1 : ℝ)
+  exact ⟨le_min zero_le_one (le_max_left _ _), min_le_left _ _⟩
 
 lemma smallFieldCutoff_eq_one (u : SU2) (hu : (1:ℝ)/2≤scalar u) : smallFieldCutoff u=1:=by
+  change min 1 (max 0 (2 * scalar u)) = (1:ℝ)
   apply min_eq_left
   apply le_max_of_le_right
   linarith only [hu]
@@ -1002,7 +1004,7 @@ theorem kernel_field_mismatch_exp_moment_le (n : ℕ) {s : ℝ} (hs : 0≤s)
     (μ:=fun _ : Link 4 n=>(volume : Measure SU2))
     (f:=fun l v=>Real.exp (t l*s*(‖mean U l‖-pairing v (mean U l)))*rho s (mean U l) v)]
   calc
-    _ ≤ ∏l : Link 4 n,Real.exp (16*t l) := Finset.prod_le_prod
+    _ ≤ ∏l : Link 4 n,Real.exp (16*t l) := Finset.prod_le_prod₀
       (fun l _=>integral_nonneg (fun v=>mul_nonneg (Real.exp_pos _).le (rho_pos _ _ _).le))
       (fun l _=>kernel_mismatch_exp_moment_le hs (ht l) (ht1 l) (mean U l))
     _ = _ := by rw [←Real.exp_sum,mul_sum]
@@ -1165,15 +1167,17 @@ theorem kernel_thermal_chord_eighth_moment_le {β : ℝ} (hβ : 0≤β)
     rw [kernel_mismatch_eq_polar_chord q v R hR]
     nlinarith only [mul_le_mul_of_nonneg_right hq
       (mul_nonneg hβ (sq_nonneg ‖quaternion v-quaternion R‖))]
+  have hc : Continuous (fun v : SU2 => rho (4*β) q v) := by
+    have hc := continuous_rho.comp (show Continuous (fun v : SU2 => ((4*β, q), v)) from
+      (continuous_const.prodMk continuous_const).prodMk continuous_id)
+    exact hc
+  have hf : Continuous (fun v : SU2 => (β*‖quaternion v-quaternion R‖^2)^4) := by fun_prop
+  have hg : Continuous (fun v : SU2 => (4*β*(‖q‖-pairing v q))^4) := by fun_prop
   have h:=integral_mono
     (f:=fun v : SU2=>(β*‖quaternion v-quaternion R‖^2)^4*rho (4*β) q v)
     (g:=fun v : SU2=>(4*β*(‖q‖-pairing v q))^4*rho (4*β) q v)
-    (IntegralKernel.integrable_continuous_fun volume (by
-      apply Continuous.mul (by fun_prop)
-      exact continuous_rho.comp ((continuous_const.prodMk continuous_const).prodMk continuous_id)))
-    (IntegralKernel.integrable_continuous_fun volume (by
-      apply Continuous.mul (by fun_prop)
-      exact continuous_rho.comp ((continuous_const.prodMk continuous_const).prodMk continuous_id)))
+    (IntegralKernel.integrable_continuous_fun volume (hf.mul hc))
+    (IntegralKernel.integrable_continuous_fun volume (hg.mul hc))
     (fun v=>mul_le_mul_of_nonneg_right (hh v) (rho_pos _ _ _).le)
   have hm:=kernel_mismatch_moment_le (s:=4*β) (by positivity) q 4
   have heC : ((4:ℕ).factorial:ℝ)*Real.exp 8/(1/2:ℝ)^4=384*Real.exp 8 := by norm_num;ring

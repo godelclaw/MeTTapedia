@@ -1,10 +1,14 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ParametricBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermHenkinWorldBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ParametricBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermHenkinWorldBridge
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
 open Mettapedia.Logic.HOL
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open ClosedTermCanonicalWorldModel
 open scoped ENNReal
 

@@ -1,4 +1,6 @@
-import Mettapedia.Examples.PLN.HOLExampleLadder
+module
+
+public import Mettapedia.Examples.PLN.HOLExampleLadder
 
 /-!
 # HOL -> WM -> Probabilistic -> Planner Demo
@@ -33,6 +35,9 @@ build-green layers, not a claim that the final completeness bridge is already
 finished.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Examples.PLN.HOLProbPLNExampleDemo
 
 /-- Positive example: closed HOL theorems are sound in every Heyting-Henkin
@@ -49,7 +54,7 @@ abbrev holHenkinSatisfiabilityRung :=
 complete for pointwise HOL implication coincides with singleton WM
 consequence. -/
 abbrev wmConsequenceSchemaRung :=
-  @Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompletenessCore.externalImplication_iff_singletonConsequence_of_sound_complete
+  @Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization.externalImplication_iff_singletonStrengthLE_of_sound_complete
 
 /-- Positive example: benchmark belief-day behavior tracks the hierarchical
 probabilistic HOL semantics on the canonical benchmark sample. -/

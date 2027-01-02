@@ -286,7 +286,7 @@ theorem norm_plaquetteActivity_le_weighted (base : E) (f : Pl → (X → E) → 
     ‖plaquetteActivity supp base f S u‖ ≤ weightedPlaquetteMajorant supp v S := by
   refine (norm_sum_le _ _).trans (sum_le_sum fun C _ => ?_)
   rw [norm_prod]
-  exact prod_le_prod (fun _ _ => norm_nonneg _) (fun p _ => hf p _)
+  exact prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun p _ => hf p _)
 
 theorem norm_plaquetteActivity_le (base : E) (f : Pl → (X → E) → ℂ)
     {δ : ℝ} (hf : ∀ p ω, ‖f p ω‖ ≤ δ) (S : Finset X) (v : S → E) :

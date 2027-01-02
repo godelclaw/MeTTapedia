@@ -267,17 +267,17 @@ theorem sourceLocalLayerCellRegionAt_internalEdge_existsUnique
     (sourceLocalLayerInteriorAt_hasNext offset)
   have hconnected :
       (caps.toFacialPentagonCapPair.toPentagonCapPair.openGraph.induce
-        fun vertex => vertex ∈ side).Connected := by
+        {vertex | vertex ∈ side}).Connected := by
     have hsideSet :
-        (fun vertex => vertex ∈ side : Set _) =
-          (fun vertex => vertex ∉
+        {vertex | vertex ∈ side} =
+          {vertex | vertex ∉
             ((sourceLocalLayerPair corridor hunique
               (sourceLocalLayerInteriorAt offset)
               (sourceLocalLayerInteriorAt_hasNext offset)).separatedLocalLayerPair
                 hunique).componentSide
             (sourceLocalLayerPairCrosscutBoundaryData corridor hunique
               (sourceLocalLayerInteriorAt offset)
-              (sourceLocalLayerInteriorAt_hasNext offset)).component) := by
+              (sourceLocalLayerInteriorAt_hasNext offset)).component} := by
       ext vertex
       simp [side, sourceLocalLayerCellVertexSide]
     rw [hsideSet]

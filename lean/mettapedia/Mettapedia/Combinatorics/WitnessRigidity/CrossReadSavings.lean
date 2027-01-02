@@ -28,7 +28,7 @@ theorem active_bound (ht : 0 ≤ t) (ht' : t ≤ 1) (u v : D → I)
     (x : Bits I) (S T : Finset I) :
     (∏ k, factor t x (u k) (v k) S T) ≤ (1 + t) ^ (activeEdges u v x S T).card := by
   rw [← prod_const,activeEdges,prod_filter]
-  apply prod_le_prod (fun _ _ => factor_pos ht ht' _ _ _ _ _)
+  apply prod_le_prod₀ (fun _ _ => factor_pos ht ht' _ _ _ _ _)
   intro k _
   by_cases h : divided S T (u k) (v k)
   · by_cases g : (x (u k) || x (v k)) = true

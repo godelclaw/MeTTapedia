@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorSupport
-import Mettapedia.GSLT.LanguageDef.CostStatic
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupport
+public import Mettapedia.GSLT.LanguageDef.CostStatic
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # Boundary examples for constructor-fragment stability
@@ -13,6 +15,9 @@ iterable continued presentation must state a normalization-stability law in
 addition to schema retypability.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.ConstructorSupportBoundaryExamples
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -22,29 +27,29 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open Mettapedia.GSLT.LanguageDef
 
-private def staticConstructor : Pattern := .apply "Static" []
-private def interactionPrincipal : Pattern := .apply "Principal" []
+def staticConstructor : Pattern := .apply "Static" []
+def interactionPrincipal : Pattern := .apply "Principal" []
 
 /-- This schema contains only the static constructor, but applying a binding
 executes its explicit substitution and erases the replacement. -/
-private def erasingSchema : Pattern :=
+def erasingSchema : Pattern :=
   .subst staticConstructor (.fvar "x")
 
-private def erasingEquation : Equation where
+def erasingEquation : Equation where
   name := "erase-replacement"
   typeContext := [("x", .base "Term")]
   premises := []
   left := erasingSchema
   right := erasingSchema
 
-private def revealingEquation : Equation where
+def revealingEquation : Equation where
   name := "reveal-replacement"
   typeContext := [("x", .base "Term")]
   premises := []
   left := erasingSchema
   right := .fvar "x"
 
-private def boundaryLanguage : LanguageDef :=
+def boundaryLanguage : LanguageDef :=
   { LanguageDef.empty "constructor-support-boundary" with
     equations := [erasingEquation, revealingEquation] }
 
@@ -66,12 +71,14 @@ private theorem raw_equationStep_static :
     EquationSemantics.EquationContextStep defaultBasePremises
       boundaryLanguage rawMatchedSource staticConstructor := by
   apply EquationSemantics.EquationContextStep.inContext .hole
+  apply Or.inl
   refine ⟨0, EquationSemantics.EquationInstanceAt.forward
     (equation := erasingEquation)
     (initialBindings := principalBindings)
-    (finalBindings := principalBindings) ?_ erasingSchema_matches_raw
+    (finalBindings := principalBindings) ?_ ?_ erasingSchema_matches_raw
       (.nil principalBindings) ?_⟩
   · exact .head _
+  · decide
   · simp [erasingEquation, erasingSchema, principalBindings,
       staticConstructor, interactionPrincipal, applyBindings,
       Mettapedia.OSLF.MeTTaIL.Substitution.instantiateBVar,
@@ -81,12 +88,14 @@ private theorem raw_equationStep_principal :
     EquationSemantics.EquationContextStep defaultBasePremises
       boundaryLanguage rawMatchedSource interactionPrincipal := by
   apply EquationSemantics.EquationContextStep.inContext .hole
+  apply Or.inl
   refine ⟨0, EquationSemantics.EquationInstanceAt.forward
     (equation := revealingEquation)
     (initialBindings := principalBindings)
-    (finalBindings := principalBindings) ?_ erasingSchema_matches_raw
+    (finalBindings := principalBindings) ?_ ?_ erasingSchema_matches_raw
       (.nil principalBindings) ?_⟩
   · exact .tail _ (.head _)
+  · decide
   · simp [revealingEquation, principalBindings, interactionPrincipal,
       applyBindings]
 

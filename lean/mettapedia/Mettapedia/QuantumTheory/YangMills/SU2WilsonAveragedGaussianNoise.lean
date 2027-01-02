@@ -746,7 +746,7 @@ lemma modeDetFactor_mono (d D E : Fin 4 → ℂ)
   apply sum_le_sum
   intro μ _
   apply mul_le_mul_of_nonneg_left _ (star_mul_self_nonneg _)
-  exact prod_le_prod (fun ν _=>hD ν) (fun ν _=>hDE ν)
+  exact prod_le_prod₀ (fun ν _=>hD ν) (fun ν _=>hDE ν)
 
 lemma modeDetFactor_constant (d : Fin 4 → ℂ) (c : ℂ) :
     modeDetFactor d (fun _=>c)=c^3*(∑μ : Fin 4,star (d μ)*d μ) := by

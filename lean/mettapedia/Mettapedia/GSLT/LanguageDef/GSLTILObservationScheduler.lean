@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationPolicy
-import Mettapedia.GSLT.Dynamics.ObservationSchedulerSufficiency
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationPolicy
+public import Mettapedia.GSLT.Dynamics.ObservationSchedulerSufficiency
 
 /-!
 # Scheduler sufficiency along represented GSLT-IL routes
@@ -14,6 +16,9 @@ This result grants no new route representation, execution independence, or
 scheduler policy.  It only says that an already declared policy can use the
 pulled-back readout exactly when it could use the target readout.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.RouteEquipment
 
@@ -100,14 +105,13 @@ def unitCost : system.LabeledStep -> WorkSpan :=
 def workOnly : GSLTObservation system :=
   WorkSpanObservation.workOnly unitCost
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- A represented identity route preserves the fact that the work-only
 readout supports work selection. -/
 theorem identity_workOnly_supports_workSelection :
     (identityRoute.pullbackObservation workOnly
       ).SupportsMaxSelection WorkSpan.work := by
   apply identityRoute.pullbackObservation_supportsMaxSelection workOnly
-  rw [ObservationDiscipline.supportsMaxSelection_iff]
+  erw [ObservationDiscipline.supportsMaxSelection_iff]
   intro first second sameReadout
   exact sameReadout
 

@@ -1,4 +1,30 @@
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
+module
+
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
+
+public meta import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
+import all Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # First Concrete HE Runtime-to-WM Instance
@@ -16,8 +42,8 @@ The side condition `HEStepMonotone` cleanly separates:
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeInstance
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
 open Mettapedia.Languages.MeTTa.RuntimeSpec
@@ -34,7 +60,7 @@ Positive example:
 - a state can score the reduced return-state higher than its predecessor.
 
 Negative example:
-- this does not yet identify HE runtime semantics with PureKernel reduction.
+- this does not yet identify HE runtime semantics with TwoSortPiSigmaId reduction.
 -/
 
 /-- Pointwise runtime WM state for HE queries. -/
@@ -129,13 +155,13 @@ theorem flatHePointwiseStepStar_wmStrength
 @[simp] theorem heWMInterface_encode
     {State Query : Type*} [EvidenceType State] [BinaryWorldModel State Query]
     {encode : Pattern → Query} :
-    (heWMInterface State Query encode).encode = encode := rfl
+    (heWMInterface State Query encode).encode = encode := by rfl
 
 @[simp] theorem heWMInterface_side
     {State Query : Type*} [EvidenceType State] [BinaryWorldModel State Query]
     {encode : Pattern → Query} :
     (heWMInterface State Query encode).side =
-      HEStepMonotone State Query encode := rfl
+      HEStepMonotone State Query encode := by rfl
 
 /-! ## Transport Theorems -/
 
@@ -175,3 +201,5 @@ noncomputable def hePointwiseStep_wmConsequenceRule
   hePointwiseWMInterface.toRuntimeJudgmentWMInterface.wmConsequenceRuleOn_of_step hstep
 
 end Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeInstance
+
+end

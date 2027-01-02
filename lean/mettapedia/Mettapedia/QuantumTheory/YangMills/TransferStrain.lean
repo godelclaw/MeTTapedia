@@ -40,7 +40,7 @@ private lemma deformed (hx : 0 < x) (hz : x < z) (hh : z ≤ 4*x^4/z^3) :
   have h₁ : 4*x^4/z^3 < 4*z := by
     rw [div_lt_iff₀ (by positivity)]
     linarith only [pow_lt_pow_left₀ hz hx.le (by decide : (4:ℕ) ≠ 0)]
-  have he := (h.cut z z z hp hp hp).secant_mono (by positivity : 0 < 4*z)
+  have he := (h.cut z z z hp hp hp).secant_mono (a := 4*z) (x := z) (y := 4*x^4/z^3) (by positivity : 0 < 4*z)
     hp h₀ (by linarith) h₁.ne
   have hb := he hh
   rw [show z-4*z=-(3*z) by ring, show 4*x^4/z^3 - 4*z = -(4*z-4*x^4/z^3) by ring,
@@ -64,7 +64,9 @@ theorem strain_slope (hx : 0 < x) {j r : ℝ} (hd : Strain F x j)
   have hw : ContinuousAt W x := by
     unfold W
     have hc := h.continuous_stretch hx
-    exact ContinuousAt.mul (by fun_prop (disch := positivity)) hc
+    have hf : ContinuousAt (fun z : ℝ => 4*(z+x)*(z^2+x^2)/(3*z^4)) x := by
+      fun_prop (disch := positivity)
+    exact hf.mul hc
   have hm : Tendsto (fun z => slope (deform F x) x z + W z) (𝓝[>] x)
       (𝓝 (-4*j/x + W x)) :=
     ((hasDerivAt_iff_tendsto_slope.1 hd).mono_left (nhdsGT_le_nhdsNE _)).add

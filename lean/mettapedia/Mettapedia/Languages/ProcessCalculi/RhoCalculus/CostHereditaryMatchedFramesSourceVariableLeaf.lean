@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationSourceVariable
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarTerminal
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesPositionalSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationSourceVariable
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarTerminal
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesPositionalSupport
 
 /-!
 # Positional source-variable leaves of matched rho frames
@@ -12,6 +14,9 @@ source variable, their endpoint semantic keys coincide and hence their common
 reifications are literally equal.  This is the source/source terminal of the
 matched static-frame recursion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -27,7 +32,7 @@ authored source variable have a common-restoration apex.
 The final canonical names may have been changed by atom reification and keyed
 canonicalization.  They are therefore related to the authored names through
 the two positional ancestry certificates, not by string equality. -/
-noncomputable def sourceVariableCanonicalOccurrences_commonRestorationApex
+theorem sourceVariableCanonicalOccurrences_commonRestorationApex
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)
@@ -141,7 +146,7 @@ authored source variable have a common-restoration apex.
 The final canonical names may have been changed by atom reification and keyed
 canonicalization.  They are therefore related to the authored names through
 the two positional ancestry certificates, not by string equality. -/
-noncomputable def sourceVariableCanonicalOccurrences_twoDepthApex
+theorem sourceVariableCanonicalOccurrences_twoDepthApex
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)

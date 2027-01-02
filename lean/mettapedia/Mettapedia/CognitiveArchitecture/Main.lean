@@ -34,6 +34,14 @@ Connections between modules:
 - **Model Expressiveness**: What each model can express that the other cannot
 - **Missing Value Systems**: Value systems neither model can express
 
+### Consciousness criteria and phenomenal descriptions
+Context-sensitive realization contracts, rooted relational content presentations,
+partial reports and open physical/phenomenal/indexical information bases.
+Independent appraisal coordinates are preserved. Experiential interpretation and
+subject identity require additional premises beyond these mathematical models.
+Evidence-bearing assessment views retain exact provenance and distinguish
+possible outcomes, interpretation-family coverage and complete temporal profiles.
+
 ### Values (NEW)
 Unified value system extending OpenPsi/MicroPsi to handle full scope of human values:
 - **Schwartz's 10 Basic Values** with circular structure
@@ -59,12 +67,60 @@ Unified value system extending OpenPsi/MicroPsi to handle full scope of human va
 - Goertzel et al., "Probabilistic Logic Networks"
 -/
 
-import Mettapedia.CognitiveArchitecture.MetaMo.Main
-import Mettapedia.CognitiveArchitecture.Agent
-import Mettapedia.CognitiveArchitecture.Agent.Bridges.PLN
-import Mettapedia.CognitiveArchitecture.ProblemSolvingMethods
-import Mettapedia.CognitiveArchitecture.OpenPsi.Main
-import Mettapedia.CognitiveArchitecture.MicroPsi.Main
-import Mettapedia.CognitiveArchitecture.Bridges.Main
-import Mettapedia.CognitiveArchitecture.Values.Main
-import Mettapedia.NARS.Bridges.CognitiveArchitecture
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Main
+public import Mettapedia.CognitiveArchitecture.Consciousness
+public import Mettapedia.CognitiveArchitecture.Agent
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency
+public import Mettapedia.CognitiveArchitecture.Agent.Bridges.PLN
+public import Mettapedia.CognitiveArchitecture.AttentionEconomy
+public import Mettapedia.CognitiveArchitecture.Memory
+public import Mettapedia.CognitiveArchitecture.Attention
+public import Mettapedia.CognitiveArchitecture.AttentionEconomyResourceControl
+public import Mettapedia.CognitiveArchitecture.CognitiveSchematic
+public import Mettapedia.CognitiveArchitecture.CognitiveSchematicAttentionEconomy
+public import Mettapedia.CognitiveArchitecture.CognitiveSynergy
+public import Mettapedia.CognitiveArchitecture.AttentionGuidedMindAgentWave
+public import Mettapedia.CognitiveArchitecture.CognitiveSynergyWave
+public import Mettapedia.CognitiveArchitecture.MindAgentServiceScheduling
+public import Mettapedia.CognitiveArchitecture.TriggeredMindAgentSpace
+public import Mettapedia.CognitiveArchitecture.TriggeredSpaceActivationPolicy
+public import Mettapedia.CognitiveArchitecture.MindAgentStoreAdmission
+public import Mettapedia.CognitiveArchitecture.ForegroundChainingPremiseService
+public import Mettapedia.CognitiveArchitecture.FundedScheduledPremiseService
+public import Mettapedia.CognitiveArchitecture.ValuedCostedPremiseService
+public import Mettapedia.CognitiveArchitecture.ForegroundChainingActivationPolicy
+public import Mettapedia.CognitiveArchitecture.ForegroundChainingClosureBoundary
+public import Mettapedia.CognitiveArchitecture.ForegroundBackgroundParallelWave
+public import Mettapedia.CognitiveArchitecture.AtomicForegroundBackgroundWave
+public import Mettapedia.CognitiveArchitecture.ProtectedMindAgentWave
+public import Mettapedia.CognitiveArchitecture.ApproximateProtectedTransitionAdvice
+public import Mettapedia.CognitiveArchitecture.ProtectedForegroundBackgroundCheckedArticle
+public import Mettapedia.CognitiveArchitecture.ForegroundBackgroundSemanticRouteBinding
+public import Mettapedia.CognitiveArchitecture.ForegroundBackgroundGSLTILRouteBridge
+public import Mettapedia.GSLT.Dynamics.RecurrentOccurrenceRoute
+public import Mettapedia.CognitiveArchitecture.TriggeredOccurrenceRouteRealization
+public import Mettapedia.CognitiveArchitecture.RecurrentMindAgentPortfolio
+public import Mettapedia.CognitiveArchitecture.RecurrentParallelMindAgentWave
+public import Mettapedia.CognitiveArchitecture.AtomicRecurrentMindAgentWave
+public import Mettapedia.CognitiveArchitecture.RecurringValuedCostedPremiseService
+public import Mettapedia.CognitiveArchitecture.RecurrentMindAgentBackpressure
+public import Mettapedia.CognitiveArchitecture.FairRecurrentMindAgentBackpressure
+public import Mettapedia.CognitiveArchitecture.FiniteRecurrentPremiseCost
+public import Mettapedia.CognitiveArchitecture.RecurrentMindAgentGSLTILRouteBridge
+public import Mettapedia.CognitiveArchitecture.RecurrentMindAgentStreamProductivity
+public import Mettapedia.CognitiveArchitecture.NestedMindAgentExecutionBoundary
+public import Mettapedia.CognitiveArchitecture.MindWorldRepresentationRealization
+public import Mettapedia.CognitiveArchitecture.Agent.RevisionLineage
+public import Mettapedia.CognitiveArchitecture.Agent.ProtectedSelfRevision
+public import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
+public import Mettapedia.CognitiveArchitecture.EGIClaimTracker
+public import Mettapedia.CognitiveArchitecture.ProblemSolvingMethods
+public import Mettapedia.CognitiveArchitecture.OpenPsi.Main
+public import Mettapedia.CognitiveArchitecture.MicroPsi.Main
+public import Mettapedia.CognitiveArchitecture.Bridges.Main
+public import Mettapedia.CognitiveArchitecture.Values.Main
+public import Mettapedia.NARS.Bridges.CognitiveArchitecture
+
+@[expose] public section

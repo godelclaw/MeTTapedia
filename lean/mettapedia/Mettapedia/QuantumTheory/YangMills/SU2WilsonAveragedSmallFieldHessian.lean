@@ -464,9 +464,10 @@ lemma centered_mean_soft {n : ℕ} (U : ℝ → Link 4 (doubleIndex n) → SU2)
     ‖meanCurve (fun ε t=>quaternion ((V t l)⁻¹*path (U t) l ε)) t‖-
       (meanCurve (fun ε t=>quaternion ((V t l)⁻¹*path (U t) l ε)) t).re=
         ‖mean (U t) l‖-pairing (V t l) (mean (U t) l) := by
-  have hn:=centered_mean_norm (U t) (V t) l
-  have hr:=centered_mean_real (U t) (V t) l
-  exact congrArg₂ (·-·) hn hr
+  have he (P : PathIndex → ℝ → ℍ) : meanCurve P t = meanCurve (fun ε _ => P ε t) 0 := rfl
+  rw [he]
+  exact congrArg₂ (fun x y : ℝ => x - y)
+    (centered_mean_norm (U t) (V t) l) (centered_mean_real (U t) (V t) l)
 
 lemma contDiffAt_normMinusReal (P : PathIndex → ℝ → ℍ)
     (hP : ∀ε,ContDiff ℝ 2 (P ε)) (hne : meanCurve P 0≠0) :

@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SequentialSelectivity
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.WeightedEvidenceDynamics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SequentialSelectivity
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.WeightedEvidenceDynamics
 
 /-!
 # Weighted-evidence selective belief-decoder contract
@@ -21,6 +23,9 @@ is explicitly linear-Gaussian.  No trained nonlinear performance claim is
 made here.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
 open Mettapedia.GSLT.LanguageDef.AtomicRefinement
@@ -28,7 +33,7 @@ open Mettapedia.GSLT.LanguageDef.RefinementInterface
 open Mettapedia.GSLT.LanguageDef.PureBetaAtomicRoot
 open Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 open Mettapedia.PLN.Evidence
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 universe uQuery uParams uInput

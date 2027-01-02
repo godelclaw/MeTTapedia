@@ -104,7 +104,7 @@ theorem boundaryPort_eq_spokeBoundaryPort (cap : PentagonCap G)
     ⟨step, hstep⟩
   let portEdge : G.edgeSet := ⟨port.dart.edge, port.dart.edge_mem⟩
   have hincident : portEdge ∈ incidentEdgeFinset G (cap.vertex step) := by
-    simp [portEdge, incidentEdgeFinset, SimpleGraph.Dart.edge, ← hstep]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, incidentEdgeFinset, SimpleGraph.Dart.edge, ← hstep]
   have hincEq : incidentEdgeFinset G (cap.vertex step) =
       {cap.cycleEdge step, cap.cycleEdge (cap.cycleMate step), cap.spokeEdge step} :=
     cap.incident_eq step
@@ -113,14 +113,14 @@ theorem boundaryPort_eq_spokeBoundaryPort (cap : PentagonCap G)
   rcases hincident with hcycle | hcycle | hspoke
   · have hfst : port.dart.fst ∈ (cap.cycleEdge step).1 := by
       rw [← congrArg Subtype.val hcycle]
-      simp [portEdge, SimpleGraph.Dart.edge]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, SimpleGraph.Dart.edge]
     rcases cap.cycleEdge_endpoint_eq_vertex step port.dart.fst hfst with
       ⟨capStep, hcapStep⟩
     exact False.elim (port.retained
       ((cap.mem_vertexSupport_iff _).mpr ⟨capStep, hcapStep⟩))
   · have hfst : port.dart.fst ∈ (cap.cycleEdge (cap.cycleMate step)).1 := by
       rw [← congrArg Subtype.val hcycle]
-      simp [portEdge, SimpleGraph.Dart.edge]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, SimpleGraph.Dart.edge]
     rcases cap.cycleEdge_endpoint_eq_vertex (cap.cycleMate step) port.dart.fst hfst with
       ⟨capStep, hcapStep⟩
     exact False.elim (port.retained
@@ -128,7 +128,7 @@ theorem boundaryPort_eq_spokeBoundaryPort (cap : PentagonCap G)
   · refine ⟨step, ?_⟩
     have hpairs : s(port.dart.fst, port.dart.snd) =
         s(cap.vertex step, cap.spokeOuter step) := by
-      simpa [portEdge, SimpleGraph.Dart.edge, cap.spokeEdge_eq step] using
+      simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, SimpleGraph.Dart.edge, cap.spokeEdge_eq step] using
         congrArg Subtype.val hspoke
     rcases Sym2.eq_iff.mp hpairs with hstraight | hswapped
     · exact False.elim (cap.spokeOuter_ne_vertex step step

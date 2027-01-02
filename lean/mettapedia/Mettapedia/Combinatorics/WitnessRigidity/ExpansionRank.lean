@@ -53,7 +53,7 @@ theorem Independent.rank {J : Type} [Fintype J] (h : Independent K m)
     calc
       _ = ∑ x, c x * ∑ j, l x j * r y j := by simp_rw [e]
       _ = ∑ j, (∑ x, c x • l x) j * r y j := by
-        simp only [sum_apply,Pi.smul_apply,smul_eq_mul,sum_mul,mul_sum,mul_assoc]
+        simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,sum_mul,mul_sum,mul_assoc]
         rw [sum_comm]
       _ = 0 := by rw [hc]; simp
   simpa only [Module.finrank_pi] using hi.fintype_card_le_finrank

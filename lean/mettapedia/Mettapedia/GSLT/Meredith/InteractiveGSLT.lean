@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.GSLT.Dynamics.PathIntegral
-import Mettapedia.GSLT.Synthesis.MainConservation
-import Mettapedia.GSLT.Dynamics.WeightCost
-import Mettapedia.GSLT.Meredith.RhoExample
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.GSLT.Dynamics.PathIntegral
+public import Mettapedia.GSLT.Synthesis.MainConservation
+public import Mettapedia.GSLT.Dynamics.WeightCost
+public import Mettapedia.GSLT.Meredith.RhoExample
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Tactic
 
 /-!
 # Interaction-Cut Presentations
@@ -23,6 +25,8 @@ interactive GSLTs:
 The wrapping / cost endofunctor layer belongs on top of this presentation once
 cost-accounted terms themselves are formalized in Lean.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith
 
@@ -380,7 +384,7 @@ inductive RhoDirectTerm where
   | par (items : List RhoDirectTerm)
   | stack (tokens : RhoDirectStack)
 
-private def rhoSignatureOfList : List Pattern → RhoSignature
+def rhoSignatureOfList : List Pattern → RhoSignature
   | [] => 0
   | p :: rest => ({p} : RhoSignature) + rhoSignatureOfList rest
 
@@ -399,7 +403,7 @@ def RhoDirectSignature.toPublicPattern : RhoDirectSignature → Pattern
   | .atom p => .apply "rho:cost:sig-atom" [p]
   | .mul left right => .apply "rho:cost:sig-mul" [left.toPublicPattern, right.toPublicPattern]
 
-private def RhoDirectSignature.ofPatternList : List Pattern → RhoDirectSignature
+def RhoDirectSignature.ofPatternList : List Pattern → RhoDirectSignature
   | [] => .unit
   | [p] => .atom p
   | p :: rest => .mul (.atom p) (ofPatternList rest)
@@ -883,7 +887,7 @@ theorem RhoDirectCutWitness_ofAccountedStep_spent_ledger
       RhoDirectStack_toLedger_depth_eq_temporalLength]
     simp
 
-private def rhoSignatureToSpentSyntaxList : List Pattern → Pattern
+def rhoSignatureToSpentSyntaxList : List Pattern → Pattern
   | [] => .apply "rho:cost:stack-empty" []
   | [p] => .apply "rho:cost:sig-atom" [p]
   | p :: rest => .apply "rho:cost:sig-mul" [.apply "rho:cost:sig-atom" [p], rhoSignatureToSpentSyntaxList rest]
@@ -1297,16 +1301,16 @@ theorem rhoIntrinsicCommSignature_mem_width_one
   · change (1 : Nat) = 1
     rfl
 
-private def rhoContact (p q : Pattern) : Pattern :=
+def rhoContact (p q : Pattern) : Pattern :=
   .collection .hashBag [p, q] none
 
-private def rhoIntroP (chan body : Pattern) : Pattern :=
+def rhoIntroP (chan body : Pattern) : Pattern :=
   .apply "PInput" [chan, .lambda none body]
 
-private def rhoIntroE (chan payload : Pattern) : Pattern :=
+def rhoIntroE (chan payload : Pattern) : Pattern :=
   .apply "POutput" [chan, payload]
 
-private def rhoNil : Pattern :=
+def rhoNil : Pattern :=
   .apply "PZero" []
 
 /-- The ρ-calculus interaction-cut presentation:
@@ -1507,7 +1511,6 @@ theorem rhoIntrinsicLedgerTotalAction_shadow_eq_totalCost
       congrArg (fun x => x + totalCost rhoIntrinsicCostMap rest)
         (rhoIntrinsicStepLedger_shadow h)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The temporal component of the richer rho ledger records exactly one ordered
 tick per rewrite step along any rho path. -/
 theorem rhoIntrinsicLedgerTotalAction_temporalLength_eq_length
@@ -1527,6 +1530,7 @@ theorem rhoIntrinsicLedgerTotalAction_temporalLength_eq_length
       simpa [rhoIntrinsicLedgerAction] using ih
     simp [totalAction, GSLT.RewritePath.length, ih', RhoLedger.temporalList_add,
       rhoIntrinsicLedgerAction, rhoIntrinsicStepLedger_temporalList_length]
+    exact rhoIntrinsicStepLedger_temporalList_length h
 
 theorem rhoIntrinsicLedgerTotalAction_traceCoherent
     {t u : Pattern} (path : rhoGSLT.RewritePath t u) :
@@ -1733,7 +1737,6 @@ theorem rhoIntrinsicDirectSpentStack_semantics
           · exact rhoIntrinsicDirectSpentStack_spentSyntax_eq_totalCost path
           · exact rhoIntrinsicDirectSpentStack_ticks_eq_length path
 
-set_option backward.isDefEq.respectTransparency false in
 theorem rhoIntrinsicDirectSpentStack_rewritePathAppend
     {t u v : Pattern}
     (left : rhoGSLT.RewritePath t u)
@@ -1742,8 +1745,11 @@ theorem rhoIntrinsicDirectSpentStack_rewritePathAppend
       RhoDirectStack.append
         (rhoIntrinsicDirectSpentStack left)
         (rhoIntrinsicDirectSpentStack right) := by
-  unfold rhoIntrinsicDirectSpentStack
-  rw [totalAction_append, RhoLedger.temporalList_add, RhoDirectStack_ofTrace_append]
+  have htotal := totalAction_append rhoIntrinsicLedgerAction left right
+  have htrace := congrArg (fun ledger : RhoLedger => RhoDirectStack.ofTrace ledger.temporalList) htotal
+  exact htrace.trans (by
+    rw [RhoLedger.temporalList_add, RhoDirectStack_ofTrace_append]
+    rfl)
 
 @[simp] theorem rhoIntrinsicDirectSpentStack_oneStepPath
     {t u : Pattern} (step : rhoGSLT.Step t u) :
@@ -1810,7 +1816,6 @@ noncomputable def rhoIntrinsicDirectSpentTrace
         (rhoIntrinsicDirectStepSpent step)
         (rhoIntrinsicDirectSpentTrace rest)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem rhoIntrinsicDirectSpentTrace_eq_stack
     {t u : Pattern} (path : rhoGSLT.RewritePath t u) :
     rhoIntrinsicDirectSpentTrace path = rhoIntrinsicDirectSpentStack path := by
@@ -1831,7 +1836,8 @@ theorem rhoIntrinsicDirectSpentTrace_eq_stack
           RhoDirectStack.append
             (rhoIntrinsicDirectSpentStack (oneStepPath (S := rhoGSLT) step))
             (rhoIntrinsicDirectSpentStack rest) := by
-              rw [rhoIntrinsicDirectStepSpent_eq_oneStepPath, ih]
+              exact congrArg₂ RhoDirectStack.append
+                (rhoIntrinsicDirectStepSpent_eq_oneStepPath step) ih
       _ =
           rhoIntrinsicDirectSpentStack
             (rewritePathAppend (oneStepPath (S := rhoGSLT) step) rest) := by
@@ -2450,127 +2456,60 @@ theorem rhoIntrinsicDirectSpentTrace_semantics_rewritePathAppend
               · exact hticks
               · exact hticksLen
 
-theorem rhoIntrinsicSemanticBridge_rewritePathAppend_steps
-    {t u v : Pattern}
-    (left : rhoGSLT.Step t u)
-    (right : rhoGSLT.Step u v) :
-    let path :=
-      rewritePathAppend
-        (oneStepPath (S := rhoGSLT) left)
-        (oneStepPath (S := rhoGSLT) right)
-    let stack := rhoIntrinsicDirectSpentStack path
-    stack.toLedger = totalAction rhoIntrinsicLedgerAction path ∧
-      rhoLedgerShadow stack.toLedger = totalCost rhoIntrinsicCostMap path ∧
-      stack.depth = path.length ∧
-      rhoSpentSyntaxAccount stack.toPattern = totalCost rhoIntrinsicCostMap path ∧
-      rhoSpentSyntaxTicks stack.toPattern = path.length ∧
-      stack =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectSpentStack (oneStepPath (S := rhoGSLT) left))
-          (rhoIntrinsicDirectSpentStack (oneStepPath (S := rhoGSLT) right)) ∧
-      stack =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectStepSpent left)
-          (rhoIntrinsicDirectStepSpent right) ∧
-      rhoIntrinsicDirectSpentTrace path =
-        RhoDirectStack.append
-          (rhoIntrinsicDirectStepSpent left)
-          (rhoIntrinsicDirectStepSpent right) ∧
-      rhoSpentSyntaxAccount
-        (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction path)) =
-          rhoSpentSyntaxAccount
-            (rhoLedgerToSpentSyntax
-              (totalAction rhoIntrinsicLedgerAction
-                (oneStepPath (S := rhoGSLT) left))) +
-          rhoSpentSyntaxAccount
-            (rhoLedgerToSpentSyntax
-              (totalAction rhoIntrinsicLedgerAction
-                (oneStepPath (S := rhoGSLT) right))) ∧
-      rhoSpentSyntaxWidth
-        (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction path)) =
-          rhoSpentSyntaxWidth
-            (rhoLedgerToSpentSyntax
-              (totalAction rhoIntrinsicLedgerAction
-                (oneStepPath (S := rhoGSLT) left))) +
-          rhoSpentSyntaxWidth
-            (rhoLedgerToSpentSyntax
-              (totalAction rhoIntrinsicLedgerAction
-                (oneStepPath (S := rhoGSLT) right))) ∧
-      rhoSpentSyntaxTicks
-        (rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction path)) =
-          rhoSpentSyntaxTicks
-            (rhoLedgerToSpentSyntax
-              (totalAction rhoIntrinsicLedgerAction
-                (oneStepPath (S := rhoGSLT) left))) +
-          rhoSpentSyntaxTicks
-            (rhoLedgerToSpentSyntax
-              (totalAction rhoIntrinsicLedgerAction
-                (oneStepPath (S := rhoGSLT) right))) ∧
-      rhoSpentSyntaxAccount
-        (rhoIntrinsicDirectSpentTrace path).toPattern =
-          rhoSpentSyntaxAccount
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) left)).toPattern +
-          rhoSpentSyntaxAccount
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) right)).toPattern ∧
-      rhoSpentSyntaxWidth
-        (rhoIntrinsicDirectSpentTrace path).toPattern =
-          rhoSpentSyntaxWidth
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) left)).toPattern +
-          rhoSpentSyntaxWidth
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) right)).toPattern ∧
-      rhoSpentSyntaxTicks
-        (rhoIntrinsicDirectSpentTrace path).toPattern =
-          rhoSpentSyntaxTicks
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) left)).toPattern +
-          rhoSpentSyntaxTicks
-            (rhoIntrinsicDirectSpentTrace
-              (oneStepPath (S := rhoGSLT) right)).toPattern ∧
-      RhoLedger.TraceCoherent ((rhoIntrinsicDirectSpentTrace path).toLedger) := by
-  dsimp
+/-- The two-step append observation relates the ordered stack to the ledger
+and the public and direct readouts to their two component paths. -/
+abbrev RhoStepAppendSemantics {p q r : Pattern}
+    (left : rhoGSLT.Step p q) (right : rhoGSLT.Step q r) : Prop :=
+  let leftPath := oneStepPath (S := rhoGSLT) left
+  let rightPath := oneStepPath (S := rhoGSLT) right
+  let path := rewritePathAppend leftPath rightPath
+  let stack := rhoIntrinsicDirectSpentStack path
+  let direct := rhoIntrinsicDirectSpentTrace path
+  let ledger := totalAction rhoIntrinsicLedgerAction path
+  let cost := totalCost rhoIntrinsicCostMap path
+  let publicSpent := rhoLedgerToSpentSyntax ledger
+  let publicLeft := rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction leftPath)
+  let publicRight := rhoLedgerToSpentSyntax (totalAction rhoIntrinsicLedgerAction rightPath)
+  let directLeft := (rhoIntrinsicDirectSpentTrace leftPath).toPattern
+  let directRight := (rhoIntrinsicDirectSpentTrace rightPath).toPattern
+  stack.toLedger = ledger ∧
+    rhoLedgerShadow stack.toLedger = cost ∧
+    stack.depth = path.length ∧
+    rhoSpentSyntaxAccount stack.toPattern = cost ∧
+    rhoSpentSyntaxTicks stack.toPattern = path.length ∧
+    stack = RhoDirectStack.append (rhoIntrinsicDirectSpentStack leftPath)
+      (rhoIntrinsicDirectSpentStack rightPath) ∧
+    stack = RhoDirectStack.append (rhoIntrinsicDirectStepSpent left)
+      (rhoIntrinsicDirectStepSpent right) ∧
+    direct = RhoDirectStack.append (rhoIntrinsicDirectStepSpent left)
+      (rhoIntrinsicDirectStepSpent right) ∧
+    rhoSpentSyntaxAccount publicSpent = rhoSpentSyntaxAccount publicLeft +
+      rhoSpentSyntaxAccount publicRight ∧
+    rhoSpentSyntaxWidth publicSpent = rhoSpentSyntaxWidth publicLeft +
+      rhoSpentSyntaxWidth publicRight ∧
+    rhoSpentSyntaxTicks publicSpent = rhoSpentSyntaxTicks publicLeft +
+      rhoSpentSyntaxTicks publicRight ∧
+    rhoSpentSyntaxAccount direct.toPattern = rhoSpentSyntaxAccount directLeft +
+      rhoSpentSyntaxAccount directRight ∧
+    rhoSpentSyntaxWidth direct.toPattern = rhoSpentSyntaxWidth directLeft +
+      rhoSpentSyntaxWidth directRight ∧
+    rhoSpentSyntaxTicks direct.toPattern = rhoSpentSyntaxTicks directLeft +
+      rhoSpentSyntaxTicks directRight ∧
+    RhoLedger.TraceCoherent direct.toLedger
+
+theorem rhoIntrinsicSemanticBridge_rewritePathAppend_steps {t u v : Pattern}
+    (left : rhoGSLT.Step t u) (right : rhoGSLT.Step u v) :
+    RhoStepAppendSemantics left right := by
   rcases rhoIntrinsicDirectSpentStack_semantics_rewritePathAppend_steps left right with
-    ⟨hLedger, hShadow, hDepth, hAccCost, hTicksLen, hAppendStack, hAppendStep, hTraceAppend⟩
+    ⟨ledger, shadow, depth, account, ticks, appendStacks, appendSteps, appendTrace⟩
   rcases rhoIntrinsicLedgerPublicSpentSyntax_semantics_rewritePathAppend
-      (oneStepPath (S := rhoGSLT) left)
-      (oneStepPath (S := rhoGSLT) right) with
-    ⟨hPublicAcc, hPublicWidth, hPublicTicks, _, _⟩
+      (oneStepPath (S := rhoGSLT) left) (oneStepPath (S := rhoGSLT) right) with
+    ⟨publicAccount, publicWidth, publicTicks, _, _⟩
   rcases rhoIntrinsicDirectSpentTrace_semantics_rewritePathAppend
-      (oneStepPath (S := rhoGSLT) left)
-      (oneStepPath (S := rhoGSLT) right) with
-    ⟨_, _, _, hTraceCoherent, hDirectAcc, hDirectWidth, hDirectTicks, _⟩
-  constructor
-  · exact hLedger
-  · constructor
-    · exact hShadow
-    · constructor
-      · exact hDepth
-      · constructor
-        · exact hAccCost
-        · constructor
-          · exact hTicksLen
-          · constructor
-            · exact hAppendStack
-            · constructor
-              · exact hAppendStep
-              · constructor
-                · exact hTraceAppend
-                · constructor
-                  · exact hPublicAcc
-                  · constructor
-                    · exact hPublicWidth
-                    · constructor
-                      · exact hPublicTicks
-                      · constructor
-                        · exact hDirectAcc
-                        · constructor
-                          · exact hDirectWidth
-                          · constructor
-                            · exact hDirectTicks
-                            · exact hTraceCoherent
+      (oneStepPath (S := rhoGSLT) left) (oneStepPath (S := rhoGSLT) right) with
+    ⟨_, _, _, coherent, directAccount, directWidth, directTicks, _⟩
+  exact ⟨ledger, shadow, depth, account, ticks, appendStacks, appendSteps, appendTrace,
+    publicAccount, publicWidth, publicTicks, directAccount, directWidth, directTicks, coherent⟩
 
 noncomputable def rhoRewritePathOfReducesN
     {n : Nat} {p q : Pattern} (h : ReducesN n p q) : rhoGSLT.RewritePath p q :=

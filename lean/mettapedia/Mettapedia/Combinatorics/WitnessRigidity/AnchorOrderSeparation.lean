@@ -19,11 +19,14 @@ theorem numerical : 40000 * 49^T < (50:ℕ)^T := by decide +kernel
 
 theorem upper_square {v : ℝ} (hv : Envelope (alpha (full Letter) large) v) :
     49 * v^2 < 200 := by
-  have hh : (40000 : ℝ) * 49^T < 50^T := by exact_mod_cast numerical
-  have h := pow_le_pow_left₀ (pow_nonneg hv.1 _) (large_columns hv) 2
-  rw [mul_pow,← pow_mul,← pow_mul,mul_comm T 2,pow_mul,pow_mul,
+  have hn := numerical
+  have hc := large_columns hv
+  generalize T = n at hn hc
+  have hh : (40000 : ℝ) * 49^n < 50^n := by exact_mod_cast hn
+  have h := pow_le_pow_left₀ (pow_nonneg hv.1 _) hc 2
+  rw [mul_pow,← pow_mul,← pow_mul,mul_comm n 2,pow_mul,pow_mul,
       show (200 : ℝ)^2 = 40000 by norm_num,show (2 : ℝ)^2 = 4 by norm_num] at h
-  have he : (49*v^2)^T < 200^T := by
+  have he : (49*v^2)^n < 200^n := by
     rw [mul_pow,show (200 : ℝ) = 50*4 by norm_num,mul_pow]
     apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left h (by positivity))
     rw [← mul_assoc,mul_comm _ (40000:ℝ)]

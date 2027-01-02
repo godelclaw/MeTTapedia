@@ -99,7 +99,7 @@ theorem sum_bondWeight_required_le [Fintype E]
   rw [sum_bondWeight_required]
   calc
     _ ≤ (∏ e ∈ P, q e * w e σ) * ∏ e ∈ Pᶜ, w e σ :=
-      mul_le_mul_of_nonneg_right (prod_le_prod hwb hq) (prod_nonneg fun e _ => hw e)
+      mul_le_mul_of_nonneg_right (prod_le_prod₀ hwb hq) (prod_nonneg fun e _ => hw e)
     _ = _ := by rw [prod_mul_distrib, mul_assoc, prod_mul_prod_compl]
 
 /-- A bounded Boltzmann potential yields an explicit baseline and

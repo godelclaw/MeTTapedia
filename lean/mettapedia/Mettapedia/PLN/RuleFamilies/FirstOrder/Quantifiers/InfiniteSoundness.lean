@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
-import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
+public import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
 
 /-!
 # Soundness Theorems for Arbitrary-Domain PLN Quantifiers
@@ -9,9 +11,11 @@ This module promotes the arbitrary-domain quantifier layer from
 without reintroducing any finiteness assumptions.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.Algebra.QuantaleWeakness
 open Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
 open scoped ENNReal
@@ -125,7 +129,7 @@ theorem main_theorem_5_functoriality_inf
   rw [f.map_sSup']
   congr 1
   ext e
-  simp only [Set.mem_image, Set.mem_setOf_eq, WeightFunctionInf.map_μ]
+  simp only [Set.mem_image, Set.mem_ofPred_eq, WeightFunctionInf.map_μ]
   constructor
   · intro he
     rcases he with ⟨e', ⟨uv, huv, he'⟩, rfl⟩

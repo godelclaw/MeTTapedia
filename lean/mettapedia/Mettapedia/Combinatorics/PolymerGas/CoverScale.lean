@@ -146,8 +146,8 @@ theorem walk_cost {G : SimpleGraph I} {f : I → Finset Y} (cost : Finset Y → 
       cost (p.support.toFinset.biUnion f) ≤ m)
     {i j} (p : G.Walk i j) :
     b * cost (p.support.toFinset.biUnion f) ≤ (b + p.length) * m := by
-  induction hn : p.length using Nat.strong_induction_on generalizing i j with
-  | h n ih =>
+  induction hn : p.length using Nat.strongRecOn generalizing i j with
+  | ind n ih =>
     by_cases h : p.length ≤ b
     · exact (Nat.mul_le_mul_left b (hshort p h)).trans
         (Nat.mul_le_mul_right m (Nat.le_add_right b n))

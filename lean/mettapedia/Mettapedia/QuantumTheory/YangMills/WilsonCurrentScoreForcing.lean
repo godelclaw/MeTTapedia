@@ -180,7 +180,7 @@ lemma norm_jet_comp_linear_le {E F G : Type*} [NormedAddCommGroup E] [NormedSpac
     (iteratedFDeriv ℝ k f (L X)) (fun _=>L)
   apply hh.trans
   apply (mul_le_mul_of_nonneg_left
-    (Finset.prod_le_one (fun _ _=>norm_nonneg L) (fun _ _=>hL)) (norm_nonneg _)).trans_eq
+    (Finset.prod_le_one₀ (fun _ _=>norm_nonneg L) (fun _ _=>hL)) (norm_nonneg _)).trans_eq
   exact mul_one _
 
 lemma norm_jet_comp_zero_le {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

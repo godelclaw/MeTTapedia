@@ -281,6 +281,8 @@ lemma plaquette_le_twice_localEnvelope {n : ℕ} (U : Field n) (p : Plaquette 4 
     (mul_le_mul_of_nonneg_left h1 (by norm_num : (0:ℝ)≤1/2)).trans h2
   linarith only [h3]
 
+attribute [local irreducible] localHistoryRadius
+
 /-- A large local budget pays the bounded retained plaquette; every small budget bootstraps. -/
 theorem local_history_plaquette_payment (n j : ℕ) (p : Field n × History n j) (q : Plaquette 4 n) :
     localHistoryRadius*potential (holonomy (fun i=>p.1 (linkAt q i)))≤8*localHistoryBudget n j q.1 p := by

@@ -55,6 +55,8 @@ open SU2WilsonAveragedFiniteEnergy SU2WilsonAveragedNormalizerExtraction SU2Wils
 open WilsonFiniteKernelExtraction WilsonGeneratedNormalizerMoments WilsonBlockElimination
 open WilsonKineticReference WilsonKineticResponse WilsonKineticWinding
 
+attribute [local irreducible] sourceRate
+
 def localRate : ℝ := curvatureRate/1024
 lemma localRate_pos : 0<localRate:=div_pos curvatureRate_pos (by norm_num)
 def localEntropy : ℝ :=256*WilsonGeneratedSourceEntry.entropy
@@ -193,7 +195,7 @@ theorem source_exp_sum {β s u : ℝ} (hβ : 1≤β) (hs : 4*β≤s)
       G U*Real.exp (∑l∈L,F l U)≤G U*(∏l∈L,(a+b*g l U)) :=by
     apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
     rw [Real.exp_sum]
-    exact prod_le_prod (fun _ _=>(Real.exp_pos _).le)
+    exact prod_le_prod₀ (fun _ _=>(Real.exp_pos _).le)
       (fun l hl=>insertion_exp_envelope hβ hu huβ U l (F l U) (hF1 l hl U) (hFR l hl U))
   have hi (S : Finset (Link 4 n)) (_ : S∈L.powerset) : Integrable (fun U=>G U*(∏l∈S,g l U)) μ:=
     CompactTransferGap.IntegralKernel.integrable_continuous_fun μ (by fun_prop)
@@ -254,7 +256,7 @@ def regularCutoff {n : ℕ} (θ : ℝ) (l : Link 4 n) (U : Field (doubleIndex n)
 lemma regularCutoff_bounds {n : ℕ} (θ : ℝ) (l : Link 4 n) (U : Field (doubleIndex n)) :
     0≤regularCutoff θ l U ∧ regularCutoff θ l U≤1 :=by
   exact ⟨prod_nonneg (fun p _=>(plaquetteGood_bounds θ p U).1),
-    prod_le_one (fun p _=>(plaquetteGood_bounds θ p U).1) (fun p _=>(plaquetteGood_bounds θ p U).2)⟩
+    prod_le_one₀ (fun p _=>(plaquetteGood_bounds θ p U).1) (fun p _=>(plaquetteGood_bounds θ p U).2)⟩
 
 lemma regularCutoff_one {n : ℕ} {θ : ℝ} (hθ : 0<θ) (l : Link 4 n) (U : Field (doubleIndex n))
     (hU : ∀p∈meanCurvatureNeighborhood l,

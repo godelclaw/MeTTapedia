@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelCoefficientSums
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelCoefficientSums
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
 
 /-!
 # Saturated obstruction for finite shift kernels: core zero-anchor surfaces
@@ -8,6 +10,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFronti
 Main finite shift-kernel obstruction lemmas using zero seeded anchors,
 nonzero live anchors, and zero-anchor coefficient sums.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false
@@ -96,12 +100,7 @@ theorem WeightedObservable.windowedColeHopfHeatShiftKernel_liveZeroCoeffSum_mul_
       a * (w / (1 + |w|)) =
         ∑ i, (K.seedCoeff i * T.vorticity 1 (y + K.seedShift i) +
           K.liveCoeff i * T.vorticity t (y + K.liveShift i)) := by
-    simpa [w, shiftKernelCompatibilityPred, sampleKernelCompatibilityPred,
-      seedLiveOperatorCompatibilityPred,
-      WeightedObservable.windowedColeHopfHeatSaturatedCandidate,
-      WeightedObservable.windowedColeHopfHeatShiftKernelCandidate,
-      SeedLiveShiftKernel.toSampleKernel, SeedLiveSampleKernel.toSeedLiveOperator]
-      using hcompat t y
+    exact hcompat t y
   have hEq' :
       a * (w / (1 + |w|)) =
         ∑ i, (if K.liveShift i = 0 then K.liveCoeff i else 0) * w := by
@@ -210,12 +209,7 @@ theorem WeightedObservable.windowedColeHopfHeatShiftKernel_zeroAnchorCoeffSum_mu
       a * (w / (1 + |w|)) =
         ∑ i, (K.seedCoeff i * T.vorticity 1 (y + K.seedShift i) +
           K.liveCoeff i * T.vorticity 1 (y + K.liveShift i)) := by
-    simpa [w, shiftKernelCompatibilityPred, sampleKernelCompatibilityPred,
-      seedLiveOperatorCompatibilityPred,
-      WeightedObservable.windowedColeHopfHeatSaturatedCandidate,
-      WeightedObservable.windowedColeHopfHeatShiftKernelCandidate,
-      SeedLiveShiftKernel.toSampleKernel, SeedLiveSampleKernel.toSeedLiveOperator]
-      using hcompat 1 y
+    exact hcompat 1 y
   have hEq' :
       a * (w / (1 + |w|)) =
         (SeedLiveShiftKernel.seedCoeffSumAt K 0 + SeedLiveShiftKernel.liveCoeffSumAt K 0) * w := by

@@ -1,5 +1,41 @@
-import MeTTailCore.Crypto.SHA256
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierHindsightReplay
+module
+
+public import MeTTailCore.Crypto.SHA256
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierHindsightReplay
+public import Lean.Data.Json.Parser
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierHindsightReplay
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.TopDownTraceLegality
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Compare
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.Array.Lex.Lemmas
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Lemmas
+import all Init.Data.List.Lex
+import all Init.Data.Ord.Basic
+import all Init.Data.Ord.UInt
+import all Init.Data.Char.Lemmas
+
+public section
+
 
 /-!
 # Source-bound verified-action-memory conformance
@@ -694,13 +730,11 @@ def runtimeRecordBeta : RuntimeActionTraceRecord where
 def runtimeRecordFixture : List RuntimeActionTraceRecord :=
   [runtimeRecordAlphaOne, runtimeRecordAlphaTwo, runtimeRecordBeta]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem runtimeRecordFixture_weights :
     runtimeExpectedWeights runtimeRecordFixture = [1 / 2, 1 / 2, 1] := by
   norm_num [runtimeExpectedWeights, runtimeReciprocalRootWeight,
     runtimeRootCount, runtimeRecordFixture, runtimeRecordAlphaOne,
     runtimeRecordAlphaTwo, runtimeRecordBeta]
-  simp
 
 theorem runtimeRecordFixture_histogram :
     runtimeAllRecordHistogram 4 runtimeRecordFixture = [0, 1 / 2, 1 / 2, 1] := by
@@ -797,7 +831,6 @@ def runtimeTargetARows : List RuntimeStateActionRow :=
 def runtimeTargetBRows : List RuntimeStateActionRow :=
   [{ key := [0], action := 2 }]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A target-agnostic flat lookup mixes two unrelated roots at the same state;
 query-first routing selects the root authorized for each target. -/
 theorem targetAgnostic_lookup_mixes_unrelated_roots :
@@ -809,7 +842,7 @@ theorem targetAgnostic_lookup_mixes_unrelated_roots :
     runtimeWeightedRowsHistogram, runtimeTargetAgnosticRows,
     runtimeNearestRowsHistogram, runtimeNearestRows, runtimeMinimum?,
     runtimeSquaredDistance, runtimeTargetARows, runtimeTargetBRows,
-    List.range_succ]
+    List.range_succ, List.insertionSort, List.orderedInsert]
 
 def runtimeCrowdedFlatRows : List RuntimeWeightedStateActionRow :=
   [ { key := [0], action := 1, weight := 1 / 3 }

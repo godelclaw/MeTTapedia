@@ -541,7 +541,7 @@ lemma patternDensity_bounds (s δ : ℝ) (Q : ι→ℍ) (S : Finset ι) (V : ι�
     0≤patternDensity s δ Q S V ∧ patternDensity s δ Q S V≤∏i,rho s (Q i) (V i) := by
   constructor
   · exact Finset.prod_nonneg (fun i _=>patternFactor_nonneg s δ Q S i (V i))
-  · apply Finset.prod_le_prod (fun i _=>patternFactor_nonneg s δ Q S i (V i))
+  · apply Finset.prod_le_prod₀ (fun i _=>patternFactor_nonneg s δ Q S i (V i))
     intro i _
     by_cases hi : i∈S
     · simpa only [patternFactor,ite_eq_left hi,Function.comp_def] using badKernel_le_rho s δ (Q i) (V i)
@@ -589,7 +589,7 @@ theorem patternDensity_thermal_L1 {β₀ β p : ℝ}
         one_mul,abs_of_pos (rho_pos _ _ _),integral_rho,le_refl]
   calc
     _≤∏i,(Real.sqrt β)^(atLink w i).length*(if i∈S then Real.exp (-p^2/8) else 1):=
-      Finset.prod_le_prod (fun i _=>integral_nonneg (fun _=>abs_nonneg _)) (fun i _=>hi i)
+      Finset.prod_le_prod₀ (fun i _=>integral_nonneg (fun _=>abs_nonneg _)) (fun i _=>hi i)
     _=(Real.sqrt β)^w.length*Real.exp (-p^2/8*(S.card:ℝ)):=by
       rw [Finset.prod_mul_distrib,Finset.prod_pow_eq_pow_sum,sum_atLink_length,Fintype.prod_ite_mem]
       simp only [Finset.prod_const]
@@ -675,7 +675,7 @@ lemma patternDensity_thermal_L1_all {β₀ β p : ℝ}
         rho_word_thermal hβ₀ hwindow (Q i) (hQ i) (atLink w i) ((atLink_length w i).trans hw)
   calc
     _≤∏i,((64:ℝ)*Real.sqrt β)^(atLink w i).length*(if i∈S then Real.exp (-p^2/8) else 1):=
-      Finset.prod_le_prod (fun i _=>integral_nonneg (fun _=>abs_nonneg _)) (fun i _=>hi i)
+      Finset.prod_le_prod₀ (fun i _=>integral_nonneg (fun _=>abs_nonneg _)) (fun i _=>hi i)
     _=(64:ℝ)^w.length*(Real.sqrt β)^w.length*Real.exp (-p^2/8*(S.card:ℝ)):=by
       rw [Finset.prod_mul_distrib,Finset.prod_pow_eq_pow_sum,sum_atLink_length,Fintype.prod_ite_mem]
       simp only [Finset.prod_const]
@@ -739,7 +739,10 @@ lemma continuous_badKernel_word_joint {s δ : ℝ} (hs : s≠0) (hδ : δ≠0)
 lemma continuous_rho_word_joint (s : ℝ) (w : List Frame) (hw : w.length≤4) :
     Continuous (fun z : ℍ×SU2=>outputWord w (rho s z.1) z.2) := by
   rcases w with _|⟨a,_|⟨b,_|⟨c,_|⟨d,_|⟨e,w⟩⟩⟩⟩⟩
-  · exact continuous_rho.comp ((continuous_const.prodMk continuous_fst).prodMk continuous_snd)
+  · have hc : Continuous (fun z : ℍ × SU2 => ((s, z.1), z.2)) :=
+      (continuous_const.prodMk continuous_fst).prodMk continuous_snd
+    have h := continuous_rho.comp hc
+    exact h
   · exact continuous_response1 s a
   · exact continuous_response2 s a b
   · exact continuous_response3 s a b c
@@ -838,8 +841,11 @@ theorem mixture_pattern_response {s δ : ℝ} (hs : s≠0) (hδ : δ≠0)
       apply continuous_pi
       intro i
       by_cases hi : i=e
-      · simp only [rotateLink,hi,ite_true];fun_prop
-      · simp only [rotateLink,hi,ite_false];fun_prop
+      · subst i
+        simp only [rotateLink,ite_true]
+        exact ((continuous_flow a).comp continuous_fst).mul continuous_const
+      · simp only [rotateLink,hi,ite_false]
+        exact continuous_const
     have hA : Continuous (fun z : ℝ×X=>A z.2):=A.continuous.comp continuous_snd
     have hF := (continuous_pattern_response hs hδ Q S w (by omega)).comp hrot
     have hR := (continuous_pattern_response hs hδ Q S (w++[(e,a)]) hw).comp hrot

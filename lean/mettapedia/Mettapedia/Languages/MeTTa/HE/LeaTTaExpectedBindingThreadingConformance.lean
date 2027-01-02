@@ -1,7 +1,17 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMergeExistence
-import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeImage
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMergeExistence
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeImage
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 /-!
 # Expected-application binding projection
@@ -25,6 +35,7 @@ open Metta.Minimal
 open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
 open LeaTTaBridge
+open LeaTTaTypePresentationFoldConformance
 open Spec.Type.Presentation.ScopeObservation
 
 /-- The evaluator's bounded fixpoint wrapper does not change the value of an
@@ -1142,3 +1153,5 @@ theorem selectedApplicationInitialBindings_member_runtimeInvariant
     loopFree
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaExpectedBindingThreadingConformance
+
+end

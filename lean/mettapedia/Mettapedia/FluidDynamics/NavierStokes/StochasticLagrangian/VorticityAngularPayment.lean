@@ -129,7 +129,7 @@ theorem source_eq_displacement (n N : ℕ) (u : FourierVelocity)
     source n N u = (1 / 2 : ℝ) * ∫ h : T3, ∫ x : T3,
       pairedStretch n (H N h) (fullVorticity u x) (fullVorticity u (x - h)) := by
   rw [source_eq_pairedSource n N u hu, pairedSource]
-  congr 1
+  refine congrArg (fun r : ℝ ↦ (1 / 2 : ℝ) * r) ?_
   have he : (∫ x : T3, ∫ y : T3, pairedStretch n (H N (x - y))
       (fullVorticity u x) (fullVorticity u y)) =
       ∫ x : T3, ∫ h : T3, pairedStretch n (H N h)
@@ -140,7 +140,9 @@ theorem source_eq_displacement (n N : ℕ) (u : FourierVelocity)
       (integral_sub_left_eq_self (fun y : T3 ↦ pairedStretch n (H N (x - y))
         (fullVorticity u x) (fullVorticity u y)) volume x).symm
   rw [he]
-  exact (integral_integral_swap (integrable_pairedDensity n N u hu)).symm
+  exact (integral_integral_swap
+    (f := fun h x : T3 ↦ pairedStretch n (H N h) (fullVorticity u x) (fullVorticity u (x - h)))
+    (integrable_pairedDensity n N u hu)).symm
 
 theorem abs_source_le_increment_add_angular (ε : ℝ) (hε : 0 < ε) (N : ℕ)
     (u : FourierVelocity) (hu : Summable (fourierMoment 3 u)) :

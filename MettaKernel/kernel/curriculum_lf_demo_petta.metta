@@ -17,7 +17,7 @@
 ;    lean/externals/CeTTa/cetta curriculum_lf_demo.metta
 ; =============================================================================
 
-!(import! &self kernel_binding_waist_v1)
+!(import! &self kernel_binding_waist_v1_petta)
 
 ; ============================ THE TRUSTED KERNEL ============================
 ; Public capture_avoiding `shift`/`subst` traversal comes from the shared binding

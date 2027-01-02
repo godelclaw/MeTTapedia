@@ -213,7 +213,7 @@ theorem tube_error {a C : ℝ} (ha : 0 < a) (ha' : a ≤ 1) (hc : 0 ≤ C)
     apply ContinuousOn.intervalIntegrable
     unfold D
     exact continuousOn_const.mul (continuousOn_const.add
-      (continuousOn_const.div (continuousOn_id.pow 3) fun t ht => pow_ne_zero _ (hp t ht).ne'))
+      (continuousOn_const.div (continuousOn_id.pow 3) fun t ht => pow_ne_zero 3 (hp t ht).ne'))
   refine (intervalIntegral.norm_integral_le_of_norm_le ha' ?_ hi).trans ?_
   · filter_upwards with r hr
     have ht := ha.trans hr.1

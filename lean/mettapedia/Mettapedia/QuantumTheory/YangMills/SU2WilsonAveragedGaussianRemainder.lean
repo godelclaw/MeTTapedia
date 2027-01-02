@@ -413,7 +413,7 @@ private lemma prod_defect_le {ι : Type*} (s : Finset ι) (a : ι → ℝ)
   | @insert i s hi ih=>
     have ha0' : ∀k∈s,0≤a k:=fun k hk=>ha0 k (mem_insert_of_mem hk)
     have ha1' : ∀k∈s,a k≤1:=fun k hk=>ha1 k (mem_insert_of_mem hk)
-    have hprod : ∏k∈s,a k≤1:=prod_le_one ha0' ha1'
+    have hprod : ∏k∈s,a k≤1:=prod_le_one₀ ha0' ha1'
     have hm:=mul_nonneg (sub_nonneg.mpr (ha1 i (mem_insert_self _ _))) (sub_nonneg.mpr hprod)
     rw [prod_insert hi,sum_insert hi]
     have h:=ih ha0' ha1'
@@ -437,7 +437,7 @@ private lemma principal_inverse_gap (a : Fin 4 → ℝ)
   have ht2 : t≤s^2:=by
     simpa only [s,t] using sum_sq_le_sq_sum_of_nonneg (s:=univ) (fun i _=>hd0 i)
   have hp0 : 0≤∏i : Fin 4,a i:=prod_nonneg (fun i _=>h0 i)
-  have hp1 : ∏i : Fin 4,a i≤1:=prod_le_one (fun i _=>h0 i) (fun i _=>ha1 i)
+  have hp1 : ∏i : Fin 4,a i≤1:=prod_le_one₀ (fun i _=>h0 i) (fun i _=>ha1 i)
   have hP1 : P≤1 := by dsimp only [P];nlinarith [ha1 μ]
   have hdef : 1-P≤2*s := by
     have h:=prod_defect_le univ a (fun i _=>h0 i) (fun i _=>ha1 i)

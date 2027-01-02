@@ -42,6 +42,6 @@ theorem factor [Nonempty A] {M : Matrix A B K} {w : ℕ} (size : M.rank ≤ w) :
   choose L eq using fun a => (Submodule.mem_span_range_iff_exists_fun K).mp (rows a)
   refine ⟨r,Matrix.of L,?_⟩
   ext a b
-  simpa [mul_apply] using (congrFun (eq a) b).symm
+  simpa [Matrix.mul_apply] using (congrFun (eq a) b).symm
 
 end Mettapedia.Combinatorics.WitnessRigidity.PrefixRank

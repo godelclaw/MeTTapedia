@@ -365,7 +365,7 @@ instance (m n : ℕ) : IsProbabilityMeasure (euclideanLaw m n) :=
   inferInstanceAs (IsProbabilityMeasure (multivariateGaussian 0 (covariance m n)))
 
 instance (m n : ℕ) : IsProbabilityMeasure (law m n) :=
-  Measure.isProbabilityMeasure_map (by fun_prop)
+  (Measure.isProbabilityMeasure_map_iff (by fun_prop)).mpr inferInstance
 
 instance (m n : ℕ) : IsGaussian (euclideanLaw m n) :=
   inferInstanceAs (IsGaussian (multivariateGaussian 0 (covariance m n)))

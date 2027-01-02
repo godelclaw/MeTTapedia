@@ -28,7 +28,7 @@ theorem scan_bound {F : ZMod N → Bond X V G → ℝ} (b : ZMod N → Bool)
     (hb : ∀ i p, |F i p| ≤ M) (w : History N X G) (v : ZMod N → V) :
     |scan F b w v| ≤ ∏ _i : ZMod N, M := by
   rw [scan,Finset.abs_prod]
-  exact Finset.prod_le_prod (fun _ _ => abs_nonneg _) fun i _ => hb i _
+  exact Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun i _ => hb i _
 
 section Bounded
 
@@ -87,7 +87,7 @@ theorem circle_scan {F : ZMod N → Bond X V G → ℝ} (b : ZMod N → Bool)
       (M := ∏ _i : ZMod N, M) ?_
     intro p
     rw [Finset.abs_prod]
-    exact Finset.prod_le_prod (fun _ _ => abs_nonneg _)
+    exact Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _)
       fun i _ => integral_bounded fun g => hb i _
   have hs : Integrable (fun w : History N X G => ∫ v, scan F b w v) volume :=
     integrable_scan b hf hb

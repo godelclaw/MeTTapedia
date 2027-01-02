@@ -164,7 +164,9 @@ lemma finest_historyMul (n : ℕ) (B : ∀k,Link 4 (scaleIndex n k) → Subgroup
     ∀j,Continuous (historyMul n B j) := by
   intro j
   induction j with
-  | zero=>change Continuous (fun h : Field (doubleIndex n)=>fun e=>h e*(B 1 e:SU2));fun_prop
+  | zero =>
+    change Continuous (fun h : Field (scaleIndex n 1) => h * centerField (B 1))
+    exact continuous_id.mul continuous_const
   | succ j ih=>
     change Continuous (fun h : Field (scaleIndex n (j+2)) × History n j=>
       (h.1*centerField (B (j+2)),historyMul n B j h.2))
@@ -343,13 +345,13 @@ open WilsonBlockElimination
 
 lemma expectation_fieldMul (n : ℕ) (B : Field n) (W F : C(Field n,ℝ))
     (hW : ∀U,W (U*B)=W U) :
-    expectation volume W ⟨fun U=>F (U*B),by fun_prop⟩=expectation volume W F := by
+    expectation volume W ⟨fun U=>F (U*B),F.continuous.comp (continuous_id.mul continuous_const)⟩=expectation volume W F := by
   let P:=W*F
   have hm:=field_mul_preserving B
   have hi:=integral_map_of_stronglyMeasurable (μ:=(volume : Measure (Field n))) hm.measurable P.continuous.stronglyMeasurable
   rw [hm.map_eq] at hi
   unfold expectation
-  congr 1
+  refine congrArg (fun z : ℝ => z / ∫ U, W U) ?_
   calc
     _=∫U : Field n,P (U*B) := by
       apply integral_congr_ae
@@ -363,11 +365,11 @@ lemma map_normalizedLaw_fieldMul (n : ℕ) (B : Field n) (W : C(Field n,ℝ))
   let := isProbabilityMeasure_normalizedLaw volume W hW
   have hc : Continuous (fun U : Field n=>U*B):=continuous_id.mul continuous_const
   let : IsProbabilityMeasure ((normalizedLaw volume W).map (fun U=>U*B)):=
-    Measure.isProbabilityMeasure_map hc.measurable.aemeasurable
+    (Measure.isProbabilityMeasure_map_iff hc.measurable.aemeasurable).mpr inferInstance
   apply ext_of_forall_integral_eq_of_IsFiniteMeasure
   intro F
   rw [integral_map_of_stronglyMeasurable hc.measurable F.continuous.stronglyMeasurable]
-  change (∫U : Field n,(⟨fun U=>F (U*B),by fun_prop⟩ : C(Field n,ℝ)) U ∂normalizedLaw volume W)=_
+  change (∫U : Field n,(⟨fun U=>F (U*B),F.continuous.comp hc⟩ : C(Field n,ℝ)) U ∂normalizedLaw volume W)=_
   rw [integral_normalizedLaw volume W hW]
   exact (expectation_fieldMul n B W ⟨F,F.continuous⟩ hinv).trans
     (integral_normalizedLaw volume W hW ⟨F,F.continuous⟩).symm

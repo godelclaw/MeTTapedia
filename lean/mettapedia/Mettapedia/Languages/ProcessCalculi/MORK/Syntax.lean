@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mathlib.Data.Finset.Card
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+meta import MeTTailCore.Tools.EnumIndex
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # MORK: MM2 Syntax
@@ -33,6 +37,8 @@ An MM2 exec rule fires like a quantum measurement branch:
 - Non-determinism (two possible assembled results) = `CommReduction.outcome_zero` / `outcome_one`
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -43,7 +49,9 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
     All atoms must be present in the space for the rule to fire. -/
 structure Pattern where
   atoms : List Atom
-  deriving Repr, DecidableEq
+
+derive_exposed_repr Pattern
+deriving instance DecidableEq for Pattern
 
 /-- A support-valued MM2 space-mutation sink.
 
@@ -56,13 +64,17 @@ inductive Sink where
   | remove : Atom → Sink   -- (- a)
   | head   : Nat → Atom → Sink   -- (head n a)
   | tail   : Nat → Atom → Sink   -- (tail n a)
-  deriving Repr, DecidableEq
+
+derive_exposed_repr Sink
+deriving instance DecidableEq for Sink
 
 /-- An output template `(O sink₁ sink₂ ... sinkₙ)`.  Each sink stages every
 matching row; sink finalizers then run from left to right. -/
 structure Template where
   sinks : List Sink
-  deriving Repr, DecidableEq
+
+derive_exposed_repr Template
+deriving instance DecidableEq for Template
 
 /-! ## Oracle/resource-side syntax -/
 
@@ -76,7 +88,9 @@ atoms. They cover the currently active external mechanisms:
 inductive ResourceRequest where
   | act : String → ResourceRequest
   | z3 : String → ResourceRequest
-  deriving Repr, DecidableEq
+
+derive_exposed_repr ResourceRequest
+deriving instance DecidableEq for ResourceRequest
 
 /-- Oracle-side queries supported by the current runtime architecture.
 
@@ -85,7 +99,9 @@ inductive OracleQuery where
   | actMatch : String → Atom → OracleQuery
   | z3CheckSat : String → List Atom → OracleQuery
   | z3GetModel : String → List Atom → OracleQuery
-  deriving Repr, DecidableEq
+
+derive_exposed_repr OracleQuery
+deriving instance DecidableEq for OracleQuery
 
 /-- Responses returned by an oracle resource.
 
@@ -96,7 +112,9 @@ inductive OracleResponse where
   | unsat : OracleResponse
   | model : List Atom → OracleResponse
   | factSet : List Atom → OracleResponse
-  deriving Repr, DecidableEq
+
+derive_exposed_repr OracleResponse
+deriving instance DecidableEq for OracleResponse
 
 /-- Route an oracle query to the underlying resource it needs. -/
 def OracleQuery.resourceRequest : OracleQuery → ResourceRequest
@@ -124,7 +142,9 @@ structure ExecRule where
   name     : String
   pat      : Pattern
   tmpl     : Template
-  deriving Repr, DecidableEq
+
+derive_exposed_repr ExecRule
+deriving instance DecidableEq for ExecRule
 
 /-! ## Smart constructors -/
 
@@ -203,14 +223,19 @@ def Template.removeAtoms (t : Template) : List Atom :=
     In explicit mode `(I (BTM pat₁) (== pat₂ pat₃) ...)`, each factor
     names its source explicitly.
 
-    Current coverage:
+    Current coverage, as the support model reads it (`matchSourceFactor`):
     - `btm`: match against the workspace (current space / PathMap trie)
     - `eqConstraint`: `(== pat witness)` — substitute pat, check it exists in space,
       bind witness to the found atom
-    - `neqConstraint`: `(!= pat witness)` — substitute pat, REMOVE it from the space,
-      match witness against the remaining atoms
+    - `neqConstraint`: `(!= pat witness)` — substitute pat, remove it from the
+      candidates, match witness against the remaining atoms
 
-    NOT yet formalized: `ACT` (external file), `z3`. -/
+    The kernel reads both over stored atoms (`Mainline.sourceRows`): `(== p w)` unifies
+    `p` and `w` with the same stored atom, solved jointly with the other factors;
+    `(!= p w)` unifies `p` with a stored atom and `w` with a different stored atom, so
+    it has no row when no stored atom meets `p`.
+
+    NOT yet formalized here: `ACT` (external file), `z3`; the kernel model has both. -/
 inductive SourceFactor where
   /-- `(BTM pat)`: match `pat` against the current workspace. -/
   | btm : Atom → SourceFactor
@@ -222,21 +247,25 @@ inductive SourceFactor where
       result from the space, then match `witness` against remaining atoms.
       This is an inequality/exclusion constraint. -/
   | neqConstraint : Atom → Atom → SourceFactor
-  deriving Repr, DecidableEq
+
+derive_exposed_repr SourceFactor
+deriving instance DecidableEq for SourceFactor
 
 /-- Guards are substitution-level conditions that don't interact with the workspace.
     They filter matched substitutions but never produce new bindings.
     Unlike `SourceFactor`s which query/constrain the space, guards only inspect
     the current substitution and accept or reject it.
 
- Design rationale (Design rationale directive): keep workspace-facing operations
+    Design rationale: keep workspace-facing operations
     (`SourceFactor`) separate from substitution-level conditions (`SourceGuard`). -/
 inductive SourceGuard where
   /-- Freshness guard: resolve variable `v` through the substitution,
       then check that the resolved name does not occur free in `applySubst σ pat`.
       Mirrors MeTTaIL's `premiseStepWithEnv (.freshness ...)` semantics. -/
   | freshness : String → Atom → SourceGuard
-  deriving Repr, DecidableEq
+
+derive_exposed_repr SourceGuard
+deriving instance DecidableEq for SourceGuard
 
 /-- An input specification is either compat-mode `(, ...)` or
     explicit-source `(I ...)`.
@@ -248,7 +277,9 @@ inductive InputSpec where
   | compat : Pattern → InputSpec
   /-- `(I src₁ src₂ ...)` — explicit source factors. -/
   | explicit : List SourceFactor → InputSpec
-  deriving Repr, DecidableEq
+
+derive_exposed_repr InputSpec
+deriving instance DecidableEq for InputSpec
 
 /-- An exec rule with source-aware input. This extends `ExecRule` with
     the ability to specify explicit source factors.
@@ -261,7 +292,9 @@ structure SourceExecRule where
   input    : InputSpec
   guards   : List SourceGuard := []
   tmpl     : Template
-  deriving Repr, DecidableEq
+
+derive_exposed_repr SourceExecRule
+deriving instance DecidableEq for SourceExecRule
 
 /-- Convert a compat-mode `ExecRule` to a `SourceExecRule`. -/
 def ExecRule.toSourceRule (r : ExecRule) : SourceExecRule :=
@@ -291,13 +324,17 @@ def InputSpec.toPattern? : InputSpec → Option Pattern
     - `sum`: sum of the distinct staged integer result paths.
 
     `selectAll` and `selectFirst` belong to the authored three-phase protocol;
-    they are not claims about MORK's count/sum sink implementation. -/
+    they are not claims about MORK's count/sum sink implementation.  The kernel's
+    `sum` reads decimal `u32` symbols and wraps modulo `2^32`; this model sums grounded
+    integers, which MM2 text cannot express. -/
 inductive FoldAggregator where
   | selectAll   : FoldAggregator
   | selectFirst : FoldAggregator
   | count       : FoldAggregator
   | sum         : FoldAggregator
-  deriving Repr, DecidableEq
+
+derive_exposed_repr FoldAggregator
+derive_enum_index FoldAggregator
 
 /-- Extract an integer from a grounded atom, if present. -/
 def extractInt : Atom → Option Int

@@ -370,7 +370,7 @@ theorem incomingEnergyRate_low_add_high (cutoff : ℝ)
         incomingEnergyRate (highSources cutoff sources) receivers outputs omega eta := by
   unfold incomingEnergyRate
   rw [← mul_add, ← Finset.sum_add_distrib]
-  congr 1
+  refine congrArg (fun x : ℝ => 2 * x) ?_
   apply Finset.sum_congr rfl
   intro q hq
   rw [incomingNonlinearCoeff_low_add_high cutoff, hermitian_add_right, Complex.add_re]

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicDynamicCoupledSubsystems
+module
+
+public import Mettapedia.Logic.MarkovLogicDynamicCoupledSubsystems
 
 /-!
 # Synthetic Cognitive Development
@@ -24,6 +26,9 @@ reusable theorem schema for "coordination grows while identity drift stays
 bounded" using the infrastructure we have actually proved.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovLogicSyntheticCognitiveDevelopment
 
 open Mettapedia.Logic.MarkovLogicClauseSemantics
@@ -34,7 +39,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteUniqueness
 open Mettapedia.Logic.MarkovLogicInfiniteUniqueness.ClassicalInfiniteGroundMLNSpec
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicDynamicCoupledSubsystems
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open MeasureTheory

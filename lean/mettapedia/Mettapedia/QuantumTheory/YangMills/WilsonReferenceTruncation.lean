@@ -293,7 +293,8 @@ theorem regional_tail_increment {n : ℕ} (j : ℕ) (K : Finset Frequency) (N : 
     apply sum_le_sum
     intro b _
     rw [ht]
-    exact norm_tsum_le_tsum_norm (((summable_tailPair j K U p b).sub (summable_tailPair j K W p b)).norm)
+    have h := norm_tsum_le_tsum_norm (((summable_tailPair j K U p b).sub (summable_tailPair j K W p b)).norm)
+    exact h
   apply hsum.trans
   rw [Fintype.sum_prod_type,sum_comm]
   have hp (pl : Plane 4) :

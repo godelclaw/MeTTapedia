@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.SLDCompletenessKit
+module
+
+public import Mettapedia.Logic.LP.SLDCompletenessKit
 
 /-!
 # Logic Programming Kernel: Completeness Canaries
@@ -6,6 +8,9 @@ import Mettapedia.Logic.LP.SLDCompletenessKit
 Concrete finite fixtures exercising the semantic completeness endpoint
 `sldQuery_complete_of_semantic_lift` through `NullaryFactOnlyKB`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 
@@ -166,13 +171,13 @@ theorem canary_complete_queryP_via_unaryBody :
   exact sldQuery_complete_of_nullaryUnaryBody
     kbPQ kbPQ_nullaryUnaryBody gaP_in_leastHerbrandModel_kbPQ
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Negative boundary canary for the unary-body fixture: insufficient fuel
 prevents success even though the query is semantically derivable. -/
 theorem canary_negative_unaryBody_insufficientFuel :
     sldQuery kbPQ.prog gaP.toAtom 1 = none := by
   simp [sldQuery, sldSearch, kbPQ, gaP,
     factP, factQ, rulePfromQ, atomP, atomQ, unifyAtoms, unifyFuel]
+  split_ifs <;> exact ⟨rfl, rfl⟩
 
 end Canaries
 

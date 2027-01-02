@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGSubstitution
 
 /-!
 # Composition canaries for chronological proof DAGs
@@ -21,51 +23,53 @@ Three compiled boundaries pin the design:
   occurrences.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.DAGSubstitutionCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
-private def judgmentA : Pattern := .apply "CertificateGSLT-Sub-A" []
-private def judgmentB : Pattern := .apply "CertificateGSLT-Sub-B" []
-private def judgmentC : Pattern := .apply "CertificateGSLT-Sub-C" []
+def judgmentA : Pattern := .apply "CertificateGSLT-Sub-A" []
+def judgmentB : Pattern := .apply "CertificateGSLT-Sub-B" []
+def judgmentC : Pattern := .apply "CertificateGSLT-Sub-C" []
 
-private def ruleAB : RuleSchema :=
+def ruleAB : RuleSchema :=
   { id := ⟨"certificate-gslt-sub-a-b"⟩
     metavariables := []
     premises := [judgmentA]
     conclusion := judgmentB }
 
-private def ruleShare : RuleSchema :=
+def ruleShare : RuleSchema :=
   { id := ⟨"certificate-gslt-sub-share"⟩
     metavariables := []
     premises := [judgmentB, judgmentB]
     conclusion := judgmentC }
 
-private def subPresentation : Presentation :=
-  { language := LanguageDef.empty "certificate-gslt-sub"
-    calculus :=
-      { judgments :=
-          [{ head := "CertificateGSLT-Sub-A", arity := 0 },
-           { head := "CertificateGSLT-Sub-B", arity := 0 },
-           { head := "CertificateGSLT-Sub-C", arity := 0 }]
-        rules := [ruleAB, ruleShare] } }
+def subPresentation : CalculusLanguageDef :=
+  CalculusLanguageDef.extend (LanguageDef.empty "certificate-gslt-sub")
+    { judgments :=
+        [{ head := "CertificateGSLT-Sub-A", arity := 0 },
+         { head := "CertificateGSLT-Sub-B", arity := 0 },
+         { head := "CertificateGSLT-Sub-C", arity := 0 }]
+      rules := [ruleAB, ruleShare] }
 
 private theorem emptyLanguage_validate (name : String) :
     (LanguageDef.empty name).validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [LanguageDef.empty, LanguageDef.typeNames]
 
-private theorem subPresentation_valid :
-    subPresentation.isValidV2 = true := by
-  simp [subPresentation, Presentation.isValidV2,
-    Presentation.judgmentSignatureValid, Presentation.judgmentHeads,
-    Presentation.isValidV1, Presentation.ruleIds, emptyLanguage_validate,
+theorem subPresentation_valid :
+    subPresentation.isValid = true := by
+  simp [subPresentation, CalculusLanguageDef.extend, CalculusLanguageDef.isValid,
+    CalculusLanguageDef.judgmentSignatureValid, CalculusLanguageDef.judgmentHeads,
+    CalculusLanguageDef.hasValidLocalRules, CalculusLanguageDef.ruleIds, emptyLanguage_validate,
     ruleAB, ruleShare, judgmentA, judgmentB, judgmentC,
-    RuleSchema.isValidIn, Presentation.judgmentSchemaValid,
-    Presentation.lookupJudgment?, fixedConstructorListsValid,
-    RuleSchema.isValidV1, RuleSchema.metavariableNames,
+    RuleSchema.isValidIn, CalculusLanguageDef.judgmentSchemaValid,
+    CalculusLanguageDef.lookupJudgment?, fixedConstructorListsValid,
+    RuleSchema.isLocallyValid, RuleSchema.metavariableNames,
     RuleSchema.occurrences, RuleSchema.patterns,
     patternMetavariableOccurrencesAt, patternsMetavariableOccurrencesAt,
     patternHasNoCollectionRest, patternsHaveNoCollectionRest,
@@ -75,19 +79,19 @@ private theorem subPresentation_valid :
     Pattern.hasCanonicalBinderMetadataList]
   decide
 
-private def subValidated : ValidatedPresentation :=
+def subValidated : ValidatedCalculusLanguageDef :=
   ⟨subPresentation, subPresentation_valid⟩
 
-private def subObject : Object := ⟨subValidated⟩
+def subObject : Object := ⟨subValidated⟩
 
-private def instanceAB : RuleInstance := ⟨⟨"certificate-gslt-sub-a-b"⟩, []⟩
-private def instanceShare : RuleInstance := ⟨⟨"certificate-gslt-sub-share"⟩, []⟩
+def instanceAB : RuleInstance := ⟨⟨"certificate-gslt-sub-a-b"⟩, []⟩
+def instanceShare : RuleInstance := ⟨⟨"certificate-gslt-sub-share"⟩, []⟩
 
 private theorem ab_instantiates :
     instantiateRule? subValidated instanceAB =
       some ([judgmentA], judgmentB) := by
   simp [instantiateRule?, subValidated, subPresentation, ruleAB, ruleShare,
-    instanceAB, judgmentA, judgmentB, Presentation.lookupRule?,
+    instanceAB, judgmentA, judgmentB, CalculusLanguageDef.lookupRule?,
     argumentsValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
@@ -95,17 +99,17 @@ private theorem share_instantiates :
     instantiateRule? subValidated instanceShare =
       some ([judgmentB, judgmentB], judgmentC) := by
   simp [instantiateRule?, subValidated, subPresentation, ruleAB, ruleShare,
-    instanceShare, judgmentB, judgmentC, Presentation.lookupRule?,
+    instanceShare, judgmentB, judgmentC, CalculusLanguageDef.lookupRule?,
     argumentsValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
 /-! ## The two constituent artifacts -/
 
-private def environmentNode : OpenDAGNode :=
+def environmentNode : OpenDAGNode :=
   { id := 0, ruleInstance := instanceAB, children := [.premise 0] }
 
 /-- One rule node deriving `B` from the ambient premise `A`. -/
-private def environmentDAG : CheckedOpenDAG subObject [judgmentA] judgmentB :=
+def environmentDAG : CheckedOpenDAG subObject [judgmentA] judgmentB :=
   { rootId := 0
     blocks := [[environmentNode]]
     accepted := by
@@ -114,12 +118,12 @@ private def environmentDAG : CheckedOpenDAG subObject [judgmentA] judgmentB :=
         resolveOpenDAGReference?, findOpenDAGEntry?, environmentNode,
         subObject, ab_instantiates, judgmentA, judgmentB] }
 
-private def outerNode : OpenDAGNode :=
+def outerNode : OpenDAGNode :=
   { id := 0, ruleInstance := instanceShare, children := [.premise 0, .premise 0] }
 
 /-- One rule node deriving `C` by citing the single premise hole `B`
 twice. -/
-private def outerDAG : CheckedOpenDAG subObject [judgmentB] judgmentC :=
+def outerDAG : CheckedOpenDAG subObject [judgmentB] judgmentC :=
   { rootId := 0
     blocks := [[outerNode]]
     accepted := by
@@ -128,7 +132,7 @@ private def outerDAG : CheckedOpenDAG subObject [judgmentB] judgmentC :=
         resolveOpenDAGReference?, findOpenDAGEntry?, outerNode,
         subObject, share_instantiates, judgmentB, judgmentC] }
 
-private def environment : CheckedOpenDAGList subObject [judgmentA] [judgmentB] :=
+def environment : CheckedOpenDAGList subObject [judgmentA] [judgmentB] :=
   .cons environmentDAG .nil
 
 /-! ## Refuters: the designs that must fail, fail -/
@@ -158,7 +162,7 @@ theorem selfwired_environment_rejected :
 
 /-! ## The surviving design -/
 
-private def compositeParts : List (List OpenDAGNode) × Nat :=
+def compositeParts : List (List OpenDAGNode) × Nat :=
   substituteDAGBlocks outerDAG environment
 
 /-- The composite artifact in explicit form: the environment segment
@@ -184,10 +188,10 @@ theorem composite_accepts :
     resolveOpenDAGReference?, findOpenDAGEntry?, ab_instantiates,
     share_instantiates, judgmentA, judgmentB]
 
-private def environmentExpansion : RawOpenProof :=
+def environmentExpansion : RawOpenProof :=
   .node instanceAB [.premise 0]
 
-private def outerExpansion : RawOpenProof :=
+def outerExpansion : RawOpenProof :=
   .node instanceShare [.premise 0, .premise 0]
 
 /-- The composite expands exactly to raw substitution of the constituent
@@ -219,7 +223,7 @@ theorem composition_separates_compact_and_expanded_cost :
 /-! ## The packaged operation on the same fixture -/
 
 private theorem environmentDAG_expands :
-    expandOpenDAGBlocks? subObject.presentation [judgmentA] judgmentB
+    expandOpenDAGBlocks? subObject.definition [judgmentA] judgmentB
       environmentDAG.rootId environmentDAG.blocks =
       some environmentExpansion := by
   simp [environmentDAG, environmentNode, environmentExpansion, subObject,
@@ -228,7 +232,7 @@ private theorem environmentDAG_expands :
     findOpenDAGEntry?, ab_instantiates, judgmentA]
 
 private theorem outerDAG_expands :
-    expandOpenDAGBlocks? subObject.presentation [judgmentB] judgmentC
+    expandOpenDAGBlocks? subObject.definition [judgmentB] judgmentC
       outerDAG.rootId outerDAG.blocks = some outerExpansion := by
   simp [outerDAG, outerNode, outerExpansion, subObject,
     expandOpenDAGBlocks?, checkOpenDAGBlocks?, checkOpenDAGNodes?,

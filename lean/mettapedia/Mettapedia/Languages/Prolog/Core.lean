@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Prolog Goal Language
@@ -14,7 +16,7 @@ the following **built-in goal constructors**:
 |-------------|--------|-----------|
 | `succeed`   | `true` | always succeeds |
 | `fail`      | `fail` | always fails |
-| `cut`       | `!`    | pruning (first alternative only) |
+| `cut`       | `!`    | emit the evaluator's cut signal |
 | `conj`      | `G1, G2` | sequence |
 | `disj`      | `G1 ; G2` | nondeterministic choice |
 | `ite`       | `C -> T ; E` | if-then-else |
@@ -33,6 +35,8 @@ the following **built-in goal constructors**:
 - Sterling & Shapiro, *The Art of Prolog*, 2nd ed. (1994)
 - PeTTa `translator.pl`: the `translate_expr/3` predicate
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Prolog
 
@@ -95,13 +99,8 @@ inductive PrologGoal where
   /-- `fail` — always fails, no answers. -/
   | fail : PrologGoal
 
-  /-- `!` (cut) — succeeds once and prunes remaining alternatives in the
-      enclosing disjunction or clause choice point.
-
-      **Implementation note**: cut's effect is scoped to the nearest enclosing
-      disjunction (`disj`) or clause-selection context.  Semantics follow the
-      standard Prolog cut barrier: cut propagates through `conj` but is caught
-      by `disj` and `findall`. -/
+  /-- `!` emits the cut signal of this pattern-level fixture language.
+      For executable Prolog cut boundaries, see `Logic.LP.RuntimeScopedCommit`. -/
   | cut : PrologGoal
 
   /-- `G1, G2` — conjunction: run `G1`, then `G2` for each answer from `G1`. -/

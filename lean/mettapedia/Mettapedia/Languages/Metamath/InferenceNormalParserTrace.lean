@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
-import Metamath.ParserAnyModeEquivalence
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
+public import Metamath.ParserAnyFormatEquivalence
 
 /-!
 # Exact extraction of normal Metamath parser traces
@@ -19,6 +21,8 @@ This is a normal-mode trace theorem.  It does not cover compressed tokens and
 does not infer a trace from a final database or from stack-only reachability.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Metamath.InferenceNormalParserTrace
@@ -30,7 +34,7 @@ open Metamath.PrefixProvenance
     finishProof_prefix_characterization stepNormal_preserves_label
     stepNormal_preserves_ptp)
 open Metamath.PrefixTraceCompressed (feedProof_success_go_ok)
-open Metamath.ParserAnyModeEquivalence (finishProof_success_stack_conditions)
+open Metamath.ParserAnyFormatEquivalence (finishProof_success_stack_conditions)
 
 /-- Exact source order of labels submitted in a normal proof. -/
 def submittedNormalLabels (firstToken : ByteSlice)

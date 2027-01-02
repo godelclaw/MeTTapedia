@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
 
 /-!
 # Grounded Oracle Layer for PeTTa Evaluation
@@ -18,7 +20,7 @@ formalization), we use a **`Prop`-valued oracle abstraction** that:
 2. Allows concrete implementations (`metta-il-rust`, SWI PeTTa) to supply the oracle instance
    as a separate trust boundary.
 3. Theorems about `MeTTaEvalG oracle ...` are universally quantified over any oracle satisfying
-   the stated contracts — matching the "oracle" pattern in `Computability/OracleTM.lean`.
+   the stated contracts.
 
 ## Architecture
 
@@ -47,6 +49,8 @@ MeTTaEvalG      (+ grounded dispatch via oracle)        ← this file (GroundedO
 - PeTTa transpiler: `hyperon/PeTTa/transpiler.pl`
 - `MeTTaEval`: `Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa
 
@@ -216,7 +220,7 @@ theorem meTTaEvalG_empty_oracle_iff {s : PeTTaSpace} {p ty : Pattern}
     (h : MeTTaEvalG emptyOracle s p ty bindings results) :
     MeTTaEval s p ty bindings results := by
   cases h with
-  | liftPure _ _ _ _ hpure => exact hpure
+  | liftPure _ _ _ _ htwoSort => exact htwoSort
   | groundedCall _ _ _ _ _ _ _ hexec _ _ => exact hexec.elim
   | groundedNoReduce _ _ _ _ _ _ hexec _ _ => exact hexec.elim
 

@@ -111,8 +111,8 @@ theorem exists_route (S R : Region data) (hSR : S.faces ⊆ R.faces) :
     Nonempty (Route (Event (data := data)) S R) := by
   classical
   generalize hn : R.faces.card - S.faces.card = n
-  induction n using Nat.strong_induction_on generalizing S with
-  | h n ih =>
+  induction n using Nat.strongRecOn generalizing S with
+  | ind n ih =>
     by_cases he : S.faces = R.faces
     · have hsame : S = R := Region.ext he
       subst R

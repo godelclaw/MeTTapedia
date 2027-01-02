@@ -50,12 +50,12 @@ def productContact (s : ℝ) (q : ι→ℍ) (c : ι→ℝ) (v : ι→SU2) : ℝ 
 omit [DecidableEq ι] in
 @[fun_prop] lemma continuous_productDensity (s : ℝ) :
     Continuous (fun p : (ι→ℍ)×(ι→SU2)=>productDensity s p.1 p.2) :=by
-  unfold productDensity
-  apply continuous_finsetProd
-  intro i _
-  change Continuous (fun p : (ι→ℍ)×(ι→SU2)=>rho s (p.1 i) (p.2 i))
-  have h : Continuous (fun p : (ι→ℍ)×(ι→SU2)=>((s,p.1 i),p.2 i)):=by fun_prop
-  exact SU2WilsonAveragedKernel.continuous_rho.comp h
+  have hc (i : ι) : Continuous (fun p : (ι→ℍ)×(ι→SU2)=>rho s (p.1 i) (p.2 i)) := by
+    have h : Continuous (fun p : (ι→ℍ)×(ι→SU2)=>((s,p.1 i),p.2 i)):=by fun_prop
+    have hr := SU2WilsonAveragedKernel.continuous_rho.comp h
+    exact hr
+  have h := continuous_finsetProd (Finset.univ : Finset ι) (fun i _ => hc i)
+  exact h
 
 omit [DecidableEq ι] in
 @[fun_prop] lemma continuous_productScore (s : ℝ) (a : ι→Frame) (c : ι→ℝ) :
@@ -90,15 +90,14 @@ lemma hasDerivAt_rho_rotation (s : ℝ) (q : ℍ) (a : Frame) (c t : ℝ) (v : S
   have h0 : HasDerivAt (fun r : ℝ=>rho s q (flow a r*(flow a (c*t)*v)))
       (rho s q (flow a (c*t)*v)*mark s a.1 q (flow a (c*t)*v)) (c*(t-t)):=by
     simpa only [sub_self,mul_zero] using hasDerivAt_rho_flow s a q (flow a (c*t)*v)
-  have h:=h0.comp t (((hasDerivAt_id t).sub_const t).const_mul c)
+  have h:=h0.comp t (h := fun r => c * (r - t)) (((hasDerivAt_id t).sub_const t).const_mul c)
   have he (r : ℝ) : flow a (c*(r-t))*(flow a (c*t)*v)=flow a (c*r)*v :=by
     rw [←mul_assoc,←flow_add]
-    congr 2;ring
-  convert! h using 1
-  · funext r;exact congrArg (rho s q) (he r).symm
-  · rw [mark_generator]
-    simp only [mul_one]
-    ring
+    rw [show c*(r-t)+c*t=c*r by ring]
+  simp only [Function.comp_def, he, mark_generator, mul_one] at h
+  have hmul (x y : ℝ) : x*y*c = x*(c*y) := by ring
+  rw [hmul] at h
+  exact h
 
 lemma hasDerivAt_productDensity (s : ℝ) (q : ι→ℍ) (a : ι→Frame) (c : ι→ℝ)
     (v : ι→SU2) (t : ℝ) :
@@ -337,22 +336,27 @@ theorem generatedScore_is_log_derivative (s : ℝ) (Q : C(X,ι→ℍ)) (W : C(X,
     (Q.continuous.comp continuous_snd).prodMk
       (by
         have h : Continuous (fun p : ℝ×X=>(p.1,v)):=continuous_fst.prodMk continuous_const
-        convert! (continuous_rotation a c).comp h using 1)
+        have hrot := (continuous_rotation a c).comp h
+        exact hrot)
   have hf:Continuous f.uncurry:=by
-    convert! (W.continuous.comp (continuous_snd : Continuous (fun p : ℝ×X=>p.2))).mul ((continuous_productDensity (ι:=ι) s).comp hc) using 1
+    have h := (W.continuous.comp (continuous_snd : Continuous (fun p : ℝ×X=>p.2))).mul
+      ((continuous_productDensity (ι:=ι) s).comp hc)
+    exact h
   have hr:Continuous r.uncurry:=by
-    convert! hf.mul ((continuous_productScore s a c).comp hc) using 1
+    have h := hf.mul ((continuous_productScore s a c).comp hc)
+    exact h
   have hd (t : ℝ) (x : X) : HasDerivAt (fun z=>f z x) (r t x) t :=by
-    convert! (hasDerivAt_productDensity s (Q x) a c v t).const_mul (W x) using 1
-    dsimp [r,f];ring
+    have h := (hasDerivAt_productDensity s (Q x) a c v t).const_mul (W x)
+    rw [← mul_assoc] at h
+    exact h
   have h:=Mettapedia.Analysis.CompactMeanContinuousRate.hasDerivAt_integral_of_continuous μ f r hf hr hd 0
   have hz : 0<∫x,f 0 x ∂μ:=by
     have hp:=WilsonKernelTransport.generated_pos μ volume (outputKernel s Q) W hW v
     change 0<∫x,W x*productDensity s (Q x) v ∂μ at hp
     simpa only [f,rotation_zero] using hp
-  convert! h.log hz.ne' using 1
-  simp only [r,f,rotation_zero]
-  rfl
+  have hlog := h.log hz.ne'
+  simp only [r, f, rotation_zero] at hlog
+  exact hlog
 
 end Mixtures
 

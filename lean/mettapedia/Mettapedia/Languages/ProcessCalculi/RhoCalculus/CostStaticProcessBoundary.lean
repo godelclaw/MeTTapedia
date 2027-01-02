@@ -1,7 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnosticDepths
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundVariableExposure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnosticDepths
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundVariableExposure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
 
 /-!
 # Static process boundaries in the Cost translation of rho
@@ -11,6 +14,9 @@ sorts.  This distinction is important below a selected quotation: its payload
 has the selected process type, so a collection at that position cannot become
 an opposite-colour static boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -23,9 +29,9 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInterac
 /-- The process type of one rho static Cost fibre is not decodable in the
 opposite fibre.  Unlike the shared name type, it therefore cannot support an
 opposite-colour collection plan. -/
-theorem rho_decodeCostStaticTypeExpr_flip_process_eq_none
+theorem rho_costStaticTypeDecode_flip_process_eq_none
     (color : CostStaticColor) :
-    decodeCostStaticTypeExpr rhoCIGSLT color.flip
+    CostStaticTypeImage.decode rhoCIGSLT.theory color.flip
         (.base
           (costStaticReflectivePresentationDecl rhoCIGSLT color
             rhoReflectivePresentation.toReflectivePresentationDecl
@@ -40,8 +46,8 @@ theorem rho_decodeCostStaticTypeExpr_flip_process_eq_none
             ).processSort = costBaseSortName "Proc" := by
         simp [costStaticReflectivePresentationDecl_eq_map,
           ReflectionExtension.mapReflectivePresentation,
-          rhoReflectivePresentation, CostStaticColor.symbols,
-          costBaseStaticSymbols, costBasePresentationSymbols]
+          rhoReflectivePresentation, CostStaticColor.symbols, CostStaticColor.symbolsOf,
+          costBaseStaticSymbols, costBaseLanguageDefSymbolMap]
       rw [processSort]
       rfl
   | wrapped =>
@@ -51,7 +57,7 @@ theorem rho_decodeCostStaticTypeExpr_flip_process_eq_none
             ).processSort = costWrappedSortName := by
         simp [costStaticReflectivePresentationDecl_eq_map,
           ReflectionExtension.mapReflectivePresentation,
-          rhoReflectivePresentation, CostStaticColor.symbols,
+          rhoReflectivePresentation, CostStaticColor.symbols, CostStaticColor.symbolsOf,
           costWrappedStaticSymbols, interacting]
       rw [processSort]
       rfl
@@ -69,7 +75,7 @@ theorem rho_costStaticCollectionTypingChoices_flip_process_eq_nil
             rhoReflectivePresentation.toReflectivePresentationDecl
             ).processSort) = [] := by
   unfold costStaticCollectionTypingChoices
-  rw [rho_decodeCostStaticTypeExpr_flip_process_eq_none]
+  rw [rho_costStaticTypeDecode_flip_process_eq_none]
 
 /-- Source-facing form of
 `rho_costStaticCollectionTypingChoices_flip_process_eq_nil`. -/
@@ -89,8 +95,8 @@ theorem rho_costStaticCollectionTypingChoices_flip_mappedProcess_eq_nil
   cases color <;>
     simp [costStaticReflectivePresentationDecl_eq_map,
       ReflectionExtension.mapReflectivePresentation,
-      rhoReflectivePresentation, CostStaticColor.symbols,
-      costBaseStaticSymbols, costBasePresentationSymbols,
+      rhoReflectivePresentation, CostStaticColor.symbols, CostStaticColor.symbolsOf,
+      costBaseStaticSymbols, costBaseLanguageDefSymbolMap,
       costWrappedStaticSymbols, mapTypeExpr, interacting]
 
 /-- A collection that is being planned at the rho process type always has a
@@ -191,7 +197,7 @@ theorem CostStaticRegionNode.stopped_canonicalFrame_of_probeCollapse
     rhoReflectivePresentation node.targetBound.length 0 ordinaryCollapse
   rw [CostStaticRegionNode.canonicalizeReifiedTargetFrame_eq_map_sourceCanonicalize
     node environment, reifiedFrame, keyedCollapse]
-  simp [mapPattern, CostStaticBinderThinning.thickenAmbientBVars]
+  simp [mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar]
 
 namespace RhoCollapsingLeafExposure
 
@@ -300,29 +306,8 @@ noncomputable def stoppedProbeCollapseOfCloseSmaller
     (boundarySupport :
       state.certified.typed.boundary.targetSupport = available)
     (boundaryType : state.certified.typed.boundary.targetType = type)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftPattern + sizeOf rightPattern →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType)) :
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftPattern + sizeOf rightPattern)) :
     RhoCollapsingLeafExposure leftView.node leftView.children right := by
   have boundaryWellSorted : ReflectiveWellSorted.OpenPatternWellSorted
       rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
@@ -436,29 +421,8 @@ noncomputable def stoppedProbeCollapseSourceVariableOfCloseSmaller
             rhoReflectivePresentation)
           (.fvar name))
     (boundaryType : state.certified.typed.boundary.targetType = type)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftPattern + sizeOf (Pattern.fvar name) →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType)) :
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftPattern + sizeOf (Pattern.fvar name))) :
     RhoCollapsingLeafExposure leftView.node leftView.children right := by
   have boundaryWellSorted : ReflectiveWellSorted.OpenPatternWellSorted
       rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
@@ -480,7 +444,7 @@ noncomputable def stoppedProbeCollapseSourceVariableOfCloseSmaller
     refine ⟨⟨WellSorted.HasType.fvar ?_, rfl, rfl, rfl⟩, ?_⟩
     · simpa only [boundaryType] using nameLookup
     · intro declaration _declarationMembership
-      rfl
+      simp
   have boundaryMember : state.certified.typed ∈
       leftView.node.plan.boundaryTable.entries :=
     entryEmbedding.subset (by simp)
@@ -567,29 +531,8 @@ noncomputable def leftStoppedProbeCollapseOfCloseSmaller
     (boundarySupport :
       state.certified.typed.boundary.targetSupport = available)
     (boundaryType : state.certified.typed.boundary.targetType = type)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftPattern + sizeOf rightPattern →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType)) :
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftPattern + sizeOf rightPattern)) :
     RhoCanonicalStaticPairSemanticCut declarationColor left right
       (.leftCollapsing color leftView collapsing) :=
   .leftEnclosing leftView collapsing
@@ -638,29 +581,8 @@ noncomputable def rightStoppedProbeCollapseOfCloseSmaller
     (boundarySupport :
       state.certified.typed.boundary.targetSupport = available)
     (boundaryType : state.certified.typed.boundary.targetType = type)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftPattern + sizeOf rightPattern →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType)) :
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftPattern + sizeOf rightPattern)) :
     RhoCanonicalStaticPairSemanticCut declarationColor left right
       (.rightCollapsing color rightView collapsing) :=
   .rightEnclosing rightView collapsing
@@ -718,29 +640,8 @@ noncomputable def leftStoppedProbeCollapseSourceVariableOfCloseSmaller
             rhoReflectivePresentation)
           (.fvar name))
     (boundaryType : state.certified.typed.boundary.targetType = type)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf leftPattern + sizeOf (Pattern.fvar name) →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType)) :
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf leftPattern + sizeOf (Pattern.fvar name))) :
     RhoCanonicalStaticPairSemanticCut declarationColor left right
       (.leftCollapsing color leftView collapsing) :=
   .leftEnclosing leftView collapsing
@@ -787,29 +688,8 @@ noncomputable def rightStoppedProbeCollapseSourceVariableOfCloseSmaller
             rhoReflectivePresentation)
           (.fvar name))
     (boundaryType : state.certified.typed.boundary.targetType = type)
-    (closeSmaller :
-      ∀ {childAvailable childOuter : List TypeExpr}
-        {leftChild rightChild : Pattern} {childType : TypeExpr},
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType leftChild →
-        ReflectiveWellSorted.OpenPatternWellSorted
-            rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
-            targetFree childAvailable childType rightChild →
-        canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            leftChild =
-          canonicalize
-            (costStaticReflectivePresentationDecl rhoCIGSLT declarationColor
-              rhoReflectivePresentation)
-            rightChild →
-        sizeOf leftChild + sizeOf rightChild <
-          sizeOf (Pattern.fvar name) + sizeOf rightPattern →
-        rhoCanonicalRecursiveTypeDomain.Admissible childType →
-        Nonempty (CostCanonicalPairElaboration rhoCIGSLT
-          rhoHereditaryNormalizationKernel targetFree childAvailable
-          childOuter leftChild rightChild childType)) :
+    (closeSmaller : RhoPairCloseSmaller declarationColor targetFree
+      (sizeOf (Pattern.fvar name) + sizeOf rightPattern)) :
     RhoCanonicalStaticPairSemanticCut declarationColor left right
       (.rightCollapsing color rightView collapsing) :=
   .rightEnclosing rightView collapsing

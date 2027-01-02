@@ -1,23 +1,25 @@
 /-
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.Basic
-import Mathlib.MeasureTheory.Measure.Continuity
-import Mathlib.MeasureTheory.Measure.OuterMeasure
-import Mathlib.MeasureTheory.Measure.Module
-import Mathlib.MeasureTheory.Measure.CompleteLattice
-import Mathlib.MeasureTheory.Measure.Sum
-import Mathlib.MeasureTheory.Measure.Filter
-import Mathlib.MeasureTheory.Measure.Interval
-import Mathlib.MeasureTheory.OuterMeasure.Basic
-import Mathlib.MeasureTheory.OuterMeasure.OfAddContent
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.AddContent
-import Mathlib.MeasureTheory.SetAlgebra
-import Mathlib.MeasureTheory.SetSemiring
-import Mathlib.MeasureTheory.PiSystem
+module
+
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mathlib.MeasureTheory.OuterMeasure.Basic
+public import Mathlib.MeasureTheory.OuterMeasure.OfAddContent
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.AddContent
+public import Mathlib.MeasureTheory.SetAlgebra
+public import Mathlib.MeasureTheory.SetSemiring
+public import Mathlib.MeasureTheory.PiSystem
 
 /-!
 # Billingsley Chapter 1, Section 3: Existence and Extension
@@ -40,6 +42,8 @@ We present the key results following Billingsley's exposition.
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 3][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 

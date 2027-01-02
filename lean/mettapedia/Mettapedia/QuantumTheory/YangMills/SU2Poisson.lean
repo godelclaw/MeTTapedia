@@ -62,10 +62,12 @@ private lemma ne (hr : 0 ≤ r) (hr' : r < 1) (x y : SU2) :
 theorem continuous_step (hr : 0 ≤ r) (hr' : r < 1) :
     Continuous (fun p : SU2 × SU2 => step r A p.1 p.2) := by
   unfold step density
-  refine Continuous.div ?_ ?_ ?_
-  · fun_prop
-  · fun_prop
-  · exact fun p => ne A hr hr' p.1 p.2
+  have hx : Continuous (fun p : SU2 × SU2 => r • A (quaternion p.1)) :=
+    (A.continuous.comp (continuous_quaternion.comp continuous_fst)).const_smul r
+  have hy : Continuous (fun p : SU2 × SU2 => quaternion p.2) :=
+    continuous_quaternion.comp continuous_snd
+  exact (continuous_const.sub (hx.norm.pow 2)).div (((hx.sub hy).norm.pow 2).pow 2)
+    (fun p => ne A hr hr' p.1 p.2)
 
 theorem pos (hr : 0 ≤ r) (hr' : r < 1) (x y : SU2) : 0 < step r A x y :=
   div_pos (sub_pos.mpr (by nlinarith [inside A hr hr' x,norm_nonneg (r • A (quaternion x))]))
@@ -115,11 +117,17 @@ theorem compose (hr : 0 ≤ r) (hr' : r < 1) (hs : 0 ≤ s) (hs' : s < 1)
     exact (mul_le_of_le_one_right hs.le hy).trans_lt hs'
   have hc : ContinuousOn (fun y : ℍ => density (s • y) w) (Metric.closedBall 0 1) := by
     unfold density
-    refine ContinuousOn.div (by fun_prop) (by fun_prop) ?_
+    have h : Continuous (fun y : ℍ => s • y) := continuous_id.const_smul s
+    have h₁ : Continuous (fun y : ℍ => 1 - ‖s • y‖^2) := continuous_const.sub (h.norm.pow 2)
+    have h₂ : Continuous (fun y : ℍ => (‖s • y - w‖^2)^2) :=
+       ((h.sub continuous_const).norm.pow 2).pow 2
+    refine ContinuousOn.div h₁.continuousOn h₂.continuousOn ?_
     intro y hy
-    refine pow_ne_zero _ (pow_ne_zero _ (norm_ne_zero_iff.mpr (sub_ne_zero.mpr ?_)))
-    intro h
-    exact (hi (show ‖y‖ ≤ 1 by simpa using hy)).ne (by rw [h,hw])
+    have hne : s • y - w ≠ 0 := by
+      refine sub_ne_zero.mpr ?_
+      intro h
+      exact (hi (show ‖y‖ ≤ 1 by simpa using hy)).ne (by rw [h,hw])
+    exact pow_ne_zero 2 (pow_ne_zero 2 (norm_ne_zero_iff.mpr hne))
   have ht := reproduce axes volume continuous_quaternion norm_quaternion
     (fun _ hx => normalized hx) hc (fun _ hy => flat_scaled axes hs (hi hy.le) hw)
     (inside A hr hr' x)

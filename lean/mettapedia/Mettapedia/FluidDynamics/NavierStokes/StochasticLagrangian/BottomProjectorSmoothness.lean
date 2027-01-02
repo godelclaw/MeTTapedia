@@ -61,8 +61,9 @@ theorem contDiffAt_thirdEigenvalue (hS : ContDiffAt ℝ n (fun y ↦ (S y).1) x)
   apply Mettapedia.Analysis.contDiffAt_of_simple_implicit_root
     (f := fun p : E × ℝ ↦ characteristicValue (S p.1).1 p.2)
     (c := spectralWidth (S x) * bottomGap (S x))
-  · exact contDiff_characteristicValue.contDiffAt.comp (x, thirdEigenvalue (S x))
+  · have h := contDiff_characteristicValue.contDiffAt.comp (x, thirdEigenvalue (S x))
       ((hS.comp (x, thirdEigenvalue (S x)) contDiffAt_fst).prodMk contDiffAt_snd)
+    exact h
   · exact hn
   · exact lipschitzWith_thirdEigenvalue.continuous.continuousAt.comp hc
   · exact Filter.Eventually.of_forall (fun y ↦ characteristicValue_bottom_eq_zero (S y))

@@ -1,4 +1,4 @@
-!(import! &self ../../../lean/externals/PeTTa/lib/lib_he)
+!(import! &self lib/lib_he)
 
 ; =============================================================================
 ; kernel_signature_lf_ind_params_v0.metta
@@ -35,7 +35,7 @@
 ;   Indexed families (Vec/Id generated from DInd) remain out of scope here.
 ;
 ; Run:
-;   lean/externals/CeTTa/cetta kernel_signature_lf_ind_params_v0.metta
+;   cetta kernel_signature_lf_ind_params_v0.metta
 ; =============================================================================
 
 ; ---------- list helpers -----------------------------------------------------

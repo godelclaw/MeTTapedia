@@ -1,10 +1,47 @@
-import Mathlib.Algebra.Order.Quantale
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
-import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+module
+
+public import Mettapedia.Data.List.OptionMapM
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Algebra.Order.Quantale
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+
+import all Mettapedia.Data.List.OptionMapM
+import all Mettapedia.Algebra.QuantaleWeakness
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+import all Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+import all Mettapedia.Languages.ProcessCalculi.Common.Common
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+import all Mettapedia.Languages.MeTTa.HE.Eval
+import all Mettapedia.Languages.MeTTa.HE.EvalSpec
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.Languages.MeTTa.HE.TypeCheck
+import all Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Languages.MeTTa.HE.Space
+import all Mettapedia.Languages.MeTTa.HE.Types
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.Languages.MeTTa.HE.Matching
+import all Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+import all Mettapedia.GSLT.LanguageDef.FiniteGraphCompletionCacheCompilation
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+public section
+set_option maxHeartbeats 600000
 
 /-!
 # Rhometta Reduction Layer
@@ -773,6 +810,26 @@ theorem decodeWrappedValues?_map_wrappedValue :
       simp [decodeWrappedValues?, decodeWrappedValue?_wrappedValue,
         decodeWrappedValues?_map_wrappedValue xs]
 
+private theorem decodeWrappedValues_eq_mapM (ps : List Pattern) :
+    decodeWrappedValues? ps = ps.mapM decodeWrappedValue? := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih => simp only [decodeWrappedValues?, List.mapM_cons, ih]
+
+/-- Successful wrapper decoding identifies the original list in order,
+including repeated occurrences of the same value. -/
+theorem decodeWrappedValues?_eq_some_iff {ps : List Pattern} {xs : List Atom} :
+    decodeWrappedValues? ps = some xs ↔ ps = xs.map wrappedValue := by
+  constructor
+  · intro decoded
+    rw [decodeWrappedValues_eq_mapM] at decoded
+    have readback := Mettapedia.Data.List.option_mapM_projection
+      decodeWrappedValue? ps xs id wrappedValue decoded
+      (fun _ _ accepted => (eq_wrappedValue_of_decodeWrappedValue_eq_some accepted).symm)
+    simpa using readback.symm
+  · rintro rfl
+    exact decodeWrappedValues?_map_wrappedValue xs
+
 private theorem patternToAtoms?_eq_of_pointwise
     {ps qs : List Pattern}
     (hlen : ps.length = qs.length)
@@ -1077,7 +1134,7 @@ private theorem scHashBag_cons_cong2 {a b : Pattern} {rest rest' : List Pattern}
 mutual
 /-- Patterns free of any `hashSet` collection — the fragment on which
 `stripSCWrappers` is structurally sound (it collapses `hashSet`s without an SC law). -/
-private def NoHashSet : Pattern → Prop
+def NoHashSet : Pattern → Prop
   | .bvar _ => True
   | .fvar _ => True
   | .apply _ args => NoHashSetList args
@@ -1358,6 +1415,150 @@ private theorem strippedNonZeroElems_perm
     (List.Perm.filter (p := fun e => e ≠ .apply "PZero" [])
       (hperm.map stripSCWrappers))
 
+private theorem strip_parallel_collection {kind : CollType}
+    (parallel : kind = .hashBag ∨ kind = .hashSet) (elems : List Pattern) :
+    stripSCWrappers (.collection kind elems none) =
+      (match strippedNonZeroElems elems with
+      | [] => .apply "PZero" []
+      | [p] => p
+      | _ => .collection kind (strippedNonZeroElems elems) none) := by
+  rcases parallel with rfl | rfl <;> simp only [stripSCWrappers, strippedNonZeroElems]
+
+private theorem stripSCWrappersList_measure_sum (measure : Pattern → Nat)
+    {ps : List Pattern} (hpoint : ∀ p ∈ ps, measure (stripSCWrappers p) = measure p) :
+    ((stripSCWrappersList ps).map measure).sum = (ps.map measure).sum := by
+  rw [stripSCWrappersList_eq_map, List.map_map]
+  exact congrArg List.sum (List.map_congr_left hpoint)
+
+private theorem measure_filter_nonzero_sum (measure : Pattern → Nat)
+    (zero : measure (.apply "PZero" []) = 0) (ps : List Pattern) :
+    ((ps.filter (fun p => decide (p ≠ .apply "PZero" []))).map measure).sum =
+      (ps.map measure).sum := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+      simp only [ne_eq, decide_not] at ih
+      by_cases unit : p = .apply "PZero" []
+      · simp [unit, zero, ih]
+      · simp [unit, ih]
+
+/-- An additive collection measure is preserved by removing its neutral unit
+and unwrapping a singleton. The element checks retain each occurrence. -/
+private theorem stripSCWrappers_measure_collection (measure : Pattern → Nat)
+    (zero : measure (.apply "PZero" []) = 0)
+    (collection : ∀ kind elems guard,
+      measure (.collection kind elems guard) = (elems.map measure).sum)
+    (kind : CollType) (elems : List Pattern) (guard : Option String)
+    (hpoint : ∀ p ∈ elems, measure (stripSCWrappers p) = measure p) :
+    measure (stripSCWrappers (.collection kind elems guard)) =
+      measure (.collection kind elems guard) := by
+  rw [collection]
+  have total := stripSCWrappersList_measure_sum measure hpoint
+  have closed {kind : CollType} (parallel : kind = .hashBag ∨ kind = .hashSet) :
+      measure (stripSCWrappers (.collection kind elems none)) = (elems.map measure).sum := by
+    rw [strip_parallel_collection parallel]
+    have filtered : ((strippedNonZeroElems elems).map measure).sum = (elems.map measure).sum := by
+      unfold strippedNonZeroElems
+      rw [measure_filter_nonzero_sum measure zero, total]
+    cases retained : strippedNonZeroElems elems with
+    | nil => simpa [retained, zero] using filtered
+    | cons first rest =>
+        cases rest with
+        | nil => simpa [retained] using filtered
+        | cons next rest => simpa [retained, collection] using filtered
+  cases guard with
+  | some g => cases kind <;> simpa [stripSCWrappers, collection] using total
+  | none =>
+      cases kind with
+      | vec => simpa [stripSCWrappers, collection] using total
+      | hashBag => exact closed (.inl rfl)
+      | hashSet => exact closed (.inr rfl)
+
+/-- A closed parallel collection exposes an application precisely when its
+nonzero elements consist of that application alone. -/
+private theorem strip_parallel_eq_apply_iff {kind : CollType}
+    (parallel : kind = .hashBag ∨ kind = .hashSet)
+    {elems : List Pattern} {label : String} {args : List Pattern}
+    (named : label ≠ "PZero") :
+    stripSCWrappers (.collection kind elems none) = .apply label args ↔
+      strippedNonZeroElems elems = [.apply label args] := by
+  rw [strip_parallel_collection parallel]
+  cases strippedNonZeroElems elems with
+  | nil => simp [Ne.symm named]
+  | cons head tail =>
+      cases tail <;> simp
+
+private theorem atomToPattern_named (atom : Atom) :
+    ∃ label args, atomToPattern atom = .apply label args ∧ label ≠ "PZero" := by
+  cases atom
+  case grounded value =>
+    cases value
+    case int integer => cases integer <;> simp [atomToPattern, groundedValueToPattern]
+    case bool boolean => cases boolean <;> simp [atomToPattern, groundedValueToPattern]
+    all_goals simp [atomToPattern, groundedValueToPattern]
+  all_goals simp [atomToPattern]
+
+private theorem decode_parallel_eq_of_perm
+    (read : List Pattern → Option Atom) (encode : Atom → Pattern)
+    (observes : ∀ elems value, read elems = some value ↔
+      strippedNonZeroElems elems = [encode value])
+    {left right : List Pattern} (arranged : left.Perm right) :
+    read left = read right := by
+  apply Option.ext
+  intro value
+  rw [observes, observes]
+  have related := strippedNonZeroElems_perm arranged
+  exact ⟨fun h => (h ▸ related).singleton_eq.symm, fun h => (h ▸ related).eq_singleton⟩
+
+/-- Pointwise alignment of nonzero tests and a relation between retained
+elements yields that same relation after administrative units are erased. -/
+private theorem strippedNonZeroElems_forall₂ {rel : Pattern → Pattern → Prop}
+    {left right : List Pattern}
+    (aligned : List.Forall₂ (fun p q =>
+      (stripSCWrappers p = .apply "PZero" [] ↔ stripSCWrappers q = .apply "PZero" []) ∧
+        rel (stripSCWrappers p) (stripSCWrappers q)) left right) :
+    List.Forall₂ rel (strippedNonZeroElems left) (strippedNonZeroElems right) := by
+  induction aligned with
+  | nil => exact .nil
+  | @cons p q left right heads tails ih =>
+      by_cases unit : stripSCWrappers p = .apply "PZero" []
+      · have unit' := heads.1.mp unit
+        simpa [strippedNonZeroElems, stripSCWrappersList, unit, unit'] using ih
+      · have unit' := heads.1.not.mp unit
+        simpa [strippedNonZeroElems, stripSCWrappersList, unit, unit'] using
+          List.Forall₂.cons heads.2 ih
+
+private theorem strippedNonZeroElems_singleton_iff_of_pointwise
+    {left right : List Pattern} {witness : Pattern}
+    (size : left.length = right.length)
+    (unit : ∀ i (h₁ : i < left.length) (h₂ : i < right.length),
+      stripSCWrappers (left.get ⟨i, h₁⟩) = .apply "PZero" [] ↔
+        stripSCWrappers (right.get ⟨i, h₂⟩) = .apply "PZero" [])
+    (observes : ∀ i (h₁ : i < left.length) (h₂ : i < right.length),
+      stripSCWrappers (left.get ⟨i, h₁⟩) = witness ↔
+        stripSCWrappers (right.get ⟨i, h₂⟩) = witness) :
+    strippedNonZeroElems left = [witness] ↔ strippedNonZeroElems right = [witness] := by
+  have retained : List.Forall₂ (fun p q => p = witness ↔ q = witness)
+      (strippedNonZeroElems left) (strippedNonZeroElems right) :=
+    strippedNonZeroElems_forall₂
+      (List.forall₂_of_length_eq_of_get size
+        (fun i h₁ h₂ => ⟨unit i h₁ h₂, observes i h₁ h₂⟩))
+  constructor
+  · intro singleton
+    rw [singleton] at retained
+    obtain ⟨p, ps, agrees, rest, eq⟩ := List.forall₂_cons_left_iff.mp retained
+    rw [eq, agrees.mp rfl, List.forall₂_nil_left_iff.mp rest]
+  · intro singleton
+    rw [singleton] at retained
+    obtain ⟨p, ps, agrees, rest, eq⟩ := List.forall₂_cons_right_iff.mp retained
+    rw [eq, agrees.mpr rfl, List.forall₂_nil_right_iff.mp rest]
+
+/-- Multiplicity survives erasing units in a closed parallel collection. -/
+example :
+    scDecodeWrappedValue? (.collection .hashBag
+      [wrappedValue (.symbol "value"), wrappedValue (.symbol "value")] none) = none := by
+  rfl
+
 private theorem strippedNonZeroElems_eq_nil_iff_all_zero
     {elems : List Pattern} :
     strippedNonZeroElems elems = [] ↔
@@ -1373,51 +1574,12 @@ private theorem strippedNonZeroElems_eq_nil_of_pointwise_zero
         stripSCWrappers (qs.get ⟨i, h₂⟩) = .apply "PZero" [])
     (hqs : strippedNonZeroElems qs = []) :
     strippedNonZeroElems ps = [] := by
-  induction ps generalizing qs with
-  | nil =>
-      cases qs with
-      | nil =>
-          rfl
-      | cons q qs =>
-          simp at hlen
-  | cons p ps ih =>
-      cases qs with
-      | nil =>
-          simp at hlen
-      | cons q qs =>
-          have hpqzero :
-              stripSCWrappers p = .apply "PZero" [] ↔
-                stripSCWrappers q = .apply "PZero" [] :=
-            hzero 0 (Nat.zero_lt_succ _) (Nat.zero_lt_succ _)
-          have hqzero : stripSCWrappers q = .apply "PZero" [] := by
-            by_contra hqnonzero
-            unfold strippedNonZeroElems at hqs
-            simp [stripSCWrappersList, hqnonzero] at hqs
-          have hpzero : stripSCWrappers p = .apply "PZero" [] :=
-            hpqzero.mpr hqzero
-          have hlen_tail : ps.length = qs.length := by
-            simpa using Nat.succ.inj hlen
-          have hzero_tail :
-              ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-                stripSCWrappers (ps.get ⟨i, h₁⟩) = .apply "PZero" [] ↔
-                  stripSCWrappers (qs.get ⟨i, h₂⟩) = .apply "PZero" [] := by
-            intro i h₁ h₂
-            simpa using hzero (i + 1) (Nat.succ_lt_succ h₁) (Nat.succ_lt_succ h₂)
-          have hqs_tail : strippedNonZeroElems qs = [] := by
-            have hqs_all :
-                ∀ e ∈ stripSCWrappersList qs, e = .apply "PZero" [] := by
-              unfold strippedNonZeroElems at hqs
-              simp [stripSCWrappersList, hqzero] at hqs
-              exact hqs
-            exact strippedNonZeroElems_eq_nil_iff_all_zero.mpr hqs_all
-          have hps_tail : strippedNonZeroElems ps = [] :=
-            ih hlen_tail hzero_tail hqs_tail
-          have hps_all :
-              ∀ e ∈ stripSCWrappersList ps, e = .apply "PZero" [] :=
-            strippedNonZeroElems_eq_nil_iff_all_zero.mp hps_tail
-          unfold strippedNonZeroElems
-          simp [stripSCWrappersList, hpzero]
-          exact hps_all
+  have related := strippedNonZeroElems_forall₂
+    (rel := fun p q => p = .apply "PZero" [] ↔ q = .apply "PZero" [])
+    (List.forall₂_of_length_eq_of_get hlen (fun i h₁ h₂ => ⟨hzero i h₁ h₂, hzero i h₁ h₂⟩))
+  have size := related.length_eq
+  rw [hqs] at size
+  exact List.length_eq_zero_iff.mp size
 
 private theorem strippedNonZeroElems_eq_nil_iff_of_pointwise_zero
     {ps qs : List Pattern}
@@ -1510,96 +1672,6 @@ private theorem stripSCWrappers_hashSet_eq_zero_iff_of_pointwise
     stripSCWrappers_hashSet_eq_zero_iff]
   exact strippedNonZeroElems_eq_nil_iff_of_pointwise_zero hlen hzero
 
-private theorem strippedNonZeroElems_eq_singleton_deferred_of_pointwise
-    {ps qs : List Pattern} {payload : Atom}
-    (hlen : ps.length = qs.length)
-    (hzero : ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-      stripSCWrappers (ps.get ⟨i, h₁⟩) = .apply "PZero" [] ↔
-        stripSCWrappers (qs.get ⟨i, h₂⟩) = .apply "PZero" [])
-    (hdefer : ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-      stripSCWrappers (ps.get ⟨i, h₁⟩) = deferredPayload payload ↔
-        stripSCWrappers (qs.get ⟨i, h₂⟩) = deferredPayload payload)
-    (hps : strippedNonZeroElems ps = [deferredPayload payload]) :
-    strippedNonZeroElems qs = [deferredPayload payload] := by
-  induction ps generalizing qs with
-  | nil =>
-      cases qs with
-      | nil =>
-          unfold strippedNonZeroElems at hps
-          simp [stripSCWrappersList] at hps
-      | cons q qs =>
-          simp at hlen
-  | cons p ps ih =>
-      cases qs with
-      | nil =>
-          simp at hlen
-      | cons q qs =>
-          have hpqzero :
-              stripSCWrappers p = .apply "PZero" [] ↔
-                stripSCWrappers q = .apply "PZero" [] :=
-            hzero 0 (Nat.zero_lt_succ _) (Nat.zero_lt_succ _)
-          have hpqdefer :
-              stripSCWrappers p = deferredPayload payload ↔
-                stripSCWrappers q = deferredPayload payload :=
-            hdefer 0 (Nat.zero_lt_succ _) (Nat.zero_lt_succ _)
-          have hlen_tail : ps.length = qs.length := by
-            simpa using Nat.succ.inj hlen
-          have hzero_tail :
-              ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-                stripSCWrappers (ps.get ⟨i, h₁⟩) = .apply "PZero" [] ↔
-                  stripSCWrappers (qs.get ⟨i, h₂⟩) = .apply "PZero" [] := by
-            intro i h₁ h₂
-            simpa using hzero (i + 1) (Nat.succ_lt_succ h₁) (Nat.succ_lt_succ h₂)
-          have hdefer_tail :
-              ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-                stripSCWrappers (ps.get ⟨i, h₁⟩) = deferredPayload payload ↔
-                  stripSCWrappers (qs.get ⟨i, h₂⟩) = deferredPayload payload := by
-            intro i h₁ h₂
-            simpa using hdefer (i + 1) (Nat.succ_lt_succ h₁) (Nat.succ_lt_succ h₂)
-          by_cases hpzero : stripSCWrappers p = .apply "PZero" []
-          · have hqzero : stripSCWrappers q = .apply "PZero" [] :=
-              hpqzero.mp hpzero
-            have hps_tail : strippedNonZeroElems ps = [deferredPayload payload] := by
-              simpa [strippedNonZeroElems, stripSCWrappersList, hpzero] using hps
-            have hqs_tail : strippedNonZeroElems qs = [deferredPayload payload] :=
-              ih hlen_tail hzero_tail hdefer_tail hps_tail
-            simpa [strippedNonZeroElems, stripSCWrappersList, hqzero] using hqs_tail
-          · have hpdefer : stripSCWrappers p = deferredPayload payload := by
-              unfold strippedNonZeroElems at hps
-              simp [stripSCWrappersList, hpzero] at hps
-              exact hps.1
-            have hqdefer : stripSCWrappers q = deferredPayload payload :=
-              hpqdefer.mp hpdefer
-            have hps_tail_nil : strippedNonZeroElems ps = [] := by
-              unfold strippedNonZeroElems at hps ⊢
-              simp [stripSCWrappersList, hpzero] at hps
-              exact strippedNonZeroElems_eq_nil_iff_all_zero.mpr hps.2
-            have hqs_tail_nil : strippedNonZeroElems qs = [] :=
-              (strippedNonZeroElems_eq_nil_iff_of_pointwise_zero
-                hlen_tail hzero_tail).mp hps_tail_nil
-            unfold strippedNonZeroElems
-            simp [stripSCWrappersList, hqdefer, deferredPayload]
-            exact strippedNonZeroElems_eq_nil_iff_all_zero.mp hqs_tail_nil
-
-private theorem strippedNonZeroElems_eq_singleton_deferred_iff_of_pointwise
-    {ps qs : List Pattern} {payload : Atom}
-    (hlen : ps.length = qs.length)
-    (hzero : ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-      stripSCWrappers (ps.get ⟨i, h₁⟩) = .apply "PZero" [] ↔
-        stripSCWrappers (qs.get ⟨i, h₂⟩) = .apply "PZero" [])
-    (hdefer : ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-      stripSCWrappers (ps.get ⟨i, h₁⟩) = deferredPayload payload ↔
-        stripSCWrappers (qs.get ⟨i, h₂⟩) = deferredPayload payload) :
-    strippedNonZeroElems ps = [deferredPayload payload] ↔
-      strippedNonZeroElems qs = [deferredPayload payload] := by
-  constructor
-  · exact strippedNonZeroElems_eq_singleton_deferred_of_pointwise
-      hlen hzero hdefer
-  · exact strippedNonZeroElems_eq_singleton_deferred_of_pointwise
-      (ps := qs) (qs := ps) hlen.symm
-      (fun i hq hp => (hzero i hp hq).symm)
-      (fun i hq hp => (hdefer i hp hq).symm)
-
 private theorem scDecodeAtom_atomToPattern (a : Atom) :
     scDecodeAtom? (atomToPattern a) = some a := by
   simp [scDecodeAtom?, stripSCWrappers_atomToPattern,
@@ -1658,203 +1730,53 @@ private theorem scDecodeAtom_eq_some_iff_strip_eq_atomToPattern
     rw [hstrip]
     exact patternToAtom_atomToPattern a
 
+private theorem scDecodeAtom_parallel_some_iff
+    {kind : CollType} (parallel : kind = .hashBag ∨ kind = .hashSet)
+    {elems : List Pattern} {a : Atom} :
+    scDecodeAtom? (.collection kind elems none) = some a ↔
+      strippedNonZeroElems elems = [atomToPattern a] := by
+  rw [scDecodeAtom_eq_some_iff_strip_eq_atomToPattern]
+  obtain ⟨label, args, code, named⟩ := atomToPattern_named a
+  rw [code]
+  exact strip_parallel_eq_apply_iff parallel named
+
 private theorem scDecodeAtom_hashBag_of_strippedNonZeroElems
     {elems : List Pattern} {a : Atom}
     (h : strippedNonZeroElems elems = [atomToPattern a]) :
     scDecodeAtom? (.collection .hashBag elems none) = some a := by
-  unfold strippedNonZeroElems at h
-  have h' :
-      List.filter (fun e => !decide (e = .apply "PZero" []))
-        (stripSCWrappersList elems) = [atomToPattern a] := by
-    simpa using h
-  unfold scDecodeAtom?
-  simp [stripSCWrappers]
-  rw [h']
-  exact patternToAtom_atomToPattern a
+  exact (scDecodeAtom_parallel_some_iff (Or.inl rfl)).mpr h
 
 private theorem strippedNonZeroElems_eq_singleton_of_scDecodeAtom_hashBag
     {elems : List Pattern} {a : Atom}
     (h : scDecodeAtom? (.collection .hashBag elems none) = some a) :
     strippedNonZeroElems elems = [atomToPattern a] := by
-  cases hshape : strippedNonZeroElems elems with
-  | nil =>
-      have hshape' :
-          List.filter (fun e => decide (e ≠ .apply "PZero" []))
-            (stripSCWrappersList elems) = [] := by
-        simpa [strippedNonZeroElems] using hshape
-      unfold scDecodeAtom? at h
-      unfold stripSCWrappers at h
-      rw [hshape'] at h
-      simp [patternToAtom?] at h
-  | cons e es =>
-      cases es with
-      | nil =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = [e] := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold scDecodeAtom? at h
-          unfold stripSCWrappers at h
-          rw [hshape'] at h
-          have he : patternToAtom? e = some a := by
-            simpa using h
-          have heq : atomToPattern a = e :=
-            atomToPattern_of_patternToAtom?_eq_some e a he
-          simp [heq] at hshape ⊢
-      | cons e' es' =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = e :: e' :: es' := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold scDecodeAtom? at h
-          unfold stripSCWrappers at h
-          rw [hshape'] at h
-          simp [patternToAtom?] at h
+  exact (scDecodeAtom_parallel_some_iff (Or.inl rfl)).mp h
 
 private theorem scDecodeAtom_hashSet_of_strippedNonZeroElems
     {elems : List Pattern} {a : Atom}
     (h : strippedNonZeroElems elems = [atomToPattern a]) :
     scDecodeAtom? (.collection .hashSet elems none) = some a := by
-  unfold strippedNonZeroElems at h
-  have h' :
-      List.filter (fun e => !decide (e = .apply "PZero" []))
-        (stripSCWrappersList elems) = [atomToPattern a] := by
-    simpa using h
-  unfold scDecodeAtom?
-  simp [stripSCWrappers]
-  rw [h']
-  exact patternToAtom_atomToPattern a
+  exact (scDecodeAtom_parallel_some_iff (Or.inr rfl)).mpr h
 
 private theorem strippedNonZeroElems_eq_singleton_of_scDecodeAtom_hashSet
     {elems : List Pattern} {a : Atom}
     (h : scDecodeAtom? (.collection .hashSet elems none) = some a) :
     strippedNonZeroElems elems = [atomToPattern a] := by
-  cases hshape : strippedNonZeroElems elems with
-  | nil =>
-      have hshape' :
-          List.filter (fun e => decide (e ≠ .apply "PZero" []))
-            (stripSCWrappersList elems) = [] := by
-        simpa [strippedNonZeroElems] using hshape
-      unfold scDecodeAtom? at h
-      unfold stripSCWrappers at h
-      rw [hshape'] at h
-      simp [patternToAtom?] at h
-  | cons e es =>
-      cases es with
-      | nil =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = [e] := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold scDecodeAtom? at h
-          unfold stripSCWrappers at h
-          rw [hshape'] at h
-          have he : patternToAtom? e = some a := by
-            simpa using h
-          have heq : atomToPattern a = e :=
-            atomToPattern_of_patternToAtom?_eq_some e a he
-          simp [heq] at hshape ⊢
-      | cons e' es' =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = e :: e' :: es' := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold scDecodeAtom? at h
-          unfold stripSCWrappers at h
-          rw [hshape'] at h
-          simp [patternToAtom?] at h
+  exact (scDecodeAtom_parallel_some_iff (Or.inr rfl)).mp h
 
 private theorem scDecodeAtom_hashBag_eq_of_perm
     {elems₁ elems₂ : List Pattern} (hperm : elems₁.Perm elems₂) :
     scDecodeAtom? (.collection .hashBag elems₁ none) =
       scDecodeAtom? (.collection .hashBag elems₂ none) := by
-  cases h₁ : scDecodeAtom? (.collection .hashBag elems₁ none) with
-  | none =>
-      cases h₂ : scDecodeAtom? (.collection .hashBag elems₂ none) with
-      | none =>
-          rfl
-      | some a =>
-          have hs₂ : strippedNonZeroElems elems₂ = [atomToPattern a] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeAtom_hashBag h₂
-          have hsperm : (strippedNonZeroElems elems₁).Perm [atomToPattern a] := by
-            simpa [hs₂] using strippedNonZeroElems_perm hperm
-          have hs₁ : strippedNonZeroElems elems₁ = [atomToPattern a] := by
-            simp at hsperm
-            exact hsperm
-          have hsome :
-              scDecodeAtom? (.collection .hashBag elems₁ none) = some a :=
-            scDecodeAtom_hashBag_of_strippedNonZeroElems hs₁
-          rw [h₁] at hsome
-          cases hsome
-  | some a =>
-      have hs₁ : strippedNonZeroElems elems₁ = [atomToPattern a] :=
-        strippedNonZeroElems_eq_singleton_of_scDecodeAtom_hashBag h₁
-      cases h₂ : scDecodeAtom? (.collection .hashBag elems₂ none) with
-      | none =>
-          have hsperm : [atomToPattern a].Perm (strippedNonZeroElems elems₂) := by
-            simpa [hs₁] using strippedNonZeroElems_perm hperm
-          have hs₂ : strippedNonZeroElems elems₂ = [atomToPattern a] := by
-            simp at hsperm
-            symm
-            exact hsperm
-          have hsome :
-              scDecodeAtom? (.collection .hashBag elems₂ none) = some a :=
-            scDecodeAtom_hashBag_of_strippedNonZeroElems hs₂
-          rw [h₂] at hsome
-          cases hsome
-      | some b =>
-          have hs₂ : strippedNonZeroElems elems₂ = [atomToPattern b] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeAtom_hashBag h₂
-          have hsperm : [atomToPattern a].Perm [atomToPattern b] := by
-            simpa [hs₁, hs₂] using strippedNonZeroElems_perm hperm
-          simp at hsperm
-          exact congrArg some (atomToPattern_injective hsperm)
+  exact decode_parallel_eq_of_perm (fun elems => scDecodeAtom? (.collection .hashBag elems none))
+    atomToPattern (fun _ _ => (scDecodeAtom_parallel_some_iff (Or.inl rfl))) hperm
 
 private theorem scDecodeAtom_hashSet_eq_of_perm
     {elems₁ elems₂ : List Pattern} (hperm : elems₁.Perm elems₂) :
     scDecodeAtom? (.collection .hashSet elems₁ none) =
       scDecodeAtom? (.collection .hashSet elems₂ none) := by
-  cases h₁ : scDecodeAtom? (.collection .hashSet elems₁ none) with
-  | none =>
-      cases h₂ : scDecodeAtom? (.collection .hashSet elems₂ none) with
-      | none =>
-          rfl
-      | some a =>
-          have hs₂ : strippedNonZeroElems elems₂ = [atomToPattern a] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeAtom_hashSet h₂
-          have hsperm : (strippedNonZeroElems elems₁).Perm [atomToPattern a] := by
-            simpa [hs₂] using strippedNonZeroElems_perm hperm
-          have hs₁ : strippedNonZeroElems elems₁ = [atomToPattern a] := by
-            simp at hsperm
-            exact hsperm
-          have hsome :
-              scDecodeAtom? (.collection .hashSet elems₁ none) = some a :=
-            scDecodeAtom_hashSet_of_strippedNonZeroElems hs₁
-          rw [h₁] at hsome
-          cases hsome
-  | some a =>
-      have hs₁ : strippedNonZeroElems elems₁ = [atomToPattern a] :=
-        strippedNonZeroElems_eq_singleton_of_scDecodeAtom_hashSet h₁
-      cases h₂ : scDecodeAtom? (.collection .hashSet elems₂ none) with
-      | none =>
-          have hsperm : [atomToPattern a].Perm (strippedNonZeroElems elems₂) := by
-            simpa [hs₁] using strippedNonZeroElems_perm hperm
-          have hs₂ : strippedNonZeroElems elems₂ = [atomToPattern a] := by
-            simp at hsperm
-            symm
-            exact hsperm
-          have hsome :
-              scDecodeAtom? (.collection .hashSet elems₂ none) = some a :=
-            scDecodeAtom_hashSet_of_strippedNonZeroElems hs₂
-          rw [h₂] at hsome
-          cases hsome
-      | some b =>
-          have hs₂ : strippedNonZeroElems elems₂ = [atomToPattern b] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeAtom_hashSet h₂
-          have hsperm : [atomToPattern a].Perm [atomToPattern b] := by
-            simpa [hs₁, hs₂] using strippedNonZeroElems_perm hperm
-          simp at hsperm
-          exact congrArg some (atomToPattern_injective hsperm)
+  exact decode_parallel_eq_of_perm (fun elems => scDecodeAtom? (.collection .hashSet elems none))
+    atomToPattern (fun _ _ => (scDecodeAtom_parallel_some_iff (Or.inr rfl))) hperm
 
 private theorem scDecodeAtom_par_singleton (p : Pattern) :
     scDecodeAtom? (.collection .hashBag [p] none) = scDecodeAtom? p := by
@@ -2102,58 +2024,26 @@ private theorem scDecodeDeferredPayload_zero_right (payload : Atom) :
         some payload := by
   exact scDecodeDeferredPayload_deferredPayload payload
 
+private theorem scDecodeDeferredPayload_parallel_some_iff
+    {kind : CollType} (parallel : kind = .hashBag ∨ kind = .hashSet)
+    {elems : List Pattern} {payload : Atom} :
+    scDecodeDeferredPayload? (.collection kind elems none) = some payload ↔
+      strippedNonZeroElems elems = [deferredPayload payload] := by
+  rw [scDecodeDeferredPayload_eq_some_iff_strip_eq_deferredPayload]
+  unfold deferredPayload
+  exact strip_parallel_eq_apply_iff parallel (by decide)
+
 private theorem scDecodeDeferredPayload_hashBag_of_strippedNonZeroElems
     {elems : List Pattern} {payload : Atom}
     (h : strippedNonZeroElems elems = [deferredPayload payload]) :
     scDecodeDeferredPayload? (.collection .hashBag elems none) = some payload := by
-  unfold strippedNonZeroElems at h
-  have h' :
-      List.filter (fun e => !decide (e = .apply "PZero" []))
-        (stripSCWrappersList elems) = [deferredPayload payload] := by
-    simpa using h
-  unfold scDecodeDeferredPayload?
-  simp [stripSCWrappers]
-  rw [h']
-  simp [deferredPayload, patternToAtom_atomToPattern]
+  exact (scDecodeDeferredPayload_parallel_some_iff (Or.inl rfl)).mpr h
 
 private theorem strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashBag
     {elems : List Pattern} {payload : Atom}
     (h : scDecodeDeferredPayload? (.collection .hashBag elems none) = some payload) :
     strippedNonZeroElems elems = [deferredPayload payload] := by
-  have hstrip :
-      stripSCWrappers (.collection .hashBag elems none) = deferredPayload payload :=
-    stripSCWrappers_eq_deferredPayload_of_scDecodeDeferredPayload_eq_some h
-  cases hshape : strippedNonZeroElems elems with
-  | nil =>
-      have hshape' :
-          List.filter (fun e => decide (e ≠ .apply "PZero" []))
-            (stripSCWrappersList elems) = [] := by
-        simpa [strippedNonZeroElems] using hshape
-      unfold stripSCWrappers at hstrip
-      rw [hshape'] at hstrip
-      have : False := by
-        simp [deferredPayload] at hstrip
-      exact False.elim this
-  | cons e es =>
-      cases es with
-      | nil =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = [e] := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold stripSCWrappers at hstrip
-          rw [hshape'] at hstrip
-          simp [hstrip]
-      | cons e' es' =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = e :: e' :: es' := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold stripSCWrappers at hstrip
-          rw [hshape'] at hstrip
-          have : False := by
-            simp [deferredPayload] at hstrip
-          exact False.elim this
+  exact (scDecodeDeferredPayload_parallel_some_iff (Or.inl rfl)).mp h
 
 private theorem scDecodeDeferredPayload_hashBag_eq_some_iff_of_pointwise
     {ps qs : List Pattern} {payload : Atom}
@@ -2166,70 +2056,20 @@ private theorem scDecodeDeferredPayload_hashBag_eq_some_iff_of_pointwise
         stripSCWrappers (qs.get ⟨i, h₂⟩) = deferredPayload payload) :
     scDecodeDeferredPayload? (.collection .hashBag ps none) = some payload ↔
       scDecodeDeferredPayload? (.collection .hashBag qs none) = some payload := by
-  constructor
-  · intro hps
-    exact scDecodeDeferredPayload_hashBag_of_strippedNonZeroElems
-      ((strippedNonZeroElems_eq_singleton_deferred_iff_of_pointwise
-          hlen hzero hdefer).mp
-        (strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashBag hps))
-  · intro hqs
-    exact scDecodeDeferredPayload_hashBag_of_strippedNonZeroElems
-      ((strippedNonZeroElems_eq_singleton_deferred_iff_of_pointwise
-          hlen hzero hdefer).mpr
-        (strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashBag hqs))
+  rw [(scDecodeDeferredPayload_parallel_some_iff (Or.inl rfl)), (scDecodeDeferredPayload_parallel_some_iff (Or.inl rfl))]
+  exact strippedNonZeroElems_singleton_iff_of_pointwise hlen hzero hdefer
 
 private theorem scDecodeDeferredPayload_hashSet_of_strippedNonZeroElems
     {elems : List Pattern} {payload : Atom}
     (h : strippedNonZeroElems elems = [deferredPayload payload]) :
     scDecodeDeferredPayload? (.collection .hashSet elems none) = some payload := by
-  unfold strippedNonZeroElems at h
-  have h' :
-      List.filter (fun e => !decide (e = .apply "PZero" []))
-        (stripSCWrappersList elems) = [deferredPayload payload] := by
-    simpa using h
-  unfold scDecodeDeferredPayload?
-  simp [stripSCWrappers]
-  rw [h']
-  simp [deferredPayload, patternToAtom_atomToPattern]
+  exact (scDecodeDeferredPayload_parallel_some_iff (Or.inr rfl)).mpr h
 
 private theorem strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashSet
     {elems : List Pattern} {payload : Atom}
     (h : scDecodeDeferredPayload? (.collection .hashSet elems none) = some payload) :
     strippedNonZeroElems elems = [deferredPayload payload] := by
-  have hstrip :
-      stripSCWrappers (.collection .hashSet elems none) = deferredPayload payload :=
-    stripSCWrappers_eq_deferredPayload_of_scDecodeDeferredPayload_eq_some h
-  cases hshape : strippedNonZeroElems elems with
-  | nil =>
-      have hshape' :
-          List.filter (fun e => decide (e ≠ .apply "PZero" []))
-            (stripSCWrappersList elems) = [] := by
-        simpa [strippedNonZeroElems] using hshape
-      unfold stripSCWrappers at hstrip
-      rw [hshape'] at hstrip
-      have : False := by
-        simp [deferredPayload] at hstrip
-      exact False.elim this
-  | cons e es =>
-      cases es with
-      | nil =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = [e] := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold stripSCWrappers at hstrip
-          rw [hshape'] at hstrip
-          simp [hstrip]
-      | cons e' es' =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = e :: e' :: es' := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold stripSCWrappers at hstrip
-          rw [hshape'] at hstrip
-          have : False := by
-            simp [deferredPayload] at hstrip
-          exact False.elim this
+  exact (scDecodeDeferredPayload_parallel_some_iff (Or.inr rfl)).mp h
 
 private theorem scDecodeDeferredPayload_hashSet_eq_some_iff_of_pointwise
     {ps qs : List Pattern} {payload : Atom}
@@ -2242,119 +2082,22 @@ private theorem scDecodeDeferredPayload_hashSet_eq_some_iff_of_pointwise
         stripSCWrappers (qs.get ⟨i, h₂⟩) = deferredPayload payload) :
     scDecodeDeferredPayload? (.collection .hashSet ps none) = some payload ↔
       scDecodeDeferredPayload? (.collection .hashSet qs none) = some payload := by
-  constructor
-  · intro hps
-    exact scDecodeDeferredPayload_hashSet_of_strippedNonZeroElems
-      ((strippedNonZeroElems_eq_singleton_deferred_iff_of_pointwise
-          hlen hzero hdefer).mp
-        (strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashSet hps))
-  · intro hqs
-    exact scDecodeDeferredPayload_hashSet_of_strippedNonZeroElems
-      ((strippedNonZeroElems_eq_singleton_deferred_iff_of_pointwise
-          hlen hzero hdefer).mpr
-        (strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashSet hqs))
+  rw [(scDecodeDeferredPayload_parallel_some_iff (Or.inr rfl)), (scDecodeDeferredPayload_parallel_some_iff (Or.inr rfl))]
+  exact strippedNonZeroElems_singleton_iff_of_pointwise hlen hzero hdefer
 
 private theorem scDecodeDeferredPayload_hashBag_eq_of_perm
     {elems₁ elems₂ : List Pattern} (hperm : elems₁.Perm elems₂) :
     scDecodeDeferredPayload? (.collection .hashBag elems₁ none) =
       scDecodeDeferredPayload? (.collection .hashBag elems₂ none) := by
-  cases h₁ : scDecodeDeferredPayload? (.collection .hashBag elems₁ none) with
-  | none =>
-      cases h₂ : scDecodeDeferredPayload? (.collection .hashBag elems₂ none) with
-      | none =>
-          rfl
-      | some payload =>
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [deferredPayload payload] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashBag h₂
-          have hsperm : (strippedNonZeroElems elems₁).Perm [deferredPayload payload] := by
-            simpa [hs₂] using strippedNonZeroElems_perm hperm
-          have hs₁ :
-              strippedNonZeroElems elems₁ = [deferredPayload payload] := by
-            simp at hsperm
-            exact hsperm
-          have hsome :
-              scDecodeDeferredPayload? (.collection .hashBag elems₁ none) = some payload :=
-            scDecodeDeferredPayload_hashBag_of_strippedNonZeroElems hs₁
-          rw [h₁] at hsome
-          cases hsome
-  | some payload =>
-      have hs₁ :
-          strippedNonZeroElems elems₁ = [deferredPayload payload] :=
-        strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashBag h₁
-      cases h₂ : scDecodeDeferredPayload? (.collection .hashBag elems₂ none) with
-      | none =>
-          have hsperm : [deferredPayload payload].Perm (strippedNonZeroElems elems₂) := by
-            simpa [hs₁] using strippedNonZeroElems_perm hperm
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [deferredPayload payload] := by
-            simp at hsperm
-            symm
-            exact hsperm
-          have hsome :
-              scDecodeDeferredPayload? (.collection .hashBag elems₂ none) = some payload :=
-            scDecodeDeferredPayload_hashBag_of_strippedNonZeroElems hs₂
-          rw [h₂] at hsome
-          cases hsome
-      | some payload' =>
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [deferredPayload payload'] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashBag h₂
-          have hsperm : [deferredPayload payload].Perm [deferredPayload payload'] := by
-            simpa [hs₁, hs₂] using strippedNonZeroElems_perm hperm
-          simp at hsperm
-          exact congrArg some (deferredPayload_injective hsperm)
+  exact decode_parallel_eq_of_perm (fun elems => scDecodeDeferredPayload? (.collection .hashBag elems none))
+    deferredPayload (fun _ _ => (scDecodeDeferredPayload_parallel_some_iff (Or.inl rfl))) hperm
 
 private theorem scDecodeDeferredPayload_hashSet_eq_of_perm
     {elems₁ elems₂ : List Pattern} (hperm : elems₁.Perm elems₂) :
     scDecodeDeferredPayload? (.collection .hashSet elems₁ none) =
       scDecodeDeferredPayload? (.collection .hashSet elems₂ none) := by
-  cases h₁ : scDecodeDeferredPayload? (.collection .hashSet elems₁ none) with
-  | none =>
-      cases h₂ : scDecodeDeferredPayload? (.collection .hashSet elems₂ none) with
-      | none =>
-          rfl
-      | some payload =>
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [deferredPayload payload] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashSet h₂
-          have hsperm : (strippedNonZeroElems elems₁).Perm [deferredPayload payload] := by
-            simpa [hs₂] using strippedNonZeroElems_perm hperm
-          have hs₁ :
-              strippedNonZeroElems elems₁ = [deferredPayload payload] := by
-            simp at hsperm
-            exact hsperm
-          have hsome :
-              scDecodeDeferredPayload? (.collection .hashSet elems₁ none) = some payload :=
-            scDecodeDeferredPayload_hashSet_of_strippedNonZeroElems hs₁
-          rw [h₁] at hsome
-          cases hsome
-  | some payload =>
-      have hs₁ :
-          strippedNonZeroElems elems₁ = [deferredPayload payload] :=
-        strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashSet h₁
-      cases h₂ : scDecodeDeferredPayload? (.collection .hashSet elems₂ none) with
-      | none =>
-          have hsperm : [deferredPayload payload].Perm (strippedNonZeroElems elems₂) := by
-            simpa [hs₁] using strippedNonZeroElems_perm hperm
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [deferredPayload payload] := by
-            simp at hsperm
-            symm
-            exact hsperm
-          have hsome :
-              scDecodeDeferredPayload? (.collection .hashSet elems₂ none) = some payload :=
-            scDecodeDeferredPayload_hashSet_of_strippedNonZeroElems hs₂
-          rw [h₂] at hsome
-          cases hsome
-      | some payload' =>
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [deferredPayload payload'] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeDeferredPayload_hashSet h₂
-          have hsperm : [deferredPayload payload].Perm [deferredPayload payload'] := by
-            simpa [hs₁, hs₂] using strippedNonZeroElems_perm hperm
-          simp at hsperm
-          exact congrArg some (deferredPayload_injective hsperm)
+  exact decode_parallel_eq_of_perm (fun elems => scDecodeDeferredPayload? (.collection .hashSet elems none))
+    deferredPayload (fun _ _ => (scDecodeDeferredPayload_parallel_some_iff (Or.inr rfl))) hperm
 
 private theorem scDecodeDeferredPayload_par_singleton (p : Pattern) :
     scDecodeDeferredPayload? (.collection .hashBag [p] none) =
@@ -2480,201 +2223,43 @@ private theorem scDecodeWrappedValue_zero_right (value : Atom) :
         some value := by
   exact scDecodeWrappedValue?_wrappedValue value
 
+example :
+    scDecodeWrappedValue? (.collection .hashBag
+      [.apply "PZero" [], wrappedValue (.symbol "value")] none) = some (.symbol "value") := by
+  exact scDecodeWrappedValue_zero_left (.symbol "value")
+
+private theorem scDecodeWrappedValue_parallel_some_iff
+    {kind : CollType} (parallel : kind = .hashBag ∨ kind = .hashSet)
+    {elems : List Pattern} {value : Atom} :
+    scDecodeWrappedValue? (.collection kind elems none) = some value ↔
+      strippedNonZeroElems elems = [wrappedValue value] := by
+  rw [scDecodeWrappedValue_eq_some_iff_strip_eq_wrappedValue]
+  unfold wrappedValue
+  exact strip_parallel_eq_apply_iff parallel (by decide)
+
 private theorem scDecodeWrappedValue_hashBag_of_strippedNonZeroElems
     {elems : List Pattern} {value : Atom}
     (h : strippedNonZeroElems elems = [wrappedValue value]) :
     scDecodeWrappedValue? (.collection .hashBag elems none) = some value := by
-  unfold strippedNonZeroElems at h
-  have h' :
-      List.filter (fun e => !decide (e = .apply "PZero" []))
-        (stripSCWrappersList elems) = [wrappedValue value] := by
-    simpa using h
-  unfold scDecodeWrappedValue?
-  simp [stripSCWrappers]
-  rw [h']
-  simp [wrappedValue, patternToAtom_atomToPattern]
+  exact (scDecodeWrappedValue_parallel_some_iff (Or.inl rfl)).mpr h
 
 private theorem strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashBag
     {elems : List Pattern} {value : Atom}
     (h : scDecodeWrappedValue? (.collection .hashBag elems none) = some value) :
     strippedNonZeroElems elems = [wrappedValue value] := by
-  have hstrip :
-      stripSCWrappers (.collection .hashBag elems none) = wrappedValue value :=
-    stripSCWrappers_eq_wrappedValue_of_scDecodeWrappedValue_eq_some h
-  cases hshape : strippedNonZeroElems elems with
-  | nil =>
-      have hshape' :
-          List.filter (fun e => decide (e ≠ .apply "PZero" []))
-            (stripSCWrappersList elems) = [] := by
-        simpa [strippedNonZeroElems] using hshape
-      unfold stripSCWrappers at hstrip
-      rw [hshape'] at hstrip
-      have : False := by
-        simp [wrappedValue] at hstrip
-      exact False.elim this
-  | cons e es =>
-      cases es with
-      | nil =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = [e] := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold stripSCWrappers at hstrip
-          rw [hshape'] at hstrip
-          simp [hstrip]
-      | cons e' es' =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = e :: e' :: es' := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold stripSCWrappers at hstrip
-          rw [hshape'] at hstrip
-          have : False := by
-            simp [wrappedValue] at hstrip
-          exact False.elim this
+  exact (scDecodeWrappedValue_parallel_some_iff (Or.inl rfl)).mp h
 
 private theorem scDecodeWrappedValue_hashSet_of_strippedNonZeroElems
     {elems : List Pattern} {value : Atom}
     (h : strippedNonZeroElems elems = [wrappedValue value]) :
     scDecodeWrappedValue? (.collection .hashSet elems none) = some value := by
-  unfold strippedNonZeroElems at h
-  have h' :
-      List.filter (fun e => !decide (e = .apply "PZero" []))
-        (stripSCWrappersList elems) = [wrappedValue value] := by
-    simpa using h
-  unfold scDecodeWrappedValue?
-  simp [stripSCWrappers]
-  rw [h']
-  simp [wrappedValue, patternToAtom_atomToPattern]
+  exact (scDecodeWrappedValue_parallel_some_iff (Or.inr rfl)).mpr h
 
 private theorem strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashSet
     {elems : List Pattern} {value : Atom}
     (h : scDecodeWrappedValue? (.collection .hashSet elems none) = some value) :
     strippedNonZeroElems elems = [wrappedValue value] := by
-  have hstrip :
-      stripSCWrappers (.collection .hashSet elems none) = wrappedValue value :=
-    stripSCWrappers_eq_wrappedValue_of_scDecodeWrappedValue_eq_some h
-  cases hshape : strippedNonZeroElems elems with
-  | nil =>
-      have hshape' :
-          List.filter (fun e => decide (e ≠ .apply "PZero" []))
-            (stripSCWrappersList elems) = [] := by
-        simpa [strippedNonZeroElems] using hshape
-      unfold stripSCWrappers at hstrip
-      rw [hshape'] at hstrip
-      have : False := by
-        simp [wrappedValue] at hstrip
-      exact False.elim this
-  | cons e es =>
-      cases es with
-      | nil =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = [e] := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold stripSCWrappers at hstrip
-          rw [hshape'] at hstrip
-          simp [hstrip]
-      | cons e' es' =>
-          have hshape' :
-              List.filter (fun e => decide (e ≠ .apply "PZero" []))
-                (stripSCWrappersList elems) = e :: e' :: es' := by
-            simpa [strippedNonZeroElems] using hshape
-          unfold stripSCWrappers at hstrip
-          rw [hshape'] at hstrip
-          have : False := by
-            simp [wrappedValue] at hstrip
-          exact False.elim this
-
-private theorem strippedNonZeroElems_eq_singleton_wrapped_of_pointwise
-    {ps qs : List Pattern} {value : Atom}
-    (hlen : ps.length = qs.length)
-    (hzero : ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-      stripSCWrappers (ps.get ⟨i, h₁⟩) = .apply "PZero" [] ↔
-        stripSCWrappers (qs.get ⟨i, h₂⟩) = .apply "PZero" [])
-    (hwrapped : ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-      stripSCWrappers (ps.get ⟨i, h₁⟩) = wrappedValue value ↔
-        stripSCWrappers (qs.get ⟨i, h₂⟩) = wrappedValue value)
-    (hps : strippedNonZeroElems ps = [wrappedValue value]) :
-    strippedNonZeroElems qs = [wrappedValue value] := by
-  induction ps generalizing qs with
-  | nil =>
-      cases qs with
-      | nil =>
-          unfold strippedNonZeroElems at hps
-          simp [stripSCWrappersList] at hps
-      | cons q qs =>
-          simp at hlen
-  | cons p ps ih =>
-      cases qs with
-      | nil =>
-          simp at hlen
-      | cons q qs =>
-          have hpqzero :
-              stripSCWrappers p = .apply "PZero" [] ↔
-                stripSCWrappers q = .apply "PZero" [] :=
-            hzero 0 (Nat.zero_lt_succ _) (Nat.zero_lt_succ _)
-          have hpqwrapped :
-              stripSCWrappers p = wrappedValue value ↔
-                stripSCWrappers q = wrappedValue value :=
-            hwrapped 0 (Nat.zero_lt_succ _) (Nat.zero_lt_succ _)
-          have hlen_tail : ps.length = qs.length := by
-            simpa using Nat.succ.inj hlen
-          have hzero_tail :
-              ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-                stripSCWrappers (ps.get ⟨i, h₁⟩) = .apply "PZero" [] ↔
-                  stripSCWrappers (qs.get ⟨i, h₂⟩) = .apply "PZero" [] := by
-            intro i h₁ h₂
-            simpa using hzero (i + 1) (Nat.succ_lt_succ h₁) (Nat.succ_lt_succ h₂)
-          have hwrapped_tail :
-              ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-                stripSCWrappers (ps.get ⟨i, h₁⟩) = wrappedValue value ↔
-                  stripSCWrappers (qs.get ⟨i, h₂⟩) = wrappedValue value := by
-            intro i h₁ h₂
-            simpa using hwrapped (i + 1) (Nat.succ_lt_succ h₁) (Nat.succ_lt_succ h₂)
-          by_cases hpzero : stripSCWrappers p = .apply "PZero" []
-          · have hqzero : stripSCWrappers q = .apply "PZero" [] :=
-              hpqzero.mp hpzero
-            have hps_tail : strippedNonZeroElems ps = [wrappedValue value] := by
-              simpa [strippedNonZeroElems, stripSCWrappersList, hpzero] using hps
-            have hqs_tail : strippedNonZeroElems qs = [wrappedValue value] :=
-              ih hlen_tail hzero_tail hwrapped_tail hps_tail
-            simpa [strippedNonZeroElems, stripSCWrappersList, hqzero] using hqs_tail
-          · have hpwrapped : stripSCWrappers p = wrappedValue value := by
-              unfold strippedNonZeroElems at hps
-              simp [stripSCWrappersList, hpzero] at hps
-              exact hps.1
-            have hqwrapped : stripSCWrappers q = wrappedValue value :=
-              hpqwrapped.mp hpwrapped
-            have hps_tail_nil : strippedNonZeroElems ps = [] := by
-              unfold strippedNonZeroElems at hps ⊢
-              simp [stripSCWrappersList, hpzero] at hps
-              exact strippedNonZeroElems_eq_nil_iff_all_zero.mpr hps.2
-            have hqs_tail_nil : strippedNonZeroElems qs = [] :=
-              (strippedNonZeroElems_eq_nil_iff_of_pointwise_zero
-                hlen_tail hzero_tail).mp hps_tail_nil
-            unfold strippedNonZeroElems
-            simp [stripSCWrappersList, hqwrapped, wrappedValue]
-            exact strippedNonZeroElems_eq_nil_iff_all_zero.mp hqs_tail_nil
-
-private theorem strippedNonZeroElems_eq_singleton_wrapped_iff_of_pointwise
-    {ps qs : List Pattern} {value : Atom}
-    (hlen : ps.length = qs.length)
-    (hzero : ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-      stripSCWrappers (ps.get ⟨i, h₁⟩) = .apply "PZero" [] ↔
-        stripSCWrappers (qs.get ⟨i, h₂⟩) = .apply "PZero" [])
-    (hwrapped : ∀ i (h₁ : i < ps.length) (h₂ : i < qs.length),
-      stripSCWrappers (ps.get ⟨i, h₁⟩) = wrappedValue value ↔
-        stripSCWrappers (qs.get ⟨i, h₂⟩) = wrappedValue value) :
-    strippedNonZeroElems ps = [wrappedValue value] ↔
-      strippedNonZeroElems qs = [wrappedValue value] := by
-  constructor
-  · exact strippedNonZeroElems_eq_singleton_wrapped_of_pointwise
-      hlen hzero hwrapped
-  · exact strippedNonZeroElems_eq_singleton_wrapped_of_pointwise
-      (ps := qs) (qs := ps) hlen.symm
-      (fun i hq hp => (hzero i hp hq).symm)
-      (fun i hq hp => (hwrapped i hp hq).symm)
+  exact (scDecodeWrappedValue_parallel_some_iff (Or.inr rfl)).mp h
 
 private theorem scDecodeWrappedValue_hashBag_eq_some_iff_of_pointwise
     {ps qs : List Pattern} {value : Atom}
@@ -2687,17 +2272,8 @@ private theorem scDecodeWrappedValue_hashBag_eq_some_iff_of_pointwise
         stripSCWrappers (qs.get ⟨i, h₂⟩) = wrappedValue value) :
     scDecodeWrappedValue? (.collection .hashBag ps none) = some value ↔
       scDecodeWrappedValue? (.collection .hashBag qs none) = some value := by
-  constructor
-  · intro hps
-    exact scDecodeWrappedValue_hashBag_of_strippedNonZeroElems
-      ((strippedNonZeroElems_eq_singleton_wrapped_iff_of_pointwise
-          hlen hzero hwrapped).mp
-        (strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashBag hps))
-  · intro hqs
-    exact scDecodeWrappedValue_hashBag_of_strippedNonZeroElems
-      ((strippedNonZeroElems_eq_singleton_wrapped_iff_of_pointwise
-          hlen hzero hwrapped).mpr
-        (strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashBag hqs))
+  rw [(scDecodeWrappedValue_parallel_some_iff (Or.inl rfl)), (scDecodeWrappedValue_parallel_some_iff (Or.inl rfl))]
+  exact strippedNonZeroElems_singleton_iff_of_pointwise hlen hzero hwrapped
 
 private theorem scDecodeWrappedValue_hashSet_eq_some_iff_of_pointwise
     {ps qs : List Pattern} {value : Atom}
@@ -2710,17 +2286,8 @@ private theorem scDecodeWrappedValue_hashSet_eq_some_iff_of_pointwise
         stripSCWrappers (qs.get ⟨i, h₂⟩) = wrappedValue value) :
     scDecodeWrappedValue? (.collection .hashSet ps none) = some value ↔
       scDecodeWrappedValue? (.collection .hashSet qs none) = some value := by
-  constructor
-  · intro hps
-    exact scDecodeWrappedValue_hashSet_of_strippedNonZeroElems
-      ((strippedNonZeroElems_eq_singleton_wrapped_iff_of_pointwise
-          hlen hzero hwrapped).mp
-        (strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashSet hps))
-  · intro hqs
-    exact scDecodeWrappedValue_hashSet_of_strippedNonZeroElems
-      ((strippedNonZeroElems_eq_singleton_wrapped_iff_of_pointwise
-          hlen hzero hwrapped).mpr
-        (strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashSet hqs))
+  rw [(scDecodeWrappedValue_parallel_some_iff (Or.inr rfl)), (scDecodeWrappedValue_parallel_some_iff (Or.inr rfl))]
+  exact strippedNonZeroElems_singleton_iff_of_pointwise hlen hzero hwrapped
 
 private theorem scDecodeWrappedValue_hashBag_eq_of_pointwise_wrapped
     {ps qs : List Pattern}
@@ -2733,24 +2300,8 @@ private theorem scDecodeWrappedValue_hashBag_eq_of_pointwise_wrapped
         stripSCWrappers (qs.get ⟨i, h₂⟩) = wrappedValue value) :
     scDecodeWrappedValue? (.collection .hashBag ps none) =
       scDecodeWrappedValue? (.collection .hashBag qs none) := by
-  cases hps : scDecodeWrappedValue? (.collection .hashBag ps none) with
-  | none =>
-      cases hqs : scDecodeWrappedValue? (.collection .hashBag qs none) with
-      | none =>
-          rfl
-      | some value =>
-          have hsome :
-              scDecodeWrappedValue? (.collection .hashBag ps none) = some value :=
-            (scDecodeWrappedValue_hashBag_eq_some_iff_of_pointwise
-              (value := value) hlen hzero (hwrapped value)).mpr hqs
-          rw [hps] at hsome
-          cases hsome
-  | some value =>
-      have hsome :
-          scDecodeWrappedValue? (.collection .hashBag qs none) = some value :=
-        (scDecodeWrappedValue_hashBag_eq_some_iff_of_pointwise
-          (value := value) hlen hzero (hwrapped value)).mp hps
-      rw [hsome]
+  exact Option.ext (fun value =>
+    scDecodeWrappedValue_hashBag_eq_some_iff_of_pointwise hlen hzero (hwrapped value))
 
 private theorem scDecodeWrappedValue_hashSet_eq_of_pointwise_wrapped
     {ps qs : List Pattern}
@@ -2763,126 +2314,22 @@ private theorem scDecodeWrappedValue_hashSet_eq_of_pointwise_wrapped
         stripSCWrappers (qs.get ⟨i, h₂⟩) = wrappedValue value) :
     scDecodeWrappedValue? (.collection .hashSet ps none) =
       scDecodeWrappedValue? (.collection .hashSet qs none) := by
-  cases hps : scDecodeWrappedValue? (.collection .hashSet ps none) with
-  | none =>
-      cases hqs : scDecodeWrappedValue? (.collection .hashSet qs none) with
-      | none =>
-          rfl
-      | some value =>
-          have hsome :
-              scDecodeWrappedValue? (.collection .hashSet ps none) = some value :=
-            (scDecodeWrappedValue_hashSet_eq_some_iff_of_pointwise
-              (value := value) hlen hzero (hwrapped value)).mpr hqs
-          rw [hps] at hsome
-          cases hsome
-  | some value =>
-      have hsome :
-          scDecodeWrappedValue? (.collection .hashSet qs none) = some value :=
-        (scDecodeWrappedValue_hashSet_eq_some_iff_of_pointwise
-          (value := value) hlen hzero (hwrapped value)).mp hps
-      rw [hsome]
+  exact Option.ext (fun value =>
+    scDecodeWrappedValue_hashSet_eq_some_iff_of_pointwise hlen hzero (hwrapped value))
 
 private theorem scDecodeWrappedValue_hashBag_eq_of_perm
     {elems₁ elems₂ : List Pattern} (hperm : elems₁.Perm elems₂) :
     scDecodeWrappedValue? (.collection .hashBag elems₁ none) =
       scDecodeWrappedValue? (.collection .hashBag elems₂ none) := by
-  cases h₁ : scDecodeWrappedValue? (.collection .hashBag elems₁ none) with
-  | none =>
-      cases h₂ : scDecodeWrappedValue? (.collection .hashBag elems₂ none) with
-      | none =>
-          rfl
-      | some value =>
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [wrappedValue value] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashBag h₂
-          have hsperm : (strippedNonZeroElems elems₁).Perm [wrappedValue value] := by
-            simpa [hs₂] using strippedNonZeroElems_perm hperm
-          have hs₁ :
-              strippedNonZeroElems elems₁ = [wrappedValue value] := by
-            simp at hsperm
-            exact hsperm
-          have hsome :
-              scDecodeWrappedValue? (.collection .hashBag elems₁ none) = some value :=
-            scDecodeWrappedValue_hashBag_of_strippedNonZeroElems hs₁
-          rw [h₁] at hsome
-          cases hsome
-  | some value =>
-      have hs₁ :
-          strippedNonZeroElems elems₁ = [wrappedValue value] :=
-        strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashBag h₁
-      cases h₂ : scDecodeWrappedValue? (.collection .hashBag elems₂ none) with
-      | none =>
-          have hsperm : [wrappedValue value].Perm (strippedNonZeroElems elems₂) := by
-            simpa [hs₁] using strippedNonZeroElems_perm hperm
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [wrappedValue value] := by
-            simp at hsperm
-            symm
-            exact hsperm
-          have hsome :
-              scDecodeWrappedValue? (.collection .hashBag elems₂ none) = some value :=
-            scDecodeWrappedValue_hashBag_of_strippedNonZeroElems hs₂
-          rw [h₂] at hsome
-          cases hsome
-      | some value' =>
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [wrappedValue value'] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashBag h₂
-          have hsperm : [wrappedValue value].Perm [wrappedValue value'] := by
-            simpa [hs₁, hs₂] using strippedNonZeroElems_perm hperm
-          simp at hsperm
-          exact congrArg some (wrappedValue_injective hsperm)
+  exact decode_parallel_eq_of_perm (fun elems => scDecodeWrappedValue? (.collection .hashBag elems none))
+    wrappedValue (fun _ _ => (scDecodeWrappedValue_parallel_some_iff (Or.inl rfl))) hperm
 
 private theorem scDecodeWrappedValue_hashSet_eq_of_perm
     {elems₁ elems₂ : List Pattern} (hperm : elems₁.Perm elems₂) :
     scDecodeWrappedValue? (.collection .hashSet elems₁ none) =
       scDecodeWrappedValue? (.collection .hashSet elems₂ none) := by
-  cases h₁ : scDecodeWrappedValue? (.collection .hashSet elems₁ none) with
-  | none =>
-      cases h₂ : scDecodeWrappedValue? (.collection .hashSet elems₂ none) with
-      | none =>
-          rfl
-      | some value =>
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [wrappedValue value] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashSet h₂
-          have hsperm : (strippedNonZeroElems elems₁).Perm [wrappedValue value] := by
-            simpa [hs₂] using strippedNonZeroElems_perm hperm
-          have hs₁ :
-              strippedNonZeroElems elems₁ = [wrappedValue value] := by
-            simp at hsperm
-            exact hsperm
-          have hsome :
-              scDecodeWrappedValue? (.collection .hashSet elems₁ none) = some value :=
-            scDecodeWrappedValue_hashSet_of_strippedNonZeroElems hs₁
-          rw [h₁] at hsome
-          cases hsome
-  | some value =>
-      have hs₁ :
-          strippedNonZeroElems elems₁ = [wrappedValue value] :=
-        strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashSet h₁
-      cases h₂ : scDecodeWrappedValue? (.collection .hashSet elems₂ none) with
-      | none =>
-          have hsperm : [wrappedValue value].Perm (strippedNonZeroElems elems₂) := by
-            simpa [hs₁] using strippedNonZeroElems_perm hperm
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [wrappedValue value] := by
-            simp at hsperm
-            symm
-            exact hsperm
-          have hsome :
-              scDecodeWrappedValue? (.collection .hashSet elems₂ none) = some value :=
-            scDecodeWrappedValue_hashSet_of_strippedNonZeroElems hs₂
-          rw [h₂] at hsome
-          cases hsome
-      | some value' =>
-          have hs₂ :
-              strippedNonZeroElems elems₂ = [wrappedValue value'] :=
-            strippedNonZeroElems_eq_singleton_of_scDecodeWrappedValue_hashSet h₂
-          have hsperm : [wrappedValue value].Perm [wrappedValue value'] := by
-            simpa [hs₁, hs₂] using strippedNonZeroElems_perm hperm
-          simp at hsperm
-          exact congrArg some (wrappedValue_injective hsperm)
+  exact decode_parallel_eq_of_perm (fun elems => scDecodeWrappedValue? (.collection .hashSet elems none))
+    wrappedValue (fun _ _ => (scDecodeWrappedValue_parallel_some_iff (Or.inr rfl))) hperm
 
 private theorem scDecodeWrappedValue_par_singleton (p : Pattern) :
     scDecodeWrappedValue? (.collection .hashBag [p] none) =
@@ -2963,70 +2410,13 @@ private theorem decodeWrappedValues?_multiset_eq_of_perm
   | @trans _ _ _ h₁ h₂ ih₁ ih₂ =>
       exact ih₁.trans ih₂
 
-private theorem decodeWrappedValues?_length_eq
-    {ps : List Pattern} {xs : List Atom}
-    (h : decodeWrappedValues? ps = some xs) :
-    xs.length = ps.length := by
-  induction ps generalizing xs with
-  | nil =>
-      simp [decodeWrappedValues?] at h
-      cases h
-      rfl
-  | cons p ps ih =>
-      simp only [decodeWrappedValues?] at h
-      cases hp : decodeWrappedValue? p <;> simp [hp] at h
-      rename_i a
-      cases hs : decodeWrappedValues? ps <;> simp [hs] at h
-      rename_i ys
-      subst xs
-      simp [ih hs]
-
-private theorem decodeWrappedValues?_singleton_source_length
-    {ps : List Pattern} {xs : List Atom} {value : Atom}
-    (hdec : decodeWrappedValues? ps = some xs)
-    (hms : (xs : Multiset Atom) = ({value} : Multiset Atom)) :
-    ps.length = 1 := by
-  have hperm : xs.Perm [value] := by
-    exact Multiset.coe_eq_coe.mp (by simpa using hms)
-  have hxs : xs.length = 1 := by
-    simpa using hperm.length_eq
-  have hlen : xs.length = ps.length := decodeWrappedValues?_length_eq hdec
-  omega
-
-private theorem decodeWrappedValues?_singleton_source
-    {ps : List Pattern} {xs : List Atom} {value : Atom}
-    (hdec : decodeWrappedValues? ps = some xs)
-    (hms : (xs : Multiset Atom) = ({value} : Multiset Atom)) :
-    ∃ p, ps = [p] ∧ decodeWrappedValue? p = some value := by
-  have hlen : ps.length = 1 :=
-    decodeWrappedValues?_singleton_source_length hdec hms
-  cases ps with
-  | nil =>
-      simp at hlen
-  | cons p ps =>
-      cases ps with
-      | nil =>
-          simp only [decodeWrappedValues?] at hdec
-          cases hp : decodeWrappedValue? p <;> simp [hp] at hdec
-          rename_i value'
-          cases hdec
-          have hvalue : value' = value := by
-            have hperm : [value'].Perm [value] := by
-              exact Multiset.coe_eq_coe.mp (by simpa using hms)
-            simpa using hperm
-          subst hvalue
-          exact ⟨p, rfl, hp⟩
-      | cons p' ps' =>
-          simp at hlen
-
 private theorem decodeWrappedValues?_singleton_source_eq
     {ps : List Pattern} {xs : List Atom} {value : Atom}
     (hdec : decodeWrappedValues? ps = some xs)
     (hms : (xs : Multiset Atom) = ({value} : Multiset Atom)) :
     ps = [wrappedValue value] := by
-  rcases decodeWrappedValues?_singleton_source hdec hms with
-    ⟨p, hps, hp⟩
-  rw [hps, eq_wrappedValue_of_decodeWrappedValue_eq_some hp]
+  have same : xs.Perm [value] := Multiset.coe_eq_coe.mp (by simpa using hms)
+  simpa [same.eq_singleton] using decodeWrappedValues?_eq_some_iff.mp hdec
 
 theorem ioCount_natToPattern_zero (n : Nat) :
     ioCount (natToPattern n) = 0 := by
@@ -3942,50 +3332,31 @@ private theorem scResidualResultMultiset_eq_of_stripSCWrappers_eq
   unfold scResidualResultMultiset?
   rw [h]
 
-private theorem scResidualResultMultiset_hashBag_singleton_length
-    {p : Pattern} {elems : List Pattern} {value : Atom}
-    (hstrip : stripSCWrappers p = .collection .hashBag elems none)
-    (h : scResidualResultMultiset? p = some ({value} : Multiset Atom)) :
-    elems.length = 1 := by
-  unfold scResidualResultMultiset? at h
-  rw [hstrip] at h
-  cases hdec : decodeWrappedValues? elems with
-  | none =>
-      simp [hdec] at h
-  | some xs =>
-      have hms : (xs : Multiset Atom) = ({value} : Multiset Atom) := by
-        simpa [hdec] using h
-      exact decodeWrappedValues?_singleton_source_length hdec hms
-
-private theorem scResidualResultMultiset_hashBag_singleton_source
-    {p : Pattern} {elems : List Pattern} {value : Atom}
-    (hstrip : stripSCWrappers p = .collection .hashBag elems none)
-    (h : scResidualResultMultiset? p = some ({value} : Multiset Atom)) :
-    ∃ elem, elems = [elem] ∧ decodeWrappedValue? elem = some value := by
-  unfold scResidualResultMultiset? at h
-  rw [hstrip] at h
-  cases hdec : decodeWrappedValues? elems with
-  | none =>
-      simp [hdec] at h
-  | some xs =>
-      have hms : (xs : Multiset Atom) = ({value} : Multiset Atom) := by
-        simpa [hdec] using h
-      exact decodeWrappedValues?_singleton_source hdec hms
-
 private theorem scResidualResultMultiset_hashBag_singleton_source_eq
     {p : Pattern} {elems : List Pattern} {value : Atom}
     (hstrip : stripSCWrappers p = .collection .hashBag elems none)
     (h : scResidualResultMultiset? p = some ({value} : Multiset Atom)) :
     elems = [wrappedValue value] := by
-  unfold scResidualResultMultiset? at h
-  rw [hstrip] at h
-  cases hdec : decodeWrappedValues? elems with
-  | none =>
-      simp [hdec] at h
-  | some xs =>
-      have hms : (xs : Multiset Atom) = ({value} : Multiset Atom) := by
-        simpa [hdec] using h
-      exact decodeWrappedValues?_singleton_source_eq hdec hms
+  rw [scResidualResultMultiset?, hstrip] at h
+  cases decoded : decodeWrappedValues? elems with
+  | none => simp [decoded] at h
+  | some xs => exact decodeWrappedValues?_singleton_source_eq decoded (by simpa [decoded] using h)
+
+private theorem scResidualResultMultiset_hashBag_singleton_length
+    {p : Pattern} {elems : List Pattern} {value : Atom}
+    (hstrip : stripSCWrappers p = .collection .hashBag elems none)
+    (h : scResidualResultMultiset? p = some ({value} : Multiset Atom)) :
+    elems.length = 1 := by
+  rw [scResidualResultMultiset_hashBag_singleton_source_eq hstrip h]
+  rfl
+
+private theorem scResidualResultMultiset_hashBag_singleton_source
+    {p : Pattern} {elems : List Pattern} {value : Atom}
+    (hstrip : stripSCWrappers p = .collection .hashBag elems none)
+    (h : scResidualResultMultiset? p = some ({value} : Multiset Atom)) :
+    ∃ elem, elems = [elem] ∧ decodeWrappedValue? elem = some value :=
+  ⟨wrappedValue value, scResidualResultMultiset_hashBag_singleton_source_eq hstrip h,
+    decodeWrappedValue?_wrappedValue value⟩
 
 /-- SC-aware operational quiescent outcomes in the post-reification carrier. -/
 def scReifiedOutcomeOf? (p : Pattern) :
@@ -4501,23 +3872,8 @@ private theorem decodeWrappedValues?_shellWidth_sum_eq_length
     {ps : List Pattern} {xs : List Atom}
     (h : decodeWrappedValues? ps = some xs) :
     (ps.map shellWidth).sum = xs.length := by
-  induction ps generalizing xs with
-  | nil =>
-      simp [decodeWrappedValues?] at h
-      cases h
-      rfl
-  | cons p ps ih =>
-      simp only [decodeWrappedValues?] at h
-      cases hp : decodeWrappedValue? p <;> simp [hp] at h
-      rename_i a
-      cases hs : decodeWrappedValues? ps <;> simp [hs] at h
-      rename_i ys
-      subst xs
-      have hpwidth : shellWidth p = 1 := by
-        rw [eq_wrappedValue_of_decodeWrappedValue_eq_some hp]
-        exact shellWidth_wrappedValue a
-      simp [hpwidth, ih hs]
-      omega
+  rw [decodeWrappedValues?_eq_some_iff.mp h, List.map_map]
+  simp [Function.comp_def, shellWidth_wrappedValue]
 
 private theorem shellWidth_list_SC
     {ps qs : List Pattern} (hlen : ps.length = qs.length)
@@ -4671,36 +4027,6 @@ private theorem shellWidth_SC {p q : Pattern}
   | quote_drop n =>
       simp [shellWidth]
 
-private theorem shellWidth_filter_nonzero_sum (ps : List Pattern) :
-    ((ps.filter (fun e => !decide (e = .apply "PZero" []))).map shellWidth).sum =
-      (ps.map shellWidth).sum := by
-  induction ps with
-  | nil =>
-      simp
-  | cons p ps ih =>
-      by_cases hpzero : p = .apply "PZero" []
-      · simp [hpzero, shellWidth, ih]
-      · simp [hpzero, ih]
-
-private theorem shellWidth_stripSCWrappersList_sum
-    {ps : List Pattern}
-    (hpoint : ∀ q ∈ ps, shellWidth (stripSCWrappers q) = shellWidth q) :
-    ((stripSCWrappersList ps).map shellWidth).sum =
-      (ps.map shellWidth).sum := by
-  induction ps with
-  | nil =>
-      simp [stripSCWrappersList]
-  | cons p ps ih =>
-      have hp : shellWidth (stripSCWrappers p) = shellWidth p :=
-        hpoint p (by simp)
-      have htail :
-          ((stripSCWrappersList ps).map shellWidth).sum =
-            (ps.map shellWidth).sum := by
-        apply ih
-        intro q hq
-        exact hpoint q (by simp [hq])
-      simp [stripSCWrappersList, hp, htail]
-
 private theorem shellWidth_stripSCWrappers (p : Pattern) :
     shellWidth (stripSCWrappers p) = shellWidth p := by
   refine Pattern.inductionOn
@@ -4779,55 +4105,8 @@ private theorem shellWidth_stripSCWrappers (p : Pattern) :
   · intro body repl ihBody ihRepl
     simp [stripSCWrappers, shellWidth]
   · intro ct elems guard ih
-    have hsum :
-        ((stripSCWrappersList elems).map shellWidth).sum =
-          (elems.map shellWidth).sum :=
-      shellWidth_stripSCWrappersList_sum ih
-    cases ct with
-    | vec =>
-        simpa [stripSCWrappers, shellWidth] using hsum
-    | hashBag =>
-        cases guard with
-        | some g =>
-            simpa [stripSCWrappers, shellWidth] using hsum
-        | none =>
-            have hfilter :
-                (((stripSCWrappersList elems).filter
-                  (fun e => !decide (e = .apply "PZero" []))).map shellWidth).sum =
-                    (elems.map shellWidth).sum := by
-              rw [shellWidth_filter_nonzero_sum, hsum]
-            cases hshape :
-                (stripSCWrappersList elems).filter
-                  (fun e => !decide (e = .apply "PZero" [])) with
-            | nil =>
-                simpa [stripSCWrappers, shellWidth, hshape] using hfilter
-            | cons e rest =>
-                cases rest with
-                | nil =>
-                    simpa [stripSCWrappers, shellWidth, hshape] using hfilter
-                | cons e' rest' =>
-                    simpa [stripSCWrappers, shellWidth, hshape] using hfilter
-    | hashSet =>
-        cases guard with
-        | some g =>
-            simpa [stripSCWrappers, shellWidth] using hsum
-        | none =>
-            have hfilter :
-                (((stripSCWrappersList elems).filter
-                  (fun e => !decide (e = .apply "PZero" []))).map shellWidth).sum =
-                    (elems.map shellWidth).sum := by
-              rw [shellWidth_filter_nonzero_sum, hsum]
-            cases hshape :
-                (stripSCWrappersList elems).filter
-                  (fun e => !decide (e = .apply "PZero" [])) with
-            | nil =>
-                simpa [stripSCWrappers, shellWidth, hshape] using hfilter
-            | cons e rest =>
-                cases rest with
-                | nil =>
-                    simpa [stripSCWrappers, shellWidth, hshape] using hfilter
-                | cons e' rest' =>
-                    simpa [stripSCWrappers, shellWidth, hshape] using hfilter
+    exact stripSCWrappers_measure_collection shellWidth (by simp [shellWidth])
+      (by intro; simp [shellWidth]) ct elems guard ih
 
 private structure DropShellLike
     (chan : Pattern) (payload : Atom) (p : Pattern) : Prop where
@@ -5450,19 +4729,8 @@ theorem rhometaReduces_iff_reduces_of_evalFree
 
 theorem ioCount_pos_of_core_reduces {p q : Pattern}
     (hred : Reduction.Reduces p q) :
-    0 < ioCount p := by
-  induction hred with
-  | comm =>
-      simp [ioCount, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
-  | @equiv p p' q q' hsc _ _ ih =>
-      have hw : ioCount p = ioCount p' := ioCount_SC hsc
-      omega
-  | par _ ih =>
-      simp [ioCount, List.map_cons, List.sum_cons]
-      omega
-  | par_any _ ih =>
-      simp [ioCount, List.map_append, List.sum_append, List.map_cons, List.sum_cons]
-      omega
+    0 < ioCount p :=
+  Reduction.ioCount_pos_of_reduces hred
 
 theorem ioCount_pos_of_rhometa_reduces
     {space : Space} {dispatch : GroundedDispatch} {p q : Pattern}
@@ -6877,66 +6145,11 @@ private theorem noHashSet_evalDropSource_of_channel
   simp [evalDropSource, evalSource, NoHashSet, NoHashSetList,
     hchan, noHashSet_deferredPayload]
 
-private theorem ioCount_zero_of_decodeWrappedValue_eq_some
-    {p : Pattern} {value : Atom}
-    (hdecode : decodeWrappedValue? p = some value) :
-    ioCount p = 0 := by
-  rw [eq_wrappedValue_of_decodeWrappedValue_eq_some hdecode]
-  exact ioCount_wrappedValue_zero value
-
-private theorem ioCount_sum_zero_of_decodeWrappedValues_eq_some :
-    ∀ {ps : List Pattern} {values : List Atom},
-      decodeWrappedValues? ps = some values →
-      (ps.map ioCount).sum = 0
-  | [], values, hdecode => by
-      simp [decodeWrappedValues?] at hdecode
-      simp
-  | p :: ps, values, hdecode => by
-      simp only [decodeWrappedValues?] at hdecode
-      cases hp : decodeWrappedValue? p with
-      | none =>
-          simp [hp] at hdecode
-      | some value =>
-          cases hps : decodeWrappedValues? ps with
-          | none =>
-              simp [hp, hps] at hdecode
-          | some values' =>
-              have hpzero : ioCount p = 0 :=
-                ioCount_zero_of_decodeWrappedValue_eq_some hp
-              have htail :
-                  (ps.map ioCount).sum = 0 :=
-                ioCount_sum_zero_of_decodeWrappedValues_eq_some hps
-              simp [hpzero, htail]
-
-private theorem ioCount_filter_nonzero_sum (ps : List Pattern) :
-    ((ps.filter (fun e => !decide (e = .apply "PZero" []))).map ioCount).sum =
-      (ps.map ioCount).sum := by
-  induction ps with
-  | nil =>
-      simp
-  | cons p ps ih =>
-      by_cases hpzero : p = .apply "PZero" []
-      · simp [hpzero, ioCount, ih]
-      · simp [hpzero, ih]
-
-private theorem ioCount_stripSCWrappersList_sum
-    {ps : List Pattern}
-    (hpoint : ∀ q ∈ ps, ioCount (stripSCWrappers q) = ioCount q) :
-    ((stripSCWrappersList ps).map ioCount).sum =
-      (ps.map ioCount).sum := by
-  induction ps with
-  | nil =>
-      simp [stripSCWrappersList]
-  | cons p ps ih =>
-      have hp : ioCount (stripSCWrappers p) = ioCount p :=
-        hpoint p (by simp)
-      have htail :
-          ((stripSCWrappersList ps).map ioCount).sum =
-            (ps.map ioCount).sum := by
-        apply ih
-        intro q hq
-        exact hpoint q (by simp [hq])
-      simp [stripSCWrappersList, hp, htail]
+private theorem ioCount_sum_zero_of_decodeWrappedValues_eq_some
+    {ps : List Pattern} {values : List Atom} (decoded : decodeWrappedValues? ps = some values) :
+    (ps.map ioCount).sum = 0 := by
+  rw [decodeWrappedValues?_eq_some_iff.mp decoded, List.map_map]
+  simp [Function.comp_def, ioCount_wrappedValue_zero]
 
 private theorem ioCount_stripSCWrappers (p : Pattern) :
     ioCount (stripSCWrappers p) = ioCount p := by
@@ -6951,7 +6164,7 @@ private theorem ioCount_stripSCWrappers (p : Pattern) :
     have hsumArgs :
         ((stripSCWrappersList args).map ioCount).sum =
           (args.map ioCount).sum :=
-      ioCount_stripSCWrappersList_sum ih
+      stripSCWrappersList_measure_sum ioCount ih
     by_cases hquote : f = "NQuote"
     · subst hquote
       cases args with
@@ -7019,55 +6232,8 @@ private theorem ioCount_stripSCWrappers (p : Pattern) :
   · intro body repl ihBody ihRepl
     simp [stripSCWrappers, ioCount, ihBody, ihRepl]
   · intro ct elems guard ih
-    have hsum :
-        ((stripSCWrappersList elems).map ioCount).sum =
-          (elems.map ioCount).sum :=
-      ioCount_stripSCWrappersList_sum ih
-    cases ct with
-    | vec =>
-        simpa [stripSCWrappers, ioCount] using hsum
-    | hashBag =>
-        cases guard with
-        | some g =>
-            simpa [stripSCWrappers, ioCount] using hsum
-        | none =>
-            have hfilter :
-                (((stripSCWrappersList elems).filter
-                  (fun e => !decide (e = .apply "PZero" []))).map ioCount).sum =
-                    (elems.map ioCount).sum := by
-              rw [ioCount_filter_nonzero_sum, hsum]
-            cases hshape :
-                (stripSCWrappersList elems).filter
-                  (fun e => !decide (e = .apply "PZero" [])) with
-            | nil =>
-                simpa [stripSCWrappers, ioCount, hshape] using hfilter
-            | cons e rest =>
-                cases rest with
-                | nil =>
-                    simpa [stripSCWrappers, ioCount, hshape] using hfilter
-                | cons e' rest' =>
-                    simpa [stripSCWrappers, ioCount, hshape] using hfilter
-    | hashSet =>
-        cases guard with
-        | some g =>
-            simpa [stripSCWrappers, ioCount] using hsum
-        | none =>
-            have hfilter :
-                (((stripSCWrappersList elems).filter
-                  (fun e => !decide (e = .apply "PZero" []))).map ioCount).sum =
-                    (elems.map ioCount).sum := by
-              rw [ioCount_filter_nonzero_sum, hsum]
-            cases hshape :
-                (stripSCWrappersList elems).filter
-                  (fun e => !decide (e = .apply "PZero" [])) with
-            | nil =>
-                simpa [stripSCWrappers, ioCount, hshape] using hfilter
-            | cons e rest =>
-                cases rest with
-                | nil =>
-                    simpa [stripSCWrappers, ioCount, hshape] using hfilter
-                | cons e' rest' =>
-                    simpa [stripSCWrappers, ioCount, hshape] using hfilter
+    exact stripSCWrappers_measure_collection ioCount (by simp [ioCount])
+      (by intro; simp [ioCount]) ct elems guard ih
 
 private theorem ioCount_zero_of_scDecodeWrappedValue_eq_some
     {p : Pattern} {value : Atom}
@@ -7135,28 +6301,28 @@ elements into the canonical multiset representative `(Multiset.ofList ·).toList
 `nfAtom p = nfAtom q` makes `symm`/`trans` free, dodging the SC-induction wall. -/
 
 /-- Splice a (already-normalized) nested parallel bag into its parent. -/
-private def bagSplice : Pattern → List Pattern
+def bagSplice : Pattern → List Pattern
   | .collection .hashBag ys none => ys
   | p => [p]
 
 /-- Flatten, drop `PZero`s, then take the canonical multiset representative. -/
-private noncomputable def nfBagList (xs : List Pattern) : List Pattern :=
+noncomputable def nfBagList (xs : List Pattern) : List Pattern :=
   (Multiset.ofList
     ((xs.flatMap bagSplice).filter (fun e => e ≠ .apply "PZero" []))).toList
 
 /-- Collapse a normalized bag element list: `[] ↦ PZero`, `[e] ↦ e`, else a bag. -/
-private def collapseBag : List Pattern → Pattern
+def collapseBag : List Pattern → Pattern
   | [] => .apply "PZero" []
   | [e] => e
   | xs => .collection .hashBag xs none
 
 /-- Quote-drop collapse on an already-normalized argument: `NQuote (PDrop n') ↦ n'`. -/
-private def nfQuote : Pattern → Pattern
+def nfQuote : Pattern → Pattern
   | .apply "PDrop" [n'] => n'
   | arg' => .apply "NQuote" [arg']
 
 mutual
-private noncomputable def nfAtom : Pattern → Pattern
+noncomputable def nfAtom : Pattern → Pattern
   | .bvar i => .bvar i
   | .fvar s => .fvar s
   | .apply "NQuote" [arg] => nfQuote (nfAtom arg)
@@ -7168,7 +6334,7 @@ private noncomputable def nfAtom : Pattern → Pattern
   | .collection .hashSet elems none =>
       .collection .hashSet ((Multiset.ofList (nfAtomList elems)).toList) none
   | .collection ct elems g => .collection ct (nfAtomList elems) g
-private noncomputable def nfAtomList : List Pattern → List Pattern
+noncomputable def nfAtomList : List Pattern → List Pattern
   | [] => []
   | p :: ps => nfAtom p :: nfAtomList ps
 end
@@ -8052,7 +7218,7 @@ private theorem noBVar_nfQuote {k : Nat} {p : Pattern}
 
 mutual
 /-- **Hygiene preservation**: `nfAtom` never introduces a fresh bound variable. -/
-private theorem noBVar_nfAtom : ∀ {k : Nat} {p : Pattern},
+theorem noBVar_nfAtom : ∀ {k : Nat} {p : Pattern},
     noBVar k p = true → noBVar k (nfAtom p) = true
   | _, .bvar _, h => by simpa [nfAtom] using h
   | _, .fvar _, _ => by simp [nfAtom, noBVar]
@@ -8148,11 +7314,11 @@ private theorem rhoNameCoreShape_apply_inv {f : String} {args : List Pattern}
 name buried under a quote, normalizes (semantically) to the bound variable `0`.
 The only `rhoNameCoreShape` name normalizing to `*0` is literally `bvar 0`; the
 quoted alternative `@(*0)` is excluded by the under-quote hygiene hypothesis. -/
-private theorem semanticNormalizeName_eq_bvar_of_nfAtom_drop {n : Pattern}
+private theorem eq_bvar_zero_of_nfAtom_drop {n : Pattern}
     (hcore : rhoNameCoreShape n = true)
     (hhyg : noBoundUnderQuote 0 n = true)
     (hnf : nfAtom n = .bvar 0) :
-    semanticNormalizeName n = .bvar 0 := by
+    n = .bvar 0 := by
   match n with
   | .bvar i =>
       rw [show nfAtom (.bvar i) = .bvar i from rfl] at hnf
@@ -8255,22 +7421,6 @@ private theorem nfAtom_elem_classify {elems : List Pattern} {e : Pattern}
 
 /-! ### Bag-assembly congruences (pure structural congruence). -/
 
-/-- A leading `PZero` can be dropped from a parallel bag. -/
-private theorem bag_pzero_cons_sc (rest : List Pattern) :
-    StructuralCongruence
-      (.collection .hashBag (.apply "PZero" [] :: rest) none)
-      (.collection .hashBag rest none) := by
-  have h1 : StructuralCongruence
-      (.collection .hashBag ([.apply "PZero" []] ++ [.collection .hashBag rest none]) none)
-      (.collection .hashBag ([.apply "PZero" []] ++ rest) none) :=
-    StructuralCongruence.par_flatten _ _
-  have h2 : StructuralCongruence
-      (.collection .hashBag [.apply "PZero" [], .collection .hashBag rest none] none)
-      (.collection .hashBag rest none) :=
-    StructuralCongruence.par_nil_left _
-  exact StructuralCongruence.trans _ _ _
-    (StructuralCongruence.symm _ _ (by simpa using h1)) h2
-
 /-- A parallel bag whose tail is all-`PZero` collapses to its head. -/
 private theorem bag_head_pzeros_sc (p : Pattern) :
     ∀ {qs : List Pattern}, (∀ q ∈ qs, q = .apply "PZero" []) →
@@ -8286,7 +7436,7 @@ private theorem bag_head_pzeros_sc (p : Pattern) :
       have hdrop : StructuralCongruence
           (.collection .hashBag (.apply "PZero" [] :: p :: qs) none)
           (.collection .hashBag (p :: qs) none) :=
-        bag_pzero_cons_sc _
+        scParRemoveLeadingPZero _
       exact StructuralCongruence.trans _ _ _ hperm
         (StructuralCongruence.trans _ _ _ hdrop
           (bag_head_pzeros_sc p (fun q hq' => hq q (by simp [hq']))))
@@ -8365,7 +7515,7 @@ private theorem nfBagList_cons_nil_inv {e : Pattern} {rest : List Pattern}
     by_contra hne
     rw [List.filter_cons] at hfilter
     simp only [decide_not, ne_eq] at hfilter
-    rw [if_pos (by simpa using hne)] at hfilter
+    rw [ite_eq_left (by simpa using hne)] at hfilter
     simp at hfilter
 
 /-- `collapseBag (nfBagList ws) = PZero` forces the (`PZero`-free) canonical list
@@ -8380,11 +7530,9 @@ private theorem collapseBag_nfBagList_eq_pzero {ws : List Pattern}
   · exact absurd h (by simp)
 
 /-- The bound drop after substituting `@p` for bound name `0` is exactly `p`. -/
-private theorem semanticSubstProc_drop_eq {p n : Pattern}
-    (hn : semanticNormalizeName n = .bvar 0) :
-    semanticSubstProc 0 (.apply "NQuote" [p]) (.apply "PDrop" [n]) = p := by
-  simp only [semanticSubstProc, semanticSubstNameMark, hn]
-  simp
+private theorem semanticSubstProc_drop_eq {p : Pattern} :
+    semanticSubstProc 0 (.apply "NQuote" [p]) (.apply "PDrop" [.bvar 0]) = p := by
+  simp [semanticSubstProc, semanticSubstNameMark, Canonical.canonicalize]
 
 /-- Inversion for `rhoProcCoreShape` on `apply`: only the four strict-core process
 heads (with correct arity) are admissible. -/
@@ -8451,8 +7599,8 @@ private theorem subst_drop_keystone {p body : Pattern}
             rfl] at hnf
           have h1 := Pattern.apply.inj hnf
           exact (List.cons.inj h1.2).1
-        have hnorm := semanticNormalizeName_eq_bvar_of_nfAtom_drop hcore' hhyg' hnfn
-        rw [semanticSubstProc_drop_eq hnorm]
+        obtain rfl := eq_bvar_zero_of_nfAtom_drop hcore' hhyg' hnfn
+        rw [semanticSubstProc_drop_eq]
         exact StructuralCongruence.refl _
       · subst hf; subst ha
         refine absurd hnf ?_
@@ -8629,7 +7777,7 @@ private theorem subst_drop_bag {p : Pattern} :
               | 0 => exact hSCe
               | (k+1) => exact StructuralCongruence.refl _)
         refine StructuralCongruence.trans _ _ _ hcong ?_
-        exact StructuralCongruence.trans _ _ _ (bag_pzero_cons_sc _) hSCrest
+        exact StructuralCongruence.trans _ _ _ (scParRemoveLeadingPZero _) hSCrest
 termination_by elems => sizeOf elems
 
 /-- **Bag keystone (PZero)**: a strict-core hygienic bag whose canonical list is
@@ -8684,7 +7832,7 @@ private theorem subst_pzero_bag {p : Pattern} :
             | 0 => exact hSCe
             | (k+1) => exact StructuralCongruence.refl _)
       refine StructuralCongruence.trans _ _ _ hcong ?_
-      exact StructuralCongruence.trans _ _ _ (bag_pzero_cons_sc _) hSCrest
+      exact StructuralCongruence.trans _ _ _ (scParRemoveLeadingPZero _) hSCrest
 termination_by elems => sizeOf elems
 
 end
@@ -9041,55 +8189,19 @@ private theorem scResidualResultMultiset_width_one_singleton
     (hdecode : scResidualResultMultiset? p = some rs) :
     ∃ value, rs = ({value} : Multiset Atom) := by
   unfold scResidualResultMultiset? at hdecode
-  cases hstrip : stripSCWrappers p with
-  | collection ct elems g =>
-      cases ct <;> cases g <;> simp [hstrip] at hdecode hwidth
-      · rcases hdecode with ⟨value, _, hrs⟩
-        exact ⟨value, hrs.symm⟩
-      · rcases hdecode with ⟨value, _, hrs⟩
-        exact ⟨value, hrs.symm⟩
-      · cases hdec : decodeWrappedValues? elems with
-        | none =>
-            simp [hdec] at hdecode
-        | some xs =>
-            have hrs : (xs : Multiset Atom) = rs := by
-              simpa [hdec] using hdecode
-            have hsum : (elems.map shellWidth).sum = xs.length :=
-              decodeWrappedValues?_shellWidth_sum_eq_length hdec
-            have hsumwidth : (elems.map shellWidth).sum = 1 := by
-              simpa [shellWidth] using hwidth
-            have hxslen : xs.length = 1 := by
-              omega
-            cases xs with
-            | nil =>
-                simp at hxslen
-            | cons value rest =>
-                cases rest with
-                | nil =>
-                    refine ⟨value, ?_⟩
-                    simpa using hrs.symm
-                | cons value' rest' =>
-                    simp at hxslen
-      · rcases hdecode with ⟨value, _, hrs⟩
-        exact ⟨value, hrs.symm⟩
-      · rcases hdecode with ⟨value, _, hrs⟩
-        exact ⟨value, hrs.symm⟩
-      · rcases hdecode with ⟨value, _, hrs⟩
-        exact ⟨value, hrs.symm⟩
-  | apply f args =>
-      simp [hstrip] at hdecode
-      rcases hdecode with ⟨value, _, hrs⟩
-      exact ⟨value, hrs.symm⟩
-  | bvar i =>
-      simp [hstrip, scDecodeWrappedValue?, stripSCWrappers] at hdecode
-  | fvar x =>
-      simp [hstrip, scDecodeWrappedValue?, stripSCWrappers] at hdecode
-  | lambda nm body =>
-      simp [hstrip, scDecodeWrappedValue?, stripSCWrappers] at hdecode
-  | multiLambda n nms body =>
-      simp [hstrip, scDecodeWrappedValue?, stripSCWrappers] at hdecode
-  | subst body repl =>
-      simp [hstrip, scDecodeWrappedValue?, stripSCWrappers] at hdecode
+  split at hdecode
+  · rename_i elems hstrip
+    cases decoded : decodeWrappedValues? elems with
+    | none => simp [decoded] at hdecode
+    | some xs =>
+        have results : (xs : Multiset Atom) = rs := by simpa [decoded] using hdecode
+        have summed : (elems.map shellWidth).sum = 1 := by
+          simpa [hstrip, shellWidth] using hwidth
+        have length := (decodeWrappedValues?_shellWidth_sum_eq_length decoded).symm.trans summed
+        obtain ⟨value, rfl⟩ := List.length_eq_one_iff.mp length
+        exact ⟨value, by simpa using results.symm⟩
+  · obtain ⟨value, _, results⟩ := Option.map_eq_some_iff.mp hdecode
+    exact ⟨value, results.symm⟩
 
 private theorem scResidualResultMultiset_singleton_of_structuralResidual
     {value : Atom} {p : Pattern} {rs : Multiset Atom}
@@ -9820,9 +8932,8 @@ private theorem dropShellLike_par_rest_nf_nil
   have hheadwidth :
       (((bagSplice (nfAtom p0)).filter (fun e => e ≠ .apply "PZero" [])).map shellWidth).sum
         = shellWidth p0 := by
-    have hfilt := shellWidth_filter_nonzero_sum (bagSplice (nfAtom p0))
-    simp only [ne_eq, decide_not] at hfilt ⊢
-    rw [hfilt, shellWidth_bagSplice_sum, shellWidth_nfAtom hns_p0]
+    rw [measure_filter_nonzero_sum shellWidth (by simp [shellWidth]), shellWidth_bagSplice_sum,
+      shellWidth_nfAtom hns_p0]
   -- Head card = head `shellWidth` (all head elements have `shellWidth` 1).
   have hheadcard :
       ((bagSplice (nfAtom p0)).filter (fun e => e ≠ .apply "PZero" [])).length
@@ -10293,10 +9404,10 @@ noncomputable def foldCost : List (Payload R Δ) → Δ
   | [] => 1
   | p :: F => payloadSup p * foldCost F
 
-@[simp] theorem foldCost_nil : foldCost ([] : List (Payload R Δ)) = 1 := rfl
+@[simp] theorem foldCost_nil : foldCost ([] : List (Payload R Δ)) = 1 := by rfl
 
 @[simp] theorem foldCost_cons (p : Payload R Δ) (F : List (Payload R Δ)) :
-    foldCost (p :: F) = payloadSup p * foldCost F := rfl
+    foldCost (p :: F) = payloadSup p * foldCost F := by rfl
 
 /-- The merged cost of an independent frontier is invariant under firing order — the quantale shadow
 of `foldOutcomes_perm`, by commutativity of the merge. -/
@@ -10636,7 +9747,7 @@ local instance : CommMonoid Unit where
 
 /-- A certified operational payload outcome, viewed in the post-reification carrier:
 result atom returned, no separate delta, no explicit exports after reification. -/
-def certifiedPayloadReified
+@[expose] def certifiedPayloadReified
     (space : Space) (dispatch : GroundedDispatch) (payload : Atom) :
     PayloadΩ Atom Unit Empty :=
   { o | ∃ value, CertifiedPayloadResult space dispatch payload value ∧
@@ -11119,7 +10230,7 @@ theorem accMul_assoc (x y z : Multiset R × (Δ × ExportBag Ω)) :
 abbrev EventOutcome (e : EventSkeleton R Δ Ω) := {o : R × (Δ × ExportBag Ω) // o ∈ e.payload}
 
 /-- One concrete payload outcome choice for each event of a matching, in list order. -/
-def MatchingRealization :
+@[expose] def MatchingRealization :
     List (EventSkeleton R Δ Ω) → Type (max (max uR uΔ) uΩ)
   | [] => PUnit
   | e :: M => EventOutcome e ×
@@ -11149,7 +10260,7 @@ def append : {L M : List (EventSkeleton R Δ Ω)} →
   | _ :: _, _, (o, ρ₁), ρ₂ => (o, append ρ₁ ρ₂)
 
 @[simp] theorem aggregate_nil :
-    aggregate (M := []) PUnit.unit = ((0 : Multiset R), (1 : Δ × ExportBag Ω)) := rfl
+    aggregate (M := []) PUnit.unit = ((0 : Multiset R), (1 : Δ × ExportBag Ω)) := by rfl
 
 @[simp] theorem aggregate_singleton {e : EventSkeleton R Δ Ω}
     (o : EventOutcome e) :
@@ -11224,7 +10335,7 @@ def EventSystem.fireMany (sys : EventSystem R Δ Ω S) (s : S) :
 
 omit [CommMonoid Δ] in
 @[simp] theorem EventSystem.fireMany_nil (sys : EventSystem R Δ Ω S) (s : S) :
-    sys.fireMany s [] PUnit.unit = s := rfl
+    sys.fireMany s [] PUnit.unit = s := by rfl
 
 omit [CommMonoid Δ] in
 @[simp] theorem EventSystem.fireMany_cons (sys : EventSystem R Δ Ω S) (s : S)
@@ -11232,13 +10343,13 @@ omit [CommMonoid Δ] in
     (o : EventOutcome e)
     (M : List (EventSkeleton R Δ Ω))
     (ρ : MatchingRealization M) :
-    sys.fireMany s (e :: M) (o, ρ) = sys.fireMany (sys.fireOne s e o) M ρ := rfl
+    sys.fireMany s (e :: M) (o, ρ) = sys.fireMany (sys.fireOne s e o) M ρ := by rfl
 
 omit [CommMonoid Δ] in
 @[simp] theorem EventSystem.fireMany_singleton (sys : EventSystem R Δ Ω S) (s : S)
     (e : EventSkeleton R Δ Ω)
     (o : EventOutcome e) :
-    sys.fireMany s [e] (o, PUnit.unit) = sys.fireOne s e o := rfl
+    sys.fireMany s [e] (o, PUnit.unit) = sys.fireOne s e o := by rfl
 
 omit [CommMonoid Δ] in
 theorem EventSystem.fireMany_append (sys : EventSystem R Δ Ω S) :
@@ -11296,11 +10407,18 @@ theorem self_mem_runOutcomes (sys : EventSystem R Δ Ω S) (pol) (n : ℕ)
     (c : Config R Δ Ω S) : c ∈ runOutcomes sys pol n c := by
   cases n <;> simp [runOutcomes]
 
+/-- A reachable configuration is either the start or reached after a permitted first round. -/
+theorem mem_runOutcomes_succ (sys : EventSystem R Δ Ω S) {pol} {n : ℕ}
+    {c d : Config R Δ Ω S} :
+    d ∈ runOutcomes sys pol (n + 1) c ↔
+      d = c ∨ ∃ next, RoundStep sys pol c next ∧ d ∈ runOutcomes sys pol n next := by
+  simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq,
+    Set.mem_singleton_iff, exists_prop]
+
 theorem runOutcomes_succ_of_step (sys : EventSystem R Δ Ω S) {pol} {n : ℕ}
     {c d c' : Config R Δ Ω S} (hstep : RoundStep sys pol c d)
     (h : c' ∈ runOutcomes sys pol n d) : c' ∈ runOutcomes sys pol (n + 1) c := by
-  simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_setOf_eq]
-  exact Or.inr ⟨d, hstep, h⟩
+  exact (mem_runOutcomes_succ sys).mpr (Or.inr ⟨d, hstep, h⟩)
 
 theorem runOutcomes_mono_fuel (sys : EventSystem R Δ Ω S) (pol) :
     ∀ {n : ℕ} {c c' : Config R Δ Ω S},
@@ -11313,9 +10431,8 @@ theorem runOutcomes_mono_fuel (sys : EventSystem R Δ Ω S) (pol) :
       exact self_mem_runOutcomes sys pol 1 c
   | succ n ih =>
       intro c c' h
-      simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_setOf_eq] at h
-      rcases h with h | ⟨d, hd, hrest⟩
-      · rw [Set.mem_singleton_iff.mp h]
+      rcases (mem_runOutcomes_succ sys).mp h with heq | ⟨d, hd, hrest⟩
+      · rw [heq]
         exact self_mem_runOutcomes sys pol (n + 2) c
       · exact runOutcomes_succ_of_step sys hd (ih hrest)
 
@@ -11338,10 +10455,8 @@ theorem runOutcomes_trans (sys : EventSystem R Δ Ω S) (pol) :
       exact runOutcomes_le sys pol (by omega) h'
   | succ n ih =>
       intro m c c' c'' h h'
-      simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_setOf_eq] at h
-      rcases h with h | ⟨d, hd, hrest⟩
-      · rw [Set.mem_singleton_iff.mp h] at h'
-        exact runOutcomes_le sys pol (by omega) h'
+      rcases (mem_runOutcomes_succ sys).mp h with rfl | ⟨d, hd, hrest⟩
+      · exact runOutcomes_le sys pol (by omega) h'
       · have heq : n + 1 + m = (n + m) + 1 := by omega
         rw [heq]
         exact runOutcomes_succ_of_step sys hd (ih hrest h')
@@ -11355,9 +10470,8 @@ theorem runOutcomes_mono_pol (sys : EventSystem R Δ Ω S)
   | zero => intro c c' h; exact h
   | succ n ih =>
       intro c c' h
-      simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_setOf_eq] at h
-      rcases h with h | ⟨d, hd, hrest⟩
-      · rw [Set.mem_singleton_iff.mp h]
+      rcases (mem_runOutcomes_succ sys).mp h with heq | ⟨d, hd, hrest⟩
+      · rw [heq]
         exact self_mem_runOutcomes sys pol₂ (n + 1) c
       · refine runOutcomes_succ_of_step sys ?_ (ih hrest)
         cases hd with
@@ -11410,15 +10524,14 @@ theorem round_granularity_independence (sys : EventSystem R Δ Ω S) (c : Config
     {c' | ∃ n, c' ∈ runOutcomes sys allPol n c} =
     {c' | ∃ n, c' ∈ runOutcomes sys singletonPol n c} := by
   ext c'
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
   · rintro ⟨n, hn⟩
     induction n generalizing c with
     | zero => exact ⟨0, hn⟩
     | succ n ih =>
-        simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_setOf_eq] at hn
-        rcases hn with h | ⟨d, hd, hrest⟩
-        · exact ⟨0, h⟩
+        rcases (mem_runOutcomes_succ sys).mp hn with heq | ⟨d, hd, hrest⟩
+        · exact ⟨0, Set.mem_singleton_iff.mpr heq⟩
         · obtain ⟨m₁, h₁⟩ := roundStep_decomposes sys hd
           obtain ⟨m₂, h₂⟩ := ih d hrest
           exact ⟨m₁ + m₂, runOutcomes_trans sys singletonPol h₁ h₂⟩
@@ -11432,8 +10545,59 @@ theorem quiescent_granularity_independence (sys : EventSystem R Δ Ω S)
     {c' | (∃ n, c' ∈ runOutcomes sys singletonPol n c) ∧ sys.enabled c'.1 = ∅} := by
   have h := Set.ext_iff.mp (round_granularity_independence sys c)
   ext c'
-  simp only [Set.mem_setOf_eq] at h ⊢
+  simp only [Set.mem_ofPred_eq] at h ⊢
   exact ⟨fun ⟨a, b⟩ => ⟨(h c').mp a, b⟩, fun ⟨a, b⟩ => ⟨(h c').mpr a, b⟩⟩
+
+/-- A quiescent state admits only empty rounds, which leave the configuration fixed. -/
+theorem RoundStep.eq_of_enabled_eq_empty {sys : EventSystem R Δ Ω S} {pol}
+    {c d : Config R Δ Ω S} (h : RoundStep sys pol c d)
+    (hq : sys.enabled c.1 = ∅) : d = c := by
+  cases h with
+  | @fire s acc M _ hM ρ =>
+      have hnil : M = [] := List.eq_nil_iff_forall_not_mem.mpr fun e he => by
+        have henabled := hM.1 e he
+        rw [hq] at henabled
+        exact Set.notMem_empty e henabled
+      subst M
+      cases ρ
+      simp [EventSystem.fireMany]
+
+theorem runOutcomes_eq_singleton_of_enabled_eq_empty {sys : EventSystem R Δ Ω S}
+    {pol} {c : Config R Δ Ω S} (hq : sys.enabled c.1 = ∅) (n : ℕ) :
+    runOutcomes sys pol n c = {c} := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      ext d
+      rw [mem_runOutcomes_succ, Set.mem_singleton_iff]
+      refine ⟨?_, Or.inl⟩
+      rintro (rfl | ⟨next, hstep, hrun⟩)
+      · rfl
+      · rw [hstep.eq_of_enabled_eq_empty hq, ih] at hrun
+        exact Set.mem_singleton_iff.mp hrun
+
+/-- The accumulated observations of all reachable quiescent configurations. -/
+abbrev EventSystem.quiescentAccumulators (sys : EventSystem R Δ Ω S)
+    (pol : List (EventSkeleton R Δ Ω) → Prop) (start : Config R Δ Ω S) :
+    Set (Multiset R × (Δ × ExportBag Ω)) :=
+  {acc | ∃ s, (∃ n, (s, acc) ∈ runOutcomes sys pol n start) ∧ sys.enabled s = ∅}
+
+theorem mem_quiescentAccumulators_of_enabled_eq_empty {sys : EventSystem R Δ Ω S}
+    {pol} {c : Config R Δ Ω S} (hq : sys.enabled c.1 = ∅) :
+    c.2 ∈ sys.quiescentAccumulators pol c :=
+  ⟨c.1, ⟨0, self_mem_runOutcomes sys pol 0 c⟩, hq⟩
+
+theorem quiescentAccumulators_eq_singleton_of_enabled_eq_empty
+    {sys : EventSystem R Δ Ω S} {pol} {c : Config R Δ Ω S} (hq : sys.enabled c.1 = ∅) :
+    sys.quiescentAccumulators pol c = {c.2} := by
+  ext acc
+  constructor
+  · rintro ⟨s, ⟨n, hrun⟩, _⟩
+    rw [runOutcomes_eq_singleton_of_enabled_eq_empty hq n] at hrun
+    exact Set.mem_singleton_iff.mpr (congrArg Prod.snd (Set.mem_singleton_iff.mp hrun))
+  · intro ha
+    rw [Set.mem_singleton_iff.mp ha]
+    exact mem_quiescentAccumulators_of_enabled_eq_empty hq
 
 /-- **The engine macro side conditions, as explicit model hypotheses.**  Each field corresponds
 to a C-side check (correspondence table, docs/plans 2026-06-11): `matching` ↔ keywise at-most-one
@@ -11476,10 +10640,8 @@ theorem QuietFrontier.singleton_run_shape {sys : EventSystem R Δ Ω S} {s : S}
       exact ⟨L, ρ, hnd, hsub, rfl, rfl⟩
   | succ n ih =>
       rintro L ρ c' hnd hsub hc'
-      simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_setOf_eq] at hc'
-      rcases hc' with hc' | ⟨d, hd, hrest⟩
-      · rw [Set.mem_singleton_iff.mp hc']
-        exact ⟨L, ρ, hnd, hsub, rfl, rfl⟩
+      rcases (mem_runOutcomes_succ sys).mp hc' with rfl | ⟨d, hd, hrest⟩
+      · exact ⟨L, ρ, hnd, hsub, rfl, rfl⟩
       · cases hd with
         | @fire _ _ M₀ hpol hM ρ₀ =>
           obtain ⟨e, rfl⟩ : ∃ a, M₀ = [a] := by
@@ -11539,11 +10701,10 @@ the model fact, this corollary supplies the instance-hood under the named condit
 theorem macro_collapse_corollary (sys : EventSystem R Δ Ω S) {s : S}
     {M : List (EventSkeleton R Δ Ω)} (h : QuietFrontier sys s M)
     (acc : Multiset R × (Δ × ExportBag Ω)) :
-    {acc' | ∃ s', (∃ n, (s', acc') ∈ runOutcomes sys allPol n (s, acc)) ∧
-        sys.enabled s' = ∅} =
+    sys.quiescentAccumulators allPol (s, acc) =
     {acc' | ∃ x ∈ foldOutcomesΩ (matchingPayloads M), acc' = accMul acc x} := by
   ext acc'
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
   · rintro ⟨s', ⟨n, hn⟩, hq⟩
     have h1 : ((s', acc') : Config R Δ Ω S) ∈
@@ -11583,7 +10744,7 @@ theorem macro_collapse_corollary (sys : EventSystem R Δ Ω S) {s : S}
         (self_mem_runOutcomes sys allPol 0 _)
     · rw [h.quiet_consume M ρ h.matching.2.nodup (fun _ he => he)]
       ext e
-      simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_and, not_not]
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and, not_not]
       exact fun hes => h.complete e hes
 
 end RunLayer
@@ -11608,7 +10769,7 @@ local instance : CommMonoid Unit where
 
 /-- The one enabled event of the drop-observer shell: one fixed send/receive pair whose payload
 outcomes are exactly the certified operational results, already reified. -/
-def evalDropEvent
+@[expose] def evalDropEvent
     (space : Space) (dispatch : GroundedDispatch) (payload : Atom) :
     EventSkeleton Atom Unit Empty where
   sendIdx := 0
@@ -11687,7 +10848,7 @@ theorem evalDropEnabled_source_of_empty
 /-- Concrete `EventSystem` on the live drop-observer shell.  The only enabled COMM candidate is
 the deferred-payload rendezvous; firing it picks one certified payload result and moves to the
 corresponding residual. -/
-def evalDropSystem
+noncomputable def evalDropSystem
     (space : Space) (dispatch : GroundedDispatch)
     (chan : Pattern) (payload : Atom) :
     EventSystem Atom Unit Empty Pattern where
@@ -11725,73 +10886,11 @@ theorem evalDropEvent_mem_enabled_source_of_certified
       (space := space) (dispatch := dispatch) (payload := payload)).2
       ⟨value, hcert⟩)
 
-private theorem matchOf_empty_nil
-    {R Δ Ω : Type*} {M : List (EventSkeleton R Δ Ω)}
-    (hM : M ∈ MatchOf (∅ : Set (EventSkeleton R Δ Ω))) :
-    M = [] := by
-  cases M with
-  | nil =>
-      rfl
-  | cons e rest =>
-      exfalso
-      have : e ∈ (∅ : Set (EventSkeleton R Δ Ω)) := hM.1 e (by simp)
-      simp at this
-
-private theorem evalDropSystem_roundStep_source_eq_self_of_empty
-    {space : Space} {dispatch : GroundedDispatch}
-    {chan : Pattern} {payload : Atom}
-    {acc : Multiset Atom × (Unit × ExportBag Empty)}
-    {d : Config Atom Unit Empty Pattern}
-    (hempty : ¬ (certifiedPayloadReified space dispatch payload).Nonempty)
-    (hstep :
-      RoundStep (evalDropSystem space dispatch chan payload) allPol
-        (evalDropSource chan payload, acc) d) :
-    d = (evalDropSource chan payload, acc) := by
-  cases hstep with
-  | @fire s acc M hpol hM ρ =>
-      have henabled :
-          (evalDropSystem space dispatch chan payload).enabled
-            (evalDropSource chan payload) = ∅ := by
-        simp [evalDropSystem, evalDropEnabled, hempty]
-      have hnil : M = [] := by
-        apply matchOf_empty_nil
-        simpa [henabled] using hM
-      subst hnil
-      cases ρ
-      simp [EventSystem.fireMany, MatchingRealization.aggregate, accMul]
-
-private theorem evalDropSystem_runOutcomes_source_eq_self_of_empty
-    {space : Space} {dispatch : GroundedDispatch}
-    {chan : Pattern} {payload : Atom}
-    {acc : Multiset Atom × (Unit × ExportBag Empty)}
-    (hempty : ¬ (certifiedPayloadReified space dispatch payload).Nonempty) :
-    ∀ n,
-      runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-        (evalDropSource chan payload, acc) =
-      {(evalDropSource chan payload, acc)} := by
-  intro n
-  induction n with
-  | zero =>
-      simp [runOutcomes]
-  | succ n ih =>
-      ext d
-      constructor
-      · intro hd
-        simp only [runOutcomes, Set.mem_union, Set.mem_singleton_iff,
-          Set.mem_iUnion, Set.mem_setOf_eq] at hd
-        rcases hd with hd | ⟨d', hstep, hd'⟩
-        · simpa using hd
-        · have hdself : d' = (evalDropSource chan payload, acc) :=
-              evalDropSystem_roundStep_source_eq_self_of_empty hempty hstep
-          subst hdself
-          simpa [ih] using hd'
-      · intro hd
-        have hdself : d = (evalDropSource chan payload, acc) :=
-          Set.mem_singleton_iff.mp hd
-        subst hdself
-        exact self_mem_runOutcomes
-          (evalDropSystem space dispatch chan payload) allPol (n + 1)
-          (evalDropSource chan payload, acc)
+/-- The observations of a quiescent eval-drop run from the empty accumulator. -/
+noncomputable abbrev evalDropQuiescentAccumulators (space : Space) (dispatch : GroundedDispatch)
+    (chan : Pattern) (payload : Atom) : Set (Multiset Atom × (Unit × ExportBag Empty)) :=
+  (evalDropSystem space dispatch chan payload).quiescentAccumulators allPol
+    (evalDropSource chan payload, (0, 1))
 
 @[simp] theorem evalDropSystem_enabled_residual_empty
     {space : Space} {dispatch : GroundedDispatch}
@@ -11922,12 +11021,8 @@ theorem evalDropSystem_macro_collapse
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     (acc : Multiset Atom × (Unit × ExportBag Empty)) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload, acc)) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    (evalDropSystem space dispatch chan payload).quiescentAccumulators allPol
+      (evalDropSource chan payload, acc) =
     {acc' | ∃ x ∈ foldOutcomesΩ [certifiedPayloadReified space dispatch payload],
         acc' = accMul acc x} := by
   simpa [evalDropSystem, evalDropEvent, matchingPayloads] using
@@ -11946,22 +11041,10 @@ theorem evalDrop_quiescent_run_eq_reified_fold
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
       foldOutcomesΩ [certifiedPayloadReified space dispatch payload] := by
   calc
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅}
+    evalDropQuiescentAccumulators space dispatch chan payload
         =
       {acc' | ∃ x ∈ foldOutcomesΩ [certifiedPayloadReified space dispatch payload],
         acc' = accMul ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)) x} := by
@@ -11985,13 +11068,8 @@ theorem evalDropSystem_quiescent_mem_of_certified
     {chan : Pattern} {payload value : Atom}
     (hcert : CertifiedPayloadResult space dispatch payload value) :
     (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∈
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+      evalDropQuiescentAccumulators space dispatch chan payload := by
+  unfold evalDropQuiescentAccumulators
   rw [evalDropSystem_macro_collapse
     (space := space) (dispatch := dispatch)
     (chan := chan) (payload := payload)
@@ -12011,51 +11089,22 @@ theorem evalDropSystem_quiescent_self_mem_of_empty
     {chan : Pattern} {payload : Atom}
     (hempty : ¬ (certifiedPayloadReified space dispatch payload).Nonempty) :
     ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)) ∈
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
-  refine ⟨evalDropSource chan payload, ⟨0, ?_⟩, ?_⟩
-  · simpa using self_mem_runOutcomes
-      (evalDropSystem space dispatch chan payload) allPol 0
-      (evalDropSource chan payload,
-        ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))
-  · simp [evalDropSystem, evalDropEnabled, hempty]
+      evalDropQuiescentAccumulators space dispatch chan payload :=
+  mem_quiescentAccumulators_of_enabled_eq_empty
+    (sys := evalDropSystem space dispatch chan payload) (pol := allPol)
+    (c := (evalDropSource chan payload, (0, 1)))
+    (evalDropEnabled_source_of_empty space dispatch chan payload hempty)
 
 theorem evalDropSystem_quiescent_eq_self_of_empty
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hempty : ¬ (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
-    {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))} := by
-  ext acc'
-  constructor
-  · rintro ⟨s', ⟨n, hrun⟩, hq⟩
-    have hsingleton :=
-      evalDropSystem_runOutcomes_source_eq_self_of_empty
-        (space := space) (dispatch := dispatch)
-        (chan := chan) (payload := payload)
-        (acc := ((0 : Multiset Atom), (1 : Unit × ExportBag Empty))) hempty n
-    rw [hsingleton] at hrun
-    have hpair : (s', acc') = (evalDropSource chan payload,
-        ((0 : Multiset Atom), (1 : Unit × ExportBag Empty))) :=
-      Set.mem_singleton_iff.mp hrun
-    cases hpair
-    rfl
-  · intro hacc
-    rw [Set.mem_singleton_iff.mp hacc]
-    exact evalDropSystem_quiescent_self_mem_of_empty
-      (space := space) (dispatch := dispatch)
-      (chan := chan) (payload := payload) hempty
+    evalDropQuiescentAccumulators space dispatch chan payload =
+    {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))} :=
+  quiescentAccumulators_eq_singleton_of_enabled_eq_empty
+    (sys := evalDropSystem space dispatch chan payload) (pol := allPol)
+    (c := (evalDropSource chan payload, (0, 1)))
+    (evalDropEnabled_source_of_empty space dispatch chan payload hempty)
 
 /-- Concrete completeness slice for the drop-shell abstract run layer: every quiescent abstract
 observable already comes from some certified payload result. -/
@@ -12066,16 +11115,11 @@ theorem evalDropSystem_certified_of_quiescent_mem
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     (hmem :
       acc' ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅}) :
+        evalDropQuiescentAccumulators space dispatch chan payload) :
     ∃ value,
       CertifiedPayloadResult space dispatch payload value ∧
       acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) := by
+  unfold evalDropQuiescentAccumulators at hmem
   rw [evalDropSystem_macro_collapse
     (space := space) (dispatch := dispatch)
     (chan := chan) (payload := payload)
@@ -12108,13 +11152,7 @@ theorem evalDrop_quiescent_run_subset_scObservedOutcomes
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} ⊆
+    evalDropQuiescentAccumulators space dispatch chan payload ⊆
       RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) := by
   intro acc' hmem
   obtain ⟨value, hcert, hacc⟩ :=
@@ -12132,13 +11170,7 @@ theorem evalDrop_certified_image_subset_quiescent_run
     {acc' | ∃ value,
         CertifiedPayloadResult space dispatch payload value ∧
         acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))} ⊆
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+    evalDropQuiescentAccumulators space dispatch chan payload := by
   rintro acc' ⟨value, hcert, rfl⟩
   exact evalDropSystem_quiescent_mem_of_certified
     (space := space) (dispatch := dispatch)
@@ -12148,13 +11180,7 @@ theorem evalDrop_quiescent_run_eq_certified_decoded_image
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {obs |
       obs ∈ RhometaDecodedOutcomes space dispatch (evalDropSource chan payload) ∧
       ∃ value,
@@ -12187,13 +11213,7 @@ theorem rhometta_bridge_certified_decoded
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {obs |
       obs ∈ RhometaDecodedOutcomes space dispatch (evalDropSource chan payload) ∧
       ∃ value,
@@ -12209,13 +11229,7 @@ theorem evalDrop_quiescent_run_eq_certified_scObserved_image
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {obs |
       obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
       ∃ value,
@@ -12245,13 +11259,7 @@ theorem evalDrop_quiescent_run_eq_certified_scObserved_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {obs |
           obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
           ∃ value,
@@ -12260,13 +11268,7 @@ theorem evalDrop_quiescent_run_eq_certified_scObserved_branch_split
               (({value} : Multiset Atom),
                 ((), (1 : Multiplicative (Multiset Empty))))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   constructor
   · intro hready
@@ -12284,13 +11286,7 @@ theorem evalDrop_quiescent_run_mem_iff_certified_scObserved
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     {obs : Multiset Atom × (Unit × ExportBag Empty)} :
     obs ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} ↔
+        evalDropQuiescentAccumulators space dispatch chan payload ↔
       obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
         ∃ value,
           CertifiedPayloadResult space dispatch payload value ∧
@@ -12310,13 +11306,7 @@ theorem rhometta_bridge_certified_scObserved
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {obs |
       obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
       ∃ value,
@@ -12340,13 +11330,7 @@ theorem rhometta_bridge_scObserved
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     (hchan : NoHashSet chan) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) := by
   rw [rhometta_bridge_certified_scObserved
     (space := space) (dispatch := dispatch)
@@ -12365,26 +11349,14 @@ theorem rhometta_bridge_certified
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {obs | ∃ value,
       CertifiedPayloadResult space dispatch payload value ∧
       obs =
         (({value} : Multiset Atom),
           ((), (1 : Multiplicative (Multiset Empty))))} := by
   calc
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅}
+    evalDropQuiescentAccumulators space dispatch chan payload
         =
       {obs |
         obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
@@ -12412,13 +11384,7 @@ theorem rhometta_bridge_certified_mem_iff
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     {obs : Multiset Atom × (Unit × ExportBag Empty)} :
     obs ∈
-        {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} ↔
+        evalDropQuiescentAccumulators space dispatch chan payload ↔
       ∃ value,
         CertifiedPayloadResult space dispatch payload value ∧
         obs =
@@ -12436,26 +11402,14 @@ theorem rhometta_bridge_certified_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {obs | ∃ value,
           CertifiedPayloadResult space dispatch payload value ∧
           obs =
             (({value} : Multiset Atom),
               ((), (1 : Multiplicative (Multiset Empty))))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   constructor
   · intro hready
@@ -12474,13 +11428,7 @@ theorem rhometta_bridge_certified_scObserved_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {obs |
           obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
           ∃ value,
@@ -12489,13 +11437,7 @@ theorem rhometta_bridge_certified_scObserved_branch_split
               (({value} : Multiset Atom),
                 ((), (1 : Multiplicative (Multiset Empty))))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   exact evalDrop_quiescent_run_eq_certified_scObserved_branch_split
     (space := space) (dispatch := dispatch)
@@ -12513,13 +11455,7 @@ theorem evalDrop_certified_branch_matches_quiescent_run
       reifiedOutcomeOf? (evalDropResidual value) =
         some (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∧
       (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+        evalDropQuiescentAccumulators space dispatch chan payload := by
   exact ⟨evalDrop_certified_branch hcert,
     reifiedOutcomeOf?_evalDropResidual value,
     evalDropSystem_quiescent_mem_of_certified hcert⟩
@@ -12535,13 +11471,7 @@ theorem evalDrop_certified_branch_matches_sc_quiescent_run
       scReifiedOutcomeOf? (evalDropResidual value) =
         some (({value} : Multiset Atom), ((), (1 : Multiplicative (Multiset Empty)))) ∧
       (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+        evalDropQuiescentAccumulators space dispatch chan payload := by
   exact ⟨evalDrop_certified_branch hcert,
     scReifiedOutcomeOf?_evalDropResidual value,
     evalDropSystem_quiescent_mem_of_certified hcert⟩
@@ -12559,13 +11489,7 @@ theorem evalDrop_certified_outcome_matches_sc_quiescent_run
       scReifiedOutcomeOf? q =
         some (({value} : Multiset Atom), ((), (1 : Multiplicative (Multiset Empty)))) ∧
       (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+        evalDropQuiescentAccumulators space dispatch chan payload := by
   refine ⟨evalDropResidual value, ?_, ?_, ?_⟩
   · exact evalDrop_certified_value_outcome
       (space := space) (dispatch := dispatch)
@@ -12587,13 +11511,7 @@ theorem evalDrop_certified_star_matches_sc_quiescent_run
       scReifiedOutcomeOf? (evalDropResidual value) =
         some (({value} : Multiset Atom), ((), (1 : Multiplicative (Multiset Empty)))) ∧
       (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+        evalDropQuiescentAccumulators space dispatch chan payload := by
   refine ⟨?_, scReifiedOutcomeOf?_evalDropResidual value,
     evalDropSystem_quiescent_mem_of_certified hcert⟩
   refine ⟨RhometaReducesStar.step ?_ (RhometaReducesStar.refl _)⟩
@@ -12609,13 +11527,7 @@ theorem evalDrop_quiescent_run_matches_certified_star
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     (hmem :
       acc' ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅}) :
+        evalDropQuiescentAccumulators space dispatch chan payload) :
     ∃ value,
       CertifiedPayloadResult space dispatch payload value ∧
       Nonempty (RhometaReducesStar space dispatch
@@ -12641,13 +11553,7 @@ theorem evalDrop_quiescent_run_matches_certified_outcome
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     (hmem :
       acc' ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅}) :
+        evalDropQuiescentAccumulators space dispatch chan payload) :
     ∃ q value,
       CertifiedPayloadResult space dispatch payload value ∧
       q ∈ RhometaOutcomes space dispatch (evalDropSource chan payload) ∧
@@ -12671,26 +11577,11 @@ theorem evalDrop_quiescent_run_eq_certified_image
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {acc' | ∃ value,
         CertifiedPayloadResult space dispatch payload value ∧
-        acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))} := by
-  ext acc'
-  constructor
-  · intro hmem
-    exact evalDropSystem_certified_of_quiescent_mem
-      (space := space) (dispatch := dispatch)
-      (chan := chan) (payload := payload) hready hmem
-  · rintro ⟨value, hcert, rfl⟩
-    exact evalDropSystem_quiescent_mem_of_certified
-      (space := space) (dispatch := dispatch)
-      (chan := chan) (payload := payload) hcert
+        acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))} :=
+  rhometta_bridge_certified hready
 
 /-- Operational-image variant of the drop-shell bridge equality: the abstract quiescent may-set
 is exactly the image of certified operational star branches together with their SC-aware decoded
@@ -12700,13 +11591,7 @@ theorem evalDrop_quiescent_run_eq_certified_star_image
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {acc' | ∃ value,
         CertifiedPayloadResult space dispatch payload value ∧
         Nonempty (RhometaReducesStar space dispatch
@@ -12735,13 +11620,7 @@ theorem evalDrop_quiescent_run_mem_iff_certified_star
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     {acc' : Multiset Atom × (Unit × ExportBag Empty)} :
     acc' ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} ↔
+        evalDropQuiescentAccumulators space dispatch chan payload ↔
       ∃ value,
         CertifiedPayloadResult space dispatch payload value ∧
         Nonempty (RhometaReducesStar space dispatch
@@ -12762,13 +11641,7 @@ theorem evalDrop_quiescent_run_eq_certified_outcome_image
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {acc' | ∃ q value,
         CertifiedPayloadResult space dispatch payload value ∧
         q ∈ RhometaOutcomes space dispatch (evalDropSource chan payload) ∧
@@ -12797,13 +11670,7 @@ theorem evalDrop_quiescent_run_mem_iff_certified_outcome
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     {acc' : Multiset Atom × (Unit × ExportBag Empty)} :
     acc' ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} ↔
+        evalDropQuiescentAccumulators space dispatch chan payload ↔
       ∃ q value,
         CertifiedPayloadResult space dispatch payload value ∧
         q ∈ RhometaOutcomes space dispatch (evalDropSource chan payload) ∧
@@ -12823,13 +11690,7 @@ theorem evalDrop_quiescent_run_eq_certified_star_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {acc' | ∃ value,
             CertifiedPayloadResult space dispatch payload value ∧
             Nonempty (RhometaReducesStar space dispatch
@@ -12838,13 +11699,7 @@ theorem evalDrop_quiescent_run_eq_certified_star_branch_split
               some (({value} : Multiset Atom), ((), (1 : Multiplicative (Multiset Empty)))) ∧
             acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   constructor
   · intro hready
@@ -12864,13 +11719,7 @@ theorem evalDrop_quiescent_run_eq_certified_outcome_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {acc' | ∃ q value,
             CertifiedPayloadResult space dispatch payload value ∧
             q ∈ RhometaOutcomes space dispatch (evalDropSource chan payload) ∧
@@ -12878,13 +11727,7 @@ theorem evalDrop_quiescent_run_eq_certified_outcome_branch_split
               some (({value} : Multiset Atom), ((), (1 : Multiplicative (Multiset Empty)))) ∧
             acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   constructor
   · intro hready
@@ -12904,34 +11747,14 @@ theorem evalDrop_quiescent_run_eq_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {acc' | ∃ value,
             CertifiedPayloadResult space dispatch payload value ∧
             acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
-        {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
-  constructor
-  · intro hready
-    exact evalDrop_quiescent_run_eq_certified_image
-      (space := space) (dispatch := dispatch)
-      (chan := chan) (payload := payload) hready
-  · intro hready
-    exact evalDropSystem_quiescent_eq_self_of_empty
-      (space := space) (dispatch := dispatch)
-      (chan := chan) (payload := payload) hready
+      evalDropQuiescentAccumulators space dispatch chan payload =
+        {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) :=
+  rhometta_bridge_certified_branch_split
 
 /-- Witness-free branch split for the drop-shell bridge: the ready branch is the
 folded reified payload frontier, while the empty-frontier branch keeps the
@@ -12940,22 +11763,10 @@ theorem evalDrop_quiescent_run_eq_reified_fold_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         foldOutcomesΩ [certifiedPayloadReified space dispatch payload]) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   constructor
   · intro hready
@@ -12974,25 +11785,15 @@ theorem rhometta_bridge
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         foldOutcomesΩ [certifiedPayloadReified space dispatch payload]) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) :=
   evalDrop_quiescent_run_eq_reified_fold_branch_split
 
 end EvalDropRunBridge
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhometaReduction
+
+end

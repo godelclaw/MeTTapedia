@@ -69,8 +69,9 @@ theorem noisyVelocity_continuousOn (s : LocalInfiniteVelocitySolution nu u₀ T 
   intro i
   have hpath : Continuous (fun t : Icc (0 : ℝ) T ↦ torusPoint (y + a t)) :=
     continuous_torusPoint.comp (continuous_const.add (continuousOn_iff_continuous_domRestrict.mp ha))
-  have hjoint : Continuous (fun t : Icc (0 : ℝ) T ↦ spatialField s t (torusPoint (y + a t))) :=
-    (spatialField_joint_continuous s).comp (continuous_id.prodMk hpath)
+  have hjoint : Continuous (fun t : Icc (0 : ℝ) T ↦ spatialField s t (torusPoint (y + a t))) := by
+    have h := (spatialField_joint_continuous s).comp (continuous_id.prodMk hpath)
+    simpa only [Function.comp_def, id_eq] using! h
   exact Complex.continuous_re.comp ((continuous_apply i).comp hjoint)
 
 /-- Integer vectors represent the origin of the torus. -/

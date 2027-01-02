@@ -1,66 +1,218 @@
-import Mettapedia.GSLT.LanguageDef.Extension
-import Mettapedia.GSLT.LanguageDef.InferenceExtension
-import Mettapedia.GSLT.LanguageDef.ValidatedInferenceExtension
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-import Mettapedia.GSLT.LanguageDef.ExtensionGluing
-import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
-import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
-import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
-import Mettapedia.GSLT.LanguageDef.CalculusExtension
-import Mettapedia.GSLT.LanguageDef.CertificateGSLT
-import Mettapedia.GSLT.LanguageDef.RuleMachineCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
-import Mettapedia.GSLT.LanguageDef.CompiledPlanAdmission
-import Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
-import Mettapedia.GSLT.LanguageDef.CompiledPlanOptimizationCertificate
-import Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
-import Mettapedia.GSLT.LanguageDef.FiniteVariableFrameCompilation
-import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
-import Mettapedia.GSLT.LanguageDef.ExactRuleSelectorCompilation
-import Mettapedia.GSLT.LanguageDef.ChronologicalArticleCompilation
-import Mettapedia.GSLT.LanguageDef.ExactFrameProofCompilation
-import Mettapedia.GSLT.LanguageDef.PreparedEquationCompilation
-import Mettapedia.GSLT.LanguageDef.FiniteSupportBitVecCompilation
-import Mettapedia.GSLT.LanguageDef.FiniteApartnessMatrixCompilation
-import Mettapedia.GSLT.LanguageDef.FiniteSupportSummaryCacheCompilation
-import Mettapedia.GSLT.LanguageDef.InferenceRuleIndexCompilation
-import Mettapedia.GSLT.LanguageDef.GuardedRuleMaterialization
-import Mettapedia.GSLT.LanguageDef.RigidHeadPrefilter
-import Mettapedia.GSLT.LanguageDef.RigidCoordinateIndexCompilation
-import Mettapedia.GSLT.LanguageDef.FixedHeadBucketCompilation
-import Mettapedia.GSLT.LanguageDef.FlatVariableHeadCompilation
-import Mettapedia.GSLT.LanguageDef.GroundLinearHeadCompilation
-import Mettapedia.GSLT.LanguageDef.GroundDenseHeadCompilation
-import Mettapedia.GSLT.LanguageDef.ConstructorGuidedUnificationCompilation
-import Mettapedia.GSLT.LanguageDef.FiniteGroundFactIndexCompilation
-import Mettapedia.GSLT.LanguageDef.GroundSubtermCacheCompilation
-import Mettapedia.GSLT.LanguageDef.WorklistRegionCompilation
-import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
-import Mettapedia.GSLT.LanguageDef.EpochStampedSlotCompilation
-import Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
-import Mettapedia.GSLT.LanguageDef.ScopedAuthoritativeSlotCompilation
-import Mettapedia.GSLT.LanguageDef.AuthoritativeMAMActivationProtocol
-import Mettapedia.GSLT.LanguageDef.PreparedIndexedValueTableCompilation
-import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
-import Mettapedia.GSLT.LanguageDef.CanonicalValueIdQueryCompilation
-import Mettapedia.GSLT.LanguageDef.DemandSynchronizedIndexCompilation
-import Mettapedia.GSLT.LanguageDef.CheckedBindingCoordinateCompilation
-import Mettapedia.GSLT.LanguageDef.LiteralHoleRunCompilation
-import Mettapedia.GSLT.LanguageDef.LiteralHeadSeparationCompilation
-import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameCompilation
-import Mettapedia.GSLT.LanguageDef.OptimizedFirstOrderFramePipeline
-import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameMachinePhysicalRefinement
-import Mettapedia.GSLT.LanguageDef.IndexedCompressedProgramPlanCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanOptimizationPipeline
-import Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
-import Mettapedia.GSLT.LanguageDef.LogicExtension
-import Mettapedia.GSLT.LanguageDef.OracleExtension
-import Mettapedia.GSLT.LanguageDef.ReflectionExtension
-import Mettapedia.GSLT.LanguageDef.RuntimeProfileExtension
-import Mettapedia.GSLT.LanguageDef.PresentationSensitiveTransformation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Extension
+public import Mettapedia.GSLT.LanguageDef.IndexedInductive
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGenerated
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLFacts
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecNames
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuest
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestFormation
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypedControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarationControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackage
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestInstantiation
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestInstantiationControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestMeaning
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorMeaning
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestMeaningControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendMeaning
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSourceMeaning
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendMeaningControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTypingControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArrayControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVecGuest
+public import Mettapedia.GSLT.LanguageDef.InferenceExtension
+public import Mettapedia.GSLT.LanguageDef.ValidatedInferenceExtension
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+public import Mettapedia.GSLT.LanguageDef.ExtensionGluing
+public import Mettapedia.GSLT.LanguageDef.ExtensionAlongMorphisms
+public import Mettapedia.GSLT.LanguageDef.ExtensionConservativity
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder.Reading
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder.Printing
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder.Layer
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder.Levels
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder.Numbers
+public import Mettapedia.GSLT.LanguageDef.Coercions
+public import Mettapedia.GSLT.LanguageDef.ExtensionAlongMorphismsControls
+public import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
+public import Mettapedia.GSLT.LanguageDef.InferenceRuleSupport
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+public import Mettapedia.GSLT.LanguageDef.SourcePreservingCalculusCoproduct
+public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.BinderAlphaSemantics
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+public import Mettapedia.GSLT.LanguageDef.CalculusExtension
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLT
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+public import Mettapedia.GSLT.LanguageDef.CertificateDataTraversal
+public import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+public import Mettapedia.GSLT.LanguageDef.CertificateChronologicalTraversal
+public import Mettapedia.GSLT.LanguageDef.CertificateProofTraversal
+public import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+public import Mettapedia.GSLT.LanguageDef.PatternSpanExecution
+public import Mettapedia.GSLT.LanguageDef.PatternScopeExecution
+public import Mettapedia.GSLT.LanguageDef.RuleMachineCompilation
+public import Mettapedia.GSLT.LanguageDef.ContextualEffectTreeLanguage
+public import Mettapedia.GSLT.LanguageDef.ContextualEffectTreeExactness
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanAdmission
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanOptimizationCertificate
+public import Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
+public import Mettapedia.GSLT.LanguageDef.FiniteVariableFrameCompilation
+public import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.AdaptiveFiniteMapRefinement
+public import Mettapedia.GSLT.LanguageDef.ExactRuleSelectorCompilation
+public import Mettapedia.GSLT.LanguageDef.ChronologicalArticleCompilation
+public import Mettapedia.GSLT.LanguageDef.ExactFrameProofCompilation
+public import Mettapedia.GSLT.LanguageDef.PreparedEquationCompilation
+public import Mettapedia.GSLT.LanguageDef.FiniteSupportBitVecCompilation
+public import Mettapedia.GSLT.LanguageDef.FiniteApartnessMatrixCompilation
+public import Mettapedia.GSLT.LanguageDef.FiniteSupportSummaryCacheCompilation
+public import Mettapedia.GSLT.LanguageDef.InferenceRuleIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.GuardedRuleMaterialization
+public import Mettapedia.GSLT.LanguageDef.RigidHeadPrefilter
+public import Mettapedia.GSLT.LanguageDef.RigidCoordinateIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.FixedHeadBucketCompilation
+public import Mettapedia.GSLT.LanguageDef.FlatVariableHeadCompilation
+public import Mettapedia.GSLT.LanguageDef.GroundLinearHeadCompilation
+public import Mettapedia.GSLT.LanguageDef.GroundDenseHeadCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledMatchProgram
+public import Mettapedia.GSLT.LanguageDef.ConstructorGuidedUnificationCompilation
+public import Mettapedia.GSLT.LanguageDef.FiniteGroundFactIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.GroundSubtermCacheCompilation
+public import Mettapedia.GSLT.LanguageDef.WorklistRegionCompilation
+public import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
+public import Mettapedia.GSLT.LanguageDef.EpochStampedSlotCompilation
+public import Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
+public import Mettapedia.GSLT.LanguageDef.UnificationEliminationTraceCompilation
+public import Mettapedia.GSLT.LanguageDef.ScopedAuthoritativeSlotCompilation
+public import Mettapedia.GSLT.LanguageDef.AuthoritativeMAMActivationProtocol
+public import Mettapedia.GSLT.LanguageDef.PreparedIndexedValueTableCompilation
+public import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.CanonicalValueIdQueryCompilation
+public import Mettapedia.GSLT.LanguageDef.DemandSynchronizedIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.CheckedBindingCoordinateCompilation
+public import Mettapedia.GSLT.LanguageDef.LiteralHoleRunCompilation
+public import Mettapedia.GSLT.LanguageDef.LiteralHeadSeparationCompilation
+public import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameCompilation
+public import Mettapedia.GSLT.LanguageDef.OptimizedFirstOrderFramePipeline
+public import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameMachinePhysicalRefinement
+public import Mettapedia.GSLT.LanguageDef.IndexedCompressedProgramPlanCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanOptimizationPipeline
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledOpenMatcherPlan
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+public import Mettapedia.GSLT.LanguageDef.MeTTaILSubtermMatchAutomata
+public import Mettapedia.GSLT.LanguageDef.MeTTaILMatchAutomataExecution
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderContextualExecution
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderEquationCompilation
+public import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivativeNormalization
+public import Mettapedia.GSLT.LanguageDef.KeyedEquationSelection
+public import Mettapedia.GSLT.LanguageDef.ContextStackEvaluation
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionCodeTree
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionPrefixObservationCompilation
+public import Mettapedia.GSLT.LanguageDef.CandidateSupersetVerificationAlgebra
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionVerificationReceipt
+public import Mettapedia.GSLT.LanguageDef.MonotoneDecisionRefinement
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanDelayedBindingObservation
+public import Mettapedia.GSLT.LanguageDef.CompiledAnswerEffectProgram
+public import Mettapedia.GSLT.LanguageDef.CompiledAnswerEffectControl
+public import Mettapedia.GSLT.LanguageDef.CompiledRecursiveAnswerProducer
+public import Mettapedia.GSLT.LanguageDef.CompiledContinuationAnswerProducer
+public import Mettapedia.GSLT.LanguageDef.DelayedObservationAnswerEffectCompilation
+public import Mettapedia.GSLT.LanguageDef.FlatTermViewCompilation
+public import Mettapedia.GSLT.LanguageDef.FlatTermExistenceCompilation
+public import Mettapedia.GSLT.LanguageDef.FlatTermDeadBindingCountCompilation
+public import Mettapedia.GSLT.LanguageDef.ConjunctiveCountFoldCompilation
+public import Mettapedia.GSLT.LanguageDef.TermObservationCoalgebra
+public import Mettapedia.GSLT.LanguageDef.DelayedSourceBindingCompilation
+public import Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceViewCompilation
+public import Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceFamilyCompilation
+public import Mettapedia.GSLT.LanguageDef.StratifiedDelayedCapture
+public import Mettapedia.GSLT.LanguageDef.DelayedBindingStoreRefinement
+public import Mettapedia.GSLT.LanguageDef.AppendRollbackBuilderProductRefinement
+public import Mettapedia.GSLT.LanguageDef.LogicExtension
+public import Mettapedia.GSLT.LanguageDef.OracleExtension
+public import Mettapedia.GSLT.LanguageDef.ReflectionExtension
+public import Mettapedia.GSLT.LanguageDef.RuntimeProfileExtension
+public import Mettapedia.GSLT.LanguageDef.LanguageDefTransformation
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
+public import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+public import Mettapedia.GSLT.LanguageDef.ScopedPremiseLabelsControls
+public import Mettapedia.GSLT.LanguageDef.ScopedBindingCaptureSupport
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureControls
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureTransport
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureReification
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureReificationControls
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceAdmission
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceControls
+public import Mettapedia.GSLT.LanguageDef.ClosedInhabitation
+public import Mettapedia.GSLT.LanguageDef.ScopedSchemaTyping
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+public import Mettapedia.GSLT.LanguageDef.OpenSortedEquationInstance
+public import Mettapedia.GSLT.LanguageDef.SortedStep
+public import Mettapedia.GSLT.LanguageDef.SortedStepControls
+public import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
+public import Mettapedia.GSLT.LanguageDef.EquationSortInference
+public import Mettapedia.GSLT.LanguageDef.SchemaSortInference
+public import Mettapedia.GSLT.LanguageDef.LanguageSortInference
+public import Mettapedia.GSLT.LanguageDef.SortedStepModuleControls
+public import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundary
+public import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundaryControls
+public import Mettapedia.GSLT.LanguageDef.ScopedMatcherDependencyBoundary
+public import Mettapedia.GSLT.LanguageDef.PartialRenamingControls
+public import Mettapedia.GSLT.LanguageDef.PartialRenamingInstantiation
+public import Mettapedia.GSLT.LanguageDef.PartialRenamingInstantiationControls
+public import Mettapedia.GSLT.LanguageDef.VariableArgumentInstantiation
+public import Mettapedia.GSLT.LanguageDef.VariableArgumentRecognitionControls
+public import Mettapedia.OSLF.Syntax.BoundPrefixProjection
+public import Mettapedia.OSLF.Syntax.ScopedMatching
+public import Mettapedia.GSLT.LanguageDef.ScopedMatchingControls
+public import Mettapedia.GSLT.LanguageDef.BoundPrefixProjectionControls
+public import Mettapedia.GSLT.LanguageDef.GSLTILOperationalPlans
+public import Mettapedia.GSLT.LanguageDef.GSLTILOperationalPlanControls
+public import Mettapedia.GSLT.LanguageDef.ProofSystemExecution
+public import Mettapedia.GSLT.LanguageDef.SharedReferenceExecution
+public import Mettapedia.GSLT.LanguageDef.ResourceTranslation
+public import Mettapedia.GSLT.LanguageDef.ResourceExecution
+public import Mettapedia.GSLT.LanguageDef.ResourcePreorder
+public import Mettapedia.GSLT.LanguageDef.ResourceExecutionControls
+public import Mettapedia.GSLT.LanguageDef.ResourceMachineBounds
+public import Mettapedia.GSLT.LanguageDef.ResourceComputation
+public import Mettapedia.GSLT.LanguageDef.ResourceSelection
+public import Mettapedia.GSLT.LanguageDef.EffectiveKernelSearch
+public import Mettapedia.GSLT.LanguageDef.NonEffectiveKernelBoundary
+public import Mettapedia.GSLT.LanguageDef.FiniteCertificateSearch
+public import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
+public import Mettapedia.GSLT.LanguageDef.InferenceBasisBoundary
+public import Mettapedia.GSLT.LanguageDef.HeuristicEvidence
+public import Mettapedia.GSLT.LanguageDef.CertificateDigestBoundary
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationFamily
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureWire
+public import Mettapedia.GSLT.LanguageDef.GeneralPremiseNativeEvidence
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationWire
+public import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernel
+public import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernelWire
+public import Mettapedia.GSLT.LanguageDef.ModuleSource
+public import Mettapedia.GSLT.LanguageDef.Collections
 
 /-!
 # Compositional language definitions
@@ -78,9 +230,9 @@ flat specialization with judgments and rules in the same record as the five
 object-language fields.  `ExtendedLanguageDef layer`, together with
 `extendedLanguageDef!`, handles any finite product of independently authored
 layers without adding a universal optional field for every future extension.
-The older nested `Presentation` remains a derived checker and transport type;
-validators, generated projections, and focused checker fixtures may use it,
-but it is not the primary authoring authority.
+There is no parallel nested checker object: `CalculusLanguageDef` is the
+canonical flat checker input, while the generic layer factorization and its
+total executable GSLT are derived internally by proved maps.
 
 The reusable hierarchy is law-based:
 
@@ -122,11 +274,11 @@ compares the reconstruction with the typed source meaning before emitting
 bytes.  Nullary and binary canaries are byte-identical across Lean, the
 stage-zero generator, and the generic C loader.
 
-`InferenceCompiledPlanLowering` connects that physical seam to admitted
-inference presentations.  It recognizes the local depth-zero, application-only
+`InferenceCompiledPlanLowering` connects that physical seam to validated
+calculus language definitions.  It recognizes the local depth-zero, application-only
 finite-Horn fragment, rejects binders and side conditions without assigning
 them a fallback meaning, and proves that every emitted packet reconstructs the
-recognized source presentation's typed meaning.
+recognized source definition's typed meaning.
 
 `FiniteVariableFrameCompilation` supplies a second composable realization.  A
 decidable finite-support check resolves authored variable keys to bounded slots,
@@ -159,6 +311,10 @@ and proves that residual argument-only comparison is exact.
 with the generated finite-variable inventory.  It resolves every variable to
 a bounded slot and proves direct recursive matching equal to the independent
 association-list matcher, including repeated-variable equality and rejection.
+`CompiledMatchProgram` flattens that matcher into a register program whose
+first occurrence of a variable binds and whose later occurrences compare, a
+choice made when the program is emitted, and proves the program's run equal
+to the dense matcher and hence to the association-list matcher.
 `FiniteGroundFactIndexCompilation` applies the same rigid-root theorem to
 catalog-authorized finite ground providers.  It preserves exact row order and
 multiplicity, while an open query falls back to the complete source bag.
@@ -217,6 +373,12 @@ requires those crossings to preserve the common interpretation.  Together
 they prevent a product construction from silently claiming that communicating
 layers are disjoint.
 
+`ScopedBindingElaboration` reads dependency contexts from the original rule
+and constructor scopes from the declaration-derived binding signature. Its
+typed substitution and occurrence readback laws retain the caller's ambient
+context separately. Conditional matching and operational adequacy require
+their own joins; term elaboration does not discard or interpret premises.
+
 Proof calculi use the complete path:
 
 1. atomic judgment and rule declarations form a GSLT;
@@ -234,7 +396,26 @@ admitted payloads compose only when their overlap conditions hold.  Pairwise
 gluing is not called descent: covers and coherent higher overlaps have not been
 chosen here.
 
+`ExtensionAlongMorphisms` moves layers along morphisms of their cores: the
+decorated cores of a layer form the category of elements of its transport
+functor, and two decorated cores have a union over a structural coproduct
+exactly when their transported calculi are compatible.
+`ExtensionConservativity` states, per observation class, what a structural
+coproduct, an inclusion and an overlapping union conserve.
+
 The strict `CertificateGSLT` nucleus is included here.  Stronger certificate-GSLT
 interpretation, cyclic, and ultrainfinite modules have their own imports so
 that this foundational entry point does not silently enlarge its authority.
+
+Checked inference kernels. `KernelAuthority`, `BootstrapCell/ReplayCorrect`,
+`CheckerGSLT`, `InferenceChecker`, `InferenceComputedLeaves`,
+`AuthoredComputation` and `SemanticEvidence` together say what a checker for a
+presented formal system is and when an implementation is one. They were
+developed as the native inference kernel (NIK) and renamed to subject names on
+2026-10-08; the README of `GSLT` has the map.
+`ProofSystems` and `VerificationTiers` add sizes and running times: proof systems
+in the sense of Cook and Reckhow, simulations, elaboration, and the tiers of
+checking ordered by what a checker recomputes.
 -/
+
+@[expose] public section

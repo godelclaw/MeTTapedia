@@ -320,7 +320,9 @@ theorem relativeDensity_eq_rootedIntegral (n : ℕ) (β α : ℝ) (V : Field n) 
   let F : C(Field (doubleIndex n),ℝ):=⟨fun U=>Real.exp (-historyCost n 0 β α (V,U)),by fun_prop⟩
   have hF : ∀U,F (gaugeFix U)=F U := by
     intro U
-    simp only [F,ContinuousMap.coe_mk,historyCost_zero,jointCost_gaugeFix]
+    have h := (historyCost_zero n β α V (gaugeFix U)).trans
+      ((jointCost_gaugeFix β α V U).trans (historyCost_zero n β α V U).symm)
+    exact congrArg (fun x : ℝ => Real.exp (-x)) h
   exact integral_rootedSection n V F hF
 
 /-- A global dominating bound for the actual finite-parameter normalized kernel.
@@ -366,7 +368,7 @@ lemma contDiff_quaternion_rootedChart (n : ℕ) (V : Field n) (e : Link 4 (doubl
     ContDiff ℝ ω (fun A : Tangent n=>quaternion (rootedChart n V A e)) := by
   have hexp (i : RootIndex n) : ContDiff ℝ ω (fun A : Tangent n=>quaternion (expChart (A i))) := by
     simp only [quaternion_expChart]
-    exact (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp (contDiff_apply ℝ Vector i)
+    exact (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp (contDiff_apply ℝ (fun _ => Vector) i)
   obtain ⟨s,rfl⟩:=(blockIndexEquiv 4 n).surjective e
   rcases s with (i|i)|j
   · simp only [rootedChart,rootedSection,blockIndexEquiv_first,

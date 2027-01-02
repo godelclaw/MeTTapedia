@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HOLNativeGSLTSlice
+module
+
+public import Mettapedia.GSLT.LanguageDef.HOLNativeGSLTSlice
 
 /-!
 # Independent source semantics for the native HOL anchor slices
@@ -14,6 +16,9 @@ The term fragment contains Boolean variables, equality, and implication.
 Alpha-equivalence is structural equality in this fragment; binder-bearing
 terms and the remaining primitive rules are outside the statement proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -86,20 +91,20 @@ end HOL4Source
 
 /-! ## Encoding into the admitted GSLT vocabulary -/
 
-private def app (head : String) (arguments : List Pattern := []) : Pattern :=
+def app (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
 
-private def tyNil : Pattern := app "TyNil"
-private def tyCons (head tail : Pattern) : Pattern := app "TyCons" [head, tail]
-private def tyList (values : List Pattern) : Pattern := values.foldr tyCons tyNil
-private def tyApp (name : Pattern) (arguments : List Pattern := []) : Pattern :=
+def tyNil : Pattern := app "TyNil"
+def tyCons (head tail : Pattern) : Pattern := app "TyCons" [head, tail]
+def tyList (values : List Pattern) : Pattern := values.foldr tyCons tyNil
+def tyApp (name : Pattern) (arguments : List Pattern := []) : Pattern :=
   app "TyApp" [name, tyList arguments]
 
-private def boolType : Pattern := app "$hol.type.bool"
-private def functionType (domain codomain : Pattern) : Pattern :=
+def boolType : Pattern := app "$hol.type.bool"
+def functionType (domain codomain : Pattern) : Pattern :=
   tyApp (app "$hol.name.102.117.110") [domain, codomain]
 
-private def encodeVariable : BoolVariable → Pattern
+def encodeVariable : BoolVariable → Pattern
   | .p => app "$hol.name.112"
 
 /-- Total encoding of the independent source term fragment. -/
@@ -116,7 +121,7 @@ def encodeTerm : BoolTerm → Pattern
       app "TmApp"
         [app "TmApp" [implication, encodeTerm antecedent], encodeTerm consequent]
 
-private def encodeHypotheses : List BoolTerm → Pattern
+def encodeHypotheses : List BoolTerm → Pattern
   | [] => app "HypsNil"
   | hypothesis :: hypotheses =>
       app "HypsCons" [encodeTerm hypothesis, encodeHypotheses hypotheses]
@@ -183,7 +188,7 @@ load-bearing facts together: an independent source-rule derivation, admission
 of the exact GSLT package, a native derivation in the generated presentation,
 and exact recovery of the submitted proof term. -/
 structure HOLLightAnchorCertificate
-    (derivation : Derivation holLightAdmittedSource.presentation holLightGoal) :
+    (derivation : Derivation holLightAdmittedSource.definition holLightGoal) :
     Prop where
   sourceDerivation :
     Nonempty (HOLLightSource.Derives [propositionP] propositionP)
@@ -196,7 +201,7 @@ structure HOLLightAnchorCertificate
 
 /-- Exact checked anchor for the selected HOL Light source fragment. -/
 theorem holLight_checked_native_anchor :
-    ∃ derivation : Derivation holLightAdmittedSource.presentation holLightGoal,
+    ∃ derivation : Derivation holLightAdmittedSource.definition holLightGoal,
       HOLLightAnchorCertificate derivation := by
   rcases holLightEqMpProof_exact_derivation with ⟨derivation, herasure⟩
   exact
@@ -209,7 +214,7 @@ theorem holLight_checked_native_anchor :
 /-- HOL4 receives its own certificate because its hypothesis discipline and
 primitive rules are not identified with HOL Light's without a bridge theorem. -/
 structure HOL4AnchorCertificate
-    (derivation : Derivation hol4AdmittedSource.presentation hol4Goal) : Prop where
+    (derivation : Derivation hol4AdmittedSource.definition hol4Goal) : Prop where
   sourceDerivation :
     Nonempty
       (HOL4Source.Derives ∅ (.implication propositionP propositionP))
@@ -222,7 +227,7 @@ structure HOL4AnchorCertificate
 
 /-- Exact checked anchor for the selected HOL4 source fragment. -/
 theorem hol4_checked_native_anchor :
-    ∃ derivation : Derivation hol4AdmittedSource.presentation hol4Goal,
+    ∃ derivation : Derivation hol4AdmittedSource.definition hol4Goal,
       HOL4AnchorCertificate derivation := by
   rcases hol4DischProof_exact_derivation with ⟨derivation, herasure⟩
   exact

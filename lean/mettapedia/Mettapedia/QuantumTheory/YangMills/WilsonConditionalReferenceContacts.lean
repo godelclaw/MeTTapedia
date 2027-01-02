@@ -67,6 +67,7 @@ lemma physicalChord_second_norm (n : ℕ) (V : SU2WilsonAveragedBlock.Field n)
   rw [he,iteratedFDeriv_sub_apply hc contDiffAt_const,iteratedFDeriv_const_of_ne (by norm_num : (2:ℕ)≠0),Pi.zero_apply,sub_zero]
   simpa only [show (12:ℝ)^2=144 by norm_num] using rooted_plaquette_jet_bound n V B hB p 2
 
+attribute [local irreducible] projectSupport factorSupport physicalChord in
 lemma physicalChord_second_local (n : ℕ) (V : SU2WilsonAveragedBlock.Field n)
     (B A : Tangent n) (hB : ∀ i,‖B i‖≤1) (p : Plaquette 4 (doubleIndex n)) :
     ‖iteratedFDeriv ℝ 2 (physicalChord n V p) B ![A,A]‖≤
@@ -100,9 +101,8 @@ lemma physicalChord_second_local (n : ℕ) (V : SU2WilsonAveragedBlock.Field n)
     inferInstance inferInstance
     (iteratedFDeriv ℝ 2 F (P B)) (fun i : Fin 2 => P (![A,A] i))
   simp only [Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
-  have hp : ‖P A‖*‖P A‖≤∑ i∈S,‖A i‖^2 := by
-    change ‖projectSupport n S A‖*‖projectSupport n S A‖≤_
-    simpa only [←sq] using projectSupport_square n S A
+  have hp := projectSupport_square n S A
+  rw [sq] at hp
   exact hh.trans (mul_le_mul (physicalChord_second_norm n V (P B) hPB p) hp (by positivity) (by norm_num))
 
 def physicalContact (n : ℕ) (V : SU2WilsonAveragedBlock.Field n) (B : Tangent n) :
@@ -463,7 +463,8 @@ lemma pairActionContact_apply (n j : ℕ) (V : SU2WilsonAveragedBlock.Field n) (
     pairActionContact n j V B p y z A C=
       ((1/2:ℝ)*WilsonKineticResponse.pairCoefficient j p y z)*
         (⟪basedChord n V p z B,fderiv ℝ (fderiv ℝ (basedChord n V p y)) B A C⟫_ℝ+
-          ⟪basedChord n V p y B,fderiv ℝ (fderiv ℝ (basedChord n V p z)) B A C⟫_ℝ) := rfl
+          ⟪basedChord n V p y B,fderiv ℝ (fderiv ℝ (basedChord n V p z)) B A C⟫_ℝ) := by
+  simp only [pairActionContact, smul_apply, _root_.add_apply, smul_eq_mul, pairedSecond_apply]
 
 lemma pairActionContact_symmetric (n j : ℕ) (V : SU2WilsonAveragedBlock.Field n) (B A C : Tangent n)
     (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n)) :
@@ -766,7 +767,9 @@ lemma connectorPair_apply (n j : ℕ) (V : SU2WilsonAveragedBlock.Field n) (B A 
     (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n)) :
     connectorPair n j V B p y z A C=WilsonKineticResponse.pairCoefficient j p y z*
       (⟪fderiv ℝ (basedChord n V p y) B A,fderiv ℝ (basedChord n V p z) B C⟫_ℝ-
-        ⟪transportedL n V B p y A,transportedL n V B p z C⟫_ℝ) := rfl
+        ⟪transportedL n V B p y A,transportedL n V B p z C⟫_ℝ) := by
+  simp only [connectorPair, smul_apply, _root_.sub_apply, smul_eq_mul,
+    ContinuousLinearMap.bilinearComp_apply, innerSL_apply_apply]
 
 lemma connectorPair_three_terms (n j : ℕ) (V : SU2WilsonAveragedBlock.Field n) (B A C : Tangent n)
     (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n)) :

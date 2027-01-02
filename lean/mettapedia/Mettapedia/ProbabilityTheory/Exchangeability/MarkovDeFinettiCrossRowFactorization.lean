@@ -1,9 +1,12 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMixtureRepresentation
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorArrayPE
-import Mettapedia.ProbabilityTheory.Exchangeability.DiaconisFreedmanFinite
-import Exchangeability.DeFinetti.ViaL2.BlockAverages
-import Exchangeability.DeFinetti.ViaL2.MoreL2Helpers
-import Exchangeability.Probability.CondExpHelpers.Integrability
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMixtureRepresentation
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorArrayPE
+public import Mettapedia.ProbabilityTheory.Exchangeability.DiaconisFreedmanFinite
+public import Exchangeability.DeFinetti.ViaL2.BlockAverages
+public import Exchangeability.DeFinetti.ViaL2.MoreL2Helpers
+public import Exchangeability.Probability.CondExpHelpers.Integrability
+import Mathlib.Data.List.GetD
 
 /-!
 # Markov de Finetti: Cross-Row Factorization
@@ -12,6 +15,9 @@ This module starts the successor-matrix partial-exchangeability route from the
 canonical row kernels to the cross-row factorization needed for the
 unconditional Markov de Finetti theorem.
 -/
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -81,10 +87,10 @@ lemma measurable_directingRowKernel_eval
       (fun r : ℕ → Fin k =>
         (directingRowKernel (k := k) P i r : Measure (Fin k)) ({b} : Set (Fin k))) := by
   let ρ : Measure (ℕ → Fin k) := rowProcessLaw (k := k) P i
-  letI : Nonempty (Fin k) := ⟨i⟩
-  letI : IsProbabilityMeasure ρ :=
-    Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+  let : Nonempty (Fin k) := ⟨i⟩
+  let : IsProbabilityMeasure ρ := by
+    unfold ρ rowProcessLaw
+    infer_instance
   simpa [ρ, directingRowKernel] using
     (Exchangeability.DeFinetti.ViaMartingale.directingMeasure_measurable_eval
       (μ := ρ)
@@ -141,7 +147,7 @@ lemma directingRowKernelCellRealProduct_le_one
     (m : ℕ) (anchor : Fin m → Fin k) (value : Fin m → Fin k)
     (ω : ℕ → Fin k) :
     directingRowKernelCellRealProduct (k := k) P m anchor value ω ≤ 1 := by
-  exact Finset.prod_le_one
+  exact Finset.prod_le_one₀
     (fun j _ => directingRowKernelCellReal_nonneg (k := k) P (anchor j) (value j) ω)
     (fun j _ => directingRowKernelCellReal_le_one (k := k) P (anchor j) (value j) ω)
 
@@ -298,7 +304,9 @@ lemma measurable_rowSuccessorEmpiricalCount
             (fun ω : ℕ → Fin k =>
               if rowSuccessorVisitProcess (k := k) i ω m = j then (1 : ℕ) else 0) := by
         exact Measurable.ite hset measurable_const measurable_const
-      simpa [rowSuccessorEmpiricalCount, Nat.count_succ] using ih.fun_add hite
+      convert ih.add hite using 1
+      funext ω
+      simp [rowSuccessorEmpiricalCount, Nat.count_succ]
 
 lemma measurable_rowSuccessorEmpiricalFreq
     (i j : Fin k) (m : ℕ) :
@@ -363,7 +371,7 @@ lemma rowSuccessorEmpiricalFreqProduct_abs_le_one
           (Finset.abs_prod Finset.univ
             (fun j : Fin m => rowSuccessorEmpiricalFreq (k := k) (anchor j) (value j) ω n))
     _ ≤ ∏ _j : Fin m, (1 : ℝ) := by
-        exact Finset.prod_le_prod
+        exact Finset.prod_le_prod₀
           (fun _j _hj => abs_nonneg _)
           (fun j _hj => rowSuccessorEmpiricalFreq_abs_le_one (k := k) (anchor j) (value j) ω n)
     _ = 1 := by simp
@@ -491,7 +499,7 @@ def successorMatrixSelectionMap
 lemma measurable_successorMatrixSelectionMap
     (m : ℕ) (anchor : Fin m → Fin k) (idx : Fin m → ℕ) :
     Measurable (successorMatrixSelectionMap (k := k) m anchor idx) := by
-  exact measurable_pi_lambda _ (fun j =>
+  exact Measurable.of_eval (fun j =>
     (measurable_pi_apply (idx j)).comp
       (measurable_rowSuccessorVisitProcess (k := k) (anchor j)))
 
@@ -561,7 +569,7 @@ theorem successorMatrixPartialExchangeable_dirac_iff_pointwise
             fun j : Fin m =>
               rowSuccessorVisitProcess (k := k) (anchor j) ω
                 ((σ (anchor j)) (idx j))) := by
-      exact measurable_pi_lambda _ (fun j =>
+      exact Measurable.of_eval (fun j =>
         (measurable_pi_apply ((σ (anchor j)) (idx j))).comp
           (measurable_rowSuccessorVisitProcess (k := k) (anchor j)))
     have hright_meas :
@@ -569,7 +577,7 @@ theorem successorMatrixPartialExchangeable_dirac_iff_pointwise
           (fun ω : ℕ → Fin k =>
             fun j : Fin m =>
               rowSuccessorVisitProcess (k := k) (anchor j) ω (idx j)) := by
-      exact measurable_pi_lambda _ (fun j =>
+      exact Measurable.of_eval (fun j =>
         (measurable_pi_apply (idx j)).comp
           (measurable_rowSuccessorVisitProcess (k := k) (anchor j)))
     rw [Measure.map_dirac' hleft_meas ω, Measure.map_dirac' hright_meas ω] at h
@@ -587,7 +595,7 @@ theorem successorMatrixPartialExchangeable_dirac_iff_pointwise
             fun j : Fin m =>
               rowSuccessorVisitProcess (k := k) (anchor j) ω
                 ((σ (anchor j)) (idx j))) := by
-      exact measurable_pi_lambda _ (fun j =>
+      exact Measurable.of_eval (fun j =>
         (measurable_pi_apply ((σ (anchor j)) (idx j))).comp
           (measurable_rowSuccessorVisitProcess (k := k) (anchor j)))
     have hright_meas :
@@ -595,7 +603,7 @@ theorem successorMatrixPartialExchangeable_dirac_iff_pointwise
           (fun ω : ℕ → Fin k =>
             fun j : Fin m =>
               rowSuccessorVisitProcess (k := k) (anchor j) ω (idx j)) := by
-      exact measurable_pi_lambda _ (fun j =>
+      exact Measurable.of_eval (fun j =>
         (measurable_pi_apply (idx j)).comp
           (measurable_rowSuccessorVisitProcess (k := k) (anchor j)))
     have hinline :
@@ -656,7 +664,7 @@ lemma measurable_successorMatrix_read
     Measurable
       (fun ω : ℕ → Fin k =>
         fun j : Fin m => rowSuccessorVisitProcess (k := k) (anchor j) ω (idx j)) := by
-  exact measurable_pi_lambda _ (fun j =>
+  exact Measurable.of_eval (fun j =>
     (measurable_pi_apply (idx j)).comp
       (measurable_rowSuccessorVisitProcess (k := k) (anchor j)))
 
@@ -2031,7 +2039,6 @@ lemma wordAllRowsInjectiveTuples_nonempty
     exact Fin.ext hval
   exact ⟨base, by simp [wordAllRowsInjectiveTuples, base, hbase]⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma wordAllRowsInjectiveTuples_eq_piFinset
     (a : Fin k) (ys : List (Fin k)) (n : ℕ) :
     wordAllRowsInjectiveTuples (k := k) a ys n =
@@ -2039,7 +2046,13 @@ lemma wordAllRowsInjectiveTuples_eq_piFinset
   classical
   ext Φ
   rw [Fintype.mem_piFinset]
-  simp [wordAllRowsInjectiveTuples, wordAllRowsInjective, wordRowInjectiveTuples]
+  constructor
+  · intro member i
+    have allRows := (Finset.mem_filter.mp member).2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, allRows i⟩
+  · intro rows
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+      fun i => (Finset.mem_filter.mp (rows i)).2⟩
 
 lemma wordAllRowsInjectiveTuples_card
     (a : Fin k) (ys : List (Fin k)) (n : ℕ) :
@@ -2233,7 +2246,7 @@ lemma wordAllRowsTupleIndicator_abs_le_one
     (ω : ℕ → Fin k) :
     |wordAllRowsTupleIndicator (k := k) a ys n Φ ω| ≤ 1 := by
   rw [wordAllRowsTupleIndicator, Finset.abs_prod]
-  exact Finset.prod_le_one
+  exact Finset.prod_le_one₀
     (fun _ _ => abs_nonneg _)
     (fun i _ => wordRowTupleIndicator_abs_le_one (k := k) a ys i n (Φ i) ω)
 
@@ -2241,7 +2254,7 @@ lemma wordAllRowsEmpiricalProduct_abs_le_one
     (a : Fin k) (ys : List (Fin k)) (n : ℕ) (ω : ℕ → Fin k) :
     |wordAllRowsEmpiricalProduct (k := k) a ys n ω| ≤ 1 := by
   rw [wordAllRowsEmpiricalProduct, Finset.abs_prod]
-  exact Finset.prod_le_one
+  exact Finset.prod_le_one₀
     (fun _ _ => abs_nonneg _)
     (fun i _ => wordRowEmpiricalProduct_abs_le_one (k := k) a ys i n ω)
 
@@ -2250,7 +2263,7 @@ lemma wordAllRowsDirectingProduct_abs_le_one
     (a : Fin k) (ys : List (Fin k)) (ω : ℕ → Fin k) :
     |wordAllRowsDirectingProduct (k := k) P a ys ω| ≤ 1 := by
   rw [wordAllRowsDirectingProduct, Finset.abs_prod]
-  exact Finset.prod_le_one
+  exact Finset.prod_le_one₀
     (fun _ _ => abs_nonneg _)
     (fun i _ => wordRowDirectingProduct_abs_le_one (k := k) P a ys i ω)
 
@@ -3795,9 +3808,9 @@ theorem lintegral_nnnorm_tendsto_zero_of_integral_abs_tendsto_zero
           = ∫⁻ ω, ‖fn n ω - f ω‖ₑ ∂μ := by
             apply lintegral_congr_ae
             filter_upwards with ω
-            exact (enorm_eq_nnnorm (fn n ω - f ω)).symm
+            exact (eNorm_eq_nnNorm (fn n ω - f ω)).symm
       _ = ENNReal.ofReal (∫ ω, ‖fn n ω - f ω‖ ∂μ) := by
-          exact (ofReal_integral_norm_eq_lintegral_enorm (h_int n)).symm
+          exact (ofReal_integral_norm_eq_lintegral_eNorm (h_int n)).symm
       _ = ENNReal.ofReal (∫ ω, |fn n ω - f ω| ∂μ) := by
           simp only [Real.norm_eq_abs]
   simpa [h_eq] using h_ofReal
@@ -4560,7 +4573,7 @@ theorem existsRowKernel_hEval_and_rowSuccessorMatrixInvariance_of_successorMatri
                 ω (a :: b :: xs) ∂P) :
     ExistsRowKernel_hEval_and_rowSuccessorMatrixInvariance_of_successorMatrixPE k := by
   intro P hP hPE
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   refine ⟨directingRowKernel (k := k) P, ?_, ?_⟩
   · intro i b
     exact (measurable_directingRowKernel_eval (k := k) P i b).aemeasurable
@@ -4692,7 +4705,7 @@ theorem existsRowKernel_hEval_and_rowSuccessorMatrixInvariance_of_successorMatri
     (hStart : SuccessorMatrixPEStableUnderStartRestriction k) :
     ExistsRowKernel_hEval_and_rowSuccessorMatrixInvariance_of_successorMatrixPE k := by
   intro P hP hPE
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   exact
     existsRowKernel_hEval_and_rowSuccessorMatrixInvariance_of_successorMatrixPE_start
       (k := k) P hPE (hStart P hP hPE)
@@ -4983,7 +4996,7 @@ theorem successorMatrixPEStableUnderStartRestriction_subsingleton
     [Subsingleton (Fin k)] :
     SuccessorMatrixPEStableUnderStartRestriction k := by
   intro P hP hPE a
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   exact
     successorMatrixPE_start_restrict_of_successorMatrixPE_subsingleton
       (k := k) P hPE a
@@ -5077,12 +5090,12 @@ theorem successorMatrixPartialExchangeable_start_restrict_of_markovExchangeable_
     fun i => measurable_rowSuccessorVisitProcess (k := k) i
   have hf : Measurable (fun ω : ℕ → Fin k => fun j : Fin m' =>
       rowSuccessorVisitProcess (k := k) (anchor j) ω (σ' (anchor j) (idx j))) := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro j
     exact (measurable_pi_apply (σ' (anchor j) (idx j))).comp (hmeas_rsp (anchor j))
   have hg : Measurable (fun ω : ℕ → Fin k => fun j : Fin m' =>
       rowSuccessorVisitProcess (k := k) (anchor j) ω (idx j)) := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro j
     exact (measurable_pi_apply (idx j)).comp (hmeas_rsp (anchor j))
   apply MeasureTheory.Measure.ext_of_singleton
@@ -5097,7 +5110,7 @@ theorem successorMatrixPartialExchangeable_start_restrict_of_markovExchangeable_
     intro readIdx
     ext ω
     simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_iInter,
-      Set.mem_setOf_eq, funext_iff, rowSuccessorVisitProcess]
+      Set.mem_ofPred_eq, funext_iff, rowSuccessorVisitProcess]
   rw [hpre (fun j => σ' (anchor j) (idx j)), hpre idx]
   have hmeasE : ∀ readIdx : Fin m' → ℕ,
       MeasurableSet (⋂ j : Fin m', {ω : ℕ → Fin k |
@@ -5143,7 +5156,7 @@ theorem directingRowKernel_payload_of_markovExchangeable_strongRecurrence
     rcases Nat.eq_zero_or_pos k with rfl | hk
     · intro a
       exact Fin.elim0 a
-    · haveI : NeZero k := NeZero.of_pos hk
+    · have : NeZero k := NeZero.of_pos hk
       intro a
       exact
         successorMatrixPartialExchangeable_start_restrict_of_markovExchangeable_strongRecurrence
@@ -5157,7 +5170,7 @@ theorem markovDeFinetti_strongRecurrence (k : ℕ) :
     FortiniSuccessorMatrixInvarianceTheoremStrongRecurrence k := by
   intro μ hμ hExtStrong
   rcases hExtStrong with ⟨P, hP, hExt, hStrong⟩
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   rcases directingRowKernel_payload_of_markovExchangeable_strongRecurrence
       (k := k) μ hμ P hExt hStrong with ⟨rowKernel, hEval, hInv⟩
   rcases exists_markovParamLaw_of_hEval_and_rowSuccessorMatrixInvariance

@@ -53,7 +53,6 @@ theorem tradeoff (hh : Hard G side l) (hs : ∀ i j, G i j → G j i) (ha : Acro
   refine le_trans ?_ (hsmall r.1)
   unfold volume
   gcongr
-  omega
 end
 
 end Mettapedia.Combinatorics.WitnessRigidity.FiberReserve

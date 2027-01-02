@@ -100,7 +100,7 @@ theorem exists_subsequence_eventual {B W : ℕ → Profile}
     exact ae_eq_on_overlap (hK k).measurableSet (hK l).measurableSet
       (hu (k, i)) (hu (l, i)) (hw (k, i)) (hw (l, i))
   choose v hvm hve using fun i => exists_measurable_gluing K
-    (fun k => (hK k).measurableSet) (fun k => u (k, i)) (fun k => (hu (k, i)).1) (hcompat i)
+    (fun k => (hK k).measurableSet) (fun k => u (k, i)) (fun k => (hu (k, i)).aestronglyMeasurable) (hcompat i)
   refine ⟨v, σ, hσ, hvm, ?_, ?_, ?_⟩
   · exact fun k i => (memLp_congr_ae (hve i k)).mpr (hu (k, i))
   · intro k i
@@ -169,7 +169,9 @@ theorem exists_scalar_drift_products {B W Q : ℕ → Profile}
     refine hp.trans ?_
     rw [NNReal.coe_add]
     exact le_add_of_nonneg_right (D k i).coe_nonneg
-  exact CIVRawScalarProductLimit.tendsto_weighted_observation_product_L2 hQ (hτ.comp hσ) hlim'
+  exact CIVRawScalarProductLimit.tendsto_weighted_observation_product_L2
+    (a := fun n => observation (B n) (W n) i) (b := v i) (φ := φ)
+    hQ (hτ.comp hσ) hlim'
     (hK k) (hKT k) (M k) (C k i + D k i) L (hq k)
     (fun n => (observation_continuous (hB n) (hW n) i).aestronglyMeasurable)
     hab (hvm i).aestronglyMeasurable hvb' hφ hφb

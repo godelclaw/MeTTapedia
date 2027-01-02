@@ -246,8 +246,9 @@ lemma localCost_depends {n : ℕ} (β α : ℝ) (V : Field n)
   | inr l=>
     change Continuous (fun u : RootConfig n=>relativeKernelCost (α*β) (mean (rootedSection n V u) l) (V l))
     unfold relativeKernelCost
-    have hc : Continuous (fun u : RootConfig n=>rho (α*β) (mean (rootedSection n V u) l) (V l)) :=
-      continuous_rho.comp ((continuous_const.prodMk (by fun_prop)).prodMk continuous_const)
+    have hp : Continuous (fun u : RootConfig n => ((α*β, mean (rootedSection n V u) l), V l)) :=
+      (continuous_const.prodMk ((continuous_mean l).comp (continuous_rootedSection n V))).prodMk continuous_const
+    have hc := continuous_rho.comp hp
     exact (hc.log (fun u=>(rho_pos _ _ _).ne')).neg.add continuous_const
 
 def localWeight {n : ℕ} (β α : ℝ) (V : Field n)

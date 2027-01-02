@@ -32,7 +32,7 @@ local instance : DecidableEq G.edgeSet := Subtype.instDecidableEq
 
 /-- A connected acyclic cubic shore has at most boundary minus two vertices. -/
 theorem hasCycle_of_boundary_lt_card (hcubic : ∀ v, G.degree v = 3)
-    (side : V → Prop) (hconn : (G.induce side).Connected)
+    (side : V → Prop) (hconn : (G.induce {v | side v}).Connected)
     (hlarge : (localCrossingEdgeFinset G side).card < Nat.card {v // side v}) :
     HasCycleOnSide G side := by
   classical
@@ -69,7 +69,7 @@ theorem path_shore_bounds (T : DualBFSTree data root)
     (hradius : ∀ f, (orbitFaceDualGraph data).dist f root ≤ h) :
     (G.induce (TreePathShore.shore p i)).Connected ∧
       (G.induce (TreePathShore.shore p i)ᶜ).Connected ∧
-      (localCrossingEdgeFinset G (TreePathShore.shore p i)).card ≤ 2 * h + 1 := by
+      (localCrossingEdgeFinset G (· ∈ TreePathShore.shore p i)).card ≤ 2 * h + 1 := by
   have hs := bounded_fundamental_shore T htree htwo
     (p.getVert i) (p.getVert (i + 1)) (p.adj_getVert_succ hi) h hradius
   rw [TreePathShore.shore_eq_endpoint_region p hp hi]
@@ -98,12 +98,12 @@ theorem exists_nested_nodes_of_long_path_of_spherical (T : DualBFSTree data root
       (by
         letI : G.LocallyFinite := fun _ => Subtype.fintype _
         exact (data.toRotationSystem_isCubic_iff.mp hclass.spherical.cubic).degree_eq v)
-  have hinside : ∀ i, HasCycleOnSide G (sides i) := by
+  have hinside : ∀ i, HasCycleOnSide G (· ∈ sides i) := by
     intro i
-    apply hasCycle_of_boundary_lt_card hcubic (sides i) (hprops i).1
+    apply hasCycle_of_boundary_lt_card hcubic (· ∈ sides i) (hprops i).1
     have hc := TreePathShore.prefix_card_le p hp (hi i)
     have hw := (hprops i).2.2
-    change (localCrossingEdgeFinset G (TreePathShore.shore p (idx i))).card <
+    change (localCrossingEdgeFinset G (· ∈ TreePathShore.shore p (idx i))).card <
       Nat.card (TreePathShore.shore p (idx i))
     have hidx : 2 * h + 1 ≤ idx i := by dsimp [idx, w]; omega
     omega
@@ -113,12 +113,12 @@ theorem exists_nested_nodes_of_long_path_of_spherical (T : DualBFSTree data root
     rw [crossing_complement]
     have hc := TreePathShore.suffix_card_le htree p hp (hi i)
     have hw := (hprops i).2.2
-    change (localCrossingEdgeFinset G (TreePathShore.shore p (idx i))).card <
+    change (localCrossingEdgeFinset G (· ∈ TreePathShore.shore p (idx i))).card <
       Nat.card ↥(TreePathShore.shore p (idx i))ᶜ
     have hidx : idx i < 2 * h + 1 + n := by dsimp [idx, w]; omega
     omega
-  let cuts : ∀ i : Fin n, CyclicEdgeCutRealization G (localCrossingEdgeFinset G (sides i)) :=
-    fun i => ⟨sides i, mem_localCrossingEdgeFinset_iff _, hinside i, houtside i⟩
+  let cuts : ∀ i : Fin n, CyclicEdgeCutRealization G (localCrossingEdgeFinset G (· ∈ sides i)) :=
+    fun i => ⟨(· ∈ sides i), mem_localCrossingEdgeFinset_iff _, hinside i, houtside i⟩
   let nodes := fun i => (cuts i).toConnectedShoreNodeOfConnectedSides
     (incidentEdgeFinset_card_eq_three_of_toRotationSystem_isCubic data hclass.spherical.cubic)
     (hprops i).1 (hprops i).2.1 w (hprops i).2.2
@@ -127,7 +127,7 @@ theorem exists_nested_nodes_of_long_path_of_spherical (T : DualBFSTree data root
   have hss := TreePathShore.shore_ssubset htree p hp
     (show idx i < idx j by dsimp [idx]; exact Nat.add_lt_add_left hij w) (hi j)
   have hnew : ∃ v, v ∈ sides j ∧ v ∉ sides i := Set.exists_of_ssubset hss
-  change incidentEdgeShore G (sides i) ⊂ incidentEdgeShore G (sides j)
+  change incidentEdgeShore G (· ∈ sides i) ⊂ incidentEdgeShore G (· ∈ sides j)
   exact NestedCyclicCutStrictness.incidentEdgeShore_ssubset (fun _ hv => hss.1 hv)
     hnew ⟨b, TreePathShore.end_not_mem htree p hp (hi j)⟩ (hprops i).2.1.preconnected
 

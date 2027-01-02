@@ -74,8 +74,9 @@ private theorem support_disjoint_of_not_touching (D : Finset (NoiseIndex n j))
 private theorem continuous_relativeCost {X : Type*} [TopologicalSpace X] (s : ℝ)
     {M : X → ℍ} {U : X → SU2} (hM : Continuous M) (hU : Continuous U) :
     Continuous (fun x => relativeKernelCost s (M x) (U x)) := by
-  have hρ : Continuous (fun x => rho s (M x) (U x)) :=
-    continuous_rho.comp ((continuous_const.prodMk hM).prodMk hU)
+  have hp : Continuous (fun x : X => ((s,M x),U x)) := (continuous_const.prodMk hM).prodMk hU
+  have h := continuous_rho.comp hp
+  have hρ : Continuous (fun x => rho s (M x) (U x)) := h
   exact (hρ.log (fun _ => (rho_pos _ _ _).ne')).neg.add continuous_const
 
 set_option backward.isDefEq.respectTransparency true in

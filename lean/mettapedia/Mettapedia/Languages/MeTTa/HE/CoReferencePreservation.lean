@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
+public import Mathlib.Data.List.Basic
 
 /-!
 # Co-Reference Preservation Under Canonical Storage
@@ -22,6 +24,9 @@ and distinctness (different variables stay different).
 - `table_store.c`: `TableVarMap` assigns fresh ordinals → injective
 - Injectivity guarantees co-reference preservation without traversing the atom tree
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -193,7 +198,7 @@ private theorem sizeOf_mem_lt_expression (a : Atom) (es : List Atom) (ha : a ∈
   exact Nat.lt_of_lt_of_le (List.sizeOf_lt_of_mem ha) (Nat.le_add_left _ _)
 
 /-- `applyAtomTotal` with injective renaming is injective. -/
-noncomputable def applyAtomTotal_injective_aux (r : VarRenaming) (hr : r.Injective) :
+theorem applyAtomTotal_injective_aux (r : VarRenaming) (hr : r.Injective) :
     (a₁ : Atom) → ∀ a₂, applyAtomTotal r a₁ = applyAtomTotal r a₂ → a₁ = a₂ :=
   WellFounded.fix (measure (sizeOf (α := Atom))).wf fun a₁ ih a₂ h => by
     match a₁, a₂, h with

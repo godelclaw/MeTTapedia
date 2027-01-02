@@ -71,6 +71,7 @@ lemma contDiff_boundaryScore (n : ℕ) (s : ℝ) (V : Field n) (A : CoarseTangen
     ContDiff ℝ ω (boundaryScore n s V A) :=
   ContDiff.sum (fun l _=>contDiff_linkScore n s V A l)
 
+attribute [local irreducible] rootedChart mean in
 lemma linkScore_second_norm (n : ℕ) (s : ℝ) (V : Field n) (A : CoarseTangent n) (l : Link 4 n) :
     ‖iteratedFDeriv ℝ 2 (linkScore n s V A l) 0‖≤36*|s| *‖A l‖ :=by
   let L : ℍ→L[ℝ] ℝ:=(-s) • innerSL ℝ (imaginary (A l)*quaternion (V l))
@@ -86,7 +87,7 @@ lemma linkScore_second_norm (n : ℕ) (s : ℝ) (V : Field n) (A : CoarseTangent
     ‖L‖*‖iteratedFDeriv ℝ 2 (fun B=>mean (rootedChart n V B) l) 0‖ at hh
   calc
     _≤‖L‖*‖iteratedFDeriv ℝ 2 (fun B=>mean (rootedChart n V B) l) 0‖:=hh
-    _≤‖L‖*36:=mul_le_mul_of_nonneg_left hm (by positivity : 0 ≤ ‖L‖)
+    _≤‖L‖*36:=mul_le_mul_of_nonneg_left hm (norm_nonneg L)
     _=_ :=by rw [hL];ring
 
 lemma linkScore_depends (n : ℕ) (s : ℝ) (V : Field n) (A : CoarseTangent n) (l : Link 4 n) :

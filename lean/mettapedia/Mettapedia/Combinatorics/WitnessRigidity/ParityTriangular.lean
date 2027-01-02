@@ -34,8 +34,8 @@ theorem repairable.seed (h : repairable d A D)
     rintro _ ⟨b,rfl⟩
     exact all b
   intro b
-  induction n : l b using Nat.strong_induction_on generalizing b with
-  | h k ih =>
+  induction n : l b using Nat.strongRecOn generalizing b with
+  | ind k ih =>
     have below : earlier d l b ≤ W := by
       apply Submodule.span_le.mpr
       rintro _ ⟨c,hc,rfl⟩

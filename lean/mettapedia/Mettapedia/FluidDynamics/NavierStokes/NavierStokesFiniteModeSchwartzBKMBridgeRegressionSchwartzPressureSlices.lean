@@ -1,4 +1,30 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeRegressionAffineObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeRegressionAffineObstructions
+
+public meta import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeRegressionAffineObstructions
+import all Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeRegressionAffineObstructions
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Schwartz-Pressure Slice BKM Bridge Regressions
@@ -37,7 +63,7 @@ theorem two_mode_schwartz_divergence_free_zero_bridge_schwartz_pressure_slice_wi
       smoothSpaceTimePressure
         (fun s : NSTime => fun y : NSSpace =>
           (fun _ : NSTime => (0 : 𝓢(NSSpace, ℝ))) s y) := by
-    simpa [smoothSpaceTimePressure, spaceTimePressureMap] using
+    exact
       (contDiff_const : ContDiff ℝ ∞ (fun _ : NSSpacetime => (0 : ℝ)))
   exact
     twoModeSchwartzDivergenceFreeInitialVelocity_finiteTimeWitness_of_momentumEquation_schwartzPressureSlice
@@ -79,7 +105,7 @@ theorem two_mode_schwartz_divergence_free_zero_bridge_schwartz_pressure_slice_BK
       smoothSpaceTimePressure
         (fun s : NSTime => fun y : NSSpace =>
           (fun _ : NSTime => (0 : 𝓢(NSSpace, ℝ))) s y) := by
-    simpa [smoothSpaceTimePressure, spaceTimePressureMap] using
+    exact
       (contDiff_const : ContDiff ℝ ∞ (fun _ : NSSpacetime => (0 : ℝ)))
   exact
     twoModeSchwartzDivergenceFreeInitialVelocity_exhibits_BKMContinuationPremise_of_momentumEquation_schwartzPressureSlice
@@ -121,7 +147,7 @@ theorem two_mode_schwartz_divergence_free_zero_bridge_explicitClosure_schwartz_p
       smoothSpaceTimePressure
         (fun s : NSTime => fun y : NSSpace =>
           (fun _ : NSTime => (0 : 𝓢(NSSpace, ℝ))) s y) := by
-    simpa [smoothSpaceTimePressure, spaceTimePressureMap] using
+    exact
       (contDiff_const : ContDiff ℝ ∞ (fun _ : NSSpacetime => (0 : ℝ)))
   exact
     twoModeSchwartzDivergenceFreeInitialVelocity_exhibits_BKMContinuationPremise_of_explicitClosure_schwartzPressureSlice
@@ -144,7 +170,7 @@ theorem two_mode_schwartz_divergence_free_zero_bridge_explicitClosure_schwartz_p
       (fun x => by simpa using (initialSpatialDivergence_zero x))
       (by
         intro t x
-        simpa using spatialPressureGradient_zero t x)
+        simpa [Pi.zero_def] using spatialPressureGradient_zero t x)
 
 theorem one_one_antiprofile_schwartz_pressure_slice_zero_BKM_premise_regression :
     ∃ W : ExplicitFiniteTimeRegularityWitness 0 (0 : NSInitialVelocity) 0,
@@ -295,3 +321,5 @@ end NavierStokesFiniteModeSchwartzBKMBridgeRegression
 end NavierStokes
 end FluidDynamics
 end Mettapedia
+
+end

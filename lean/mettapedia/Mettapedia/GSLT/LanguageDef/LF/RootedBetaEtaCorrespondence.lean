@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
-import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaConversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
+public import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaConversion
 
 /-!
 # Runtime LF to rooted beta-eta correspondence
@@ -17,6 +19,9 @@ agree:
 These results bind the runtime beta-eta operations to the rooted language
 without replacing either implementation by the other.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFRootedBetaEtaCorrespondence
 
@@ -426,10 +431,10 @@ theorem betaRawProof_accepts
     rw [← encodeTerm_subst0, hresult]
   simp [CheckedGSLT.checkRaw, InferenceChecker.checkRaw,
     InferenceChecker.checkRawChildren,
-    CheckedGSLT.presentation, checked,
-    source, presentation, language, betaRawProof, betaRule, etaRule,
+    CheckedGSLT.definition, checked,
+    source, betaRawProof, betaRule, etaRule,
     appCongruenceRule, piCongruenceRule, lamCongruenceRule,
-    conversionDeclaration, instantiateRule?, Presentation.lookupRule?,
+    conversionDeclaration, instantiateRule?, CalculusLanguageDef.lookupRule?,
     argumentsValidAt, argumentValidAt, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemas?, instantiateSchemasAt?,
     lookupArgumentAt?, RuleSchema.sideConditionsHold,
@@ -459,10 +464,10 @@ theorem etaRawProof_accepts
   have hresultGround := encodeTerm_isGroundAt hresultScoped
   simp [CheckedGSLT.checkRaw, InferenceChecker.checkRaw,
     InferenceChecker.checkRawChildren,
-    CheckedGSLT.presentation, checked,
-    source, presentation, language, etaRawProof, betaRule, etaRule,
+    CheckedGSLT.definition, checked,
+    source, etaRawProof, betaRule, etaRule,
     appCongruenceRule, piCongruenceRule, lamCongruenceRule,
-    conversionDeclaration, instantiateRule?, Presentation.lookupRule?,
+    conversionDeclaration, instantiateRule?, CalculusLanguageDef.lookupRule?,
     argumentsValidAt, argumentValidAt, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemas?, instantiateSchemasAt?,
     lookupArgumentAt?, RuleSchema.sideConditionsHold,
@@ -472,7 +477,7 @@ theorem etaRawProof_accepts
 
 /-! ## Executable positive and negative correspondence fixtures -/
 
-private def runtimeType : LF.Term := .srt .type
+def runtimeType : LF.Term := .srt .type
 private def runtimeIdentity : LF.Term := .lam runtimeType (.var 0)
 
 theorem beta_fixture_corresponds :

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Megalodon term-quantified kernel authority
@@ -13,9 +15,12 @@ proofs, and beta/eta/delta conversion remain outside this fragment.
 
 Object-language de Bruijn indices are explicit first-order data.  This keeps
 arbitrary term-context depth representable in a finite inference
-presentation; the separate ABT refinement identifies these operations with
+definition; the separate ABT refinement identifies these operations with
 the support-indexed physical carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -572,8 +577,6 @@ def coGSLTSource : coGSLTDefinition.authoredGSLT.Term :=
       some definition.toCalculus :=
   definition.toExtended_elaborate_authoredSource
 
-def presentation : Presentation := definition.toNested
-
 theorem language_validate : definition.toLanguageDef.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [definition, constructors, expressionType, expressionConstructor,
@@ -581,19 +584,19 @@ theorem language_validate : definition.toLanguageDef.validate = [] := by
       TypeExpr.baseNames]
 
 set_option maxRecDepth 100000 in
-theorem presentation_valid : presentation.isValidV2 = true := by
-  have hvalidate : presentation.language.validate = [] := by
-    simpa [presentation] using language_validate
-  unfold Presentation.isValidV2 Presentation.isValidV1
+theorem definition_valid : definition.isValid = true := by
+  have hvalidate : definition.toLanguageDef.validate = [] := by
+    simpa [definition] using language_validate
+  unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]
-  simp [presentation, definition, constructors, rules,
-    Presentation.ruleIds, Presentation.judgmentSignatureValid,
-    Presentation.judgmentHeads, Presentation.conversionDeclarationValid,
-    Presentation.lookupJudgment?, RuleSchema.isValidIn, RuleSchema.isValidV1,
+  simp [definition, definition, constructors, rules,
+    CalculusLanguageDef.ruleIds, CalculusLanguageDef.judgmentSignatureValid,
+    CalculusLanguageDef.judgmentHeads, CalculusLanguageDef.conversionDeclarationValid,
+    CalculusLanguageDef.lookupJudgment?, RuleSchema.isValidIn, RuleSchema.isLocallyValid,
     RuleSchema.metavariableNames, RuleSchema.occurrences,
     RuleSchema.patterns, patternMetavariableOccurrencesAt,
     patternsMetavariableOccurrencesAt, patternHasNoCollectionRest,
-    patternsHaveNoCollectionRest, Presentation.judgmentSchemaValid,
+    patternsHaveNoCollectionRest, CalculusLanguageDef.judgmentSchemaValid,
     fixedConstructorsValid, fixedConstructorListsValid,
     languageHasConstructorArity, Pattern.isWellScoped,
     Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
@@ -614,13 +617,13 @@ theorem presentation_valid : presentation.isValidV2 = true := by
     List.eraseDups, List.eraseDupsBy]
   simp (config := { maxSteps := 1000000, decide := true })
 
-def validated : ValidatedPresentation := ⟨presentation, presentation_valid⟩
+def validated : ValidatedCalculusLanguageDef := ⟨definition, definition_valid⟩
 
-private def ruleInstance (id : String) (arguments : List Pattern) :
+def ruleInstance (id : String) (arguments : List Pattern) :
     RuleInstance :=
   { ruleId := ruleId id, arguments }
 
-private def node (id : String) (arguments : List Pattern)
+def node (id : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node (ruleInstance id arguments) children
 
@@ -641,93 +644,93 @@ def goal : Pattern :=
   proves signature (encodeTypeContext []) (encodeProofContext [])
     (encodeTm (.imp forallDomain forallDomain))
 
-private def addZeroZeroArticle : RawProof :=
+def addZeroZeroArticle : RawProof :=
   node "megalodon-term-add-zero" [encodeNat 0]
 
-private def shiftVarZeroByZeroArticle : RawProof :=
+def shiftVarZeroByZeroArticle : RawProof :=
   node "megalodon-term-shift-var-zero"
     [encodeNat 0, encodeNat 0, encodeNat 0] [addZeroZeroArticle]
 
-private def shiftVarZeroBelowOneArticle : RawProof :=
+def shiftVarZeroBelowOneArticle : RawProof :=
   node "megalodon-term-shift-var-below" [encodeNat 1, encodeNat 0]
 
-private def shiftNamedArticle : RawProof :=
+def shiftNamedArticle : RawProof :=
   node "megalodon-term-shift-named"
     [encodeNat 1, encodeNat 1, a "PName"]
 
-private def shiftBodyArticle : RawProof :=
+def shiftBodyArticle : RawProof :=
   node "megalodon-term-shift-app"
     [ encodeNat 1, encodeNat 1,
       encodeTm (.named "PName"), encodeTm (.db 0),
       encodeTm (.named "PName"), encodeTm (.db 0) ]
     [shiftNamedArticle, shiftVarZeroBelowOneArticle]
 
-private def shiftDomainArticle : RawProof :=
+def shiftDomainArticle : RawProof :=
   node "megalodon-term-shift-all"
     [encodeNat 1, encodeNat 0, encodeTp (.base 0),
       encodeTm forallBody, encodeTm forallBody]
     [shiftBodyArticle]
 
-private def shiftNilArticle : RawProof :=
+def shiftNilArticle : RawProof :=
   node "megalodon-term-shift-proof-nil" [encodeNat 1, encodeNat 0]
 
-private def shiftProofContextArticle : RawProof :=
+def shiftProofContextArticle : RawProof :=
   node "megalodon-term-shift-proof-cons"
     [encodeNat 1, encodeNat 0, encodeTm forallDomain,
       encodeProofContext [], encodeTm forallDomain, encodeProofContext []]
     [shiftDomainArticle, shiftNilArticle]
 
-private def typeNamedPArticle (context : List MathdataKernel.Tp) : RawProof :=
+def typeNamedPArticle (context : List MathdataKernel.Tp) : RawProof :=
   node "megalodon-term-type-named-zero"
     [a "PName", encodeTp pType, encodeSignature [],
       encodeTypeContext context]
 
-private def typeVarZeroArticle (context : List MathdataKernel.Tp) : RawProof :=
+def typeVarZeroArticle (context : List MathdataKernel.Tp) : RawProof :=
   node "megalodon-term-type-var-zero"
     [signature, encodeTypeContext context, encodeTp (.base 0)]
 
-private def typeBodyArticle (context : List MathdataKernel.Tp) : RawProof :=
+def typeBodyArticle (context : List MathdataKernel.Tp) : RawProof :=
   node "megalodon-term-type-app"
     [signature, encodeTypeContext (.base 0 :: context),
       encodeTm (.named "PName"),
       encodeTm (.db 0), encodeTp (.base 0), encodeTp .prop]
     [typeNamedPArticle (.base 0 :: context), typeVarZeroArticle context]
 
-private def typeDomainArticle (context : List MathdataKernel.Tp) : RawProof :=
+def typeDomainArticle (context : List MathdataKernel.Tp) : RawProof :=
   node "megalodon-term-type-all"
     [signature, encodeTypeContext context, encodeTp (.base 0),
       encodeTm forallBody]
     [typeBodyArticle context]
 
-private def proofHypArticle : RawProof :=
+def proofHypArticle : RawProof :=
   node "megalodon-term-proof-hyp-zero"
     [signature, encodeTypeContext [.base 0], encodeProofContext [],
       encodeTm forallDomain]
     [typeDomainArticle [.base 0]]
 
-private def substNamedArticle : RawProof :=
+def substNamedArticle : RawProof :=
   node "megalodon-term-subst-named"
     [encodeNat 0, encodeTm (.db 0), a "PName"]
 
-private def substVarArticle : RawProof :=
+def substVarArticle : RawProof :=
   node "megalodon-term-subst-var-equal"
     [encodeNat 0, encodeTm (.db 0), encodeTm (.db 0)]
     [shiftVarZeroByZeroArticle]
 
-private def substBodyArticle : RawProof :=
+def substBodyArticle : RawProof :=
   node "megalodon-term-subst-app"
     [encodeNat 0, encodeTm (.db 0), encodeTm (.named "PName"),
       encodeTm (.db 0), encodeTm (.named "PName"), encodeTm (.db 0)]
     [substNamedArticle, substVarArticle]
 
-private def proofTermApplicationArticle : RawProof :=
+def proofTermApplicationArticle : RawProof :=
   node "megalodon-term-proof-all-elim"
     [signature, encodeTypeContext [.base 0],
       encodeProofContext [forallDomain], encodeTp (.base 0),
       encodeTm forallBody, encodeTm (.db 0), encodeTm forallBody]
     [proofHypArticle, typeVarZeroArticle [], substBodyArticle]
 
-private def proofAllIntroductionArticle : RawProof :=
+def proofAllIntroductionArticle : RawProof :=
   node "megalodon-term-proof-all-intro"
     [signature, encodeTypeContext [], encodeProofContext [forallDomain],
       encodeProofContext [forallDomain], encodeTp (.base 0),
@@ -742,7 +745,7 @@ def article : RawProof :=
 
 theorem forall_identity_accepted :
     checkRaw validated goal article = true := by
-  simp [checkRaw, validated, presentation, definition,
+  simp [checkRaw, validated, definition, definition,
     constructors, rules, rule, addZeroRule, shiftVarAtZeroRule,
     shiftVarBelowRule, shiftNamedRule, shiftAppRule, shiftAllRule,
     shiftProofNilRule, shiftProofConsRule, substVarEqualRule, substNamedRule,
@@ -755,14 +758,14 @@ theorem forall_identity_accepted :
     typeBodyArticle, typeNamedPArticle, typeVarZeroArticle,
     substBodyArticle, substNamedArticle, substVarArticle,
     shiftVarZeroByZeroArticle, addZeroZeroArticle, node, ruleInstance,
-    instantiateRule?, Presentation.lookupRule?,
+    instantiateRule?, CalculusLanguageDef.lookupRule?,
     RuleSchema.sideConditionsHold, instantiateSchema?, instantiateSchemas?,
     goal, signature, encodeSignature, pDeclaration,
     pType, forallDomain, forallBody, encodeTypeContext, encodeProofContext,
     encodeTm, encodeTp, encodeNat, proves, hasType, shiftProofContext,
     shiftTerm, substituteTerm, addNat, a, m, ruleId]
   simp (config := { maxSteps := 1000000, decide := true })
-    [checkRaw, checkRawChildren, instantiateRule?, Presentation.lookupRule?,
+    [checkRaw, checkRawChildren, instantiateRule?, CalculusLanguageDef.lookupRule?,
       instantiateSchema?,
       instantiateSchemaAt?, instantiateSchemas?, instantiateSchemasAt?,
       lookupArgumentAt?]

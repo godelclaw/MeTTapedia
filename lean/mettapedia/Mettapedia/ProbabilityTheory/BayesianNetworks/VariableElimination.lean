@@ -1,10 +1,12 @@
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.ENNReal.Basic
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.ENNReal.Basic
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra
 
 /-!
 # Variable Elimination for Discrete Factor Graphs (Exact Query Engine)
@@ -21,6 +23,8 @@ Key design choices:
 This is an **exact** algorithm for the declared model class; its complexity is governed
 by the elimination order (treewidth).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 
@@ -613,7 +617,6 @@ noncomputable def fullConfigWeightSum (φ : Factor fg)
     infer_instance
   exact ∑ x : fg.FullConfig, φ.potential (FactorGraph.fullAssign (fg := fg) x φ.scope)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem totalWeight_eq_evalConst_of_scope_empty (φ : Factor fg)
     [∀ v, Fintype (fg.stateSpace v)] [AddCommMonoid K] (h : φ.scope = ∅) :
     totalWeight (φ := φ) = evalConst (φ := φ) h := by
@@ -621,7 +624,7 @@ theorem totalWeight_eq_evalConst_of_scope_empty (φ : Factor fg)
   cases φ with
   | mk scope potential =>
       cases h
-      letI : Unique (FactorGraph.Assign (fg := fg) (∅ : Finset V)) := {
+      let : Unique (FactorGraph.Assign (fg := fg) (∅ : Finset V)) := {
         default := emptyAssign fg
         uniq := by
           intro x
@@ -629,7 +632,8 @@ theorem totalWeight_eq_evalConst_of_scope_empty (φ : Factor fg)
           simp at hv }
       have hdefault : (default : FactorGraph.Assign (fg := fg) (∅ : Finset V)) = emptyAssign fg := by
         exact Unique.uniq _ _
-      simp [totalWeight, evalConst, hdefault]
+      change (∑ x : FactorGraph.Assign fg ∅, potential x) = potential (emptyAssign fg)
+      exact (Fintype.sum_unique _).trans (congrArg potential hdefault)
 
 theorem totalWeight_eq_fullConfigSum_of_scope_univ (φ : Factor fg)
     [Fintype V] [∀ v, Fintype (fg.stateSpace v)] [AddCommMonoid K]
@@ -640,7 +644,7 @@ theorem totalWeight_eq_fullConfigSum_of_scope_univ (φ : Factor fg)
   | mk scope potential =>
       cases h
       unfold totalWeight fullConfigWeightSum
-      letI : Fintype fg.FullConfig := by
+      let : Fintype fg.FullConfig := by
         dsimp [FactorGraph.FullConfig]
         infer_instance
       apply Fintype.sum_equiv (assignUnivEquivFullConfig (fg := fg))
@@ -714,14 +718,17 @@ lemma constraintFactors_product_fullAssign
         simp [constraintFactors, Factor.indicator, FactorGraph.fullAssign, hc]
 
 omit [DecidableEq V] in
-set_option backward.isDefEq.respectTransparency false in
 lemma coveringFactors_product_fullAssign
     (x : fg.FullConfig)
     [Fintype V] [CommSemiring K] :
     ((coveringFactors (fg := fg)).map
       (fun φ => φ.potential (FactorGraph.fullAssign (fg := fg) x φ.scope))).prod = 1 := by
   classical
-  simp [coveringFactors]
+  simp only [coveringFactors, List.map_map]
+  apply List.prod_eq_one
+  intro value membership
+  obtain ⟨vertex, _, rfl⟩ := List.mem_map.mp membership
+  rfl
 
 lemma veFactorList_scope_univ
     (fs : List (Factor fg))
@@ -865,7 +872,7 @@ noncomputable def veQueryWeightList
     veQueryWeightList fg fs constraints =
       weightOfConstraintsList (fg := fg) fs constraints := by
   classical
-  letI : Fintype fg.FullConfig := by
+  let : Fintype fg.FullConfig := by
     dsimp [FactorGraph.FullConfig]
     infer_instance
   let φ := combineAll (fg := fg) (veFactorList (fg := fg) fs constraints)

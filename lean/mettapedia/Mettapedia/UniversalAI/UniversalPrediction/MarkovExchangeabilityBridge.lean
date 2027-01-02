@@ -1,8 +1,10 @@
-import Mathlib.Data.List.OfFn
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
-import Mettapedia.UniversalAI.UniversalPrediction.MarkovDirichletPredictor
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+public import Mettapedia.UniversalAI.UniversalPrediction.MarkovDirichletPredictor
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
 
 /-!
 # Markov Exchangeability Bridge (Domain Test ⇒ Transition-Count BinaryEvidence)
@@ -25,6 +27,8 @@ The main theorem in this file is a “domain test” statement:
 This is the analogue of the i.i.d. “exchangeable ⇒ depends only on counts” theorem used for νPLN,
 but for the next tractable restriction (Markov exchangeability).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -556,11 +560,11 @@ def toFin2State (state : BinarySummaryState) : TransCounts 2 × Fin 2 :=
 def ofFin2State (state : TransCounts 2 × Fin 2) : BinarySummaryState :=
   (BinaryTransCounts.ofFin2Counts state.1, fin2ToBool state.2)
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem ofFin2State_toFin2State (state : BinarySummaryState) :
     ofFin2State (toFin2State state) = state := by
   rcases state with ⟨c, b⟩
   simp [toFin2State, ofFin2State]
+  rfl
 
 @[simp] theorem toFin2State_ofFin2State (state : TransCounts 2 × Fin 2) :
     toFin2State (ofFin2State state) = state := by

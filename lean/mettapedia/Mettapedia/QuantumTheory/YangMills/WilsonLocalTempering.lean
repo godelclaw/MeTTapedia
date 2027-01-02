@@ -130,7 +130,7 @@ lemma actual_corner (n : ℕ) :
   rw [←hsame]
   rw [coarseGradient_I] at h
   apply h.trans
-  congr 1
+  refine congrArg (modePrecision (fun _ => (-2:ℂ))) ?_
   funext μ
   rw [show ((4:ℝ):ℂ)=(4:ℂ) by norm_num,hv]
   norm_num

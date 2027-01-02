@@ -43,9 +43,10 @@ def state (r : ℕ) (s : Fin 4) : (graph r).Coloring (Fin 4) :=
     state r s v = AdjacentHiddenObstruction.state s (index v) := rfl
 
 /-- Only leaves in `allowed` may cooperate; every other leaf stays fixed. -/
-def fixedBoundary {r : ℕ} (allowed : Finset (Fin 6 × Fin r)) : Set (Vertex r)
-  | .inl _ => False
-  | .inr p => p ∉ allowed
+def fixedBoundary {r : ℕ} (allowed : Finset (Fin 6 × Fin r)) : Set (Vertex r) :=
+  {v | match v with
+    | .inl _ => False
+    | .inr p => p ∉ allowed}
 
 def pick {r : ℕ} (choice : Fin 6 → Fin r) (v : Fin 9) : Vertex r :=
   if h : v.val < 3 then .inl ⟨v.val, h⟩

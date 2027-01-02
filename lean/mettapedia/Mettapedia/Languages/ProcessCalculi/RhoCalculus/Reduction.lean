@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.CategoryTheory.LambdaTheory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.CategoryTheory.LambdaTheory
 
 /-!
 # ρ-Calculus Reduction Semantics (Locally Nameless)
@@ -18,7 +20,9 @@ The fundamental reduction in ρ-calculus is communication:
 
 In locally nameless: the input `for(<-n){p}` is `PInput [n, lambda p]` where
 `p` has BVar 0 for the bound variable. The substitution replaces BVar 0
-with `NQuote(q)` via `openBVar`.
+with the received name via `semanticCommSubst`: quotation is opaque, and an
+active drop of that received name exposes its process. Ordinary `openBVar`
+does not implement this interpretation.
 
 ## References
 
@@ -26,6 +30,8 @@ with `NQuote(q)` via `openBVar`.
 - Meredith & Radestock, "A Reflective Higher-Order Calculus"
 - Aydemir et al., "Engineering Formal Metatheory" (POPL 2008)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
@@ -88,21 +94,28 @@ inductive Reduces : Pattern → Pattern → Type where
 
 infix:50 " ⇝ " => Reduces
 
-/-! ## Modal Operators via Reduction -/
+/-! ## Raw operational predicate transformers
+
+These helpers query the unrestricted `Pattern` receipt relation directly.
+They are useful inside the direct rho typing development, but they are not the
+rho OSLF: OSLF observations must be invariant under the semantic equation
+setoid and are constructed in `OSLF/Framework/RhoInstance.lean`.
+-/
 
 /-- Possibly: ◇φ = { p | ∃q. p ⇝ q ∧ q ∈ φ } -/
-def possiblyProp (φ : Pattern → Prop) : Pattern → Prop :=
+def rawStepFuture (φ : Pattern → Prop) : Pattern → Prop :=
   fun p => ∃ q, Nonempty (p ⇝ q) ∧ φ q
 
 /-- Rely: ⧫φ = { p | ∀q. q ⇝ p → q ∈ φ } -/
-def relyProp (φ : Pattern → Prop) : Pattern → Prop :=
+def rawStepPast (φ : Pattern → Prop) : Pattern → Prop :=
   fun p => ∀ q, Nonempty (q ⇝ p) → φ q
 
-/-! ## Galois Connection -/
+/-! ## Raw relational adjunction -/
 
 /-- Galois connection: possibly ⊣ rely -/
-theorem galois_connection (φ ψ : Pattern → Prop) :
-    (∀ p, possiblyProp φ p → ψ p) ↔ (∀ p, φ p → relyProp ψ p) := by
+theorem rawStepGalois (φ ψ : Pattern → Prop) :
+    (∀ p, rawStepFuture φ p → ψ p) ↔
+      (∀ p, φ p → rawStepPast ψ p) := by
   constructor
   · intro h p hp q hqp
     apply h
@@ -116,17 +129,18 @@ theorem galois_connection (φ ψ : Pattern → Prop) :
 def ProcessPred := Pattern → Prop
 
 theorem possibly_pointwise (φ : ProcessPred) (p : Pattern) :
-    possiblyProp φ p → (∃ q, φ q) := by
+    rawStepFuture φ p → (∃ q, φ q) := by
   intro ⟨q, _, hq⟩
   exact ⟨q, hq⟩
 
 theorem rely_pointwise (φ : ProcessPred) (p : Pattern) :
-    (∀ q, φ q) → relyProp φ p := by
+    (∀ q, φ q) → rawStepPast φ p := by
   intro hall q _
   exact hall q
 
 theorem rely_possibly_true_eq_true :
-    relyProp (possiblyProp (fun _ : Pattern => True)) = (fun _ => True) := by
+    rawStepPast (rawStepFuture (fun _ : Pattern => True)) =
+      (fun _ => True) := by
   funext p
   apply propext
   constructor
@@ -250,6 +264,29 @@ theorem ioCount_SC {P Q : Pattern}
     -- ioCount(NQuote[PDrop[n]]) = ioCount(n)
     -- "NQuote" and "PDrop" are neither "POutput" nor "PInput"
     simp [ioCount, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+
+/-- Every actual reduction needs a communication occurrence somewhere in its
+source. A literal drop is not an additional computational rule. -/
+theorem ioCount_pos_of_reduces {source target : Pattern}
+    (executed : Reduces source target) : 0 < ioCount source := by
+  induction executed with
+  | comm => simp [ioCount]
+  | equiv before _ _ earlier =>
+      rw [ioCount_SC before]
+      exact earlier
+  | par _ earlier =>
+      simp only [ioCount, List.map_cons, List.sum_cons]
+      omega
+  | par_any _ earlier =>
+      simp only [ioCount, List.map_append, List.sum_append,
+        List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+      omega
+
+theorem no_reduction_of_ioCount_zero {source target : Pattern}
+    (empty : ioCount source = 0) : ¬ Nonempty (Reduces source target) := by
+  rintro ⟨executed⟩
+  have positive := ioCount_pos_of_reduces executed
+  omega
 
 /-! ### SC-invariant weight for reduction sources
 
@@ -407,9 +444,9 @@ theorem ioCount_eq_zero_of_emptyBag_SC {p : Pattern}
 This file now contains the SC-quotiented irreducibility theorem
 `emptyBag_SC_irreducible` at the raw `Reduces` level.
 
-For the executable OSLF pipeline, we also keep the operational counterparts:
+For the executable and generated semantic pipelines, we also keep the counterparts:
 - `RhoCalculus/Engine.lean` (`emptyBag_reduceStep_nil`)
-- `Framework/TypeSynthesis.lean` (`rhoCalc_emptyBag_langReduces_irreducible`)
+- `Framework/TypeSynthesis.lean` (`rhoCalc_SC_emptyBag_no_diamondTop_of_soundBridge`)
 -/
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction

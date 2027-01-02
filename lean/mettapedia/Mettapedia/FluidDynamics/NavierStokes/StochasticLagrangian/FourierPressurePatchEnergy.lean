@@ -69,14 +69,10 @@ theorem integral_variable_tilt_le_patch_energy_of_integrable {ι : Type*} [Finty
         (HasCompactSupport.of_compactSpace _)
   have hH := integrable_pressure_norm_sq chi outputs u
   have h := integral_mono (heI.const_mul a)
-    (((integrable_finsetSum Finset.univ (fun i _ ↦ hi i)).const_mul 2).add (hH.const_mul (32 * B)))
+    (((integrable_finsetSum Finset.univ (fun i _ ↦ hi i)).const_mul 2).fun_add (hH.const_mul (32 * B)))
     (fun x ↦ weighted_transverse_action_sq_le (filteredPressureOperator chi outputs u x)
       (e x) f (fun i ↦ quadraticWeight (c i) x) (he x) hf (fun _ ↦ Complex.normSq_nonneg _)
         a B (hcover x) (hframe x))
-  change (∫ x : T3, a * ‖lineRemainder (e x) (filteredPressureOperator chi outputs u x (e x))‖ ^ 2) ≤
-    ∫ x : T3, 2 * (∑ i, quadraticWeight (c i) x *
-      ‖lineRemainder (f i) (filteredPressureOperator chi outputs u x (f i))‖ ^ 2) +
-      (32 * B) * ‖filteredPressureOperator chi outputs u x‖ ^ 2 at h
   rw [integral_const_mul, integral_add
     ((integrable_finsetSum Finset.univ (fun i _ ↦ hi i)).const_mul 2) (hH.const_mul (32 * B)),
     integral_const_mul, integral_const_mul, integral_finsetSum _ (fun i _ ↦ hi i)] at h

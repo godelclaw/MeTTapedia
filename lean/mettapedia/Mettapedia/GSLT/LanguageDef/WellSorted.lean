@@ -1,7 +1,9 @@
-import Mathlib.Data.List.Nodup
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Terms sorted by an authored language definition
@@ -18,6 +20,8 @@ Closed semantic terms additionally exclude schema metavariables.  Quotation
 boundaries belong to the separate reflection extension and are therefore not
 part of this core carrier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WellSorted
 
@@ -54,25 +58,25 @@ theorem FreeTypeContext.mem_of_restrictTo_eq_some
   simp [FreeTypeContext.restrictTo, absent] at lookup
 
 /-- Apply a presentation's sort action to a free-variable assignment. -/
-def FreeTypeContext.map (symbols : PresentationSymbols)
+def FreeTypeContext.map (symbols : LanguageDefSymbolMap)
     (context : FreeTypeContext) : FreeTypeContext :=
   fun name => (context name).map (mapTypeExpr symbols)
 
 @[simp]
-theorem FreeTypeContext.map_empty (symbols : PresentationSymbols) :
+theorem FreeTypeContext.map_empty (symbols : LanguageDefSymbolMap) :
     FreeTypeContext.empty.map symbols = FreeTypeContext.empty := by
   funext name
   rfl
 
 @[simp]
 theorem FreeTypeContext.map_id (context : FreeTypeContext) :
-    context.map PresentationSymbols.id = context := by
+    context.map LanguageDefSymbolMap.id = context := by
   funext name
   cases value : context name <;>
     simp [FreeTypeContext.map, value]
 
 theorem FreeTypeContext.map_comp (context : FreeTypeContext)
-    (first second : PresentationSymbols) :
+    (first second : LanguageDefSymbolMap) :
     context.map (first.comp second) =
       (context.map first).map second := by
   funext name
@@ -106,22 +110,20 @@ having an arrow type is not a representation of a binding argument.  Display
 names from the declaration are deliberately absent from semantic patterns. -/
 def MatchesParameterRepresentation : TermParam → Pattern → Prop
   | .simple _ _, _ => True
-  | .abstractionNamed _ _ _, .lambda none _ => True
-  | .multiAbstractionNamed _ _ _, .multiLambda _ [] _ => True
+  | .abstractionNamed _ _ _, .lambda _ _ => True
+  | .multiAbstractionNamed _ _ _, .multiLambda _ _ _ => True
   | _, _ => False
 
 /-- Invert the representation certificate for a single abstraction
-parameter.  The binder display name is declaration metadata; the semantic
-argument uses the unnamed locally nameless binder node. -/
+parameter.  The binder's display label is presentation data: any label is
+accepted. -/
 theorem matchesParameterRepresentation_abstractionNamed_iff
     (binderName : Option String) (bodyName : String) (type : TypeExpr)
     (pattern : Pattern) :
     MatchesParameterRepresentation
         (.abstractionNamed binderName bodyName type) pattern ↔
-      ∃ body, pattern = .lambda none body := by
+      ∃ label body, pattern = .lambda label body := by
   cases pattern <;> simp [MatchesParameterRepresentation]
-  case lambda binder body =>
-    cases binder <;> simp
 
 /-- Invert the representation certificate for a multiple-abstraction
 parameter. -/
@@ -130,46 +132,39 @@ theorem matchesParameterRepresentation_multiAbstractionNamed_iff
     (pattern : Pattern) :
     MatchesParameterRepresentation
         (.multiAbstractionNamed binderNames bodyName type) pattern ↔
-      ∃ arity body, pattern = .multiLambda arity [] body := by
+      ∃ arity labels body, pattern = .multiLambda arity labels body := by
   cases pattern <;> simp [MatchesParameterRepresentation]
-  case multiLambda arity binders body =>
-    cases binders <;> simp
 
 /-- A grammar rule whose concrete representation is the bare collection node
 rather than an application of its label.  This is the representation choice
 already used by the generic context compiler. -/
 def UsesBareCollection (rule : GrammarRule) : Prop :=
   ∃ parameterName collectionType elementType,
-    rule.params =
+    rule.bareParams =
       [.simple parameterName (.collection collectionType elementType)]
 
 theorem usesBareCollection_mapGrammarRule_iff
-    (symbols : PresentationSymbols) (rule : GrammarRule) :
-    UsesBareCollection (mapGrammarRule symbols rule) ↔
-      UsesBareCollection rule := by
+    (symbols : LanguageDefSymbolMap) (rule : GrammarRule) :
+    UsesBareCollection (mapGrammarRule symbols rule) ↔ UsesBareCollection rule := by
+  unfold UsesBareCollection
+  rw [bareParams_mapGrammarRule]
+  generalize rule.bareParams = parameters
   constructor
   · rintro ⟨parameterName, collectionType, elementType, mappedShape⟩
-    cases rule with
-    | mk label category parameters syntaxPattern evalPolicy =>
-      simp only [mapGrammarRule] at mappedShape
-      cases parameters with
-      | nil => simp at mappedShape
-      | cons parameter parameters =>
-          cases parameters with
-          | nil =>
-              cases parameter with
-              | simple originalName originalType =>
-                  cases originalType <;>
-                    simp_all [mapTermParam, mapTypeExpr, UsesBareCollection]
-              | abstractionNamed binder body type =>
-                  simp [mapTermParam] at mappedShape
-              | multiAbstractionNamed binders body type =>
-                  simp [mapTermParam] at mappedShape
-          | cons next rest => simp at mappedShape
+    cases parameters with
+    | nil => simp at mappedShape
+    | cons parameter remaining =>
+      cases remaining with
+      | nil =>
+        cases parameter with
+        | simple originalName originalType =>
+          cases originalType <;> simp_all [mapTermParam, mapTypeExpr]
+        | abstractionNamed binder body type => simp [mapTermParam] at mappedShape
+        | multiAbstractionNamed binders body type => simp [mapTermParam] at mappedShape
+      | cons next tail => simp at mappedShape
   · rintro ⟨parameterName, collectionType, elementType, shape⟩
-    refine ⟨parameterName, collectionType,
-      mapTypeExpr symbols elementType, ?_⟩
-    simp [mapGrammarRule, shape, mapTermParam, mapTypeExpr]
+    refine ⟨parameterName, collectionType, mapTypeExpr symbols elementType, ?_⟩
+    simp [shape, mapTermParam, mapTypeExpr]
 
 mutual
   /-- A raw pattern has a type expression by the constructor declarations of
@@ -219,7 +214,7 @@ mutual
         {collectionType : CollType} {elements : List Pattern}
         {rest : Option String} {elementType : TypeExpr} :
         rule ∈ language.terms →
-        rule.params =
+        rule.bareParams =
           [.simple parameterName (.collection collectionType elementType)] →
         ElementsHaveType language free bound elements elementType →
         HasType language free bound
@@ -270,6 +265,23 @@ theorem ArgumentsHaveTypes.length_eq
       cases typed with
       | cons representation parameterType argumentTyped argumentsTyped =>
           simp [inductionHypothesis argumentsTyped]
+
+/-- Invert the first ordinary constructor parameter without inspecting any
+particular language's declaration list. This is the typed argument premise
+needed when elaborating a supported open first-order pattern. -/
+theorem ArgumentsHaveTypes.simple_cons_inv
+    {language : LanguageDef} {free : FreeTypeContext}
+    {bound : List TypeExpr} {argument : Pattern} {arguments : List Pattern}
+    {name : String} {type : TypeExpr} {parameters : List TermParam}
+    (typed : ArgumentsHaveTypes language free bound
+      (argument :: arguments) (.simple name type :: parameters)) :
+    HasType language free bound argument type ∧
+      ArgumentsHaveTypes language free bound arguments parameters := by
+  cases typed with
+  | cons representation expectedType argumentTyped argumentsTyped =>
+      simp only [parameterType?, Option.some.injEq] at expectedType
+      cases expectedType
+      exact ⟨argumentTyped, argumentsTyped⟩
 
 /-- Base-sort specialization of the generic type-expression judgment. -/
 abbrev HasSort (language : LanguageDef) (free : FreeTypeContext)
@@ -723,17 +735,17 @@ end
 /-- Forget an exact authored sort declaration to the established name-indexed
 sort used by the generic constructor-category API.  The membership proof is
 derived from the selected declaration; no sort name is re-authored. -/
-def authoredSortToLangSort (presentation : ValidatedLanguageDef)
-    (sort : StructuralMorphism.AuthoredSort presentation) :
+def declaredSortToLangSort (presentation : ValidatedLanguageDef)
+    (sort : StructuralMorphism.DeclaredSort presentation) :
     LangSort presentation.language := by
   refine ⟨sort.1.name, ?_⟩
   change sort.1.name ∈ presentation.language.types.map (·.name)
   exact List.mem_map.mpr ⟨sort.1, sort.2, rfl⟩
 
 @[simp]
-theorem authoredSortToLangSort_name (presentation : ValidatedLanguageDef)
-    (sort : StructuralMorphism.AuthoredSort presentation) :
-    (authoredSortToLangSort presentation sort).1 = sort.1.name :=
+theorem declaredSortToLangSort_name (presentation : ValidatedLanguageDef)
+    (sort : StructuralMorphism.DeclaredSort presentation) :
+    (declaredSortToLangSort presentation sort).1 = sort.1.name :=
   rfl
 
 /-! ## Groundness derived from sorting and scope -/
@@ -895,17 +907,17 @@ theorem mapLangSort_comp {first second third : ValidatedLanguageDef}
 
 /-- Mapping the name-indexed view of an exact authored sort agrees with
 mapping the authored declaration and then forgetting it to its name. -/
-theorem mapLangSort_authoredSortToLangSort
+theorem mapLangSort_declaredSortToLangSort
     {source target : ValidatedLanguageDef}
     (morphism : StructuralMorphism source target)
-    (sort : StructuralMorphism.AuthoredSort source) :
-    mapLangSort morphism (authoredSortToLangSort source sort) =
-      authoredSortToLangSort target (morphism.mapSort sort) := by
+    (sort : StructuralMorphism.DeclaredSort source) :
+    mapLangSort morphism (declaredSortToLangSort source sort) =
+      declaredSortToLangSort target (morphism.mapSort sort) := by
   apply Subtype.ext
   rfl
 
 private theorem isObjectPatternList_map_eq
-    (symbols : PresentationSymbols) (patterns : List Pattern)
+    (symbols : LanguageDefSymbolMap) (patterns : List Pattern)
     (pointwise : ∀ pattern ∈ patterns,
       isObjectPattern (mapPattern symbols pattern) =
         isObjectPattern pattern) :
@@ -924,7 +936,7 @@ private theorem isObjectPatternList_map_eq
 object-language shape.  In particular, it cannot turn a schema substitution
 or open collection tail into an object term. -/
 @[simp]
-theorem isObjectPattern_mapPattern (symbols : PresentationSymbols)
+theorem isObjectPattern_mapPattern (symbols : LanguageDefSymbolMap)
     (pattern : Pattern) :
     isObjectPattern (mapPattern symbols pattern) =
       isObjectPattern pattern := by
@@ -945,7 +957,7 @@ theorem isObjectPattern_mapPattern (symbols : PresentationSymbols)
       rw [isObjectPatternList_map_eq symbols elements inductionHypothesis]
 
 private theorem canonicalBinderMetadataList_map_eq
-    (symbols : PresentationSymbols) (patterns : List Pattern)
+    (symbols : LanguageDefSymbolMap) (patterns : List Pattern)
     (pointwise : ∀ pattern ∈ patterns,
       (mapPattern symbols pattern).hasCanonicalBinderMetadata =
         pattern.hasCanonicalBinderMetadata) :
@@ -964,7 +976,7 @@ private theorem canonicalBinderMetadataList_map_eq
 /-- Symbol renaming leaves locally nameless binder metadata unchanged. -/
 @[simp]
 theorem hasCanonicalBinderMetadata_mapPattern
-    (symbols : PresentationSymbols) (pattern : Pattern) :
+    (symbols : LanguageDefSymbolMap) (pattern : Pattern) :
     (mapPattern symbols pattern).hasCanonicalBinderMetadata =
       pattern.hasCanonicalBinderMetadata := by
   induction pattern using Pattern.inductionOn with
@@ -991,7 +1003,7 @@ theorem hasCanonicalBinderMetadata_mapPattern
         inductionHypothesis
 
 private theorem binderSafeListAt_mapPattern_of_constructor_injective
-    (symbols : PresentationSymbols)
+    (symbols : LanguageDefSymbolMap)
     (quoteConstructor : String) (depth : Nat) (patterns : List Pattern)
     (pointwise : ∀ pattern ∈ patterns, ∀ localDepth,
       binderSafeAt (symbols.constructor quoteConstructor) localDepth
@@ -1014,7 +1026,7 @@ private theorem binderSafeListAt_mapPattern_of_constructor_injective
 binder scope when the distinguished quotation constructor is renamed by the
 same action. -/
 theorem binderSafeAt_mapPattern_of_constructor_injective
-    (symbols : PresentationSymbols)
+    (symbols : LanguageDefSymbolMap)
     (constructorInjective : Function.Injective symbols.constructor)
     (quoteConstructor : String) (depth : Nat) (pattern : Pattern) :
     binderSafeAt (symbols.constructor quoteConstructor) depth
@@ -1061,7 +1073,7 @@ theorem binderSafeAt_mapPattern_of_constructor_injective
           quoteConstructor depth elements inductionHypothesis
 
 private theorem binderSafeListAt_eq_isWellScopedListAt_mapPattern
-    (symbols : PresentationSymbols) (quoteConstructor : String)
+    (symbols : LanguageDefSymbolMap) (quoteConstructor : String)
     (depth : Nat) (patterns : List Pattern)
     (pointwise : ∀ pattern ∈ patterns, ∀ localDepth,
       binderSafeAt quoteConstructor localDepth (mapPattern symbols pattern) =
@@ -1085,7 +1097,7 @@ its reflective scope check on the mapped term is exactly ordinary locally
 nameless scope.  This is the negative half needed for disjoint generated
 syntax fibers. -/
 theorem binderSafeAt_mapPattern_of_constructor_avoids
-    (symbols : PresentationSymbols) (quoteConstructor : String)
+    (symbols : LanguageDefSymbolMap) (quoteConstructor : String)
     (avoids : ∀ constructor, symbols.constructor constructor ≠ quoteConstructor)
     (depth : Nat) (pattern : Pattern) :
     binderSafeAt quoteConstructor depth (mapPattern symbols pattern) =
@@ -1128,7 +1140,7 @@ theorem binderSafeAt_mapPattern_of_constructor_avoids
           quoteConstructor depth elements inductionHypothesis
 
 @[simp]
-theorem parameterType?_mapTermParam (symbols : PresentationSymbols)
+theorem parameterType?_mapTermParam (symbols : LanguageDefSymbolMap)
     (parameter : TermParam) :
     parameterType? (mapTermParam symbols parameter) =
       (parameterType? parameter).map (mapTypeExpr symbols) := by
@@ -1147,7 +1159,7 @@ theorem parameterType?_mapTermParam (symbols : PresentationSymbols)
 
 @[simp]
 theorem matchesParameterRepresentation_map_iff
-    (symbols : PresentationSymbols) (parameter : TermParam)
+    (symbols : LanguageDefSymbolMap) (parameter : TermParam)
     (argument : Pattern) :
     MatchesParameterRepresentation (mapTermParam symbols parameter)
         (mapPattern symbols argument) ↔
@@ -1224,7 +1236,7 @@ mutual
             mappedLookup)
     | @constructor bound rule arguments membership notBareCollection argumentsTyped =>
         obtain ⟨targetRule, targetMembership, targetLabel, targetCategory,
-          targetParameters⟩ := morphism.mapsTerms rule membership
+          targetParameters, targetRepresentation⟩ := morphism.mapsTerms rule membership
         have mappedArguments := argumentsTyped.mapTyping morphism
         have mappedNotBareCollection :
             ¬ UsesBareCollection (mapGrammarRule morphism.symbols rule) :=
@@ -1241,7 +1253,7 @@ mutual
         simpa [mapPattern, targetLabel, targetCategory, mapTypeExpr] using
           (HasType.constructor
             targetMembership (by
-              simpa [UsesBareCollection, targetParameters, mapGrammarRule] using
+              simpa [UsesBareCollection, GrammarRule.bareParams, targetParameters, targetRepresentation, mapGrammarRule] using
                 mappedNotBareCollection)
             targetArguments)
     | @lambda bound binder body domain codomain bodyTyped =>
@@ -1269,14 +1281,18 @@ mutual
     | @collectionConstructor bound rule parameterName collectionType elements rest
         elementType membership parameterShape elementsTyped =>
         obtain ⟨targetRule, targetMembership, targetLabel, targetCategory,
-          targetParameters⟩ := morphism.mapsTerms rule membership
+          targetParameters, targetRepresentation⟩ := morphism.mapsTerms rule membership
         have mappedElements := elementsTyped.mapTyping morphism
         have mappedParameterShape :
-            targetRule.params =
+            targetRule.bareParams =
               [.simple parameterName
                 (.collection collectionType
                   (mapTypeExpr morphism.symbols elementType))] := by
-          simp [targetParameters, parameterShape, mapTermParam, mapTypeExpr]
+          have viewed : targetRule.bareParams = rule.bareParams.map (mapTermParam morphism.symbols) := by
+            cases mode : rule.collectionRepresentation <;>
+              simp [GrammarRule.bareParams, targetRepresentation, targetParameters, mode]
+          rw [viewed, parameterShape]
+          simp [mapTermParam, mapTypeExpr]
         simpa [mapPattern, targetLabel, targetCategory, mapTypeExpr] using
           (HasType.collectionConstructor
             targetMembership mappedParameterShape
@@ -1449,19 +1465,19 @@ theorem OpenTerm.map_pattern {source target : ValidatedLanguageDef}
 theorem ClosedTermWellSorted.map
     {source target : ValidatedLanguageDef}
     (morphism : StructuralMorphism source target)
-    {sourceSort : StructuralMorphism.AuthoredSort source}
-    {targetSort : StructuralMorphism.AuthoredSort target}
+    {sourceSort : StructuralMorphism.DeclaredSort source}
+    {targetSort : StructuralMorphism.DeclaredSort target}
     (mapsSort : morphism.mapSort sourceSort = targetSort)
     {pattern : Pattern}
     (closed : ClosedTermWellSorted source.language
-      (authoredSortToLangSort source sourceSort) pattern) :
+      (declaredSortToLangSort source sourceSort) pattern) :
     ClosedTermWellSorted target.language
-      (authoredSortToLangSort target targetSort)
+      (declaredSortToLangSort target targetSort)
       (mapPattern morphism.symbols pattern) := by
   have sortName :
       morphism.symbols.sort sourceSort.1.name = targetSort.1.name := by
     have mappedName := congrArg
-      (fun sort : StructuralMorphism.AuthoredSort target => sort.1.name)
+      (fun sort : StructuralMorphism.DeclaredSort target => sort.1.name)
       mapsSort
     simpa [StructuralMorphism.mapSort, mapTypeDecl] using mappedName
   have typed := closed.1.map morphism
@@ -1492,7 +1508,7 @@ theorem ClosedTermWellSorted.map
     simpa [ScopeSafe, ScopeSafeAt] using mappedTyped.isWellScopedAt
   exact ⟨mappedTyped,
     ground_of_closed_sorting
-      (sort := authoredSortToLangSort target targetSort)
+      (sort := declaredSortToLangSort target targetSort)
       mappedTyped object scopeSafe,
     canonical, object, scopeSafe⟩
 
@@ -1552,7 +1568,7 @@ theorem declared_collection_constructor_of_hasSort
           [.simple parameterName (.collection collectionType elementType)] := by
   cases typed with
   | collectionConstructor membership parameterShape elementsTyped =>
-      exact ⟨_, membership, rfl, _, _, parameterShape⟩
+      exact ⟨_, membership, rfl, _, _, (GrammarRule.bareParams_cons_iff _ _ _).mp parameterShape |>.2⟩
 
 /-- Negative control: no bound variable is sorted in the empty bound context. -/
 theorem bvar_not_typed_in_empty
@@ -1706,7 +1722,8 @@ theorem rho_parallel_hasSort
         category := "Proc"
         params := [.simple "ps" (TypeExpr.bag TypeExpr.proc)]
         syntaxPattern :=
-          [.terminal "{", .nonTerminal "ps", .separator "|", .terminal "}"] })
+          [.terminal "{", .nonTerminal "ps", .separator "|", .terminal "}"]
+        algebra? := some { flatten := true, unit := some "PZero" } })
     (parameterName := "ps")
   · simp [rhoCalc]
   · rfl
@@ -1752,5 +1769,279 @@ theorem rho_set_zero_not_hasSort (bound : List TypeExpr) :
   rcases membership with rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp_all [TypeExpr.name, TypeExpr.proc, TypeExpr.bag,
       TypeExpr.baseType]
+
+end Mettapedia.GSLT.LanguageDef.WellSorted
+
+namespace Mettapedia.GSLT.LanguageDef.WellSorted
+
+open Mettapedia.OSLF.MeTTaIL.Syntax
+
+/-- One collection type at an actual position in a declared parameter type.
+The position may descend through function and binder types or through another
+collection's element type. It is independent of term representation. -/
+inductive CollectionTypeOccurs (kind : CollType) (elementType : TypeExpr) : TypeExpr → Prop where
+  | here : CollectionTypeOccurs kind elementType (.collection kind elementType)
+  | domain {domain codomain : TypeExpr} : CollectionTypeOccurs kind elementType domain →
+      CollectionTypeOccurs kind elementType (.arrow domain codomain)
+  | codomain {domain codomain : TypeExpr} : CollectionTypeOccurs kind elementType codomain →
+      CollectionTypeOccurs kind elementType (.arrow domain codomain)
+  | binder {body : TypeExpr} : CollectionTypeOccurs kind elementType body →
+      CollectionTypeOccurs kind elementType (.multiBinder body)
+  | element {outerKind : CollType} {body : TypeExpr} : CollectionTypeOccurs kind elementType body →
+      CollectionTypeOccurs kind elementType (.collection outerKind body)
+
+theorem CollectionTypeOccurs.mentions {kind : CollType} {elementType type : TypeExpr}
+    (occurs : CollectionTypeOccurs kind elementType type) : type.mentionsCollection kind = true := by
+  induction occurs <;> simp_all [TypeExpr.mentionsCollection]
+
+/-- A kind law is used at the collection-data type actually found in a
+parameter of this rule. Grammar membership is retained separately by the
+source generator, so this evidence does not invent an authored declaration. -/
+def CollectionTypedAt (language : LanguageDef) (rule : GrammarRule) (kind : CollType)
+    (elements : List Pattern) : Prop :=
+  ∃ parameter ∈ rule.params, ∃ elementType,
+    CollectionTypeOccurs kind elementType parameter.typeExpr ∧
+      ∃ free bound,HasType language free bound (.collection kind elements none) (.collection kind elementType)
+
+theorem CollectionTypedAt.mentions {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+    {elements : List Pattern} (typed : CollectionTypedAt language rule kind elements) :
+    ∃ parameter ∈ rule.params,parameter.typeExpr.mentionsCollection kind = true := by
+  obtain ⟨parameter,member,_,occurs,_⟩ := typed
+  exact ⟨parameter,member,occurs.mentions⟩
+
+/-- Read the declaration actually used by a bare collection typing. A legacy
+carrier supplied elsewhere need not be this rule, even if its category agrees. -/
+theorem HasType.collection_type_origin {language : LanguageDef} {free : FreeTypeContext}
+    {bound : List TypeExpr} {kind : CollType} {elements : List Pattern} {category : String}
+    (typed : HasType language free bound (.collection kind elements none) (.base category)) :
+    ∃ (index : Nat) (rule : GrammarRule),language.terms[index]? = some rule ∧ rule.category = category ∧
+      CollectionTypedAt language rule kind elements := by
+  cases typed with
+  | @collectionConstructor _ actualRule parameterName _ _ _ elementType declared shape elementsTyped =>
+    obtain ⟨index,atIndex⟩ := List.mem_iff_getElem?.mp declared
+    have fullShape := (GrammarRule.bareParams_cons_iff actualRule _ []).mp shape |>.2
+    exact ⟨index,actualRule,atIndex,rfl,.simple parameterName (.collection kind elementType),
+      by simp [fullShape],elementType,.here,free,bound,.collection elementsTyped⟩
+
+mutual
+/-- Literal grammar inclusion transports the same typed pattern spine. It
+changes neither role, constructor, scope nor contextual free assignment. -/
+theorem HasType.of_terms_subset {source target : LanguageDef} (included : source.terms ⊆ target.terms)
+    {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
+    (typed : HasType source free bound pattern type) : HasType target free bound pattern type := by
+  cases typed with
+  | bvar found => exact .bvar found
+  | fvar found => exact .fvar found
+  | constructor declared representation arguments =>
+    exact .constructor (included declared) representation (ArgumentsHaveTypes.of_terms_subset included arguments)
+  | lambda body => exact .lambda (HasType.of_terms_subset included body)
+  | multiLambda body => exact .multiLambda (HasType.of_terms_subset included body)
+  | subst body replacement =>
+    exact .subst (HasType.of_terms_subset included body) (HasType.of_terms_subset included replacement)
+  | collection elements => exact .collection (ElementsHaveType.of_terms_subset included elements)
+  | collectionConstructor declared shape elements =>
+    exact .collectionConstructor (included declared) shape (ElementsHaveType.of_terms_subset included elements)
+termination_by sizeOf pattern
+
+theorem ArgumentsHaveTypes.of_terms_subset {source target : LanguageDef}
+    (included : source.terms ⊆ target.terms) {free : FreeTypeContext} {bound : List TypeExpr}
+    {patterns : List Pattern} {parameters : List TermParam}
+    (typed : ArgumentsHaveTypes source free bound patterns parameters) :
+    ArgumentsHaveTypes target free bound patterns parameters := by
+  cases typed with
+  | nil => exact .nil
+  | cons representation expected head tail =>
+    exact .cons representation expected (HasType.of_terms_subset included head)
+      (ArgumentsHaveTypes.of_terms_subset included tail)
+termination_by sizeOf patterns
+
+theorem ElementsHaveType.of_terms_subset {source target : LanguageDef}
+    (included : source.terms ⊆ target.terms) {free : FreeTypeContext} {bound : List TypeExpr}
+    {patterns : List Pattern} {type : TypeExpr}
+    (typed : ElementsHaveType source free bound patterns type) :
+    ElementsHaveType target free bound patterns type := by
+  cases typed with
+  | nil => exact .nil _ _
+  | cons head tail => exact .cons (HasType.of_terms_subset included head) (ElementsHaveType.of_terms_subset included tail)
+termination_by sizeOf patterns
+end
+
+theorem CollectionTypedAt.of_terms_subset {source target : LanguageDef} {rule : GrammarRule}
+    {kind : CollType} {elements : List Pattern} (included : source.terms ⊆ target.terms)
+    (typed : CollectionTypedAt source rule kind elements) : CollectionTypedAt target rule kind elements := by
+  obtain ⟨parameter,member,elementType,occurs,free,bound,body⟩ := typed
+  exact ⟨parameter,member,elementType,occurs,free,bound,body.of_terms_subset included⟩
+
+#print axioms CollectionTypeOccurs.mentions
+#print axioms CollectionTypedAt.mentions
+#print axioms HasType.collection_type_origin
+#print axioms HasType.of_terms_subset
+#print axioms ArgumentsHaveTypes.of_terms_subset
+#print axioms ElementsHaveType.of_terms_subset
+#print axioms CollectionTypedAt.of_terms_subset
+
+/-! ## Binder labels are presentation data
+
+A binder node carries the label it was authored with (`.lambda label body`,
+`.multiLambda arity labels body`). The representation test accepts every label,
+and no typing rule reads one, so a pattern is typed exactly when its erasure
+`Pattern.eraseBinderMetadata` is (`hasType_eraseBinderMetadata_iff`). Erasure is
+idempotent and lands in the canonical representatives
+(`hasCanonicalBinderMetadata`), so semantic carriers range over those. The
+authored labels stay on the pattern for printing. -/
+
+/-- **The representation test reads no label.** -/
+theorem matchesParameterRepresentation_eraseBinderMetadata_iff (parameter : TermParam)
+    (argument : Pattern) :
+    MatchesParameterRepresentation parameter argument.eraseBinderMetadata ↔
+      MatchesParameterRepresentation parameter argument := by
+  cases parameter <;> cases argument <;> simp [MatchesParameterRepresentation, Pattern.eraseBinderMetadata]
+
+mutual
+  /-- Typing survives erasing the labels. -/
+  theorem HasType.eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext}
+      {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
+      (typed : HasType language free bound pattern type) :
+      HasType language free bound (pattern.eraseBinderMetadata) type := by
+    cases typed with
+    | bvar lookup => exact .bvar lookup
+    | fvar lookup => exact .fvar lookup
+    | constructor membership notBare argumentsTyped =>
+        exact .constructor membership notBare (ArgumentsHaveTypes.eraseBinderMetadata argumentsTyped)
+    | lambda bodyTyped => exact .lambda (HasType.eraseBinderMetadata bodyTyped)
+    | multiLambda bodyTyped => exact .multiLambda (HasType.eraseBinderMetadata bodyTyped)
+    | subst bodyTyped replacementTyped =>
+        exact .subst (HasType.eraseBinderMetadata bodyTyped) (HasType.eraseBinderMetadata replacementTyped)
+    | collection elementsTyped => exact .collection (ElementsHaveType.eraseBinderMetadata elementsTyped)
+    | collectionConstructor membership shape elementsTyped =>
+        exact .collectionConstructor membership shape (ElementsHaveType.eraseBinderMetadata elementsTyped)
+
+  theorem ArgumentsHaveTypes.eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext}
+      {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
+      (typed : ArgumentsHaveTypes language free bound arguments parameters) :
+      ArgumentsHaveTypes language free bound (Pattern.eraseBinderMetadataList arguments) parameters := by
+    cases typed with
+    | nil => exact .nil
+    | cons represented expected head tail =>
+        exact .cons ((matchesParameterRepresentation_eraseBinderMetadata_iff _ _).mpr represented)
+          expected (HasType.eraseBinderMetadata head) (ArgumentsHaveTypes.eraseBinderMetadata tail)
+
+  theorem ElementsHaveType.eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext}
+      {bound : List TypeExpr} {elements : List Pattern} {type : TypeExpr}
+      (typed : ElementsHaveType language free bound elements type) :
+      ElementsHaveType language free bound (Pattern.eraseBinderMetadataList elements) type := by
+    cases typed with
+    | nil => exact .nil _ _
+    | cons head tail => exact .cons (HasType.eraseBinderMetadata head) (ElementsHaveType.eraseBinderMetadata tail)
+end
+
+mutual
+  /-- Typing of the label-erased pattern gives typing of the authored one. -/
+  theorem HasType.of_eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext} :
+      ∀ {bound : List TypeExpr} {type : TypeExpr} (pattern : Pattern),
+        HasType language free bound pattern.eraseBinderMetadata type →
+          HasType language free bound pattern type
+    | _, _, .bvar _, typed => typed
+    | _, _, .fvar _, typed => typed
+    | _, _, .apply _ arguments, typed => by
+        simp only [Pattern.eraseBinderMetadata] at typed
+        cases typed with
+        | constructor membership notBare argumentsTyped =>
+            exact .constructor membership notBare
+              (ArgumentsHaveTypes.of_eraseBinderMetadata arguments argumentsTyped)
+    | _, _, .lambda _ body, typed => by
+        simp only [Pattern.eraseBinderMetadata] at typed
+        cases typed with
+        | lambda bodyTyped => exact .lambda (HasType.of_eraseBinderMetadata body bodyTyped)
+    | _, _, .multiLambda _ _ body, typed => by
+        simp only [Pattern.eraseBinderMetadata] at typed
+        cases typed with
+        | multiLambda bodyTyped => exact .multiLambda (HasType.of_eraseBinderMetadata body bodyTyped)
+    | _, _, .subst body replacement, typed => by
+        simp only [Pattern.eraseBinderMetadata] at typed
+        cases typed with
+        | subst bodyTyped replacementTyped =>
+            exact .subst (HasType.of_eraseBinderMetadata body bodyTyped)
+              (HasType.of_eraseBinderMetadata replacement replacementTyped)
+    | _, _, .collection _ elements _, typed => by
+        simp only [Pattern.eraseBinderMetadata] at typed
+        cases typed with
+        | collection elementsTyped =>
+            exact .collection (ElementsHaveType.of_eraseBinderMetadata elements elementsTyped)
+        | collectionConstructor membership shape elementsTyped =>
+            exact .collectionConstructor membership shape
+              (ElementsHaveType.of_eraseBinderMetadata elements elementsTyped)
+
+  theorem ArgumentsHaveTypes.of_eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext} :
+      ∀ {bound : List TypeExpr} {parameters : List TermParam} (arguments : List Pattern),
+        ArgumentsHaveTypes language free bound (Pattern.eraseBinderMetadataList arguments) parameters →
+          ArgumentsHaveTypes language free bound arguments parameters
+    | _, _, [], typed => by
+        simp only [Pattern.eraseBinderMetadataList] at typed
+        cases typed
+        exact .nil
+    | _, _, argument :: arguments, typed => by
+        simp only [Pattern.eraseBinderMetadataList] at typed
+        cases typed with
+        | cons represented expected head tail =>
+            exact .cons ((matchesParameterRepresentation_eraseBinderMetadata_iff _ _).mp represented)
+              expected (HasType.of_eraseBinderMetadata argument head)
+              (ArgumentsHaveTypes.of_eraseBinderMetadata arguments tail)
+
+  theorem ElementsHaveType.of_eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext} :
+      ∀ {bound : List TypeExpr} {type : TypeExpr} (elements : List Pattern),
+        ElementsHaveType language free bound (Pattern.eraseBinderMetadataList elements) type →
+          ElementsHaveType language free bound elements type
+    | _, _, [], typed => by
+        simp only [Pattern.eraseBinderMetadataList] at typed
+        cases typed
+        exact .nil _ _
+    | _, _, element :: elements, typed => by
+        simp only [Pattern.eraseBinderMetadataList] at typed
+        cases typed with
+        | cons head tail =>
+            exact .cons (HasType.of_eraseBinderMetadata element head)
+              (ElementsHaveType.of_eraseBinderMetadata elements tail)
+end
+
+/-- **Typing up to erasure**: a pattern is typed exactly when its label-erased
+form is, at every type. -/
+theorem hasType_eraseBinderMetadata_iff {language : LanguageDef} {free : FreeTypeContext}
+    {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr} :
+    HasType language free bound pattern.eraseBinderMetadata type ↔
+      HasType language free bound pattern type :=
+  ⟨HasType.of_eraseBinderMetadata pattern, HasType.eraseBinderMetadata⟩
+
+/-- A binder without labels: its label is absent and its body has none. -/
+theorem lambda_canonical_iff {label : Option String} {body : Pattern} :
+    (Pattern.lambda label body).hasCanonicalBinderMetadata = true ↔
+      label = none ∧ body.hasCanonicalBinderMetadata = true := by
+  simp [Pattern.hasCanonicalBinderMetadata]
+
+/-- A binder of several names without labels: its labels are absent and its body has none. -/
+theorem multiLambda_canonical_iff {arity : Nat} {labels : List String} {body : Pattern} :
+    (Pattern.multiLambda arity labels body).hasCanonicalBinderMetadata = true ↔
+      labels = [] ∧ body.hasCanonicalBinderMetadata = true := by
+  simp [Pattern.hasCanonicalBinderMetadata]
+
+/-- Positive control: a labelled binder represents an abstraction parameter. -/
+theorem labelled_binder_represents (binderName : Option String) (bodyName : String)
+    (type : TypeExpr) (label : String) (body : Pattern) :
+    MatchesParameterRepresentation (.abstractionNamed binderName bodyName type)
+      (.lambda (some label) body) :=
+  trivial
+
+/-- Negative control: a single labelled binder does not represent a
+multiple-abstraction parameter; shape still decides. -/
+theorem labelled_binder_not_multiple (binderNames : List String) (bodyName : String)
+    (type : TypeExpr) (label : String) (body : Pattern) :
+    ¬ MatchesParameterRepresentation (.multiAbstractionNamed binderNames bodyName type)
+      (.lambda (some label) body) := by
+  simp [MatchesParameterRepresentation]
+
+#print axioms matchesParameterRepresentation_eraseBinderMetadata_iff
+#print axioms hasType_eraseBinderMetadata_iff
+#print axioms labelled_binder_represents
+#print axioms labelled_binder_not_multiple
 
 end Mettapedia.GSLT.LanguageDef.WellSorted

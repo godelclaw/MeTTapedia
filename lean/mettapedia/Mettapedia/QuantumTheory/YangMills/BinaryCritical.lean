@@ -182,6 +182,8 @@ theorem nonzero_mode (h : System W) (x : Size) {w : Label} (hw : w ≠ 0) :
   norm_num
   exact le_of_eq (by ring)
 
+attribute [local irreducible] TwistDichotomy.share
+
 /-- A loss in the coupled system controls the comparison with the
 product of the two ordinary traces at this same volume. -/
 theorem inverse (h : System W) (l : ℕ+) :
@@ -262,14 +264,18 @@ theorem uniform (h : System W) (l : ℕ+) :
   linarith only [he,hc,h.ordinary.nonneg 0 (cube l),h.ordinary.first 0 (cube l),
     critical_comparison h l]
 
+private lemma decay_contradiction {a b d : ℝ} (hd : a < d)
+    (hu : 90 * d ≤ b) (hv : b < 90 * a) : False :=
+  not_lt_of_ge hu (hv.trans (mul_lt_mul_of_pos_left hd (by norm_num)))
+
 /-- At self-duality even one passing cube is impossible. -/
 theorem no_seed (h : System W) (l : ℕ+) :
     1 / 100 < delta (periodic (share Y W)) (cube l) := by
   by_contra! hle
   have hu := ((system _ critical_pos).share h).decay l hle 8
   have hl := uniform h (l*2^8)
-  have hv : (9/10:ℝ)^(2^8:ℕ) < 90 * (1/2^29) := by norm_num
-  linarith only [hl,hu,hv]
+  refine decay_contradiction hl hu ?_
+  norm_num
 
 theorem wilson (β : ℝ) (l : ℕ+) :
     1 / 100 < delta (periodic (share Y (SU2TwistTrace.boxes (SU2TwistTrace.linear β))))

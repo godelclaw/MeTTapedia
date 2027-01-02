@@ -23,7 +23,7 @@ theorem unit : constant (1 : base K D) = 1 := by
   apply (algebraMap K D).injective
   change algebraMap K D (CutGap.scalar (1 : base K D)) = _
   rw [← scalar_spec,map_one]
-  exact coeff_one_zero
+  exact Polynomial.coeff_one_zero
 
 omit [Nontrivial D] in
 theorem vanish : second (1 : base K D) = 0 := by

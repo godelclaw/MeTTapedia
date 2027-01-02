@@ -43,7 +43,7 @@ lemma principalMean_sq_lower (n : ℕ) (u : ℕ → Fin 4 → ℂ)
 lemma cellFilter_lower (n : ℕ) (u : ℕ → Fin 4 → ℂ)
     (hunit : ∀ k μ,‖u k μ‖=1) (hu : ∀ k μ,(u (k+1) μ)^2=u k μ)
     (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) : (16/625:ℝ)≤cellFilter n u J ψ := by
-  have h := prod_le_prod (s:=(univ : Finset (Fin 4)))
+  have h := prod_le_prod₀ (s:=(univ : Finset (Fin 4)))
     (show ∀ i∈(univ : Finset (Fin 4)),(0:ℝ)≤2/5 by intros;norm_num)
     (fun i _=>principalMean_sq_lower n u hunit hu J ψ i)
   norm_num only [prod_const,card_univ,Fintype.card_fin] at h

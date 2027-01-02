@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
-import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+public import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
 
 /-!
 # Authored Three-Phase Protocol → MM2 Work Queue
@@ -29,6 +31,9 @@ This means pattern matching happens against the original space, and the
 match+sink pipeline reduces to `Finset.erase` + `Finset.union` — exactly
 what the abstract phase steps do.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -64,20 +69,6 @@ The abstract phase steps (`applyBase`, `applyUnfold`, `applyFold`) are
 direct `Finset` operations. We show they are equivalent to the
 corresponding pattern-match + sink-application when the exec fact
 is in the space. -/
-
-/-- `applySubst` with empty substitution is the identity. -/
-theorem applySubst_nil : ∀ (a : Atom), applySubst [] a = a
-  | .var v => by simp [applySubst, Subst.lookup, List.find?]
-  | .symbol _ => rfl
-  | .grounded _ => rfl
-  | .expression es => by
-      simp only [applySubst]; congr 1
-      exact applySubstList_nil es
-where
-  applySubstList_nil : ∀ (es : List Atom), applySubst.applySubstList [] es = es
-    | [] => rfl
-    | a :: as => by
-        simp [applySubst.applySubstList, applySubst_nil a, applySubstList_nil as]
 
 /-- `isGroundAtom` is preserved by empty substitution. -/
 theorem isGroundAtom_applySubst_nil (a : Atom) :
@@ -233,7 +224,6 @@ def ExecFact.toBaseStep? (ef : ExecFact) : Option BaseStep :=
     some ⟨rmAtom, result, prio, ⟨hlo, hhi⟩⟩
   | _, _, _, _ => none
 
-set_option backward.isDefEq.respectTransparency false in
 /-- If `toBaseStep?` succeeds, the template sinks are `[.remove step.qid, .add step.result]`. -/
 private theorem toBaseStep?_sinks_eq (ef : ExecFact) (step : BaseStep)
     (h : ef.toBaseStep? = some step) :
@@ -243,7 +233,6 @@ private theorem toBaseStep?_sinks_eq (ef : ExecFact) (step : BaseStep)
   · rename_i q r _ _ _ _
     have heq := Option.some.inj h
     cases step
-    simp at heq
     obtain ⟨rfl, rfl, _⟩ := heq
     simpa using r
   all_goals (try cases h)

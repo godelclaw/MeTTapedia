@@ -273,7 +273,7 @@ theorem measurable_twistedPerturbation {d n : ℕ} (z : E) (a : ZMod (n + 3))
     {ψ : E → ℝ} (hψ : Measurable ψ) (β : ℝ) (p : Plaquette (d + 2) n) :
     Measurable (twistedPerturbation z a ψ β p) := by
   have hh : Measurable (fun ω : Link (d + 2) n → E => holonomy (fun i => ω (linkAt p i))) :=
-    measurable_holonomy.comp (measurable_pi_lambda _ fun _ => measurable_pi_apply _)
+    measurable_holonomy.comp (Measurable.of_eval fun _ => measurable_pi_apply _)
   have ht : Measurable (twistedHolonomy z a p) := by
     unfold twistedHolonomy
     split_ifs

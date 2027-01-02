@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ClosureCriteria
-import Mettapedia.Languages.MeTTa.MeTTaZero
+module
+
+public import Mettapedia.GSLT.Core.ClosureCriteria
+public import Mettapedia.Languages.MeTTa.MeTTaZero
 
 /-!
 # Work closure at the MeTTa Zero boundary
@@ -16,6 +18,9 @@ status-aware re-entry construction needed for ordinary evaluation chaining.
 It does not add the runner to the Zero kernel and it does not choose a
 scheduler.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZero
 
@@ -220,7 +225,7 @@ theorem evaluationStep_target_isNormalForm (model : Model)
 
 /-- Bare evaluation has the generic one-step-terminal capability: every
 selected occurrence is wrapped in a quiescent answer state. -/
-def evaluationOneStepTerminal (model : Model) :
+theorem evaluationOneStepTerminal (model : Model) :
     OneStepTerminal (evaluationGSLT model) :=
   occurrenceOneStepTerminal (evaluationOccurrenceSource model)
 
@@ -380,13 +385,11 @@ def chainModel : Model := structuralModel fun _ => 0
     structuralModel, interpretedResults, equationResults, queryAll, query,
     viewEquation?, matchPattern, applyBindings]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Bare Zero exposes only the first link of the chain. -/
 @[simp] theorem chain_evaluateOne_a :
     evaluateOne chainModel chainSpace chainA = {chainB} := by
-  rw [evaluateOne_of_interpreted]
-  · exact chain_interpretedResults_a
-  · simp
+  exact (evaluateOne_of_interpreted chainModel chainSpace chainA
+    (by rw [chain_interpretedResults_a]; simp)).trans chain_interpretedResults_a
 
 /-- In particular, the second-link result is not a direct one-step answer. -/
 theorem chain_c_not_mem_evaluateOne_a :

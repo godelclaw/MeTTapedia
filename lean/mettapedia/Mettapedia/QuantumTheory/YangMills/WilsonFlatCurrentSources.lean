@@ -604,6 +604,8 @@ def sourceEntropyBudget : ℝ :=
     Real.exp (2*WilsonKineticResponse.sourceRate/WilsonCurrentReferenceSources.sourceKineticRate)*
       WilsonReferenceMomentCost.anchorBudget*coordinateMomentBudget
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate
+
 lemma sourceEntropyBudget_pos : 0<sourceEntropyBudget := by
   unfold sourceEntropyBudget
   positivity [WilsonKineticResponse.sourceRate_pos,WilsonReferenceMomentCost.anchorBudget_pos,

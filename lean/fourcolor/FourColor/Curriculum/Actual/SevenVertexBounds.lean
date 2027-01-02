@@ -14,7 +14,7 @@ Source: Turán's theorem specialized to the `K₅`-free, seven-vertex case. -/
 theorem card_edgeFinset_le_eighteen_of_card_eq_seven_of_cliqueFree
     (hcard : Fintype.card V = 7) (hfree : G.CliqueFree 5) :
     G.edgeFinset.card ≤ 18 := by
-  simpa [hcard] using
+  simpa [hcard, SimpleGraph.turanNumber_eq] using
     (SimpleGraph.CliqueFree.card_edgeFinset_le (G := G) (r := 4) hfree)
 
 end GenericTuran
@@ -43,7 +43,9 @@ theorem IsIncidenceCriticalNonColorable.card_verts_ge_seven_of_no_k5_embedding
     [Nonempty V] (h : IsIncidenceCriticalNonColorable G 4)
     (hK5 : IsEmpty (SimpleGraph.completeGraph (Fin 5) ↪g G)) :
     7 ≤ Fintype.card V := by
-  have hfree : G.CliqueFree 5 := (SimpleGraph.cliqueFree_iff (G := G) (n := 5)).2 hK5
+  have hfree : G.CliqueFree 5 := by
+    by_contra notFree
+    exact hK5.false (G.topEmbeddingOfNotCliqueFree notFree)
   exact h.card_verts_ge_seven_of_cliqueFree hfree
 
 /-- On seven vertices, a `K₅`-free incidence-critical non-4-colorable graph has edge count in the

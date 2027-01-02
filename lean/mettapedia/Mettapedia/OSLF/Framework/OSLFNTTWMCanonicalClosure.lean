@@ -1,11 +1,13 @@
-import Mettapedia.OSLF.Framework.ModalSubobjectBridge
-import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
-import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.ToposTOGLBridge
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+module
+
+public import Mettapedia.OSLF.Framework.ModalSubobjectBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.ToposTOGLBridge
+public import Mettapedia.PLN.WorldModel.Fixpoint.SingletonRuleClosure
 
 /-!
 # OSLF -> NTT -> WM Canonical Closure Endpoints
@@ -17,22 +19,27 @@ Composed theorem endpoints over the canonical presheaf/subobject modal semantics
 - one endpoint tying both together.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure
 
-open CategoryTheory
+open Mettapedia.CategoryTheory
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.Formula
 open Mettapedia.CategoryTheory.PLNInstance
 open Mettapedia.OSLF.Framework.EvidenceSemantics
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge.WMHyperdoctrine
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.CategoryBridge
 open Mettapedia.OSLF.Framework.BeckChevalleyOSLF
 open Mettapedia.OSLF.Framework.ModalSubobjectBridge
 open Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
+open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure (SingletonRuleClosure singletonRuleClosure)
 
 universe u v
 
@@ -50,6 +57,9 @@ structure CanonicalClosureContext where
       (g : SortPath lang a b) (h : SortPath lang b s),
         pathSem lang g (pathSem lang h seed) = pathSem lang (g.comp h) seed
   hSemEPolicy : ControlledStepPolicy relEnv I
+  hInvariant :
+    EquationInvariant (langGSLTUsing relEnv lang)
+      (commDi qComm (PathSemClosedPred lang φpred))
 
 namespace CanonicalClosureContext
 
@@ -135,7 +145,7 @@ structure CanonicalTransportGoalArgs
   ψ : CategoryTheory.Subfunctor modal.Dm
   goal : CanonicalGoalArgs ctx cat fa
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Full composed star endpoint over canonical modal-subobject semantics. -/
 theorem oslf_ntt_wm_star_sound
     (lang : LanguageDef) (s : LangSort lang)
@@ -143,6 +153,9 @@ theorem oslf_ntt_wm_star_sound
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
     (policy : ModalSubobjectControlledPolicy lang s seed qComm relEnv I)
+    (hInvariant :
+      EquationInvariant (langGSLTUsing relEnv lang)
+        (commDi qComm (PathSemClosedPred lang φpred)))
     {Pm Bm Dm : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
     (pi1m : Pm ⟶ (languageSortRepresentableObj lang s))
     (pi2m : Pm ⟶ Bm)
@@ -166,65 +179,19 @@ theorem oslf_ntt_wm_star_sound
     (p q : Pattern)
     (hstar : OSLFTheoryStepStar relEnv p q)
     (φcat : H.query Bobj) :
-    ((CategoryTheory.Subobject.map pi2m).obj
-        ((CategoryTheory.Subobject.pullback pi1m).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred policy.pathLiftPkg)))
-      =
-    (CategoryTheory.Subobject.pullback gm).obj
-        ((CategoryTheory.Subobject.map fm).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred policy.pathLiftPkg))))
-    ∧
-    (langDiamondUsing relEnv lang
-      (commDi qComm (PathSemClosedPred lang φpred)) pmodal ↔
-      ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-        (C := ConstructorObj lang) relEnv lang).Edge.obj Xmodal,
-        ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj lang) relEnv lang).source.app Xmodal e).down = pmodal ∧
-        ∃ u : Pattern,
-          Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u qComm =
-            ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-              (C := ConstructorObj lang) relEnv lang).target.app Xmodal e).down ∧
-          PathSemClosedPred lang φpred u)
+    CanonicalModalBaseChange lang s seed qComm φpred policy.pathLiftPkg
+      pi1m pi2m fm gm hfm hpi2m ∧
+    CanonicalCommunicationDiamond lang relEnv qComm φpred hInvariant Xmodal pmodal
     ∧
     EndpointStatement (H := H) pi1 pi2 fcat gcat (semEState relEnv I φf) φcat
     ∧
     WMEvidenceObligation SemEState SemEQuery
       (semEState relEnv I φf) p q := by
-  have hModal :
-      ((CategoryTheory.Subobject.map pi2m).obj
-          ((CategoryTheory.Subobject.pullback pi1m).obj
-            (modalSubobjectOfPatternPred lang s seed
-              (commDi qComm (PathSemClosedPred lang φpred))
-              (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                lang s seed qComm φpred policy.pathLiftPkg)))
-        =
-      (CategoryTheory.Subobject.pullback gm).obj
-          ((CategoryTheory.Subobject.map fm).obj
-            (modalSubobjectOfPatternPred lang s seed
-              (commDi qComm (PathSemClosedPred lang φpred))
-              (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                lang s seed qComm φpred policy.pathLiftPkg))))
-      ∧
-      (langDiamondUsing relEnv lang
-        (commDi qComm (PathSemClosedPred lang φpred)) pmodal ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj lang) relEnv lang).Edge.obj Xmodal,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj lang) relEnv lang).source.app Xmodal e).down = pmodal ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u qComm =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj lang) relEnv lang).target.app Xmodal e).down ∧
-            PathSemClosedPred lang φpred u) :=
+  have hModal :=
     modalSubobject_commDi_bc_graph_endpoint_of_policy
       (lang := lang) (s := s) (seed := seed) (q := qComm)
       (φ := φpred) (relEnv := relEnv) (I := I) (policy := policy)
+      (hInvariant := hInvariant)
       (pi1 := pi1m) (pi2 := pi2m) (f := fm) (g := gm)
       (hpb := hpbm) (hf := hfm) (hpi2 := hpi2m)
       (X := Xmodal) (p := pmodal)
@@ -239,7 +206,7 @@ theorem oslf_ntt_wm_star_sound
     with ⟨hPack, hEv⟩
   exact ⟨hModal.1, hModal.2, (hPack p).2, hEv⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Step endpoint specialization of `oslf_ntt_wm_star_sound`. -/
 theorem oslf_ntt_wm_step_sound
     (lang : LanguageDef) (s : LangSort lang)
@@ -247,6 +214,9 @@ theorem oslf_ntt_wm_step_sound
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
     (policy : ModalSubobjectControlledPolicy lang s seed qComm relEnv I)
+    (hInvariant :
+      EquationInvariant (langGSLTUsing relEnv lang)
+        (commDi qComm (PathSemClosedPred lang φpred)))
     {Pm Bm Dm : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
     (pi1m : Pm ⟶ (languageSortRepresentableObj lang s))
     (pi2m : Pm ⟶ Bm)
@@ -270,31 +240,9 @@ theorem oslf_ntt_wm_step_sound
     (p q : Pattern)
     (hstep : OSLFTheoryStep relEnv p q)
     (φcat : H.query Bobj) :
-    ((CategoryTheory.Subobject.map pi2m).obj
-        ((CategoryTheory.Subobject.pullback pi1m).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred policy.pathLiftPkg)))
-      =
-    (CategoryTheory.Subobject.pullback gm).obj
-        ((CategoryTheory.Subobject.map fm).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred policy.pathLiftPkg))))
-    ∧
-    (langDiamondUsing relEnv lang
-      (commDi qComm (PathSemClosedPred lang φpred)) pmodal ↔
-      ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-        (C := ConstructorObj lang) relEnv lang).Edge.obj Xmodal,
-        ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj lang) relEnv lang).source.app Xmodal e).down = pmodal ∧
-        ∃ u : Pattern,
-          Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u qComm =
-            ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-              (C := ConstructorObj lang) relEnv lang).target.app Xmodal e).down ∧
-          PathSemClosedPred lang φpred u)
+    CanonicalModalBaseChange lang s seed qComm φpred policy.pathLiftPkg
+      pi1m pi2m fm gm hfm hpi2m ∧
+    CanonicalCommunicationDiamond lang relEnv qComm φpred hInvariant Xmodal pmodal
     ∧
     EndpointStatement (H := H) pi1 pi2 fcat gcat (semEState relEnv I φf) φcat
     ∧
@@ -307,6 +255,7 @@ theorem oslf_ntt_wm_step_sound
     (relEnv := relEnv)
     (I := I)
     (policy := policy)
+    (hInvariant := hInvariant)
     (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
     (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
     (Xmodal := Xmodal) (pmodal := pmodal)
@@ -318,7 +267,7 @@ theorem oslf_ntt_wm_step_sound
     (Xobj := Xobj) (Xgr := Xgr)
     (p := p) (q := q) (hstar := hstar) (φcat := φcat)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Star endpoint wrapper with policy synthesized from path-order and controlled
 step-policy assumptions. -/
 theorem oslf_ntt_wm_star_sound_of_pathOrder
@@ -331,6 +280,9 @@ theorem oslf_ntt_wm_star_sound_of_pathOrder
         (g : SortPath lang a b) (h : SortPath lang b s),
           pathSem lang g (pathSem lang h seed) = pathSem lang (g.comp h) seed)
     (hSemEPolicy : ControlledStepPolicy relEnv I)
+    (hInvariant :
+      EquationInvariant (langGSLTUsing relEnv lang)
+        (commDi qComm (PathSemClosedPred lang φpred)))
     {Pm Bm Dm : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
     (pi1m : Pm ⟶ (languageSortRepresentableObj lang s))
     (pi2m : Pm ⟶ Bm)
@@ -354,35 +306,10 @@ theorem oslf_ntt_wm_star_sound_of_pathOrder
     (p q : Pattern)
     (hstar : OSLFTheoryStepStar relEnv p q)
     (φcat : H.query Bobj) :
-    ((CategoryTheory.Subobject.map pi2m).obj
-        ((CategoryTheory.Subobject.pullback pi1m).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred
-              (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                lang s seed qComm hPathOrder))))
-      =
-    (CategoryTheory.Subobject.pullback gm).obj
-        ((CategoryTheory.Subobject.map fm).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred
-              (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                lang s seed qComm hPathOrder)))))
-    ∧
-    (langDiamondUsing relEnv lang
-      (commDi qComm (PathSemClosedPred lang φpred)) pmodal ↔
-      ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-        (C := ConstructorObj lang) relEnv lang).Edge.obj Xmodal,
-        ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj lang) relEnv lang).source.app Xmodal e).down = pmodal ∧
-        ∃ u : Pattern,
-          Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u qComm =
-            ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-              (C := ConstructorObj lang) relEnv lang).target.app Xmodal e).down ∧
-          PathSemClosedPred lang φpred u)
+    CanonicalModalBaseChange lang s seed qComm φpred
+      (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order lang s seed qComm hPathOrder)
+      pi1m pi2m fm gm hfm hpi2m ∧
+    CanonicalCommunicationDiamond lang relEnv qComm φpred hInvariant Xmodal pmodal
     ∧
     EndpointStatement (H := H) pi1 pi2 fcat gcat (semEState relEnv I φf) φcat
     ∧
@@ -397,6 +324,7 @@ theorem oslf_ntt_wm_star_sound_of_pathOrder
     (relEnv := relEnv)
     (I := I)
     (policy := policy)
+    (hInvariant := hInvariant)
     (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
     (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
     (Xmodal := Xmodal) (pmodal := pmodal)
@@ -411,7 +339,7 @@ theorem oslf_ntt_wm_star_sound_of_pathOrder
     (Xobj := Xobj) (Xgr := Xgr)
     (p := p) (q := q) (hstar := hstar) (φcat := φcat)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Step endpoint wrapper with policy synthesized from path-order and controlled
 step-policy assumptions. -/
 theorem oslf_ntt_wm_step_sound_of_pathOrder
@@ -424,6 +352,9 @@ theorem oslf_ntt_wm_step_sound_of_pathOrder
         (g : SortPath lang a b) (h : SortPath lang b s),
           pathSem lang g (pathSem lang h seed) = pathSem lang (g.comp h) seed)
     (hSemEPolicy : ControlledStepPolicy relEnv I)
+    (hInvariant :
+      EquationInvariant (langGSLTUsing relEnv lang)
+        (commDi qComm (PathSemClosedPred lang φpred)))
     {Pm Bm Dm : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
     (pi1m : Pm ⟶ (languageSortRepresentableObj lang s))
     (pi2m : Pm ⟶ Bm)
@@ -447,35 +378,10 @@ theorem oslf_ntt_wm_step_sound_of_pathOrder
     (p q : Pattern)
     (hstep : OSLFTheoryStep relEnv p q)
     (φcat : H.query Bobj) :
-    ((CategoryTheory.Subobject.map pi2m).obj
-        ((CategoryTheory.Subobject.pullback pi1m).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred
-              (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                lang s seed qComm hPathOrder))))
-      =
-    (CategoryTheory.Subobject.pullback gm).obj
-        ((CategoryTheory.Subobject.map fm).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred
-              (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                lang s seed qComm hPathOrder)))))
-    ∧
-    (langDiamondUsing relEnv lang
-      (commDi qComm (PathSemClosedPred lang φpred)) pmodal ↔
-      ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-        (C := ConstructorObj lang) relEnv lang).Edge.obj Xmodal,
-        ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj lang) relEnv lang).source.app Xmodal e).down = pmodal ∧
-        ∃ u : Pattern,
-          Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u qComm =
-            ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-              (C := ConstructorObj lang) relEnv lang).target.app Xmodal e).down ∧
-          PathSemClosedPred lang φpred u)
+    CanonicalModalBaseChange lang s seed qComm φpred
+      (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order lang s seed qComm hPathOrder)
+      pi1m pi2m fm gm hfm hpi2m ∧
+    CanonicalCommunicationDiamond lang relEnv qComm φpred hInvariant Xmodal pmodal
     ∧
     EndpointStatement (H := H) pi1 pi2 fcat gcat (semEState relEnv I φf) φcat
     ∧
@@ -490,6 +396,7 @@ theorem oslf_ntt_wm_step_sound_of_pathOrder
     (relEnv := relEnv)
     (I := I)
     (policy := policy)
+    (hInvariant := hInvariant)
     (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
     (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
     (Xmodal := Xmodal) (pmodal := pmodal)
@@ -504,7 +411,7 @@ theorem oslf_ntt_wm_step_sound_of_pathOrder
     (Xobj := Xobj) (Xgr := Xgr)
     (p := p) (q := q) (hstep := hstep) (φcat := φcat)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Formula-level star endpoint:
 OSLF->NTT formula triangle plus canonical modal-subobject + WM star closure. -/
 theorem oslf_formula_ntt_wm_star_sound
@@ -513,6 +420,9 @@ theorem oslf_formula_ntt_wm_star_sound
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
     (policy : ModalSubobjectControlledPolicy lang s seed qComm relEnv I)
+    (hInvariant :
+      EquationInvariant (langGSLTUsing relEnv lang)
+        (commDi qComm (PathSemClosedPred lang φpred)))
     {Pm Bm Dm : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
     (pi1m : Pm ⟶ (languageSortRepresentableObj lang s))
     (pi2m : Pm ⟶ Bm)
@@ -543,31 +453,9 @@ theorem oslf_formula_ntt_wm_star_sound
       (queryOfAtom := queryOfAtom)
       (φf := φf) (Xobj := Xobj) (X := Xgr) (p := p)
     ∧
-    (((CategoryTheory.Subobject.map pi2m).obj
-        ((CategoryTheory.Subobject.pullback pi1m).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred policy.pathLiftPkg)))
-      =
-    (CategoryTheory.Subobject.pullback gm).obj
-        ((CategoryTheory.Subobject.map fm).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred policy.pathLiftPkg))))
-    ∧
-    (langDiamondUsing relEnv lang
-      (commDi qComm (PathSemClosedPred lang φpred)) pmodal ↔
-      ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-        (C := ConstructorObj lang) relEnv lang).Edge.obj Xmodal,
-        ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj lang) relEnv lang).source.app Xmodal e).down = pmodal ∧
-        ∃ u : Pattern,
-          Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u qComm =
-            ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-              (C := ConstructorObj lang) relEnv lang).target.app Xmodal e).down ∧
-          PathSemClosedPred lang φpred u)
+    (CanonicalModalBaseChange lang s seed qComm φpred policy.pathLiftPkg
+      pi1m pi2m fm gm hfm hpi2m ∧
+    CanonicalCommunicationDiamond lang relEnv qComm φpred hInvariant Xmodal pmodal
     ∧
     EndpointStatement (H := H) pi1 pi2 fcat gcat (semEState relEnv I φf) φcat
     ∧
@@ -593,6 +481,7 @@ theorem oslf_formula_ntt_wm_star_sound
       (relEnv := relEnv)
       (I := I)
       (policy := policy)
+      (hInvariant := hInvariant)
       (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
       (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
       (Xmodal := Xmodal) (pmodal := pmodal)
@@ -605,7 +494,7 @@ theorem oslf_formula_ntt_wm_star_sound
       (p := p) (q := q) (hstar := hstar) (φcat := φcat)
   exact ⟨hFormula, hCore⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Formula-level step endpoint:
 OSLF->NTT formula triangle plus canonical modal-subobject + WM step closure. -/
 theorem oslf_formula_ntt_wm_step_sound
@@ -614,6 +503,9 @@ theorem oslf_formula_ntt_wm_step_sound
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
     (policy : ModalSubobjectControlledPolicy lang s seed qComm relEnv I)
+    (hInvariant :
+      EquationInvariant (langGSLTUsing relEnv lang)
+        (commDi qComm (PathSemClosedPred lang φpred)))
     {Pm Bm Dm : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
     (pi1m : Pm ⟶ (languageSortRepresentableObj lang s))
     (pi2m : Pm ⟶ Bm)
@@ -644,31 +536,9 @@ theorem oslf_formula_ntt_wm_step_sound
       (queryOfAtom := queryOfAtom)
       (φf := φf) (Xobj := Xobj) (X := Xgr) (p := p)
     ∧
-    (((CategoryTheory.Subobject.map pi2m).obj
-        ((CategoryTheory.Subobject.pullback pi1m).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred policy.pathLiftPkg)))
-      =
-    (CategoryTheory.Subobject.pullback gm).obj
-        ((CategoryTheory.Subobject.map fm).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred policy.pathLiftPkg))))
-    ∧
-    (langDiamondUsing relEnv lang
-      (commDi qComm (PathSemClosedPred lang φpred)) pmodal ↔
-      ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-        (C := ConstructorObj lang) relEnv lang).Edge.obj Xmodal,
-        ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj lang) relEnv lang).source.app Xmodal e).down = pmodal ∧
-        ∃ u : Pattern,
-          Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u qComm =
-            ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-              (C := ConstructorObj lang) relEnv lang).target.app Xmodal e).down ∧
-          PathSemClosedPred lang φpred u)
+    (CanonicalModalBaseChange lang s seed qComm φpred policy.pathLiftPkg
+      pi1m pi2m fm gm hfm hpi2m ∧
+    CanonicalCommunicationDiamond lang relEnv qComm φpred hInvariant Xmodal pmodal
     ∧
     EndpointStatement (H := H) pi1 pi2 fcat gcat (semEState relEnv I φf) φcat
     ∧
@@ -694,6 +564,7 @@ theorem oslf_formula_ntt_wm_step_sound
       (relEnv := relEnv)
       (I := I)
       (policy := policy)
+      (hInvariant := hInvariant)
       (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
       (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
       (Xmodal := Xmodal) (pmodal := pmodal)
@@ -706,7 +577,7 @@ theorem oslf_formula_ntt_wm_step_sound
       (p := p) (q := q) (hstep := hstep) (φcat := φcat)
   exact ⟨hFormula, hCore⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Formula-level star endpoint wrapper with policy synthesized from path-order
 and controlled-step-policy assumptions. -/
 theorem oslf_formula_ntt_wm_star_sound_of_pathOrder
@@ -719,6 +590,9 @@ theorem oslf_formula_ntt_wm_star_sound_of_pathOrder
         (g : SortPath lang a b) (h : SortPath lang b s),
           pathSem lang g (pathSem lang h seed) = pathSem lang (g.comp h) seed)
     (hSemEPolicy : ControlledStepPolicy relEnv I)
+    (hInvariant :
+      EquationInvariant (langGSLTUsing relEnv lang)
+        (commDi qComm (PathSemClosedPred lang φpred)))
     {Pm Bm Dm : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
     (pi1m : Pm ⟶ (languageSortRepresentableObj lang s))
     (pi2m : Pm ⟶ Bm)
@@ -749,35 +623,10 @@ theorem oslf_formula_ntt_wm_star_sound_of_pathOrder
       (queryOfAtom := queryOfAtom)
       (φf := φf) (Xobj := Xobj) (X := Xgr) (p := p)
     ∧
-    (((CategoryTheory.Subobject.map pi2m).obj
-        ((CategoryTheory.Subobject.pullback pi1m).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred
-              (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                lang s seed qComm hPathOrder))))
-      =
-    (CategoryTheory.Subobject.pullback gm).obj
-        ((CategoryTheory.Subobject.map fm).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred
-              (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                lang s seed qComm hPathOrder)))))
-    ∧
-    (langDiamondUsing relEnv lang
-      (commDi qComm (PathSemClosedPred lang φpred)) pmodal ↔
-      ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-        (C := ConstructorObj lang) relEnv lang).Edge.obj Xmodal,
-        ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj lang) relEnv lang).source.app Xmodal e).down = pmodal ∧
-        ∃ u : Pattern,
-          Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u qComm =
-            ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-              (C := ConstructorObj lang) relEnv lang).target.app Xmodal e).down ∧
-          PathSemClosedPred lang φpred u)
+    (CanonicalModalBaseChange lang s seed qComm φpred
+      (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order lang s seed qComm hPathOrder)
+      pi1m pi2m fm gm hfm hpi2m ∧
+    CanonicalCommunicationDiamond lang relEnv qComm φpred hInvariant Xmodal pmodal
     ∧
     EndpointStatement (H := H) pi1 pi2 fcat gcat (semEState relEnv I φf) φcat
     ∧
@@ -792,6 +641,7 @@ theorem oslf_formula_ntt_wm_star_sound_of_pathOrder
     (relEnv := relEnv)
     (I := I)
     (policy := policy)
+    (hInvariant := hInvariant)
     (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
     (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
     (Xmodal := Xmodal) (pmodal := pmodal)
@@ -806,7 +656,7 @@ theorem oslf_formula_ntt_wm_star_sound_of_pathOrder
     (Xobj := Xobj) (Xgr := Xgr)
     (p := p) (q := q) (hstar := hstar) (φcat := φcat)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Formula-level star endpoint with a reusable canonical-closure context. -/
 theorem oslf_formula_ntt_wm_star_sound_ctx
     (ctx : CanonicalClosureContext)
@@ -840,33 +690,9 @@ theorem oslf_formula_ntt_wm_star_sound_ctx
       (queryOfAtom := queryOfAtom)
       (φf := φf) (Xobj := Xobj) (X := Xgr) (p := p)
     ∧
-    (((CategoryTheory.Subobject.map pi2m).obj
-        ((CategoryTheory.Subobject.pullback pi1m).obj
-          (modalSubobjectOfPatternPred ctx.lang ctx.s ctx.seed
-            (commDi ctx.qComm (PathSemClosedPred ctx.lang ctx.φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              ctx.lang ctx.s ctx.seed ctx.qComm ctx.φpred
-              ctx.policy.pathLiftPkg)))
-      =
-    (CategoryTheory.Subobject.pullback gm).obj
-        ((CategoryTheory.Subobject.map fm).obj
-          (modalSubobjectOfPatternPred ctx.lang ctx.s ctx.seed
-            (commDi ctx.qComm (PathSemClosedPred ctx.lang ctx.φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              ctx.lang ctx.s ctx.seed ctx.qComm ctx.φpred
-              ctx.policy.pathLiftPkg))))
-    ∧
-    (langDiamondUsing ctx.relEnv ctx.lang
-      (commDi ctx.qComm (PathSemClosedPred ctx.lang ctx.φpred)) pmodal ↔
-      ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-        (C := ConstructorObj ctx.lang) ctx.relEnv ctx.lang).Edge.obj Xmodal,
-        ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj ctx.lang) ctx.relEnv ctx.lang).source.app Xmodal e).down = pmodal ∧
-        ∃ u : Pattern,
-          Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u ctx.qComm =
-            ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-              (C := ConstructorObj ctx.lang) ctx.relEnv ctx.lang).target.app Xmodal e).down ∧
-          PathSemClosedPred ctx.lang ctx.φpred u)
+    (CanonicalModalBaseChange ctx.lang ctx.s ctx.seed ctx.qComm ctx.φpred ctx.policy.pathLiftPkg
+      pi1m pi2m fm gm hfm hpi2m ∧
+    CanonicalCommunicationDiamond ctx.lang ctx.relEnv ctx.qComm ctx.φpred ctx.hInvariant Xmodal pmodal
     ∧
     EndpointStatement (H := H) pi1 pi2 fcat gcat (semEState ctx.relEnv ctx.I φf) φcat
     ∧
@@ -878,6 +704,7 @@ theorem oslf_formula_ntt_wm_star_sound_ctx
     (relEnv := ctx.relEnv)
     (I := ctx.I)
     (policy := ctx.policy)
+    (hInvariant := ctx.hInvariant)
     (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
     (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
     (Xmodal := Xmodal) (pmodal := pmodal)
@@ -903,8 +730,8 @@ theorem canonicalEvidenceObligation_compact
     (φcat : cat.H.query cat.Bobj) :
     WMEvidenceObligation SemEState SemEQuery
       (semEState ctx.relEnv ctx.I fa.φf) p q := by
-  letI : CategoryTheory.Mono modal.fm := modal.hfm
-  letI : CategoryTheory.Mono modal.pi2m := modal.hpi2m
+  let _ : CategoryTheory.Mono modal.fm := modal.hfm
+  let _ : CategoryTheory.Mono modal.pi2m := modal.hpi2m
   have hCore :=
     oslf_formula_ntt_wm_star_sound_ctx
       (ctx := ctx)
@@ -1036,36 +863,8 @@ theorem canonicalConsequenceRuleOn_compact_fixpoint
         (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
         (p := p) (q := q) (hstar := hstar) (φcat := φcat)
         (hStrengthFromEvidence := hStrengthFromEvidence)
-    let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-    p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 0
-      ∧ q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 1
-      ∧ q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({p} : Set SemEQuery) := by
-  classical
-  dsimp
-  let W0 : SemEState := semEState ctx.relEnv ctx.I fa.φf
-  let r : WMConsequenceRuleOn SemEState SemEQuery :=
-    canonicalConsequenceRuleOn_compact
-      (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
-      (p := p) (q := q) (hstar := hstar) (φcat := φcat)
-      (hStrengthFromEvidence := hStrengthFromEvidence)
-  let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-  have hp0 :
-      p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 0 := by
-    simp [Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter]
-  have hq1 :
-      q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 1 := by
-    change q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateStep R W0
-      ({p} : Set SemEQuery) ({p} : Set SemEQuery)
-    refine Or.inr ?_
-    refine ⟨r, by simp [R], by simp [r, W0, canonicalConsequenceRuleOn_compact], ?_, by
-      simp [r, canonicalConsequenceRuleOn_compact]⟩
-    show p ∈ ({p} : Set SemEQuery)
-    simp
-  have hqLfp :
-      q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({p} : Set SemEQuery) :=
-    Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter_subset_leastRuleClosure
-      (State := SemEState) (Query := SemEQuery) R W0 ({p} : Set SemEQuery) 1 hq1
-  exact ⟨hp0, hq1, hqLfp⟩
+    SingletonRuleClosure r W0 p q :=
+  singletonRuleClosure _ _ rfl
 
 /-- Goal-bundled compact fixpoint canary: same closure result as
 `canonicalConsequenceRuleOn_compact_fixpoint`, but consuming a single reusable
@@ -1080,10 +879,7 @@ theorem canonicalConsequenceRuleOn_compact_fixpoint_of_goal
     let r : WMConsequenceRuleOn SemEState SemEQuery :=
       canonicalConsequenceRuleOn_compact_of_goal
         (ctx := ctx) (modal := modal) (cat := cat) (fa := fa) (goal := goal)
-    let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-    goal.p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({goal.p} : Set SemEQuery) 0
-      ∧ goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({goal.p} : Set SemEQuery) 1
-      ∧ goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({goal.p} : Set SemEQuery) := by
+    SingletonRuleClosure r W0 goal.p goal.q := by
   simpa [canonicalConsequenceRuleOn_compact_of_goal] using
     (canonicalConsequenceRuleOn_compact_fixpoint
       (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
@@ -1101,7 +897,7 @@ theorem canonical_rulePack_transport_pack_and_fixpoint_endpoint_compact
     (hφTop :
       languageSortPredNaturality ctx.lang ctx.s ctx.seed ctx.φpred)
     (hPiSigmaPack :
-      Mettapedia.OSLF.NativeType.PiSigmaPredicateRulePack.{0, 0, 0}
+      Mettapedia.OSLF.PresheafNativeType.PiSigmaPredicateRulePack.{0, 0, 0}
         (C := ConstructorObj ctx.lang))
     (p q : Pattern)
     (hstar : OSLFTheoryStepStar ctx.relEnv p q)
@@ -1121,10 +917,7 @@ theorem canonical_rulePack_transport_pack_and_fixpoint_endpoint_compact
           (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
           (p := p) (q := q) (hstar := hstar) (φcat := φcat)
           (hStrengthFromEvidence := hStrengthFromEvidence)
-      let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-      p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 0
-        ∧ q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 1
-        ∧ q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({p} : Set SemEQuery)) := by
+      SingletonRuleClosure r W0 p q) := by
   refine ⟨?_, ?_⟩
   · exact
       Mettapedia.OSLF.Framework.ToposTOGLBridge.topos_representable_patternPred_piSigma_transport_pack_via_rulePack
@@ -1147,7 +940,7 @@ theorem canonical_rulePack_transport_pack_and_fixpoint_endpoint_of_goal
     (hφTop :
       languageSortPredNaturality ctx.lang ctx.s ctx.seed ctx.φpred)
     (hPiSigmaPack :
-      Mettapedia.OSLF.NativeType.PiSigmaPredicateRulePack.{0, 0, 0}
+      Mettapedia.OSLF.PresheafNativeType.PiSigmaPredicateRulePack.{0, 0, 0}
         (C := ConstructorObj ctx.lang))
     (goal : CanonicalGoalArgs ctx cat fa) :
     Mettapedia.OSLF.Framework.BeckChevalleyOSLF.RepresentablePiSigmaTransportPack
@@ -1158,10 +951,7 @@ theorem canonical_rulePack_transport_pack_and_fixpoint_endpoint_of_goal
       let r : WMConsequenceRuleOn SemEState SemEQuery :=
         canonicalConsequenceRuleOn_compact_of_goal
           (ctx := ctx) (modal := modal) (cat := cat) (fa := fa) (goal := goal)
-      let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-      goal.p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({goal.p} : Set SemEQuery) 0
-        ∧ goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({goal.p} : Set SemEQuery) 1
-        ∧ goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({goal.p} : Set SemEQuery)) := by
+      SingletonRuleClosure r W0 goal.p goal.q) := by
   refine ⟨?_, ?_⟩
   · exact
       Mettapedia.OSLF.Framework.ToposTOGLBridge.topos_representable_patternPred_piSigma_transport_pack_via_rulePack
@@ -1201,10 +991,7 @@ theorem canonical_prop12_transport_pack_and_fixpoint_endpoint_compact
           (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
           (p := p) (q := q) (hstar := hstar) (φcat := φcat)
           (hStrengthFromEvidence := hStrengthFromEvidence)
-      let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-      p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 0
-        ∧ q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 1
-        ∧ q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({p} : Set SemEQuery)) := by
+      SingletonRuleClosure r W0 p q) := by
   refine ⟨?_, ?_⟩
   · exact
       Mettapedia.OSLF.Framework.ToposTOGLBridge.topos_representable_patternPred_piSigma_transport_pack_via_prop12
@@ -1233,10 +1020,7 @@ theorem canonical_prop12_transport_pack_and_fixpoint_endpoint_of_goal
       let r : WMConsequenceRuleOn SemEState SemEQuery :=
         canonicalConsequenceRuleOn_compact_of_goal
           (ctx := ctx) (modal := modal) (cat := cat) (fa := fa) (goal := goal)
-      let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-      goal.p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({goal.p} : Set SemEQuery) 0
-        ∧ goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({goal.p} : Set SemEQuery) 1
-        ∧ goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({goal.p} : Set SemEQuery)) := by
+      SingletonRuleClosure r W0 goal.p goal.q) := by
   refine ⟨?_, ?_⟩
   · exact
       Mettapedia.OSLF.Framework.ToposTOGLBridge.topos_representable_patternPred_piSigma_transport_pack_via_prop12
@@ -1255,7 +1039,7 @@ theorem canonical_rulePack_transport_pack_and_fixpoint_endpoint_of_transportGoal
     (cat : CanonicalHyperSquare ctx)
     (fa : CanonicalFormulaArgs ctx)
     (hPiSigmaPack :
-      Mettapedia.OSLF.NativeType.PiSigmaPredicateRulePack.{0, 0, 0}
+      Mettapedia.OSLF.PresheafNativeType.PiSigmaPredicateRulePack.{0, 0, 0}
         (C := ConstructorObj ctx.lang))
     (transportGoal : CanonicalTransportGoalArgs ctx modal cat fa) :
     Mettapedia.OSLF.Framework.BeckChevalleyOSLF.RepresentablePiSigmaTransportPack
@@ -1267,10 +1051,7 @@ theorem canonical_rulePack_transport_pack_and_fixpoint_endpoint_of_transportGoal
         canonicalConsequenceRuleOn_compact_of_goal
           (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
           (goal := transportGoal.goal)
-      let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-      transportGoal.goal.p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({transportGoal.goal.p} : Set SemEQuery) 0
-        ∧ transportGoal.goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({transportGoal.goal.p} : Set SemEQuery) 1
-        ∧ transportGoal.goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({transportGoal.goal.p} : Set SemEQuery)) := by
+      SingletonRuleClosure r W0 transportGoal.goal.p transportGoal.goal.q) := by
   simpa using canonical_rulePack_transport_pack_and_fixpoint_endpoint_of_goal
     (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
     (hφTop := transportGoal.hφTop) (hPiSigmaPack := hPiSigmaPack)
@@ -1292,16 +1073,13 @@ theorem canonical_prop12_transport_pack_and_fixpoint_endpoint_of_transportGoal
         canonicalConsequenceRuleOn_compact_of_goal
           (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
           (goal := transportGoal.goal)
-      let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-      transportGoal.goal.p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({transportGoal.goal.p} : Set SemEQuery) 0
-        ∧ transportGoal.goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({transportGoal.goal.p} : Set SemEQuery) 1
-        ∧ transportGoal.goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({transportGoal.goal.p} : Set SemEQuery)) := by
+      SingletonRuleClosure r W0 transportGoal.goal.p transportGoal.goal.q) := by
   simpa using canonical_prop12_transport_pack_and_fixpoint_endpoint_of_goal
     (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
     (hφTop := transportGoal.hφTop)
     (goal := transportGoal.goal)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Transport-goal bundled endpoint exposing direct Σ/Π transport inequalities
 plus WM fixpoint closure, while routing through the compact transport-pack API
 with an explicit ΠΣ rule-pack parameter. -/
@@ -1311,7 +1089,7 @@ theorem canonical_rulePack_transport_piSigma_and_fixpoint_of_transportGoal
     (cat : CanonicalHyperSquare ctx)
     (fa : CanonicalFormulaArgs ctx)
     (hPiSigmaPack :
-      Mettapedia.OSLF.NativeType.PiSigmaPredicateRulePack.{0, 0, 0}
+      Mettapedia.OSLF.PresheafNativeType.PiSigmaPredicateRulePack.{0, 0, 0}
         (C := ConstructorObj ctx.lang))
     (transportGoal : CanonicalTransportGoalArgs ctx modal cat fa) :
     ((((Mettapedia.GSLT.Topos.presheafChangeOfBase
@@ -1342,10 +1120,7 @@ theorem canonical_rulePack_transport_piSigma_and_fixpoint_of_transportGoal
         canonicalConsequenceRuleOn_compact_of_goal
           (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
           (goal := transportGoal.goal)
-      let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-      transportGoal.goal.p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({transportGoal.goal.p} : Set SemEQuery) 0
-        ∧ transportGoal.goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({transportGoal.goal.p} : Set SemEQuery) 1
-        ∧ transportGoal.goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({transportGoal.goal.p} : Set SemEQuery)) := by
+      SingletonRuleClosure r W0 transportGoal.goal.p transportGoal.goal.q) := by
   have hPack :=
     canonical_rulePack_transport_pack_and_fixpoint_endpoint_of_transportGoal
       (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
@@ -1376,7 +1151,7 @@ theorem canonical_rulePack_transport_piSigma_and_fixpoint_of_transportGoal
     hPack.1.piSigma_transport transportGoal.χ transportGoal.ψ
   exact ⟨hPiSigma.1, hPiSigma.2, hPack.2⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Transport-goal bundled endpoint exposing direct Σ/Π transport inequalities
 plus WM fixpoint closure, via the canonical Prop-12 ΠΣ rule-pack
 compatibility instantiation. -/
@@ -1414,17 +1189,14 @@ theorem canonical_prop12_transport_piSigma_and_fixpoint_of_transportGoal
         canonicalConsequenceRuleOn_compact_of_goal
           (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
           (goal := transportGoal.goal)
-      let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-      transportGoal.goal.p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({transportGoal.goal.p} : Set SemEQuery) 0
-        ∧ transportGoal.goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({transportGoal.goal.p} : Set SemEQuery) 1
-        ∧ transportGoal.goal.q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({transportGoal.goal.p} : Set SemEQuery)) := by
+      SingletonRuleClosure r W0 transportGoal.goal.p transportGoal.goal.q) := by
   simpa using canonical_rulePack_transport_piSigma_and_fixpoint_of_transportGoal
     (ctx := ctx) (modal := modal) (cat := cat) (fa := fa)
-    (hPiSigmaPack := Mettapedia.OSLF.NativeType.prop12_piSigmaPredicateRulePack.{0, 0, 0}
+    (hPiSigmaPack := Mettapedia.OSLF.PresheafNativeType.prop12_piSigmaPredicateRulePack.{0, 0, 0}
       (C := ConstructorObj ctx.lang))
     (transportGoal := transportGoal)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Formula-level step endpoint wrapper with policy synthesized from path-order
 and controlled-step-policy assumptions. -/
 theorem oslf_formula_ntt_wm_step_sound_of_pathOrder
@@ -1437,6 +1209,9 @@ theorem oslf_formula_ntt_wm_step_sound_of_pathOrder
         (g : SortPath lang a b) (h : SortPath lang b s),
           pathSem lang g (pathSem lang h seed) = pathSem lang (g.comp h) seed)
     (hSemEPolicy : ControlledStepPolicy relEnv I)
+    (hInvariant :
+      EquationInvariant (langGSLTUsing relEnv lang)
+        (commDi qComm (PathSemClosedPred lang φpred)))
     {Pm Bm Dm : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
     (pi1m : Pm ⟶ (languageSortRepresentableObj lang s))
     (pi2m : Pm ⟶ Bm)
@@ -1467,35 +1242,10 @@ theorem oslf_formula_ntt_wm_step_sound_of_pathOrder
       (queryOfAtom := queryOfAtom)
       (φf := φf) (Xobj := Xobj) (X := Xgr) (p := p)
     ∧
-    (((CategoryTheory.Subobject.map pi2m).obj
-        ((CategoryTheory.Subobject.pullback pi1m).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred
-              (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                lang s seed qComm hPathOrder))))
-      =
-    (CategoryTheory.Subobject.pullback gm).obj
-        ((CategoryTheory.Subobject.map fm).obj
-          (modalSubobjectOfPatternPred lang s seed
-            (commDi qComm (PathSemClosedPred lang φpred))
-            (languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-              lang s seed qComm φpred
-              (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order
-                lang s seed qComm hPathOrder)))))
-    ∧
-    (langDiamondUsing relEnv lang
-      (commDi qComm (PathSemClosedPred lang φpred)) pmodal ↔
-      ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-        (C := ConstructorObj lang) relEnv lang).Edge.obj Xmodal,
-        ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj lang) relEnv lang).source.app Xmodal e).down = pmodal ∧
-        ∃ u : Pattern,
-          Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u qComm =
-            ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-              (C := ConstructorObj lang) relEnv lang).target.app Xmodal e).down ∧
-          PathSemClosedPred lang φpred u)
+    (CanonicalModalBaseChange lang s seed qComm φpred
+      (commDiPathSemLiftPkg_of_pathSem_comm_subst_and_path_order lang s seed qComm hPathOrder)
+      pi1m pi2m fm gm hfm hpi2m ∧
+    CanonicalCommunicationDiamond lang relEnv qComm φpred hInvariant Xmodal pmodal
     ∧
     EndpointStatement (H := H) pi1 pi2 fcat gcat (semEState relEnv I φf) φcat
     ∧
@@ -1510,6 +1260,7 @@ theorem oslf_formula_ntt_wm_step_sound_of_pathOrder
     (relEnv := relEnv)
     (I := I)
     (policy := policy)
+    (hInvariant := hInvariant)
     (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
     (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
     (Xmodal := Xmodal) (pmodal := pmodal)
@@ -1524,7 +1275,7 @@ theorem oslf_formula_ntt_wm_step_sound_of_pathOrder
     (Xobj := Xobj) (Xgr := Xgr)
     (p := p) (q := q) (hstep := hstep) (φcat := φcat)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Unified endpoint: consume the Topos-facing representable Π/Σ transport
 package (routed through Prop-12) together with the formula-level path-order
 star closure endpoint. -/
@@ -1539,6 +1290,9 @@ theorem oslf_formula_ntt_wm_star_internalLogic_endpoint_of_pathOrder
         (g : SortPath lang a b) (h : SortPath lang b s),
           pathSem lang g (pathSem lang h seed) = pathSem lang (g.comp h) seed)
     (hSemEPolicy : ControlledStepPolicy relEnv I)
+    (hInvariant :
+      EquationInvariant (langGSLTUsing relEnv lang)
+        (commDi qComm (PathSemClosedPred lang φpred)))
     (hφTop :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
         lang s seed φpred)
@@ -1609,6 +1363,7 @@ theorem oslf_formula_ntt_wm_star_internalLogic_endpoint_of_pathOrder
       (I := I)
       (hPathOrder := hPathOrder)
       (hSemEPolicy := hSemEPolicy)
+      (hInvariant := hInvariant)
       (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
       (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
       (Xmodal := Xmodal) (pmodal := pmodal)
@@ -1621,7 +1376,7 @@ theorem oslf_formula_ntt_wm_star_internalLogic_endpoint_of_pathOrder
       (p := p) (q := q) (hstar := hstar) (φcat := φcat)
   exact ⟨hTransport, hClosure.1, hClosure.2.2.2.1, hClosure.2.2.2.2⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Canary: composed star closure still discharges WM evidence obligations when
 the Topos-facing Π/Σ transport endpoint is the logic entry point. -/
 theorem oslf_formula_ntt_wm_star_wmObligation_via_topos_transport_canary_of_pathOrder
@@ -1708,44 +1463,7 @@ theorem canonical_star_to_fixpoint_endpoint
         (semEState ctx.relEnv ctx.I φf) p q) :
     let W0 : SemEState := semEState ctx.relEnv ctx.I φf
     let r : WMConsequenceRuleOn SemEState SemEQuery :=
-      { side := fun W => W = W0
-        premise := p
-        conclusion := q
-        sound := by
-          intro W hW
-          subst hW
-          have hCore :=
-            oslf_formula_ntt_wm_star_sound_ctx
-              (ctx := ctx)
-              (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
-              (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
-              (Xmodal := Xmodal) (pmodal := pmodal)
-              (H := H)
-              (pi1 := pi1) (pi2 := pi2) (fcat := fcat) (gcat := gcat)
-              (hpb := hpb) (hmfcat := hmfcat) (hmpi2 := hmpi2)
-              (queryOfAtom := queryOfAtom)
-              (φf := φf) (hφ := hφ)
-              (Xobj := Xobj) (Xgr := Xgr)
-              (p := p) (q := q) (hstar := hstar) (φcat := φcat)
-          rcases hCore with ⟨_hFormula, hRest⟩
-          rcases hRest with ⟨_hModal, hRest⟩
-          rcases hRest with ⟨_hDia, hRest⟩
-          rcases hRest with ⟨_hEndpoint, hEv⟩
-          exact hStrengthFromEvidence hEv }
-    let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-    p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 0
-      ∧ q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 1
-      ∧ q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({p} : Set SemEQuery) := by
-  classical
-  dsimp
-  let W0 : SemEState := semEState ctx.relEnv ctx.I φf
-  let r : WMConsequenceRuleOn SemEState SemEQuery :=
-    { side := fun W => W = W0
-      premise := p
-      conclusion := q
-      sound := by
-        intro W hW
-        subst hW
+      WMConsequenceRuleOn.atState W0 p q (by
         have hCore :=
           oslf_formula_ntt_wm_star_sound_ctx
             (ctx := ctx)
@@ -1759,30 +1477,11 @@ theorem canonical_star_to_fixpoint_endpoint
             (φf := φf) (hφ := hφ)
             (Xobj := Xobj) (Xgr := Xgr)
             (p := p) (q := q) (hstar := hstar) (φcat := φcat)
-        rcases hCore with ⟨_hFormula, hRest⟩
-        rcases hRest with ⟨_hModal, hRest⟩
-        rcases hRest with ⟨_hDia, hRest⟩
-        rcases hRest with ⟨_hEndpoint, hEv⟩
-        exact hStrengthFromEvidence hEv }
-  let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-  have hp0 :
-      p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 0 := by
-    simp [Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter]
-  have hq1 :
-      q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 1 := by
-    change q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateStep R W0
-      ({p} : Set SemEQuery) ({p} : Set SemEQuery)
-    refine Or.inr ?_
-    refine ⟨r, by simp [R], by simp [r, W0], ?_, by simp [r]⟩
-    show p ∈ ({p} : Set SemEQuery)
-    simp
-  have hqLfp :
-      q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({p} : Set SemEQuery) :=
-    Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter_subset_leastRuleClosure
-      (State := SemEState) (Query := SemEQuery) R W0 ({p} : Set SemEQuery) 1 hq1
-  exact ⟨hp0, hq1, hqLfp⟩
+        exact hStrengthFromEvidence hCore.2.2.2.2)
+    SingletonRuleClosure r W0 p q :=
+  singletonRuleClosure _ _ rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Combined canonical endpoint:
 consume the explicit representable Π/Σ rule-pack transport package and the
 canonical star-to-fixpoint closure theorem under one shared context. -/
@@ -1841,85 +1540,28 @@ theorem canonical_rulePack_transport_and_fixpoint_endpoint
     ∧
     (let W0 : SemEState := semEState ctx.relEnv ctx.I φf
       let r : WMConsequenceRuleOn SemEState SemEQuery :=
-        { side := fun W => W = W0
-          premise := p
-          conclusion := q
-          sound := by
-            intro W hW
-            subst hW
-            have hCore :=
-              oslf_formula_ntt_wm_star_sound_ctx
-                (ctx := ctx)
-                (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
-                (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
-                (Xmodal := Xmodal) (pmodal := pmodal)
-                (H := H)
-                (pi1 := pi1) (pi2 := pi2) (fcat := fcat) (gcat := gcat)
-                (hpb := hpb) (hmfcat := hmfcat) (hmpi2 := hmpi2)
-                (queryOfAtom := queryOfAtom)
-                (φf := φf) (hφ := hφ)
-                (Xobj := Xobj) (Xgr := Xgr)
-                (p := p) (q := q) (hstar := hstar) (φcat := φcat)
-            rcases hCore with ⟨_hFormula, hRest⟩
-            rcases hRest with ⟨_hModal, hRest⟩
-            rcases hRest with ⟨_hDia, hRest⟩
-            rcases hRest with ⟨_hEndpoint, hEv⟩
-            exact hStrengthFromEvidence hEv }
-      let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-      p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 0
-        ∧ q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 1
-        ∧ q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({p} : Set SemEQuery)) := by
+        WMConsequenceRuleOn.atState W0 p q (by
+          have hCore :=
+            oslf_formula_ntt_wm_star_sound_ctx
+              (ctx := ctx)
+              (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
+              (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
+              (Xmodal := Xmodal) (pmodal := pmodal)
+              (H := H)
+              (pi1 := pi1) (pi2 := pi2) (fcat := fcat) (gcat := gcat)
+              (hpb := hpb) (hmfcat := hmfcat) (hmpi2 := hmpi2)
+              (queryOfAtom := queryOfAtom)
+              (φf := φf) (hφ := hφ)
+              (Xobj := Xobj) (Xgr := Xgr)
+              (p := p) (q := q) (hstar := hstar) (φcat := φcat)
+          exact hStrengthFromEvidence hCore.2.2.2.2)
+      SingletonRuleClosure r W0 p q) := by
   have hTransport :=
     Mettapedia.OSLF.Framework.ToposTOGLBridge.topos_representable_patternPred_piSigma_transport_via_rulePack
       (lang := ctx.lang) (s := ctx.s) (seed := ctx.seed) (φ := ctx.φpred) (hNat := hφTop)
-      (hPiSigmaPack := Mettapedia.OSLF.NativeType.prop12_piSigmaPredicateRulePack.{0, 0, 0}
+      (hPiSigmaPack := Mettapedia.OSLF.PresheafNativeType.prop12_piSigmaPredicateRulePack.{0, 0, 0}
         (C := ConstructorObj ctx.lang))
       (f := fm) (χ := χ) (ψ := ψ)
-  refine ⟨hTransport.1, hTransport.2, ?_⟩
-  classical
-  dsimp
-  let W0 : SemEState := semEState ctx.relEnv ctx.I φf
-  let r : WMConsequenceRuleOn SemEState SemEQuery :=
-    { side := fun W => W = W0
-      premise := p
-      conclusion := q
-      sound := by
-        intro W hW
-        subst hW
-        have hCore :=
-          oslf_formula_ntt_wm_star_sound_ctx
-            (ctx := ctx)
-            (pi1m := pi1m) (pi2m := pi2m) (fm := fm) (gm := gm)
-            (hpbm := hpbm) (hfm := hfm) (hpi2m := hpi2m)
-            (Xmodal := Xmodal) (pmodal := pmodal)
-            (H := H)
-            (pi1 := pi1) (pi2 := pi2) (fcat := fcat) (gcat := gcat)
-            (hpb := hpb) (hmfcat := hmfcat) (hmpi2 := hmpi2)
-            (queryOfAtom := queryOfAtom)
-            (φf := φf) (hφ := hφ)
-            (Xobj := Xobj) (Xgr := Xgr)
-            (p := p) (q := q) (hstar := hstar) (φcat := φcat)
-        rcases hCore with ⟨_hFormula, hRest⟩
-        rcases hRest with ⟨_hModal, hRest⟩
-        rcases hRest with ⟨_hDia, hRest⟩
-        rcases hRest with ⟨_hEndpoint, hEv⟩
-        exact hStrengthFromEvidence hEv }
-  let R : Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.RuleSet SemEState SemEQuery := ({r} : Set _)
-  have hp0 :
-      p ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 0 := by
-    simp [Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter]
-  have hq1 :
-      q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter R W0 ({p} : Set SemEQuery) 1 := by
-    change q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateStep R W0
-      ({p} : Set SemEQuery) ({p} : Set SemEQuery)
-    refine Or.inr ?_
-    refine ⟨r, by simp [R], by simp [r, W0], ?_, by simp [r]⟩
-    show p ∈ ({p} : Set SemEQuery)
-    simp
-  have hqLfp :
-      q ∈ Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.leastRuleClosure R W0 ({p} : Set SemEQuery) :=
-    Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure.immediateIter_subset_leastRuleClosure
-      (State := SemEState) (Query := SemEQuery) R W0 ({p} : Set SemEQuery) 1 hq1
-  exact ⟨hp0, hq1, hqLfp⟩
+  exact ⟨hTransport.1, hTransport.2, singletonRuleClosure _ _ rfl⟩
 
 end Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure

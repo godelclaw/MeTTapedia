@@ -281,14 +281,20 @@ def data : TransportedMomentumData where
       have happly : lieOneForm (velocity t) (velocity t) x =
           (amp t * Real.sin ⟪K1, x⟫) • fderiv ℝ (velocity t) x e0 +
             ((amp t * Real.cos ⟪K1, x⟫) * ⟪e0, velocity t x⟫) • K1 :=
-        lieOneForm_profileMode_apply (hasDerivAt_amp_sin (amp t))
+        by
+          have h := lieOneForm_profileMode_apply (k := K1) (e := e0) (μ := velocity t) (x := x)
+            (hasDerivAt_amp_sin (amp t))
+          exact h
       rw [happly, hfd_u_e0, hinner_u, smul_zero, zero_add]
     -- Transport of the gauge gradient along the velocity.
     have hlie_gw : lieOneForm (velocity t) (gradField (gauge t)) x = 0 := by
       have happly : lieOneForm (velocity t) (gradField (gauge t)) x =
           (amp t * Real.sin ⟪K1, x⟫) • fderiv ℝ (gradField (gauge t)) x e0 +
             ((amp t * Real.cos ⟪K1, x⟫) * ⟪e0, gradField (gauge t) x⟫) • K1 :=
-        lieOneForm_profileMode_apply (hasDerivAt_amp_sin (amp t))
+        by
+          have h := lieOneForm_profileMode_apply (k := K1) (e := e0) (μ := gradField (gauge t)) (x := x)
+            (hasDerivAt_amp_sin (amp t))
+          exact h
       rw [happly, hfd_gw_e0, hinner_gw, smul_zero, zero_add, mul_zero,
         zero_smul]
     rw [hlie_u, hlie_gw, add_zero]

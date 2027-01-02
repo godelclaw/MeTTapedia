@@ -11,7 +11,7 @@ Formalization of definitions and results from Chapter 14 of:
 - Mycielski's construction (Theorem 14.5)
 -/
 
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mettapedia.AutoBooks.GraphTheory.Diestel.Ch05Colouring
 

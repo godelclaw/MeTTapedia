@@ -128,7 +128,7 @@ theorem equal_volume_fourth (ha : 0 < a)
       (4*log 2*(a/log x))) (fun n => ih n x hx)
     simpa using hh
   have hx' := zero_lt_one.trans (hs x hx).2.2
-  have h₁ := (h.convex_log.cut _ _ _ hx' hx' hx').secant_mono
+  have h₁ := (h.convex_log.cut _ _ _ hx' hx' hx').secant_mono (a := x) (x := 4*x) (y := 16*x)
     hx' (show 0 < 4*x by positivity) (show 0 < 16*x by positivity)
     (by linarith) (by linarith) (by linarith)
   rw [div_le_div_iff₀ (by linarith : 0 < 4*x-x) (by linarith : 0 < 16*x-x)] at h₁

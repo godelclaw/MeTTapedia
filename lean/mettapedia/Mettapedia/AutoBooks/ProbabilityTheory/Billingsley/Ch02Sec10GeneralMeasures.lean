@@ -1,25 +1,27 @@
 /-
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.Basic
-import Mathlib.MeasureTheory.Measure.Continuity
-import Mathlib.MeasureTheory.Measure.OuterMeasure
-import Mathlib.MeasureTheory.Measure.Module
-import Mathlib.MeasureTheory.Measure.CompleteLattice
-import Mathlib.MeasureTheory.Measure.Sum
-import Mathlib.MeasureTheory.Measure.Filter
-import Mathlib.MeasureTheory.Measure.Interval
-import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
-import Mathlib.MeasureTheory.Measure.Restrict
-import Mathlib.MeasureTheory.Measure.Count
-import Mathlib.MeasureTheory.Measure.Typeclasses.SFinite
-import Mathlib.MeasureTheory.PiSystem
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.MeasurableSpace.Pi
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Restrict
+public import Mathlib.MeasureTheory.Measure.Count
+public import Mathlib.MeasureTheory.Measure.Typeclasses.SFinite
+public import Mathlib.MeasureTheory.PiSystem
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.MeasurableSpace.Pi
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.Basic.Real.Basic
 
 /-!
 # Billingsley Chapter 2, Section 10: General Measures
@@ -49,6 +51,8 @@ Throughout we lean on `MeasureTheory.Measure` and friends. Billingsley's "field"
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 10][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -189,9 +193,8 @@ theorem restrictToSet_apply (μ : Measure Ω) {A B : Set Ω} (hB : MeasurableSet
 def countingMeasure : Measure Ω := Measure.count
 
 theorem countingMeasure_apply_finite [MeasurableSingletonClass Ω] {A : Set Ω}
-    (hA : A.Finite) : countingMeasure (Ω := Ω) A = A.toFinset.card := by
-  classical
-  simp [countingMeasure, Measure.count_apply_finite _ hA]
+    (hA : A.Finite) : countingMeasure (Ω := Ω) A = hA.toFinset.card :=
+  Measure.count_apply_finite _ hA
 
 /-! ## Problem 10.1: conditions (i) and (iii) plus some finite value imply (ii). -/
 

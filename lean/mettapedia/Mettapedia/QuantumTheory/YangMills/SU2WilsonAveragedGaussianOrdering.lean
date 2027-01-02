@@ -515,7 +515,7 @@ theorem geometricBarePropagator_branch (L : ℕ) [NeZero L] (z w : Fin 4 → ℂ
     (∏ν : Fin 4,geometricAliasWeight L (z ν) (ξ ν))*geometricAliasWeight L (z μ) (ξ μ)*
       (∑ν : Fin 4,cycleSymbol (z ν*ξ ν 1))⁻¹
   unfold geometricBarePropagator
-  congr 1
+  refine congrArg (fun x : ℂ => ((L:ℂ)⁻¹)^2 * x) ?_
   calc
     _=∑ξ : Fin 4 → AddChar (ZMod L) ℂ,f (e ξ):=(Equiv.sum_comp e f).symm
     _=_:=by
@@ -708,7 +708,7 @@ theorem canonicalDeterminantProduct_time_le (α : ℝ) (hα : 0<α) (hsmall : α
       (spatialFinePhases L ζ σ) N 1)≤
     ∏σ : Fin 3 → AddChar (ZMod N) ℂ,cyclicGeometricProduct L α A B
       (spatialFinePhases L ζ σ) N (ζ 0)
-  apply Finset.prod_le_prod
+  apply Finset.prod_le_prod₀
   · intro σ _
     exact (cyclicGeometricProduct_pos L α A B hα hB hAB _ (spatialFinePhases_norm L ζ σ)
       (spatialFinePhases_generic L N ζ hz hsp σ) N 1).le
@@ -740,10 +740,14 @@ lemma continuous_curlMatrix (n : ℕ) : Continuous (fun ζ : Fin 4 → ℂ=>curl
   intro i
   apply continuous_pi
   intro j
-  change Continuous (fun ζ : Fin 4 → ℂ=>curlL ζ (Pi.single j 1) i)
-  simp only [curlL,LinearMap.pi_apply,LinearMap.sub_apply,LinearMap.add_apply,
-    LinearMap.smul_apply,LinearMap.proj_apply,smul_eq_mul]
-  fun_prop
+  have h (A : Link 4 n → ℂ) : Continuous (fun ζ : Fin 4 → ℂ => curlL ζ A i) := by
+    simp only [curlL,LinearMap.pi_apply,LinearMap.sub_apply,LinearMap.add_apply,
+      LinearMap.smul_apply,LinearMap.proj_apply,smul_eq_mul]
+    have hc (μ : Fin 4) : Continuous (fun ζ : Fin 4 → ℂ => ζ μ) := continuous_apply μ
+    refine Continuous.sub (Continuous.sub (Continuous.add continuous_const ?_) ?_) continuous_const
+    · exact (hc _).mul continuous_const
+    · exact (hc _).mul continuous_const
+  exact h (Pi.single j 1)
 
 lemma continuous_penaltyMatrix (n : ℕ) : ∀j,Continuous (fun u : ℕ → Fin 4 → ℂ=>penaltyMatrix n j u) := by
   intro j
@@ -801,7 +805,7 @@ lemma geometricBarePropagator_permute (L : ℕ) [NeZero L] (z : Fin 4 → ℂ)
     (∏ν : Fin 4,geometricAliasWeight L (z (π ν)) (ξ ν))*geometricAliasWeight L (z (π μ)) (ξ μ)*
       (∑ν : Fin 4,cycleSymbol (z (π ν)*ξ ν 1))⁻¹
   unfold geometricBarePropagator
-  congr 1
+  refine congrArg (fun x : ℂ => ((L:ℂ)⁻¹)^2 * x) ?_
   calc
     _=∑ξ : Fin 4 → AddChar (ZMod L) ℂ,f (e ξ):=(Equiv.sum_comp e f).symm
     _=_:=by
@@ -836,7 +840,7 @@ lemma geometricFullAliasFactor_permute (L : ℕ) [NeZero L] (α A B : ℝ) (z : 
     geometricFullAliasFactor L α A B (fun ν=>z (π ν))=geometricFullAliasFactor L α A B z := by
   rw [geometricFullAliasFactor,geometricFullAliasFactor,fineAliasProduct_permute,
     geometricPropagator_permute]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   exact modeDetFactor_permute π (fun μ=>(z μ)^L-1) (geometricPropagator L α A B z)
 
 lemma canonicalDeterminantProduct_permute (L : ℕ) [NeZero L] (α A B : ℝ)

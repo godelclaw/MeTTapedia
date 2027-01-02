@@ -1,6 +1,25 @@
-import Mettapedia.Languages.Metamath.InferenceRuntimeSubstitutionRelation
-import Mettapedia.Languages.Metamath.InferenceVariableClassification
+module
 
+public import Mettapedia.Languages.Metamath.InferenceRuntimeSubstitutionRelation
+import all Mettapedia.Languages.Metamath.InferenceRuntimeSubstitutionRelation
+public import Mettapedia.Languages.Metamath.InferenceVariableClassification
+import all Mettapedia.Languages.Metamath.InferenceVariableClassification
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Std.Data.DHashMap.Internal.Raw
+import all Std.Data.HashMap.Basic
+import all Mettapedia.Languages.Metamath.InferenceProjection
+import all Mettapedia.Languages.Metamath.InferenceSideConditionsRuntimeBridge
+import all Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
 /-!
 # Runtime bridge for Metamath disjoint-variable checks
 
@@ -16,6 +35,9 @@ one-step theorem it must be obtained from reachable-stack or generated
 `Proves` evidence; bare assertion application and bare `dvCheck` success do
 not establish it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceDVRuntimeBridge
 
@@ -191,7 +213,7 @@ theorem dvOKSemantics_proofFacing_of_raw
 
 /-! ## Exact DV bridge -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Independent generated DV semantics agrees exactly with the live verifier
 under the three explicit representation invariants.  No totality condition is
 added beyond the global exact-correspondence premise; the DV computation itself
@@ -387,9 +409,6 @@ example :
       variableFormula, ConstantHeadedFormula.toRuntime,
       Metamath.Verify.Formula.varsIn, Metamath.Verify.Sym.value,
       Std.HashMap.getElem?_insert, Metamath.Verify.DJ]
-    apply String.lt_iff_ltb.mp
-    rw [String.lt_iff_toList_lt]
-    decide
 
 private def selfSubstitution : FiniteSubstitution :=
   [⟨"x", variableFormula "a"⟩, ⟨"y", variableFormula "a"⟩]

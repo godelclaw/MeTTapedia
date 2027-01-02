@@ -187,12 +187,13 @@ theorem joint_velocity_work_integrable (u v : SmoothL2Field Space) (D V : L2) :
     Integrable (fun x ↦ ⟪jointVelocityCotangent (gradMatrix u x) (D x) (V x),
       v.field x⟫_ℝ) := by
   have hd : Integrable (fun x ↦ -⟪D x, v.field x⟫_ℝ) := by
-    apply (MeasureTheory.L2.integrable_inner D v.toLp).neg.congr
+    have hi := MeasureTheory.L2.integrable_inner (𝕜 := ℝ) D v.toLp
+    refine hi.neg.congr (g := fun x ↦ -⟪D x, v.field x⟫_ℝ) ?_
     filter_upwards [v.toLp_ae] with x hx
     simp only [Pi.neg_apply, hx]
-  apply (hd.add (localCotangent_work_integrable u v V)).congr
+  refine (hd.fun_add (localCotangent_work_integrable u v V)).congr ?_
   exact Filter.Eventually.of_forall fun x ↦ by
-    simp only [Pi.add_apply, jointVelocityCotangent, inner_add_left, inner_neg_left]
+    simp only [jointVelocityCotangent, inner_add_left, inner_neg_left]
 
 /-- The complete signed velocity work retains the two receivers and the
 actual canonical pressure variation. No absolute-value split is made. -/
@@ -202,7 +203,8 @@ theorem integral_joint_velocity_work (u v : SmoothL2Field Space)
       ((-gradientSpace.starProjection N : L2) x), v.field x⟫_ℝ) =
       -⟪D, v.toLp⟫_ℝ - ⟪N, (pressureVariation u v).toLp⟫_ℝ := by
   have hd : Integrable (fun x ↦ -⟪D x, v.field x⟫_ℝ) := by
-    apply (MeasureTheory.L2.integrable_inner D v.toLp).neg.congr
+    have hi := MeasureTheory.L2.integrable_inner (𝕜 := ℝ) D v.toLp
+    refine hi.neg.congr (g := fun x ↦ -⟪D x, v.field x⟫_ℝ) ?_
     filter_upwards [v.toLp_ae] with x hx
     simp only [Pi.neg_apply, hx]
   have he : (fun x ↦ ⟪jointVelocityCotangent (gradMatrix u x) (D x)

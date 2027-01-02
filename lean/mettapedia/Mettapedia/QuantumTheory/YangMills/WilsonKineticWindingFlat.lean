@@ -155,7 +155,7 @@ private lemma coefficient_conjugate_phase (n m j : ℕ) (u v : ℕ → Fin 4 →
 lemma momentumCoefficient_neg (j : ℕ) (p : Fin 4 → ℝ) (μ ν : Fin 4) :
     momentumCoefficient j (-p) μ ν=momentumCoefficient j p μ ν := by
   unfold momentumCoefficient
-  congr 1
+  refine congrArg Complex.ofReal ?_
   apply coefficient_conjugate_phase 0 0 j _ _ (momentumRoots_unit p)
     (momentumRoots_compatible p) (momentumRoots_unit (-p)) (momentumRoots_compatible (-p)) 1 1
   intro κ
@@ -698,7 +698,7 @@ theorem covariantQuadratic_eq_generatedPrecision (n j : ℕ) (b : ℕ → Fin 4 
   conv_lhs => rw [←linkSynthesis_coefficients n A]
   conv_rhs => rw [←linkSynthesis_coefficients n A]
   rw [covariantQuadratic_synthesis j u hunit hu,multiplier_quadratic]
-  congr 1
+  refine congrArg₂ (fun x y : ℝ => x * y) rfl ?_
   apply sum_congr rfl
   intro ψ _
   rw [clearedPrecision_eq_curvatureSymbol n u hunit hu j ψ,

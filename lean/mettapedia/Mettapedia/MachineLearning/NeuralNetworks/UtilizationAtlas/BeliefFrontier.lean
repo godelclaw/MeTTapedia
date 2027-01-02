@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Core
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FusionBoundaryProvenance
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SequentialSelectivity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Core
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FusionBoundaryProvenance
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SequentialSelectivity
 
 /-!
 # Belief-policy frontier
@@ -21,6 +23,9 @@ The multimodality statement is deliberately finite and narrow.  It concerns a
 single Gaussian moment slot followed by nearest-mean action selection; it is
 not a claim that every one-vector neural representation has Gaussian semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 
@@ -231,7 +236,6 @@ theorem scalarGaussianNatural_add_exact
         firstPrecision + secondPrecision) := by
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The six modeled belief regimes. -/
 inductive BeliefRegime where
   | stationaryIndependentGaussian
@@ -240,7 +244,11 @@ inductive BeliefRegime where
   | fixedLinearDistortion
   | varyingObservationNoise
   | finiteBimodalDecision
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype BeliefRegime where
+  elems := {.stationaryIndependentGaussian, .positiveProcessDrift, .knownObservationOverlap, .fixedLinearDistortion, .varyingObservationNoise, .finiteBimodalDecision}
+  complete value := by cases value <;> simp
 
 /-- Belief policies licensed by the regime theory. -/
 inductive BeliefPolicy where

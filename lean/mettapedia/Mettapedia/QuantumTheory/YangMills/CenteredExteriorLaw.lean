@@ -74,9 +74,11 @@ def restricted (k : ℕ) (n : Axis → ℕ) (s : Box n × Axis → ℝ)
   ⟨fun p => ∏ l ∈ L, rho (s l) ((rectangle k n).center p.2 l) (p.1 l), by
     apply continuous_finsetProd
     intro l _
-    exact continuous_rho.comp ((continuous_const.prodMk
-      ((continuous_center k n l).comp continuous_snd)).prodMk
-        ((continuous_apply l).comp continuous_fst))⟩
+    have hp : Continuous (fun p : Pair k n => ((s l, (rectangle k n).center p.2 l), p.1 l)) :=
+      (continuous_const.prodMk ((continuous_center k n l).comp continuous_snd)).prodMk
+        ((continuous_apply l).comp continuous_fst)
+    have h := continuous_rho.comp hp
+    exact h⟩
 
 theorem integrate_subset (s : Box n × Axis → ℝ) (S : Finset (Box n × Axis)) (U : Config (dilate k n))
     (v : Config n) :

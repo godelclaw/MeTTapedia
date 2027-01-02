@@ -18,7 +18,7 @@ theorem plus {A B : Matrix I J R} (ha : Through A s) (hb : Through B t) :
   obtain ⟨P,Q,rfl⟩ := hb
   refine ⟨Matrix.of fun i => Fin.append (L i) (P i), Matrix.of (Fin.append (fun i j => G i j) (fun i j => Q i j)),?_⟩
   ext i j
-  rw [Matrix.add_apply,mul_apply,mul_apply,mul_apply,Fin.sum_univ_add]
+  rw [Matrix.add_apply,Matrix.mul_apply,Matrix.mul_apply,Matrix.mul_apply,Fin.sum_univ_add]
   simp only [of_apply,Fin.append_left,Fin.append_right]
 
 theorem restrict {A : Matrix I J R} (h : Through A s) (p : I → Prop) (q : J → Prop)
@@ -28,7 +28,7 @@ theorem restrict {A : Matrix I J R} (h : Through A s) (p : I → Prop) (q : J �
   refine ⟨Matrix.of fun i j => if p i then L i j else 0,
     Matrix.of fun i j => if q j then G i j else 0,?_⟩
   ext i j
-  by_cases pi : p i <;> by_cases qj : q j <;> simp [pi,qj,mul_apply]
+  by_cases pi : p i <;> by_cases qj : q j <;> simp [pi,qj,Matrix.mul_apply]
 
 theorem empty_rows (f : Fin a → List E → R) :
     Through (Matrix.of fun p : Fin a × List E => fun v =>
@@ -36,7 +36,7 @@ theorem empty_rows (f : Fin a → List E → R) :
   refine ⟨Matrix.of fun p i => if p.2 = [] ∧ i = p.1 then 1 else 0,
     Matrix.of f,?_⟩
   ext ⟨i,u⟩ v
-  by_cases h : u = [] <;> simp [h,mul_apply,ite_mul]
+  by_cases h : u = [] <;> simp [h,Matrix.mul_apply,ite_mul]
 
 def hankel (f : Fin a → List E → R) : Matrix (Fin a × List E) (List E) R :=
   Matrix.of fun p v => f p.1 (p.2 ++ v)

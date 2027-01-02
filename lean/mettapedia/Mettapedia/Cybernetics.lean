@@ -1,17 +1,27 @@
-import Mettapedia.Cybernetics.ObservedVariety
-import Mettapedia.Cybernetics.DistinctionConservation
-import Mettapedia.Cybernetics.ConstrainedVariety
-import Mettapedia.Cybernetics.RelationalClosure
-import Mettapedia.Cybernetics.Individuation
-import Mettapedia.Cybernetics.Stigmergy
-import Mettapedia.Cybernetics.HierarchicalComplexity
-import Mettapedia.Cybernetics.ReflexiveValence
+module
+
+public import Mettapedia.Cybernetics.ObservedVariety
+public import Mettapedia.Cybernetics.DistinctionConservation
+public import Mettapedia.Cybernetics.DistinctionCalculus
+public import Mettapedia.Cybernetics.MultiscaleGoal
+public import Mettapedia.Cybernetics.StructurePreservingRepair
+public import Mettapedia.Cybernetics.ReflexiveValence
+public import Mettapedia.Cybernetics.FeedbackDynamics
+public import Mettapedia.Cybernetics.ReflexiveValenceDynamics
+public import Mettapedia.Cybernetics.IntentionCoherence
+public import Mettapedia.Cybernetics.ConstrainedVariety
+public import Mettapedia.Cybernetics.RelationalClosure
+public import Mettapedia.Cybernetics.Individuation
+public import Mettapedia.Cybernetics.Stigmergy
+public import Mettapedia.Cybernetics.HierarchicalComplexity
+public import Mettapedia.Cybernetics.ReflexiveValence
 
 /-!
 # Cybernetics
 
 Reusable theories of observation, distinction, variety, constraint, closure,
-coordination, and hierarchical complexity.  Historical systems and cognitive
+feedback, relational valence, intention coordination, and hierarchical
+complexity.  Historical systems and cognitive
 architectures should appear downstream as theorem-backed instances of these
 interfaces.  Reflexive valence gives a process-level account of propagated
 separation and formation without collapsing either polarity to a scalar.

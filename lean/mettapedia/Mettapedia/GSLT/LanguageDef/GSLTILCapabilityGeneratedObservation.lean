@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Dynamics.CapabilityGeneratedObservationUniversal
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Dynamics.CapabilityGeneratedObservationUniversal
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
 
 /-!
 # Capability-generated observation domains along represented GSLT-IL routes
@@ -15,6 +18,9 @@ authorizes independent composition remains an explicit parameter, and a
 source construction can use a parallel node only when that family is
 inhabited for the selected pair.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.RouteEquipment
 
@@ -141,7 +147,6 @@ theorem supportsPolicy_pullbackCapabilityDomain
   exact agrees (route.pullbackCapabilityDomain_mapsToTarget targetDiscipline
     chronological parallel Independent sourceMember)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Maximum-score scheduler sufficiency is likewise stable under represented
 route pullback. -/
 theorem supportsMaxSelection_pullbackCapabilityDomain
@@ -159,10 +164,12 @@ theorem supportsMaxSelection_pullbackCapabilityDomain
           score) :
     (route.pullbackCapabilityDomain targetDiscipline chronological parallel
       Independent).SupportsMaxSelection score := by
-  rw [ObservationDiscipline.OperationalDomain.supportsMaxSelection_iff_constantOnReadoutFibers]
-    at supported ⊢
+  apply (ObservationDiscipline.OperationalDomain.supportsMaxSelection_iff_constantOnReadoutFibers
+    (route.pullbackCapabilityDomain targetDiscipline chronological parallel Independent) score).mpr
   intro first second firstMember secondMember sameReadout
-  exact supported
+  exact (ObservationDiscipline.OperationalDomain.supportsMaxSelection_iff_constantOnReadoutFibers
+    (ObservationDiscipline.OperationalDomain.capabilityGenerated
+      targetDiscipline chronological parallel Independent) score).mp supported
     (route.pullbackCapabilityDomain_mapsToTarget targetDiscipline chronological
       parallel Independent firstMember)
     (route.pullbackCapabilityDomain_mapsToTarget targetDiscipline chronological
@@ -175,7 +182,7 @@ namespace CapabilityCanary
 
 open Mettapedia.Algebra
 
-abbrev system : GSLT := GSLT.discrete Bool
+abbrev system : GSLT := GSLT.stepFree Bool
 
 def route : RepresentedOperationalRoute system system :=
   RepresentedOperationalRoute.id system
@@ -194,7 +201,7 @@ def refuseAll (_ _ : WorkSpan) : Type := Empty
 
 /-- The empty source history is a genuine member of the pulled operational
 domain. -/
-def sourceEmptyMember :
+theorem sourceEmptyMember :
     (route.pullbackCapabilityDomain discipline chronological parallel permitAll
       ).contains (0 : WorkSpan) :=
   ⟨.history [] rfl⟩

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
 
 /-!
 # Atom Zipper: Huet-style one-hole context for MORK Atoms
@@ -33,6 +35,9 @@ replacement at path `[i+1]` with `List.set i`.
 - `left` in `AtomCrumb` is stored reversed for O(1) cons (classic Huet zipper).
 - `List.set_eq_take_cons_drop` is the key identity for collection replacement.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -199,9 +204,6 @@ theorem lensRel_put_put (z : AtomZipper) (newPart : Atom) :
 
 /-! ## Collection specialization -/
 
-private abbrev ILP := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-private abbrev ILCT := Mettapedia.OSLF.MeTTaIL.Syntax.CollType
-
 /-- `morkPatternToAtomList` is `List.map morkPatternToAtom`.
     (Reproven here to avoid circular dependency with CollectionBridge.) -/
 private theorem morkPatternToAtomList_eq_map (elems : List ILP) :
@@ -223,7 +225,7 @@ private theorem descendExprChild_collection_aux
     some ⟨tl[i], ⟨(tl.take i).reverse ++ [hd], tl.drop (i + 1)⟩ :: ctx⟩ := by
   simp only [descendExprChild?]
   have hlen : i + 1 < (hd :: tl).length := by simp; omega
-  rw [dif_pos hlen]
+  rw [dite_eq_left hlen]
   congr 1
   · simp [List.getElem_cons_succ, List.take_succ_cons, List.reverse_cons,
          List.drop_succ_cons]

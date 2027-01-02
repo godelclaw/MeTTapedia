@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.Exchangeability
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
-import Mettapedia.ProbabilityTheory.Exchangeability.DiaconisFreedmanFinite
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
+public import Mettapedia.ProbabilityTheory.Exchangeability.DiaconisFreedmanFinite
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
 
 /-!
 # Finite de Finetti to Local-Mixture Bridge for Premise Selection
@@ -16,6 +18,9 @@ setting:
 This is the finite theorem-level bridge from exchangeable local evidence to a
 mixture-of-locals architecture.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 
@@ -73,7 +78,7 @@ theorem localCountKernel_spec
   have hk :
       ∃ v : Fin n → Bool, Mettapedia.ProbabilityTheory.Exchangeability.countTrue v = k := ⟨vals, rfl⟩
   unfold localCountKernel
-  rw [dif_pos hk]
+  rw [dite_eq_left hk]
   have hchoose :
       Mettapedia.ProbabilityTheory.Exchangeability.countTrue (Classical.choose hk) = k :=
     Classical.choose_spec hk

@@ -62,12 +62,12 @@ theorem Expansion.generators (exp : Expansion A U V d) (big : Large A)
       minors A j • (C ∘ v : J → Poly σ K) := (exp.coefficients c).symm.trans eq
   obtain ⟨m,hm⟩ := Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hj)
   have ne := mem_support_iff.mp hm
-  have e : ∑ t, coeff m (coeffs t) • V t = coeff m (minors A j) • v := by
+  have e : ∑ t, (coeffs t).coeff m • V t = (minors A j).coeff m • v := by
     funext l
-    have q := congrArg (coeff m) (congrFun eq' l)
+    have q := congrArg (fun p : Poly σ K => p.coeff m) (congrFun eq' l)
     simp only [Finset.sum_apply,Pi.smul_apply,Function.comp_apply,smul_eq_mul,coeff_sum] at q ⊢
     simpa only [mul_comm _ (C _),coeff_C_mul,mul_comm (v l),mul_comm (V _ _)] using q
-  have span : ∑ t, coeff m (coeffs t) • V t ∈ Submodule.span K S := by
+  have span : ∑ t, (coeffs t).coeff m • V t ∈ Submodule.span K S := by
     apply Submodule.sum_mem
     intro t _
     by_cases reach : U t ∈ outputs A
@@ -80,6 +80,6 @@ theorem Expansion.generators (exp : Expansion A U V d) (big : Large A)
     exact Submodule.smul_mem _ _ (Submodule.subset_span
       (keep t reach zero ((alt t).resolve_left reach)))
   rw [e] at span
-  simpa [smul_smul,ne] using (Submodule.span K S).smul_mem (coeff m (minors A j))⁻¹ span
+  simpa [smul_smul,ne] using (Submodule.span K S).smul_mem ((minors A j).coeff m)⁻¹ span
 
 end Mettapedia.Combinatorics.WitnessRigidity.ReachableRows

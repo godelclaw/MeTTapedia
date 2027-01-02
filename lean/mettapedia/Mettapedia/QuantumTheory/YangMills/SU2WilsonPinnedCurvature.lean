@@ -124,7 +124,7 @@ theorem face_smooth {d : ℝ} (hd : 0 < d) (O : Fin 4 → SU2) :
   have h (i : Fin 4) : ContDiff ℝ 2 (fun B : Patch => quaternion (expChart (B i))*
       quaternion (O i)) :=
     ((contDiff_quaternion_expChart.of_le (by simp : (2:ℕ∞ω) ≤ ω)).comp
-      (contDiff_apply ℝ Vector i)).mul contDiff_const
+      (contDiff_apply ℝ (fun _ => SU2WilsonCoordinates.Vector) i)).mul contDiff_const
   have hs : ContDiff ℝ 2 (fun B : Patch => quaternion (loop O B)-1) := by
     simp only [loop,holonomy,quaternion_mul,quaternion_inv_star]
     exact ((((h 0).mul (h 1)).mul ((starL' ℝ : ℍ ≃L[ℝ] ℍ).contDiff.comp (h 2))).mul ((starL' ℝ : ℍ ≃L[ℝ] ℍ).contDiff.comp (h 3))).sub contDiff_const
@@ -132,7 +132,7 @@ theorem face_smooth {d : ℝ} (hd : 0 < d) (O : Fin 4 → SU2) :
     (contDiff_norm_sq ℝ).comp hs
   have hm : ContDiff ℝ 2 (fun B : Patch => coordinateMass B) := by
     unfold coordinateMass
-    exact ContDiff.sum (fun i _ => (contDiff_norm_sq ℝ).comp (contDiff_apply ℝ Vector i))
+    exact ContDiff.sum (fun i _ => (contDiff_norm_sq ℝ).comp (contDiff_apply ℝ (fun _ => SU2WilsonCoordinates.Vector) i))
   exact (hx.div_const 2).add
     ((hm.mul ((ramp_smooth (pow_pos hd 4)).comp hx)).div_const _)
 
@@ -222,12 +222,12 @@ lemma smooth (β : ℝ) {d : ℝ} (hd : 0 < d) {B : ι → Vector} (hB : ‖B‖
   · apply ContDiffAt.sum
     intro i _
     exact (site_smooth (b i) ((norm_le_pi_norm B i).trans_lt
-      (hB.trans (by linarith [Real.two_le_pi])))).comp B (contDiff_apply ℝ Vector i).contDiffAt
+      (hB.trans (by linarith [Real.two_le_pi])))).comp (f := fun X : ι → Vector => X i) B (contDiff_apply ℝ (fun _ => SU2WilsonCoordinates.Vector) i).contDiffAt
   · apply ContDiffAt.mul contDiffAt_const
     apply ContDiffAt.sum
     intro p _
     apply (face_smooth hd _).contDiffAt.comp B
-    exact (contDiff_pi.mpr fun i => contDiff_apply ℝ Vector (R.read p i)).contDiffAt
+    exact (contDiff_pi.mpr fun i => contDiff_apply ℝ (fun _ => SU2WilsonCoordinates.Vector) (R.read p i)).contDiffAt
 
 lemma faces_ray {d : ℝ} (hd : 0 < d) (hd1 : 2*d ≤ 1) (B A : ι → Vector)
     (hB : ‖B‖ ≤ 2*d) :
@@ -276,7 +276,7 @@ theorem hessian {d u β : ℝ} (hd : 0 < d) (hu : 1024*Real.exp 2 ≤ u)
   have hf i : ContDiffAt ℝ 2 (f i) 0 := by
     have hsmall : ‖B i+(0:ℝ) • A i‖ < Real.pi := by
       simpa using (hx i).trans_lt (by linarith [Real.two_le_pi] : (1:ℝ)/108 < Real.pi)
-    exact (site_smooth (b i) hsmall).comp 0
+    exact (site_smooth (b i) hsmall).comp (f := fun t : ℝ => B i+t • A i) 0
       (show ContDiffAt ℝ 2 (fun t : ℝ => B i+t • A i) 0 by fun_prop)
   have hg : ContDiffAt ℝ 2 g 0 := by
     apply ContDiffAt.sum

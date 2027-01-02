@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.ReplayKey
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.ReplayKey
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
 
 /-!
 # Replay keys on one Cost elaboration fibre
@@ -8,6 +10,8 @@ Compact erasure is constant on a fixed elaboration fibre, whereas retaining
 the elaboration itself is an exact replay key.  These are the canonical
 negative and positive controls for information retained by Cost elaboration.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Cost.Elaboration
 
@@ -109,9 +113,5 @@ theorem provenanceKey_supports
     ReplayKey.Supports
       (provenanceKey (source := source) (term := term)) observation :=
   provenanceKey_isExact.supports observation
-
-#print axioms compactFibreKey_hasRealization_iff_constant
-#print axioms compactFibreKey_supports_iff_constant
-#print axioms provenanceKey_isExact
 
 end Mettapedia.GSLT.LanguageDef.Cost.Elaboration

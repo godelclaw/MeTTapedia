@@ -40,7 +40,7 @@ theorem edge_rank (W : U → K) (A : U → V → X → K) (Q : V → Y → K)
   have e : (Matrix.of fun x y => ∑ u ∈ s, W u * ∑ v ∈ out u, A u v x * Q v y) =
       L * R := by
     ext x y
-    rw [Matrix.of_apply,mul_apply]
+    rw [Matrix.of_apply,Matrix.mul_apply]
     let a (z : Σ _ : U, V) := W z.1 * A z.1 z.2 x * Q z.2 y
     change _ = ∑ z : Z, a z.val
     rw [sum_coe_sort,show Z = s.sigma out from rfl,sum_sigma]

@@ -1,6 +1,8 @@
-import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
-import Mettapedia.NARS.Logic.Inheritance
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
+public import Mettapedia.NARS.Logic.Inheritance
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # PLN evidence readout for NARS dual inheritance
@@ -11,10 +13,12 @@ to PLN `BinaryEvidence`, and then to the shared numerical NARS truth-value
 view.  The four witness sets remain primary; the two counts are a readout.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.NARS.Bridges.PLN.InheritanceEvidence
 
 open Mettapedia.NARS.Logic.Inheritance
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.NARS.TruthFunctions
 open scoped ENNReal
 

@@ -47,11 +47,18 @@ must be established when using this representative. -/
 def spatialBKMIntegrand (μ : Measure X) (omega : ℝ → X → E)
     (t : ℝ) : ℝ := (spatialEssentialSupNorm μ omega t).toReal
 
-/-- The constructed extended integrand is exactly mathlib's `L∞` seminorm. -/
-theorem spatialEssentialSupNorm_eq_eLpNorm
+/-- The extended integrand is the essential supremum of the spatial norm. -/
+theorem spatialEssentialSupNorm_eq_eLpNormEssSup
     (μ : Measure X) (omega : ℝ → X → E) (t : ℝ) :
+    spatialEssentialSupNorm μ omega t = eLpNormEssSup (omega t) μ := by
+  simp [spatialEssentialSupNorm, eLpNormEssSup]
+
+/-- For an almost everywhere strongly measurable slice this is also the extended `L∞` norm. -/
+theorem spatialEssentialSupNorm_eq_eLpNorm
+    (μ : Measure X) (omega : ℝ → X → E) (t : ℝ)
+    (hω : AEStronglyMeasurable (omega t) μ) :
     spatialEssentialSupNorm μ omega t = eLpNorm (omega t) ⊤ μ := by
-  simp [spatialEssentialSupNorm, eLpNorm_exponent_top, eLpNormEssSup]
+  rw [eLpNorm_exponent_top hω, spatialEssentialSupNorm_eq_eLpNormEssSup]
 
 theorem spatialEssentialSupNorm_le_of_bound
     (μ : Measure X) (omega : ℝ → X → E) (t b : ℝ)

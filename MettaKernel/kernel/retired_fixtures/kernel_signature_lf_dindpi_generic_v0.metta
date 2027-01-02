@@ -41,7 +41,7 @@
 ;   of scope here.
 ;
 ; Run:
-;   lean/externals/CeTTa/cetta kernel_signature_lf_dindpi_generic_v0.metta
+;   cetta kernel_signature_lf_dindpi_generic_v0.metta
 ; =============================================================================
 
 ; ---------- list helpers -----------------------------------------------------

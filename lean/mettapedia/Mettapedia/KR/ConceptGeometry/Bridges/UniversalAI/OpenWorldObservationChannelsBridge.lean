@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConstructionBaseBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConstructionBaseBridge
 
 /-!
 # Typed open-world observation channels
@@ -25,15 +27,18 @@ only when the source projection is surjective.  Finite and non-surjective
 controls show why that premise is material.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI
 namespace OpenWorldObservationChannels
 
 open scoped Classical
-open scoped CategoryTheory
+open scoped _root_.CategoryTheory
 
-open CategoryTheory
+open _root_.CategoryTheory
 open KolmogorovComplexity
 open Mettapedia.GSLT
 open Mettapedia.GSLT.IndexedOperational
@@ -44,7 +49,7 @@ open Mettapedia.KR.ConceptGeometry.AbstractInheritance
 open Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
 open Mettapedia.KR.ConceptOntology
 open Mettapedia.Logic.WorldModel.Algorithmic
-open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormationExamples
+open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
 open AlgorithmicFeatureEvidence
 open OpenEndedAlgorithmicConceptFormation
 
@@ -600,12 +605,12 @@ theorem mathematicalCanary_growthTranslation_not_covered :
 law in general. -/
 theorem mathematicalCanary_growthTranslation_diamond_lax
     (predicate : Set BinString) :
-    gsltDiamond
+    Set.ofPred (gsltDiamond
         (mathematicalCanary.implicationGSLTAt true)
-        (Set.preimage mathematicalCanaryGrowthTranslation.mapTerm predicate) ≤
+        (· ∈ Set.preimage mathematicalCanaryGrowthTranslation.mapTerm predicate)) ≤
       Set.preimage mathematicalCanaryGrowthTranslation.mapTerm
-        (gsltDiamond
-          (mathematicalCanary.implicationGSLTAt false) predicate) :=
+        (Set.ofPred (gsltDiamond
+          (mathematicalCanary.implicationGSLTAt false) (· ∈ predicate))) :=
   Mettapedia.OSLF.Framework.IndexedModalFunctor.OperationalTranslation.preimage_diamond_le
     mathematicalCanaryGrowthTranslation predicate
 

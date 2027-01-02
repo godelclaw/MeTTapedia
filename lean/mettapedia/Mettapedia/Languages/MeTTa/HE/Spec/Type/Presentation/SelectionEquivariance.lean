@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Selection
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.FreshnessCore
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Selection
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.FreshnessCore
 
 /-!
 # Equivariance of branch-valued type selection
@@ -15,6 +17,9 @@ The carrier is semantic.  It relates finite presentations by conjugating
 their valuation theories rather than inventing a syntactic renaming operation
 on the oriented `TypeSubst` representation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.SelectionEquivariance
 
@@ -182,22 +187,6 @@ theorem TypePresentationPermutationState.theoryEquivAt
     refine ⟨leftModel, leftSatisfied, ?_⟩
     intro name member
     simp [leftModel, scopeFixed name member]
-
-/-- Post-composing a raw-signature runtime simulation with a public-fixed
-signature localization yields the corresponding localized simulation. -/
-theorem TypePresentationPermutationState.composeScopedRuntime
-    {permutation : Equiv.Perm String} {raw localized : TypeSubst}
-    {scope : List String} {runtime : Metta.Bindings}
-    (state : TypePresentationPermutationState permutation raw localized)
-    (scopeFixed : ∀ name, name ∈ scope → permutation name = name)
-    (runtimeState : ScopedTypePresentationSimulationState
-      scope raw runtime) :
-    ScopedTypePresentationSimulationState scope localized runtime := by
-  rcases runtimeState with
-    ⟨_rawNormal, branchPresentation, specBindings,
-      branchState, rawBranchEquiv⟩
-  exact ⟨state.rightNormal, branchPresentation, specBindings, branchState,
-    (state.theoryEquivAt scope scopeFixed).symm.trans rawBranchEquiv⟩
 
 /-- Extending corresponding incoming theories by corresponding type
 constraints preserves semantic permutation equivalence of the exact finite

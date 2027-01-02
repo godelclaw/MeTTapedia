@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
-import Mettapedia.GSLT.LanguageDef.AuthoredGSLTHosting
+module
+
+public import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
+public import Mettapedia.GSLT.LanguageDef.GSLTHosting
+import all Init.Data.Repr
 
 /-!
 # Arithmetic GSLT to external-call-machine pilot
@@ -46,14 +49,17 @@ elaborate differently per dialect while sharing one arithmetic core:
   as a post-composition on the same core outcome.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.ArithmeticExternalCallPilot
 
 open Mettapedia.GSLT
 open Mettapedia.GSLT.IndexedOperational
 open Mettapedia.GSLT.Ultrainfinite
-open Mettapedia.GSLT.LanguageDef.NIKRouteAdmission
-open Mettapedia.GSLT.LanguageDef.NIKObservedRefinement
-open Mettapedia.GSLT.LanguageDef.AuthoredGSLTHosting
+open Mettapedia.GSLT.LanguageDef.OperationalAdmission
+open Mettapedia.GSLT.LanguageDef.ObservationRefinement
+open Mettapedia.GSLT.LanguageDef.GSLTHosting
 open Mettapedia.GSLT.LanguageDef.ArithmeticExtension.ExactInteger
 
 /-! ## Shared-core fingerprints
@@ -94,7 +100,7 @@ inductive SourceMeaning : ATerm → Prop
   | doneValue {op : CoreOp} {a b : Int} (h : ¬ undefinedAt op b) :
       SourceMeaning (.done op a b (.val (op.fn a b)))
 
-private def eqSetoid (α : Type) : Setoid α :=
+def eqSetoid (α : Type) : Setoid α :=
   ⟨Eq, ⟨fun _ => rfl, Eq.symm, Eq.trans⟩⟩
 
 /-- The arithmetic core as a GSLT with syntactic equality. -/
@@ -131,7 +137,7 @@ def CompiledOp.guard : CompiledOp → Bool
   | .add | .sub | .mul => false
   | .tquot | .fquot | .trem | .frem => true
 
-/-- Independent mathematical contract of each target external symbol. -/
+/-- Independent mathematical definition of each target external symbol. -/
 def CompiledOp.fn : CompiledOp → Int → Int → Int
   | .add, a, b => a + b
   | .sub, a, b => a - b
@@ -190,7 +196,7 @@ not the GMP, emitted-C, or CeTTa realization. -/
 def referenceExternal : ExternalCallSpec :=
   fun program a b z => z = program.fn a b
 
-def referenceExternalAdequacy : ExternalCallAdequacy referenceExternal where
+theorem referenceExternalAdequacy : ExternalCallAdequacy referenceExternal where
   complete := by intro _ _ _ _; rfl
   sound := fun h => h
 
@@ -289,13 +295,13 @@ def compileTerm : ATerm → CTerm
   | .done op a b o => .halted (compileSyntax op) a b o
 
 /-- One route step in the target. -/
-private def one {external : ExternalCallSpec} {s t : CTerm}
+def one {external : ExternalCallSpec} {s t : CTerm}
     (h : CStep external s t) :
     ExecutionPath (externalCallGSLT external) s t :=
   .cons ⟨h⟩ (.refl t)
 
 /-- Two route steps in the target. -/
-private def two {external : ExternalCallSpec} {s m t : CTerm}
+def two {external : ExternalCallSpec} {s m t : CTerm}
     (h₁ : CStep external s m) (h₂ : CStep external m t) :
     ExecutionPath (externalCallGSLT external) s t :=
   .cons ⟨h₁⟩ (.cons ⟨h₂⟩ (.refl t))
@@ -341,7 +347,7 @@ def compileStep {external : ExternalCallSpec}
         exact two (CStep.toCall targetH)
           (CStep.callRet targetH returned)
 
-def preservesCompiledMeaning {external : ExternalCallSpec}
+theorem preservesCompiledMeaning {external : ExternalCallSpec}
     (adequate : ExternalCallAdequacy external)
     {term : ATerm} (meaningful : SourceMeaning term) :
     TargetMeaning external (compileTerm term) := by
@@ -531,7 +537,7 @@ theorem cbad_deterministic {s t t' : CTerm}
       | lift h₂ => exact absurd h₂ no_step_from_halted
       | invent => rfl
 
-private def liftPath {s t : CTerm} :
+def liftPath {s t : CTerm} :
     ExecutionPath (externalCallGSLT referenceExternal) s t →
       ExecutionPath cBadGSLT s t
   | .refl _ => .refl _
@@ -710,7 +716,7 @@ def emitShadowHeader : String :=
   "    CettaExternalCallOp op, mpz_t result, const mpz_t lhs, const mpz_t rhs);\n\n" ++
   "#endif\n"
 
-private def emitShadowCase (op : CoreOp) : String :=
+def emitShadowCase (op : CoreOp) : String :=
   let c := compileSyntax op
   let guard := if c.guard then
       "        if (mpz_sgn(rhs) == 0) return CETTA_EXTERNAL_CALL_DECLINED;\n"

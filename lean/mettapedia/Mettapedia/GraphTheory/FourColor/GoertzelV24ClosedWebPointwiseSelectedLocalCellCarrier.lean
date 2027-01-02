@@ -229,9 +229,9 @@ theorem pointwiseSelectedLocalLayerCellVertexSide_connected
     (boundary : SourceSelectedBoundaryData
       formation.annular.cellulation.rotation
       (layers.pointwiseSelectedLocalLayerPair hinterior)) :
-    (G.induce (fun vertex => vertex ∈
+    (G.induce {vertex | vertex ∈
       layers.pointwiseSelectedLocalLayerCellVertexSide
-        hinterior boundary)).Connected := by
+        hinterior boundary}).Connected := by
   have hconnected :=
     layers.pointwiseSelectedLocalLayerPair_complement_connected
       hinterior boundary
@@ -368,7 +368,7 @@ theorem pointwiseSelectedLocalLayerCellVertexSide_card_eq_two_or_hasCycleOnSide
     refine ⟨boundary.removed, ?_⟩
     simpa [side, pointwiseSelectedLocalLayerCellVertexSide] using
       boundary.removed_not_kept
-  have hconnected : (G.induce fun vertex => vertex ∈ side).Connected := by
+  have hconnected : (G.induce {vertex | vertex ∈ side}).Connected := by
     simpa [side] using
       layers.pointwiseSelectedLocalLayerCellVertexSide_connected
         hinterior boundary

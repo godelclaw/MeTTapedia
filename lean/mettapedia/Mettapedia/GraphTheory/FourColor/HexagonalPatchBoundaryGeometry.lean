@@ -157,8 +157,8 @@ theorem parent_decreases : ∀ v : Vertex, v ≠ 0 → depth (parent v) < depth 
 theorem connected : primal.Connected := by
   have reach : ∀ n : Nat, ∀ v : Vertex, depth v = n → primal.Reachable 0 v := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       intro v hv
       by_cases root : v = 0
       · subst v; exact Reachable.refl 0

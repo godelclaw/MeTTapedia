@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalReachablePairAlignment
-import Mettapedia.GSLT.LanguageDef.CostCanonicalTypeRoute
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalReachablePairAlignment
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalTypeRoute
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
 
 /-!
 # The reachable recursive type domain of the generated rho Cost language
@@ -16,6 +18,9 @@ sole bare-collection rule is excluded by the recursion's own
 non-bare-collection hypothesis, and the fixed apparatus constructors are
 discharged by direct computation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -209,11 +214,11 @@ theorem rho_generatedParameter_reachable {rule : GrammarRule}
   suffices reachable : rhoReachableParam parameter = true by
     simpa [rhoReachableParam, parameterTyped] using reachable
   have memberships := membership
-  rw [CIGSLT.costWholeLanguage_terms] at memberships
+  rw [WrappableIGSLT.costWholeLanguage_terms] at memberships
   have split : rule ∈ rhoCIGSLT.continuationRetyping.generatedLanguage.terms ∨
       rule ∈ costCoreConstructors
         rhoCIGSLT.theory.presentation.interactingSort.1.name := by
-    simpa [CIGSLT.costCoreLanguage, List.mem_append] using memberships
+    simpa [WrappableIGSLT.costCoreLanguage_terms, List.mem_append] using memberships
   rcases split with generated | apparatus
   · rw [show rhoCIGSLT.continuationRetyping.generatedLanguage.terms =
         rhoCalc.terms.map (costBaseConstructor rhoInteractionCut) ++
@@ -240,12 +245,14 @@ theorem rho_generatedParameter_reachable {rule : GrammarRule}
             rhoSourceParallel_bare
           exact absurd ⟨parameterName, collectionType,
             costBaseTypeExpr elementType, by
-              simp [costBaseConstructor, shape, costBaseParameter,
+              apply (GrammarRule.bareParams_cons_iff _ _ _).mpr
+              refine ⟨rho_costWholeLanguage_representation_bare _ membership, ?_⟩
+              simp [costBaseConstructor_def, shape, costBaseParameter_def,
                 isSelectedContinuation, mapParameterType,
                 costBaseTypeExpr]⟩ notBare
         · exact rhoSourceRule_paramsReachable_four
         · exact rhoSourceRule_paramsReachable_five
-      simp only [costBaseConstructor] at parameterMembership
+      simp only [costBaseConstructor_def] at parameterMembership
       obtain ⟨entry, entryMembership, parameterEq⟩ :=
         List.mem_map.mp parameterMembership
       have sourceParameter : entry.1 ∈ sourceRule.params :=
@@ -253,7 +260,7 @@ theorem rho_generatedParameter_reachable {rule : GrammarRule}
       have entryReachable : rhoReachableParam entry.1 = true :=
         List.all_eq_true.mp sourceReachable entry.1 sourceParameter
       subst parameterEq
-      unfold costBaseParameter
+      simp only [costBaseParameter_def]
       split
       · exact rhoReachableParam_map_costWrapped _ entry.1 entryReachable
       · exact rhoReachableParam_map_costBase entry.1 entryReachable
@@ -277,6 +284,8 @@ theorem rho_generatedParameter_reachable {rule : GrammarRule}
           exact absurd ⟨parameterName, collectionType,
             costWrappedTypeExpr
               rhoIGSLT.presentation.interactingSort.1.name elementType, by
+                apply (GrammarRule.bareParams_cons_iff _ _ _).mpr
+                refine ⟨rho_costWholeLanguage_representation_bare _ membership, ?_⟩
                 rw [sourceEq]
                 simp [costWrappedConstructor, shape, mapParameterType,
                   costWrappedTypeExpr]⟩
@@ -293,12 +302,13 @@ theorem rho_generatedParameter_reachable {rule : GrammarRule}
       exact rhoReachableParam_map_costWrapped _ sourceParameter entryReachable
   · change rule ∈ [costSignatureUnitConstructor,
       costSignatureProductConstructor,
+      costKeyLeafConstructor, costKeyBranchConstructor, costSignatureCommitConstructor,
       costSignedConstructor
         rhoCIGSLT.theory.presentation.interactingSort.1.name,
       costTokenStackEmptyConstructor, costTokenStackConsConstructor,
       costFundingConstructor, costContactConstructor] at apparatus
     simp only [List.mem_cons, List.not_mem_nil, or_false] at apparatus
-    rcases apparatus with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases apparatus with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       revert parameterMembership
     · intro parameterMembership
       simp [costSignatureUnitConstructor] at parameterMembership
@@ -307,6 +317,18 @@ theorem rho_generatedParameter_reachable {rule : GrammarRule}
         List.not_mem_nil, or_false] at parameterMembership
       rcases parameterMembership with rfl | rfl <;>
         simp [rhoReachableParam, parameterType?, rhoReachableType]
+    · intro parameterMembership
+      simp [costKeyLeafConstructor] at parameterMembership
+    · intro parameterMembership
+      simp only [costKeyBranchConstructor, List.mem_cons,
+        List.not_mem_nil, or_false] at parameterMembership
+      rcases parameterMembership with rfl | rfl <;>
+        simp [rhoReachableParam, parameterType?, rhoReachableType]
+    · intro parameterMembership
+      simp only [costSignatureCommitConstructor, List.mem_cons,
+        List.not_mem_nil, or_false] at parameterMembership
+      rcases parameterMembership with rfl
+      simp [rhoReachableParam, parameterType?, rhoReachableType]
     · intro parameterMembership
       simp only [costSignedConstructor, List.mem_cons,
         List.not_mem_nil, or_false] at parameterMembership

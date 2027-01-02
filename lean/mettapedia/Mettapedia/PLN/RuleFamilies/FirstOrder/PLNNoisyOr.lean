@@ -4,10 +4,12 @@ LLM Context:
 - Multi-cause: 1 - Π(1 - s_i) = iterated fuzzy-OR
 - Connects PLN disjunction to causal Bayesian networks
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # PLN Noisy-OR Semantics
@@ -50,6 +52,8 @@ This proves that PLN disjunction correctly implements Noisy-OR causal reasoning.
 - Goertzel et al., "Probabilistic Logic Networks" (2009), Ch. 10.6.2
 - Díez & Druzdzel, "Canonical Probabilistic Models for Knowledge Engineering" (2007)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
 
@@ -409,7 +413,7 @@ theorem topic_strength_converges (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1)
     rw [hkm]
     exact Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hn)
   unfold toStrength
-  rw [if_neg hne, hkm]
+  rw [ite_eq_right hne, hkm]
   -- Now prove |k/n - p| ≤ 1/n
   -- We have: p * n - 1 < floor(p * n) ≤ p * n
   -- So: (p * n - 1)/n < k/n ≤ p
@@ -474,7 +478,7 @@ theorem noisyOrPartial_le_one {n : ℕ} (s : Fin n → ℝ) (m : Fin n)
     (hs : ∀ i, 0 ≤ s i) (hs' : ∀ i, s i ≤ 1) :
     noisyOrPartial s m ≤ 1 := by
   unfold noisyOrPartial
-  apply Finset.prod_le_one
+  apply Finset.prod_le_one₀
   · intro j _; linarith [hs' j]
   · intro j _; linarith [hs j]
 
@@ -545,7 +549,7 @@ theorem effectiveSampleSize_single (s₀ nObs₀ : ℝ)
   have hvar_ne : 1 ^ 2 * (s₀ * (1 - s₀) / (nObs₀ + 2)) ≠ 0 := by
     rw [one_pow, one_mul]
     exact div_ne_zero (mul_ne_zero hs_ne hs1_ne) (by linarith)
-  rw [if_neg hvar_ne]
+  rw [ite_eq_right hvar_ne]
   field_simp
   ring
 

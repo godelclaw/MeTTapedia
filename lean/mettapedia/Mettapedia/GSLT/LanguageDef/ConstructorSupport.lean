@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Constructor support of instantiated equation schemas
@@ -10,6 +12,8 @@ the concrete matched term or the authored schema.  The predicate is generic:
 Cost later instantiates it with the declaration-derived non-principal
 continuation signature.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -197,7 +201,7 @@ mutual
         {elementType : TypeExpr} :
         allowed rule.label →
         rule ∈ language.terms →
-        rule.params =
+        rule.bareParams =
           [.simple parameterName (.collection collectionType elementType)] →
         ElementsHaveTypeWithConstructors language allowed free bound elements
           elementType →
@@ -243,7 +247,7 @@ end
 
 mutual
   /-- Forget constructor-fragment evidence and recover ordinary typing. -/
-  def HasTypeWithConstructors.toHasType
+  theorem HasTypeWithConstructors.toHasType
       {language : LanguageDef} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
@@ -264,7 +268,7 @@ mutual
         exact .collectionConstructor membership shape
           elements.toElementsHaveType
 
-  def ArgumentsHaveTypesWithConstructors.toArgumentsHaveTypes
+  theorem ArgumentsHaveTypesWithConstructors.toArgumentsHaveTypes
       {language : LanguageDef} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
@@ -277,7 +281,7 @@ mutual
         exact .cons representation parameterType argument.toHasType
           arguments.toArgumentsHaveTypes
 
-  def ElementsHaveTypeWithConstructors.toElementsHaveType
+  theorem ElementsHaveTypeWithConstructors.toElementsHaveType
       {language : LanguageDef} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
@@ -323,7 +327,7 @@ theorem hasTypeWithConstructors_collection_inversion
         elementType) ∨
     (∃ rule parameterName elementType,
       allowed rule.label ∧ rule ∈ language.terms ∧
-      rule.params =
+      rule.bareParams =
         [.simple parameterName (.collection collectionType elementType)] ∧
       type = .base rule.category ∧
       ElementsHaveTypeWithConstructors language allowed free bound elements
@@ -774,7 +778,7 @@ mutual
   sends every allowed source label into the target fragment. -/
   theorem constructorsWithin_mapPattern
       {sourceAllowed targetAllowed : String → Prop}
-      (symbols : PresentationSymbols)
+      (symbols : LanguageDefSymbolMap)
       (mapsAllowed : ∀ constructor,
         sourceAllowed constructor →
           targetAllowed (symbols.constructor constructor))
@@ -803,7 +807,7 @@ mutual
   /-- List companion to `constructorsWithin_mapPattern`. -/
   theorem constructorListWithin_mapPattern
       {sourceAllowed targetAllowed : String → Prop}
-      (symbols : PresentationSymbols)
+      (symbols : LanguageDefSymbolMap)
       {patterns : List Pattern}
       (supported : ConstructorListWithin sourceAllowed patterns)
       (inductionHypothesis : ∀ pattern ∈ patterns,
@@ -829,22 +833,22 @@ theorem constructorsWithin_liftBVars {allowed : String → Prop}
       split <;> exact trivial
   | hfvar name => simp [liftBVars]
   | happly constructor arguments inductionHypothesis =>
-      simp only [liftBVars, constructorsWithin_apply]
+      simp only [liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map, constructorsWithin_apply]
       exact ⟨supported.1, supported.2.map fun argument membership =>
         inductionHypothesis argument membership
           (supported.2.of_mem membership) cutoff⟩
   | hlambda binder body inductionHypothesis =>
-      simpa only [liftBVars, constructorsWithin_lambda] using
+      simpa only [liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map, constructorsWithin_lambda] using
         inductionHypothesis supported (cutoff + 1)
   | hmultiLambda arity binders body inductionHypothesis =>
-      simpa only [liftBVars, constructorsWithin_multiLambda] using
+      simpa only [liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map, constructorsWithin_multiLambda] using
         inductionHypothesis supported (cutoff + arity)
   | hsubst body replacement bodyInduction replacementInduction =>
-      simpa only [liftBVars, constructorsWithin_subst] using
+      simpa only [liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map, constructorsWithin_subst] using
         And.intro (bodyInduction supported.1 (cutoff + 1))
           (replacementInduction supported.2 cutoff)
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [liftBVars, constructorsWithin_collection]
+      simp only [liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map, constructorsWithin_collection]
       exact supported.map fun element membership =>
         inductionHypothesis element membership
           (supported.of_mem membership) cutoff
@@ -964,8 +968,23 @@ mutual
         exact matchRel_bindingsWithin body termSupported
     | multiLambda body =>
         exact matchRel_bindingsWithin body termSupported
-    | collection bag =>
+    | collection _ bag =>
         exact matchBagRel_bindingsWithin bag termSupported
+    | vector arguments =>
+        exact matchArgsRel_bindingsWithin arguments termSupported
+    | vectorRest prefixMatch merge =>
+        exact bindingsWithin_merge
+          (matchArgsRel_bindingsWithin prefixMatch (by
+            rw [constructorListWithin_iff_forall]
+            exact fun _ m => termSupported.of_mem (List.mem_of_mem_take m)))
+          (by
+            intro entry membership
+            simp only [List.mem_singleton] at membership
+            subst entry
+            change ConstructorListWithin allowed _
+            rw [constructorListWithin_iff_forall]
+            exact fun _ m => termSupported.of_mem (List.mem_of_mem_drop m))
+          merge
     | subst body replacement merge =>
         exact bindingsWithin_merge
           (matchRel_bindingsWithin body termSupported.1)

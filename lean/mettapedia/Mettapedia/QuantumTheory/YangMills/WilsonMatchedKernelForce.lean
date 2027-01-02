@@ -540,13 +540,62 @@ theorem integral_sq_le_of_local_source {ι : Type*} [Fintype ι]
 
 attribute [local fun_prop] Quaternion.continuous_im
 
+open SU2WilsonCoordinates (continuous_quaternion)
+
+private lemma continuous_path_rate {Ω : Type*} [TopologicalSpace Ω] {x y : Ω → SU2}
+    (hx : Continuous x) (hy : Continuous y) (b c : Vector) :
+    Continuous (fun w => pathRate (x w) (y w) b c) := by
+  have hf := continuous_quaternion.comp hx
+  have hg := continuous_quaternion.comp hy
+  have h := ((hf.mul_const (imaginary b)).mul hg).add ((hf.mul hg).mul_const (imaginary c))
+  exact h
+
+private lemma continuous_row_average {n : ℕ} (b : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) :
+    Continuous (fun X : Field (doubleIndex n) => average (rowRate X b l)) := by
+  have hr (i : PathIndex) : Continuous (fun X : Field (doubleIndex n) => rowRate X b l i) :=
+    continuous_path_rate (continuous_apply (firstEdge l i)) (continuous_apply (secondEdge l i))
+      (b (firstEdge l i)) (b (secondEdge l i))
+  have h := (continuous_finsetSum univ (fun i _ => hr i)).const_smul (1/16:ℝ)
+  exact h
+
+private lemma continuous_tangent_chord {Ω : Type*} [TopologicalSpace Ω] {x : Ω → SU2}
+    (hx : Continuous x) (v : SU2) : Continuous (fun w => tangentChord (x w) v) := by
+  have h := (Quaternion.continuous_im.comp
+    (continuous_quaternion.comp (hx.mul_const v⁻¹))).mul_const (quaternion v)
+  exact h
+
+private lemma continuous_kinetic_force {Ω : Type*} [TopologicalSpace Ω] {n : ℕ}
+    (s : ℝ) (R : Field n) (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector)
+    (l : Link 4 n) {V : Ω → Field n} {X : Ω → Field (doubleIndex n)} (hV : Continuous V) (hX : Continuous X) :
+    Continuous (fun w => rootedKineticForce s (V w) R (X w) a b l) := by
+  let Y := referenceLift R
+  let v := quaternion (R l)*imaginary (a l)
+  let r := rowRate Y b l
+  have hc (e : Link 4 (doubleIndex n)) := continuous_tangent_chord ((continuous_apply e).comp hX) (Y e)
+  have hp (i : PathIndex) := ((hc (firstEdge l i)).mul_const (quaternion (Y (secondEdge l i)))).add
+    ((hc (secondEdge l i)).const_mul (quaternion (Y (firstEdge l i))))
+  have hm := (continuous_finsetSum univ (fun i _ => hp i)).const_smul (1/16:ℝ)
+  have hh := (continuous_tangent_chord ((continuous_apply l).comp hV) (R l)).sub hm
+  have hL := (hh.inner (continuous_const (y := v - average r)) (𝕜 := ℝ)).const_mul s
+  have hR := continuous_finsetSum univ fun i _ =>
+    ((hp i).sub hm).inner (continuous_const (y := r i)) (𝕜 := ℝ)
+  have h := hL.add ((hR.const_mul (1/16:ℝ)).const_mul (coefficient s))
+  exact h
+
 private theorem continuous_rowForce_error {n : ℕ} (s : ℝ) (R : Field n)
     (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) :
     Continuous (fun p : Field n × Field (doubleIndex n) =>
       rootedForceCore s p.1 p.2 a b l-rootedKineticForce s p.1 R p.2 a b l) := by
-  unfold rootedForceCore rootedKineticForce kineticRowForce rowRate SU2WilsonAveragedCurvature.average pathRate pathChord
-    tangentChord relativeScore
-  fun_prop
+  let P := Field n × Field (doubleIndex n)
+  have hV : Continuous (fun p : P => p.1) := continuous_fst
+  have hX : Continuous (fun p : P => p.2) := continuous_snd
+  have hv := continuous_quaternion.comp ((continuous_apply l).comp hV)
+  have hm := (SU2WilsonAveragedPaths.continuous_mean l).comp hX
+  have hr := (continuous_row_average b l).comp hX
+  have hL := (((hv.sub hm).inner ((hv.mul_const (imaginary (a l))).sub hr) (𝕜 := ℝ)).const_mul s).sub
+    ((hm.inner hr (𝕜 := ℝ)).const_mul (coefficient s))
+  have h := hL.sub (continuous_kinetic_force s R a b l hV hX)
+  exact h
 
 /-- A local exponential source on at most thirty-three roots pays the
 quadratic comparison error in the exact nonradial force. The retained
@@ -715,8 +764,9 @@ theorem hasDerivAt_incomingPinScore {n : ℕ} (s : ℝ) (V : Field n) (X : Field
 @[fun_prop] theorem continuous_pinForceContact {n : ℕ} (s : ℝ) (V : Field n)
     (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) :
     Continuous (fun X : Field (doubleIndex n) => pinForceContact s V X a b l) := by
-  unfold pinForceContact rowRate SU2WilsonAveragedCurvature.average pathRate
-  fun_prop
+  have h := ((continuous_const (y := quaternion (V l)*imaginary (a l))).inner
+    (continuous_row_average b l) (𝕜 := ℝ)).const_mul (-s)
+  exact h
 
 private theorem inner_rightVelocity_self (v : SU2) (a : Vector) :
     ⟪quaternion v*imaginary a,quaternion v⟫_ℝ=0 := by
@@ -819,9 +869,10 @@ theorem pinned_curved_pinForceRow_mean_sq (n : ℕ) {β uV uP : ℝ}
     exact (continuous_rootedSection n V).comp hcoord
   have hF : Continuous (fun U : Field (doubleIndex n) =>
       pinForceRow s V U a l-rootedKineticForce s V V U a 0 l) := by
-    unfold pinForceRow rootedKineticForce kineticRowForce rowRate SU2WilsonAveragedCurvature.average
-      pathRate pathChord tangentChord relativeScore
-    fun_prop
+    have hL := ((continuous_const (y := quaternion (V l)*imaginary (a l))).inner
+      (SU2WilsonAveragedPaths.continuous_mean l) (𝕜 := ℝ)).const_mul (-s)
+    have h := hL.sub (continuous_kinetic_force s V a 0 l (continuous_const (y := V)) continuous_id)
+    exact h
   have hf : Continuous f := by
     have h := hF.comp hcont
     simpa only [f,Function.comp_def] using h
@@ -910,8 +961,10 @@ private theorem integral_pinForceContact_sub_le_of_path {n : ℕ} {Ω : Type*}
     apply hi
     have hf := (continuous_apply (firstEdge l i)).comp hX
     have hg := (continuous_apply (secondEdge l i)).comp hX
-    unfold G rowRate pathRate
-    fun_prop
+    have hp := continuous_path_rate hf hg (b (firstEdge l i)) (b (secondEdge l i))
+    have h := (continuous_const (y := quaternion (V l)*imaginary (a l))).inner
+      (hp.sub (continuous_const (y := rowRate R b l i))) (𝕜 := ℝ)
+    exact h
   have hrow (l : Link 4 n) : |∫ w,C l w ∂μ| ≤ (s*A/16)*‖a l‖*rowSpeed b l := by
     have he (w : Ω) : C l w = (-s/16)*∑ i,G l i w := by
       unfold C pinForceContact
@@ -953,7 +1006,10 @@ private theorem abs_integral_inner_pathRate_sub_le {Ω : Type*} [TopologicalSpac
   let X (w : Ω) := ‖quaternion (x w)-quaternion x₀‖
   let Y (w : Ω) := ‖quaternion (y w)-quaternion y₀‖
   let B := ‖u‖*(‖b‖+‖c‖)
-  have hF : Continuous F := by unfold F pathRate; fun_prop
+  have hF : Continuous F := by
+    have h := (continuous_const (y := u)).inner
+      ((continuous_path_rate hx hy b c).sub (continuous_const (y := pathRate x₀ y₀ b c))) (𝕜 := ℝ)
+    exact h
   have hX : Continuous X := by unfold X; fun_prop
   have hY : Continuous Y := by unfold Y; fun_prop
   have hi {f : Ω → ℝ} (hf : Continuous f) : Integrable f μ :=
@@ -1080,7 +1136,8 @@ private theorem integral_fixedLaw_identity_conjugate (n j : ℕ) (β α : ℝ) (
     (F : C(NoiseConfig n j,ℝ)) :
     (∫ w,F (fun i => g*w i*g⁻¹) ∂fixedLaw n j β α 1) =
       ∫ w,F w ∂fixedLaw n j β α 1 := by
-  let T : C(NoiseConfig n j,NoiseConfig n j) := ⟨fun w i => g*w i*g⁻¹,by fun_prop⟩
+  let T : C(NoiseConfig n j,NoiseConfig n j) := ⟨fun w i => g*w i*g⁻¹, by
+    exact continuous_pi fun i => (continuous_const.mul (continuous_apply i)).mul continuous_const⟩
   let W := fixedWeight n j β α 1
   have hW (w : NoiseConfig n j) : W (T w) = W w := by
     change Real.exp (-fixedCost n j β α 1 (fun i => g*w i*g⁻¹)) =
@@ -1132,7 +1189,8 @@ private theorem integral_identity_pathRateLinear (n j : ℕ) (β α : ℝ)
     (SU2WilsonCoordinates.continuous_quaternion.comp ((continuous_apply k).comp hc)).sub continuous_const
   have hF : Continuous F := continuous_const.inner
     (L.continuous_of_finiteDimensional.comp ((hd f).prodMk (hd g)))
-  have hT (i : Fin 3) : Continuous (T i) := by unfold T; fun_prop
+  have hT (i : Fin 3) : Continuous (T i) := by
+    exact continuous_pi fun k => (continuous_const.mul (continuous_apply k)).mul continuous_const
   have hsym (i : Fin 3) : (∫ w,F (T i w) ∂μ) = ∫ w,F w ∂μ :=
     integral_fixedLaw_identity_conjugate n j β α (axisGroup i) ⟨F,hF⟩
   have hrot (i : Fin 3) (w : NoiseConfig n j) (k : Link 4 (doubleIndex n)) :
@@ -1189,7 +1247,9 @@ private theorem abs_integral_inner_pathRate_identity_le {Ω : Type*} [Topologica
   let L (w : Ω) := pathRateLinear b c (d w,e w)
   let R (w : Ω) := pathRateLinear b c (realPart (d w),realPart (e w))
   let B := ‖b‖+‖c‖
-  have hF : Continuous F := by unfold F pathRate; fun_prop
+  have hF : Continuous F := by
+    have h := (continuous_path_rate hx hy b c).sub (continuous_const (y := pathRate 1 1 b c))
+    exact h
   have hd : Continuous d := by unfold d; fun_prop
   have he : Continuous e := by unfold e; fun_prop
   have hL : Continuous L := (pathRateLinear b c).continuous_of_finiteDimensional.comp (hd.prodMk he)
@@ -1289,11 +1349,9 @@ def rootedRadialForce {n : ℕ} (s : ℝ) (X : Field (doubleIndex n))
 @[fun_prop] theorem continuous_rootedRadialForce {n : ℕ} (s : ℝ)
     (b : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) :
     Continuous (fun X : Field (doubleIndex n) => rootedRadialForce s X b l) := by
-  unfold rootedRadialForce
-  apply ((WilsonFiniteKernelExtraction.contDiff_remainder s 1).continuous_fderiv (by norm_num)).comp
-    (SU2WilsonAveragedPaths.continuous_mean l) |>.clm_apply
-  unfold SU2WilsonAveragedCurvature.average rowRate pathRate
-  fun_prop
+  have h := (((WilsonFiniteKernelExtraction.contDiff_remainder s 1).continuous_fderiv (by norm_num)).comp
+    (SU2WilsonAveragedPaths.continuous_mean l)).clm_apply (continuous_row_average b l)
+  exact h
 
 theorem rootedRadialForce_eq_deriv {n : ℕ} (s : ℝ) (X : Field (doubleIndex n))
     (hX : gaugeFix X = X) (b : Link 4 (doubleIndex n) → Vector)

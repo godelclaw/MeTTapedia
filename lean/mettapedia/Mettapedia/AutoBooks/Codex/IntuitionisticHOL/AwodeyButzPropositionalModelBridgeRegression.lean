@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalModelBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.LowerBoundExtensionRegression
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalModelBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.LowerBoundExtensionRegression
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -111,11 +115,12 @@ theorem semilocalTruth_topConjTop_of_derivable :
   exact SimplePropFormula.semilocalTruth_of_closed_derivable
     (M := model) (φ := topConjTop) derivable_topConjTop emptyEnv emptyEnv_isGlobal
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem semilocalTruth_propSelfImp (p : Prop) :
     SimplePropFormula.semilocalTruth model (propEnv p) propSelfImp = (p → p) := by
-  simp [propSelfImp, propSelfFormula, propEnv,
-    SemilocalModel.formulaTruth, SemilocalModel.eval, model]
+  rw [SimplePropFormula.semilocalTruth_toFormula]
+  simp [propSelfImp, propSelfFormula, propEnv, SimplePropFormula.toFormula,
+    SimpleTerm.toTerm, SemilocalModel.formulaTruth, SemilocalModel.eval, model]
+  exact fun h => h
 
 theorem semilocalTruth_propSelfImp_top (p : Prop) :
     SimplePropFormula.semilocalTruth model (propEnv p) propSelfImp = ⊤ := by

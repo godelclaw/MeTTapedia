@@ -1,7 +1,9 @@
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Classic PLN Truth Functions Linked to BinaryEvidence Algebra
@@ -36,10 +38,12 @@ The truth functions are CORRECT (under their implicit side conditions)
 but LOSSY (they discard evidence shape).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.TruthValues.PLNClassicTruthFunctions
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision

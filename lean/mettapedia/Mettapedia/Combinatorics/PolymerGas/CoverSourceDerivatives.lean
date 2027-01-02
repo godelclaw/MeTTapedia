@@ -274,7 +274,7 @@ theorem jetMass_le {v : K → E} {C : ℝ} {f : E → ℝ} (hv : ∀ j, ‖v j�
     rw [← Real.norm_eq_abs]
     refine ((iteratedFDeriv ℝ S.card f x).le_opNorm _).trans ?_
     refine (mul_le_of_le_one_right (norm_nonneg _) ?_).trans (hf _ S.card_le_univ)
-    exact prod_le_one (fun _ _ => norm_nonneg _) (fun _ _ => hv _)
+    exact prod_le_one₀ (fun _ _ => norm_nonneg _) (fun _ _ => hv _)
   · simp [Fintype.card_finset]
 
 end SubsetExpansion
@@ -483,7 +483,7 @@ private theorem truncate_majorizes {v : K → E} {f : E → ℝ} {M : ℕ → �
       rw [← Real.norm_eq_abs]
       refine lt_of_le_of_lt ((iteratedFDeriv ℝ S.card f x).le_opNorm _) ?_
       refine lt_of_le_of_lt (mul_le_of_le_one_right (norm_nonneg _) ?_) (hM _ hs)
-      exact prod_le_one (fun _ _ => norm_nonneg _) (fun _ _ => hv _)
+      exact prod_le_one₀ (fun _ _ => norm_nonneg _) (fun _ _ => hv _)
     filter_upwards [hh.eventually
       (gt_mem_nhds (mul_lt_mul_of_pos_left hb (pow_pos hr S.card)))] with h ht
     simpa only [truncate, coefficient_zeta, localBudget, hs, ite_true] using ht.le

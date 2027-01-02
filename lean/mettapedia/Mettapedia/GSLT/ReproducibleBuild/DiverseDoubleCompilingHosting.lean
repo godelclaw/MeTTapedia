@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
-import Mettapedia.GSLT.ReproducibleBuild.Hosting
+module
+
+public import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
+public import Mettapedia.GSLT.ReproducibleBuild.Hosting
 
 /-!
 # Diverse double-compiling at a GSLT hosting boundary
@@ -14,12 +16,15 @@ instance.  The complete compiler-source and two-stage Wheeler premises remain
 separate obligations.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompilingHosting
 
-open Mettapedia.GSLT.LanguageDef.AuthoredGSLTHosting
-open Mettapedia.GSLT.LanguageDef.NIKObservedRefinement
+open Mettapedia.GSLT.LanguageDef.GSLTHosting
+open Mettapedia.GSLT.LanguageDef.ObservationRefinement
 open Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
 
 /-- Exact DDC equality transports an actually witnessed source production
@@ -61,15 +66,15 @@ its actual forward path map is non-injective. -/
 theorem result_transport_does_not_imply_proof_fibre_fidelity :
     (forall value,
       ProducesObservation
-          Mettapedia.GSLT.LanguageDef.NIKObservedRefinement.FusionCanary.targetObserved
-          (Mettapedia.GSLT.LanguageDef.AuthoredGSLTHosting.FusionCanary.hosting.compile
+          Mettapedia.GSLT.LanguageDef.ObservationRefinement.FusionCanary.targetObserved
+          (Mettapedia.GSLT.LanguageDef.GSLTHosting.FusionCanary.hosting.compile
             (false, true)) value <->
         ProducesObservation
-          Mettapedia.GSLT.LanguageDef.NIKObservedRefinement.FusionCanary.sourceObserved
+          Mettapedia.GSLT.LanguageDef.ObservationRefinement.FusionCanary.sourceObserved
           (false, true) value) /\
       Not (Function.Injective
         (mapObservationFibre
-          Mettapedia.GSLT.LanguageDef.NIKObservedRefinement.FusionCanary.observedFusion
+          Mettapedia.GSLT.LanguageDef.ObservationRefinement.FusionCanary.observedFusion
           (initial := (false, true)) (value := true))) :=
   Mettapedia.GSLT.ReproducibleBuild.Hosting.Canary.behavioral_result_exact_but_forward_fibre_not_injective
 

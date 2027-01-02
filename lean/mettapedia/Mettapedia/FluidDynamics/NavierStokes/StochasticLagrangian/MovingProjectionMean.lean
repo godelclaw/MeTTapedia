@@ -49,6 +49,28 @@ theorem continuous_density (ν : ℝ) (hν : 0 < ν) (κ : Y → ℝ)
     RegularizedProjection.residual RegularizedProjection.coefficient
   fun_prop (disch := intro z; have hz := hκ z.1; positivity)
 
+private theorem continuous_rate_components {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {ν : ℝ} (hν : 0 < ν)
+    {κ dκ : Y → ℝ} (hκ : ∀ y, 0 < κ y) (hk : Continuous κ) (hd : Continuous dκ)
+    {a b v w : Y → E} (ha : Continuous a) (hb : Continuous b)
+    (hv : Continuous v) (hw : Continuous w) :
+    Continuous (fun z ↦ ‖a z‖ ^ 6 * ⟪a z, v z⟫ -
+      3 / κ z * weightedRate (ν ^ 2 * κ z ^ 2 / 3) (a z) (b z) (v z) (w z) +
+      scaleRate ν (κ z) (dκ z) (a z) (b z)) := by
+  let δ z := ν ^ 2 * κ z ^ 2 / 3
+  have hδ : Continuous δ := by unfold δ; fun_prop
+  have hc : Continuous (fun z ↦ RegularizedProjection.coefficient (δ z) (a z) (b z)) := by
+    unfold RegularizedProjection.coefficient
+    have hne (z : Y) : δ z + ‖a z‖ ^ 2 ≠ 0 := by
+      unfold δ
+      have := hκ z
+      positivity
+    exact (ha.inner hb).div (hδ.add (ha.norm.pow 2)) hne
+  have hr : Continuous (fun z ↦ RegularizedProjection.residual (δ z) (a z) (b z)) :=
+    hb.sub (hc.smul ha)
+  unfold scaleRate weightedRate RegularizedProjectionParabolic.energyRate RegularizedProjection.energy
+  fun_prop (disch := intro z; have := hκ z; positivity)
+
 theorem continuous_rate (ν : ℝ) (hν : 0 < ν) (κ dκ : Y → ℝ)
     (hκ : ∀ y, 0 < κ y) (hk : Continuous κ) (hdk : Continuous dκ)
     (P : Finset Wavevector) (u v : Y → FourierVelocity)
@@ -64,10 +86,8 @@ theorem continuous_rate (ν : ℝ) (hν : 0 < ν) (κ dκ : Y → ℝ)
     (fun y ↦ fourierCurl_eq_zero P _ (ht y)) (fun q hq ↦ continuous_curl_component v q (hv q hq))
   have hk' : Continuous (fun z : Y × T3 ↦ κ z.1) := hk.comp continuous_fst
   have hdk' : Continuous (fun z : Y × T3 ↦ dκ z.1) := hdk.comp continuous_fst
-  unfold movingRate correctedDensityRate densityRate scaleDensity scaleRate weightedRate
-    RegularizedProjectionParabolic.energyRate RegularizedProjection.energy
-    RegularizedProjection.residual RegularizedProjection.coefficient
-  fun_prop (disch := intro z; have hz := hκ z.1; positivity)
+  have h := continuous_rate_components hν (fun z : Y × T3 ↦ hκ z.1) hk' hdk' ha hb hf hg
+  exact h
 
 end Continuity
 

@@ -1,22 +1,20 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierCanary
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsFin
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyITVBridgeFin
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierWorkedExamplesFin
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismCanaryFin
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierCanary
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsFin
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyITVBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierWorkedExamples
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismCanary
 
 /-!
 # Chapter 11 Finite/Counting Regression Target
 
 Single-entry build target for the finite/counting Chapter-11 quantifier semantics,
-ITV bridge, worked examples, and fuzzy syllogism canaries.
-
-Build command:
-
-```bash
-cd lean/mettapedia
-lake build Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierRegression
-```
+ITV bridge, worked examples, and fuzzy syllogism canaries:
+`lake build Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierRegression`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

@@ -53,7 +53,7 @@ private lemma ci {f : SU2 → ℝ} (hf : Continuous f) : Integrable f volume :=
   CompactTransferGap.IntegralKernel.integrable_continuous_fun _ hf
 
 @[fun_prop] private lemma continuous_rho_fixed (s : ℝ) (q : ℍ) : Continuous (rho s q) :=
-  continuous_rho.comp ((continuous_const.prodMk continuous_const).prodMk continuous_id)
+  (weight s q).continuous.div_const (Z s q)
 
 lemma radial_ward (s : ℝ) :
     s*(radialZ s 1-radialSecondMoment s 1)=3*radialMoment s 1 := by
@@ -449,7 +449,11 @@ lemma centerRate_bounds {n : ℕ} (p : Plaquette 4 n) (U : Field (doubleIndex n)
       _=8:=by norm_num
 
 def thermalReference {n : ℕ} (p : Plaquette 4 n) (s : ℝ) : C(Field (doubleIndex n),ℝ):=
-  ⟨fun U=>1-clipTrace p U+(3/(2*s))*centerRate p U*clipTrace p U,by fun_prop⟩
+  ⟨fun U=>1-clipTrace p U+(3/(2*s))*centerRate p U*clipTrace p U,by
+    have hc := continuous_clipTrace p
+    have h := ((continuous_const (y := (1 : ℝ))).sub hc).add
+      (((continuous_const (y := 3/(2*s))).mul (continuous_centerRate p)).mul hc)
+    exact h⟩
 
 def forwardPlaquette {n : ℕ} (p : Plaquette 4 n) (s : ℝ) : C(Field (doubleIndex n),ℝ):=
   ⟨fun U=>∫V : Field n,density n s (V,U)*SU2WilsonAssembly.ScaleTwo.plaquetteAction p V,by
@@ -463,14 +467,18 @@ lemma forwardPlaquette_eq {n : ℕ} (p : Plaquette 4 n) (s : ℝ) (U : Field (do
     forwardPlaquette p s U=1-
       (product4 (oriented (fun i=>meanQ s (mean U (linkAt p i))))).re:=by
   have h:=forward_holonomy_mean s U p
-  have hm:=realCLM.integral_comp_comm (qci (forwardLaw s (mean U))
-    (by unfold holonomy;fun_prop : Continuous (fun V : Field n=>quaternion (holonomy (fun i=>V (linkAt p i))))))
+  have hq : Continuous (fun V : Field n=>quaternion (holonomy (fun i=>V (linkAt p i)))) := by
+    unfold holonomy
+    fun_prop
+  have hre : Continuous (fun V : Field n=> (quaternion (holonomy (fun i=>V (linkAt p i)))).re) :=
+    Quaternion.continuous_re.comp hq
+  have hm:=realCLM.integral_comp_comm (qci (forwardLaw s (mean U)) hq)
   simp only [realCLM_apply] at hm
   have he : (∫V : Field n,SU2WilsonAssembly.ScaleTwo.plaquetteAction p V ∂forwardLaw s (mean U))=
       1-(product4 (oriented (fun i=>meanQ s (mean U (linkAt p i))))).re:=by
     simp only [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply,potential_eq,scalar_eq_quaternion_re]
     rw [integral_sub (integrable_const _) (CompactTransferGap.IntegralKernel.integrable_continuous_fun
-      (forwardLaw s (mean U)) (by fun_prop)),integral_const,probReal_univ,smul_eq_mul,one_mul,hm,h]
+      (forwardLaw s (mean U)) hre),integral_const,probReal_univ,smul_eq_mul,one_mul,hm,h]
   rw [integral_forwardLaw] at he
   exact he
 

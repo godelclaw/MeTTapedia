@@ -1,10 +1,12 @@
-import Mettapedia.CategoryTheory.DeFinettiLimitConePackage
-import Mettapedia.CategoryTheory.DeFinettiPermutationCone
-import Mathlib.CategoryTheory.SingleObj
-import Mathlib.CategoryTheory.Limits.Cones
-import Mathlib.CategoryTheory.Limits.IsLimit
-import Mathlib.CategoryTheory.Limits.HasLimits
-import Mathlib.GroupTheory.Perm.Basic
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiLimitConePackage
+public import Mettapedia.CategoryTheory.DeFinettiPermutationCone
+public import Mathlib.CategoryTheory.SingleObj
+public import Mathlib.CategoryTheory.Limits.Cones
+public import Mathlib.CategoryTheory.Limits.IsLimit
+public import Mathlib.CategoryTheory.Limits.HasLimits
+public import Mathlib.GroupTheory.Perm.Basic
 
 /-!
 # Per-`n` Diagram and Cone API for Categorical de Finetti
@@ -18,6 +20,8 @@ This file introduces a lightweight, per-`n` permutation diagram interface:
 No quantitative rates are introduced here.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 noncomputable section
@@ -25,10 +29,10 @@ noncomputable section
 namespace Mettapedia.CategoryTheory
 
 open MeasureTheory
-open ProbabilityTheory
+open _root_.Mettapedia.ProbabilityTheory
 open Mettapedia.ProbabilityTheory.Exchangeability
 open Mettapedia.ProbabilityTheory.HigherOrderProbability
-open CategoryTheory
+open _root_.Mettapedia.CategoryTheory
 open CategoryTheory.Limits
 
 variable {Y Ω : Type*} [MeasurableSpace Y] [MeasurableSpace Ω]

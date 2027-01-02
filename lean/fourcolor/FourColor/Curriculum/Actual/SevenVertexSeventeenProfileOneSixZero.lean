@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.Matching
 import FourColor.Curriculum.Actual.SevenVertexSeventeenComplement
 
@@ -33,7 +33,7 @@ theorem SimpleGraph.top_isPerfectMatching_of_isRegularOfDegree_one
     rw [← SimpleGraph.Subgraph.degree_spanningCoe
       (G' := (⊤ : SimpleGraph.Subgraph G)) (v := v)]
     simpa [SimpleGraph.Subgraph.spanningCoe_top] using hdeg
-  exact (SimpleGraph.Subgraph.degree_eq_one_iff_unique_adj
+  exact (SimpleGraph.Subgraph.degree_eq_one_iff_existsUnique_adj
     (G' := (⊤ : SimpleGraph.Subgraph G)) (v := v)).mp hsubdeg
 
 end MatchingHelpers
@@ -132,9 +132,9 @@ theorem IsIncidenceCriticalNonColorable.exists_distinct_compl_adj_card_four_and_
     rw [← SimpleGraph.Subgraph.degree_spanningCoe (G' := M) (v := w)]
     simpa [M, SimpleGraph.Subgraph.spanningCoe_top] using hw1
   have hv_unique : ∃! x : V, M.Adj v x := by
-    exact (SimpleGraph.Subgraph.degree_eq_one_iff_unique_adj (G' := M) (v := v)).mp hvMdeg
+    exact (SimpleGraph.Subgraph.degree_eq_one_iff_existsUnique_adj (G' := M) (v := v)).mp hvMdeg
   have hw_unique : ∃! x : V, M.Adj w x := by
-    exact (SimpleGraph.Subgraph.degree_eq_one_iff_unique_adj (G' := M) (v := w)).mp hwMdeg
+    exact (SimpleGraph.Subgraph.degree_eq_one_iff_existsUnique_adj (G' := M) (v := w)).mp hwMdeg
   rcases hv_unique with ⟨xv, hxv_adj, hxv_unique⟩
   rcases hw_unique with ⟨xw, hxw_adj, hxw_unique⟩
   have hxv_eq_u : xv = u := by

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Linear two-task continual learning
@@ -9,6 +11,8 @@ operators.  Sequential reuse is separately measured by the failure of two
 successive task steps to equal one additive joint step; it can be nonzero even
 when the curvatures commute.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -189,7 +193,6 @@ noncomputable def obliqueSecondTask : QuadraticTask (Fin 2) where
 noncomputable def obliqueParameter : Fin 2 → ℝ :=
   fun i => if i.val = 0 then 0 else 1
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Oblique task subspaces have a nonzero curvature commutator and path
 dependence: the two update orders disagree. -/
 theorem obliqueTasks_curvature_interference :
@@ -201,8 +204,12 @@ theorem obliqueTasks_curvature_interference :
   constructor
   · intro h
     have hij := congrFun (congrFun h (0 : Fin 2)) (1 : Fin 2)
-    norm_num [curvatureCommutator, obliqueFirstTask, obliqueSecondTask,
-      Matrix.mul_apply, Fin.sum_univ_two] at hij
+    change (obliqueSecondTask.curvature * obliqueFirstTask.curvature :
+      Matrix (Fin 2) (Fin 2) ℝ) 0 1 -
+      (obliqueFirstTask.curvature * obliqueSecondTask.curvature :
+      Matrix (Fin 2) (Fin 2) ℝ) 0 1 = 0 at hij
+    simp only [Matrix.mul_apply] at hij
+    norm_num [obliqueFirstTask, obliqueSecondTask, Fin.sum_univ_two] at hij
   · intro h
     have hi := congrFun h (0 : Fin 2)
     norm_num [sequentialTwoTaskUpdate, QuadraticTask.update,

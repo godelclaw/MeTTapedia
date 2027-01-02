@@ -84,12 +84,15 @@ theorem integral_cross_increment_eq_background_increment
       ((hg.comp continuous_fst).prodMk (hq.comp continuous_snd))).inner hKg
   have hAz (x : T3) : (∫ y : T3, A x y) = 0 :=
     integral_inner_cross_increment_eq_zero K hK hmean g hg hconv x (q x)
-  have hAi (x : T3) : Integrable (A x) :=
-    integrable_of_continuous (hA.comp (continuous_const.prodMk continuous_id))
-  have hBi (x : T3) : Integrable (B x) :=
-    integrable_of_continuous (hB.comp (continuous_const.prodMk continuous_id))
-  have hCi (x : T3) : Integrable (C x) :=
-    integrable_of_continuous (hC.comp (continuous_const.prodMk continuous_id))
+  have hAi (x : T3) : Integrable (A x) := by
+    have hc := hA.comp ((continuous_const (y := x)).prodMk continuous_id)
+    exact integrable_of_continuous hc
+  have hBi (x : T3) : Integrable (B x) := by
+    have hc := hB.comp ((continuous_const (y := x)).prodMk continuous_id)
+    exact integrable_of_continuous hc
+  have hCi (x : T3) : Integrable (C x) := by
+    have hc := hC.comp ((continuous_const (y := x)).prodMk continuous_id)
+    exact integrable_of_continuous hc
   have hswap (x y : T3) : B y x = -C x y := by
     dsimp [B, C]
     rw [show y - x = -(x - y) by abel, heven,

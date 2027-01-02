@@ -190,8 +190,8 @@ theorem exists_root_walk (f : OrbitFace data.toRotationSystem) :
       p.length = (orbitFaceDualGraph data).dist f root := by
   have aux : ∀ n, ∀ f, T.rank f = n → ∃ p : T.faceGraph.Walk f root, p.length = n := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       intro f hrank
       by_cases hf : f = root
       · subst f

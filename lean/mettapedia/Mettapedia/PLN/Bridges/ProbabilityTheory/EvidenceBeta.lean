@@ -1,10 +1,14 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.ProbabilityTheory.Exchangeability.Core
-import Mettapedia.PLN.Evidence.EvidenceCounts
-import Mettapedia.ProbabilityTheory.Distributions.BetaBernoulli
-import Mathlib.Probability.CDF
-import Mathlib.Algebra.Order.Floor.Semiring
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.ProbabilityTheory.Exchangeability.Core
+public import Mettapedia.PLN.Evidence.EvidenceCounts
+public import Mettapedia.ProbabilityTheory.Distributions.BetaBernoulli
+public import Mathlib.Probability.CDF
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 
 /-!
 # BinaryEvidence-Beta Bridge
@@ -37,14 +41,16 @@ PLN BinaryEvidence (k, m) captures exactly the sufficient statistic, and:
 
 - de Finetti's representation theorem (Exchangeability.lean)
 - Beta-Bernoulli conjugacy (BetaBernoulli.lean)
-- PLN BinaryEvidence quantale (EvidenceQuantale.lean)
+- PLN BinaryEvidence quantale (BinaryEvidence.lean)
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 open Mettapedia.ProbabilityTheory.Exchangeability
 open Mettapedia.ProbabilityTheory
@@ -507,11 +513,9 @@ section Counterexample
 
 open scoped BigOperators
 
--- A two-point mixture prior on θ ∈ [0,1] induces the predictor:
---   p(k) = (Σᵢ wᵢ θᵢ^{k+1} (1-θᵢ)^{n-k}) / (Σᵢ wᵢ θᵢ^{k} (1-θᵢ)^{n-k})
--- for any particular length-n sequence with k ones.
-
-private noncomputable def mixPred_n2 (k : ℕ) : ℝ :=
+/-- Predict the next success after `k` successes in two Bernoulli trials.
+The prior puts mass `1/3` on rate `1/4` and mass `2/3` on rate `3/4`. -/
+noncomputable def twoPointExchangeableMixturePredictorN2 (k : ℕ) : ℝ :=
   let w1 : ℝ := (1 / 3 : ℝ)
   let w2 : ℝ := (2 / 3 : ℝ)
   let θ1 : ℝ := (1 / 4 : ℝ)
@@ -520,71 +524,17 @@ private noncomputable def mixPred_n2 (k : ℕ) : ℝ :=
   (w1 * θ1 ^ (k + 1) * (1 - θ1) ^ (n - k) + w2 * θ2 ^ (k + 1) * (1 - θ2) ^ (n - k)) /
     (w1 * θ1 ^ k * (1 - θ1) ^ (n - k) + w2 * θ2 ^ k * (1 - θ2) ^ (n - k))
 
-private theorem mixPred_n2_eval :
-    mixPred_n2 0 = (15 / 44 : ℝ) ∧ mixPred_n2 1 = (7 / 12 : ℝ) ∧ mixPred_n2 2 = (55 / 76 : ℝ) := by
-  constructor
-  · simp [mixPred_n2]
-    norm_num
-  constructor
-  · simp [mixPred_n2]
-    norm_num
-  · simp [mixPred_n2]
-    norm_num
-
-/-- A Beta posterior predictive at fixed `n` is affine in `k`.  In particular, for `n = 2`
-it always satisfies `2*p(1) = p(0) + p(2)`. -/
-private theorem beta_affine_constraint_n2 (α β : ℝ) :
-    (2 : ℝ) * ((1 + α) / (2 + α + β)) = (α / (2 + α + β)) + ((2 + α) / (2 + α + β)) := by
-  ring_nf
-
-/-- **Counterexample**: a two-point exchangeable mixture prior yields a predictor that is not
-Beta(α,β) for any α,β.  (Witnessed at `n = 2` by failure of the affine constraint.) -/
-theorem not_beta_from_exchangeability_example :
-    ¬ ∃ α β : ℝ, mixPred_n2 0 = (α / (2 + α + β)) ∧
-      mixPred_n2 1 = ((1 + α) / (2 + α + β)) ∧
-      mixPred_n2 2 = ((2 + α) / (2 + α + β)) := by
-  intro h
-  rcases h with ⟨α, β, h0, h1, h2⟩
-  have hm0 : mixPred_n2 0 = (15 / 44 : ℝ) := (mixPred_n2_eval).1
-  have hm1 : mixPred_n2 1 = (7 / 12 : ℝ) := (mixPred_n2_eval).2.1
-  have hm2 : mixPred_n2 2 = (55 / 76 : ℝ) := (mixPred_n2_eval).2.2
-  -- Substitute the explicit values and derive the affine constraint failure:
-  -- for Beta predictors, `2*p(1) = p(0) + p(2)`, but our mixture violates it.
-  have hBeta : (2 : ℝ) * mixPred_n2 1 = mixPred_n2 0 + mixPred_n2 2 := by
-    -- Use the assumed Beta form and the affine constraint.
-    have hadd := beta_affine_constraint_n2 α β
-    calc
-      (2 : ℝ) * mixPred_n2 1
-          = (2 : ℝ) * ((1 + α) / (2 + α + β)) := by simp [h1]
-      _ = (α / (2 + α + β)) + ((2 + α) / (2 + α + β)) := hadd
-      _ = mixPred_n2 0 + mixPred_n2 2 := by simp [h0, h2, add_comm, add_left_comm]
-  -- But the explicit values violate the affine constraint.
-  have hcontra : (2 : ℝ) * mixPred_n2 1 ≠ mixPred_n2 0 + mixPred_n2 2 := by
-    -- Reduce to numeric inequality.
-    -- Use `mixPred_n2_eval` to rewrite.
-    simp [hm0, hm1, hm2]
-    norm_num
-  exact hcontra (by simpa [add_assoc, add_comm, add_left_comm] using hBeta)
-
-/-- Public name for the two-point exchangeable mixture predictor used in the
-Beta-subfamily boundary theorem.
-
-It is count-based, hence exchangeable in the de-Finetti sense, but it is not a
-Beta posterior-predictive family. -/
-noncomputable def twoPointExchangeableMixturePredictorN2 (k : ℕ) : ℝ :=
-  mixPred_n2 k
-
 @[simp] theorem twoPointExchangeableMixturePredictorN2_zero :
     twoPointExchangeableMixturePredictorN2 0 = (15 / 44 : ℝ) := by
-  simpa [twoPointExchangeableMixturePredictorN2] using (mixPred_n2_eval).1
+  norm_num [twoPointExchangeableMixturePredictorN2]
 
 @[simp] theorem twoPointExchangeableMixturePredictorN2_one :
     twoPointExchangeableMixturePredictorN2 1 = (7 / 12 : ℝ) := by
-  simpa [twoPointExchangeableMixturePredictorN2] using (mixPred_n2_eval).2.1
+  norm_num [twoPointExchangeableMixturePredictorN2]
 
 @[simp] theorem twoPointExchangeableMixturePredictorN2_two :
     twoPointExchangeableMixturePredictorN2 2 = (55 / 76 : ℝ) := by
-  simpa [twoPointExchangeableMixturePredictorN2] using (mixPred_n2_eval).2.2
+  norm_num [twoPointExchangeableMixturePredictorN2]
 
 /-- The explicit count-triple for the two-point mixture predictor. -/
 theorem twoPointExchangeableMixturePredictorN2_eval :
@@ -597,7 +547,7 @@ theorem twoPointExchangeableMixturePredictorN2_eval :
 theorem betaPredictiveTriple_affine_n2 (α β : ℝ) :
     (2 : ℝ) * ((1 + α) / (2 + α + β)) =
       (α / (2 + α + β)) + ((2 + α) / (2 + α + β)) := by
-  exact beta_affine_constraint_n2 α β
+  ring_nf
 
 /-- The two-point exchangeable mixture violates the affine constraint satisfied
 by every Beta posterior-predictive triple at `n = 2`. -/
@@ -614,8 +564,17 @@ theorem twoPointExchangeableMixturePredictorN2_not_beta :
       twoPointExchangeableMixturePredictorN2 0 = (α / (2 + α + β)) ∧
       twoPointExchangeableMixturePredictorN2 1 = ((1 + α) / (2 + α + β)) ∧
       twoPointExchangeableMixturePredictorN2 2 = ((2 + α) / (2 + α + β)) := by
-  simpa [twoPointExchangeableMixturePredictorN2] using
-    not_beta_from_exchangeability_example
+  rintro ⟨α, β, h₀, h₁, h₂⟩
+  apply twoPointExchangeableMixturePredictorN2_violates_beta_affine
+  rw [h₀, h₁, h₂]
+  exact betaPredictiveTriple_affine_n2 α β
+
+/-- The two-point mixture supplies an exchangeable count predictor outside the Beta family. -/
+theorem not_beta_from_exchangeability_example :
+    ¬ ∃ α β : ℝ, twoPointExchangeableMixturePredictorN2 0 = (α / (2 + α + β)) ∧
+      twoPointExchangeableMixturePredictorN2 1 = ((1 + α) / (2 + α + β)) ∧
+      twoPointExchangeableMixturePredictorN2 2 = ((2 + α) / (2 + α + β)) :=
+  twoPointExchangeableMixturePredictorN2_not_beta
 
 end Counterexample
 
@@ -971,16 +930,10 @@ structure CredibleInterval where
 inductive CredibleIntervalBackend where
   | normalApprox
   | exactInvCDF
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta.CredibleIntervalBackend
 
-/-- Clip a real to the probability simplex `[0,1]`. -/
-@[reducible] noncomputable def clamp01 (x : ℝ) : ℝ := min 1 (max 0 x)
-
-theorem clamp01_nonneg (x : ℝ) : 0 ≤ clamp01 x := by
-  exact le_min (by norm_num) (le_max_left 0 x)
-
-theorem clamp01_le_one (x : ℝ) : clamp01 x ≤ 1 := by
-  exact min_le_left 1 (max 0 x)
+open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction (clamp01 clamp01_nonneg clamp01_le_one)
 
 /-- Standard Normal quantiles for common confidence levels.
     For 95% interval: z = 1.96 (actually 1.959964...)
@@ -1038,7 +991,7 @@ noncomputable def betaCredibleInterval_normal_approx
         rw [max_eq_right h]
         exact le_min h_lower_le_one h_raw
       · -- Case: raw_lower < 0, so max 0 raw_lower = 0
-        push_neg at h
+        push Not at h
         rw [max_eq_left (le_of_lt h)]
         exact le_min (by norm_num : (0 : ℝ) ≤ 1) h_upper_nonneg
     lower_nonneg := by exact le_max_left 0 _

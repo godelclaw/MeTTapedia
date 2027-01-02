@@ -1,12 +1,20 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Syntax
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Syntax
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # MORK: Space Semantics
 
-A MORK `Space` is a finite set of ground atoms (a `PathMap<()>` in the Rust
-implementation, but modelled here as `Finset Atom` for tractable formalization).
+This module is the *support model* of MM2: a space is a finite set of atoms
+(`Finset Atom`), a pattern is matched one way against stored atoms, and a
+template's sinks are finalized in their authored order.  The kernel itself is
+modelled by `Mainline` (`MM2MainlineProviders`), differentially checked against
+the MORK binary.  The kernel's space is a `PathMap<()>` of compact byte paths:
+it stores atoms with variables as well as ground ones, and identifies atoms that
+differ only in the names of their variables.
 
 ## Exec-rule firing
 
@@ -14,19 +22,27 @@ An exec rule fires in a space `s` when:
 1. Every atom in the pattern, after variable binding, is present in `s`.
 2. The template sinks add/remove atoms according to the substitution.
 
-## Warning: Specification vs. Implementation
+## Support model and kernel
 
-This formalization captures the *abstract behaviour* of MORK as documented in
-`mork_backend.rs` and the MORK design notes. The Rust implementation is
-authoritative; this file models the INTENDED semantics. Canary theorems in
-`MORKCommBridge.lean` will flag divergences when the spec changes.
+The kernel is authoritative.  On comma conjunctions with `+` and `-` sinks the
+support model fires as it does when every stored atom a pattern can reach is
+ground, every instance a sink writes is ground, and every `+` sink precedes every
+`-` sink (`MM2SupportKernelBridge.fireDirective_eq_ruleScoped_ground`); the sink
+orders differ only when a `+` sink follows a sink that removes the same instance.
+Outside that fragment they differ: the kernel
+unifies (a stored variable meets any pattern term), applies every `+` sink
+before the other sinks, writes non-ground instances, reads `==` and `!=` over
+stored atoms (`Mainline.sourceRows`), and aborts on a sink it does not know and
+on some repeated `head`/`tail` instances.
 
 ## Variable binding
 
-We use first-order (non-unification) pattern matching:
+This module uses one-way first-order matching:
 - `Atom.var v` in a pattern position binds variable `v` to the corresponding
-  ground atom found in the space.
-- Ground atoms in the pattern must match exactly.
+  atom found in the space.
+- Other pattern atoms must match exactly.
+The kernel unifies instead (`Mainline.unifyOption`); on ground stored atoms the
+two coincide.
 
 ## Computability note
 
@@ -43,19 +59,22 @@ Computational canary tests are not `rfl`-based here because:
 Type-level canaries (`#check`) confirm the API is correctly typed.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
 /-! ## Space type -/
 
-/-- A MORK space is a finite set of ground atoms.
-    (PathMap<()> in Rust, modelled as Finset for tractable reasoning.) -/
+/-- A space of the support model: a finite set of atoms.  The kernel's space is a
+`PathMap<()>` that also stores atoms with variables, identified up to the names of
+their variables. -/
 abbrev Space := Finset Atom
 
 /-! ## Variable substitution -/
 
-/-- A substitution maps variable names to ground atoms. -/
+/-- A substitution maps variable names to atoms. -/
 abbrev Subst := List (String × Atom)
 
 /-- Look up a variable in a substitution (first match wins). -/
@@ -87,6 +106,89 @@ where
   applySubstList (σ : Subst) : List Atom → List Atom
     | []      => []
     | a :: as => applySubst σ a :: applySubstList σ as
+
+mutual
+  /-- `applySubst` with empty substitution is the identity. -/
+  theorem applySubst_nil : ∀ (a : Atom), applySubst [] a = a
+    | .var v => by simp [applySubst, Subst.lookup, List.find?]
+    | .symbol _ => rfl
+    | .grounded _ => rfl
+    | .expression es => by
+        simp only [applySubst]; congr 1
+        exact applySubst_nil.applySubstList_nil es
+
+  theorem applySubst_nil.applySubstList_nil : ∀ (es : List Atom), applySubst.applySubstList [] es = es
+    | [] => rfl
+    | a :: as => by
+        simp [applySubst.applySubstList, applySubst_nil a, applySubst_nil.applySubstList_nil as]
+end
+
+/-! ## Binding tables and simultaneous substitution -/
+
+mutual
+
+/-- The actual one-pass table application denotes the shared atom algebra. -/
+theorem applySubst_eq_subst (bindings : Subst) : ∀ term : Atom,
+    applySubst bindings term =
+      Mettapedia.Languages.MeTTa.SubstitutionAlgebra.subst bindings.lookup term
+  | .var _ => rfl
+  | .symbol _ => rfl
+  | .grounded _ => rfl
+  | .expression terms => congrArg Atom.expression (applySubstList_eq_substList bindings terms)
+
+theorem applySubstList_eq_substList (bindings : Subst) : ∀ terms : List Atom,
+    applySubst.applySubstList bindings terms =
+      Mettapedia.Languages.MeTTa.SubstitutionAlgebra.subst.substList bindings.lookup terms
+  | [] => rfl
+  | head :: tail => congrArg₂ List.cons (applySubst_eq_subst bindings head)
+      (applySubstList_eq_substList bindings tail)
+
+end
+
+/-- Sequential table application, not reconciliation of constraints.
+The earlier table's first matching entry retains precedence. -/
+def Subst.compose (earlier later : Subst) : Subst :=
+  earlier.map (fun entry => (entry.1, applySubst later entry.2)) ++ later
+
+theorem Subst.lookup_compose (earlier later : Subst) (name : String) :
+    (earlier.compose later).lookup name =
+      match earlier.lookup name with
+      | some term => some (applySubst later term)
+      | none => later.lookup name := by
+  induction earlier with
+  | nil => rfl
+  | cons entry rest ih =>
+      by_cases same : entry.1 = name
+      · simp [Subst.compose, Subst.lookup, same]
+      · simpa [Subst.compose, Subst.lookup, same] using ih
+
+/-- Two actual applications can be deferred to one composed table. -/
+theorem applySubst_compose (earlier later : Subst) (term : Atom) :
+    applySubst (earlier.compose later) term = applySubst later (applySubst earlier term) := by
+  rw [applySubst_eq_subst, applySubst_eq_subst, applySubst_eq_subst]
+  have pointwise : (earlier.compose later).lookup =
+      Mettapedia.Languages.MeTTa.SubstitutionAlgebra.comp earlier.lookup later.lookup := by
+    funext name
+    rw [Subst.lookup_compose]
+    unfold Mettapedia.Languages.MeTTa.SubstitutionAlgebra.comp
+    cases earlier.lookup name with
+    | none => rfl
+    | some value => exact congrArg some (applySubst_eq_subst later value)
+  rw [pointwise]
+  exact (Mettapedia.Languages.MeTTa.SubstitutionAlgebra.subst_subst
+    earlier.lookup later.lookup term).symm
+
+/-- Quotation is an ordinary expression for binding application; this is
+not a claim about how an evaluator executes that expression. -/
+theorem applySubst_quote (bindings : Subst) (code : Atom) :
+    applySubst bindings (.expression [.symbol "quote", code]) =
+      .expression [.symbol "quote", applySubst bindings code] := rfl
+
+theorem compose_is_not_append :
+    applySubst (Subst.compose [("x", .var "y")] [("y", .symbol "bound")]) (.var "x") =
+      .symbol "bound" ∧
+    applySubst ([("x", .var "y"), ("y", .symbol "bound")] : Subst) (.var "x") = .var "y" := by
+  constructor <;> decide +kernel
 
 /-! ## Free variables and freshness -/
 
@@ -208,8 +310,8 @@ def applySinks (s : Space) (σ : Subst) (tmpl : Template) : Space :=
 
 /-- A semantic provider for one family of authored sink declarations.
 
-MM2 creates one private state per authored sink, stages every successful match
-into that state, and finalizes each sink once.  The dependent `Stage` carrier
+The support model creates one private state per authored sink, stages every
+successful match into that state, and finalizes each sink once.  The dependent `Stage` carrier
 allows insertion, extrema, aggregation, files, solvers, and future plugins to
 use different state without putting host implementations in the language.
 `finalize` returns only the new mathematical space; authorization, faults, and
@@ -228,8 +330,10 @@ def stageAll {Operator : Type*} (provider : BatchSinkProvider Operator)
   rows.foldl (provider.stage operator) (provider.init operator)
 
 /-- Finalize authored sinks from left to right after independently staging all
-match rows for each sink.  This is the semantic batching boundary implemented
-by MORK's `transform_multi_multi_io`. -/
+match rows for each sink.  This is the support model's batching.  The kernel's
+`transform_multi_multi_io` writes the instances of every `+` sink while it
+stages, before it finalizes the other sinks in order (`Mainline.applyMainlineSinks`),
+so the two differ when a `+` sink follows a sink that removes the same instance. -/
 def run {Operator : Type*} (provider : BatchSinkProvider Operator)
     (rows : List Subst) : Space → List Operator → Space
   | space, [] => space
@@ -274,7 +378,10 @@ noncomputable def fireRule (s : Space) (r : ExecRule) : List Space :=
       against the found atom (typically binding `witness` to it).
     - `neqConstraint pat witness`: substitute current bindings into `pat`,
       REMOVE the result from the space, then match `witness` against
-      each remaining atom (inequality/exclusion filter). -/
+      each remaining atom (inequality/exclusion filter).
+
+    This is the support model's reading; the kernel reads `==` and `!=` over stored
+    atoms (see `SourceFactor`). -/
 noncomputable def matchSourceFactor (σ : Subst) (s : Space) (src : SourceFactor) :
     List (Subst × Atom) :=
   match src with
@@ -399,42 +506,43 @@ theorem applySink_tail_mem (s : Space) (σ : Subst) (count : Nat) (a b : Atom)
 
 /-! ## Substitution extension -/
 
-/-- `matchAtom` only extends the substitution: existing bindings are preserved.
-    This is the key structural invariant of first-order pattern matching. -/
-theorem matchAtom_extends (σ : Subst) (pat conc : Atom) (σ' : Subst)
-    (h : matchAtom σ pat conc = some σ')
-    (v : String) (a : Atom) (hva : (v, a) ∈ σ) :
-    (v, a) ∈ σ' := by
-  match pat, conc with
-  | .var w, b =>
-    simp only [matchAtom] at h
-    cases heq : σ.lookup w with
-    | some a' =>
-      rw [heq] at h; simp only at h
+mutual
+  /-- `matchAtom` only extends the substitution: existing bindings are preserved.
+      This is the key structural invariant of first-order pattern matching. -/
+  theorem matchAtom_extends (σ : Subst) (pat conc : Atom) (σ' : Subst)
+      (h : matchAtom σ pat conc = some σ')
+      (v : String) (a : Atom) (hva : (v, a) ∈ σ) :
+      (v, a) ∈ σ' := by
+    match pat, conc with
+    | .var w, b =>
+      simp only [matchAtom] at h
+      cases heq : σ.lookup w with
+      | some a' =>
+        rw [heq] at h; simp only at h
+        split_ifs at h; simp_all
+      | none =>
+        rw [heq] at h; simp only at h
+        cases h; exact List.mem_cons_of_mem _ hva
+    | .symbol s, .symbol t =>
+      simp only [matchAtom] at h
       split_ifs at h; simp_all
-    | none =>
-      rw [heq] at h; simp only at h
-      cases h; exact List.mem_cons_of_mem _ hva
-  | .symbol s, .symbol t =>
-    simp only [matchAtom] at h
-    split_ifs at h; simp_all
-  | .grounded g, .grounded k =>
-    simp only [matchAtom] at h
-    split_ifs at h; simp_all
-  | .expression ps, .expression cs =>
-    simp only [matchAtom] at h
-    exact matchAtomList_extends σ ps cs σ' h v a hva
-  | .symbol _, .var _ => simp [matchAtom] at h
-  | .symbol _, .grounded _ => simp [matchAtom] at h
-  | .symbol _, .expression _ => simp [matchAtom] at h
-  | .grounded _, .var _ => simp [matchAtom] at h
-  | .grounded _, .symbol _ => simp [matchAtom] at h
-  | .grounded _, .expression _ => simp [matchAtom] at h
-  | .expression _, .var _ => simp [matchAtom] at h
-  | .expression _, .symbol _ => simp [matchAtom] at h
-  | .expression _, .grounded _ => simp [matchAtom] at h
-where
-  matchAtomList_extends (σ : Subst) (pats concs : List Atom) (σ' : Subst)
+    | .grounded g, .grounded k =>
+      simp only [matchAtom] at h
+      split_ifs at h; simp_all
+    | .expression ps, .expression cs =>
+      simp only [matchAtom] at h
+      exact matchAtom_extends.matchAtomList_extends σ ps cs σ' h v a hva
+    | .symbol _, .var _ => simp [matchAtom] at h
+    | .symbol _, .grounded _ => simp [matchAtom] at h
+    | .symbol _, .expression _ => simp [matchAtom] at h
+    | .grounded _, .var _ => simp [matchAtom] at h
+    | .grounded _, .symbol _ => simp [matchAtom] at h
+    | .grounded _, .expression _ => simp [matchAtom] at h
+    | .expression _, .var _ => simp [matchAtom] at h
+    | .expression _, .symbol _ => simp [matchAtom] at h
+    | .expression _, .grounded _ => simp [matchAtom] at h
+
+  theorem matchAtom_extends.matchAtomList_extends (σ : Subst) (pats concs : List Atom) (σ' : Subst)
       (h : matchAtom.matchAtomList σ pats concs = some σ')
       (v : String) (a : Atom) (hva : (v, a) ∈ σ) :
       (v, a) ∈ σ' := by
@@ -449,7 +557,8 @@ where
       | some σ'' =>
         rw [heq] at h
         have hext := matchAtom_extends σ p c σ'' heq v a hva
-        exact matchAtomList_extends σ'' ps cs σ' h v a hext
+        exact matchAtom_extends.matchAtomList_extends σ'' ps cs σ' h v a hext
+end
 
 /-! ## matchOneInSpace membership -/
 

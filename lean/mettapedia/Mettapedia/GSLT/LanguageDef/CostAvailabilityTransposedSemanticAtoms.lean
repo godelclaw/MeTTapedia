@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedRestoration
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
-import Mettapedia.GSLT.LanguageDef.CostStructuralSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedRestoration
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
+public import Mettapedia.GSLT.LanguageDef.CostStructuralSelection
 
 /-!
 # Semantic atoms across an availability transposition
@@ -12,6 +14,9 @@ views without comparing serialized boundary names.  Corresponding atoms may
 have different complete keys: only target support and normalized value are
 the restoration data transported here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -496,7 +501,7 @@ mutual
   alignment when each exact source occurrence supplies the leaf certificate
   selected by its quote path.  The callback is occurrence-indexed: neither
   its name nor its regime can vary independently of the token. -/
-  noncomputable def renameFVars
+  theorem renameFVars
       {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
       {smallSupport largeSupport : ContextSupport.Support}
       {smallAssignment largeAssignment : ContextSupport.Assignment}
@@ -591,7 +596,7 @@ mutual
   termination_by 3 * sizeOf pattern + 2
 
   /-- Positional list companion of occurrence-indexed structural renaming. -/
-  noncomputable def renameFVarsList
+  theorem renameFVarsList
       {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
       {smallSupport largeSupport : ContextSupport.Support}
       {smallAssignment largeAssignment : ContextSupport.Assignment}

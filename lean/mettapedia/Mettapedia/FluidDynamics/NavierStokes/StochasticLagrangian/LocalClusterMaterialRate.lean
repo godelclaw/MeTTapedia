@@ -68,15 +68,16 @@ theorem integrable_clusterSource (chi : Wavevector → ℂ) (modes outputs : Fin
   have hu1 := summable_fourierMoment_of_le _ (by omega : 1 ≤ 3) hu
   have hw := continuous_fullVorticity u hu1
   have hL := continuous_fullVorticityLaplacian u hu
+  have hν : Continuous (fun _ : T3 => nu) := continuous_const
+  have hr := (continuous_residual chi modes u hu1).inner (𝕜 := ℝ)
+    ((continuous_strainMismatch chi modes u hu1).add (hν.fun_smul hL))
   have hR : Continuous (fun x : T3 ↦ 2 * ⟪residual chi modes u x,
-      strainMismatch chi modes u x + nu • fullVorticityLaplacian u x⟫) :=
-    continuous_const.mul ((continuous_residual chi modes u hu1).inner
-      ((continuous_strainMismatch chi modes u hu1).add (continuous_const.fun_smul hL)))
-  have hV : Continuous (vorticityNormRate u nu) :=
-    continuous_const.mul (hw.inner (((continuous_fullStrainOperator u hu1).clm_apply hw).add
-      (continuous_const.fun_smul hL)))
-  exact ((integrable_jointEnvelope chi modes outputs u hu1 nu).add
-    (hR.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))).add
+      strainMismatch chi modes u x + nu • fullVorticityLaplacian u x⟫) := continuous_const.mul hr
+  have hi := hw.inner (𝕜 := ℝ) (((continuous_fullStrainOperator u hu1).clm_apply hw).add
+    (hν.fun_smul hL))
+  have hV : Continuous (vorticityNormRate u nu) := continuous_const.mul hi
+  exact ((integrable_jointEnvelope chi modes outputs u hu1 nu).fun_add
+    (hR.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))).fun_add
     ((hV.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)).const_mul delta)
 
 theorem ae_ae_materialRate_add_residual_le_clusterSource

@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Cadence
-import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Cadence
+public import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
 
 /-!
 # Two-timescale adaptation: consolidation laws
@@ -15,6 +17,9 @@ This file proves three boundaries for repeated consolidations:
 * matched target progress protects prior capability only on the same residual
   branch (H5), with the reflected endpoint as a checked failure case.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 
@@ -90,7 +95,6 @@ theorem naiveConsolidateThenContinue_exact_excess {Index : Type*}
   exact ⟨GaussianEvidence.reused_precision_exact prior consolidated fresh,
     GaussianEvidence.reused_naturalParameter_exact prior consolidated fresh⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Positive and negative scalar fixture: unit carry yields precision two,
 whereas the calibrated zero-discount reset yields precision one. -/
 theorem scalarLedger_discount :
@@ -101,7 +105,9 @@ theorem scalarLedger_discount :
   constructor <;>
     norm_num [ledgerAfterConsolidation, discountedEvidenceCarry,
       GaussianEvidence.update, GaussianEvidence.add, scaleGaussianEvidence,
-      zeroScalarEvidence, unitScalarEvidence, Matrix.one_apply]
+      zeroScalarEvidence, unitScalarEvidence, Matrix.one_apply, Matrix.add_apply, Matrix.smul_apply]
+  all_goals change (0 : ℝ) + 1 + _ * 1 = _
+  all_goals norm_num
 
 /-! ## T5: when consolidation order matters -/
 

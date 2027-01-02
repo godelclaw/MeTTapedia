@@ -498,7 +498,7 @@ lemma leadingMatrix_hermitian (n j : ℕ) (V : SU2WilsonAveragedBlock.Field n) (
   apply Matrix.IsHermitian.ext
   rintro ⟨i,a⟩ ⟨k,b⟩
   simp only [leadingMatrix,Complex.star_def,Complex.conj_ofReal]
-  congr 1
+  refine congrArg Complex.ofReal ?_
   rw [←leadingBlock_adjoint n j V B k i,ContinuousLinearMap.adjoint_inner_right,real_inner_comm]
 
 lemma leadingMatrix_norm_le (n j : ℕ) (V : SU2WilsonAveragedBlock.Field n) (B : Tangent n)

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
+module
+
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
 
 /-!
 # de Finetti Adapter for Credal Concept Formation
@@ -12,6 +14,9 @@ states the exact theorem available once a caller supplies the gluing map from a
 Bernoulli mixture to a compatible precise completion of the finite gate
 projective specification.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
 
@@ -438,7 +443,7 @@ noncomputable def conceptFormationDeFinettiPrefixTypedWidthComplementITV
     (S : ObservationEncoder Obs Obj Attr Q)
     (Γ : (Fin n → Bool) → EvidenceGate Q) (σ : Multiset Obs)
     (A : DualConcept Obj Attr) :
-    TypedITV (projectiveCredalWidthComplementITVSemantics PUnit (Fin n → Bool)) :=
+    TypedITV (projectiveCredalWidthComplementITVConstructor PUnit (Fin n → Bool)) :=
   TypedITV.fromProjectiveCredalWidthComplement
     (conceptFormationDeFinettiPrefixWidthComplementITVSource
       C n hLaw hC S Γ σ A)
@@ -2804,7 +2809,7 @@ structure ConceptFormationDeFinettiPrefixBridgeProfile where
             (conceptFormationTypedWidthComplementITV S Γ σ A).midpoint = (1 / 2 : ℝ))
 
 /-- Public profile for the finite-prefix de Finetti concept-formation bridge. -/
-noncomputable def conceptFormationDeFinettiPrefixBridgeProfile :
+theorem conceptFormationDeFinettiPrefixBridgeProfile :
     ConceptFormationDeFinettiPrefixBridgeProfile where
   determinesIffMixtureAgreement :=
     conceptFormationDeFinettiPrefixProjectiveSpec_determinesGlobalGamble_iff_mixtureAgreement

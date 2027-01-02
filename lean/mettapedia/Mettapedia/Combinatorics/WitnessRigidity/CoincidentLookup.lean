@@ -55,7 +55,7 @@ theorem lookup (f : Finset V → R) (u : Finset (V ⊕ V)) :
   rw [ite_eq_right h',ite_eq_right hi]
 
 theorem one_query (p : MvPolynomial V R) (u : Finset (V ⊕ V)) :
-    coeff (index u) (lift p) = eval (point R u) (lift p) ∧
+    (lift p).coeff (index u) = eval (point R u) (lift p) ∧
     eval (point R u) (lift p) =
       if permitted u.toLeft u.toRight then eval (point R (u.toLeft ∩ u.toRight)) p else 0 :=
   ⟨(coincident _).2 u,(lift_eval _ _).trans (lookup _ _)⟩

@@ -95,7 +95,7 @@ theorem pathPrefixSide_iff_mem_take_support
 theorem induce_pathPrefixSide_connected
     {start finish : V} {path : G.Walk start finish} (hpath : path.IsPath)
     (cut : Fin (path.length + 1)) (hcut : 0 < cut.val) :
-    (G.induce (pathPrefixSide path cut)).Connected := by
+    (G.induce {vertex | pathPrefixSide path cut vertex}).Connected := by
   let prefixWalk := path.take (cut.val - 1)
   have hconnected :
       (G.induce {vertex | vertex ∈ prefixWalk.support}).Connected :=

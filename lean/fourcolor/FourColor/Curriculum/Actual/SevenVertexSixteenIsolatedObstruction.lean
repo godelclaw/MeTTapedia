@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.ConcreteColorings
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 import FourColor.Curriculum.Actual.SevenVertexSixteenIsolatedSupport
 import FourColor.Curriculum.Actual.SevenVertexDisconnectedColoring
 
@@ -280,7 +280,7 @@ theorem not_colorable_four_of_two_compl_degree_eq_zero_card_support_eq_five_and_
   have hχge : 3 ≤ H.chromaticNumber := SimpleGraph.Walk.three_le_chromaticNumber_of_odd_loop q hqOdd
   have hχle : H.chromaticNumber ≤ 2 := hHcol.chromaticNumber_le
   have hbad : ((3 : ℕ) : ℕ∞) ≤ 2 := le_trans hχge hχle
-  exact (Nat.not_succ_le_self 2) (ENat.coe_le_coe.mp hbad)
+  exact (Nat.not_succ_le_self 2) (ENat.natCast_le_natCast.mp hbad)
 
 /-- Existential wrapper for the rigid `(5,0,2)` complement branch.
 

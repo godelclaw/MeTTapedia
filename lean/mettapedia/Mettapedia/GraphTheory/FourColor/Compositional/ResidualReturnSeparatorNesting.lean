@@ -520,10 +520,9 @@ theorem closureSide_inner_subset_middle_filledSide_of_triple_nested
       (orderedReturnSeparator hG sigma hSigma bond.site middle)
       middleSelected outsideRoot)
     (hmiddleComplementConnected :
-      (G.induce (fun vertex =>
-        ¬middleCut.filledCycleSide rotation
+      (G.induce {vertex | ¬middleCut.filledCycleSide rotation
           (orderedReturnSeparator hG sigma hSigma bond.site middle)
-          middleSelected vertex)).Connected) :
+          middleSelected vertex}).Connected) :
     ∀ vertex,
       RootedCutSaturation.closureSide (G := G)
           (innerCut.filledCycleSide rotation

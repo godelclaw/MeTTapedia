@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LowRankAdaptation
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LowRankAdaptation
 
 /-!
 # Online low-rank consolidation
@@ -22,6 +24,8 @@ explicit invalid boundary.  No theorem here identifies distribution shifts
 from loss windows, proves that plateau-triggered segmentation is optimal, or
 establishes the source's empirical accuracy and forgetting results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -203,7 +207,6 @@ def secondAxisPacket : LowRankPacket (Fin 2) (Fin 2) 1 where
   up := fun output _ => if output = 1 then 1 else 0
   down := fun _ input => if input = 1 then 1 else 0
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Two individually rank-one packets accumulate to the rank-two identity. -/
 theorem two_rankOne_packets_consolidate_to_identity :
     consolidatePackets (0 : Matrix (Fin 2) (Fin 2) ℝ)
@@ -213,7 +216,10 @@ theorem two_rankOne_packets_consolidate_to_identity :
     fin_cases column <;>
     norm_num [consolidatePackets, consolidatePacket, LowRankPacket.delta,
       firstAxisPacket, secondAxisPacket, lowRankDelta, Matrix.mul_apply,
-      Fin.sum_univ_one]
+      Fin.sum_univ_one] <;>
+    erw [one_smul, one_smul] <;>
+    erw [Matrix.mul_apply, Matrix.mul_apply] <;>
+    norm_num [Fin.sum_univ_one]
 
 /-- Constant active rank does not imply that the accumulated merged update
 has that rank. -/
@@ -248,7 +254,6 @@ def liveScalarState : OnlineLowRankState Unit Unit 1 where
   activeUp := fun _ _ => 1
   activeDown := fun _ _ => 1
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The merge is load-bearing: a bare reset discards a live branch. -/
 theorem reset_without_consolidating_changes_effectiveWeight :
     (liveScalarState.resetWithoutConsolidating
@@ -260,6 +265,8 @@ theorem reset_without_consolidating_changes_effectiveWeight :
     OnlineLowRankState.effectiveWeight, liveScalarState,
     mergedLowRankWeight, lowRankDelta, Matrix.mul_apply,
     Fin.sum_univ_one] at coordinate
+  erw [Matrix.zero_mul, one_smul, Matrix.mul_apply] at coordinate
+  norm_num [Fin.sum_univ_one] at coordinate
 
 /-! ## Online diagonal empirical Fisher -/
 

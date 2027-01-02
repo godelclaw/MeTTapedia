@@ -1245,7 +1245,7 @@ lemma commonNeighborsCard_le_two
     -- Show Nw = (Nw ∩ N) ∪ (Nw \ N)
     have h_partition : Nw = (Nw ∩ N) ∪ (Nw \ N) := by
       ext x
-      simp [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
+      simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
       tauto
     -- Show disjoint
     have h_disj : Disjoint (Nw ∩ N) (Nw \ N) := by

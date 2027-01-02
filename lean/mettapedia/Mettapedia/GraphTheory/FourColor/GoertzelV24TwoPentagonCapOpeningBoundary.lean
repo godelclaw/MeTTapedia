@@ -124,14 +124,14 @@ theorem boundaryPort_eq_inner_or_outer (caps : PentagonCapPair G)
   · rcases (caps.inner.mem_vertexSupport_iff _).mp hinner with ⟨step, hstep⟩
     let portEdge : G.edgeSet := ⟨port.dart.edge, port.dart.edge_mem⟩
     have hincident : portEdge ∈ incidentEdgeFinset G (caps.inner.vertex step) := by
-      simp [portEdge, incidentEdgeFinset, SimpleGraph.Dart.edge, ← hstep]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, incidentEdgeFinset, SimpleGraph.Dart.edge, ← hstep]
     rw [caps.inner.incident_eq step] at hincident
     simp only [Finset.mem_insert, Finset.mem_singleton] at hincident
     rcases hincident with hcycle | hcycle | hspoke
     · exfalso
       have hfst : port.dart.fst ∈ (caps.inner.cycleEdge step).1 := by
         rw [← congrArg Subtype.val hcycle]
-        simp [portEdge, SimpleGraph.Dart.edge]
+        simp [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, SimpleGraph.Dart.edge]
       rcases caps.inner.cycleEdge_endpoint_eq_vertex step port.dart.fst hfst with
         ⟨capStep, hcapStep⟩
       apply port.retained
@@ -141,7 +141,7 @@ theorem boundaryPort_eq_inner_or_outer (caps : PentagonCapPair G)
     · exfalso
       have hfst : port.dart.fst ∈ (caps.inner.cycleEdge (caps.inner.cycleMate step)).1 := by
         rw [← congrArg Subtype.val hcycle]
-        simp [portEdge, SimpleGraph.Dart.edge]
+        simp [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, SimpleGraph.Dart.edge]
       rcases caps.inner.cycleEdge_endpoint_eq_vertex (caps.inner.cycleMate step)
         port.dart.fst hfst with ⟨capStep, hcapStep⟩
       apply port.retained
@@ -152,7 +152,7 @@ theorem boundaryPort_eq_inner_or_outer (caps : PentagonCapPair G)
       refine ⟨step, ?_⟩
       have hpairs : s(port.dart.fst, port.dart.snd) =
           s(caps.inner.vertex step, caps.inner.spokeOuter step) := by
-        simpa [portEdge, SimpleGraph.Dart.edge, caps.inner.spokeEdge_eq step] using
+        simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, SimpleGraph.Dart.edge, caps.inner.spokeEdge_eq step] using
           congrArg Subtype.val hspoke
       rcases Sym2.eq_iff.mp hpairs with hstraight | hswapped
       · exact False.elim (caps.inner.spokeOuter_ne_vertex step step
@@ -166,14 +166,14 @@ theorem boundaryPort_eq_inner_or_outer (caps : PentagonCapPair G)
   · rcases (caps.outer.mem_vertexSupport_iff _).mp houter with ⟨step, hstep⟩
     let portEdge : G.edgeSet := ⟨port.dart.edge, port.dart.edge_mem⟩
     have hincident : portEdge ∈ incidentEdgeFinset G (caps.outer.vertex step) := by
-      simp [portEdge, incidentEdgeFinset, SimpleGraph.Dart.edge, ← hstep]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, incidentEdgeFinset, SimpleGraph.Dart.edge, ← hstep]
     rw [caps.outer.incident_eq step] at hincident
     simp only [Finset.mem_insert, Finset.mem_singleton] at hincident
     rcases hincident with hcycle | hcycle | hspoke
     · exfalso
       have hfst : port.dart.fst ∈ (caps.outer.cycleEdge step).1 := by
         rw [← congrArg Subtype.val hcycle]
-        simp [portEdge, SimpleGraph.Dart.edge]
+        simp [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, SimpleGraph.Dart.edge]
       rcases caps.outer.cycleEdge_endpoint_eq_vertex step port.dart.fst hfst with
         ⟨capStep, hcapStep⟩
       apply port.retained
@@ -183,7 +183,7 @@ theorem boundaryPort_eq_inner_or_outer (caps : PentagonCapPair G)
     · exfalso
       have hfst : port.dart.fst ∈ (caps.outer.cycleEdge (caps.outer.cycleMate step)).1 := by
         rw [← congrArg Subtype.val hcycle]
-        simp [portEdge, SimpleGraph.Dart.edge]
+        simp [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, SimpleGraph.Dart.edge]
       rcases caps.outer.cycleEdge_endpoint_eq_vertex (caps.outer.cycleMate step)
         port.dart.fst hfst with ⟨capStep, hcapStep⟩
       apply port.retained
@@ -194,7 +194,7 @@ theorem boundaryPort_eq_inner_or_outer (caps : PentagonCapPair G)
       refine ⟨step, ?_⟩
       have hpairs : s(port.dart.fst, port.dart.snd) =
           s(caps.outer.vertex step, caps.outer.spokeOuter step) := by
-        simpa [portEdge, SimpleGraph.Dart.edge, caps.outer.spokeEdge_eq step] using
+        simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, portEdge, SimpleGraph.Dart.edge, caps.outer.spokeEdge_eq step] using
           congrArg Subtype.val hspoke
       rcases Sym2.eq_iff.mp hpairs with hstraight | hswapped
       · exact False.elim (caps.outer.spokeOuter_ne_vertex step step

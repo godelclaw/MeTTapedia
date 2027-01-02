@@ -114,8 +114,8 @@ theorem connected : (sideMultigraph piece).Connected := by
       piece.interiorVert i = v ∧
         (piece.interiorVert (piece.interiorAlpha i)).val < v.val := by decide +kernel
   have reach (v : Vertex) : (sideMultigraph piece).Reach 0 v := by
-    induction hn : v.val using Nat.strong_induction_on generalizing v with
-    | h n ih =>
+    induction hn : v.val using Nat.strongRecOn generalizing v with
+    | ind n ih =>
       by_cases hv : v = 0
       · subst v; exact .refl
       obtain ⟨i,hi,hlt⟩ := parent v hv

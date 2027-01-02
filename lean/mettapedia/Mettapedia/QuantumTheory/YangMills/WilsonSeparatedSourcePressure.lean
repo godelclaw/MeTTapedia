@@ -235,10 +235,10 @@ theorem expectation_sq_eq_projected_sq_add_residual (ν : Measure E) [IsProbabil
     rw [hproj P hP, ← pow_two] at he
     exact he.symm
   have hPP : expectation μ W (P ^ 2) = expectation μ (average ν J W) (P ^ 2) := by
-    change (∫ u, (W * P ^ 2) u ∂μ) / (∫ u, W u ∂μ) =
-      (∫ u, (average ν J W * P ^ 2) u ∂μ) / ∫ u, average ν J W u ∂μ
-    rw [← average_mul_of_local ν J W (P ^ 2) hP2, WilsonPinnedIntegral.integral_average,
-      WilsonPinnedIntegral.integral_average]
+    have hint := WilsonPinnedIntegral.integral_average ν J (W * P ^ 2)
+    rw [average_mul_of_local ν J W (P ^ 2) hP2] at hint
+    have h := congrArg₂ (fun x y : ℝ => x / y) hint (WilsonPinnedIntegral.integral_average ν J W)
+    exact h.symm
   have hsquare : (F - P) ^ 2 = F ^ 2 - (F * P + F * P) + P ^ 2 := by ring
   rw [hsquare, expectation_add, expectation_sub, expectation_add, hFP, hPP]
   ring
@@ -608,7 +608,7 @@ theorem window_path_budget_le_prod {ι : Type*} [DecidableEq ι]
   | _ S ih =>
     let b := ∏ k ∈ S.erase i, (d k * (1 + B k))
     have hb : 1 ≤ b := by
-      apply Finset.one_le_prod
+      apply Finset.one_le_prod₀
       intro k _
       exact one_le_mul_of_one_le_of_one_le (hd k) (by linarith only [hB k])
     have hsum : (∑ k ∈ S.erase i, w i k * Z (S.erase i) k) ≤ B i * b := by

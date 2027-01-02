@@ -346,6 +346,7 @@ private theorem shifted_edge (n : Nat) (V : Link 4 n → SU2) (A : Tangent n)
       cellPoint_add_step,ite_eq_right hb]
     rw [neighbour_apply,edge_field]
 
+attribute [local irreducible] packedField neighbour WilsonConditionalCoercivity.edgeValue in
 private theorem packed_curl (n : Nat) (V : Link 4 n → SU2) (A : Tangent n)
     (r : Fin 96) (x : Site 4 n) :
     (WilsonConditionalCoercivity.cellCurl (neighbour n V) (packedField n A) r) x=
@@ -556,7 +557,7 @@ private theorem packed_average (n : Nat) (V : Link 4 n → SU2) (A : Tangent n)
         (WilsonConditionalCoercivity.edgeValue (packedField n A) (4*(flipCorner v μ).val+μ.val)))) x)=_
   simp_rw [hp]
   unfold meanTangent
-  congr 1
+  refine congrArg (fun q : ℍ => (1/16:ℝ) • q) ?_
   exact cornerEquiv.sum_comp (fun ε => pathTangent n V A (x,μ) ε)
 
 private theorem packed_average_mass (n : Nat) (V : Link 4 n → SU2) (A : Tangent n) :

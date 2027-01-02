@@ -22,9 +22,13 @@ SDL extends classical propositional logic with:
 - Chellas (1980): Modal Logic, Chapter 10
 - McNamara (2014): Stanford Encyclopedia of Philosophy
 -/
+module
 
-import Mathlib.Data.Set.Basic
-import Mathlib.Logic.Basic
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Basic.Logic.Basic
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.Governance
 
@@ -44,7 +48,9 @@ inductive DeonticFormula where
   | impl : DeonticFormula → DeonticFormula → DeonticFormula
   /-- Obligation: Oφ means φ is obligatory -/
   | oblig : DeonticFormula → DeonticFormula
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.Governance.DeonticFormula
+deriving instance Inhabited for _root_.Mettapedia.AutoBooks.ClaudeProcWam.Governance.DeonticFormula
 
 namespace DeonticFormula
 
@@ -184,14 +190,12 @@ theorem SDL_sound (φ : DeonticFormula) (hprov : ⊢SDL φ) : φ.valid := by
     exact htaut m
   | ax_K ψ χ =>
     unfold DeonticFormula.valid DeonticFormula.validInModel DeonticFormula.truthy
-    intro m _ w _
-    intro hOimp hOψ v hRwv
+    intro m _ w _ hOimp hOψ v hRwv
     apply hOimp v hRwv
     exact hOψ v hRwv
   | ax_D ψ =>
     unfold DeonticFormula.valid DeonticFormula.validInModel DeonticFormula.truthy
-    intro m hserial w hw
-    intro hOψ hOneg
+    intro m hserial w hw hOψ hOneg
     obtain ⟨v, hv, hRwv⟩ := hserial w hw
     have := hOψ v hRwv
     have := hOneg v hRwv

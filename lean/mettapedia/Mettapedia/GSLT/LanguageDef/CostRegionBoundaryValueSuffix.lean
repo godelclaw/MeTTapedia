@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryFibers
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryFibers
 
 /-!
 # Positional boundary values across an availability suffix
@@ -10,6 +12,9 @@ position by position.  It deliberately does not resolve values by serialized
 boundary name: support is part of that name and may change across the two
 plans.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -298,7 +303,7 @@ namespace CostRegionBoundaryTrees.NormalizedAvailabilitySuffixAcross
 
 /-- Transport the heterogeneous node-facing relation to the homogeneous
 table index consumed by semantic-atom reification. -/
-def toNormalizedAvailabilitySuffix
+theorem toNormalizedAvailabilitySuffix
     {source : CIGSLT} {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     {normalizeStatic : CostStaticRegionNormalizer source}

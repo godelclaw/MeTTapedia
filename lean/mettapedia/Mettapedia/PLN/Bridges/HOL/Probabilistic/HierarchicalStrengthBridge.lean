@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Probabilistic.Flattening
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.Logic.HOL.Probabilistic.Flattening
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Hierarchical ProbHOL Strength Bridge
@@ -9,12 +11,14 @@ flattening layer.  The Logic layer provides sentence probabilities; this bridge
 packages those probabilities as WM/PLN binary evidence and query strength.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 
 open Mettapedia.Logic.HOL
 open Mettapedia.Logic.HOL.Probabilistic
 open Mettapedia.Logic.HOL.Probabilistic.HierarchicalState
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 universe u v w x

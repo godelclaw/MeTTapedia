@@ -1,4 +1,7 @@
-import Mathlib.Topology.Algebra.Order.Archimedean
+module
+
+public import Mathlib.Topology.Algebra.Order.ArchimedeanDiscrete
+import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 /-!
 # Scale Dichotomy: Discrete (ℤ-like) vs Dense (ℚ-like)
@@ -15,10 +18,13 @@ This is the formal underpinning for the Hypercube’s “discrete vs dense” ax
 (`ℤ`-like vs `ℚ`-like value scales).
 
 Mathlib references:
-- `AddSubgroup.dense_or_cyclic`
-- `AddSubgroup.dense_xor'_cyclic`
-- `AddSubgroup.dense_iff_ne_zmultiples`
+- `AddSubgroup.dense_or_isCyclic`
+- `AddSubgroup.dense_xor_isCyclic`
+- `AddSubgroup.dense_iff_not_isCyclic`
  -/
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 
@@ -33,25 +39,23 @@ variable {G : Type*} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G]
 dense or a discrete `ℤ`-scale. -/
 theorem dense_or_zmultiples (S : AddSubgroup G) :
     Dense (S : Set G) ∨ ∃ g : G, S = AddSubgroup.zmultiples g := by
-  rcases AddSubgroup.dense_or_cyclic (S := S) with hDense | ⟨g, hg⟩
+  rcases S.dense_or_isCyclic with hDense | hCyc
   · exact Or.inl hDense
-  · refine Or.inr ⟨g, ?_⟩
-    -- `closure {g} = zmultiples g`.
-    calc
-      S = AddSubgroup.closure {g} := hg
-      _ = AddSubgroup.zmultiples g := (AddSubgroup.zmultiples_eq_closure g).symm
+  · rcases S.isAddCyclic_iff_exists_zmultiples_eq.mp hCyc with ⟨g, hg⟩
+    exact Or.inr ⟨g, hg.symm⟩
 
 variable [Nontrivial G] [DenselyOrdered G]
 
 /-- A sharper statement (exclusive-or): subgroups are dense iff they are not `ℤ • g`. -/
 theorem dense_xor'_zmultiples (S : AddSubgroup G) :
-    Xor' (Dense (S : Set G)) (∃ g : G, S = AddSubgroup.zmultiples g) := by
-  exact AddSubgroup.dense_xor_cyclic S
+    Xor (Dense (S : Set G)) (∃ g : G, S = AddSubgroup.zmultiples g) := by
+  have h := S.dense_xor_isAddCyclic
+  simpa [S.isAddCyclic_iff_exists_zmultiples_eq, eq_comm] using h
 
 /-- A convenient corollary: density is equivalent to not being any `ℤ • g`. -/
 theorem dense_iff_ne_zmultiples {S : AddSubgroup G} :
     Dense (S : Set G) ↔ ∀ g : G, S ≠ AddSubgroup.zmultiples g := by
-  simpa using (AddSubgroup.dense_iff_ne_zmultiples (s := S) : _)
+  simpa [S.isAddCyclic_iff_exists_zmultiples_eq, eq_comm] using S.dense_iff_not_isAddCyclic
 
 end ScaleDichotomy
 

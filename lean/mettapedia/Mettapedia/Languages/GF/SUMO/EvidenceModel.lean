@@ -1,6 +1,8 @@
-import Mettapedia.Languages.GF.HandCrafted.Core
-import Mettapedia.PLN.Evidence.EvidenceKind
-import Mettapedia.PLN.Evidence.BinEvNat
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Core
+public import Mettapedia.PLN.Evidence.EvidenceKind
+public import Mettapedia.PLN.Evidence.BinEvNat
 
 /-!
 # SUMO Repair BinaryEvidence Model
@@ -24,7 +26,7 @@ Assurance is computed via weighted Beta aggregation:
 
 ## Compatibility
 
-- BinaryEvidence counts (n⁺, n⁻) align with `Mettapedia.PLN.Evidence.EvidenceQuantale`
+- BinaryEvidence counts (n⁺, n⁻) align with `Mettapedia.PLN.Evidence.BinaryEvidence`
 - Strength/confidence align with PLN SimpleTruthValue
 - Review votes are meta-evidence with source_type = llmReview/humanReview
 
@@ -35,6 +37,8 @@ Assurance is computed via weighted Beta aggregation:
 - No KIF or SUMO-GF repairs without evidence gate passing
 - englishDoc evidence is corroborative only, never sole authority
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SUMO.EvidenceModel
 
@@ -218,7 +222,7 @@ Uses normal approximation to Beta CDF:
 where z = 1.645 (one-sided 95%), n = alpha + beta.
 
 This is a Float-level computation for pipeline scoring.
-The formal algebraic treatment is in EvidenceQuantale.lean (ℝ≥0∞ level). -/
+The formal algebraic treatment is in BinaryEvidence.lean (ℝ≥0∞ level). -/
 
 def wilsonLower95 (alpha beta : Float) : Float :=
   let z : Float := 1.645  -- 95% one-sided

@@ -26,12 +26,12 @@ theorem padded_cut {g : Word E (i+j) → R}
   · by_cases b : v.length = j
     · have eq : homogeneous g (u ++ v) = g (Fin.append (word u a) (word v b)) := by
         simpa only [as_list] using homogeneous_append g (word u a) (word v b)
-      simpa [face,eq,a,b,PrefixRank.split,mul_apply] using
+      simpa [face,eq,a,b,PrefixRank.split,Matrix.mul_apply] using
         congrArg (fun M => M (word u a) (word v b)) e
-    · simp [face,homogeneous,mul_apply,b]
+    · simp [face,homogeneous,Matrix.mul_apply,b]
       intro _ _ _
       omega
-  · simp [face,homogeneous,mul_apply,a]
+  · simp [face,homogeneous,Matrix.mul_apply,a]
     intro _ _ _
     omega
 

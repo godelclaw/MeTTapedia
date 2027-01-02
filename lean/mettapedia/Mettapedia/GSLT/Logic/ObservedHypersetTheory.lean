@@ -1,0 +1,274 @@
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraQuotient
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraTransport
+public import Mettapedia.OSLF.Bridges.TypeTheory.GradedValueNativeCompatibility
+public import Mettapedia.OSLF.Bridges.TypeTheory.ContextualObservedNativeReadout
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerCoherence
+public import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
+public import Mettapedia.TypeTheory.ContextualSmallFamilyPowerClassification
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWAdjointComparison
+public import Mettapedia.TypeTheory.ContextualPresheafExactness
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoherentDescent
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCollectionGenerators
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipientBaseChange
+public import Mettapedia.GSLT.Logic.ObservedGeneratedClosedUniverse
+
+public import Mettapedia.GSLT.Distinction.HistoryContextTwoSided
+public import Mettapedia.GSLT.Distinction.HistoryContextCost
+public import Mettapedia.GSLT.Distinction.HistoryCoverageProfiles
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
+public import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
+public import Mettapedia.TypeTheory.ContextualNaturalSlices
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeSlice
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeSigma
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedFormulaComparison
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderSubstitution
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderFusion
+public import Mettapedia.TypeTheory.ContextualCollectionStrength
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ConstructivePowerFinalityObstruction
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ConstructiveAuthoredRecipient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialWInterpretation
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialInterpretation
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialFamilies
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedIdentityBoundary
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedMaterialComparison
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseEnlargement
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualFamilyEnlargement
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedEnclosure
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedClassification
+public import Mettapedia.GSLT.Logic.ConstructiveObservedGeneratedEnclosure
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphBisimulationRealizers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetOperations
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphBoundedFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedAntiFoundation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetConstructors
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedFullness
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedDeduction
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetTheory
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedReceiptFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSpanFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedContextualFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedContextualSubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedObservedFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedObservedControls
+public import Mettapedia.TypeTheory.ContextualFutureSiteLift
+public import Mettapedia.TypeTheory.ContextualFutureSiteProducts
+public import Mettapedia.TypeTheory.ContextualFutureSiteW
+public import Mettapedia.TypeTheory.ContextualFutureSiteWCones
+public import Mettapedia.TypeTheory.ContextualSiteWReindexing
+public import Mettapedia.TypeTheory.ContextualWSignatureReindexing
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSignatureNaturality
+public import Mettapedia.TypeTheory.ContextualSiteWAlgebra
+public import Mettapedia.TypeTheory.WiderContextualWSignatureAlgebra
+public import Mettapedia.TypeTheory.ContextualFutureSiteWAlgebra
+public import Mettapedia.TypeTheory.ContextualSiteW
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSignature
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignatureEquivalence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignature
+public import Mettapedia.TypeTheory.WiderPresheafSignatureEquivalence
+public import Mettapedia.TypeTheory.WiderPresheafSignatureInverse
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentityExt
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedUniverse
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMatchingFinality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphEvidenceTransport
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphEvidenceCoherence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphCurrentMaterial
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialReflection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedDeduction
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedDeductionControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSetConstructors
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSetTheory
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSetControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphNonThinControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphCollectionControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphDiagrams
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphBoundedRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSeparation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedAntiFoundation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphDiagram
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedFullness
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSubsetCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFullnessControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphOccurrences
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyRepresentation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyCones
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilySubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyEnclosure
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyW
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyNodes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyEnclosure
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodySubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyIdentityControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphOrderedPairs
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialSections
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialObservedControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialSubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalSubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalApplication
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalSections
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphWBranchSpan
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutNodes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphNaturalBodyEmbedding
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutComponents
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutPairs
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphWReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphWReadoutControls
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWObservation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWBranchSpan
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLiftPairs
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftSums
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftFunctional
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutChildren
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutMatching
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWObservedSubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadoutSubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWSubstitutionControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftIdentityControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftCoherence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutSiteMatching
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWObservedLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadoutLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWCarrierLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWMaterialLiftCoherence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWLiftControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedTheory
+/-!
+# Observed execution, material members and coherent small families
+
+This entry point collects generic constructed observation kernels, actual
+material family/coalgebra decoders, contextual dependent adjunctions and
+identity elimination, mixed-universe native slice adjunctions, intuitionistic
+logical soundness, explicit material set-axiom syntax, full-future
+bounded first-order comparison under literal member embeddings, authored two-sided history worlds, complete-future power
+classification, natural W-type
+initiality for independently wider consumers, whole substitution and algebra
+fusion, effective quotients, Heyting quantifiers,
+bounded Collection and generated universe enclosures. The constructed
+coalgebra recipient also supplies a common authored material CwF on the
+raised site, with recursive dependent family codes, complete section
+decoders and constructive Collection for its authored over-parameter covers.
+The equivalence between a small witness-cover principle and the corresponding
+Type Collection squares states the remaining arbitrary-witness boundary. Native sieve classifiers
+factor through the actual observed quotient exactly for invariant predicates.
+Each comparison keeps its observer, context and universe hypotheses explicit.
+
+The constructed choice-free observed interpretation retains the declared
+observed class alongside its material value. Its actual continuation families
+have dependent sums, full-future products and W codes. The growing-family
+controls separate present functions from complete future sections and show
+why erased occurrences cannot be recovered by a dependent consumer.
+
+The generated mixed-bound material enclosure has constructed member and
+whole-section decoders, cumulative embeddings and substitution comparisons
+with the actual future-family classifier. Matching witnesses admit a positive
+logical interpretation into the constant material forcing model. Their
+membership actions need not descend to proof-irrelevant material equality.
+The actual receipt decoders recover whole native and material sections;
+generated discrete identity contexts and their dependent J operations have
+constructed inverse comparisons, computation and substitution laws. This does
+not identify graph-matching evidence with those discrete identity witnesses.
+A separately constructed varying graph universe now carries full
+future-indexed equality, membership and first-order realization. Its actual
+empty, pairing, future-origin union, infinity and extensionality laws use
+current existential witnesses and every future arrow. Arbitrary-body Strong
+Collection retains original-small witness origins and path factorizations.
+Literal member families classify and decode over this same universe.
+Bounded Separation uses original-small full-future realizers. Every
+original-small authored graph has a canonical natural decoration, unique up to
+constructed future matching. A full-future receipt-function catalogue validates
+ordinary Subset Collection before its arbitrary relation parameter. Further
+native family representations have naturally inverse literal receipt decoders
+and preserve complete sections, dependent sums and full-future products,
+discrete identity elimination and hereditary W initiality. A constructed
+successor enclosure includes every lower future-family code, with an explicit
+one-level site and graph raise for wider parameters. Literal receipt decoding
+is separate from material equality of the receipt bodies.
+
+Actual attached bodies now retain every node and edge of a natural element
+interpretation. Their material kernel and membership characterization keep
+the literal receipt and its full future matching evidence separate. The
+successor graph lift preserves and reflects matching and membership on its
+lower image; it does not assert recovery of arbitrary upper graphs. For the
+constructed member family of every lower varying graph, the attached upper
+carrier matches the raised original graph. Independently rebuilt substitutions
+compare through complete sections and actual material carrier matching.
+Actual material sums read ordered argument/result pairs. Complete future
+products carry application graphs, with an original-small subfamily of
+uniformly compatible material functions. Their exact kernels, actual
+application, abstraction, beta/eta and substitution comparisons retain native
+receipts. Generated W readings are constructed from actual labels, dependent
+positions and hereditary future trees; matching alone need not preserve an
+arbitrary native fold. Independently formed upper sums, products, discrete
+identity contexts and W families compare through both native and material
+maps, covering arbitrary upper members. Whole sections, arbitrary upper J
+motives, substitution and actual abstraction commute with those comparisons.
+Generated successor-enclosure receipts and material W receipts meet through
+their native decoder, without identifying their different body observations.
+
+Current material equality at every stage still need not supply a persistent
+matching strategy. The actual observed
+continuation family is naturally decoded through the same graph universe; its
+retained observed-class coordinate has the declared kernel, whereas material
+matching alone can merge different terminal results. Validated adoption records
+compute deduction from the proved fragment; the growing and cyclic controls
+rule out excluded-middle and universal self-membership-prohibition adoption.
+
+Declared atom rows are preserved by the observed readout. Future-only
+observations do not authorize predecessor-modal descent, erased occurrence
+recovery or native equality reflection. The separate optional host-profile
+entry point carries external Choice constructions and concrete instances.
+
+The accompanying foundation gates audit complete owned proof dependencies,
+including generated/private helpers and exact classical endpoint ledgers.
+This entry point does not select a product language or native set theory.
+-/
+
+@[expose] public section

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
+module
+
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
 
 /-!
 # The rho GSLT derived from `rhoCalc`
@@ -18,6 +20,9 @@ The unrestricted raw-pattern `StructuralCongruence` remains useful as a
 representation-level soundness target, but it is not used as the semantic
 setoid because it does not preserve the authored rho sorts.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
 
@@ -71,9 +76,9 @@ theorem rhoProcessEquations_iff_structuralCongruence
       StructuralCongruence left.1 right.1 := by
   have leftTyped := ((rhoClosedTermWellSorted_process_iff left.1).mp left.2).1
   have rightTyped := ((rhoClosedTermWellSorted_process_iff right.1).mp right.2).1
-  have leftPure := PureBoundary.rhoProcWellSorted_hashSetFree leftTyped
-  have rightPure := PureBoundary.rhoProcWellSorted_hashSetFree rightTyped
-  exact (structuralCongruence_iff_canonicalize_eq leftPure rightPure).symm
+  have leftTwoSort := PureBoundary.rhoProcWellSorted_hashSetFree leftTyped
+  have rightTwoSort := PureBoundary.rhoProcWellSorted_hashSetFree rightTyped
+  exact (structuralCongruence_iff_canonicalize_eq leftTwoSort rightTwoSort).symm
 
 /-- Compute one representative for every closed-process equation class. -/
 def rhoProcessRepresentative : Quotient rhoProcessEquations → RhoProcess :=
@@ -143,7 +148,7 @@ def rhoLanguageDefGSLT : GSLT where
   rewrites_resp_left := rhoProcessRewrites_resp_left
   rewrites_resp_right := rhoProcessRewrites_resp_right
 
-/-- Every authored base step embeds into the equation-saturated rho GSLT. -/
+/-- Every authored base step embeds into the modulo-equations rho GSLT. -/
 theorem rhoRewriteSystem_reduces_to_gsltStep
     {source target : RhoProcess}
     (step : rhoRewriteSystem.Reduces source target) :

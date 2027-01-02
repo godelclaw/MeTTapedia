@@ -73,7 +73,7 @@ private lemma half_bound (s : Finset ℕ) {x : ℕ → ℝ} {a Q : ℝ} (ha : 0 
         rw [prod_mul_distrib, prod_const, card_range, one_div, inv_pow, ← div_eq_mul_inv]
         congr 1
         exact_mod_cast Nat.factorial_eq_prod_range_add_one m
-      _ ≤ _ := prod_le_prod (fun k _ => by positivity) (fun k _ => by
+      _ ≤ _ := prod_le_prod₀ (fun k _ => by positivity) (fun k _ => by
         rw [Nat.cast_add, Nat.cast_one]
         exact le_add_of_nonneg_left ha)
 
@@ -158,8 +158,8 @@ through the given horizon. -/
 theorem product (hC : 0 ≤ C) (N : ℕ)
     (h : ∀ j : ℕ, 0 < j → j ≤ N → exp (-C*j) ≤ |residual α j|) :
     exp (-(2*C+4)*N) ≤ ∏ i ∈ Ico 1 (N+1), |residual α i| := by
-  induction N using Nat.strong_induction_on with
-  | h N ih =>
+  induction N using Nat.strongRecOn with
+  | ind N ih =>
     by_cases hN : N = 0
     · simp [hN]
     have hn : (Ico 1 (N+1)).Nonempty := ⟨N, by simp; omega⟩

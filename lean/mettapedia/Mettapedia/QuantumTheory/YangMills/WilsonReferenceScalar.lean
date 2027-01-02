@@ -413,7 +413,7 @@ theorem first_generated_marked_scalar_price {β s : ℝ} (hβ : scalarPrice/8≤
       Real.exp ((2*sourceRate)*β*integerEnergy k T U):=by
     unfold F
     rw [←Real.exp_nat_mul,←Real.exp_add]
-    congr 1
+    refine congrArg Real.exp ?_
     ring
   have hGG (U : Field (doubleIndex n)) : (G U)^2=Real.exp (-2*b)*
       Real.exp (2*β*clippedScalar j scalarCutoff S U):=by
@@ -454,7 +454,7 @@ theorem first_generated_marked_scalar_price {β s : ℝ} (hβ : scalarPrice/8≤
       Real.exp (a+b)*(F U*G U):=by
     unfold F G
     simp only [←Real.exp_add]
-    congr 1
+    refine congrArg Real.exp ?_
     ring
   simp_rw [he,integral_const_mul]
   have h:=(mul_le_mul_of_nonneg_left hprod (Real.exp_pos (a+b)).le).trans_eq (mul_one _)

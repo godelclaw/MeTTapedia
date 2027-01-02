@@ -1,7 +1,13 @@
-import Mettapedia.Languages.Metamath.SourceGSLTParserStatementTransitions
-import Mettapedia.Languages.Metamath.SourceGSLTParserStatementOutcomes
-import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
-import Mettapedia.Languages.Metamath.SourceGSLTDerivationCorrespondence
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTParserStatementTransitions
+public import Mettapedia.Languages.Metamath.SourceGSLTParserStatementOutcomes
+public import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTDerivationCorrespondence
+
+@[expose] public section
+
+open Mettapedia.GSLT.LanguageDef
 
 /-!
 # Statement-level source/reader simulation
@@ -39,13 +45,13 @@ open Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
 source-indexed proof presentation.  The two presentations correspond to the
 reader's canonical label ordering and the source statement ordering. -/
 structure ProofProjectionAdmission (state : SourceState) : Type where
-  runtimeTarget : ValidatedPresentation
-  sourceTarget : ValidatedPresentation
+  runtimeTarget : ValidatedCalculusLanguageDef
+  sourceTarget : ValidatedCalculusLanguageDef
   runtimePresentation :
-    presentationOfSourcePrefix? (runtimePrefix state) =
+    calculusLanguageDefOfSourcePrefix? (runtimePrefix state) =
       some runtimeTarget.1
   sourcePresentation :
-    presentationOfSourcePrefix? state.toSourcePrefix =
+    calculusLanguageDefOfSourcePrefix? state.toSourcePrefix =
       some sourceTarget.1
 
 /-- A compressed theorem additionally carries Appendix-B admissibility for
@@ -141,7 +147,7 @@ inductive ReaderStatementValidation
 
 /-- Every validated statement returns the reader to a matching source-prefix
 boundary. -/
-def ReaderStatementValidation.nextPrefix
+theorem ReaderStatementValidation.nextPrefix
     {before after : SourceState} {final : ParserObservedState}
     {statement : RawStatement}
     (validation : ReaderStatementValidation before after final statement) :
@@ -181,7 +187,7 @@ structure ReaderStatementSimulation
   sourceStep : applyStatement before statement = .ok (after, obligations)
   validation : ReaderStatementValidation before after final statement
 
-def ReaderStatementSimulation.nextPrefix
+theorem ReaderStatementSimulation.nextPrefix
     {fileId : String} {before after : SourceState}
     {initial final : ParserObservedState} {statement : RawStatement}
     {entries : List (LocatedToken × TokenCall)}

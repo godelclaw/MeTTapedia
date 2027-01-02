@@ -94,7 +94,7 @@ private theorem prod_mem {p : ι → Ω → ℂ} (hp : ∀ i, MemLp (p i) 2 (ν 
       (hp i).integrable (by norm_num))).aestronglyMeasurable).mpr ?_
   simp only [norm_prod, ← prod_pow]
   exact Integrable.fintype_prod (f := fun i z ↦ ‖p i z‖ ^ 2)
-    (fun i ↦ (memLp_two_iff_integrable_sq_norm (hp i).1).mp (hp i))
+    (fun i ↦ (memLp_two_iff_integrable_sq_norm (hp i).aestronglyMeasurable).mp (hp i))
 
 /-- Absolute response to any finite lists of centered coefficients on
 independent probability spaces. At each site, the choice `none` is the
@@ -124,7 +124,7 @@ theorem coefficients {K : ι → Type*} [∀ i, Fintype (K i)]
     _ = ∏ i, ∑ j, ∑ k, a i j k := by
       rw [Fintype.prod_sum (fun i j ↦ ∑ k, a i j k)]
       exact sum_congr rfl fun p _ ↦ (Fintype.prod_sum (fun i k ↦ a i (p i) k)).symm
-    _ ≤ _ := prod_le_prod
+    _ ≤ _ := prod_le_prod₀
       (fun _ _ ↦ sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ norm_nonneg _)
       (fun i _ ↦ local_bound (b i) (hb i) (hc i) (h1 i))
 
@@ -169,7 +169,7 @@ theorem absolute {K : ι → Type*}
     (fun i j ↦ b i (e i j)) (fun i j ↦ hb i (e i j))
     (fun i j ↦ hc i j) h1 hf).trans ?_
   apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
-  refine prod_le_prod (fun _ _ ↦ add_nonneg zero_le_one (sq_nonneg _)) fun i _ ↦ ?_
+  refine prod_le_prod₀ (fun _ _ ↦ add_nonneg zero_le_one (sq_nonneg _)) fun i _ ↦ ?_
   refine add_le_add le_rfl (pow_le_pow_left₀ (sum_nonneg fun _ _ ↦ norm_nonneg _) ?_ 2)
   refine (sum_subtype (t i) (fun _ ↦ Iff.rfl) (w i)).symm.le.trans ?_
   exact (hs i).sum_le_tsum _ (fun j _ ↦ norm_nonneg _)

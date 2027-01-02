@@ -58,8 +58,8 @@ theorem merge_subset (A : ι → ι → F) (i j : ι) (e : F) :
 
 theorem Quadratic.classify (q : Quadratic f A) (pos : 0 < weight f) (lf : Light f)
     (base : ThroughEight ι) : Classification f A := by
-  induction n : (vertices A).card using Nat.strong_induction_on generalizing f A with
-  | h n ih =>
+  induction n : (vertices A).card using Nat.strongRecOn generalizing f A with
+  | ind n ih =>
     by_cases small : (vertices A).card ≤ 8
     · exact base f A q pos lf small
     have big : 9 ≤ (vertices A).card := by omega

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
-import Mettapedia.PLN.Bridges.HOL.PLNHeytingHOLWorldModelBridge
-import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
+module
+
+public import Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
+public import Mettapedia.PLN.Bridges.HOL.PLNHeytingHOLWorldModelBridge
+public import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
 
 /-!
 # Tree-witness introspection for HOL/PLN bridges
@@ -12,12 +14,14 @@ proved provenance, BinaryEvidence, estimator-envelope, and Heyting readout
 interfaces.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.HOL.Introspection
 
 open Mettapedia.Logic.HOL
 open Mettapedia.Logic.HOL.WithParams
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.Bridges.HOL.HeytingWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.Bridges.HOL.PLNHeytingHOLWorldModelBridge
 open Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 open scoped ENNReal
@@ -186,12 +190,6 @@ structure DeductionExactnessNeeds (pA pB pC sAB sBC : ℝ) where
     pA * (1 - sAB) * complementConditionalFromMarginal pB pC sBC ≤
       deductionNotBBranchUpper pA pB pC sAB sBC
 
-/-- Numeric exactness breakpoints are the explicit side-condition bundle. -/
-def exactnessBreaks {pA pB pC sAB sBC : ℝ}
-    (needs : DeductionExactnessNeeds pA pB pC sAB sBC) :
-    DeductionExactnessNeeds pA pB pC sAB sBC :=
-  needs
-
 theorem exactnessBreaks_pointFormula_mem_interval
     {pA pB pC sAB sBC : ℝ}
     (needs : DeductionExactnessNeeds pA pB pC sAB sBC)
@@ -274,7 +272,7 @@ def whatBreaks {T : ClosedTheorySet Const} {φ : ClosedFormula Const}
     (needs : DeductionExactnessNeeds pA pB pC sAB sBC) :
     WhatBreaks (Const := Const) T φ pA pB pC sAB sBC where
   sourceTokens := sourceBreaks (Const := Const) w
-  exactnessNeeds := exactnessBreaks needs
+  exactnessNeeds := needs
 
 @[simp] theorem whatBreaks_sourceTokens
     {T : ClosedTheorySet Const} {φ : ClosedFormula Const}
@@ -291,7 +289,7 @@ def whatBreaks {T : ClosedTheorySet Const} {φ : ClosedFormula Const}
     {pA pB pC sAB sBC : ℝ}
     (needs : DeductionExactnessNeeds pA pB pC sAB sBC) :
     (whatBreaks (Const := Const) w needs).exactnessNeeds =
-      exactnessBreaks needs :=
+      needs :=
   rfl
 
 theorem whatBreaks_source_mem_sourceIdeal
@@ -328,7 +326,7 @@ theorem whatBreaks_exactness_pointFormula_mem_interval
         credibility hc
     itv.lower ≤ simpleDeductionStrengthFormula pA pB pC sAB sBC ∧
       simpleDeductionStrengthFormula pA pB pC sAB sBC ≤ itv.upper := by
-  dsimp [whatBreaks, exactnessBreaks]
+  dsimp [whatBreaks]
   exact exactnessBreaks_pointFormula_mem_interval needs credibility hc
 
 theorem whatBreaks_negative_example

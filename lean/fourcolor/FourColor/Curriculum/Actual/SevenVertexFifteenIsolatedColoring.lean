@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import FourColor.Curriculum.Actual.SevenVertexFifteenSupportCases
 import FourColor.Curriculum.Actual.SevenVertexRealization
 import FourColor.Curriculum.Actual.SevenVertexConnectedColoring
@@ -265,7 +265,7 @@ theorem colorable_four_of_isolated_compl_vertex_and_compl_support_cycle_covering
       have hcx : color u = 3 := hcolor_u
       have hcy : color y = 3 := by rw [← hEq, hcx]
       rw [bucket3 hcy] at hxy
-      exact G.loopless u hxy
+      exact G.loopless.irrefl u hxy
     · by_cases hx01 : x = a0 ∨ x = a1
       · have hcx : color x = 0 := by simp [color, hxu, hx01]
         have hcy : color y = 0 := by rw [← hEq, hcx]
@@ -521,7 +521,7 @@ theorem colorable_four_of_isolated_compl_vertex_and_compl_support_cycle_componen
       have hcx : color u = 2 := by simp [color]
       have hcy : color y = 2 := by rw [← hEq, hcx]
       rw [bucket2 hcy] at hxy
-      exact G.loopless u hxy
+      exact G.loopless.irrefl u hxy
     · let xs : Gᶜ.support := supportVertex x hxu
       by_cases hxc : H.connectedComponentMk xs = c
       · have hcx : color x = 0 := by simp [color, hxu, xs, hxc]

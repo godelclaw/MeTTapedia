@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.FCARecovery
-import Mettapedia.KR.ConceptOntology.CredalFormation
+module
+
+public import Mettapedia.KR.ConceptOntology.FCARecovery
+public import Mettapedia.KR.ConceptOntology.CredalFormation
 
 /-!
 # Concept-Formation Benchmark Control
@@ -8,10 +10,12 @@ This module provides a small reusable benchmark interface for exact FCA contexts
 and a tiny control dataset with both exact and credal gate variation.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.KR.ConceptOntology
 
 open Mettapedia.KR.ConceptGeometry.AbstractInheritance
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 universe u v
@@ -89,19 +93,25 @@ end BinaryFcaBenchmarkContext
 
 namespace ControlExample
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive Animal where
   | robin
   | penguin
   | bat
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype Animal where
+  elems := {.robin, .penguin, .bat}
+  complete x := by cases x <;> simp
+
 inductive Trait where
   | winged
   | warmBlooded
   | flies
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype Trait where
+  elems := {.winged, .warmBlooded, .flies}
+  complete x := by cases x <;> simp
 
 def context : BinaryFcaBenchmarkContext Animal Trait where
   evidence

@@ -37,7 +37,7 @@ private theorem approx {f : X → ℝ} (hf : Measurable f) (hM : 0 ≤ M) (hb : 
   obtain ⟨φ,_,ht⟩ := (tendstoInMeasure_of_tendsto_Lp hu').exists_seq_tendsto_ae
   refine ⟨fun n => ⟨fun x => max (-M) (min M (v (φ n) x)), by fun_prop⟩, ?_, ?_⟩
   · intro n x
-    exact abs_le.mpr ⟨le_max_left _ _,max_le (by linarith) (min_le_left _ _)⟩
+    exact abs_le.mpr ⟨le_max_left _ _,max_le ((neg_nonpos.mpr hM).trans hM) (min_le_left _ _)⟩
   · have he (n : ℕ) : ∀ᵐ x ∂μ, u n x = v n x := by
       rw [← hv n]
       exact ContinuousMap.coeFn_toLp μ (v n)
@@ -110,7 +110,7 @@ theorem circle_tendsto (hN : Even N) (b : ZMod N → Bool)
     (fun n => (circle_measurable (K n) b (hK n)).aestronglyMeasurable)
     (integrable_const _) (fun n => ae_of_all _ fun u => ?_) ?_
   · rw [Real.norm_eq_abs,Finset.abs_prod]
-    exact Finset.prod_le_prod (fun _ _ => abs_nonneg _) (fun i _ => hb n i _)
+    exact Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) (fun i _ => hb n i _)
   · have he (i : ZMod N) : MeasurePreserving
         (fun u : ZMod N → X => orient (b i) (u i) (u (i+1))) (Measure.pi (fun _ => μ)) (μ.prod μ) := by
       cases hi : b i

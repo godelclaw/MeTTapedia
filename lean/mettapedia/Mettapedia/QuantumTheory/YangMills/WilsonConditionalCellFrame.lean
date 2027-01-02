@@ -75,7 +75,7 @@ lemma cellBlock_undoCellPhase (ζ : Fin 4→ℂ) (hζ : ∀μ,ζ μ≠0)
     (a : Cell.Corner→Fin 4→ℂ) (μ : Fin 4) :
     cellBlock (1 : AddChar (Site 4 0) ℂ) ζ (undoCellPhase ζ a) μ=seamAverage ζ a μ := by
   simp only [cellBlock,seamAverage]
-  congr 1
+  refine congrArg (fun z : ℂ => (1/16 : ℂ) * z) ?_
   apply sum_congr rfl
   intro ε _
   simp only [wrap,AddChar.one_apply,ite_self,mul_one,undoCellPhase]

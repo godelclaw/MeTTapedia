@@ -157,9 +157,7 @@ lemma score_square_le_of_residual (H f : (I → Vector) → ℝ) (hH : ContDiff 
     have hm : 4 * ε * (4 * ε)⁻¹ = 1 := mul_inv_cancel₀ he.ne'
     conv_rhs => rw [mul_add, ← mul_assoc (4 * ε) ((4 * ε)⁻¹), hm, one_mul]
     nlinarith only [sq_nonneg (2 * ε * f B - (f B + W B))]
-  have hh := integral_mono (hi.add hk) ((hi.const_mul ε).add (hj.const_mul _)) hp
-  change (∫ B, (f B)^2 + f B * W B ∂law H) ≤
-    ∫ B, ε * (f B)^2 + (4 * ε)⁻¹ * (f B + W B)^2 ∂law H at hh
+  have hh := integral_mono (hi.fun_add hk) ((hi.const_mul ε).fun_add (hj.const_mul _)) hp
   rw [integral_add hi hk, integral_add (hi.const_mul ε) (hj.const_mul _),
     integral_const_mul, integral_const_mul] at hh
   rw [show (∫ B, f B * W B ∂law H) = ∫ B, fderiv ℝ f B (amplitudeField B m) ∂law H from

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Identity BinaryEvidence Layer
@@ -13,9 +15,11 @@ The layer is intentionally conservative:
 - competing identities remain as guarded alternatives (no forced merge).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence.IdentityEvidence
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 /-- Identity evidence relation: evidence that two entities are identical. -/
@@ -137,7 +141,7 @@ theorem transportAlongPathIf_disabled
     transportAlongPathIf false idEv path payload = payload := by
   simp [transportAlongPathIf]
 
-/-- Additive revision of independent identity-path evidence. -/
+/-- Additive revision of identity-path evidence from disjoint observations. -/
 noncomputable def reviseIdentityEvidence (e₁ e₂ : BinaryEvidence) : BinaryEvidence :=
   e₁ + e₂
 

@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.TruthValues.PLNTruthTower
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
 
 /-!
 # Posterior de Finetti Prefix Envelopes as PLN Width-Complement ITVs
@@ -14,6 +16,9 @@ and therefore a typed ITV.  Since the prefix credal set is singleton, the ITV
 collapses exactly to the analytic posterior prefix prevision with width `0` and
 credibility `1`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.DeFinettiPLNTruthBridge
 
@@ -135,7 +140,7 @@ noncomputable def posteriorBernoulliMixturePrefixTypedWidthComplementITV
     (hZ : M.countEvidenceMass k l ≠ 0)
     (X : Gamble (Fin n → Bool))
     (hX : ∀ ω, X ω ∈ Set.Icc (0 : ℝ) 1) :
-    TypedITV (projectiveCredalWidthComplementITVSemantics.{0, 0} PUnit
+    TypedITV (projectiveCredalWidthComplementITVConstructor.{0, 0} PUnit
       (Fin n → Bool)) :=
   TypedITV.fromProjectiveCredalWidthComplement
     (posteriorBernoulliMixturePrefixWidthComplementITVSource M k l n hZ X hX)
@@ -183,7 +188,7 @@ noncomputable def posteriorBernoulliMixtureFamilyPrefixTypedWidthComplementITV
     (hC : C.Nonempty)
     (X : Gamble (Fin n → Bool))
     (hX : ∀ ω, X ω ∈ Set.Icc (0 : ℝ) 1) :
-    TypedITV (projectiveCredalWidthComplementITVSemantics.{0, 0} PUnit
+    TypedITV (projectiveCredalWidthComplementITVConstructor.{0, 0} PUnit
       (Fin n → Bool)) :=
   TypedITV.fromProjectiveCredalWidthComplement
     (posteriorBernoulliMixtureFamilyPrefixWidthComplementITVSource
@@ -616,7 +621,7 @@ noncomputable def posteriorBernoulliMixtureFamilyPrefixTypedWidthComplementITV
     (posteriorBernoulliMixturePrefixTypedWidthComplementITV M k l n hZ X hX).midpoint =
       (bernoulliMixturePrefixLaw_analytic
         (M.posteriorBernoulliMixture k l hZ) n).toPrecisePrevision X := by
-  unfold TypedITV.midpoint TypedITV.value projectiveCredalWidthComplementITVSemantics
+  unfold TypedITV.midpoint TypedITV.value projectiveCredalWidthComplementITVConstructor
   exact posteriorBernoulliMixturePrefixWidthComplementITV_strength M k l n hZ X hX
 
 /-- Finite-source Revision count packets supply the same positive/negative

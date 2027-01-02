@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedPlanReification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPlanOccurrenceAvailability
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedPlanReification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPlanOccurrenceAvailability
 
 /-!
 # Availability transposition for hereditary rho normalization
@@ -12,6 +14,9 @@ canonicalizer.  The theorem is restricted to the selected static constructor
 fragment: the generated reflection profile contains both Cost colors, while
 an atomized static frame contains constructors from exactly one color.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -43,7 +48,7 @@ private theorem rhoCostStatic_quoteIff_of_decodes
   rw [show rhoCIGSLT.reflection.1 = rhoReflectionProfile from rfl]
   rw [costStaticReflectivePresentationDecl_eq_map]
   simp only [mapReflectivePresentation,
-    CostStaticColor.reflectiveSymbols_toPresentationSymbols]
+    CostStaticColor.reflectiveSymbols_toLanguageDefSymbolMap]
   change
     ReflectiveContextSupport.isQuoteConstructor rhoReflectionProfile
         sourceConstructor = true ↔
@@ -144,7 +149,7 @@ theorem canonicalizeReifiedTargetFrame_availabilityTransposedAligned
     unfold declaration
     rw [costStaticReflectivePresentationDecl_eq_map]
     simp only [mapReflectivePresentation,
-      CostStaticColor.reflectiveSymbols_toPresentationSymbols]
+      CostStaticColor.reflectiveSymbols_toLanguageDefSymbolMap]
     rw [reflectiveIsQuoteConstructor_mapCostStatic]
     rw [show rhoCIGSLT.reflection.1 = rhoReflectionProfile from rfl]
     simp [ReflectiveContextSupport.isQuoteConstructor, rhoReflectionProfile]
@@ -181,7 +186,7 @@ theorem canonicalizeReifiedTargetFrame_availabilityTransposedAligned
   simpa [CostStaticAvailabilityRegime.largeDepth, targetBoundEq,
     List.length_append] using normalized
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Restoring the two canonical frames at their actual endpoint binder depths
 produces the same compact hereditary static result. -/
 theorem normalizeHereditaryWithInventory_availabilityTransposed_eq

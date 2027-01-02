@@ -220,7 +220,7 @@ theorem modulus_ae (f : Hilbert μ) : modulus μ f =ᵐ[μ] fun x => |f x| := by
 omit [TopologicalSpace X] [CompactSpace X] [BorelSpace X] [SecondCountableTopology X]
   [IsProbabilityMeasure μ] in
 theorem norm_modulus (f : Hilbert μ) : ‖modulus μ f‖ = ‖f‖ := by
-  rw [modulus, Lp.norm_toLp, eLpNorm_norm, Lp.norm_def]
+  rw [modulus, Lp.norm_toLp, eLpNorm_norm _ (Lp.memLp f).aestronglyMeasurable, Lp.norm_def]
 
 theorem abs_inner_le_modulus (K : C(X × X, ℝ)) (hK : ∀ x y, 0 ≤ K (x, y))
     (f : Hilbert μ) : |⟪f, operator μ K f⟫_ℝ| ≤

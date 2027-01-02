@@ -10,9 +10,12 @@ The bounded decision replaces the former `tokens + depth - 1` heuristic, which
 was unsound for reachability in a signature containing arity-three and
 arity-five operators.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Gauthier.Skeleton
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Gauthier.Skeleton
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierSkeletonMask
 
@@ -97,7 +100,7 @@ def run (sig : Signature σ) : List PyToken → MaskState → Option MaskState
 def OperatorStream (tokens : List PyToken) : Prop :=
   ∀ token, token ∈ tokens → 0 ≤ token
 
-/-- Exact logical contract of `recognizes_postfix`, excluding the external EOS token. -/
+/-- Exact logical specification of `recognizes_postfix`, excluding the external EOS token. -/
 def AcceptsProgram (sig : Signature σ) (tokens : List PyToken) (maxLen : Nat) : Prop :=
   OperatorStream tokens ∧
     tokens ≠ [] ∧
@@ -284,9 +287,9 @@ theorem mem_legalTokens_of_ne_eos {sig : Signature σ} {state : MaskState}
   unfold legalTokens at hmem
   rcases List.mem_append.mp hmem with hterminator | hoperator
   · by_cases hdone : state.depth = 1 ∧ state.tokensEmitted ≤ state.maxLen
-    · simp only [if_pos hdone, List.mem_singleton] at hterminator
+    · simp only [ite_eq_left hdone, List.mem_singleton] at hterminator
       exact False.elim (hne hterminator)
-    · simp only [if_neg hdone, List.not_mem_nil] at hterminator
+    · simp only [ite_eq_right hdone, List.not_mem_nil] at hterminator
   · rcases List.mem_map.mp hoperator with ⟨id, hid, htoken⟩
     rcases List.mem_filter.mp hid with ⟨hid, hlegal⟩
     exact ⟨id, htoken.symm, hid, hlegal⟩
@@ -300,8 +303,8 @@ theorem step?_ofNat_sync {sig : Signature σ} {state finalState : MaskState} {id
       finalState.maxLen = state.maxLen := by
   unfold step? at hstep
   by_cases hlegal : (Int.ofNat id : PyToken) ∈ legalTokens sig state
-  · rw [if_pos hlegal] at hstep
-    rw [if_neg (ofNat_ne_eos id)] at hstep
+  · rw [ite_eq_left hlegal] at hstep
+    rw [ite_eq_right (ofNat_ne_eos id)] at hstep
     change
       (match nextDepth? sig id state.depth with
         | none => none
@@ -317,7 +320,7 @@ theorem step?_ofNat_sync {sig : Signature σ} {state finalState : MaskState} {id
         subst finalState
         refine ⟨List.replicate nextDepth (), ?_, by simp, rfl, rfl⟩
         exact (nextDepth?_eq_some_iff sig id state.depth nextDepth).mp hnext
-  · rw [if_neg hlegal] at hstep
+  · rw [ite_eq_right hlegal] at hstep
     simp at hstep
 
 theorem run_ofNat_maskStack_sync (sig : Signature σ) :
@@ -450,7 +453,7 @@ theorem run_of_structural_completion (sig : Signature σ) :
               maxLen := state.maxLen }
           have hexactFirst : step? sig state (Int.ofNat id) = some middle := by
             unfold step?
-            rw [if_pos htoken, if_neg (ofNat_ne_eos id)]
+            rw [ite_eq_left htoken, ite_eq_right (ofNat_ne_eos id)]
             change
               (match nextDepth? sig id state.depth with
                 | none => none
@@ -516,7 +519,7 @@ theorem mem_legalTokens_of_step?_some {sig : Signature σ} {state next : MaskSta
   unfold step? at hstep
   by_cases hlegal : token ∈ legalTokens sig state
   · exact hlegal
-  · rw [if_neg hlegal] at hstep
+  · rw [ite_eq_right hlegal] at hstep
     contradiction
 
 /-- A successful run exposes legality at every proper prefix, not only at its endpoint. -/
@@ -628,13 +631,13 @@ theorem step?_preserves_viable {sig : Signature σ} {state next : MaskState}
     Viable sig next := by
   unfold step? at hstep
   by_cases hmem : token ∈ legalTokens sig state
-  · rw [if_pos hmem] at hstep
+  · rw [ite_eq_left hmem] at hstep
     by_cases hterminator : token = eos
-    · rw [if_pos hterminator] at hstep
+    · rw [ite_eq_left hterminator] at hstep
       simp only [Option.some.injEq] at hstep
       subst next
       exact hviable
-    · rw [if_neg hterminator] at hstep
+    · rw [ite_eq_right hterminator] at hstep
       rcases mem_legalTokens_of_ne_eos hmem hterminator with
         ⟨id, htoken, _hid, hopLegal⟩
       cases hnext : nextDepth? sig token.toNat state.depth with
@@ -648,7 +651,7 @@ theorem step?_preserves_viable {sig : Signature σ} {state next : MaskState}
           rw [htokenToNat] at hnext
           unfold opLegal at hopLegal
           by_cases htime : state.tokensEmitted < state.maxLen
-          · rw [if_pos htime, hnext] at hopLegal
+          · rw [ite_eq_left htime, hnext] at hopLegal
             unfold Viable
             constructor
             · change state.tokensEmitted + 1 ≤ state.maxLen
@@ -657,9 +660,9 @@ theorem step?_preserves_viable {sig : Signature σ} {state next : MaskState}
                 canComplete sig nextDepth
                   (state.maxLen - (state.tokensEmitted + 1)) = true
               exact hopLegal
-          · rw [if_neg htime] at hopLegal
+          · rw [ite_eq_right htime] at hopLegal
             contradiction
-  · rw [if_neg hmem] at hstep
+  · rw [ite_eq_right hmem] at hstep
     contradiction
 
 theorem run_preserves_viable (sig : Signature σ) :

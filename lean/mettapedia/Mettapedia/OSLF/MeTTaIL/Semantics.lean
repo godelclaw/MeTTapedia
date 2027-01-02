@@ -1,8 +1,10 @@
-import Mathlib.Order.Heyting.Basic
-import Mathlib.Order.CompleteLattice.Basic
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.CategoryTheory.LambdaTheory
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mathlib.Order.Heyting.Basic
+public import Mathlib.Order.CompleteLattice.Basic
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.CategoryTheory.LambdaTheory
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # MeTTaIL Semantic Interpretation
@@ -13,13 +15,15 @@ objects, constructors, pattern interpretation, and well-formedness.
 The actual categorical semantics (type systems, modal operators, Galois connections)
 are constructed in:
 - `Framework/RewriteSystem.lean` — abstract OSLF algorithm
-- `Framework/RhoInstance.lean` — concrete ρ-calculus instance (0 sorries)
+- `Framework/RhoInstance.lean` — canonical equation-respecting rho specialization
 
 ## References
 
 - Williams & Stay, "Native Type Theory" (ACT 2021)
 - Meredith & Stay, "Operational Semantics in Logical Form"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.Semantics
 

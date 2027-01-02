@@ -32,15 +32,18 @@ Every Bayesian network induces a factor graph where:
 - Kschischang, Frey, Loeliger, "Factor Graphs and the Sum-Product Algorithm" (2001)
 - Koller & Friedman, "Probabilistic Graphical Models" (2009), Chapter 4
 -/
+module
 
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 
@@ -49,6 +52,8 @@ open scoped BigOperators ENNReal
 
 /-! ## Factor Graph Structure -/
 
+-- The state and factor carriers intentionally have independent universe levels.
+set_option linter.checkUnivs false in
 /-- A **Factor Graph** represents a function that factors as a product of local potentials.
 
     - V: The set of variable nodes
@@ -154,27 +159,28 @@ section BayesianNetworkConnection
 
 variable [Fintype V]
 
-/-- Convert a Bayesian Network to a Factor Graph.
+/-- Lightweight historical witness for the shape of the BN-to-factor-graph map.
 
-    Each node v in the BN creates a factor with:
-    - Scope = {v} ∪ parents(v)
-    - Potential = CPT P(v | parents(v))
-
-    This is stated as a type; the actual construction requires
-    measurability and kernel-to-function conversion. -/
+    The production construction used by the exactness stack is
+    `DiscreteCPT.toFactorGraph` in `DiscreteSemantics.lean`, with exactness
+    bridges in `VEBridge.lean`. This structure is intentionally only a small
+    documentation-facing witness: every BN variable contributes one factor whose
+    scope is `{v} ∪ parents(v)`. -/
 structure BNToFactorGraphData (bn : BayesianNetwork V) where
   /-- For each BN variable, there is one factor -/
   factorForNode : V → Fin (Fintype.card V)
   /-- The scope of each factor -/
   factorScope : Fin (Fintype.card V) → Finset V
 
-/-- The factor graph induced by a Bayesian network has one factor per variable. -/
+/-- Documentation-facing count witness: the production BN factor graph has one
+node factor for each BN variable. -/
 theorem bn_factor_count (_bn : BayesianNetwork V) :
     -- Each variable creates exactly one factor
     ∃ (n : ℕ), n = Fintype.card V := ⟨Fintype.card V, rfl⟩
 
 omit [Fintype V] in
-/-- In a BN-induced factor graph, each factor's scope is {v} ∪ parents(v). -/
+/-- Documentation-facing scope witness: the production BN factor graph uses the
+local CPT scope `{v} ∪ parents(v)`. -/
 theorem bn_factor_scope_structure (bn : BayesianNetwork V) (v : V) :
     -- The scope for v's factor contains v and its parents
     ∃ (S : Set V), v ∈ S ∧ bn.parents v ⊆ S :=
@@ -188,9 +194,11 @@ end FactorGraph
 
 /-! ## Canonical Instantiations -/
 
+set_option linter.checkUnivs false in
 /-- Classical probabilistic factor graphs (ENNReal potentials). -/
 abbrev ProbFactorGraph (V : Type*) := FactorGraph V ℝ≥0∞
 
+set_option linter.checkUnivs false in
 /-- K&S regraduated factor graphs (real-valued plausibility scale). -/
 abbrev KSFactorGraph (V : Type*) := FactorGraph V ℝ
 
@@ -251,7 +259,7 @@ def neighbors (mrf : MarkovRandomField V) (v : V) : Set V :=
 /-- Symmetry: u is a neighbor of v iff v is a neighbor of u. -/
 theorem neighbors_symm (mrf : MarkovRandomField V) (u v : V) :
     u ∈ mrf.neighbors v ↔ v ∈ mrf.neighbors u := by
-  simp only [neighbors, Set.mem_setOf_eq]
+  simp only [neighbors, Set.mem_ofPred_eq]
   exact mrf.edges_symm v u
 
 end MarkovRandomField

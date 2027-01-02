@@ -102,8 +102,8 @@ theorem pointwiseSelectedSourceLocalLayerSerialTerminalInputRegionAt_union_cell
   rw [pointwiseSelectedSourceLocalLayerSerialTerminalInputRegionAt,
     pointwiseSelectedSourceLocalLayerSerialPreRebaseOutputRegionAt]
   rw [Finset.union_assoc, Finset.union_comm
-    ({pointwiseSelectedSourceLocalLayerSharedRungAt formation corridor hinterior
-      offset} : Finset G.edgeSet),
+    ({(pointwiseSelectedSourceLocalLayerSharedRungAt formation corridor hinterior
+      offset)} : Finset G.edgeSet),
     ← Finset.union_assoc,
     pointwiseSelectedSourceLocalLayerSerialInputRegionAt_union_cell formation
       corridor hinterior offset]

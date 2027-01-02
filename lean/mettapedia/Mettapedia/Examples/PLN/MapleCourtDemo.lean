@@ -41,20 +41,23 @@ A small housing community/co-op ("Maple Court") with:
 
 0 sorry.
 -/
+module
 
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.PLN.WorldModel.PLNWorldModel
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.MapleCourtDemo
 
 open Mettapedia.PLN.Bridges.ProbabilityTheory
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.EvidenceClass
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 
 /-! ## §1: Apartment State Type
 

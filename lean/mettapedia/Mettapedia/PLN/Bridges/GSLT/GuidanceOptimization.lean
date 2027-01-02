@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.GSLT.InferenceControl
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.InferenceControl
 
 /-!
 # Semantics-preserving guidance reductions
@@ -22,6 +24,9 @@ The results are deliberately representation-independent:
 None of these results authorizes an inference step.  They refine only the
 controller that chooses among already-live occurrences.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.GuidanceOptimization
 
@@ -65,7 +70,7 @@ theorem referenceQuality_eq_fused
       nlinarith
     have denominator_ne : positive + negative + prior ≠ 0 :=
       ne_of_gt denominator_positive
-    simp only [total_zero, if_false]
+    simp only [total_zero, ite_false]
     field_simp [total_zero, denominator_ne]
 
 /-- Exact quality comparison needs no division: positive denominators permit
@@ -108,7 +113,7 @@ theorem strength_only_is_not_quality :
       fusedQuality (1 : ℚ) 0 1 ≠ fusedQuality 100 0 1 := by
   constructor <;> norm_num [fusedQuality]
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 /-- The reference score on the project's canonical evidence carrier. -/
 noncomputable def binaryEvidenceReferenceQuality
@@ -138,7 +143,7 @@ theorem binaryEvidenceReferenceQuality_eq_fused
       positive_zero]
   · unfold binaryEvidenceReferenceQuality binaryEvidenceFusedQuality
     rw [BinaryEvidence.toStrength]
-    simp only [total_zero, if_false, BinaryEvidence.toConfidence]
+    simp only [total_zero, ite_false, BinaryEvidence.toConfidence]
     calc
       evidence.pos / evidence.total *
             (evidence.total / (evidence.total + prior)) =
@@ -203,7 +208,7 @@ theorem refresh_exact
   intro key
   by_cases key_changed : changed key
   · simp [refresh, key_changed]
-  · simp only [refresh, key_changed, if_false]
+  · simp only [refresh, key_changed, ite_false]
     rw [cache_exact key, local_update key key_changed]
 
 /-- A cache lookup fails closed when its revision does not match the request. -/
@@ -296,8 +301,8 @@ structure AdditiveScorer (World : Type uWorld) (Key : Type uKey)
     score (first + second) key = score first key + score second key
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 
 /-- Every admitted binary world model supplies an additive scorer directly. -/
 noncomputable def ofBinaryWorldModel
@@ -487,7 +492,7 @@ def soundLowerBound : Bool → Nat
   | false => 1
   | true => 2
 
-def lazyCertificate :
+theorem lazyCertificate :
     LazyCertificate priority soundLowerBound [false, true] [false] false where
   winner_evaluated := by simp
   evaluated_subset := by simp

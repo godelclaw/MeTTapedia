@@ -83,8 +83,8 @@ theorem Region.shrink (h : Region c n P Q) (p : 2*P = c) (o : P ≤ Q) (d : 6 �
   exact ⟨by constructor <;> omega,by omega⟩
 
 theorem Region.generate (h : Region c n P Q) (d : 3 ≤ c) : Admits c n P Q := by
-  induction c using Nat.strong_induction_on generalizing n P Q with
-  | h c ih =>
+  induction c using Nat.strongRecOn generalizing n P Q with
+  | ind c ih =>
     have ordered (P Q) (o : P ≤ Q) (r : Region c n P Q) : Admits c n P Q := by
       have l := r.lo
       have v := r.size

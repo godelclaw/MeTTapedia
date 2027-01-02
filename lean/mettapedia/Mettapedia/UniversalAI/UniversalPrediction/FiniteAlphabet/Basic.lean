@@ -1,7 +1,9 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-import Mathlib.Topology.Instances.ENNReal.Lemmas
+module
+
+public import Mathlib.Basic.ENNReal.BigOperators
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
 
 /-!
 # Universal Prediction Core (Finite Alphabet)
@@ -17,6 +19,8 @@ The existing `Mettapedia.UniversalAI.UniversalPrediction` development is binary-
 (`α := Bool`).  This file is the "Option (2)" extensible core: future conjugate
 predictors (Dirichlet/Markov-Dirichlet, etc.) should target this API.
  -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -100,7 +104,7 @@ theorem xi_dominates_index {α ι : Type*} [Fintype α] (ν : ι → Semimeasure
     (i : ι) (x : Word α) :
     w i * ν i x ≤ xiFun ν w x := by
   unfold xiFun
-  simpa using (ENNReal.le_tsum (f := fun j => w j * ν j x) i)
+  simpa using (le_tsum (fun j => w j * ν j x) i)
 
 /-- The mixture preserves the semimeasure (superadditivity) inequality. -/
 theorem xi_superadditive {α ι : Type*} [Fintype α] (ν : ι → Semimeasure α) (w : ι → ENNReal)
@@ -119,7 +123,7 @@ theorem xi_superadditive {α ι : Type*} [Fintype α] (ν : ι → Semimeasure �
               -- Expand `xiFun` and commute the two `tsum`s.
               -- Avoid rewriting the outer `tsum` over the finite type `α` into a `Finset.sum`.
               simpa [xiFun, -tsum_fintype] using
-                (ENNReal.tsum_comm (f := fun a i => w i * ν i (x ++ [a])))
+                (tsum_comm (f := fun a i => w i * ν i (x ++ [a])))
       _ = ∑' i : ι, ∑ a : α, w i * ν i (x ++ [a]) := by
               refine tsum_congr ?_
               intro i
@@ -140,7 +144,7 @@ theorem xi_superadditive {α ι : Type*} [Fintype α] (ν : ι → Semimeasure �
     (∑ a : α, xiFun ν w (x ++ [a]))
         = ∑' i : ι, ∑ a : α, w i * ν i (x ++ [a]) := hswap
     _ ≤ ∑' i : ι, w i * ν i x := by
-          exact ENNReal.tsum_le_tsum hterm
+          exact tsum_le_tsum hterm
     _ = xiFun ν w x := by
           simp [xiFun]
 
@@ -156,7 +160,7 @@ noncomputable def xiSemimeasure {α ι : Type*} [Fintype α] (ν : ι → Semime
         have hroot : ν i ([] : Word α) ≤ 1 := (ν i).root_le_one'
         simpa [mul_one] using mul_le_mul_of_nonneg_left hroot (by simp)
       have hsum : (∑' i : ι, w i * ν i ([] : Word α)) ≤ ∑' i : ι, w i := by
-        simpa [xiFun] using (ENNReal.tsum_le_tsum hterm)
+        simpa [xiFun] using (tsum_le_tsum hterm)
       exact hsum.trans hw }
 
 /-! ## Dominance -/

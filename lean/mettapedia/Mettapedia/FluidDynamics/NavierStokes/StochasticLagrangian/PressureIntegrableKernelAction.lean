@@ -81,9 +81,12 @@ theorem kernelAction_localization (K : T6 → Op) (f g : T3 → C3) (c d : T3 �
       kernelAction K (fun y ↦ c y • f y) (fun y ↦ d y • g y) x =
       ∫ q : T6, (c x * d x - c (x - firstTorusDisplacement q) * d (x - secondTorusDisplacement q)) •
         K q (f (x - firstTorusDisplacement q)) (g (x - secondTorusDisplacement q)) :=
-  smul_integral_sub_integral_apply_smul K _ _ _ _ _ _
-    (integrable_action_integrand K f g x hK hf hg)
-    (integrable_action_integrand K _ _ x hK (hc.smul hf) (hd.smul hg))
+  smul_integral_sub_integral_apply_smul K
+    (fun q ↦ f (x - firstTorusDisplacement q)) (fun q ↦ g (x - secondTorusDisplacement q))
+    (fun q ↦ c (x - firstTorusDisplacement q)) (fun q ↦ d (x - secondTorusDisplacement q))
+    (c x) (d x) (integrable_action_integrand K f g x hK hf hg)
+    (integrable_action_integrand K (fun y ↦ c y • f y) (fun y ↦ d y • g y) x hK
+      (hc.smul hf) (hd.smul hg))
 
 theorem norm_kernelAction_localization_le (K : T6 → Op)
     (f g : T3 → C3) (c d : T3 → ℂ) (x : T3)
@@ -96,10 +99,16 @@ theorem norm_kernelAction_localization_le (K : T6 → Op)
           ‖g (x - secondTorusDisplacement q)‖ +
         ‖c (x - firstTorusDisplacement q)‖ * ‖f (x - firstTorusDisplacement q)‖ *
           (‖d x - d (x - secondTorusDisplacement q)‖ * ‖g (x - secondTorusDisplacement q)‖)) :=
-  norm_smul_integral_sub_integral_apply_smul_le K _ _ _ _ _ _
-    (integrable_action_integrand K f g x hK hf hg)
-    (integrable_action_integrand K _ _ x hK (hc.smul hf) (hd.smul hg))
-    (integrable_localization_density K _ _ _ _ _ _ hK
+  norm_smul_integral_sub_integral_apply_smul_le K
+    (fun q ↦ f (x - firstTorusDisplacement q)) (fun q ↦ g (x - secondTorusDisplacement q))
+    (fun q ↦ c (x - firstTorusDisplacement q)) (fun q ↦ d (x - secondTorusDisplacement q))
+    (c x) (d x) (integrable_action_integrand K f g x hK hf hg)
+    (integrable_action_integrand K (fun y ↦ c y • f y) (fun y ↦ d y • g y) x hK
+      (hc.smul hf) (hd.smul hg))
+    (integrable_localization_density K
+      (fun q ↦ f (x - firstTorusDisplacement q)) (fun q ↦ g (x - secondTorusDisplacement q))
+      (fun q ↦ c (x - firstTorusDisplacement q)) (fun q ↦ d (x - secondTorusDisplacement q))
+      (c x) (d x) hK
       (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop))
 
 theorem kernelAction_monomials (K : T6 → Op) (hK : Integrable K)
@@ -109,9 +118,13 @@ theorem kernelAction_monomials (K : T6 → Op) (hK : Integrable K)
       (UnitAddTorus.mFourier k x * UnitAddTorus.mFourier p x) •
         (UnitAddTorus.mFourierCoeff K (pairWavevector k p)) u v := by
   let W : T6 → Op := fun q ↦ UnitAddTorus.mFourier (-pairWavevector k p) q • K q
-  have hiW : Integrable W := hK.bdd_smul 1 (UnitAddTorus.mFourier _).continuous.aestronglyMeasurable
-    (Eventually.of_forall (fun q ↦ ((UnitAddTorus.mFourier _).norm_coe_le_norm q).trans_eq
-      UnitAddTorus.mFourier_norm))
+  have hiW : Integrable W := by
+    have hc := (UnitAddTorus.mFourier (-pairWavevector k p)).continuous.aestronglyMeasurable
+      (μ := volume)
+    have h := hK.bdd_smul 1 hc
+      (Eventually.of_forall (fun q ↦ ((UnitAddTorus.mFourier (-pairWavevector k p)).norm_coe_le_norm q).trans_eq
+        UnitAddTorus.mFourier_norm))
+    exact h
   have hiWu : Integrable (fun q ↦ W q u) :=
     (ContinuousLinearMap.apply ℂ (C3 →L[ℂ] C3) u).integrable_comp hiW
   have he (q : T6) : K q (UnitAddTorus.mFourier k (x - firstTorusDisplacement q) • u)
@@ -119,12 +132,12 @@ theorem kernelAction_monomials (K : T6 → Op) (hK : Integrable K)
       (UnitAddTorus.mFourier k x * UnitAddTorus.mFourier p x) • W q u v := by
     simp only [W, mFourier_sub_apply_spatial, neg_pairWavevector, mFourier_pairWavevector,
       map_smul, smul_apply, smul_smul]
-    congr 1
+    refine congrArg (fun z : ℂ ↦ z • K q u v) ?_
     ring
   unfold kernelAction
   simp_rw [he]
   rw [integral_smul]
-  congr 1
+  refine congrArg (fun w : C3 ↦ (UnitAddTorus.mFourier k x * UnitAddTorus.mFourier p x) • w) ?_
   rw [UnitAddTorus.mFourierCoeff]
   change (∫ q : T6, W q u v) = (∫ q : T6, W q) u v
   rw [ContinuousLinearMap.integral_apply hiW u, ContinuousLinearMap.integral_apply hiWu v]

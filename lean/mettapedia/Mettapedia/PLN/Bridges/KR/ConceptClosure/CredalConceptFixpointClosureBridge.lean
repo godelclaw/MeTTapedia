@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibility
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibility
 
 /-!
 # Credal Lower-Formed Concept ↔ Fixpoint Closure Bridge
@@ -16,10 +18,12 @@ The bridge stays deliberately narrow:
   inheritance queries.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFixpointClosureBridge
 
 open Mettapedia.KR.ConceptGeometry
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 open Mettapedia.Hyperseed
 open scoped ENNReal

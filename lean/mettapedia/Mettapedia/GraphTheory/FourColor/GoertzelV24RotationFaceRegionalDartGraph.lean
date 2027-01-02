@@ -113,7 +113,7 @@ noncomputable def faceRegionalAmbientPositionGraphIsoDartOrbit
     (RS : RotationSystem V E) (root : RS.D) (region : Finset E) :
     faceRegionalAmbientPositionGraph RS root region ≃g
       (faceRegionalDartGraph RS region).induce
-        (fun dart => dart ∈ RS.faceOrbit root) where
+        {dart | dart ∈ RS.faceOrbit root} where
   toEquiv := faceCycleDartOrbitEquiv RS root
   map_rel_iff' := by
     intro left right
@@ -149,7 +149,7 @@ theorem faceRegionalAmbientPositionGraph_reachable_iff_dartOrbit
     (left right : Fin (RS.faceOrbit root).card) :
     (faceRegionalAmbientPositionGraph RS root region).Reachable left right ↔
       ((faceRegionalDartGraph RS region).induce
-        (fun dart => dart ∈ RS.faceOrbit root)).Reachable
+        {dart | dart ∈ RS.faceOrbit root}).Reachable
           (faceCycleDartOrbitEquiv RS root left)
           (faceCycleDartOrbitEquiv RS root right) := by
   exact (faceRegionalAmbientPositionGraphIsoDartOrbit RS root region).reachable_iff.symm
@@ -187,7 +187,7 @@ theorem faceRegionalDartGraph_reachable_iff_induce_faceOrbit
     (left right : ↑(RS.faceOrbit root)) :
     (faceRegionalDartGraph RS region).Reachable left.1 right.1 ↔
       ((faceRegionalDartGraph RS region).induce
-        (fun dart => dart ∈ RS.faceOrbit root)).Reachable left right := by
+        {dart | dart ∈ RS.faceOrbit root}).Reachable left right := by
   constructor
   · intro hreachable
     apply hreachable.elim
@@ -201,7 +201,7 @@ theorem faceRegionalDartGraph_reachable_iff_induce_faceOrbit
       have hface := faceRegionalDartGraph_reachable_dartOrbitFace_eq RS region
         (walk.takeUntil dart hdart).reachable
       exact hface.symm.trans hleftFace
-    exact ⟨walk.induce (fun dart => dart ∈ RS.faceOrbit root) hsupport⟩
+    exact ⟨walk.induce {dart | dart ∈ RS.faceOrbit root} hsupport⟩
   · intro hreachable
     exact hreachable.map (Embedding.induce _).toHom
 
@@ -258,7 +258,7 @@ theorem boundaryRegionalFragmentDartOccurrence_reachable_iff_eq
       ⟨rightRegional, hrightSupp, hrightPosition⟩
     have hInduced :
         ((faceRegionalDartGraph RS region).induce
-          (fun dart => dart ∈ RS.faceOrbit root)).Reachable
+          {dart | dart ∈ RS.faceOrbit root}).Reachable
             (faceCycleDartOrbitEquiv RS root leftPosition)
             (faceCycleDartOrbitEquiv RS root rightPosition) := by
       apply (faceRegionalDartGraph_reachable_iff_induce_faceOrbit RS root region

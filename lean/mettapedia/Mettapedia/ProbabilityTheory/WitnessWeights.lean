@@ -135,7 +135,7 @@ noncomputable def poly (f : World n → ℕ) : Poly n :=
   ∑ x, monomial (bits x) (f x : ℝ)
 
 private theorem read_poly (f : World n → ℕ) (x : World n) :
-    coeff (bits x) (poly f) = (f x : ℝ) := by
+    (poly f).coeff (bits x) = (f x : ℝ) := by
   simp [poly, coeff_sum, coeff_monomial, bits_inj.eq_iff]
 
 theorem eval_poly (f : World n → ℕ) (z : Fin n → ℝ) : eval z (poly f) = mass z f := by
@@ -165,16 +165,16 @@ private def rest (s x : World n) := bits (splice s (fun _ => false) x)
 private theorem read_mul (s x : World n) (a g : Poly n)
     (ha : ∀ i, s i = false → degreeOf i a = 0)
     (hg : ∀ i, s i = true → degreeOf i g = 0) :
-    coeff (bits x) (a * g) = coeff (part s x) a * coeff (rest s x) g := by
+    (a * g).coeff (bits x) = a.coeff (part s x) * g.coeff (rest s x) := by
   rw [coeff_mul, sum_eq_single_of_mem (part s x, rest s x)]
   · rw [mem_antidiagonal]
     ext i
     cases h : s i <;> simp [part,rest,splice,h]
   · rintro ⟨u,v⟩ hne ne
     rw [mem_antidiagonal] at hne
-    by_cases hu : coeff u a = 0
+    by_cases hu : a.coeff u = 0
     · simp [hu]
-    by_cases hv : coeff v g = 0
+    by_cases hv : g.coeff v = 0
     · simp [hv]
     exfalso
     apply ne
@@ -280,8 +280,8 @@ theorem identity_split {P : Profile n}
   have re (x y) : rest s (splice s x y) = rest s y := by
     ext i
     cases hi : s i <;> simp [rest,splice,hi]
-  refine ⟨s,tensor_split P s (fun x => coeff (part s x) a) (fun x => coeff (part s x) b)
-    (fun x => coeff (rest s x) g) (fun x => coeff (rest s x) h) ?_ ?_ ?_⟩
+  refine ⟨s,tensor_split P s (fun x => a.coeff (part s x)) (fun x => b.coeff (part s x))
+    (fun x => g.coeff (rest s x)) (fun x => h.coeff (rest s x)) ?_ ?_ ?_⟩
   · intro x y
     rw [← read_poly, ea, read_mul s _ a g (fun i hi => (no i hi).1) ng,pa,re]
   · intro x y

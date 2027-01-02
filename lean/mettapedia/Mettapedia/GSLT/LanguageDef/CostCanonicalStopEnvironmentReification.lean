@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalStopAlignment
-import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalStopAlignment
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
 
 /-!
 # Canonical stop alignment under semantic-atom reification
@@ -14,6 +16,9 @@ Existing semantic stops remain stops after reification, and exact source free
 variables become explicit client stops whenever their endpoint names differ.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -24,7 +29,7 @@ mutual
   callback is necessary even for an exact source spelling: independently
   constructed endpoint environments need not choose the same semantic atom
   name. -/
-  def CanonicalStopAligned.environmentReify
+  theorem CanonicalStopAligned.environmentReify
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}
@@ -97,7 +102,7 @@ mutual
               rightEnvironment mapStop mapFvar elements))
 
   /-- Listwise companion of `CanonicalStopAligned.environmentReify`. -/
-  def CanonicalStopAlignedList.environmentReify
+  theorem CanonicalStopAlignedList.environmentReify
       {source : CIGSLT} {color : CostStaticColor}
       {targetFree : WellSorted.FreeTypeContext}
       {leftOccurrences rightOccurrences : List CostRegionOccurrence}

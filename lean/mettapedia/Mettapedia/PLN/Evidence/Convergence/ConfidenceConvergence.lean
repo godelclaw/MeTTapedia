@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Topology.Order.Basic
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # PLN Confidence Convergence
@@ -32,9 +34,11 @@ As total observations n = n⁺ + n⁻ → ∞, confidence → 1.
 - EvidenceBeta.lean for related convergence bounds
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence.Convergence
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Filter
 open Topology
 

@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.CredalValueAttributionCaseTable
+module
+
+public import Mettapedia.Ethics.CredalValueAttributionCaseTable
 
 /-!
 # Credal Value Attribution from Cases
@@ -17,18 +19,23 @@ one, giving the first ethics-facing target for uncertainty-native concept
 formation.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Ethics
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.KR.ConceptOntology
 open Mettapedia.KR.ConceptGeometry
 open Mettapedia.KR.ConceptGeometry.AbstractInheritance
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive CaseStudy where
   | returningWallet
   | betrayal
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype CaseStudy where
+  elems := {.returningWallet, .betrayal}
+  complete value := by cases value <;> simp
 
 def yes : BinaryEvidence := ⟨1, 0⟩
 
@@ -312,7 +319,7 @@ theorem returningWalletGoodConcept_globalEnvelopeMidpoint_eq_half :
         Mettapedia.KR.ConceptOntology.upperConceptFamily
           (Gate := Bool) valueGateFamily valueAttributionFromCasesEvidence := by
     exact returningWalletGoodConcept_mem_upper
-  rw [if_neg hLower, if_pos hUpper] at h
+  rw [ite_eq_right hLower, ite_eq_left hUpper] at h
   simpa using h
 
 theorem betrayalBadConcept_globalEnvelopeWidthComplement_eq_one :
@@ -332,7 +339,7 @@ theorem betrayalBadConcept_globalEnvelopeWidthComplement_eq_one :
     Mettapedia.KR.ConceptOntology.globalEnvelopeWidthComplement_conceptFormationGamble_eq
       (Gate := Bool) valueGateFamily valueAttributionFromCasesEvidence
       betrayalBadConcept
-  rw [if_neg hNotMixed] at h
+  rw [ite_eq_right hNotMixed] at h
   simpa using h
 
 end Mettapedia.Ethics

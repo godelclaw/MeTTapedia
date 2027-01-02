@@ -82,13 +82,13 @@ theorem edgeCrosses_of_alternating
     EdgeCrossesVertexSide G side
       (⟨dart.edge, dart.edge_mem⟩ : G.edgeSet) := by
   by_cases hfirst : side dart.fst
-  · exact ⟨dart.fst, dart.snd, by simp [SimpleGraph.Dart.edge],
-      by simp [SimpleGraph.Dart.edge], hfirst, halternates.mp hfirst⟩
+  · exact ⟨dart.fst, dart.snd, by simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge],
+      by simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge], hfirst, halternates.mp hfirst⟩
   · have hsecond : side dart.snd := by
       by_contra hnot
       exact hfirst (halternates.mpr hnot)
-    exact ⟨dart.snd, dart.fst, by simp [SimpleGraph.Dart.edge],
-      by simp [SimpleGraph.Dart.edge], hsecond, hfirst⟩
+    exact ⟨dart.snd, dart.fst, by simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge],
+      by simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge], hsecond, hfirst⟩
 
 /-- A vertex-side realization of every edge of a closed walk can exist only
 when the walk has even length.  In particular, the chord-cycle adapter below
@@ -150,8 +150,8 @@ noncomputable def ofCyclicEdgeCutRealization
       (mem_walkEdgeFinset_iff cycle ⟨dart.edge, dart.edge_mem⟩).2 hedge
     have hcross := (realization.hcut_eq ⟨dart.edge, dart.edge_mem⟩).1 hcut
     exact side_iff_not_side_of_edgeCrosses
-      (by simp [SimpleGraph.Dart.edge])
-      (by simp [SimpleGraph.Dart.edge]) dart.fst_ne_snd hcross
+      (by simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge])
+      (by simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]) dart.fst_ne_snd hcross
   noncycle_side_preserves := by
     intro edge hnot u v hu hv
     apply (not_edgeCrossesVertexSide_iff_forall_side_iff
@@ -234,7 +234,7 @@ theorem cycleWalk_dartsAt_card_eq_three
   have hedge : dart.edge ∈ chord.cycleWalk.edges :=
     List.mem_map_of_mem hdart
   have hvertex : dart.fst ∈ (dart.edge : Sym2 V) := by
-    simp [SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
   have hincident :=
     chord.cycleWalk_edge_endpoint_incidentEdgeFinset_card_eq_three
       hdata htriple ⟨dart.edge, dart.edge_mem⟩ hedge hvertex
@@ -668,7 +668,7 @@ theorem faceComponentSide_iff_of_edge_off_cycleWalk_support
         (embedded.RS.edgeOf dart)).1 hwall
     exact hleft (chord.cycleWalk.mem_support_of_mem_edges hcycle (by
       change dart.fst ∈ dart.edge
-      simp [SimpleGraph.Dart.edge]))
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]))
   apply faceComponentSide_iff_of_nonwall_edge
       embedded.RS htwoSided hrotation (chord.boundary htriple).wall seed dart
       haway

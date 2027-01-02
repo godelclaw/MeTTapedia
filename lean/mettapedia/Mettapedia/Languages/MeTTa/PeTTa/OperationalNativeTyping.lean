@@ -1,6 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
-import Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
+public import Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
+
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite (RewriteResults)
 
 /-!
 # Operationally derived native typing for PeTTa
@@ -25,7 +31,7 @@ source GSLT; a bare rewrite graph cannot reconstruct authored information.
 namespace Mettapedia.Languages.MeTTa.PeTTa.OperationalNativeTyping
 
 open Mettapedia.GSLT.Dynamics.RelationalAnswerEvaluation
-open Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
+open Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
 open Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
@@ -57,7 +63,7 @@ def producesAuthoredType (type : Pattern) : CoreOperationalTerm → Prop :=
 theorem producesBareSymbol_request_iff
     (initial : EvalState) (request : Pattern) :
     producesBareSymbol (.request initial request) ↔
-      ∃ (final : EvalState) (answers : Answers),
+      ∃ (final : EvalState) (answers : RewriteResults),
         ∃ occurrence : Fin answers.length,
           CoreDecl initial request final answers ∧
             ∃ name, answers.get occurrence = .apply name [] := by
@@ -69,7 +75,7 @@ theorem producesBareSymbol_request_iff
 theorem producesAuthoredType_request_iff
     (type : Pattern) (initial : EvalState) (request : Pattern) :
     producesAuthoredType type (.request initial request) ↔
-      ∃ (final : EvalState) (answers : Answers),
+      ∃ (final : EvalState) (answers : RewriteResults),
         ∃ occurrence : Fin answers.length,
           CoreDecl initial request final answers ∧
             MeTTaType final.space (answers.get occurrence) type := by
@@ -95,14 +101,14 @@ theorem producesBareSymbol_implies_producesAtom :
 
 /-! ## Positive operational witness -/
 
-private def foo : Pattern := .apply "foo" []
+def foo : Pattern := .apply "foo" []
 
 /-- Evaluating a bare symbol provides a concrete inhabitant of the generated
 native type. -/
 theorem groundFoo_producesBareSymbol :
     producesBareSymbol (.request EvalState.empty foo) := by
   rw [producesBareSymbol_request_iff]
-  let occurrence : Fin ([foo] : Answers).length := ⟨0, by simp⟩
+  let occurrence : Fin ([foo] : RewriteResults).length := ⟨0, by simp⟩
   exact ⟨EvalState.empty, [foo], occurrence,
     CoreDecl.pure _ _ _ (PureDecl.ground "foo"), ⟨"foo", rfl⟩⟩
 
@@ -113,14 +119,14 @@ theorem groundFoo_producesAuthoredAtom :
 
 /-! ## Negative information: authored declarations are not reduction alone -/
 
-private def appliedFoo : Pattern := .apply "foo" [.apply "x" []]
+def appliedFoo : Pattern := .apply "foo" [.apply "x" []]
 
-private def annotatedApplicationState : EvalState :=
+def annotatedApplicationState : EvalState :=
   { space :=
       { facts := [typeAnnotationPat appliedFoo atomType]
         rules := [] } }
 
-private def annotatedApplicationSuperpose : Pattern :=
+def annotatedApplicationSuperpose : Pattern :=
   .apply "superpose" [.collection .vec [appliedFoo] none]
 
 /-- An explicit space declaration may assign `Atom` to a non-symbol. -/
@@ -133,7 +139,7 @@ theorem annotatedApplication_producesAuthoredAtom :
     producesAuthoredType atomType
       (.request annotatedApplicationState annotatedApplicationSuperpose) := by
   rw [producesAuthoredType_request_iff]
-  let occurrence : Fin ([appliedFoo] : Answers).length := ⟨0, by simp⟩
+  let occurrence : Fin ([appliedFoo] : RewriteResults).length := ⟨0, by simp⟩
   exact ⟨annotatedApplicationState, [appliedFoo], occurrence,
     CoreDecl.pure _ _ _ (PureDecl.superpose [appliedFoo]),
     annotatedApplication_has_authoredAtom⟩
@@ -159,3 +165,5 @@ theorem authoredAtom_not_subtype_bareSymbol :
       annotatedApplicationState appliedFoo annotatedApplication_has_authoredAtom)
 
 end Mettapedia.Languages.MeTTa.PeTTa.OperationalNativeTyping
+
+end

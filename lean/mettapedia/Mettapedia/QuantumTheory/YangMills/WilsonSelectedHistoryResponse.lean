@@ -562,7 +562,7 @@ private theorem contDiffAt_ambientCost (F : C(NoiseConfig n j, ℝ)) (x : NoiseI
     intro i
     have hi : ContDiffAt ℝ 2 hemisphereCoordinate (x i) :=
       (contDiffAt_hemisphereCoordinate (hreg i).ne').of_le (by simp)
-    have he : ContDiff ℝ 2 (fun q : NoiseIndex n j → ℍ => q i) := contDiff_apply ℝ ℍ i
+    have he : ContDiff ℝ 2 (fun q : NoiseIndex n j → ℍ => q i) := contDiff_apply ℝ (fun _ => ℍ) i
     change ContDiffAt ℝ 2 (hemisphereCoordinate ∘ (fun q : NoiseIndex n j → ℍ => q i)) x
     exact hi.comp x he.contDiffAt
   exact hF.contDiffAt.comp x hcoord
@@ -617,7 +617,7 @@ theorem translatedScoreOfCost_free_first (F : C(NoiseConfig n j, ℝ)) (a A : S 
       exact hQ.comp (by fun_prop)
     · simp_rw [hu_free _ i hi]
       have ha : ContDiff ℝ 2 (fun p : ℝ × E => (p.1,p.2 ⟨i,hi⟩)) := contDiff_fst.prodMk
-        ((contDiff_apply ℝ SU2WilsonCoordinates.Vector (⟨i,hi⟩ : Complement n j S)).comp contDiff_snd)
+        ((contDiff_apply ℝ (fun _ => SU2WilsonCoordinates.Vector) (⟨i,hi⟩ : Complement n j S)).comp contDiff_snd)
       simpa only [Function.comp_def] using (symmetric_quaternion_control (m ⟨i,hi⟩)).comp ha
   have hY : ContDiff ℝ 2 Y := by
     apply contDiff_pi.mpr
@@ -767,7 +767,7 @@ theorem translatedScore_free_first (β α : ℝ) (V : Field n) (a A : S → Vect
   apply translatedScoreOfCost_free_first (fixedCost n j β α V) a A ha m b
   · have hv (i : NoiseIndex n j) : ContDiff ℝ ω
         (fun v : HistoryTangent n j => quaternion (hemisphereChart (v i))) :=
-      contDiff_hemisphereChart.comp (contDiff_apply ℝ Vector i)
+      contDiff_hemisphereChart.comp (contDiff_apply ℝ (fun _ => Vector) i)
     exact (contDiff_fixedReferenceCost_all (X := HistoryTangent n j) n β α V j
       (fun _ => V) (fun v i => hemisphereChart (v i)) (fun _ => contDiff_const) hv).of_le (by simp)
   · exact (contDiff_fixedChartCost n j β α V).of_le (by simp)
@@ -1088,6 +1088,8 @@ theorem selectedLogCostOfCost_signed_second (F : C(NoiseConfig n j, ℝ)) (a A :
   let : IsFiniteMeasure (volume : Measure (Complement n j S → Vector)) := by
     change IsFiniteMeasure ν
     infer_instance
+  let : IsLocallyFiniteMeasure (volume : Measure (Complement n j S → Vector)) :=
+    IsFiniteMeasure.toIsLocallyFiniteMeasure _
   change ContDiff ℝ 2 H at hH
   have hK : IsCompact K := isCompact_closedBall _ _
   have hν : ν.restrict K = ν := Measure.restrict_eq_self_of_ae_mem pi_logHaar_ae_closedBall

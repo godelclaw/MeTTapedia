@@ -1,9 +1,12 @@
-import Mettapedia.OSLF.PathMap.Core
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.OSLF.PathMap.Core
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # PathMap OSLF Instance — Complete NTT Formalization
@@ -43,6 +46,9 @@ by a `relEnv : RelationEnv` encoding which conditions hold for the token pair.
 - Williams & Stay, "Native Type Theory" (ACT 2021)
 - PathMap `ring.rs` algebraic implementation
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.OSLFInstance
 
@@ -179,22 +185,33 @@ def pathMapLang : LanguageDef := {
   ]
 }
 
+/-- In the equation-free PathMap presentation, every authored observation is
+already a predicate of the sole equation-respecting OSLF. -/
+abbrev pathMapPredicate (relEnv : RelationEnv) (φ : Pattern → Prop) :
+    Mettapedia.OSLF.Framework.GSLTTypeSynthesis.EquationPredicate
+      (langGSLTUsing relEnv pathMapLang) :=
+  equationPredicateUsingOfEquationFree relEnv (by rfl) φ
+
+@[simp]
+private theorem pathMapPredicate_apply (relEnv : RelationEnv)
+    (φ : Pattern → Prop) (term : Pattern) :
+    pathMapPredicate relEnv φ term ↔ φ term :=
+  Iff.rfl
+
 /-- Every PathMap rewrite has only host-supplied relation-query premises.
 Contextual closure therefore contributes no additional PathMap steps. -/
 private theorem pathMapLang_rules_noncontextual :
     ∀ rule, rule ∈ pathMapLang.rewrites →
-      NoncontextualPremises rule.premises := by
-  intro rule ruleMember
-  simp only [pathMapLang, List.mem_cons, List.mem_nil_iff, or_false] at ruleMember
-  rcases ruleMember with
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals first
-    | exact .relationQuery .nil
-    | exact .relationQuery (.relationQuery .nil)
-    | exact .relationQuery (.relationQuery (.relationQuery .nil))
+      NoncontextualPremises rule.premises :=
+  (check_noncontextualRules_iff _).mp (by decide +kernel)
+
+/-- No PathMap rule moves a metavariable under a binder -- the language has no
+binder at all -- so firing one is plain binding application. -/
+theorem pathMapLang_depthAligned :
+    ∀ r ∈ pathMapLang.rewrites, ruleDepthAligned r = true := by decide
 
 /-- Introduce a PathMap step directly from one authored root rule.  Since the
-language has no reflective presentation declarations, rule matching and
+language has no reflective signature declarations, rule matching and
 substitution are the ordinary syntactic operations. -/
 private theorem pathMap_rootStep
     {relEnv : RelationEnv} {source target : Pattern}
@@ -210,7 +227,9 @@ private theorem pathMap_rootStep
   refine ⟨rule, ruleMember, initialBindings, ?_, finalBindings, premises, ?_⟩
   · rw [matchPatternForRule_eq_syntactic]
     exact matched
-  · rw [applyBindingsForRule_eq_syntactic]
+  · rw [applyBindingsForRule_eq_syntactic,
+      applyRuleBindings_eq_applyBindings rule finalBindings
+        (pathMapLang_depthAligned rule ruleMember)]
     exact targetEq
 
 /-! ## OSLF Pipeline Instantiation -/
@@ -350,11 +369,15 @@ private lemma premiseStep_preserves_find (relEnv : RelationEnv) (lang : Language
     subst this; exact h_find
   | congruence _ _ =>
     simp [premiseStepWithEnv] at h_bs
+  | scopedStep _ =>
+    simp [premiseStepWithEnv] at h_bs
   | relationQuery rel args =>
     obtain ⟨bPrem, hmerge⟩ := premiseStepWithEnv_relationQuery_mem h_bs
     exact mergeBindings_find_preserved key val h_find hmerge
   | forAll _ _ _ =>
-    simp [premiseStepWithEnv] at h_bs
+    simp only [premiseStepWithEnv] at h_bs
+    rw [(mem_forAllStep_iff.mp h_bs).1]
+    exact h_find
 
 /-- The full foldl chain over premises preserves any initial binding. -/
 private lemma foldl_premises_preserves_find
@@ -417,7 +440,7 @@ private lemma premisesEval_preserves_b (relEnv : RelationEnv) (lang : LanguageDe
 /-! ## Section 4: Premise Condition Extraction -/
 
 /-- The standard PJoin binding seed. -/
-private abbrev pjoinSeed (a b : String) : Bindings := [("b", .fvar b), ("a", .fvar a)]
+abbrev pjoinSeed (a b : String) : Bindings := [("b", .fvar b), ("a", .fvar a)]
 
 /-! ## Section 5: NTT Soundness Theorems
 
@@ -428,11 +451,11 @@ The premise conditions `applyPremisesWithEnv relEnv pathMapLang [p] seed ≠ []`
 capture exactly when the corresponding rule fires. -/
 
 -- Shorthand for premise evaluation conditions
-private abbrev condSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "sub" [.fvar "b", .fvar "a"]] (pjoinSeed a b) ≠ []
 
-private abbrev condSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "sub" [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
 
@@ -448,35 +471,35 @@ private abbrev condNDisj (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "ndisj" [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
 
-private abbrev condDisj (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condDisj (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "disj" [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
 
 -- Two-premise chain conditions
-private abbrev condNDisjSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condNDisjSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "ndisj" [.fvar "a", .fvar "b"],
      .relationQuery "sub"   [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
 
-private abbrev condNDisjSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condNDisjSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "ndisj" [.fvar "a", .fvar "b"],
      .relationQuery "sub"   [.fvar "b", .fvar "a"]] (pjoinSeed a b) ≠ []
 
-private abbrev condNSubABndisj (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condNSubABndisj (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "nsub"  [.fvar "a", .fvar "b"],
      .relationQuery "ndisj" [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
 
 -- Three-premise chain condition for PMeet element
-private abbrev condNDisjNSubABNSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condNDisjNSubABNSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "ndisj" [.fvar "a", .fvar "b"],
      .relationQuery "nsub"  [.fvar "a", .fvar "b"],
      .relationQuery "nsub"  [.fvar "b", .fvar "a"]] (pjoinSeed a b) ≠ []
 
 -- Two-premise chain for PJoin element
-private abbrev condNSubBANSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condNSubBANSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "nsub" [.fvar "b", .fvar "a"],
      .relationQuery "nsub" [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
@@ -490,11 +513,17 @@ private abbrev condNSubBANSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
     - `condNSubBANSubAB ∧ φ(PUnion(a,b))`: neither, result = a∪b (Element)
     - No branch: diamond = False                                  (None — impossible for pjoin) -/
 theorem pathMap_pjoin_complete (relEnv : RelationEnv) (a b : String) (φ : Pattern → Prop) :
-    langDiamondUsing relEnv pathMapLang φ (.apply "PJoin" [.fvar a, .fvar b]) ↔
+    langDiamondUsing relEnv pathMapLang (pathMapPredicate relEnv φ)
+        (.apply "PJoin" [.fvar a, .fvar b]) ↔
     (condSubBA relEnv a b ∧ φ (.fvar a)) ∨
     (condSubAB relEnv a b ∧ φ (.fvar b)) ∨
     (condNSubBANSubAB relEnv a b ∧ φ (.apply "PUnion" [.fvar a, .fvar b])) := by
   rw [langDiamondUsing_spec]
+  change (∃ q : Pattern,
+      langSemanticReducesUsing relEnv pathMapLang
+        (.apply "PJoin" [.fvar a, .fvar b]) q ∧ φ q) ↔ _
+  simp_rw [langSemanticReducesUsing_iff_langReducesUsing_of_equation_free
+    (lang := pathMapLang) relEnv (by rfl)]
   constructor
   · -- Forward: if some reduct q satisfies φ, extract which rule fired
     rintro ⟨q, hq_red, hq_φ⟩
@@ -502,7 +531,8 @@ theorem pathMap_pjoin_complete (relEnv : RelationEnv) (a b : String) (φ : Patte
       step_iff_rootStep_of_noncontextualRules pathMapLang_rules_noncontextual] at hq_red
     rcases hq_red with ⟨r, hr, bs0, hm, bs, hp, hb⟩
     rw [matchPatternForRule_eq_syntactic] at hm
-    rw [applyBindingsForRule_eq_syntactic] at hb
+    rw [applyBindingsForRule_eq_syntactic,
+      applyRuleBindings_eq_applyBindings r bs (pathMapLang_depthAligned r hr)] at hb
     simp only [pathMapLang, List.mem_cons, List.mem_nil_iff, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · -- PJoin_self: b⊆a premise, q = fvar a
@@ -606,18 +636,25 @@ theorem pathMap_pjoin_complete (relEnv : RelationEnv) (a b : String) (φ : Patte
     - `condNDisjNSubABNSubBA ∧ φ(PIntersect(a,b))`: non-disjoint & neither → result = a∩b
     - No branch (disjoint case): diamond = False  (None — explicit absence of firing) -/
 theorem pathMap_pmeet_complete (relEnv : RelationEnv) (a b : String) (φ : Pattern → Prop) :
-    langDiamondUsing relEnv pathMapLang φ (.apply "PMeet" [.fvar a, .fvar b]) ↔
+    langDiamondUsing relEnv pathMapLang (pathMapPredicate relEnv φ)
+        (.apply "PMeet" [.fvar a, .fvar b]) ↔
     (condNDisjSubAB relEnv a b ∧ φ (.fvar a)) ∨
     (condNDisjSubBA relEnv a b ∧ φ (.fvar b)) ∨
     (condNDisjNSubABNSubBA relEnv a b ∧ φ (.apply "PIntersect" [.fvar a, .fvar b])) := by
   rw [langDiamondUsing_spec]
+  change (∃ q : Pattern,
+      langSemanticReducesUsing relEnv pathMapLang
+        (.apply "PMeet" [.fvar a, .fvar b]) q ∧ φ q) ↔ _
+  simp_rw [langSemanticReducesUsing_iff_langReducesUsing_of_equation_free
+    (lang := pathMapLang) relEnv (by rfl)]
   constructor
   · rintro ⟨q, hq_red, hq_φ⟩
     rw [langReducesUsing,
       step_iff_rootStep_of_noncontextualRules pathMapLang_rules_noncontextual] at hq_red
     rcases hq_red with ⟨r, hr, bs0, hm, bs, hp, hb⟩
     rw [matchPatternForRule_eq_syntactic] at hm
-    rw [applyBindingsForRule_eq_syntactic] at hb
+    rw [applyBindingsForRule_eq_syntactic,
+      applyRuleBindings_eq_applyBindings r bs (pathMapLang_depthAligned r hr)] at hb
     simp only [pathMapLang, List.mem_cons, List.mem_nil_iff, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · -- PJoin_self: match against PMeet fails
@@ -717,17 +754,24 @@ theorem pathMap_pmeet_complete (relEnv : RelationEnv) (a b : String) (φ : Patte
     - `condNSubABndisj ∧ φ(PDiff(a,b))`: overlap → result = a∖b (Element)
     - No branch (a⊆b): diamond = False                  (None)         -/
 theorem pathMap_psubtract_complete (relEnv : RelationEnv) (a b : String) (φ : Pattern → Prop) :
-    langDiamondUsing relEnv pathMapLang φ (.apply "PSubtract" [.fvar a, .fvar b]) ↔
+    langDiamondUsing relEnv pathMapLang (pathMapPredicate relEnv φ)
+        (.apply "PSubtract" [.fvar a, .fvar b]) ↔
     (condDisj relEnv a b ∧ φ (.fvar a)) ∨
     (condNSubABndisj relEnv a b ∧ φ (.apply "PDiff" [.fvar a, .fvar b])) := by
   rw [langDiamondUsing_spec]
+  change (∃ q : Pattern,
+      langSemanticReducesUsing relEnv pathMapLang
+        (.apply "PSubtract" [.fvar a, .fvar b]) q ∧ φ q) ↔ _
+  simp_rw [langSemanticReducesUsing_iff_langReducesUsing_of_equation_free
+    (lang := pathMapLang) relEnv (by rfl)]
   constructor
   · rintro ⟨q, hq_red, hq_φ⟩
     rw [langReducesUsing,
       step_iff_rootStep_of_noncontextualRules pathMapLang_rules_noncontextual] at hq_red
     rcases hq_red with ⟨r, hr, bs0, hm, bs, hp, hb⟩
     rw [matchPatternForRule_eq_syntactic] at hm
-    rw [applyBindingsForRule_eq_syntactic] at hb
+    rw [applyBindingsForRule_eq_syntactic,
+      applyRuleBindings_eq_applyBindings r bs (pathMapLang_depthAligned r hr)] at hb
     simp only [pathMapLang, List.mem_cons, List.mem_nil_iff, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · -- PJoin_self: match against PSubtract fails
@@ -810,17 +854,24 @@ theorem pathMap_psubtract_complete (relEnv : RelationEnv) (a b : String) (φ : P
     - `condNSubABndisj ∧ φ(PFilter(a,b))`: overlap → result = a∩b (Element)
     - No branch (¬(a⊆b) ∧ disjoint): diamond = False    (None)         -/
 theorem pathMap_prestrict_complete (relEnv : RelationEnv) (a b : String) (φ : Pattern → Prop) :
-    langDiamondUsing relEnv pathMapLang φ (.apply "PRestrict" [.fvar a, .fvar b]) ↔
+    langDiamondUsing relEnv pathMapLang (pathMapPredicate relEnv φ)
+        (.apply "PRestrict" [.fvar a, .fvar b]) ↔
     (condSubAB relEnv a b ∧ φ (.fvar a)) ∨
     (condNSubABndisj relEnv a b ∧ φ (.apply "PFilter" [.fvar a, .fvar b])) := by
   rw [langDiamondUsing_spec]
+  change (∃ q : Pattern,
+      langSemanticReducesUsing relEnv pathMapLang
+        (.apply "PRestrict" [.fvar a, .fvar b]) q ∧ φ q) ↔ _
+  simp_rw [langSemanticReducesUsing_iff_langReducesUsing_of_equation_free
+    (lang := pathMapLang) relEnv (by rfl)]
   constructor
   · rintro ⟨q, hq_red, hq_φ⟩
     rw [langReducesUsing,
       step_iff_rootStep_of_noncontextualRules pathMapLang_rules_noncontextual] at hq_red
     rcases hq_red with ⟨r, hr, bs0, hm, bs, hp, hb⟩
     rw [matchPatternForRule_eq_syntactic] at hm
-    rw [applyBindingsForRule_eq_syntactic] at hb
+    rw [applyBindingsForRule_eq_syntactic,
+      applyRuleBindings_eq_applyBindings r bs (pathMapLang_depthAligned r hr)] at hb
     simp only [pathMapLang, List.mem_cons, List.mem_nil_iff, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     ·

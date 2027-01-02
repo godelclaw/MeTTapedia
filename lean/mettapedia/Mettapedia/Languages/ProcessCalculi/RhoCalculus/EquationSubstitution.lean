@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
 
 /-!
 # Supported equation substitution for rho
@@ -11,6 +13,9 @@ constructor.  This file records the syntax-directed facts that make the rho
 instance admissible without strengthening the authored equation relation or
 adding a second semantic presentation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.EquationSubstitution
 
@@ -135,7 +140,7 @@ theorem name_substituteAt_eq_of_safeAt_zero
       ReflectiveContextSupport.substituteAt rhoReflectionProfile support
         assignment.assignment availableDepth name := by
   apply nameResult_substituteAt_eq_of_safeAt_zero
-    rho_reflectiveNameResultSealed assignment
+    ReflectiveWellSorted.rhoReflectionProfile_closed rho_reflectiveNameResultSealed assignment
     rhoReflectivePresentation.toReflectivePresentationDecl
     (by simp [rhoReflectionProfile]) typed
   · simpa [rhoReflectivePresentation, TypeExpr.name, TypeExpr.baseType] using
@@ -172,7 +177,7 @@ theorem quote_drop_substituteAt_equationEquiv
     simp [rhoReflectionProfile]
   simpa [rhoReflectivePresentation] using
     (quoteDrop_substituteAt_equationEquiv_of_resultsQuoted
-      rho_reflectiveNameResultSealed.resultsQuoted assignment
+      (rho_reflectiveNameResultSealed.resultsQuoted ReflectiveWellSorted.rhoReflectionProfile_closed) assignment
       rhoReflectivePresentation.toReflectivePresentationDecl membership
       (by simp [rhoReflectivePresentation]) typed
       (by
@@ -210,7 +215,7 @@ theorem substituteAt_canonicalize_equationEquiv
         (profile := rhoReflectionProfile)
           rhoCalc LanguageDefAdequacy.rhoCalc_validate
           rhoCalcValidatedReflective.admittedReflection.2
-          rho_reflectiveNameResultSealed.resultsQuoted
+          (rho_reflectiveNameResultSealed.resultsQuoted ReflectiveWellSorted.rhoReflectionProfile_closed)
           rho_reflectiveDropCanonicalSupportStable assignment
           rhoReflectivePresentation.toReflectivePresentationDecl
           (by simp [rhoReflectionProfile]) typed safe object
@@ -275,7 +280,7 @@ of the sole authored rho canonical section: an ordinary contextual equation
 edge has equal rho representatives, after which the reflective stability
 theorem above transports it. -/
 theorem rho_authoredEquationSubstitutionStable :
-    AuthoredEquationSubstitutionStable
+    DeclaredEquationSubstitutionStable
       (profile := rhoReflectionProfile) rhoCalc := by
   intro source target support bound type assignment left right witness
   obtain ⟨context, redex, contractum, equationWitness, leftEquality,
@@ -284,7 +289,7 @@ theorem rho_authoredEquationSubstitutionStable :
       defaultBasePremises rhoCalc
       left.term.1 right.term.1 := by
     rw [leftEquality, rightEquality]
-    exact .core (.inContext context equationWitness)
+    exact .core (.inContext context (.inl equationWitness))
   have canonicalEquality :
       canonicalize left.term.1 = canonicalize right.term.1 :=
     LanguageDefSemanticAgreement.rhoEquationContextStep_canonicalize_eq
@@ -295,13 +300,35 @@ theorem rho_authoredEquationSubstitutionStable :
     (by simp [rhoReflectionProfile]) left right
   simpa only [CanonicalMatch.derivedCanonicalize_eq] using canonicalEquality
 
+/-- Rho's presentation-derived collection laws are stable under supported
+substitution.  The proof follows the same canonical-section route as authored
+equations, but retains the distinct derived generator family. -/
+theorem rho_derivedEquationSubstitutionStable :
+    DerivedEquationSubstitutionStable
+      (profile := rhoReflectionProfile) rhoCalc := by
+  intro source target support bound type assignment left right witness
+  obtain ⟨context, redex, contractum, lawWitness, leftEquality,
+    rightEquality⟩ := witness
+  have generator : ReflectiveEquationContextStep rhoReflectionProfile
+      defaultBasePremises rhoCalc left.term.1 right.term.1 := by
+    rw [leftEquality, rightEquality]
+    exact .core (.inContext context (.inr lawWitness))
+  have canonicalEquality :
+      canonicalize left.term.1 = canonicalize right.term.1 :=
+    LanguageDefSemanticAgreement.rhoEquationContextStep_canonicalize_eq generator
+  apply rho_reflectiveEquationSubstitutionStable assignment
+    (declaration := rhoReflectivePresentation.toReflectivePresentationDecl)
+    (by simp [rhoReflectionProfile]) left right
+  simpa only [CanonicalMatch.derivedCanonicalize_eq] using canonicalEquality
+
 /-- The complete M1 admission theorem for pure rho: both generator families
 of the sole authored contextual equation relation survive supported
 substitution. -/
 theorem rho_supportedEquationSubstitutionStable :
     SupportedEquationSubstitutionStable
       (profile := rhoReflectionProfile) rhoCalc :=
-  ⟨rho_authoredEquationSubstitutionStable,
-    rho_reflectiveEquationSubstitutionStable⟩
+  { authored := rho_authoredEquationSubstitutionStable
+    derived := rho_derivedEquationSubstitutionStable
+    reflective := rho_reflectiveEquationSubstitutionStable }
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.EquationSubstitution

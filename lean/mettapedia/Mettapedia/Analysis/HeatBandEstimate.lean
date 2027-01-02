@@ -134,12 +134,12 @@ theorem localize (hx : ∀ i, x i ∈ Set.Icc (0 : ℝ) 1)
     mul_nonneg (hw l) (prod_nonneg fun _ _ => sq_nonneg _)
   have ht : Summable (fun l => w l * ∏ j ∈ s, (x l - u j)^2) :=
     Summable.of_nonneg_of_le hn (fun l => mul_le_of_le_one_right (hw l)
-      (prod_le_one (fun _ _ => sq_nonneg _)
+      (prod_le_one₀ (fun _ _ => sq_nonneg _)
         (fun j hj => distance_sq hx (hu j hj) l))) hs
   refine le_trans ?_ ((ht.le_tsum i (fun j _ => hn j)).trans (weighted s hx hu hw hs h))
   rw [← mul_prod_erase s _ hk, ← card_erase_of_mem hk, ← prod_const]
   refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)) (hw i)
-  apply prod_le_prod (fun _ _ => sq_nonneg _)
+  apply prod_le_prod₀ (fun _ _ => sq_nonneg _)
   intro j hj
   rw [← sq_abs (x i - u j)]
   exact pow_le_pow_left₀ hd (sep j (mem_of_mem_erase hj) (mem_erase.mp hj).1) _

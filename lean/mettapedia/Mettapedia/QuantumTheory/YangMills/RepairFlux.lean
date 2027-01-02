@@ -104,7 +104,7 @@ theorem repair_flux (hn : ∀ i, 2*D.m < dilate k n i)
       (hL.trans subset_union_left) (sdiff_subset.trans subset_union_right) hs
   have hq := budget_lower D.q U (I \ J) D.base_le k
   have hv := D.enlarge I U (P ∪ I)
-  rw [show (P ∪ I) \ I = P \ I by ext; simp; tauto] at hv
+  rw [show (P ∪ I) \ I = P \ I by ext; simp] at hv
   have h0 := D.guarded ∅ G hn choice A U V hp
   have h1 := D.guarded J G hn choice A U V hp
   change budget k D.q V G + (D.coefficient/2 * faces U J 3 +

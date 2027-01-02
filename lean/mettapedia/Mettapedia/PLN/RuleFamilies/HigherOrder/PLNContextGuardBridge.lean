@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.WorldModelITV
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelITV
 
 /-!
 # Context-Guard Bridge for WM-PLN
@@ -12,12 +14,14 @@ The point is not to introduce a second context semantics.  The bridge reuses
 `query_of_base`, while the empty context has no base evidence to fire from.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
 
 open scoped ENNReal
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 
 /-! ## A transparent query model for executable context canaries -/
 
@@ -118,7 +122,7 @@ theorem rewriteRule_applyITVCtx_union_revise
     BinaryWorldModel.WMITVJudgmentCtx
       (State := State) (Query := Query) sem ctx (Γ₁ ∪ Γ₂)
       (W₁ + W₂) r.conclusion (sem.eval ctx (r.derive (W₁ + W₂))) := by
-  exact BinaryWorldModel.WMRewriteRule.applyITVCtx
+  exact Mettapedia.PLN.WorldModel.WMRewriteRule.applyITVCtx
     (State := State) (Query := Query)
     sem ctx (r := r) hSide
     (WMJudgmentCtx.union_revise hW₁ hW₂)
@@ -172,7 +176,7 @@ theorem rewriteRule_applyITVCtx_of_required_subset
       W r.conclusion (sem.eval ctx (r.derive W)) :=
   itvJudgmentCtx_mono
     (State := State) (Query := Query) sem ctx hReq
-    (BinaryWorldModel.WMRewriteRule.applyITVCtx
+    (Mettapedia.PLN.WorldModel.WMRewriteRule.applyITVCtx
       (State := State) (Query := Query) sem ctx (r := r) hSide hW)
 
 end GenericWeakening
@@ -200,13 +204,13 @@ condition has been checked. -/
 theorem contextComplete_applyITVCtx_canary :
     BinaryWorldModel.WMITVJudgmentCtx
       (State := BinaryEvidence) (Query := ContextDemoQuery)
-      ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+      ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
       {demoEvidence} demoEvidence observed
       (ITVSemantics.walleyIDMPredictive.eval
-        IDMPredictiveContext.default demoEvidence) := by
-  exact BinaryWorldModel.WMRewriteRule.applyITVCtx
+        Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default demoEvidence) := by
+  exact Mettapedia.PLN.WorldModel.WMRewriteRule.applyITVCtx
     (State := BinaryEvidence) (Query := ContextDemoQuery)
-    ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+    ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
     (r := observedIdentityRule)
     demoRuleSide_ok
     (WMJudgmentCtx.base demoEvidence (by simp))
@@ -254,14 +258,14 @@ theorem contextUnion_queryRevisedEvidence_requiredSubset_canary :
 theorem contextUnion_applyITVCtx_canary :
     BinaryWorldModel.WMITVJudgmentCtx
       (State := BinaryEvidence) (Query := ContextDemoQuery)
-      ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+      ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
       ({demoEvidence} ∪ {demoEvidence₂})
       (demoEvidence + demoEvidence₂) observed
       (ITVSemantics.walleyIDMPredictive.eval
-        IDMPredictiveContext.default (demoEvidence + demoEvidence₂)) := by
+        Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default (demoEvidence + demoEvidence₂)) := by
   exact rewriteRule_applyITVCtx_union_revise
     (State := BinaryEvidence) (Query := ContextDemoQuery)
-    ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+    ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
     (r := observedIdentityRule)
     demoRuleSide_ok
     (WMJudgmentCtx.base demoEvidence (by simp))
@@ -282,14 +286,14 @@ theorem contextWiden_applyRewriteCtx_canary :
 theorem contextWiden_applyITVCtx_canary :
     BinaryWorldModel.WMITVJudgmentCtx
       (State := BinaryEvidence) (Query := ContextDemoQuery)
-      ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+      ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
       ({demoEvidence} ∪ {demoEvidence₂})
       demoEvidence observed
       (ITVSemantics.walleyIDMPredictive.eval
-        IDMPredictiveContext.default demoEvidence) := by
+        Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default demoEvidence) := by
   exact itvJudgmentCtx_mono
     (State := BinaryEvidence) (Query := ContextDemoQuery)
-    ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+    ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
     (Γ := {demoEvidence}) (Δ := {demoEvidence} ∪ {demoEvidence₂})
     (by intro W hW; exact Or.inl hW)
     contextComplete_applyITVCtx_canary
@@ -311,14 +315,14 @@ theorem requiredContext_subset_applyRewriteCtx_canary :
 theorem requiredContext_subset_applyITVCtx_canary :
     BinaryWorldModel.WMITVJudgmentCtx
       (State := BinaryEvidence) (Query := ContextDemoQuery)
-      ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+      ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
       ({demoEvidence} ∪ {demoEvidence₂})
       demoEvidence observed
       (ITVSemantics.walleyIDMPredictive.eval
-        IDMPredictiveContext.default demoEvidence) := by
+        Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default demoEvidence) := by
   exact rewriteRule_applyITVCtx_of_required_subset
     (State := BinaryEvidence) (Query := ContextDemoQuery)
-    ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+    ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
     (r := observedIdentityRule)
     (Γreq := {demoEvidence}) (Γactive := {demoEvidence} ∪ {demoEvidence₂})
     (by intro W hW; exact Or.inl hW)
@@ -348,7 +352,7 @@ theorem contextMissing_blocks_ITVCtx_canary :
     ¬ ∃ itv,
       BinaryWorldModel.WMITVJudgmentCtx
         (State := BinaryEvidence) (Query := ContextDemoQuery)
-        ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+        ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
         (∅ : Set BinaryEvidence) demoEvidence observed itv := by
   rintro ⟨_, hitv⟩
   exact empty_context_derives_no_state demoEvidence hitv.1
@@ -386,7 +390,7 @@ theorem requiredContext_missing_source_blocks_ITVCtx_canary :
     ¬ ∃ itv,
       BinaryWorldModel.WMITVJudgmentCtx
         (State := BinaryEvidence) (Query := ContextDemoQuery)
-        ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+        ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
         {demoEvidence₂} demoEvidence observed itv := by
   rintro ⟨_, hitv⟩
   exact requiredContext_missing_source_blocks_state_canary hitv.1
@@ -437,50 +441,50 @@ structure ContextGuardBridgeProfile where
   contextCompleteITV :
     BinaryWorldModel.WMITVJudgmentCtx
       (State := BinaryEvidence) (Query := ContextDemoQuery)
-      ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+      ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
       {demoEvidence} demoEvidence observed
       (ITVSemantics.walleyIDMPredictive.eval
-        IDMPredictiveContext.default demoEvidence)
+        Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default demoEvidence)
   contextUnionQuery :
     ⊢q[{demoEvidence} ∪ {demoEvidence₂}]
       (demoEvidence + demoEvidence₂) ⇓ observed ↦ (demoEvidence + demoEvidence₂)
   contextUnionITV :
     BinaryWorldModel.WMITVJudgmentCtx
       (State := BinaryEvidence) (Query := ContextDemoQuery)
-      ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+      ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
       ({demoEvidence} ∪ {demoEvidence₂})
       (demoEvidence + demoEvidence₂) observed
       (ITVSemantics.walleyIDMPredictive.eval
-        IDMPredictiveContext.default (demoEvidence + demoEvidence₂))
+        Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default (demoEvidence + demoEvidence₂))
   contextWidenQuery :
     ⊢q[{demoEvidence} ∪ {demoEvidence₂}]
       demoEvidence ⇓ observed ↦ demoEvidence
   contextWidenITV :
     BinaryWorldModel.WMITVJudgmentCtx
       (State := BinaryEvidence) (Query := ContextDemoQuery)
-      ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+      ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
       ({demoEvidence} ∪ {demoEvidence₂})
       demoEvidence observed
       (ITVSemantics.walleyIDMPredictive.eval
-        IDMPredictiveContext.default demoEvidence)
+        Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default demoEvidence)
   requiredContextRuleFiring :
     ⊢q[{demoEvidence} ∪ {demoEvidence₂}]
       demoEvidence ⇓ observed ↦ demoEvidence
   requiredContextITV :
     BinaryWorldModel.WMITVJudgmentCtx
       (State := BinaryEvidence) (Query := ContextDemoQuery)
-      ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+      ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
       ({demoEvidence} ∪ {demoEvidence₂})
       demoEvidence observed
       (ITVSemantics.walleyIDMPredictive.eval
-        IDMPredictiveContext.default demoEvidence)
+        Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default demoEvidence)
   emptyContextBlocksQuery :
     ¬ ∃ e, ⊢q[(∅ : Set BinaryEvidence)] demoEvidence ⇓ observed ↦ e
   emptyContextBlocksITV :
     ¬ ∃ itv,
       BinaryWorldModel.WMITVJudgmentCtx
         (State := BinaryEvidence) (Query := ContextDemoQuery)
-        ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+        ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
         (∅ : Set BinaryEvidence) demoEvidence observed itv
   wrongSourceBlocksQuery :
     ¬ ∃ e, ⊢q[{demoEvidence₂}] demoEvidence ⇓ observed ↦ e
@@ -488,11 +492,11 @@ structure ContextGuardBridgeProfile where
     ¬ ∃ itv,
       BinaryWorldModel.WMITVJudgmentCtx
         (State := BinaryEvidence) (Query := ContextDemoQuery)
-        ITVSemantics.walleyIDMPredictive IDMPredictiveContext.default
+        ITVSemantics.walleyIDMPredictive Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default
         {demoEvidence₂} demoEvidence observed itv
 
 /-- Public proof-carrying profile for the current WM-PLN context-guard bridge. -/
-def contextGuardBridgeProfile : ContextGuardBridgeProfile where
+theorem contextGuardBridgeProfile : ContextGuardBridgeProfile where
   queryContextWeakening := by
     intro State Query _ _ Γ Δ W q e hSub h
     exact queryJudgmentCtx_mono (State := State) (Query := Query) hSub h

@@ -1,8 +1,10 @@
-import Mettapedia.Logic.LP.Provenance
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
-import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
-import Provenance.Semirings.Which
+module
+
+public import Mettapedia.Logic.LP.Provenance
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
+public import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
+public import Provenance.Semirings.Which
 
 /-!
 # End-to-End Derivation Tracking Demo
@@ -20,6 +22,8 @@ This keeps the example honest with the current code while still exercising
 the actual LP provenance operator on every derived consequence.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Examples.PLN.WMDerivationTrackingDemo
 
 open Mettapedia.PLN.WorldModel.Provenance
@@ -28,14 +32,17 @@ open Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-! ## 1. Signature and atoms -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive MapleCourtRel
   | pipeLeak
   | showerRunning
   | wallHumidity
   | bathroomHumidity
   | moldRisk
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype MapleCourtRel where
+  elems := {.pipeLeak, .showerRunning, .wallHumidity, .bathroomHumidity, .moldRisk}
+  complete := by intro relation; cases relation <;> simp
 
 abbrev MapleCourtConst := Unit
 abbrev MapleCourtVar := Unit
@@ -111,24 +118,24 @@ def showerSeed : KRelation mapleCourtSig (Which (Fin 2)) := seedOf showerRunning
 @[simp] theorem pipeSeed_pipeLeak : pipeSeed pipeLeak₁ = pipeProv := by
   simp [pipeSeed, seedOf, pipeProv]
 @[simp] theorem pipeSeed_showerRunning : pipeSeed showerRunning₁ = 0 := by
-  simp only [pipeSeed, seedOf]; exact if_neg (by decide)
+  simp only [pipeSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem pipeSeed_wallHumidity : pipeSeed wallHumidity₁ = 0 := by
-  simp only [pipeSeed, seedOf]; exact if_neg (by decide)
+  simp only [pipeSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem pipeSeed_bathroomHumidity : pipeSeed bathroomHumidity₁ = 0 := by
-  simp only [pipeSeed, seedOf]; exact if_neg (by decide)
+  simp only [pipeSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem pipeSeed_moldRisk : pipeSeed moldRisk₁ = 0 := by
-  simp only [pipeSeed, seedOf]; exact if_neg (by decide)
+  simp only [pipeSeed, seedOf]; exact ite_eq_right (by decide)
 
 @[simp] theorem showerSeed_pipeLeak : showerSeed pipeLeak₁ = 0 := by
-  simp only [showerSeed, seedOf]; exact if_neg (by decide)
+  simp only [showerSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem showerSeed_showerRunning : showerSeed showerRunning₁ = showerProv := by
   simp [showerSeed, seedOf, showerProv]
 @[simp] theorem showerSeed_wallHumidity : showerSeed wallHumidity₁ = 0 := by
-  simp only [showerSeed, seedOf]; exact if_neg (by decide)
+  simp only [showerSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem showerSeed_bathroomHumidity : showerSeed bathroomHumidity₁ = 0 := by
-  simp only [showerSeed, seedOf]; exact if_neg (by decide)
+  simp only [showerSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem showerSeed_moldRisk : showerSeed moldRisk₁ = 0 := by
-  simp only [showerSeed, seedOf]; exact if_neg (by decide)
+  simp only [showerSeed, seedOf]; exact ite_eq_right (by decide)
 
 /-! ## 4. Unique grounding -/
 

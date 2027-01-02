@@ -1,7 +1,9 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
-import Mettapedia.PLN.WorldModel.PLNWorldModelAdditiveNoGo
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelAdditive
+public import Mettapedia.PLN.WorldModel.PLNWorldModelAdditiveNoGo
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
 
 /-!
 # Conjugate BinaryEvidence Core
@@ -26,19 +28,21 @@ convergence theorem — those differ across families.
 
 ## Bridge
 
-The generic `genAdditiveExtension` from `PLNWorldModelAdditive` applies to all
+The generic `genAdditiveExtension` from `WorldModelAdditive` applies to all
 three families via the `AddCommMonoid` constraint. The `ConjugateEvidence` class
 adds the observation-count homomorphism, enabling count-distribution theorems
 across arbitrary multisets of observations.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
-open Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
+open Mettapedia.PLN.WorldModel.WorldModelAdditive
 open scoped ENNReal
 
 /-! ## Conjugate BinaryEvidence Class -/
@@ -86,7 +90,7 @@ theorem observationCount_eq_zero_of_add_idempotent {Ev : Type*} [ConjugateEviden
             rw [ConjugateEvidence.observationCount_add]
       _ = ConjugateEvidence.observationCount e := by simp [hidem]
   exact
-    Mettapedia.PLN.WorldModel.PLNWorldModelAdditiveNoGo.EvidenceQuantale.BinaryEvidence.finite_coord_add_idempotent_eq_zero
+    Mettapedia.PLN.WorldModel.PLNWorldModelAdditiveNoGo.BinaryEvidence.finite_coord_add_idempotent_eq_zero
       hfin hcountIdem
 
 theorem not_add_idempotent_of_finite_nonzero_observationCount {Ev : Type*}
@@ -134,7 +138,6 @@ noncomputable instance instConjugateEvidenceDirichlet :
     show (↑(MultiEvidence.zero : MultiEvidence k).total : ℝ≥0∞) = 0
     simp [MultiEvidence.total, MultiEvidence.zero]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Normal-Gamma: observation count = ↑n. -/
 noncomputable instance instConjugateEvidenceNormalGamma :
     ConjugateEvidence NormalGammaEvidence where
@@ -143,7 +146,9 @@ noncomputable instance instConjugateEvidenceNormalGamma :
     show (↑(NormalGammaEvidence.hplus e₁ e₂).n : ℝ≥0∞) = ↑e₁.n + ↑e₂.n
     simp only [NormalGammaEvidence.hplus]
     exact Nat.cast_add (R := ℝ≥0∞) e₁.n e₂.n
-  observationCount_zero := by simp
+  observationCount_zero := by
+    change (Nat.cast 0 : ℝ≥0∞) = 0
+    exact Nat.cast_zero
 
 /-! ## Conjugate-Update Fact Index
 

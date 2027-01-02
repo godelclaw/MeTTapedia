@@ -1,11 +1,14 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
+public import Mettapedia.PLN.Evidence.EvidenceSTVBridge
 
 /-!
 # BinaryEvidence-STV Bridge
 
 This module bridges the gap between:
-1. **BinaryEvidence** (quantale carrier from EvidenceQuantale.lean)
+1. **BinaryEvidence** (quantale carrier from BinaryEvidence.lean)
 2. **STV** (bounded truth values from PLNMeTTaCore.lean)
 
 ## Key Insight
@@ -24,34 +27,27 @@ The mapping:
 
 ## References
 
-- EvidenceQuantale.lean: BinaryEvidence quantale with toStrength, toConfidence
+- BinaryEvidence.lean: BinaryEvidence quantale with toStrength, toConfidence
 - PLNMeTTaCore.lean: STV operations with soundness proofs
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.PLNMeTTaCoreEvidence
 
 open scoped ENNReal
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
+open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction (STV)
+open Mettapedia.PLN.Evidence.EvidenceSTVBridge (evidenceToSTV)
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 
 /-! ## BinaryEvidence to STV Conversion
 
-Convert BinaryEvidence to bounded STV using clamp01 for safety. -/
-
-/-- Convert BinaryEvidence to STV with a given prior κ.
-
-    The strength is `n⁺ / (n⁺ + n⁻)` and confidence is `total / (total + κ)`.
-    We use clamp01 to ensure bounds, which is the identity for valid evidence. -/
-noncomputable def evidenceToSTV (κ : ℝ≥0∞) (e : BinaryEvidence) :
-    Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore.STV :=
-  let s := (BinaryEvidence.toStrength e).toReal
-  let c := (BinaryEvidence.toConfidence κ e).toReal
-  ⟨clamp01 s, clamp01 c,
-   clamp01_nonneg s, clamp01_le_one s,
-   clamp01_nonneg c, clamp01_le_one c⟩
+The conversion is `EvidenceSTVBridge.evidenceToSTV`. -/
 
 /-- BinaryEvidence strength is non-negative as a real (follows from ENNReal.toReal_nonneg). -/
 theorem evidence_strength_real_nonneg (e : BinaryEvidence) :
@@ -69,7 +65,7 @@ The key theorem: combining evidence via hplus gives weighted averaging,
 which is exactly what PLN revision does. -/
 
 /-- BinaryEvidence hplus gives weighted average of strengths.
-    This is the core revision property from EvidenceQuantale.lean. -/
+    This is the core revision property from BinaryEvidence.lean. -/
 theorem evidence_hplus_weighted_avg (e₁ e₂ : BinaryEvidence)
     (h₁ : e₁.total ≠ 0) (h₂ : e₂.total ≠ 0) (h₁₂ : (e₁ + e₂).total ≠ 0)
     (h₁_top : e₁.total ≠ ⊤) (h₂_top : e₂.total ≠ ⊤) :
@@ -129,7 +125,7 @@ This module establishes the bridge between BinaryEvidence and STV:
 ### Architecture
 
 ```
-BinaryEvidence (ℝ≥0∞ × ℝ≥0∞)       [EvidenceQuantale.lean - quantale]
+BinaryEvidence (ℝ≥0∞ × ℝ≥0∞)       [BinaryEvidence.lean - quantale]
     │
     │ toStrength, toConfidence
     ↓

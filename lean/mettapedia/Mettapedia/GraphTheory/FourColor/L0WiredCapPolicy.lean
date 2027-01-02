@@ -66,7 +66,15 @@ def Updated (s : Profile) (j : Fin 5) : Prop :=
   ∀ i : Obs, gauge (gaugeIndex s j) (observation (target s j) i) =
     if selection s j i then
       L0WiredCapFinite.swap (movePair s) (observation s i) else observation s i
-  deriving Decidable
+
+private def decideObservationEquality (lhs rhs : Obs → Col) :
+    Decidable (∀ i, lhs i = rhs i) := inferInstance
+
+instance instDecidableUpdated (s : Profile) (j : Fin 5) : Decidable (Updated s j) :=
+  decideObservationEquality
+    (fun i => gauge (gaugeIndex s j) (observation (target s j) i))
+    (fun i => if selection s j i then
+      L0WiredCapFinite.swap (movePair s) (observation s i) else observation s i)
 
 theorem gauges_injective : ∀ g : Fin 6, Function.Injective (gauge g) := by
   unfold Function.Injective

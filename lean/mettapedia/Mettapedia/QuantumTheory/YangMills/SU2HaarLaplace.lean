@@ -53,7 +53,7 @@ lemma haarJacobian_le_center (a : Vector) : haarJacobian a≤haarJacobian 0 := b
   exact div_le_div_of_nonneg_right hsq (by positivity)
 
 lemma productJacobian_le_center (A : ι → Vector) : productJacobian A≤productJacobian (0 : ι → Vector) := by
-  exact prod_le_prod (fun i _=>haarJacobian_nonneg (A i)) (fun i _=>haarJacobian_le_center (A i))
+  exact prod_le_prod₀ (fun i _=>haarJacobian_nonneg (A i)) (fun i _=>haarJacobian_le_center (A i))
 
 lemma coordinateMass_smul (t : ℝ) (A : ι → Vector) : coordinateMass (t • A)=t^2*coordinateMass A := by
   simp only [coordinateMass,Pi.smul_apply,norm_smul,Real.norm_eq_abs,mul_pow,sq_abs,←mul_sum]
@@ -84,7 +84,8 @@ lemma integrable_coordinate_gaussian {c : ℝ} (hc : 0<c) :
   have he (A : ι → Vector) : Real.exp (-c*coordinateMass A)=∏i,Real.exp (-c*‖A i‖^2) := by
     simp only [coordinateMass,mul_sum,Real.exp_sum]
   simp_rw [he]
-  exact Integrable.fintype_prod (fun _ : ι=>integrable_vector_gaussian hc)
+  exact Integrable.fintype_prod (f := fun _ : ι => fun x : Vector => Real.exp (-c * ‖x‖^2))
+    (μ := fun _ => volume) (fun _ => integrable_vector_gaussian hc)
 
 lemma integral_chart (F : (ι → SU2) → ℝ)
     (hF : AEStronglyMeasurable F (volume : Measure (ι → SU2))) :

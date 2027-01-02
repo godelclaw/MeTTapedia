@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
-import Mettapedia.Logic.MarkovLogicSocialSmoking
-import Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRavenInductionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
+public import Mettapedia.Logic.MarkovLogicSocialSmoking
+public import Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRavenInductionBridge
 
 /-!
 # Vanilla PeTTa typed calls around native probabilistic judgments
@@ -22,6 +24,8 @@ change only the typed boundary while leaving the independent probabilistic
 authority untouched.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.GSLT.PeTTaTypedPLNNativeBridge
 
 open Mettapedia.GSLT
@@ -29,7 +33,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
 open Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
 open Mettapedia.Logic.MarkovLogicSocialSmoking
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.RuleFamilies.FirstOrder
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 open Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAsymmetricInduction
@@ -122,13 +126,13 @@ theorem typed_bayes_inversion_values :
     (gsltOSLF callGuardGSLT).satisfies
         (⟨claim, .pending⟩ : CallMachine)
         (typedCallNTT claim declaration).pred ∧
-      (Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.toStrength
+      (Mettapedia.PLN.Evidence.BinaryEvidence.toStrength
           (ravenBlackEvidence 5)).toReal = (1 : ℝ) ∧
-      (Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.toStrength
+      (Mettapedia.PLN.Evidence.BinaryEvidence.toStrength
           (blackRavenEvidence 5 95)).toReal = (1 / 20 : ℝ) ∧
       ravenObservationBaseRate 5 95 = (1 / 20 : ℝ) ∧
       plnInversionBayesStrength
-          (Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.toStrength
+          (Mettapedia.PLN.Evidence.BinaryEvidence.toStrength
             (ravenBlackEvidence 5)).toReal
           (ravenObservationBaseRate 5 95)
           1 = (1 / 20 : ℝ) :=
@@ -181,16 +185,16 @@ theorem typed_temporal_derivation :
     (gsltOSLF callGuardGSLT).satisfies
         (⟨claim, .pending⟩ : CallMachine)
         (typedCallNTT claim declaration).pred ∧
-      (Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.nativeKernel.toChecker).check
-          Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.TemporalCanary.claim
-          Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.TemporalCanary.certificate = true ∧
-      Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.deriveGSLT.MultiStep
-          ⟨Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.TemporalCanary.initial,
-            Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.TemporalCanary.certificate⟩
-          ⟨Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.TemporalCanary.final, []⟩ :=
+      (Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.nativeKernel.toChecker).check
+          Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.TemporalCanary.claim
+          Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.TemporalCanary.certificate = true ∧
+      Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.deriveGSLT.MultiStep
+          ⟨Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.TemporalCanary.initial,
+            Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.TemporalCanary.certificate⟩
+          ⟨Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.TemporalCanary.final, []⟩ :=
   ⟨call_inhabits_generated_ntt,
-    Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.TemporalCanary.certificate_accepted,
-    Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.TemporalCanary.certificate_has_oslf_trace⟩
+    Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.TemporalCanary.certificate_accepted,
+    Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.TemporalCanary.certificate_has_oslf_trace⟩
 
 def untypedResultSnapshot : Snapshot :=
   ⟨300, [declaration], [⟨301, initialValue, stateType⟩], ["PLN.Derive"]⟩
@@ -204,13 +208,13 @@ theorem missing_result_annotation_separates_authorities :
     ¬ (gsltOSLF callGuardGSLT).satisfies
         (⟨untypedResultClaim, .pending⟩ : CallMachine)
         (typedCallNTT untypedResultClaim declaration).pred ∧
-      (Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.nativeKernel.toChecker).check
-          Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.TemporalCanary.claim
-          Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.TemporalCanary.certificate = true := by
+      (Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.nativeKernel.toChecker).check
+          Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.TemporalCanary.claim
+          Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.TemporalCanary.certificate = true := by
   constructor
   · rw [satisfies_typedCallNTT_iff]
     decide
-  · exact Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority.TemporalCanary.certificate_accepted
+  · exact Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority.TemporalCanary.certificate_accepted
 
 end Derive
 

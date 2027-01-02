@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicClauseWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseWorldModel
 
 /-!
 # Clause-Level MLN Regression Tests
@@ -16,6 +18,9 @@ Each regression verifies an exact `queryProb` value at a concrete MLN instantiat
 3. **Hard zero**: 1 atom, hard constraint (unsatisfied=0). Impossible query → strength 0.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovLogicClauseRegression
 
 open scoped ENNReal BigOperators
@@ -24,9 +29,9 @@ open Mettapedia.Logic.MarkovLogicCountable
 open Mettapedia.Logic.MarkovLogicClauseSemantics
 open Mettapedia.Logic.MarkovLogicClauseFactorGraph
 open Mettapedia.Logic.MarkovLogicClauseWorldModel
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.ProbabilityTheory.BayesianNetworks
 
 /-! ## Shared Helpers -/
@@ -158,7 +163,6 @@ private theorem sigmoid_worldWeight_false :
     sigmoidMLN.worldWeight {()} valFalse = 1 := by
   rw [worldWeight_unit_singleton]; exact sigmoid_eval_false
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem sigmoid_queryMass_true_eq_three :
     (clauseMassSemantics sigmoidMLN ({()} : Finset Unit)).queryMass qTrue = 3 := by
   change CountableMLNSemantics.queryMass
@@ -170,9 +174,16 @@ theorem sigmoid_queryMass_true_eq_three :
   rw [univ_atomValuation_unit]
   rw [Finset.sum_insert valTrue_not_mem_singleton_valFalse, Finset.sum_singleton]
   simp only [GroundMLN.toCountableMLNSemantics]
-  rw [if_pos (by simpa [constraintQueryHolds, satisfiesConstraints] using qTrue_holds_valTrue),
-    if_neg (by simpa [constraintQueryHolds, satisfiesConstraints] using qTrue_not_holds_valFalse)]
+  erw [ite_eq_left (by simpa [constraintQueryHolds, satisfiesConstraints] using qTrue_holds_valTrue),
+    ite_eq_right (by simpa [constraintQueryHolds, satisfiesConstraints] using qTrue_not_holds_valFalse)]
   simp [sigmoid_worldWeight_true]
+
+theorem sigmoid_scopedWeight_true_eq_three :
+    ValuationWorldModel.scopedWeight
+      (fg := GroundMLN.compiledClauseFactorGraph sigmoidMLN ({()} : Finset Unit))
+      (W := clauseWMSource sigmoidMLN ({()} : Finset Unit)) qTrue = 3 := by
+  rw [clauseWM_scopedWeight_eq_queryMass]
+  exact sigmoid_queryMass_true_eq_three
 
 theorem sigmoid_totalMass_eq_four :
     (clauseMassSemantics sigmoidMLN ({()} : Finset Unit)).totalMass = 4 := by
@@ -194,8 +205,8 @@ theorem sigmoid_queryProb_true_eq_three_fourths :
       (clauseMassSemantics sigmoidMLN ({()} : Finset Unit)).totalMass ≠ 0 := by
     rw [sigmoid_totalMass_eq_four]
     norm_num
-  unfold MassSemantics.queryProb
-  rw [if_neg htotal_ne_zero, sigmoid_queryMass_true_eq_three, sigmoid_totalMass_eq_four]
+  unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
+  rw [ite_eq_right htotal_ne_zero, sigmoid_queryMass_true_eq_three, sigmoid_totalMass_eq_four]
 
 theorem sigmoid_queryStrength_true_eq_three_fourths :
     BinaryWorldModel.queryStrength (clauseWMState sigmoidMLN ({()} : Finset Unit)) qTrue =
@@ -205,8 +216,8 @@ theorem sigmoid_queryStrength_true_eq_three_fourths :
 
 theorem sigmoid_evidence_true_eq_three_one :
     BinaryWorldModel.evidence (clauseWMState sigmoidMLN ({()} : Finset Unit)) qTrue = ⟨3, 1⟩ := by
-  rw [clauseWM_evidence_eq_evidenceOfMasses]
-  unfold MassSemantics.evidenceOfMasses
+  rw [clauseWM_evidence_eq_binaryMass]
+  unfold Mettapedia.ProbabilityTheory.MassSemantics.binaryMass
   rw [sigmoid_queryMass_true_eq_three, sigmoid_totalMass_eq_four]
   ext <;> simp
   exact (ENNReal.eq_sub_of_add_eq (a := (1 : ENNReal)) (b := (4 : ENNReal)) (c := (3 : ENNReal))
@@ -249,7 +260,6 @@ private theorem conflicting_worldWeight_false :
   unfold conflictingMLN WeightedGroundClause.eval GroundClause.holds Literal.holds valFalse
   simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem conflicting_queryMass_true_eq_three :
     (clauseMassSemantics conflictingMLN (Finset.univ : Finset Bool)).queryMass qTrue = 3 := by
   change CountableMLNSemantics.queryMass
@@ -261,8 +271,8 @@ theorem conflicting_queryMass_true_eq_three :
   rw [univ_atomValuation_unit]
   rw [Finset.sum_insert valTrue_not_mem_singleton_valFalse, Finset.sum_singleton]
   simp only [GroundMLN.toCountableMLNSemantics]
-  rw [if_pos (by simpa [constraintQueryHolds, satisfiesConstraints] using qTrue_holds_valTrue),
-    if_neg (by simpa [constraintQueryHolds, satisfiesConstraints] using qTrue_not_holds_valFalse)]
+  erw [ite_eq_left (by simpa [constraintQueryHolds, satisfiesConstraints] using qTrue_holds_valTrue),
+    ite_eq_right (by simpa [constraintQueryHolds, satisfiesConstraints] using qTrue_not_holds_valFalse)]
   rw [add_zero]
   exact conflicting_worldWeight_true
 
@@ -287,8 +297,8 @@ theorem conflicting_queryProb_true_eq_three_fifths :
       (clauseMassSemantics conflictingMLN (Finset.univ : Finset Bool)).totalMass ≠ 0 := by
     rw [conflicting_totalMass_eq_five]
     norm_num
-  unfold MassSemantics.queryProb
-  rw [if_neg htotal_ne_zero, conflicting_queryMass_true_eq_three, conflicting_totalMass_eq_five]
+  unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
+  rw [ite_eq_right htotal_ne_zero, conflicting_queryMass_true_eq_three, conflicting_totalMass_eq_five]
 
 theorem conflicting_queryStrength_true_eq_three_fifths :
     BinaryWorldModel.queryStrength (clauseWMState conflictingMLN (Finset.univ : Finset Bool)) qTrue =
@@ -332,7 +342,6 @@ private theorem hardZero_worldWeight_false :
   unfold hardZeroMLN WeightedGroundClause.eval GroundClause.holds Literal.holds valFalse
   simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem hardZero_queryMass_false_eq_zero :
     (clauseMassSemantics hardZeroMLN ({()} : Finset Unit)).queryMass qFalse = 0 := by
   change CountableMLNSemantics.queryMass
@@ -344,8 +353,8 @@ theorem hardZero_queryMass_false_eq_zero :
   rw [univ_atomValuation_unit]
   rw [Finset.sum_insert valTrue_not_mem_singleton_valFalse, Finset.sum_singleton]
   simp only [GroundMLN.toCountableMLNSemantics]
-  rw [if_neg (by simpa [constraintQueryHolds, satisfiesConstraints] using qFalse_not_holds_valTrue),
-    if_pos (by simpa [constraintQueryHolds, satisfiesConstraints] using qFalse_holds_valFalse)]
+  erw [ite_eq_right (by simpa [constraintQueryHolds, satisfiesConstraints] using qFalse_not_holds_valTrue),
+    ite_eq_left (by simpa [constraintQueryHolds, satisfiesConstraints] using qFalse_holds_valFalse)]
   simp [hardZero_worldWeight_false]
 
 theorem hardZero_totalMass_eq_one :
@@ -368,8 +377,8 @@ theorem hardZero_queryProb_false_eq_zero :
       (clauseMassSemantics hardZeroMLN ({()} : Finset Unit)).totalMass ≠ 0 := by
     rw [hardZero_totalMass_eq_one]
     norm_num
-  unfold MassSemantics.queryProb
-  rw [if_neg htotal_ne_zero, hardZero_queryMass_false_eq_zero, hardZero_totalMass_eq_one]
+  unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
+  rw [ite_eq_right htotal_ne_zero, hardZero_queryMass_false_eq_zero, hardZero_totalMass_eq_one]
   simp
 
 theorem hardZero_queryStrength_false_eq_zero :

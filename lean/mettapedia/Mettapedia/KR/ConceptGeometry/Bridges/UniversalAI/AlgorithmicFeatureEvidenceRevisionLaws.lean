@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceGrowthBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceGrowthBridge
 
 /-!
 # Quantitative revision laws for growing algorithmic-feature evidence
@@ -17,13 +19,15 @@ confidence can each increase or decrease after new checked sources arrive.
 Finite confidence remains strictly below one at every stage.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
 
 open KolmogorovComplexity
 open Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
 open Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
 open Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceGrowth
-open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormationExamples
+open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
 open Mettapedia.PLN.TruthValues.PLNWeightTV
 
 universe u v
@@ -75,7 +79,7 @@ open KolmogorovComplexity
 open Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
 open Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
 open Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceGrowth
-open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormationExamples
+open Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
 open Mettapedia.PLN.TruthValues.PLNWeightTV
 
 /-! ## Strength can move in either direction -/
@@ -142,7 +146,7 @@ private theorem later_general_intent :
       FiniteFeatureExperiment.conceptAt,
       FiniteFeatureExperiment.implicationAt_refl]
   · simp only [FiniteFeatureExperiment.interpretationAt,
-      FiniteFeatureExperiment.conceptAt, Set.mem_setOf_eq,
+      FiniteFeatureExperiment.conceptAt, Set.mem_ofPred_eq,
       Set.mem_singleton_iff, Bool.true_eq_false, iff_false]
     exact growthCanary_later_not_false_implies_true
 
@@ -333,7 +337,7 @@ private theorem duplicate_later_general_intent :
       FiniteFeatureExperiment.conceptAt,
       FiniteFeatureExperiment.implicationAt_refl]
   · simp only [FiniteFeatureExperiment.interpretationAt,
-      FiniteFeatureExperiment.conceptAt, Set.mem_setOf_eq,
+      FiniteFeatureExperiment.conceptAt, Set.mem_ofPred_eq,
       Set.mem_singleton_iff, Bool.true_eq_false, iff_false]
     exact duplicate_later_not_general_implies_specific
 

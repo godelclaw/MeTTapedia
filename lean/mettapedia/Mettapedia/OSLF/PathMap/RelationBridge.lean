@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.Core
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.PathMap.Core
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # PathMap ↔ RelationEnv Bridge
@@ -36,6 +38,9 @@ Key instances:
 - `Engine.lean`:    `Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv`
 - PathMap MORK:     `hyperon/MORK/`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap
 
@@ -182,8 +187,16 @@ theorem langDiamondUsing_of_spacesAgree {α β : Type*}
     (hagree : ∀ rel args,
       RelationalSpace.query a rel args = RelationalSpace.query b rel args)
     (lang : LanguageDef) (φ : Pattern → Prop) (p : Pattern) :
-    Mettapedia.OSLF.Framework.TypeSynthesis.langDiamondUsing (toRelationEnv a) lang φ p ↔
-    Mettapedia.OSLF.Framework.TypeSynthesis.langDiamondUsing (toRelationEnv b) lang φ p := by
+    Mettapedia.OSLF.Framework.TypeSynthesis.langDiamondUsing
+        (toRelationEnv a) lang
+        (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.saturatePredicate
+          (Mettapedia.OSLF.Framework.TypeSynthesis.langGSLTUsing
+            (toRelationEnv a) lang) φ) p ↔
+    Mettapedia.OSLF.Framework.TypeSynthesis.langDiamondUsing
+        (toRelationEnv b) lang
+        (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.saturatePredicate
+          (Mettapedia.OSLF.Framework.TypeSynthesis.langGSLTUsing
+            (toRelationEnv b) lang) φ) p := by
   rw [toRelationEnv_eq_of_agree a b hagree]
 
 /-- Backend preservation for box: query-agreeing spaces produce
@@ -194,8 +207,16 @@ theorem langBoxUsing_of_spacesAgree {α β : Type*}
     (hagree : ∀ rel args,
       RelationalSpace.query a rel args = RelationalSpace.query b rel args)
     (lang : LanguageDef) (φ : Pattern → Prop) (p : Pattern) :
-    Mettapedia.OSLF.Framework.TypeSynthesis.langBoxUsing (toRelationEnv a) lang φ p ↔
-    Mettapedia.OSLF.Framework.TypeSynthesis.langBoxUsing (toRelationEnv b) lang φ p := by
+    Mettapedia.OSLF.Framework.TypeSynthesis.langBoxUsing
+        (toRelationEnv a) lang
+        (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.saturatePredicate
+          (Mettapedia.OSLF.Framework.TypeSynthesis.langGSLTUsing
+            (toRelationEnv a) lang) φ) p ↔
+    Mettapedia.OSLF.Framework.TypeSynthesis.langBoxUsing
+        (toRelationEnv b) lang
+        (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.saturatePredicate
+          (Mettapedia.OSLF.Framework.TypeSynthesis.langGSLTUsing
+            (toRelationEnv b) lang) φ) p := by
   rw [toRelationEnv_eq_of_agree a b hagree]
 
 end Mettapedia.OSLF.PathMap

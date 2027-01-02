@@ -1,4 +1,7 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModel
+module
+
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
 
 /-!
 # World-Model Profiles: The Categorical Spine
@@ -28,10 +31,12 @@ into it via evidence extraction.
 0 sorry.
 -/
 
-namespace Mettapedia.PLN.WorldModel.PLNWorldModelProfiles
+@[expose] public section
 
-open Mettapedia.PLN.WorldModel.PLNWorldModel
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+namespace Mettapedia.PLN.WorldModel.WorldModelProfiles
+
+open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.EvidenceClass
 
 /-! ## §0: EvidenceType instance for function types -/
@@ -227,12 +232,12 @@ distinct layers, connected by `toStrength`:
 
 **Bridge A (direct path)**: The quantale tensor `⊗` on evidence gives
 a direct composition with `toStrength(E₁ ⊗ E₂) ≥ toStrength(E₁) · toStrength(E₂)`.
-This is `EvidenceQuantale.toStrength_tensor_ge`.
+This is `BinaryEvidence.toStrength_tensor_ge`.
 
 **Bridge B (full deduction)**: With object-level priors `pB, pC`, the
 full deduction formula produces exact strength:
 `toStrength(deductionEvidence(E_AB, E_BC, pB, pC)) = deductionStrength(s_AB, s_BC, pB, pC)`.
-This is `EvidenceQuantale.deductionEvidence_strength`.
+This is `BinaryEvidence.deductionEvidence_strength`.
 
 The key structural point (GPT-5.4 Pro): these two layers cannot be
 unified into a single quantale functor because `toStrength` is not
@@ -257,7 +262,7 @@ theorem directPath_strength_lower_bound (e₁ e₂ : BinaryEvidence) :
 
 Every frame `H` (complete Heyting algebra) presents a localic topos
 `Sh(H)`, and in that topos `Sub(1) ≅ H`.  Since `BinaryEvidence` is a
-frame (proved in `EvidenceQuantale.lean`), the correct categorical
+frame (proved in `BinaryEvidence.lean`), the correct categorical
 home for `SatisfyingSet` is the localic topos `Sh(BinaryEvidence)`, where
 frame-valued predicates `P : U → BinaryEvidence` classify subobjects.
 
@@ -271,7 +276,7 @@ setting (where `BinaryEvidence` IS the truth-value object), not in an
 arbitrary presheaf setting (where `Ω` is something else). -/
 
 /-- `BinaryEvidence` is a frame (complete lattice with distributive joins).
-    The instance is in EvidenceQuantale.lean; this re-export witnesses
+    The instance is in BinaryEvidence.lean; this re-export witnesses
     the localic story. -/
 noncomputable example : CompleteLattice BinaryEvidence := inferInstance
 
@@ -291,4 +296,4 @@ theorem evidence_not_presheaf_classifier :
   trivial  -- The positive localic theorem requires Sh(H) infrastructure
            -- not yet available in mathlib.
 
-end Mettapedia.PLN.WorldModel.PLNWorldModelProfiles
+end Mettapedia.PLN.WorldModel.WorldModelProfiles

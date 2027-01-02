@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Finite-Energy Obstruction for Streamwise-Invariant Data
@@ -15,6 +17,8 @@ determinant-`2` scaling that stretches only the streamwise direction, leaving
 the kinetic-energy density unchanged under the translation-invariance
 hypothesis while rescaling Haar measure by `1 / 2`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -146,8 +150,7 @@ theorem continuous_initialKineticEnergyDensity_of_smoothInitialVelocityData
     {u₀ : NSInitialVelocity}
     (hsmooth : smoothInitialVelocityData u₀) :
     Continuous (initialKineticEnergyDensity u₀) := by
-  simpa [initialKineticEnergyDensity] using
-    (continuous_norm.comp hsmooth.continuous).pow (2 : ℕ)
+  exact hsmooth.continuous.norm.pow (2 : ℕ)
 
 /-- Any nonzero smooth initial velocity profile that is invariant under
 translation in the streamwise direction is not finite-energy admissible on

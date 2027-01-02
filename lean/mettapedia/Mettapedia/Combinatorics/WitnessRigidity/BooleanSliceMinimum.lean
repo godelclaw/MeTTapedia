@@ -31,8 +31,8 @@ theorem layer_eq (hw : Balanced F w) (hf : Lower F) (h : Covers F k f) :
   apply sum_congr rfl
   intro s _
   have he (d : V →₀ ℕ) (hd : d ∈ f.support.filter (fun d => d.support = s)) :
-      homogeneousComponent k (term univ d (coeff d f)) =
-        if k = s.card then C (coeff d f) * ∏ i ∈ s, X i else 0 := by
+      homogeneousComponent k (term univ d (f.coeff d)) =
+        if k = s.card then C (f.coeff d) * ∏ i ∈ s, X i else 0 := by
     rw [part_term _ _ _ (subset_univ _),(mem_filter.mp hd).2]
   rw [sum_congr rfl he]
   by_cases hs : k = s.card

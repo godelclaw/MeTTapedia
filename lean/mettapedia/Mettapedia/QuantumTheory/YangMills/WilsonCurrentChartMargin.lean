@@ -191,6 +191,9 @@ lemma referenceForceBudget_nonneg : 0≤referenceForceBudget := by
   unfold referenceForceBudget WilsonKineticResponse.pairResponseBudget
   positivity [WilsonKineticReference.wilsonReserve_pos,WilsonKineticResponse.responseOrder_pos 2]
 def sourceForceConstant : ℝ := 48+WilsonKineticResponse.sourceRate*referenceForceBudget
+
+attribute [local irreducible] WilsonKineticResponse.sourceRate
+
 lemma sourceForceConstant_pos : 0<sourceForceConstant := by
   unfold sourceForceConstant
   positivity [WilsonKineticResponse.sourceRate_pos,referenceForceBudget_nonneg]

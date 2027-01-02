@@ -451,13 +451,14 @@ lemma root_cost_zero_parent {n : ℕ} (ψ : AddChar (Site 4 n) ℂ) (ζ : Fin 4 
   refine ⟨z,?_⟩
   unfold cellAction
   simp only [hblock,mul_zero,add_zero]
-  congr 2
-  unfold cellEnergy
-  apply sum_congr rfl
-  intro ε _
-  apply sum_congr rfl
-  intro p _
-  rw [hcurl]
+  have he : cellEnergy ψ ζ (freeProfile z) = cellEnergy ψ ζ A := by
+    unfold cellEnergy
+    apply sum_congr rfl
+    intro ε _
+    apply sum_congr rfl
+    intro p _
+    rw [hcurl]
+  rw [he]
 
 abbrev TreeCell := {e : Corner × Fin 4 // IsCellTree e}
 
@@ -714,7 +715,7 @@ def meanGaugeRow (ζ : Fin 4 → ℂ) : Matrix Unit NonzeroCorner ℂ:=fun _ j=>
 lemma meanGaugeRow_mulVec (ζ : Fin 4 → ℂ) (v : NonzeroCorner → ℂ) :
     (meanGaugeRow ζ *ᵥ v) () = -cellMean ζ (extendGauge v) := by
   simp only [Matrix.mulVec,dotProduct,meanGaugeRow,neg_mul,sum_neg_distrib]
-  congr 1
+  refine congrArg (fun x : ℂ => -x) ?_
   calc
     _=(1/16:ℂ)*∑ε : Corner,cellPhase ζ ε*(∑j : NonzeroCorner,extendGauge (Pi.single j (1:ℂ)) ε*v j) := by
       simp only [cellMean,Finset.mul_sum,Finset.sum_mul]

@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.DistinctionConservation
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
+module
+
+public import Mettapedia.Cybernetics.DistinctionConservation
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
 
 /-!
 # Distinction conservation for proof-relevant answers
@@ -16,6 +18,8 @@ Revision decoration is a positive operational witness.  It changes artifact
 identity while retaining the request and occurrence identity, and its existing
 forgetting map is a left inverse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -97,7 +101,6 @@ theorem listToBag_order_collision :
         (([true, false] : List Bool) : Multiset Bool)
     decide
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Occurrence multiplicity is a source distinction lost by the bag-to-
 support quotient. -/
 theorem bagToSupport_multiplicity_collision :
@@ -110,6 +113,7 @@ theorem bagToSupport_multiplicity_collision :
     simp at cardEqual
   · classical
     simp
+    rfl
 
 end Mettapedia.GSLT.Dynamics.AnswerEffects
 

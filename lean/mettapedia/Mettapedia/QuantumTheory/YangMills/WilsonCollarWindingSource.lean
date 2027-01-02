@@ -284,6 +284,7 @@ private lemma confinementFactor_four_le (j : ℕ) :
         mul_le_mul_of_nonneg_left ih (by norm_num)
       _ = _ := by rw [←pow_add]; congr 1; omega
 
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity in
 /-- The source debit in the growing-shell estimate fits one sixteenth
 of the curved counting reserve through the stated fixed history range. -/
 theorem shell_source_debit_le (j : ℕ) (hj : j≤18) :

@@ -7408,22 +7408,22 @@ theorem false_of_matched_partition (W : Sym2 (V × Fin 3) → ℂ)
   have hFsum : pmSum W c F ≠ 0 := by
     refine pmSum_ne_zero_of_forced W c p hp hinv hpne (fun x hx => ?_) (fun x hx y hy hyx hyp => ?_)
     · have : (Sym2.map (Amplitude.paint c) s(x, p x)) = s((x, m), (p x, m)) := by
-        simp only [hc, Sym2.map_pair_eq, Amplitude.paint, if_pos hx, if_pos (hp x hx)]
+        simp only [hc, Sym2.map_mk, Amplitude.paint, if_pos hx, if_pos (hp x hx)]
       rw [this]; exact hplive x hx
     · have : (Sym2.map (Amplitude.paint c) s(x, y)) = s((x, m), (y, m)) := by
-        simp only [hc, Sym2.map_pair_eq, Amplitude.paint, if_pos hx, if_pos hy]
+        simp only [hc, Sym2.map_mk, Amplitude.paint, if_pos hx, if_pos hy]
       rw [this]; exact hpuniq x hx y hy hyx hyp
   have hGsum : pmSum W c (Finset.univ \ F) ≠ 0 := by
     refine pmSum_ne_zero_of_forced W c q hq hqinv hqne (fun x hx => ?_) (fun x hx y hy hyx hyq => ?_)
     · have hxF : x ∉ F := (Finset.mem_sdiff.mp hx).2
       have hqxF : q x ∉ F := (Finset.mem_sdiff.mp (hq x hx)).2
       have : (Sym2.map (Amplitude.paint c) s(x, q x)) = s((x, j), (q x, j)) := by
-        simp only [hc, Sym2.map_pair_eq, Amplitude.paint, if_neg hxF, if_neg hqxF]
+        simp only [hc, Sym2.map_mk, Amplitude.paint, if_neg hxF, if_neg hqxF]
       rw [this]; exact hqlive x hx
     · have hxF : x ∉ F := (Finset.mem_sdiff.mp hx).2
       have hyF : y ∉ F := (Finset.mem_sdiff.mp hy).2
       have : (Sym2.map (Amplitude.paint c) s(x, y)) = s((x, j), (y, j)) := by
-        simp only [hc, Sym2.map_pair_eq, Amplitude.paint, if_neg hxF, if_neg hyF]
+        simp only [hc, Sym2.map_mk, Amplitude.paint, if_neg hxF, if_neg hyF]
       rw [this]; exact hquniq x hx y hy hyx hyq
   exact (mul_ne_zero hFsum hGsum) (hsplit ▸ hzero c hnotmono)
 
@@ -12069,7 +12069,7 @@ theorem false_of_two_live_same_colour (W : Sym2 (V × Fin 3) → ℂ)
     intro x y a b h1 h2 h3
     rw [hXdef, tweakStar, if_neg h3, MinimalSupport.zeroPair, if_neg]
     intro hc
-    simp only [Sym2.map_pair_eq] at hc
+    simp only [Sym2.map_mk] at hc
     rcases Sym2.eq_iff.mp hc with ⟨e1, e2⟩ | ⟨e1, e2⟩
     · exact h1 ⟨e1, e2⟩
     · exact h2 ⟨e1, e2⟩
@@ -12095,7 +12095,7 @@ theorem false_of_two_live_same_colour (W : Sym2 (V × Fin 3) → ℂ)
     refine Finset.sum_congr rfl fun y _ => ?_
     first
       | rfl
-      | (congr 1; simp [Sym2.map_pair_eq, Amplitude.paint])
+      | (congr 1; simp [Sym2.map_mk, Amplitude.paint])
   -- amplitudes are unchanged
   have hamp : ∀ c : V → Fin 3, amplitude X c = amplitude W c := by
     intro c
@@ -12143,7 +12143,7 @@ theorem false_of_two_live_same_colour (W : Sym2 (V × Fin 3) → ℂ)
         have hXv'term : X s((u, c u), (v', c v')) = W s((u, c u), (v', c v')) := by
           rw [hXdef, tweakStar, if_neg, MinimalSupport.zeroPair, if_neg]
           · intro hcc
-            simp only [Sym2.map_pair_eq] at hcc
+            simp only [Sym2.map_mk] at hcc
             rcases Sym2.eq_iff.mp hcc with ⟨e1, e2⟩ | ⟨e1, e2⟩
             · exact hvv' e2.symm
             · exact hvu e1.symm
@@ -12168,7 +12168,7 @@ theorem false_of_two_live_same_colour (W : Sym2 (V × Fin 3) → ℂ)
         · have : X s((u, c u), (v', c v')) = W s((u, c u), (v', c v')) := by
             rw [hXdef, tweakStar, if_neg, MinimalSupport.zeroPair, if_neg]
             · intro hcc
-              simp only [Sym2.map_pair_eq] at hcc
+              simp only [Sym2.map_mk] at hcc
               rcases Sym2.eq_iff.mp hcc with ⟨e1, e2⟩ | ⟨e1, e2⟩
               · exact hvv' e2.symm
               · exact hvu e1.symm

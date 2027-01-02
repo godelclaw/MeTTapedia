@@ -2,9 +2,9 @@
 ; Dedukti-as-guest micro-coverage v1.
 ;
 ; Sources:
-;   lean/externals/dedukti/examples/plus.dk
-;   lean/externals/dedukti/examples/FO.dk
-;   lean/externals/dedukti/examples/FO_theorems.dk  (context only)
+;   dedukti/examples/plus.dk
+;   dedukti/examples/FO.dk
+;   dedukti/examples/FO_theorems.dk  (context only)
 ;
 ; This file hosts a tiny .dk-shaped guest fragment in MIK.  It is not a port of
 ; Dedukti and not a replacement checker.  The guest syntax is data; covered

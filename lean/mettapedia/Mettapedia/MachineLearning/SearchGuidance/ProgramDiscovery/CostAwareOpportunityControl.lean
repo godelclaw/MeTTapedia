@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SubmodularCoverageGreedy
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SubmodularCoverageGreedy
 
 /-!
 # Cost-aware opportunity controls for verified search portfolios
@@ -13,6 +15,8 @@ Costs and target values are natural telemetry units.  Net values live in
 `ℤ`, so an arm whose verified marginal does not repay its cost is represented
 without truncated subtraction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AdaptivePortfolio
 
@@ -124,10 +128,13 @@ end NetValue
 
 namespace OpportunityFixture
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive Arm where
   | primaryBP | opportunityBP | pc
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype Arm where
+  elems := {.primaryBP, .opportunityBP, .pc}
+  complete x := by cases x <;> simp
 
 open Arm
 

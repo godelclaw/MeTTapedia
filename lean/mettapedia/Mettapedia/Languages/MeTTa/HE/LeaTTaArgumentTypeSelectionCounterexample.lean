@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.Substitution
+
+@[expose] public section
 
 /-!
 # Pre-instantiated argument-type counterexample
@@ -26,10 +30,10 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def firstActualType : Metta.Atom :=
+def firstActualType : Metta.Atom :=
   .expr [.sym "P", .sym "Atom"]
 
-private def argumentEnv : Metta.Minimal.MinEnv :=
+def argumentEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "argument-a", firstActualType],
     .expr [.sym ":", .sym "argument-b", .sym "B"]] []
@@ -47,6 +51,7 @@ private theorem first_argument_match : Metta.Minimal.matchType []
     Metta.matchAtomsWith, Metta.Bindings.merge,
     Metta.Bindings.mergeOne, Metta.Bindings.addVarBinding,
     Metta.Bindings.addValRaw, Metta.Bindings.removeVal,
+    Metta.Subst.occurs,
     Metta.Atom.beq, BEq.beq, hloop]
 
 private theorem second_instantiated_argument_match :
@@ -55,7 +60,7 @@ private theorem second_instantiated_argument_match :
         some [.val "t" (.sym "Atom")] := by
   rfl
 
-private def preinstantiatedArgumentGate
+def preinstantiatedArgumentGate
     (bindings : Metta.Bindings) (formal actual : Metta.Atom) :
     Option Metta.Bindings :=
   Metta.Minimal.matchType bindings

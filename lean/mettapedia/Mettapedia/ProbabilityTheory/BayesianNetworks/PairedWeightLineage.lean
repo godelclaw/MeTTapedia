@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Ring.Prod
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
-import Provenance.Semirings.Which
+module
+
+public import Mathlib.Algebra.Ring.Prod
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
+public import Provenance.Semirings.Which
 
 /-!
 # Paired Weight + Lineage for Exact Factor-Graph Queries
@@ -15,6 +17,8 @@ The key point is simple: exact VE is already generic in the carrier `K`, so we c
 run it over a product semiring `K × L`. The first projection recovers ordinary
 weights; the second recovers ordinary lineage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 
@@ -405,7 +409,6 @@ theorem weightOfConstraintsList_mapPotential
           else 0 := by
             rw [if_neg hs]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem weightOfConstraints_mapPotential
     {K L : Type*} {fg : FactorGraph V K}
     [CommSemiring K] [CommSemiring L]
@@ -419,7 +422,6 @@ theorem weightOfConstraints_mapPotential
     weightOfConstraintsList_mapPotential
       (fg := fg) (h := h) (fs := factorsOfGraph (fg := fg)) constraints
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The fully operational VE query weight commutes with semiring-hom
 regrading of an explicit factor list. -/
 theorem veQueryWeightList_mapPotential
@@ -435,7 +437,7 @@ theorem veQueryWeightList_mapPotential
         (fs.map (Factor.mapPotential (fg := fg) h))
         constraints := by
   rw [veQueryWeightList_eq_weightOfConstraintsList]
-  rw [veQueryWeightList_eq_weightOfConstraintsList]
+  erw [veQueryWeightList_eq_weightOfConstraintsList]
   exact weightOfConstraintsList_mapPotential
     (fg := fg) (h := h) (fs := fs) constraints
 
@@ -563,16 +565,22 @@ open VariableElimination
 /-! A tiny one-variable canary showing that exact queries on `(weight, lineage)`
 recover the same weight and lineage as querying the two projected factor graphs. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive DemoVar
   | target
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype DemoVar where
+  elems := { .target }
+  complete x := by cases x; simp
+
 inductive DemoFactor
   | left
   | right
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype DemoFactor where
+  elems := { .left, .right }
+  complete x := by cases x <;> simp
 
 abbrev DemoLineage := Which (Fin 2)
 abbrev DemoValue := ℕ × DemoLineage

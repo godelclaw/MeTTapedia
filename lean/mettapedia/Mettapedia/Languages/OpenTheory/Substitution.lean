@@ -1,4 +1,7 @@
-import Mettapedia.Languages.OpenTheory.Syntax
+module
+
+public import Mettapedia.Languages.OpenTheory.Syntax
+import Mathlib.Basic.Logic.Basic
 
 /-!
 # OpenTheory type and term substitution
@@ -20,6 +23,9 @@ is structural rather than dependent on a fresh-name convention.  A later
 module will connect this operation to an independent named substitution
 relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 
@@ -174,7 +180,7 @@ private theorem lookup_eraseKey_ne_raw
   | cons entry rest ih =>
       rw [List.filter_cons]
       by_cases retained : entry.1 ≠ name
-      · simp only [decide_eq_true retained, if_true]
+      · simp only [decide_eq_true retained, ite_true]
         rw [List.lookup_cons, List.lookup_cons]
         split
         · rfl
@@ -721,6 +727,31 @@ theorem rawApplication_eq_some_strictApplication
   · rename_i hresult
     rw [hresult] at hchecked
     contradiction
+
+/-- Type instantiation with no term replacements acts as the identity when
+its type component is empty, on open and closed canonical syntax. -/
+theorem typeInstance_identity (term : DBTerm) :
+    (TermSubst.mk TypeSubst.empty []).applyDB term = term := by
+  induction term with
+  | const constant annotation => simp only [applyDB_const, TypeSubst.apply_empty]
+  | free sourceVar => simp [applyDB, lookup, TypeSubst.applyVar]
+  | bound index => simp only [applyDB_bound]
+  | app function argument functionIH argumentIH =>
+      simp only [applyDB_app, functionIH, argumentIH]
+  | abs domain body bodyIH => simp only [applyDB_abs, TypeSubst.apply_empty, bodyIH]
+
+/-- Sequential type instances are the actual composed source substitution;
+constant identities and all bound-variable positions remain intact. -/
+theorem typeInstance_composition (first second : TypeSubst) (term : DBTerm) :
+    (TermSubst.mk second []).applyDB ((TermSubst.mk first []).applyDB term) =
+      (TermSubst.mk (first.compose second) []).applyDB term := by
+  induction term with
+  | const constant annotation => simp only [applyDB_const, TypeSubst.apply_compose]
+  | free sourceVar => simp [applyDB, lookup, TypeSubst.applyVar, TypeSubst.apply_compose]
+  | bound index => simp only [applyDB_bound]
+  | app function argument functionIH argumentIH =>
+      simp only [applyDB_app, functionIH, argumentIH]
+  | abs domain body bodyIH => simp only [applyDB_abs, TypeSubst.apply_compose, bodyIH]
 
 end TermSubst
 

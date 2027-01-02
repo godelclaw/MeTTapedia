@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Order.Kleene
-import Mathlib.Data.Finset.NAry
-import Mathlib.Data.Finset.Lattice.Basic
-import Mettapedia.OSLF.PathMap.PathAlgebra.FreeMonoidBoundary
+module
+
+public import Mathlib.Algebra.Order.Kleene
+public import Mathlib.Data.Finset.NAry
+public import Mathlib.Data.Finset.Lattice.Basic
+public import Mettapedia.OSLF.PathMap.PathAlgebra.FreeMonoidBoundary
 
 /-!
 # The finite-language idempotent semiring
@@ -51,15 +53,15 @@ and infinitary path algebras, not a gap in this development.
 * Mathlib, `Mathlib/Data/Set/Semiring.lean` — the `SetSemiring` synonym pattern discussed above.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.PathMap.PathAlgebra
 
 variable {α : Type*}
 
-/-- `FreeMonoid α` is a bare `def` over `List α`, so the `List` decidable-equality instance
-does not fire through it.  Supplying it is a prerequisite for any `Finset (FreeMonoid α)`
-operation. -/
+/-- Decidable equality on `FreeMonoid α` via its underlying list representation. -/
 instance instDecidableEqFreeMonoid [DecidableEq α] : DecidableEq (FreeMonoid α) :=
-  inferInstanceAs (DecidableEq (List α))
+  fun a b => decidable_of_iff (a.toList = b.toList) FreeMonoid.toListEquiv.injective.eq_iff
 
 namespace FinLang
 

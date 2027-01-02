@@ -201,6 +201,8 @@ def curvatureMomentPrice : ℝ :=
   (4*(256*WilsonGeneratedSourceEntry.entropy)^2+8)/
     WilsonGeneratedNormalizerMoments.curvatureRate^2
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate
+
 lemma curvatureMomentPrice_pos : 0<curvatureMomentPrice := by
   unfold curvatureMomentPrice
   positivity [WilsonGeneratedNormalizerMoments.curvatureRate_pos]
@@ -214,12 +216,12 @@ lemma inputFisherPrice_pos : 0 < inputFisherPrice:=by
 private lemma continuous_localAction {n : ℕ} (l : Link 4 n) :
     Continuous (fun U : Field (doubleIndex n)=>neighborhoodAction U l) := by
   unfold neighborhoodAction
-  simp only [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,
-    holonomy,quaternion_mul,SU2WilsonAveragedLinearization.quaternion_inv_star]
   apply continuous_finsetSum
   intro p _
-  apply Continuous.sub continuous_const
-  exact Quaternion.continuous_re.comp (by fun_prop)
+  have hp : Continuous (fun U : Field (doubleIndex n) => holonomy (fun i => U (linkAt p i))) := by
+    unfold holonomy
+    fun_prop
+  exact SU2WilsonBlockIntegration.potential.continuous.comp hp
 
 /-- A local quadratic curvature envelope is integrated under the actual
 first marginal, with the existing source slack and no chart restriction. -/
@@ -394,8 +396,9 @@ end Product
   unfold sumInputScore
   apply continuous_finsetSum
   intro i _
-  exact (continuous_centerScore_all s).comp
-    (show Continuous (fun p : ((ι→ℍ)×(ι→ℍ))×(ι→SU2)=>((p.1.1 i,p.1.2 i),p.2 i)) from by fun_prop)
+  have hp : Continuous (fun p : ((ι→ℍ)×(ι→ℍ))×(ι→SU2)=>((p.1.1 i,p.1.2 i),p.2 i)) := by fun_prop
+  have h := (continuous_centerScore_all s).comp hp
+  exact h
 
 /-- Exact identification of the complete input score in the actual next
 joint law. The product calculation retains every cross row. -/

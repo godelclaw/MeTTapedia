@@ -1,8 +1,10 @@
-import Mettapedia.Logic.LP.FunctionFree
-import Mettapedia.Logic.LP.FunctionFreeEvaluation
-import CertifyingDatalog.Datalog.Grounding
-import CertifyingDatalog.Datalog.Basic
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mettapedia.Logic.LP.FunctionFreeEvaluation
+public import CertifyingDatalog.Datalog.Grounding
+public import CertifyingDatalog.Datalog.Basic
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Bridge: LP Function-Free ↔ CertifyingDatalog (Real Import)
@@ -26,6 +28,8 @@ Use `List.ofFn` / `List.getElem_ofFn` for Fin↔List bridges.
 - Tantow et al., *Certifying Datalog Reasoning in Lean 4*, ITP 2025
   Source: `Mettapedia/external/CertifyingDatalog/`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 
@@ -67,7 +71,6 @@ theorem GroundAtom.ofCDL_toCDL (cga : _root_.GroundAtom (LPSignature.toCDLSig σ
   · intro i h1 h2
     simp [List.getElem_ofFn, GroundTerm.toConst_ofConst]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- LP → CDL → LP round-trip: args are preserved. -/
 theorem GroundAtom.toCDL_ofCDL (ga : GroundAtom σ) :
     GroundAtom.ofCDL ga.toCDL = ga := by
@@ -75,6 +78,7 @@ theorem GroundAtom.toCDL_ofCDL (ga : GroundAtom σ) :
     funext i
     simp [GroundAtom.toCDL, GroundAtom.ofCDL, List.getElem_ofFn,
           GroundTerm.ofConst_toConst]
+    rfl
   cases ga
   simp only [toCDL, ofCDL] at h ⊢
   congr

@@ -254,14 +254,14 @@ theorem density_second {s : ℝ} (hs : 0 ≤ s) (m : ι → ℍ) (v : ι → SU2
         ∏ j ∈ univ.erase i, rho s (m j) (w j) := by
     unfold productDensity
     rw [← mul_prod_erase _ _ (mem_univ i), turn_self]
-    congr 1
+    refine congrArg (rho s (m i) (a * w i) * ·) ?_
     exact prod_congr rfl fun j hj ↦ by rw [turn_other (mem_erase.mp hj).1]
   let R := ∏ j ∈ univ.erase i, rho s (m j) (v j)
   have he : productDensity s m v = rho s (m i) (v i) * R :=
     (mul_prod_erase _ _ (mem_univ i)).symm
   have he' : productDensity s m (turn i q (turn i q v)) = rho s (m i) (q*(q*v i)) * R := by
     rw [hd,turn_self]
-    congr 1
+    refine congrArg (rho s (m i) (q*(q*v i)) * ·) ?_
     exact prod_congr rfl fun j hj ↦ by rw [turn_other (mem_erase.mp hj).1]
   rw [he, he', hd]
   linarith only [mul_le_mul_of_nonneg_right (rho_second hs (m i) hm q (v i) hq)

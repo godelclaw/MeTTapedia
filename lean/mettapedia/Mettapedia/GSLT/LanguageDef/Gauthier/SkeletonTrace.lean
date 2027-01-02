@@ -6,9 +6,12 @@ proves that the established E1 parser and its canonical postfix emitter are
 mutual inverses on accepted streams, then attaches child roles computed from
 the authenticated signature's `hoArity` field.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonMask
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonMask
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierSkeletonTrace
 
@@ -172,13 +175,13 @@ theorem encode_decodeTrace {sig : Signature σ} {trace : ActionTrace} {program :
         (if roleRecords sig parsed = trace.nodes then some parsed else none) =
           some program at hdecode
       by_cases hroles : roleRecords sig parsed = trace.nodes
-      · rw [if_pos hroles] at hdecode
+      · rw [ite_eq_left hroles] at hdecode
         simp only [Option.some.injEq] at hdecode
         subst parsed
         apply ActionTrace.ext
         · exact emit_parse_roundTrip hrecognize
         · exact hroles
-      · rw [if_neg hroles] at hdecode
+      · rw [ite_eq_right hroles] at hdecode
         contradiction
 
 /-! ## Higher-order and stateful positive/negative fixtures -/

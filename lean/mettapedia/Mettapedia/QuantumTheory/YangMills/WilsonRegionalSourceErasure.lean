@@ -639,6 +639,8 @@ def patchedField {n : ℕ} (V : Field n) (S : Finset (RootIndex n)) (ξ : RootCo
   ⟨fun u=>rootedSection n V (Function.updateFinset ξ S u),
     (continuous_rootedSection n V).comp (WilsonPinnedIntegral.continuous_updateFinset ξ S)⟩
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate
+
 /-- Erasure-centered source; its exterior-dependent baseline is not discarded. -/
 def sourceExponent {n : ℕ} (β : ℝ) (j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
     (V : Field n) (S : Finset (RootIndex n)) (ξ : RootConfig n) : C(S→SU2,ℝ) :=

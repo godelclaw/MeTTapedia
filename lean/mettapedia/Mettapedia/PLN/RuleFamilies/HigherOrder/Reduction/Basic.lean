@@ -1,8 +1,10 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.WeaknessConnection
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.WeaknessConnection
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.Algebra.QuantaleWeakness
 
 /-!
 # Higher-Order PLN: Core Definitions
@@ -47,13 +49,15 @@ via first-order quantale weakness operations.
 - Goertzel et al., "Probabilistic Logic Networks" (2009), Chapter 10
 - `PLNFirstOrder/` directory: Complete first-order quantifier formalization (707 lines, 0 sorries)
 - `QuantaleWeakness.lean`: Core weakness theory (820+ lines, proven)
-- `EvidenceQuantale.lean`: BinaryEvidence quantale with Frame structure
+- `BinaryEvidence.lean`: BinaryEvidence quantale with Frame structure
 
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 open Mettapedia.Algebra.QuantaleWeakness
 open scoped ENNReal

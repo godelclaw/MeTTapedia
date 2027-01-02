@@ -53,7 +53,7 @@ theorem doublyLocalizedOutput_sub_localizedInputs (e : R3) (A D P K : Finset Wav
         (localizedSource e D P K d w v) := by
     unfold localizedOutput localizedSource
     rw [finiteCutoffOutputModes_comm K, finiteCutoffOutputModes_assoc]
-    congr 1
+    refine congrArg (vectorConvolution A (finiteCutoffOutputModes D (finiteCutoffOutputModes P K)) c) ?_
     funext r
     exact pairConvolution_swap e K (finiteCutoffOutputModes D P) v _ r
   have hb : localizedSource e A K (finiteCutoffOutputModes D P) c v

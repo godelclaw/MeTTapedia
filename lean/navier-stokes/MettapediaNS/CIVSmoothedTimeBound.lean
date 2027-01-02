@@ -111,10 +111,12 @@ theorem stronglyMeasurable_smoothedTransport
   have heval : Continuous (fun p : E × E => fderiv ℝ η p.1 p.2) :=
     ((hη.fderiv_right (m := ∞) (by simp)).continuous.comp continuous_fst).clm_apply
       continuous_snd
-  have hfirst : Measurable (fun p : ℝ × E => fderiv ℝ η (x - p.2) (B p.1 p.2)) :=
-    heval.measurable.comp ((measurable_const.sub measurable_snd).prodMk hB)
-  have hkernel : Measurable (fun p : ℝ × E => η (x - p.2)) :=
-    hη.continuous.measurable.comp (measurable_const.sub measurable_snd)
+  have hsub : Measurable (fun p : ℝ × E => x - p.2) :=
+    measurable_const.sub measurable_snd
+  have hfirst : Measurable (fun p : ℝ × E => fderiv ℝ η (x - p.2) (B p.1 p.2)) := by
+    simpa only [Function.comp_def, uncurry] using heval.measurable.comp (hsub.prodMk hB)
+  have hkernel : Measurable (fun p : ℝ × E => η (x - p.2)) := by
+    simpa only [Function.comp_def] using hη.continuous.measurable.comp hsub
   have hm := hq.mul (hfirst.sub (hkernel.mul hd))
   simpa only [smoothedTransport, Pi.mul_apply, Pi.sub_apply, uncurry] using
     hm.stronglyMeasurable.integral_prod_right' (ν := μ)
@@ -131,7 +133,8 @@ theorem stronglyMeasurable_smoothed_rhs {n : ℕ} (V : Fin n → E)
   have hm := CIVSpaceTimeSmoothing.stronglyMeasurable_convolution (μ := μ) hq
     (partialLaplacian_smooth hη V).continuous
   have hmx : StronglyMeasurable (fun t => (q t ⋆[lsmul ℝ ℝ, μ] partialLaplacian V η) x) :=
-    hm.comp_measurable (measurable_id.prodMk measurable_const)
+    by simpa only [Function.comp_def, id_eq] using
+      hm.comp_measurable (measurable_id.prodMk (measurable_const (a := x)))
   simp_rw [partialLaplacian_convolution V (hqloc _) hη hc]
   exact hmx.sub (stronglyMeasurable_smoothedTransport hB hd hq hη x)
 
@@ -167,9 +170,10 @@ theorem spatial_convolution_has_time_representatives
   let f : ℝ → ℝ := fun t => (q t ⋆[lsmul ℝ ℝ, μ] η) x
   let g : ℝ → ℝ := fun t => partialLaplacian V (q t ⋆[lsmul ℝ ℝ, μ] η) x -
     smoothedTransport (μ := μ) (B t) (d t) η (q t) x
-  have hfm : StronglyMeasurable f :=
-    (CIVSpaceTimeSmoothing.stronglyMeasurable_convolution (μ := μ) hqm hη.continuous).comp_measurable
-      (measurable_id.prodMk measurable_const)
+  have hfm : StronglyMeasurable f := by
+    simpa only [f, Function.comp_def, id_eq] using
+      (CIVSpaceTimeSmoothing.stronglyMeasurable_convolution (μ := μ) hqm hη.continuous).comp_measurable
+        (measurable_id.prodMk (measurable_const (a := x)))
   have hgm : StronglyMeasurable g :=
     stronglyMeasurable_smoothed_rhs V hBm hdm hqm hqloc hη hc x
   have hfb (t : ℝ) : |f t| ≤ M * ∫ z, |η z| ∂μ :=

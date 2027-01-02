@@ -144,7 +144,8 @@ run_cmd do
       if (`FourColor.Bulk.Cfg000).isPrefixOf name || (`FourColor.Bulk.Cfg001).isPrefixOf name ||
           (`FourColor.Bulk.Cfg002).isPrefixOf name ||
           (`FourColor.Bulk.Cfg003).isPrefixOf name ||
-          name == ``FourColor.DiamondSplitRepair.base_repair ||
+          -- The assembly omits the superseded module, so compare its declaration by name.
+          name == `FourColor.DiamondSplitRepair.base_repair ||
           name == ``FourColor.DiamondBoundaryRepair.repair ||
           name == ``FourColor.DiamondJointRepair.contract_repair ||
           name == ``FourColor.reducible_all || name == ``FourColor.reducible_block_0 then

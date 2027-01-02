@@ -1,8 +1,10 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsTrustTriangleExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.WMGrounding
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsTrustTriangleExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.WMGrounding
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
 
 /-!
 # GodelClaw Ethics Examples
@@ -18,6 +20,9 @@ This file now serves two roles:
 The goal is to make the big picture discoverable without forcing readers to hop
 across half a dozen files.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 
@@ -95,9 +100,9 @@ theorem trustTriangle_full_stack_exact_example
         {infiniteMLNMassSemantics (triangleChainSpec wt wc₂) μ₂ hμ₂}
       Mettapedia.UniversalAI.GodelMachine.expectedUtilityFromStart (toyMachine 1) >
           Mettapedia.UniversalAI.GodelMachine.expectedUtilityFromStart (toyMachine 0) ∧
-        Mettapedia.PLN.WorldModel.PLNWorldModel.BinaryWorldModel.queryStrength oldW
+        Mettapedia.PLN.WorldModel.BinaryWorldModel.queryStrength oldW
             (trustTriangleTheoryGuidedMeaningProfile.activeGoalQuery trustTriangleStructuredEncoder) =
-          Mettapedia.PLN.WorldModel.PLNWorldModel.BinaryWorldModel.queryStrength newW
+          Mettapedia.PLN.WorldModel.BinaryWorldModel.queryStrength newW
             (trustTriangleTheoryGuidedMeaningProfile.activeGoalQuery trustTriangleStructuredEncoder) := by
   have hRec := trustTriangleTheoryGuidedDecisionProblem_recommends_safeEscalation
   rcases trustTriangle_metaEthical_capstone with ⟨_, hAdm, hGoalEq⟩

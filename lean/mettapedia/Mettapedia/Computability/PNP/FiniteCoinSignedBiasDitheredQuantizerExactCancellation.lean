@@ -1,10 +1,12 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersTrue
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersFalse
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseProduct
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseSourceBounds
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseSourceStrict
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersZeroTolerance
-import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstruction
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersTrue
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersFalse
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseProduct
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseSourceBounds
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseSourceStrict
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersZeroTolerance
+public import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstruction
 
 /-!
 # P vs NP grassroots: exact cancellation for dithered signed-bias quantizers
@@ -19,6 +21,8 @@ So independent dither does not merely require a mixed-sign collision.  At exact
 tolerance zero, every quantizer bucket must satisfy a concrete integer
 conservation law.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -108,7 +112,7 @@ theorem finiteCoinSignedBiasDitheredQuantizedRecoding_exactCancellation_iff_obse
           finiteEventCount (Coin × Dither)
             (fun cd =>
               q (finiteCoinSignedFiberBias r (r false cd.1), cd.2) = z) := by
-            simpa [finiteCoinSignedBiasDitheredQuantizedRecoding] using
+            exact
               (finiteCoinRecodingFiberBalanced_postprocessedSide_iff_observedFiber_count_eq
                 (r := fun b (cd : Coin × Dither) => r b cd.1)
                 (side := fun cd : Coin × Dither => cd.2)

@@ -63,7 +63,7 @@ def quadratic (C : ι → ι → ℝ) (v : ι → ℍ) : ℝ :=
   intro i _
   apply ContDiff.sum
   intro j _
-  exact contDiff_const.mul (ContDiff.inner ℝ (contDiff_apply ℝ ℍ i) (contDiff_apply ℝ ℍ j))
+  exact contDiff_const.mul (ContDiff.inner ℝ (contDiff_apply ℝ (fun _ => ℍ) i) (contDiff_apply ℝ (fun _ => ℍ) j))
 
 /-- No logarithm or polar projection is used in the nonlinear completion. -/
 def completion (C : ι → ι → ℝ) (u : ι → SU2) : ℝ := quadratic C (fun i => chord (u i))
@@ -150,7 +150,7 @@ lemma completion_centering_frame [DecidableEq ι] (b : ℝ) (g h : SU2) (u : ι 
     completion (centeringCoefficient b) (fun i => g*u i*h⁻¹)=
       completion (centeringCoefficient b) u := by
   rw [completion_centering, completion_centering]
-  congr 1
+  refine congrArg (fun x : ℝ => b/2 * x) ?_
   apply sum_congr rfl
   intro i _
   apply sum_congr rfl

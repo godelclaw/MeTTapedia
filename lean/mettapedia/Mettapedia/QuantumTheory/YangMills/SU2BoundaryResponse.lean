@@ -513,6 +513,20 @@ def contact (active : Finset (Plaquette 4 n)) (held S T : Finset (Link 4 n))
           (show Continuous (fun ω : Link 4 n → SU2 ↦ (t, ω)) from
             continuous_const.prodMk continuous_id)⟩
 
+private theorem continuous_slotValues (p : Plaquette 4 n)
+    {b : X → Link 4 n → SU2} (hb : Continuous b) :
+    Continuous (fun x i ↦ b x (linkAt p i)) :=
+  continuous_pi fun i ↦ (continuous_apply (linkAt p i)).comp hb
+
+private theorem continuous_slotRotations (p : Plaquette 4 n)
+    {q : X → Link 4 n → SU2} {a : X → Fin 4 → SU2} {t : X → ℝ}
+    (hq : Continuous q) (ha : Continuous a) (ht : Continuous t) :
+    Continuous (fun x i ↦ rotationPerturbation (q x (linkAt p i)) (a x i) (t x)) := by
+  apply continuous_pi
+  intro i
+  simp only [rotationPerturbation]
+  fun_prop
+
 theorem continuous_contact_parametric (active : Finset (Plaquette 4 n))
     (held S T : Finset (Link 4 n)) {q r b ω : X → Link 4 n → SU2} {t : X → ℝ}
     (hq : Continuous q) (hr : Continuous r) (hb : Continuous b) (hω : Continuous ω)
@@ -523,16 +537,15 @@ theorem continuous_contact_parametric (active : Finset (Plaquette 4 n))
   by_cases hp : p ∈ active
   · simp only [plaquetteContact, hp, ↓reduceIte]
     have hc := continuous_boundaryCurve_parametric T hr hb ht
-    apply (SU2WilsonBlockIntegration.continuous_holonomyContact
-      (movingSlots held S p) (movingSlots held T p)).comp
-      ((Continuous.prodMk ?_ ?_).prodMk (Continuous.prodMk ?_ ?_))
-    · exact continuous_plaquetteValues_parametric held p hc hω
-    · try simp only [rotationPerturbation]
-      fun_prop
-    · try simp only [rotationPerturbation]
-      fun_prop
-    · try simp only [rotationPerturbation]
-      fun_prop
+    have hπ : Continuous (fun _ : X ↦ Real.pi / 2) := continuous_const
+    have hx := continuous_slotValues p hc
+    have hdx := continuous_slotRotations p hr (continuous_slotValues p hb) (ht.fun_add hπ)
+    have hvalues := continuous_plaquetteValues_parametric held p hc hω
+    have hslots := (hvalues.prodMk (continuous_slotRotations p hq hx hπ)).prodMk
+      (hdx.prodMk (continuous_slotRotations p hq hdx hπ))
+    have hcontact := SU2WilsonBlockIntegration.continuous_holonomyContact
+      (movingSlots held S p) (movingSlots held T p)
+    simpa only [Function.comp_def] using hcontact.comp hslots
   · simp only [plaquetteContact, hp, ↓reduceIte]
     exact continuous_const
 
@@ -756,9 +769,17 @@ theorem continuous_thirdContact_parametric (active : Finset (Plaquette 4 n))
   by_cases hp : p ∈ active
   · simp only [plaquetteThirdContact, hp, ↓reduceIte]
     have hc := continuous_boundaryCurve_parametric V hu hb ht
-    apply SU2WilsonBlockIntegration.continuous_holonomyThirdContact
-    · exact continuous_plaquetteValues_parametric held p hc hω
-    all_goals simp only [rotationPerturbation]; fun_prop
+    have hπ : Continuous (fun _ : X ↦ Real.pi / 2) := continuous_const
+    have hx := continuous_slotValues p hc
+    have hdx := continuous_slotRotations p hu (continuous_slotValues p hb) (ht.fun_add hπ)
+    have hrx := continuous_slotRotations p hr hx hπ
+    have hrdx := continuous_slotRotations p hr hdx hπ
+    exact SU2WilsonBlockIntegration.continuous_holonomyThirdContact _ _ _ _ _ _ _ _ _ _ _
+      (continuous_plaquetteValues_parametric held p hc hω)
+      (continuous_slotRotations p hq hx hπ) hrx
+      (continuous_slotRotations p hq hrx hπ) hdx
+      (continuous_slotRotations p hq hdx hπ) hrdx
+      (continuous_slotRotations p hq hrdx hπ)
   · simp only [plaquetteThirdContact, hp, ↓reduceIte]
     exact continuous_const
 

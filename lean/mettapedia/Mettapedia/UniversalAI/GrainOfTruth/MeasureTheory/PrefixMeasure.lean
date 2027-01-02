@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
 
 /-!
 # Prefix Measures for Trajectory Laws
@@ -11,12 +13,13 @@ first `t` interaction steps, and provides basic projection combinators for split
 length `t+m` into a head of length `t` and a tail of length `m`.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PrefixMeasure
 
-open MeasureTheory ProbabilityTheory
+open ProbabilityTheory
 open Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
 open Mettapedia.UniversalAI.BayesianAgents
-open scoped MeasureTheory
 
 /-! ## Prefix measure `μ^π ∘ truncate t` -/
 
@@ -27,7 +30,7 @@ noncomputable def prefixMeasureWithPolicy (μ : Environment) (π : Agent) (h_sto
 instance prefixMeasureWithPolicy_isProbability (μ : Environment) (π : Agent) (h_stoch : isStochastic μ) (t : ℕ) :
     MeasureTheory.IsProbabilityMeasure (prefixMeasureWithPolicy μ π h_stoch t) := by
   classical
-  haveI : MeasureTheory.IsProbabilityMeasure (environmentMeasureWithPolicy μ π h_stoch) :=
+  have : MeasureTheory.IsProbabilityMeasure (environmentMeasureWithPolicy μ π h_stoch) :=
     environmentMeasureWithPolicy_isProbability μ π h_stoch
   constructor
   simp [prefixMeasureWithPolicy, MeasureTheory.Measure.map_apply, truncate_measurable]
@@ -53,13 +56,13 @@ theorem tailPrefix_truncate {t m : ℕ} (traj : Trajectory) :
 
 theorem headPrefix_measurable {t m : ℕ} : Measurable (headPrefix (t := t) (m := m)) := by
   classical
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro i
   exact measurable_pi_apply (⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.le_add_right t m)⟩ : Fin (t + m))
 
 theorem tailPrefix_measurable {t m : ℕ} : Measurable (tailPrefix (t := t) (m := m)) := by
   classical
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro j
   exact measurable_pi_apply (⟨t + j.val, Nat.add_lt_add_left j.isLt t⟩ : Fin (t + m))
 

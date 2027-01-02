@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.FiniteHornSaturation
-import Mettapedia.GSLT.Parsing.BoundedScheduler
+module
+
+public import Mettapedia.GSLT.Parsing.FiniteHornSaturation
+public import Mettapedia.GSLT.Parsing.BoundedScheduler
 
 /-!
 # Finite grounded charts for scannerless grammars
@@ -15,6 +17,9 @@ against the supplied codepoint list, nonterminal and lookahead obligations
 become chart premises, and source-rule identities are retained in packed
 families.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GroundedChart
 
@@ -262,7 +267,7 @@ theorem groundBody_sound
           | none => simp [groundBody, lookup] at member
           | some actual =>
               by_cases equality : actual = expected
-              · simp only [groundBody, lookup, equality, if_pos] at member
+              · simp only [groundBody, lookup, equality, ite_eq_left] at member
                 obtain ⟨rest, restMember, rfl⟩ := List.mem_map.mp member
                 obtain ⟨trees, derivation⟩ :=
                   inductionHypothesis restMember (by
@@ -289,7 +294,7 @@ theorem groundBody_sound
           | none => simp [groundBody, lookup] at member
           | some codepoint =>
               by_cases choiceMember : codepoint ∈ choices
-              · simp only [groundBody, lookup, choiceMember, if_pos] at member
+              · simp only [groundBody, lookup, choiceMember, ite_eq_left] at member
                 obtain ⟨rest, restMember, rfl⟩ := List.mem_map.mp member
                 obtain ⟨trees, derivation⟩ :=
                   inductionHypothesis restMember (by
@@ -330,7 +335,7 @@ theorem groundGuards_sound
       cases guard with
       | atEnd =>
           by_cases endEq : cursor = input.length
-          · simp only [groundGuards, endEq, if_pos] at member
+          · simp only [groundGuards, endEq, ite_eq_left] at member
             subst cursor
             exact .atEnd rfl (inductionHypothesis member premisesValid)
           · simp [groundGuards, endEq] at member
@@ -338,13 +343,13 @@ theorem groundGuards_sound
           cases lookup : input[cursor]? with
           | some codepoint =>
               by_cases choiceMember : codepoint ∈ choices
-              · simp only [groundGuards, lookup, choiceMember, if_pos] at member
+              · simp only [groundGuards, lookup, choiceMember, ite_eq_left] at member
                 exact .nextIn lookup choiceMember
                   (inductionHypothesis member premisesValid)
               · simp [groundGuards, lookup, choiceMember] at member
           | none =>
               by_cases accepted : allowEof && cursor = input.length
-              · simp only [groundGuards, lookup, accepted, if_pos] at member
+              · simp only [groundGuards, lookup, accepted, ite_eq_left] at member
                 simp only [Bool.and_eq_true, decide_eq_true_eq] at accepted
                 exact .nextInEof accepted.1 accepted.2
                   (inductionHypothesis member premisesValid)
@@ -560,7 +565,7 @@ theorem compiledDerivation_chart_complete
           children := .terminal codepoint start (start + 1) :: restPlan.children
           premises := restPlan.premises }
       refine ⟨plan, ?_, by simpa [plan] using restStop, ?_⟩
-      · simp only [groundBody, lookup, if_pos]
+      · simp only [groundBody, lookup, ite_eq_left]
         exact List.mem_map.mpr ⟨restPlan, restMember, rfl⟩
       · intro key keyMember
         exact restPremises key (by simpa [plan] using keyMember))
@@ -590,7 +595,7 @@ theorem compiledDerivation_chart_complete
           children := .terminal codepoint start (start + 1) :: restPlan.children
           premises := restPlan.premises }
       refine ⟨plan, ?_, by simpa [plan] using restStop, ?_⟩
-      · simp only [groundBody, lookup, codepointMember, if_pos]
+      · simp only [groundBody, lookup, codepointMember, ite_eq_left]
         exact List.mem_map.mpr ⟨restPlan, restMember, rfl⟩
       · intro key keyMember
         exact restPremises key (by simpa [plan] using keyMember))
@@ -754,7 +759,7 @@ theorem groundInstance_family_mem_chartForest
     grounding.family ∈ (chartForest grammar input).families := by
   simp only [chartForest, List.mem_filterMap]
   refine ⟨grounding, groundingMember, ?_⟩
-  rw [if_pos instancePresent]
+  rw [ite_eq_left instancePresent]
 
 theorem mem_certificatesFamilies_iff
     {family : Family} {certificates : List Certificate} :
@@ -863,7 +868,7 @@ theorem certificateReplay_chart_unfolds
           children := .terminal codepoint start (start + 1) :: restPlan.children
           premises := restPlan.premises }
       refine ⟨plan, ?_, by simpa [plan] using restStop, ?_, ?_, ?_⟩
-      · simp only [groundBody, lookup, if_pos]
+      · simp only [groundBody, lookup, ite_eq_left]
         exact List.mem_map.mpr ⟨restPlan, restMember, rfl⟩
       · simp [plan, restChildren, certificateRef]
       · intro key keyMember
@@ -910,7 +915,7 @@ theorem certificateReplay_chart_unfolds
           children := .terminal codepoint start (start + 1) :: restPlan.children
           premises := restPlan.premises }
       refine ⟨plan, ?_, by simpa [plan] using restStop, ?_, ?_, ?_⟩
-      · simp only [groundBody, lookup, codepointMember, if_pos]
+      · simp only [groundBody, lookup, codepointMember, ite_eq_left]
         exact List.mem_map.mpr ⟨restPlan, restMember, rfl⟩
       · simp [plan, restChildren, certificateRef]
       · intro key keyMember
@@ -1026,7 +1031,7 @@ theorem chartForest_grammar_ambiguity_agreement
     (chartForest_grammar_complete grammar input)
 
 theorem chartForest_complete
-    (presentation : GuardCorrespondence.SourcePresentation)
+    (presentation : GuardCorrespondence.SourceDefinition)
     (input : List Codepoint) :
     Complete
       (chartForest (GuardCorrespondence.compile presentation) input)
@@ -1040,7 +1045,7 @@ theorem chartForest_complete
   exact ⟨certificate, rootUnfolds, replay, spans⟩
 
 theorem chartForest_result_set_agreement
-    (presentation : GuardCorrespondence.SourcePresentation)
+    (presentation : GuardCorrespondence.SourceDefinition)
     (input : List Codepoint) :
     packedResults
         (chartForest (GuardCorrespondence.compile presentation) input)
@@ -1049,7 +1054,7 @@ theorem chartForest_result_set_agreement
   complete_result_set_agreement (chartForest_complete presentation input)
 
 theorem chartForest_ambiguity_agreement
-    (presentation : GuardCorrespondence.SourcePresentation)
+    (presentation : GuardCorrespondence.SourceDefinition)
     (input : List Codepoint) :
     PackedForest.Ambiguous
         (packedResults
@@ -1068,7 +1073,7 @@ theorem chart_saturation_fixed
 
 /-! ## Executable grounding controls -/
 
-def controlPresentation : GuardCorrespondence.SourcePresentation :=
+def controlPresentation : GuardCorrespondence.SourceDefinition :=
   { start := "start"
     rules := [
       { sourceRule := "left", category := "start",

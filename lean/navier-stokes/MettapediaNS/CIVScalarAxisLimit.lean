@@ -37,13 +37,7 @@ theorem measurable_zeroExtension {T : ℝ} (q : C(AncientDomain T, ℝ)) :
       (isOpen_ne_fun continuous_snd.fst continuous_const).measurableSet
   change Measurable (fun p : ℝ × LiftSpace =>
     if h : p.1 ≤ T ∧ p.2.1 ≠ 0 then q ⟨p, h⟩ else 0)
-  convert q.continuous.measurable.dite (measurable_const (a := (0 : ℝ))) hs using 1
-  funext p
-  split_ifs with h₁ h₂ h₂
-  · rfl
-  · exact False.elim (h₂ h₁)
-  · exact False.elim (h₁ h₂)
-  · rfl
+  exact q.continuous.measurable.dite (measurable_const (a := (0 : ℝ))) hs
 
 /-- The lifted spatial axis has zero space-time measure. -/
 theorem ae_off_axis : ∀ᵐ p : ℝ × LiftSpace, p.2.1 ≠ 0 := by

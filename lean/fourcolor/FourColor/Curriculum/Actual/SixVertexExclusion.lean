@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Data.Fintype.Option
 import FourColor.Curriculum.Actual.SixVertexComplement
 
@@ -44,11 +44,11 @@ theorem IsIncidenceCriticalNonColorable.colorable_four_of_card_eq_six_of_card_ed
     G.Colorable 4 := by
   classical
   let M : SimpleGraph.Subgraph Gᶜ := ⊤
-  letI : DecidableRel M.Adj := by
+  let : DecidableRel M.Adj := by
     intro u v
     change Decidable (Gᶜ.Adj u v)
     infer_instance
-  letI : Fintype M.edgeSet := by
+  let : Fintype M.edgeSet := by
     dsimp [M]
     infer_instance
   let hM : M.IsPerfectMatching := by
@@ -96,12 +96,12 @@ theorem IsIncidenceCriticalNonColorable.colorable_four_of_card_eq_six_of_card_ed
       hcard hfree hedge with ⟨u, v, huv, hu0, hv0, hrest⟩
   let H : SimpleGraph (Gᶜ.support) := (Gᶜ).induce (Gᶜ.support)
   let M : SimpleGraph.Subgraph H := ⊤
-  letI : DecidableRel H.Adj := inferInstance
-  letI : DecidableRel M.Adj := by
+  let : DecidableRel H.Adj := inferInstance
+  let : DecidableRel M.Adj := by
     intro a b
     change Decidable (H.Adj a b)
     infer_instance
-  letI : Fintype M.edgeSet := by
+  let : Fintype M.edgeSet := by
     dsimp [M]
     infer_instance
   let hM : M.IsPerfectMatching := by
@@ -280,7 +280,7 @@ theorem IsIncidenceCriticalNonColorable.exists_k5_embedding_of_card_eq_six
     (h : IsIncidenceCriticalNonColorable G 4) (hcard : Fintype.card V = 6) :
     Nonempty (SimpleGraph.completeGraph (Fin 5) ↪g G) := by
   have hnotfree : ¬ G.CliqueFree 5 := h.not_cliqueFree_six_of_card_eq_six hcard
-  exact (SimpleGraph.not_cliqueFree_iff (G := G) 5).1 hnotfree
+  exact ⟨G.topEmbeddingOfNotCliqueFree hnotfree⟩
 
 end IncidenceBranch
 

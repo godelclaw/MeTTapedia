@@ -315,13 +315,24 @@ def boundaryCenter (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
     (X : Field (doubleIndex (doubleIndex n))) : ℍ :=
   ∑e : Link 4 (doubleIndex n),boundaryCenterRow (liftedRegion D) (referenceLift V) (mean X) e
 
+private lemma continuous_boundary_row {m : ℕ} {X : Type} [TopologicalSpace X]
+    (D : Set (Site 4 m)) (R : Field m) (M : X → Link 4 m → ℍ) (l : Link 4 m)
+    (hM : Continuous (fun x => M x l)) :
+    Continuous (fun x => boundaryCenterRow D R (M x) l) := by
+  unfold boundaryCenterRow
+  split_ifs
+  · exact continuous_const
+  · exact hM.mul continuous_const
+  · exact (continuous_const.mul hM).star
+  · exact continuous_const
+
 @[fun_prop] lemma continuous_boundaryCenter (n : ℕ) (D : Set (Site 4 n)) (V : Field n) :
     Continuous (boundaryCenter n D V) := by
   unfold boundaryCenter
   apply continuous_finsetSum
   intro l _
-  unfold boundaryCenterRow
-  split_ifs <;> fun_prop
+  exact continuous_boundary_row (liftedRegion D) (referenceLift V) mean l
+    (SU2WilsonAveragedPaths.continuous_mean l)
 
 lemma boundaryCenter_norm_le (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
     (X : Field (doubleIndex (doubleIndex n))) : ‖boundaryCenter n D V X‖≤8*cutSize D := by
@@ -529,12 +540,26 @@ private lemma rotationKernel_baseline_transport (n : ℕ) (s : ℝ) (D : Set (Si
   rw [rotatedReference_one,incoming_baseline_transport,hi]
   ring
 
+private lemma continuous_region_gauge {m : ℕ} {X : Type} [TopologicalSpace X]
+    (D : Set (Site 4 m)) (x : Site 4 m) {g : X → SU2} (hg : Continuous g) :
+    Continuous (fun u => regionGauge D (g u) x) := by
+  unfold regionGauge
+  split_ifs
+  · exact hg
+  · exact continuous_const
+
 @[fun_prop] private lemma continuous_rotateOld (n : ℕ) (D : Set (Site 4 n)) :
     Continuous (fun p : Field (doubleIndex (doubleIndex n))×SU2=>rotateOld n D p.2⁻¹ p.1) := by
   apply continuous_pi
   intro l
-  unfold rotateOld WilsonDyadicGeometry.gaugeAct regionGauge
-  split_ifs <;> fun_prop
+  let E := liftedRegion (liftedRegion D)
+  have hg (x : Site 4 (doubleIndex (doubleIndex n))) : Continuous
+      (fun p : Field (doubleIndex (doubleIndex n))×SU2 => regionGauge E p.2⁻¹ x) :=
+    continuous_region_gauge E x continuous_snd.inv
+  have h := ((hg l.1).mul ((continuous_apply l).comp
+    (show Continuous (fun p : Field (doubleIndex (doubleIndex n))×SU2 => p.1) from continuous_fst))).mul
+      (hg (l.1+step l.2)).inv
+  exact h
 
 private lemma integral_orbit_average (n : ℕ) (D : Set (Site 4 n))
     {F : Field (doubleIndex (doubleIndex n))→ℝ} (hF : Continuous F) :
@@ -542,7 +567,7 @@ private lemma integral_orbit_average (n : ℕ) (D : Set (Site 4 n))
       ∫X : Field (doubleIndex (doubleIndex n)),F X := by
   have hi : Integrable (fun p : Field (doubleIndex (doubleIndex n)) × SU2=>
       F (rotateOld n D p.2⁻¹ p.1)) (volume.prod volume) :=
-    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (hF.comp (continuous_rotateOld n D))
   rw [integral_integral_swap hi]
   have he (g : SU2) :
       (∫X : Field (doubleIndex (doubleIndex n)),F (rotateOld n D g⁻¹ X))=
@@ -717,10 +742,17 @@ lemma wilsonPrefix_gauge (n h : ℕ) (β : ℝ) (g : Site 4 (doubleIndex (double
       WilsonLocalResponse.realDensity (SU2BoundaryResponse.model m univ)
           (SU2BoundaryResponse.model_continuous m univ) β T=
         Real.exp (-β*SU2WilsonAssembly.ScaleTwo.totalAction m T) := by
-    simp only [WilsonLocalResponse.realDensity,ContinuousMap.coe_mk,SU2BoundaryResponse.model,
-      InhomogeneousWilsonCrossing.Model.masked,Finset.mem_univ,ite_true,StrongCouplingCrossing.potential,
-      SU2BoundaryResponse.plaquetteEnergy]
-    rw [←Real.exp_sum,SU2WilsonAssembly.ScaleTwo.totalAction_apply,mul_sum]
+    have hp (p : Plaquette 4 m) :
+        (SU2BoundaryResponse.model m univ).φ p = SU2BoundaryResponse.plaquetteEnergy := by
+      simp only [SU2BoundaryResponse.model, InhomogeneousWilsonCrossing.Model.masked,
+        Finset.mem_univ, ite_true]
+    change (∏ p : Plaquette 4 m, Real.exp (-β * StrongCouplingCrossing.potential
+      ((SU2BoundaryResponse.model m univ).φ p) p T)) = _
+    rw [← Real.exp_sum, SU2WilsonAssembly.ScaleTwo.totalAction_apply, mul_sum]
+    refine congrArg Real.exp (sum_congr rfl ?_)
+    intro p _
+    rw [hp]
+    rfl
   rw [he,he,SU2WilsonAssembly.ScaleTwo.totalAction_gauge]
 
 /-- Uniform price for the coherent rotation under the actual arbitrary-depth
@@ -914,8 +946,14 @@ def rotateRoots (n : ℕ) (D : Set (Site 4 n)) (V : Field n) (g : SU2)
 private lemma continuous_rotateRootValue (n : ℕ) (D : Set (Site 4 n))
     (V : Field n) (i : RootIndex n) :
     Continuous (fun p : SU2 × SU2 => rotateRootValue n D V p.1 i p.2) := by
-  dsimp only [rotateRootValue,regionGauge]
-  split_ifs <;> fun_prop
+  let e := rootLink n i
+  let R := referenceLift V e
+  have hg (x : Site 4 (doubleIndex n)) :
+      Continuous (fun p : SU2 × SU2 => regionGauge (liftedRegion D) p.1 x) :=
+    continuous_region_gauge (liftedRegion D) x continuous_fst
+  have h := ((hg e.1).mul continuous_snd).mul
+    (((hg (e.1+step e.2)).inv.const_mul R).mul_const R⁻¹)
+  exact h
 
 lemma rotateRoots_one (n : ℕ) (D : Set (Site 4 n)) (V : Field n) (g : SU2) :
     rotateRoots n D V g 1 = rotationRoots n D V g :=
@@ -961,8 +999,12 @@ private def remainingKernel (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Field 
 private lemma continuous_remainingKernel (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
     (V : Field n) : Continuous (remainingKernel n s D V) := by
   unfold remainingKernel
-  exact continuous_finsetProd _ (fun l _=>continuous_rho.comp
-    ((continuous_const.prodMk (SU2WilsonAveragedPaths.continuous_mean l)).prodMk continuous_const))
+  apply continuous_finsetProd
+  intro l _
+  have hp : Continuous (fun U : Field (doubleIndex n) => ((s,mean U l),V l)) :=
+    (continuous_const.prodMk (SU2WilsonAveragedPaths.continuous_mean l)).prodMk continuous_const
+  have h := continuous_rho.comp hp
+  exact h
 
 private lemma pairing_rotated_mean {n : ℕ} (D : Set (Site 4 n)) (V : Field n)
     (M : Link 4 n → ℍ) (g : SU2) (l : Link 4 n) (hl : crosses D l) :
@@ -996,11 +1038,16 @@ theorem cutKernel_rotateRoots (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Fiel
     rootedSection_rotateRootValue n D V g u
   unfold cutKernel outgoingCenter outgoingNormalizer
   rw [hf,pairing_sum,mul_sum,Real.exp_sum]
-  simp only [rho,weight,ContinuousMap.coe_mk,prod_div_distrib,mean_liftedGauge,Z_frame]
-  congr 1
-  apply prod_congr rfl
-  intro l hl
-  rw [pairing_rotated_mean D V _ g l ((mem_cutLinks D l).mp hl)]
+  simp only [rho,prod_div_distrib]
+  refine congrArg₂ (fun x y : ℝ => x / y) ?_ ?_
+  · apply prod_congr rfl
+    intro l hl
+    rw [mean_liftedGauge]
+    change Real.exp (s * pairing (V l) _) = _
+    rw [pairing_rotated_mean D V _ g l ((mem_cutLinks D l).mp hl)]
+  · apply prod_congr rfl
+    intro l _
+    rw [mean_liftedGauge,Z_frame]
 
 private lemma remainingKernel_rotate (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
     (hD : ∀l : Link 4 n,l.1∈D→l.1+step l.2∉D) (V : Field n)
@@ -1112,16 +1159,17 @@ theorem selectedResidual_rotateRoots (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
   have hf : Continuous (F (rotateRoots n D V g u)) := by
     let U := fun b : B=>rootedSection n V (fillRoots S (rotateRoots n D V g u) b)
     have hU : Continuous U := by dsimp only [U]; fun_prop
-    exact (((coarseDensity (doubleIndex n) s A).continuous.comp hU).mul
+    have h := (((coarseDensity (doubleIndex n) s A).continuous.comp hU).mul
       (M.continuous.comp hU)).mul ((continuous_remainingKernel n s D V).comp hU)
+    exact h
   have hIntegral := integral_map_of_stronglyMeasurable
     (μ:=(volume : Measure B)) hm.measurable hf.stronglyMeasurable
   rw [hm.map_eq] at hIntegral
   change (∫b : B,F (rotateRoots n D V g u) b)=∫b : B,F (rotateRoots n D V g u) (rotate b) at hIntegral
   change (∫b : B,F (rotateRoots n D V g u) b)=∫b : B,F u b
   rw [hIntegral]
-  congr 1
-  funext b
+  apply integral_congr_ae
+  filter_upwards with b
   dsimp only [F]
   rw [hfill]
   have he : rootedSection n V (rotateRoots n D V g (fillRoots S u b)) =
@@ -1776,8 +1824,8 @@ private lemma selectedWeight_congr (n : ℕ) (s : ℝ)
     (u v : RootConfig n) (h : ∀i∈S,u i=v i) :
     selectedWeight n s A V S M u=selectedWeight n s A V S M v := by
   unfold selectedWeight
-  congr 1
-  funext b
+  apply integral_congr_ae
+  filter_upwards with b
   have he : fillRoots S u b=fillRoots S v b := by
     funext i
     by_cases hi : i∈S <;> simp [fillRoots,hi,h]
@@ -1939,9 +1987,11 @@ private lemma continuous_selectedResidual (n : ℕ) (s : ℝ) (D : Set (Site 4 n
     unfold cutKernel
     apply continuous_finsetProd
     intro l _
-    exact continuous_rho.comp ((continuous_const.prodMk
-      ((SU2WilsonAveragedPaths.continuous_mean l).comp
-        (SU2WilsonAveragedRooted.continuous_rootedSection n V))).prodMk continuous_const)
+    have hp : Continuous (fun u : RootConfig n => ((s,mean (rootedSection n V u) l),V l)) :=
+      (continuous_const.prodMk ((SU2WilsonAveragedPaths.continuous_mean l).comp
+        (SU2WilsonAveragedRooted.continuous_rootedSection n V))).prodMk continuous_const
+    have h := continuous_rho.comp hp
+    exact h
   have hP (u : RootConfig n) : 0 < cutKernel n s D V u :=
     prod_pos (fun l _=>rho_pos s _ _)
   have he : selectedResidual n s D A V S M = fun u =>
@@ -1956,17 +2006,20 @@ private lemma continuous_outgoingCenter (n : ℕ) (D : Set (Site 4 n)) (V : Fiel
   unfold outgoingCenter
   apply continuous_finsetSum
   intro l _
-  unfold boundaryCenterRow
-  split_ifs <;> fun_prop
+  have hm := (SU2WilsonAveragedPaths.continuous_mean l).comp
+    (SU2WilsonAveragedRooted.continuous_rootedSection n V)
+  exact (continuous_boundary_row D V (fun u => mean (rootedSection n V u)) l hm).star
 
 private lemma continuous_outgoingNormalizer (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Field n) :
     Continuous (outgoingNormalizer n s D V) := by
   unfold outgoingNormalizer
   apply continuous_finsetProd
   intro l _
-  exact continuous_Z.comp (continuous_const.prodMk
-    ((SU2WilsonAveragedPaths.continuous_mean l).comp
-      (SU2WilsonAveragedRooted.continuous_rootedSection n V)))
+  have hp : Continuous (fun u : RootConfig n => (s,mean (rootedSection n V u) l)) :=
+    continuous_const.prodMk ((SU2WilsonAveragedPaths.continuous_mean l).comp
+      (SU2WilsonAveragedRooted.continuous_rootedSection n V))
+  have h := continuous_Z.comp hp
+  exact h
 
 /-- The angular factor of the actual marked slice has a uniform moment
 bound against the same variables with the centers aligned. The remaining

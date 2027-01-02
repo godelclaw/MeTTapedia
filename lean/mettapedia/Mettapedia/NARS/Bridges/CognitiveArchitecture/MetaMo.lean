@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.MetaMo.Main
-import Mettapedia.NARS.Control.ONA
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Main
+public import Mettapedia.NARS.Control.ONA
 
 /-!
 # ONA control observations in MetaMo
@@ -25,6 +27,9 @@ References:
   First Principles*.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.NARS.Bridges.CognitiveArchitecture.MetaMo
 
 open Mettapedia.CognitiveArchitecture.MetaMo
@@ -33,7 +38,6 @@ open scoped ENNReal
 
 /-! ## Architecture-neutral observation coordinates -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- ONA control quantities that can be observed as nonnegative intensities.
 These are observation coordinates, not a replacement for ONA's event, memory,
 or cycle state. -/
@@ -42,7 +46,11 @@ inductive ControlCoordinate where
   | conceptPriority
   | conceptUsefulness
   | attentionThreshold
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype ControlCoordinate where
+  elems := {.eventPriority, .conceptPriority, .conceptUsefulness, .attentionThreshold}
+  complete := by intro x; cases x <;> simp
 
 /-- A nonnegative control-intensity profile. The generic pointwise module in
 `MetaMo.Basic` provides its `QModule` structure. -/

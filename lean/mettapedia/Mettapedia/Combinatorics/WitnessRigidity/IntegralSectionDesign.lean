@@ -24,7 +24,7 @@ theorem mix_cost (a : V → A) :
   · have hh : variation (mix m (atom a)) ≤
         ∑ d, (m d : ℤ) * variation (anchored d (boundary univ) (atom a)) := by
       unfold variation
-      simp only [mix_apply,sum_apply,Pi.smul_apply]
+      simp only [mix_apply,Finset.sum_apply,Pi.smul_apply]
       simp only [nsmul_eq_mul]
       apply le_trans (sum_le_sum fun _ _ => abs_sum_le_sum_abs _ _)
       rw [sum_comm]

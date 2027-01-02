@@ -1,29 +1,31 @@
-import Mettapedia.CategoryTheory.DeFinettiGlobalFinitaryDiagram
-import Mettapedia.CategoryTheory.DeFinettiKernelInterface
-import Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.ProbabilityMeasureBorelBridge
-import Exchangeability.Core
-import Exchangeability.Probability.InfiniteProduct
-import Mathlib.CategoryTheory.Monad.Kleisli
-import Mathlib.CategoryTheory.SingleObj
-import Mathlib.CategoryTheory.Limits.Cones
-import Mathlib.MeasureTheory.Category.MeasCat
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.GiryMonad
-import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
-import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.Probability.Kernel.Composition.Comp
-import Mathlib.Probability.Kernel.Composition.CompMap
-import Mathlib.Probability.Kernel.Composition.MapComap
-import Mathlib.Probability.Kernel.Composition.MeasureComp
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mathlib.Topology.Bases
-import Mathlib.Topology.ContinuousMap.Bounded.Basic
-import Mathlib.Topology.Metrizable.Basic
-import Mathlib.Topology.Metrizable.Uniformity
-import Mathlib.Topology.Metrizable.CompletelyMetrizable
-import Mathlib.Topology.MetricSpace.Polish
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiGlobalFinitaryDiagram
+public import Mettapedia.CategoryTheory.DeFinettiKernelInterface
+public import Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.ProbabilityMeasureBorelBridge
+public import Exchangeability.Core
+public import Exchangeability.Probability.InfiniteProduct
+public import Mathlib.CategoryTheory.Monad.Kleisli
+public import Mathlib.CategoryTheory.SingleObj
+public import Mathlib.CategoryTheory.Limits.Cones
+public import Mathlib.MeasureTheory.Category.MeasCat
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.GiryMonad
+public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Probability.Kernel.Composition.Comp
+public import Mathlib.Probability.Kernel.Composition.CompMap
+public import Mathlib.Probability.Kernel.Composition.MapComap
+public import Mathlib.Probability.Kernel.Composition.MeasureComp
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mathlib.Topology.Bases
+public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Mathlib.Topology.Metrizable.Basic
+public import Mathlib.Topology.Metrizable.Uniformity
+public import Mathlib.Topology.Metrizable.CompletelyMetrizable
+public import Mathlib.Topology.MetricSpace.Polish
 
 /-!
 # Kleisli(Giry) Global Diagram and IID Cone Data
@@ -38,13 +40,16 @@ kernel-level mediator API (`KernelLatentThetaUniversalMediator`) and its
 all-sources Kleisli bridges.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 noncomputable section
 
 namespace Mettapedia.CategoryTheory
 
-open CategoryTheory
+open _root_.Mettapedia.CategoryTheory
 open MeasureTheory
 open Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
 open Mettapedia.ProbabilityTheory.HigherOrderProbability.ProbabilityMeasureBorelBridge
@@ -84,7 +89,7 @@ abbrev KleisliProbBoolObj : KleisliGiry :=
 /-- Measurability of the finitary-permutation action on binary sequences. -/
 lemma measurable_finSuppPermuteSeq (τ : FinSuppPermNat) :
     Measurable (finSuppPermuteSeq τ) := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro i
   simpa [finSuppPermuteSeq] using (measurable_pi_apply (a := (τ.1.symm i)))
 
@@ -137,10 +142,9 @@ lemma finSuppPermKleisliHom_comp (τ υ : FinSuppPermNat) :
 /-- Monoid action into endomorphisms of `Bool^ℕ` in `Kleisli(MeasCat.Giry)`. -/
 def finSuppPermKleisliEndMonoidHom :
     FinSuppPermNat →* CategoryTheory.End KleisliBinarySeqObj where
-  toFun := finSuppPermKleisliHom
-  map_one' := finSuppPermKleisliHom_one
-  map_mul' τ υ := by
-    exact (finSuppPermKleisliHom_comp τ υ).symm
+  toFun τ := CategoryTheory.End.of (finSuppPermKleisliHom τ)
+  map_one' := congrArg CategoryTheory.End.of finSuppPermKleisliHom_one
+  map_mul' τ υ := congrArg CategoryTheory.End.of (finSuppPermKleisliHom_comp τ υ).symm
 
 /-- True global finitary-permutation diagram functor in `Kleisli(MeasCat.Giry)`. -/
 def kleisliGiryGlobalDiagramFunctor :
@@ -236,7 +240,7 @@ noncomputable def thetaToPrefix0 : LatentTheta → ThetaBoolPrefix 0 :=
     simpa [ThetaBoolTimeline] using θ
 
 lemma measurable_thetaToPrefix0 : Measurable thetaToPrefix0 := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro i
   rcases i with ⟨j, hj⟩
   have hj0 : j = 0 := Nat.le_antisymm (Finset.mem_Iic.1 hj) (Nat.zero_le _)
@@ -264,7 +268,7 @@ def dropThetaHead (x : Π n, ThetaBoolTimeline n) : GlobalBinarySeq :=
   fun n => x (n + 1)
 
 lemma measurable_dropThetaHead : Measurable dropThetaHead := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro n
   exact measurable_pi_apply (a := (n + 1))
 
@@ -285,7 +289,7 @@ def seqPrefixProj (n : ℕ) : GlobalBinarySeq → (Fin n → Bool) :=
 
 lemma measurable_seqPrefixProj (n : ℕ) : Measurable (seqPrefixProj n) := by
   unfold seqPrefixProj
-  exact measurable_pi_lambda _ (fun i => measurable_pi_apply (a := i.1))
+  exact Measurable.of_eval (fun i => measurable_pi_apply (a := i.1))
 
 /-- Drop the latent head coordinate from a `Theta`-augmented prefix of length `n`. -/
 def dropThetaPrefix (n : ℕ) (x : ThetaBoolPrefix n) : Fin n → Bool :=
@@ -295,7 +299,7 @@ def dropThetaPrefix (n : ℕ) (x : ThetaBoolPrefix n) : Fin n → Bool :=
 
 lemma measurable_dropThetaPrefix (n : ℕ) : Measurable (dropThetaPrefix n) := by
   unfold dropThetaPrefix
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro i
   have hi : i.1 + 1 ≤ n := Nat.succ_le_of_lt i.2
   exact measurable_pi_apply (a := (⟨i.1 + 1, Finset.mem_Iic.2 hi⟩ : Finset.Iic n))
@@ -558,7 +562,7 @@ private theorem snocTailEvent_eq_singleton (n : ℕ) (b : Bool) :
     rw [hy'']; rfl
   · intro hy
     rcases Set.mem_singleton_iff.1 hy with rfl
-    simp only [snocTailEvent, Set.mem_preimage, Set.mem_singleton_iff, MeasurableEquiv.piSingleton]
+    simp only [snocTailEvent, MeasurableEquiv.piSingleton]
     rfl
 
 private theorem measurableSet_snocTailEvent (n : ℕ) (b : Bool) :
@@ -570,7 +574,7 @@ private theorem measurableSet_snocTailEvent (n : ℕ) (b : Bool) :
     ext y
     rfl
   rw [hpre]
-  haveI : MeasurableSingletonClass (ThetaBoolTimeline (n + 1)) :=
+  have : MeasurableSingletonClass (ThetaBoolTimeline (n + 1)) :=
     (inferInstance : MeasurableSingletonClass Bool)
   exact (MeasurableEquiv.piSingleton n).symm.measurable (MeasurableSet.singleton b')
 
@@ -816,7 +820,7 @@ theorem iidSequenceKernelTheta_eq_iidProduct_of_prefix_pi_marginals
   have hμprob : ∀ i : ℕ, IsProbabilityMeasure (μ i) := by
     intro i
     simpa [μ] using (inferInstance : IsProbabilityMeasure (thetaBernoulliKernel θ))
-  letI : ∀ i : ℕ, IsProbabilityMeasure (μ i) := hμprob
+  let : ∀ i : ℕ, IsProbabilityMeasure (μ i) := hμprob
   change iidSequenceKernelTheta θ = Measure.infinitePi μ
   refine Measure.eq_infinitePi (μ := μ) ?_
   intro s t ht
@@ -952,7 +956,6 @@ lemma thetaFromPrefix_thetaToPrefix0 (θ : LatentTheta) :
   unfold thetaToPrefix0 thetaPrefixZeroIdx
   simp [ThetaBoolTimeline]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Along the partial trajectory started from `thetaToPrefix0 θ`, the extracted
 latent coordinate is deterministic and equal to `θ`. -/
 lemma partialTraj_thetaIidStep_map_thetaFromPrefix_eq_dirac
@@ -973,7 +976,7 @@ lemma partialTraj_thetaIidStep_map_thetaFromPrefix_eq_dirac
           (Preorder.frestrictLe₂ (Nat.zero_le n)) := by
     funext x
     unfold thetaFromPrefix
-    simp [thetaPrefixZeroIdx]
+    rfl
   have hmapmap :
       (((ProbabilityTheory.Kernel.partialTraj thetaIidStep 0 n) (thetaToPrefix0 θ)).map
         (fun x : ThetaBoolPrefix n => thetaFromPrefix x)) =
@@ -1001,7 +1004,7 @@ lemma partialTraj_thetaIidStep_map_thetaFromPrefix_eq_dirac
             simp [hmap0]
     _ = Measure.dirac (thetaFromPrefix (thetaToPrefix0 θ)) := by
           simp [ProbabilityTheory.Kernel.partialTraj_self, ProbabilityTheory.Kernel.id_apply,
-            Measure.map_dirac, Mettapedia.CategoryTheory.measurable_thetaFromPrefix]
+            Mettapedia.CategoryTheory.measurable_thetaFromPrefix]
     _ = Measure.dirac θ := by
           simp [thetaFromPrefix_thetaToPrefix0]
 
@@ -1121,7 +1124,6 @@ lemma ae_thetaIidStep_eq_thetaBernoulli_under_partialTraj
   show thetaBernoulliKernel (thetaFromPrefix x) s = thetaBernoulliKernel θ s
   rw [hx]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Composing the one-step kernel `thetaIidStep n` with the partial trajectory
 started from `thetaToPrefix0 θ` yields exactly the Bernoulli law at `θ`. -/
 lemma partialTraj_thetaIidStep_nextLaw_eq_thetaBernoulli
@@ -1140,16 +1142,9 @@ lemma partialTraj_thetaIidStep_nextLaw_eq_thetaBernoulli
     change IsProbabilityMeasure
       ((ProbabilityTheory.Kernel.partialTraj thetaIidStep 0 n) (thetaToPrefix0 θ))
     infer_instance
-  calc
-    ((ProbabilityTheory.Kernel.partialTraj thetaIidStep 0 n) (thetaToPrefix0 θ)).bind
-        (thetaIidStep n)
-        = μ.bind (thetaIidStep n) := by
-            rfl
-    _ = μ.bind (ProbabilityTheory.Kernel.const (ThetaBoolPrefix n) (thetaBernoulliKernel θ)) := hcongr
-    _ = μ Set.univ • (thetaBernoulliKernel θ) := by
-          exact (MeasureTheory.Measure.const_comp (μ := μ) (ν := (thetaBernoulliKernel θ)))
-    _ = thetaBernoulliKernel θ := by
-          simp [measure_univ]
+  exact hcongr.trans
+    ((MeasureTheory.Measure.const_comp (μ := μ) (ν := thetaBernoulliKernel θ)).trans
+      (by simp [measure_univ]))
 
 private theorem partialTraj_dropThetaPrefix_map_snoc
     (θ : LatentTheta) (n : ℕ) (xs : Fin n → Bool) (b : Bool) :
@@ -1637,7 +1632,7 @@ theorem coordPrefixInvariance_imp_globalFinitarySeqConeCommutes
         μ {ω : GlobalBinarySeq | ∀ i : Fin n, ω (σ i) = xs i} := by
       have hmeas :
           Measurable (fun ω : GlobalBinarySeq => fun i : Fin n => ω (σ i)) :=
-        measurable_pi_lambda _ (fun i => measurable_pi_apply (a := (σ i).1))
+        Measurable.of_eval (fun i => measurable_pi_apply (a := (σ i).1))
       have hpre :
           (fun ω : GlobalBinarySeq => fun i : Fin n => ω (σ i)) ⁻¹'
               ({xs} : Set (Fin n → Bool)) =
@@ -1657,7 +1652,7 @@ theorem coordPrefixInvariance_imp_globalFinitarySeqConeCommutes
         μ {ω : GlobalBinarySeq | ∀ i : Fin n, ω i = xs i} := by
       have hmeas :
           Measurable (fun ω : GlobalBinarySeq => fun i : Fin n => ω i) :=
-        measurable_pi_lambda _ (fun i => measurable_pi_apply (a := i.1))
+        Measurable.of_eval (fun i => measurable_pi_apply (a := i.1))
       have hpre :
           (fun ω : GlobalBinarySeq => fun i : Fin n => ω i) ⁻¹'
               ({xs} : Set (Fin n → Bool)) =
@@ -1779,7 +1774,7 @@ theorem kernelPrefixCone_coord_imp_kernelGlobalFinitarySeqConeCommutes
     (hprefix : KernelPrefixCone (X := (fun i ω => ω i)) κ) :
     KernelGlobalFinitarySeqConeCommutes (Y := Y) κ := by
   intro y
-  haveI : IsProbabilityMeasure (κ y) := by infer_instance
+  have : IsProbabilityMeasure (κ y) := by infer_instance
   have hpre :
       IsPrefixLawCone (Ω := GlobalBinarySeq) (fun i ω => ω i) (κ y) :=
     (isPrefixLawCone_iff_exchangeablePrefixCone
@@ -2154,11 +2149,11 @@ theorem kernelToKleisliHom_comp_iidSequenceKleisliHomTheta_eq_of_prefixLaw_and_r
         (kernelToKleisliHom (A := (CategoryTheory.Kleisli.mk MeasCat.Giry (MeasCat.of Y) : KleisliGiry)) (B := KleisliLatentThetaObj) L)
         iidSequenceKleisliHomTheta =
       kernelToKleisliHom (A := (CategoryTheory.Kleisli.mk MeasCat.Giry (MeasCat.of Y) : KleisliGiry)) (B := KleisliBinarySeqObj) κ := by
-  haveI : ProbabilityTheory.IsMarkovKernel L :=
+  have : ProbabilityTheory.IsMarkovKernel L :=
     isMarkovKernel_of_kernelRepresentsLatentTheta (κ := κ) (L := L) hL
   let κmix : ProbabilityTheory.Kernel Y GlobalBinarySeq :=
     ProbabilityTheory.Kernel.comp iidSequenceKernelTheta L
-  haveI : ProbabilityTheory.IsMarkovKernel κmix := by
+  have : ProbabilityTheory.IsMarkovKernel κmix := by
     dsimp [κmix]
     infer_instance
   have hμeq : ∀ y : Y, κmix y = κ y := by
@@ -2652,7 +2647,7 @@ theorem not_isMarkovKernel_zeroKernel_punit :
   intro hmk
   have hzero : κ0 PUnit.unit Set.univ = 0 := by simp [κ0]
   have hone : κ0 PUnit.unit Set.univ = 1 := by
-    letI : ProbabilityTheory.IsMarkovKernel κ0 := by simpa [κ0] using hmk
+    let : ProbabilityTheory.IsMarkovKernel κ0 := by simpa [κ0] using hmk
     simpa [κ0] using (measure_univ : κ0 PUnit.unit Set.univ = 1)
   have hone' : (0 : ENNReal) = 1 := by
     rw [← hzero]
@@ -2748,7 +2743,7 @@ private lemma iidPrefixKernel_allTrue_apply (n : ℕ) (θ : LatentTheta) :
     bernoulliProductPMF_eq_power, htrue, hfalse]
 
 /-- Countable ENNReal moment embedding candidate on latent probability measures. -/
-private def thetaMomentSeq (ν : ProbabilityMeasure LatentTheta) : ℕ → ENNReal :=
+def thetaMomentSeq (ν : ProbabilityMeasure LatentTheta) : ℕ → ENNReal :=
   fun n => ∫⁻ θ : LatentTheta, ENNReal.ofReal ((θ : ℝ) ^ n) ∂((ν : Measure LatentTheta))
 
 /-- Public alias of the latent ENNReal moment embedding map used in the
@@ -2866,19 +2861,19 @@ the Lévy-Prokhorov metrization machinery. -/
 private theorem polishSpace_probabilityMeasureLatentTheta :
     PolishSpace (ProbabilityMeasure LatentTheta) := by
   -- Use the Lévy–Prokhorov metrization on a compact latent space.
-  haveI : TopologicalSpace.PseudoMetrizableSpace LatentTheta := inferInstance
-  haveI : TopologicalSpace.SeparableSpace LatentTheta := inferInstance
-  haveI : BorelSpace LatentTheta := inferInstance
-  haveI : OpensMeasurableSpace LatentTheta := inferInstance
-  haveI : TopologicalSpace.MetrizableSpace (ProbabilityMeasure LatentTheta) := inferInstance
-  letI : MetricSpace (ProbabilityMeasure LatentTheta) :=
+  have : TopologicalSpace.PseudoMetrizableSpace LatentTheta := inferInstance
+  have : TopologicalSpace.SeparableSpace LatentTheta := inferInstance
+  have : BorelSpace LatentTheta := inferInstance
+  have : OpensMeasurableSpace LatentTheta := inferInstance
+  have : TopologicalSpace.MetrizableSpace (ProbabilityMeasure LatentTheta) := inferInstance
+  let : MetricSpace (ProbabilityMeasure LatentTheta) :=
     TopologicalSpace.metrizableSpaceMetric (ProbabilityMeasure LatentTheta)
   -- Compactness gives properness and hence second-countability and completeness.
-  haveI : CompactSpace (ProbabilityMeasure LatentTheta) := inferInstance
-  haveI : ProperSpace (ProbabilityMeasure LatentTheta) := inferInstance
-  haveI : SecondCountableTopology (ProbabilityMeasure LatentTheta) := inferInstance
-  haveI : CompleteSpace (ProbabilityMeasure LatentTheta) := inferInstance
-  haveI : TopologicalSpace.IsCompletelyMetrizableSpace (ProbabilityMeasure LatentTheta) := inferInstance
+  have : CompactSpace (ProbabilityMeasure LatentTheta) := inferInstance
+  have : ProperSpace (ProbabilityMeasure LatentTheta) := inferInstance
+  have : SecondCountableTopology (ProbabilityMeasure LatentTheta) := inferInstance
+  have : CompleteSpace (ProbabilityMeasure LatentTheta) := inferInstance
+  have : TopologicalSpace.IsCompletelyMetrizableSpace (ProbabilityMeasure LatentTheta) := inferInstance
   infer_instance
 
 /-- If the measurable structure on `ProbabilityMeasure LatentTheta` is Borel for the
@@ -2886,7 +2881,7 @@ convergence-in-distribution topology, then it is standard Borel. -/
 private theorem standardBorelSpace_probabilityMeasureLatentTheta_of_borel
     [BorelSpace (ProbabilityMeasure LatentTheta)] :
     StandardBorelSpace (ProbabilityMeasure LatentTheta) := by
-  letI : PolishSpace (ProbabilityMeasure LatentTheta) :=
+  let : PolishSpace (ProbabilityMeasure LatentTheta) :=
     polishSpace_probabilityMeasureLatentTheta
   infer_instance
 
@@ -2894,7 +2889,7 @@ private theorem standardBorelSpace_probabilityMeasureLatentTheta_of_borel
 discharged via the local moment-induced Borel instance. -/
 private theorem standardBorelSpace_probabilityMeasureLatentTheta_fromMoments :
     StandardBorelSpace (ProbabilityMeasure LatentTheta) := by
-  letI : BorelSpace (ProbabilityMeasure LatentTheta) :=
+  let : BorelSpace (ProbabilityMeasure LatentTheta) :=
     latentTheta_borelSpace_probabilityMeasure_fromMoments
   exact standardBorelSpace_probabilityMeasureLatentTheta_of_borel
 
@@ -2902,7 +2897,7 @@ private theorem standardBorelSpace_probabilityMeasureLatentTheta_fromMoments :
 assumption at call sites). -/
 theorem measurableEmbedding_latentThetaMomentSeq :
     MeasurableEmbedding latentThetaMomentSeq := by
-  letI : StandardBorelSpace (ProbabilityMeasure LatentTheta) :=
+  let : StandardBorelSpace (ProbabilityMeasure LatentTheta) :=
     standardBorelSpace_probabilityMeasureLatentTheta_fromMoments
   simpa [latentThetaMomentSeq] using measurableEmbedding_thetaMomentSeq_of_standardBorel
 
@@ -3010,9 +3005,9 @@ theorem kernelLatentThetaMediatorMeasurabilityUpgrade_of_thetaMomentEmbedding
     KernelLatentThetaMediatorMeasurabilityUpgrade := by
   intro Y _ κ _ Lfun hL
   let θ0 : LatentTheta := ⟨0, by constructor <;> simp⟩
-  haveI : Nonempty (ProbabilityMeasure LatentTheta) :=
+  have : Nonempty (ProbabilityMeasure LatentTheta) :=
     ⟨⟨Measure.dirac θ0, inferInstance⟩⟩
-  letI : ∀ y : Y, IsProbabilityMeasure (Lfun y) :=
+  let : ∀ y : Y, IsProbabilityMeasure (Lfun y) :=
     isProbabilityMeasure_latent_of_kernelRepresents (κ := κ) (Lfun := Lfun) hL
   let Lprob : Y → ProbabilityMeasure LatentTheta := fun y => ⟨Lfun y, inferInstance⟩
   let mκ : Y → ℕ → ENNReal := kernelAllTrueMomentSeq κ
@@ -3221,7 +3216,7 @@ private theorem smul_inv_smul_measure' {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (c : ENNReal) (hc_pos : c ≠ 0) (hc_fin : c ≠ ⊤) :
     c • (c⁻¹ • μ) = μ := by
   ext s _
-  simp [Measure.smul_apply, smul_eq_mul, ← mul_assoc,
+  simp [smul_eq_mul, ← mul_assoc,
     ENNReal.mul_inv_cancel hc_pos hc_fin]
 
 private theorem measurable_piecewise_measure {α β : Type*}
@@ -3247,7 +3242,7 @@ private theorem measurable_smul_measure {α β : Type*}
     Measurable (fun a => g a • f a) := by
   rw [Measure.measurable_measure]
   intro s hs
-  simp only [Measure.smul_apply, smul_eq_mul]
+  simp only [smul_apply, smul_eq_mul]
   exact hg.mul ((Measure.measurable_measure.mp hf) s hs)
 
 /-- Factorization equation at a point for Kleisli composition through iid. -/
@@ -3257,7 +3252,6 @@ private theorem kleisli_iid_fac_at {A : KleisliGiry}
       ((kleisliHomToKernel f) a).bind (fun θ => iidSequenceKernelTheta θ) := by
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Finite-mass universality follows from Markov-only universality by
 pointwise scaling: normalize each fiber to probability, apply the Markov-only
 chain, and scale the mediator back up. -/
@@ -3285,10 +3279,10 @@ theorem allSourcesKleisli_finiteMass_of_allSourcesKleisli_markovOnly
     change (κhom.1 a).map (finSuppPermuteSeq τ) = κhom.1 a
     have : (CategoryTheory.CategoryStruct.comp κhom (finSuppPermKleisliHom τ)).1 a =
         (κhom.1 a).bind (fun ω => Measure.dirac (finSuppPermuteSeq τ ω)) := rfl
-    rw [this, Measure.bind_dirac_eq_map _ (measurable_finSuppPermuteSeq τ)] at ha
-    exact ha
+    exact (Measure.bind_dirac_eq_map _ (measurable_finSuppPermuteSeq τ)).symm.trans
+      (this.symm.trans ha)
   -- ===== Normalized morphism =====
-  haveI hdec_c : DecidablePred (fun a : A.of.carrier => c a = 0) := fun a => Classical.dec _
+  have hdec_c : DecidablePred (fun a : A.of.carrier => c a = 0) := fun a => Classical.dec _
   let κ_norm_fn : A.of.carrier → Measure GlobalBinarySeq :=
     fun a => if c a = 0 then iidSequenceKernelTheta θ₀ else (c a)⁻¹ • κ a
   have hκ_norm_meas : Measurable κ_norm_fn :=
@@ -3299,7 +3293,7 @@ theorem allSourcesKleisli_finiteMass_of_allSourcesKleisli_markovOnly
     · exact ProbabilityTheory.IsMarkovKernel.isProbabilityMeasure
         (κ := iidSequenceKernelTheta) θ₀
     · rename_i h
-      exact ⟨by simp only [Measure.smul_apply, smul_eq_mul]
+      exact ⟨by simp only [smul_apply, smul_eq_mul]
               ; exact ENNReal.inv_mul_cancel h (hc_ne_top a)⟩
   let κ_norm_hom : A ⟶ KleisliBinarySeqObj := ⟨⟨κ_norm_fn, hκ_norm_meas⟩⟩
   have hκ_norm_comm : ∀ τ : FinSuppPermNat,
@@ -3310,6 +3304,7 @@ theorem allSourcesKleisli_finiteMass_of_allSourcesKleisli_markovOnly
     simp only [κ_norm_fn]; split
     · exact hglobal θ₀ τ
     · rw [Measure.map_smul, hfiber_perm a τ]
+      exact (measurable_finSuppPermuteSeq τ).aemeasurable
   -- ===== Apply Markov universality =====
   rcases huniv A κ_norm_hom (fun a => hκ_norm_prob a) hκ_norm_comm with
     ⟨m_norm, hm_norm_fac, hm_norm_uniq⟩
@@ -3617,7 +3612,7 @@ theorem allSourcesKernelFactorization_unrestricted_of_allSourcesKernel_and_prefi
     (hmarkov_of_commutes : CommutesToMarkovBridge) :
     KernelLatentThetaUniversalMediator_allSourcesKernelFactorization_unrestricted := by
   intro Y _ κ hcomm
-  letI : ProbabilityTheory.IsMarkovKernel κ := hmarkov_of_commutes Y κ hcomm
+  let : ProbabilityTheory.IsMarkovKernel κ := hmarkov_of_commutes Y κ hcomm
   have hκapi : KernelCommutationAPI (Y := Y) κ :=
     kernelCommutationAPI_of_commutes_and_isMarkov (Y := Y) κ hcomm
   have hcomm' :
@@ -3637,7 +3632,7 @@ theorem allSourcesKernelFactorization_unrestricted_of_allSourcesKernel_and_prefi
       kernelToKleisliHom_comp_iidSequenceKleisliHomTheta_eq_of_prefixLaw_and_represents
         (hprefix := hprefix) (κ := κ) (L := L) hLrep
   · intro L' hL'fac
-    haveI : ProbabilityTheory.IsMarkovKernel L' :=
+    have : ProbabilityTheory.IsMarkovKernel L' :=
       isMarkovKernel_of_kleisliFactorization_targetMarkov
         (κ := κ) (L := L') hL'fac
     have hL'prefix :
@@ -3926,7 +3921,7 @@ This packages the preferred theorem-level route:
 theorem standardBorelSpace_probabilityMeasureLatentTheta_of_finiteMeasure
     [BorelSpace (FiniteMeasure LatentTheta)] :
     StandardBorelSpace (ProbabilityMeasure LatentTheta) := by
-  letI : PolishSpace (ProbabilityMeasure LatentTheta) :=
+  let : PolishSpace (ProbabilityMeasure LatentTheta) :=
     polishSpace_probabilityMeasureLatentTheta
   exact standardBorelSpace_probabilityMeasure_of_finiteMeasure (Ω := LatentTheta)
 
@@ -4003,7 +3998,7 @@ theorem allSourcesKleisli_markovOnly_of_allSourcesKernelFactorization
   intro A κhom hmarkov hcomm
   let κ : ProbabilityTheory.Kernel A.of.carrier GlobalBinarySeq :=
     kleisliHomToKernel κhom
-  haveI : ProbabilityTheory.IsMarkovKernel κ := by
+  have : ProbabilityTheory.IsMarkovKernel κ := by
     refine ⟨?_⟩
     intro y
     exact hmarkov y
@@ -4051,7 +4046,7 @@ theorem allSourcesKleisli_markovOnly_of_allSourcesKernel_and_prefixLaw
         kernelToKleisliHom_comp_iidSequenceKleisliHomTheta_eq_of_prefixLaw_and_represents
           (hprefix := hprefix) (κ := κ) (L := L) hLrep
     · intro L' hL'fac
-      haveI : ProbabilityTheory.IsMarkovKernel L' :=
+      have : ProbabilityTheory.IsMarkovKernel L' :=
         isMarkovKernel_of_kleisliFactorization_targetMarkov
           (κ := κ) (L := L') hL'fac
       have hL'prefix :

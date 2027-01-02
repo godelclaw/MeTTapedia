@@ -113,6 +113,31 @@ private theorem meridian_mem_unit {p : ProfilePoint}
   rw [mem_vec3Ball, sub_zero, vec3EuclideanNorm_eq_l2, he]
   exact mem_ball_zero_iff.mp hp.2
 
+private theorem meridional_mean_bound {u : VelocityField} {C h : ℝ}
+    (hb : CIV.AnisotropicBounds C h (nativeVelocity (meanVelocity u)))
+    (p : ProfilePoint) (hp' : meridianChart p ∈ CIV.unitCylinder) (i : Fin 3)
+    (a b : ℕ) (hab : a + b ≤ 2) :
+    |CIV.meridionalPartial (fun z => nativeVelocity (meanVelocity u) z i) a b
+      (meridianChart p)| ≤
+    C * (-p.1) ^ (-componentWeight h i - a / 2 - (1 / 2 - h) * b) := by
+  have hh := hb a b hab p.2.1 p.2.2 p.1 hp'
+  fin_cases i
+  · simpa [componentWeight, meridianChart] using hh.1
+  · have hi := (le_add_of_nonneg_left (abs_nonneg
+      (CIV.meridionalPartial (fun z => nativeVelocity (meanVelocity u) z 2) a b
+        (meridianChart p)))).trans hh.2
+    convert! hi using 1
+    norm_num [componentWeight, meridianChart]
+    ring_nf
+    simp
+  · have hi := (le_add_of_nonneg_right (abs_nonneg
+      (CIV.meridionalPartial (fun z => nativeVelocity (meanVelocity u) z 1) a b
+        (meridianChart p)))).trans hh.2
+    convert! hi using 1
+    norm_num [componentWeight, meridianChart]
+    ring_nf
+    simp
+
 /-- The pinned published CIV predicate supplies all physical mean bounds,
 including swirl and both mixed orders, with unchanged `C` and `h`. -/
 theorem fullMeanCIVBounds_of_anisotropicBounds
@@ -127,27 +152,7 @@ theorem fullMeanCIVBounds_of_anisotropicBounds
   intro p hp _ i
   have hp' : meridianChart p ∈ CIV.unitCylinder :=
     meridian_mem_unit (by simpa only [one_pow] using hp)
-  have hbound (a b : ℕ) (hab : a + b ≤ 2) :
-      |CIV.meridionalPartial (fun z => nativeVelocity (meanVelocity u) z i) a b
-        (meridianChart p)| ≤
-      C * (-p.1) ^ (-componentWeight h i - a / 2 - (1 / 2 - h) * b) := by
-    have hh := hb a b hab p.2.1 p.2.2 p.1 hp'
-    fin_cases i
-    · simpa [componentWeight, meridianChart] using hh.1
-    · have hi := (le_add_of_nonneg_left (abs_nonneg
-        (CIV.meridionalPartial (fun z => nativeVelocity (meanVelocity u) z 2) a b
-          (meridianChart p)))).trans hh.2
-      convert! hi using 1
-      norm_num [componentWeight, meridianChart]
-      ring_nf
-      simp
-    · have hi := (le_add_of_nonneg_right (abs_nonneg
-        (CIV.meridionalPartial (fun z => nativeVelocity (meanVelocity u) z 1) a b
-          (meridianChart p)))).trans hh.2
-      convert! hi using 1
-      norm_num [componentWeight, meridianChart]
-      ring_nf
-      simp
+  have hbound := meridional_mean_bound hb p hp' i
   have hfirst (j : Fin 2) := directional_pullback
     (((hg i).contDiffAt (CIV.isOpen_unitCylinder_prod.mem_nhds hp')).differentiableAt (by simp)) j
   have hsecond (j k : Fin 2) := second_pullback (hg i) hp' j k
@@ -160,36 +165,36 @@ theorem fullMeanCIVBounds_of_anisotropicBounds
   · intro j
     rw [hfirst]
     fin_cases j
-    · convert! hbound 1 0 (by norm_num) using 1
-      norm_num [nativeDirection, CIV.meridionalPartial, spaceWeight]
-      ring_nf
-      simp
-    · convert! hbound 0 1 (by norm_num) using 1
-      norm_num [nativeDirection, CIV.meridionalPartial, spaceWeight]
-      ring_nf
-      simp
+    · refine (hbound 1 0 (by norm_num)).trans (le_of_eq ?_)
+      refine congrArg (fun t : ℝ => C * (-p.1) ^ t) ?_
+      norm_num [spaceWeight]
+      ring
+    · refine (hbound 0 1 (by norm_num)).trans (le_of_eq ?_)
+      refine congrArg (fun t : ℝ => C * (-p.1) ^ t) ?_
+      norm_num [spaceWeight]
+      ring
   · intro j k
     rw [hsecond]
     fin_cases j <;> fin_cases k
-    · convert! hbound 2 0 (by norm_num) using 1
-      norm_num [nativeDirection, CIV.meridionalPartial, CKN.spatialSecondPartial, spaceWeight]
-      ring_nf
-      simp
-    · convert! hbound 1 1 (by norm_num) using 1
-      norm_num [nativeDirection, CIV.meridionalPartial, CKN.spatialSecondPartial, spaceWeight]
-      ring_nf
-      simp
+    · refine (hbound 2 0 (by norm_num)).trans (le_of_eq ?_)
+      refine congrArg (fun t : ℝ => C * (-p.1) ^ t) ?_
+      norm_num [spaceWeight]
+      ring
+    · refine (hbound 1 1 (by norm_num)).trans (le_of_eq ?_)
+      refine congrArg (fun t : ℝ => C * (-p.1) ^ t) ?_
+      norm_num [spaceWeight]
+      ring
     · change |CKN.spatialSecondPartial (fun z => nativeVelocity (meanVelocity u) z i)
         0 2 (meridianChart p)| ≤ _
       refine (congrArg abs (CIV.spatialSecondPartial_comm (hg i) hp' 0 2)).le.trans ?_
-      convert! hbound 1 1 (by norm_num) using 1
-      norm_num [CIV.meridionalPartial, CKN.spatialSecondPartial, spaceWeight]
-      ring_nf
-      simp
-    · convert! hbound 0 2 (by norm_num) using 1
-      norm_num [nativeDirection, CIV.meridionalPartial, CKN.spatialSecondPartial, spaceWeight]
-      ring_nf
-      simp
+      refine (hbound 1 1 (by norm_num)).trans (le_of_eq ?_)
+      refine congrArg (fun t : ℝ => C * (-p.1) ^ t) ?_
+      norm_num [spaceWeight]
+      ring
+    · refine (hbound 0 2 (by norm_num)).trans (le_of_eq ?_)
+      refine congrArg (fun t : ℝ => C * (-p.1) ^ t) ?_
+      norm_num [spaceWeight]
+      ring
 
 /-- The normalized regularity theorem accepts the exact published full CIV
 anisotropic mean bounds. The angular defect is the unchanged physical

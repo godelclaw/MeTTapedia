@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mathlib.MeasureTheory.Measure.Dirac
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mathlib.MeasureTheory.Measure.Dirac
 
 /-!
 # Terminal Measure-Valued World Model (Step A: Finite Query Spaces)
@@ -39,10 +41,12 @@ Step C (future): measurable queries via σ-algebras.
 - WM-PLN book, Ch 19 (Future Directions), §Measure-Theoretic Grounding
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.WorldModel.TerminalMeasureWorldModel
 
 open scoped ENNReal MeasureTheory
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.EvidenceClass
 open Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
@@ -72,6 +76,7 @@ private theorem total_add (e₁ e₂ : BinaryEvidence) :
     (e₁.pos + e₁.neg) + (e₂.pos + e₂.neg)
   simp [BinaryEvidence.hplus]; ring
 
+omit [MeasurableSingletonClass Query] in
 /-- The terminal WM property: the evidence-to-measure construction is additive.
     Revising states and then measuring equals measuring and then adding measures.
     This is the key theorem connecting the WM algebra to measure theory. -/
@@ -103,6 +108,7 @@ noncomputable def evidenceToMeasureCountable (W : State) : MeasureTheory.Measure
     (AdditiveWorldModel.extract (Ev := BinaryEvidence) W q).total •
     MeasureTheory.Measure.dirac q
 
+omit [MeasurableSingletonClass Query] in
 /-- The terminal property for countable queries: measure construction is additive. -/
 theorem evidenceToMeasureCountable_add (W₁ W₂ : State) :
     evidenceToMeasureCountable (W₁ + W₂) =
@@ -113,6 +119,7 @@ theorem evidenceToMeasureCountable_add (W₁ W₂ : State) :
   congr 1; ext q
   rw [AdditiveWorldModel.extract_add (Ev := BinaryEvidence), total_add, add_smul]
 
+omit [MeasurableSingletonClass Query] in
 /-- Bridge: on finite query spaces, the countable variant equals the finite one. -/
 theorem evidenceToMeasureCountable_eq_finite [Fintype Query] (W : State) :
     evidenceToMeasureCountable W =

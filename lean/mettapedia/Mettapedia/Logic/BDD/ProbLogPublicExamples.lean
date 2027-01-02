@@ -1,6 +1,8 @@
-import Mettapedia.Logic.BDD.ProbLogPublicTheorems
-import Mettapedia.Logic.LP.FunctionFree
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Logic.BDD.ProbLogPublicTheorems
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mathlib.Tactic
 
 /-!
 # ProbLog Public Examples
@@ -23,6 +25,8 @@ Negative example:
 0 sorry.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.BDDCore.Examples
 
 open scoped ENNReal
@@ -30,7 +34,7 @@ open Mettapedia.Logic.LP
 
 /-! ## 1. Signature and atoms -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 inductive TossRel
   | coin
   | heads
@@ -391,7 +395,6 @@ theorem gatedToss_normalGroundedStratified :
     FirstOrderNormalProbLogProgram.toGroundNormalProgram,
     FirstOrderNormalProbLogProgram.groundNormalRules, gatedTossProg] at hc
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem gatedToss_locallyStructurablyCompilable :
     gatedTossProg.LocallyStructurablyCompilable := by
   classical
@@ -412,7 +415,7 @@ theorem gatedToss_locallyStructurablyCompilable :
       simp [gatedTossStratification, gatedTossInst, gatedTossAD,
         GroundedFirstOrderWeightedADInstance.toGroundWeightedAD,
         Grounding.groundFirstOrderWeightedAD,
-        coin₁, heads₁, tails₁, unaryGroundAtom]
+        coin₁, heads₁, tails₁, unaryGroundAtom, GroundAtom.ofFinArgs]
   · refine ⟨gatedTossLocalSwitchSlot, ?_, ?_, ?_, ?_, ?_⟩
     · intro i j hij
       apply Fin.ext

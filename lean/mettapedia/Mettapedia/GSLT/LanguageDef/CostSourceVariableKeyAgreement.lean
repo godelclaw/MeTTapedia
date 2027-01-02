@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationFvarPairLeaf
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationFvarPairLeaf
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
 
 /-!
 # Source-variable names carry key agreement across any two environments
@@ -26,6 +28,9 @@ exactly such joint membership — discharges into the matched-fvar apex through
 `matchedFvar_apex_of_keyAgreement` with no side conditions.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -43,7 +48,7 @@ theorem mappedFreeContext_sourceVariable {source : CIGSLT}
     (name : String) :
     table.mappedFreeContext (costRegionSourceVariableName name) =
       ((targetFree name).bind
-        (decodeCostStaticTypeExpr source color)).map
+        (CostStaticTypeImage.decode source.theory color)).map
           (mapTypeExpr (color.symbols source)) := by
   simp [mappedFreeContext, decodeCostRegionSourceVariableName_encode]
 

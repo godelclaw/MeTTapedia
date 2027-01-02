@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.WorkspaceFrontier
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.WorkspaceFrontier
 
 /-!
 # Proof-bearing utilization recommendations
@@ -14,6 +16,9 @@ receives a licensed recommendation.  It does not assert completeness for all
 possible neural systems.  No single recommendation covers the modeled family,
 while list-valued hybrids are closed under union of their licensed regimes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 
@@ -36,7 +41,6 @@ inductive Recommendation where
   | useRoutedWorkspace
   deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Finite family for which completeness is proved. -/
 inductive ModeledUtilizationRegime where
   | wellSpecifiedScalarQuadratic
@@ -50,7 +54,11 @@ inductive ModeledUtilizationRegime where
   | separableTypedHoles
   | varyingObservationNoise
   | contextDependentRouting
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype ModeledUtilizationRegime where
+  elems := {.wellSpecifiedScalarQuadratic, .contractivePCInference, .prospectivePCPlasticity, .stationaryIndependentGaussian, .positiveProcessDrift, .knownObservationOverlap, .fixedLinearDistortion, .finiteBimodalDecision, .separableTypedHoles, .varyingObservationNoise, .contextDependentRouting}
+  complete := by intro regime; cases regime <;> simp
 
 /-- The recommender is a direct regime decision table. -/
 def recommendationFor : ModeledUtilizationRegime → Recommendation

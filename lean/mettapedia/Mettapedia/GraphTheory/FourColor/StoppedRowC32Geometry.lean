@@ -104,8 +104,8 @@ theorem root_reachable (v : Fin 32) : (rotationPrimalGraph RS).Reachable 0 v := 
   have go : ∀ n : Nat, ∀ w : Fin 32, w.val = n →
       (rotationPrimalGraph RS).Reachable 0 w := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       intro w hw
       by_cases hz : w = 0
       · subst w

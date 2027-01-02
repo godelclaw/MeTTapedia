@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.LogicExtension
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.Logic.LP.Core
-import Mettapedia.Logic.LP.Semantics
-import Mettapedia.Logic.LP.FunctionFree
+module
+
+public import Mettapedia.GSLT.LanguageDef.LogicExtension
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.Logic.LP.Core
+public import Mettapedia.Logic.LP.Semantics
+public import Mettapedia.Logic.LP.FunctionFree
 
 /-!
 # LogicSemantics — Bridge from typed logic extensions to LP.Core
@@ -46,6 +48,9 @@ obligation.
 - Lloyd, *Foundations of Logic Programming*, 2nd ed., 1987
 - van Emden & Kowalski, "Semantics of predicate logic as a programming language", 1976
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.LogicSemantics
 
@@ -809,7 +814,6 @@ theorem satisfyDatalogAtom_mem_ground_terms
   obtain ⟨rel, args, hmem, hmatch⟩ := h
   exact ⟨(rel, args), hmem, matchDatalogAtomOnTuple?_grounds_terms hmatch⟩
 
-set_option backward.isDefEq.respectTransparency false in
 theorem satisfyDatalogAtom_mem_arity_ground_atom
     {known : List GroundTuple} {bindings bindings' : DatalogBindings}
     {atom : DatalogAtom}
@@ -826,6 +830,7 @@ theorem satisfyDatalogAtom_mem_arity_ground_atom
   simp [groundDatalogTerms, groundTuplePatterns] at hlen
   refine ⟨tuple, htupleMem, ?_, ?_⟩
   · simp [Grounding.groundAtom, datalogAtomToArityLP, hrel, hlen]
+    rfl
   · rw [groundDatalogAtom_argsList_eq]
     exact hterms
 
@@ -1008,7 +1013,6 @@ theorem satisfyDatalogBody_mem_ground_terms
   unfold satisfyDatalogBody at h
   exact satisfyDatalogBody_fold_mem_ground_terms known body [seed] h hatom
 
-set_option backward.isDefEq.respectTransparency false in
 theorem satisfyDatalogBody_mem_arity_ground_atom
     {known : List GroundTuple} {body : List DatalogAtom}
     {seed bindings : DatalogBindings} {atom : DatalogAtom}
@@ -1026,6 +1030,7 @@ theorem satisfyDatalogBody_mem_arity_ground_atom
   simp [groundDatalogTerms, groundTuplePatterns] at hlen
   refine ⟨tuple, htupleMem, ?_, ?_⟩
   · simp [Grounding.groundAtom, datalogAtomToArityLP, hrel, hlen]
+    rfl
   · rw [groundDatalogAtom_argsList_eq]
     exact hterms
 
@@ -1140,7 +1145,6 @@ theorem instantiateDatalogAtom?_allNullaryConst
   cases h
   exact instantiateDatalogTerms?_allNullaryConst hb hargs
 
-set_option backward.isDefEq.respectTransparency false in
 theorem instantiateDatalogAtom?_groundAtom_eq
     {bindings : DatalogBindings} {atom : DatalogAtom} {tuple : GroundTuple}
     (h : instantiateDatalogAtom? bindings atom = some tuple) :
@@ -1159,6 +1163,7 @@ theorem instantiateDatalogAtom?_groundAtom_eq
     have hlen := congrArg List.length hterms
     simp [groundDatalogTerms, groundTuplePatterns] at hlen
     simp [Grounding.groundAtom, datalogAtomToArityLP, hlen]
+    rfl
   have hargsList :
       arityGroundAtomArgsList
           ((DatalogBindings.toArityGrounding bindings).groundAtom

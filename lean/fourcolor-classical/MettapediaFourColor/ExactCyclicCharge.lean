@@ -153,16 +153,17 @@ same receiver. Their edge prevents identifying these witnesses. -/
 theorem two_fives (r : Fin 84) (hr : r = 9 ∨ r = 10) (x : Occurrence rotation r) :
     ∃ u w, G.Adj (x.vertex (receiver r)) u ∧ G.Adj (x.vertex (receiver r)) w ∧
       G.degree u = 5 ∧ G.degree w = 5 ∧ u ≠ w := by
+  have degree_five {r : Fin 84} (x : Occurrence rotation r) (i : Vertex r)
+      (bounds : lower r i = 5 ∧ upper r i = 5) : G.degree (x.vertex i) = 5 := by
+    have h := x.degree i
+    rw [bounds.1, bounds.2] at h
+    omega
   rcases hr with rfl | rfl
   all_goals
     refine ⟨x.vertex 3,x.vertex 4,x.edge _ _ (by decide +kernel),
       x.edge _ _ (by decide +kernel),?_,?_,(x.edge 3 4 (by decide +kernel)).ne⟩
-    · have h := x.degree 3
-      change 5 ≤ G.degree (x.vertex 3) ∧ (5 = 0 ∨ G.degree (x.vertex 3) ≤ 5) at h
-      omega
-    · have h := x.degree 4
-      change 5 ≤ G.degree (x.vertex 4) ∧ (5 = 0 ∨ G.degree (x.vertex 4) ≤ 5) at h
-      omega
+    · exact degree_five x 3 (by decide +kernel)
+    · exact degree_five x 4 (by decide +kernel)
 
 omit [DecidableEq V] [DecidableRel G.Adj] [Fintype V] in
 /-- No such match survives a genuine single-five neighbourhood. -/

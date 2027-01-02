@@ -44,7 +44,9 @@ lemma weightMass_pos : 0<weightMass := by
   have he : Real.exp (-(2*spatialRate/(4:ℝ)))<1 :=
     Real.exp_lt_one_iff.mpr (by linarith only [spatialRate_pos])
   have hd : 0<1-Real.exp (-(2*spatialRate/(4:ℝ))) := sub_pos.mpr he
-  positivity
+  push_cast
+  exact mul_pos (by norm_num)
+    (mul_pos (by norm_num) (pow_pos (mul_pos (by norm_num) (inv_pos.mpr hd)) _))
 lemma weight_pos (n : ℕ) (o i : RootIndex n) : 0<weight n o i := Real.exp_pos _
 lemma weight_le_one (n : ℕ) (o i : RootIndex n) : weight n o i≤1 :=
   Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr spatialRate_pos.le) dist_nonneg)
@@ -426,6 +428,7 @@ def scoreRemainderBudget : ℝ := fluctuationEntropy*
   (2*33*67*WilsonConditionalThird.factorThirdBudget+2048*Real.exp 3+
     162*WilsonKineticResponse.sourceRate*WilsonKineticResponse.pairResponseBudget 5)
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 lemma scoreRemainderBudget_pos : 0<scoreRemainderBudget := by
   have hD : 0≤WilsonKineticResponse.pairResponseBudget 5 := by
     unfold WilsonKineticResponse.pairResponseBudget
@@ -519,6 +522,7 @@ theorem source_score_remainder_le (n j : ℕ) {α β p t : ℝ}
 
 
 def sourceMeanScoreBudget : ℝ := boundaryScoreBudget+scoreRemainderBudget
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 lemma sourceMeanScoreBudget_pos : 0 < sourceMeanScoreBudget :=
   add_pos boundaryScoreBudget_pos scoreRemainderBudget_pos
 
@@ -549,6 +553,7 @@ theorem source_linear_response_le (n j : ℕ) {α β p t : ℝ}
 
 
 def sourceMeanBiasBudget : ℝ := sourceMeanScoreBudget*inverseColumnBudget
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 lemma sourceMeanBiasBudget_pos : 0 < sourceMeanBiasBudget :=
   mul_pos sourceMeanScoreBudget_pos inverseColumnBudget_pos
 

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelITV
-import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelITV
+public import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
 
 /-!
 # Hypercube-Indexed ITV Semantics (Typed WM Layer)
@@ -8,17 +10,20 @@ Connects the interval-semantics axis from `PLNWMHypercubeBasis` to explicit
 ITV semantics and typed WM query views.
 -/
 
-namespace Mettapedia.PLN.WorldModel.PLNWorldModelITVHypercube
+
+@[expose] public section
+
+namespace Mettapedia.PLN.WorldModel.WorldModelITVHypercube
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
 
 /-- Context family selected by the interval semantics axis. -/
 def CtxOfInterval : WMIntervalSemantics → Type
   | .bayesNormal => BinaryContext
   | .bayesExact => BinaryContext
-  | .walleyIDM => IDMPredictiveContext
+  | .walleyIDM => Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext
 
 /-- ITV semantics selected by the interval semantics axis. -/
 noncomputable def semanticsOfInterval :
@@ -623,4 +628,4 @@ theorem WMRewriteRuleSigma.applyITVThreshold_walley_strength_selector
 
 end Typed
 
-end Mettapedia.PLN.WorldModel.PLNWorldModelITVHypercube
+end Mettapedia.PLN.WorldModel.WorldModelITVHypercube

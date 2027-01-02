@@ -76,7 +76,7 @@ lemma heatBath_patch (hR : R.Locality) (radius : ℝ) (S : Finset X)
     DependsOn (R.patch (radius+R.range) S) (R.heatBath F) :=by
   intro b b' hbb'
   simp only [heatBath,ContinuousMap.smul_apply,ContinuousMap.sum_apply,smul_eq_mul]
-  congr 1
+  refine congrArg (fun x : ℝ => (Fintype.card κ : ℝ)⁻¹ * x) ?_
   apply Finset.sum_congr rfl
   intro c _
   exact R.project_patch hR c radius S F hF b b' hbb'

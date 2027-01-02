@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.GauthierOEISModKPruning
-import Mettapedia.OSLF.Framework.GSLTWorldModel
-import Mettapedia.OSLF.Framework.InferenceQuantale
+module
+
+public import Mettapedia.OSLF.Framework.GauthierOEISModKPruning
+public import Mettapedia.OSLF.Framework.GSLTWorldModel
+public import Mettapedia.OSLF.Framework.InferenceQuantale
 
 /-!
 # Gauthier WM-PLN Neural Spine
@@ -9,6 +11,9 @@ This file connects the certified Gauthier OEIS analyses to the generic
 GSLT/WM-PLN evidence layer, and states the decoder-mask theorem used by the
 symbolic-neural interface.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GauthierWMPLNNeuralSpine
 
@@ -19,9 +24,9 @@ open Mettapedia.OSLF.Framework.GauthierOEISModKPruning
 open Mettapedia.OSLF.Framework.GSLTEvidence
 open Mettapedia.OSLF.Framework.GSLTWorldModel
 open Mettapedia.OSLF.Framework.InferenceQuantale
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
-abbrev PLNEvidence := Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence
+abbrev PLNEvidence := Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-! ## Certified properties as WM-PLN evidence queries -/
 
@@ -79,18 +84,18 @@ theorem certifiedPropertyEvidence_add
     certifiedPropertyEvidence (W₁ + W₂) q =
       certifiedPropertyEvidence W₁ q + certifiedPropertyEvidence W₂ q := by
   classical
-  apply Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.ext'
+  apply Mettapedia.PLN.Evidence.BinaryEvidence.ext'
   · simp [certifiedPropertyEvidence,
       Multiset.countP_add,
-      Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.hplus_def]
+      Mettapedia.PLN.Evidence.BinaryEvidence.hplus_def]
   · simp [certifiedPropertyEvidence,
       Multiset.countP_add,
-      Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.hplus_def]
+      Mettapedia.PLN.Evidence.BinaryEvidence.hplus_def]
 
 theorem certifiedPropertyEvidence_zero (q : CertifiedPropertyQuery) :
     certifiedPropertyEvidence (0 : Multiset Prog) q = 0 := by
   classical
-  apply Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.ext' <;>
+  apply Mettapedia.PLN.Evidence.BinaryEvidence.ext' <;>
     simp [certifiedPropertyEvidence]
 
 noncomputable def certifiedPropertyEvidenceAssignment :
@@ -123,14 +128,14 @@ theorem certifiedPropertyEvidence_singleton_of_holds
     {p : Prog} {q : CertifiedPropertyQuery} (h : q.holds p) :
     certifiedPropertyEvidenceAssignment.extract ({p} : Multiset Prog) q = ⟨1, 0⟩ := by
   classical
-  apply Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.ext' <;>
+  apply Mettapedia.PLN.Evidence.BinaryEvidence.ext' <;>
     simp [certifiedPropertyEvidenceAssignment, certifiedPropertyEvidence, ← Multiset.cons_zero, h]
 
 theorem certifiedPropertyEvidence_singleton_of_refutes
     {p : Prog} {q : CertifiedPropertyQuery} (h : ¬ q.holds p) :
     certifiedPropertyEvidenceAssignment.extract ({p} : Multiset Prog) q = ⟨0, 1⟩ := by
   classical
-  apply Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.ext' <;>
+  apply Mettapedia.PLN.Evidence.BinaryEvidence.ext' <;>
     simp [certifiedPropertyEvidenceAssignment, certifiedPropertyEvidence, ← Multiset.cons_zero, h]
 
 /-- A proof-carrying PLN truth-value/evidence object for a certified semantic

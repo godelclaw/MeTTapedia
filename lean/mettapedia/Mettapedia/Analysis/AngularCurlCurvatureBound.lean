@@ -113,6 +113,7 @@ theorem norm_angularCurlSecondVariation_le (a : R3) (D : Fin 3 → R3)
       exact norm_angularJetSecondVariation_le a D v E j
     _ = _ := by rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]; ring
 
+set_option maxHeartbeats 1200000 in
 theorem angularCurlDensitySecondVariation_le_norm_sums (a : R3) (D : Fin 3 → R3)
     (v : R3) (E : Fin 3 → R3) :
     angularCurlDensitySecondVariation a D v E ≤

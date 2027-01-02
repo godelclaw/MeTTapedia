@@ -1,4 +1,6 @@
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Indexed polynomial families
@@ -23,10 +25,14 @@ that its declarations, constructors, eliminators, and computation rules
 realize those descriptions.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.TypeTheory
 
 universe u v w uBase uIndex uShape uPosition uNewBase uSource uTarget
 
+-- The bundled fields intentionally retain separate universes.
+set_option linter.checkUnivs false in
 /-- A context-indexed dependent polynomial.  Recursive occurrences are exactly
 the positions, and every position records the index of its recursive child. -/
 structure IndexedPolynomial (Base : Type uBase) (Index : Base → Type uIndex) where
@@ -226,6 +232,21 @@ structure Hom (sourceAlgebra : Algebra polynomial source)
       targetAlgebra.act base index
         (Extension.map polynomial toFun layer)
 
+/-- A homomorphism is determined by its action on each carrier fibre. -/
+@[ext] theorem Hom.ext {A : Algebra polynomial source}
+    {B : Algebra polynomial target} (f g : Hom A B)
+    (same : ∀ base index value, f.toFun base index value =
+      g.toFun base index value) : f = g := by
+  cases f with
+  | mk f hf =>
+      cases g with
+      | mk g hg =>
+          have equal : f = g := by
+            funext base index value
+            exact same base index value
+          subst g
+          rfl
+
 /-- The fixed family carries the constructor algebra. -/
 def initial (polynomial : IndexedPolynomial Base Index) :
     Algebra polynomial (Fix polynomial) where
@@ -240,7 +261,6 @@ noncomputable def foldHom (targetAlgebra : Algebra polynomial target) :
     cases layer
     rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Every algebra homomorphism out of the fixed family is the fold. -/
 theorem hom_eq_fold (targetAlgebra : Algebra polynomial target)
     (homomorphism : Hom (initial polynomial) targetAlgebra) :
@@ -254,9 +274,8 @@ theorem hom_eq_fold (targetAlgebra : Algebra polynomial target)
         homomorphism.toFun base index tree =
           Fix.fold polynomial targetAlgebra.act base index tree)
       (fun {index} shape children hypotheses => by
-      rw [show Fix.roll shape children =
-        (initial polynomial).act base index ⟨shape, children⟩ from rfl]
-      rw [homomorphism.commutes]
+      refine (homomorphism.commutes base index
+        (⟨shape, children⟩ : polynomial.Extension polynomial.Fix base index)).trans ?_
       change targetAlgebra.act base index
           ⟨shape, fun position =>
             homomorphism.toFun base _ (children position)⟩ =
@@ -457,7 +476,7 @@ tail occupies the unique recursive position. -/
 def cons {A : Type u} (head : A) (tail : ListP A) : ListP A :=
   .roll (.cons head) (consChildren tail)
 
-/-- Every presentation of the empty child assignment yields `nil`. -/
+/-- Every encoding of the empty child assignment yields `nil`. -/
 theorem roll_nil_eq_nil {A : Type u}
     (children :
       (position : (polynomial A).Position (base := .star) (index := .star)
@@ -470,7 +489,7 @@ theorem roll_nil_eq_nil {A : Type u}
   rw [childrenEqual]
   rfl
 
-/-- Every presentation of the singleton child assignment yields `cons`. -/
+/-- Every encoding of the singleton child assignment yields `cons`. -/
 theorem roll_cons_eq_cons {A : Type u} (head : A)
     (children :
       (position : (polynomial A).Position (base := .star) (index := .star)
@@ -533,7 +552,6 @@ noncomputable def eliminate {A : Type u}
             (consCase head (children .star) (hypotheses .star)))
     .star .star
 
-set_option backward.isDefEq.respectTransparency false in
 /-- List elimination computes at `nil`. -/
 @[simp] theorem eliminate_nil {A : Type u}
     (motive : ListP A → Sort v)
@@ -541,6 +559,7 @@ set_option backward.isDefEq.respectTransparency false in
     (consCase : ∀ head tail, motive tail → motive (cons head tail)) :
     eliminate motive nilCase consCase nil = nilCase := by
   simp only [eliminate, nil, Fix.eliminate_roll, motiveAtNil_canonical]
+  rfl
 
 /-- List elimination computes at `cons`. -/
 @[simp] theorem eliminate_cons {A : Type u}
@@ -550,7 +569,7 @@ set_option backward.isDefEq.respectTransparency false in
     (head : A) (tail : ListP A) :
     eliminate motive nilCase consCase (cons head tail) =
       consCase head tail (eliminate motive nilCase consCase tail) := by
-  simp only [eliminate, cons, Fix.eliminate_roll, motiveAtCons_canonical]
+  simp only [eliminate, cons, Fix.eliminate_roll]
   rfl
 
 /-- Functorial action of lists, obtained from the native eliminator. -/
@@ -1036,7 +1055,6 @@ noncomputable def eliminate {A : Type u}
             (consCase length head (children .star) (hypotheses .star)))
     .star
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem eliminate_nil {A : Type u}
     (motive : ∀ length, VectorP A length → Sort v)
     (nilCase : motive 0 nil)
@@ -1044,6 +1062,7 @@ set_option backward.isDefEq.respectTransparency false in
       motive length tail → motive (length + 1) (cons head tail)) :
     eliminate motive nilCase consCase 0 nil = nilCase := by
   simp only [eliminate, nil, Fix.eliminate_roll, motiveAtNil_canonical]
+  rfl
 
 @[simp] theorem eliminate_cons {A : Type u}
     (motive : ∀ length, VectorP A length → Sort v)
@@ -1053,7 +1072,7 @@ set_option backward.isDefEq.respectTransparency false in
     (length : Nat) (head : A) (tail : VectorP A length) :
     eliminate motive nilCase consCase (length + 1) (cons head tail) =
       consCase length head tail (eliminate motive nilCase consCase length tail) := by
-  simp only [eliminate, cons, Fix.eliminate_roll, motiveAtCons_canonical]
+  simp only [eliminate, cons, Fix.eliminate_roll]
   rfl
 
 /-- Forget the length index while retaining every element. -/
@@ -1144,7 +1163,7 @@ def refl {A : Type u} (point : A) : Identity A point point :=
 
 /-- Every empty recursive-child assignment gives the same reflexivity
 constructor. -/
-def roll_eq_refl {A : Type u} (point : A)
+theorem roll_eq_refl {A : Type u} (point : A)
     (children :
       (position : (polynomial A).Position (base := One.star)
         (Shape.refl point)) →
@@ -1164,7 +1183,7 @@ assignment. -/
     roll_eq_refl point (reflChildren point) = rfl :=
   Subsingleton.elim _ _
 
-/-- Transport a reflexivity case to an arbitrary presentation of the same
+/-- Transport a reflexivity case to an arbitrary encoding of the same
 zero-child constructor. -/
 def motiveAtRoll {A : Type u}
     (motive : ∀ left right, Identity A left right → Sort v)
@@ -1209,7 +1228,6 @@ noncomputable def j {A : Type u}
           exact motiveAtRoll motive point children (reflexivity point))
     (left, right) path
 
-set_option backward.isDefEq.respectTransparency false in
 /-- J computes on reflexivity. -/
 @[simp] theorem j_refl {A : Type u}
     (motive : ∀ left right, Identity A left right → Sort v)
@@ -1217,9 +1235,10 @@ set_option backward.isDefEq.respectTransparency false in
     (point : A) :
     j motive reflexivity (refl point) = reflexivity point := by
   simp only [j, refl, motiveAtRoll_canonical]
+  rfl
 
 /-- Polynomial identity reflects to ordinary equality. -/
-noncomputable def toEq {A : Type u} {left right : A} :
+theorem toEq {A : Type u} {left right : A} :
     Identity A left right → left = right :=
   j (fun left right _ => left = right) (fun _ => rfl)
 

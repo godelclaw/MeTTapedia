@@ -34,13 +34,13 @@ include hSum hu
 theorem intervalIntegrable_pairedSource (n N : ℕ) (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) T) :
     IntervalIntegrable (fun τ ↦ pairedSource n N (s.coefficients τ)) volume 0 t :=
   ((continuousOn_pairedSource s g hSum hu n N).mono
-    (fun _ hτ ↦ ⟨hτ.1, hτ.2.trans ht.2⟩)).intervalIntegrable_of_Icc ht.1
+    (Set.Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1
 
 theorem intervalIntegrable_highAmplitudeSource (n N : ℕ) (L : ℝ) (hL : 0 < L)
     (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) T) :
     IntervalIntegrable (fun τ ↦ highAmplitudeSource n L N (s.coefficients τ)) volume 0 t :=
   ((continuousOn_highAmplitudeSource s g hSum hu n N L hL).mono
-    (fun _ hτ ↦ ⟨hτ.1, hτ.2.trans ht.2⟩)).intervalIntegrable_of_Icc ht.1
+    (Set.Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1
 
 theorem tendsto_integral_pairedSource (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) T) :
     Tendsto (fun N : ℕ ↦ ∫ τ in (0 : ℝ)..t, pairedSource 6 N (s.coefficients τ)) atTop

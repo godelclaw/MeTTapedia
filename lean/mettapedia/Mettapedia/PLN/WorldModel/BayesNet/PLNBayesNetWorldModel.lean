@@ -1,11 +1,13 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModel
-import Mettapedia.PLN.Evidence.PLNJointEvidence
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+module
+
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.Evidence.PLNJointEvidence
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
 
 /-!
 # Bayesian-Network-Style World Models for PLN (Boolean CPT BinaryEvidence)
 
-This module adds a first tractable sublayer under the `PLNWorldModel.BinaryWorldModel` interface:
+This module adds a first tractable sublayer under the `BinaryWorldModel` interface:
 
 * A Bayesian-network-style posterior state is represented by **CPT evidence**:
   for each node `v` and each configuration of its parents, we store binary `BinaryEvidence`
@@ -21,13 +23,15 @@ This projection is a genuine monoid homomorphism at the evidence level, but it i
 information-preserving: it forgets correlations not captured by the BN factorization.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
 
 open scoped Classical ENNReal
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Core.CompletePLN
 open Mettapedia.PLN.Evidence.PLNJointEvidence
 open Mettapedia.PLN.Evidence.PLNJointEvidence.JointEvidence

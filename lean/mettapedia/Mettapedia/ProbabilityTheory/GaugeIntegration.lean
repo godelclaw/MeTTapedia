@@ -193,7 +193,7 @@ theorem change [Fintype K] (S : Forest D K) [NeZero μ]
     unfold w₀
     rw [lintegral_indicator hs, setLIntegral_const, ENNReal.inv_mul_cancel hp.ne' ht.ne]
   let w (x : E → G) := w₀ (fun i => x (T.edge (.inl i)))
-  have hw : Measurable w := hw₀.comp (measurable_pi_lambda _ fun _ => measurable_pi_apply _)
+  have hw : Measurable w := hw₀.comp (Measurable.of_eval fun _ => measurable_pi_apply _)
   have he (x : E → G) : (∫⁻ g, w (D.act g x) ∂law μ I) = 1 :=
     ((T.marked μ x).lintegral_comp hw₀).trans ha
   exact (T.insert μ F w hf hw inv he).trans (S.insert μ F w hf hw inv he).symm

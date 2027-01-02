@@ -93,7 +93,7 @@ def integerFilter {n : ℕ} (U : Link 4 n→SU2) (a : (Fin 4→ℤ)→ℝ)
 lemma integerFilter_apply {n : ℕ} (U : Link 4 n→SU2) (a : (Fin 4→ℤ)→ℝ)
     (ha : Summable (fun k=>|a k|)) (f : WilsonCovariantEnergy.Field n) (x : Site 4 n) :
     integerFilter U a f x=∑'k,a k • adjointAction (integerConnector U x k) (f (x+residue n k)) := by
-  rw [integerFilter,tsum_apply (summable_word_series U a ha coordinateWord f)]
+  rw [integerFilter,Pi.tsum_apply (summable_word_series U a ha coordinateWord f)]
   simp only [Pi.smul_apply,coordinateWord_apply]
 
 lemma summable_realCoefficient_abs (j : ℕ) (μ ν : Fin 4) (b : Bool) :

@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
-import Mettapedia.PLN.Bridges.PredictiveCoding.GaussianRevisionBridge
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
+public import Mettapedia.PLN.Bridges.PredictiveCoding.GaussianRevisionBridge
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # Predictive-coding bridge to binary world models
@@ -23,12 +25,15 @@ Non-goals:
   posterior.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.PredictiveCoding
 
 open Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.TruthValues.PLNTruthTower
 open Mettapedia.PLN.TruthValues.PLNWeightTV
 open scoped ENNReal
@@ -181,7 +186,7 @@ private theorem pcGaussianPair_toStrengthReal_eq_gaussianFusion
       gaussianFusion source₁.mean source₂.mean source₁.precision source₂.precision := by
   have htotal0 := pcGaussianPair_total_ne_zero source₁ source₂
   unfold BinaryEvidence.toStrength
-  rw [if_neg htotal0, ENNReal.toReal_div]
+  rw [ite_eq_right htotal0, ENNReal.toReal_div]
   rw [pcGaussianPair_pos_toReal source₁ source₂,
     pcGaussianPair_total_toReal source₁ source₂]
   unfold gaussianFusion

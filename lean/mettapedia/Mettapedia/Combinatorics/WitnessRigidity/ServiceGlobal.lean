@@ -34,7 +34,7 @@ theorem GlobalCost.positive (h : GlobalCost A B w k n m)
     induction ht with
     | refl => exact le_rfl
     | tail _ ht ih => exact ih.trans (hm _ _ (ht.resolve_right fun h => by simp [he] at h))
-  exact ha.not_ge ((prod_le_prod (fun _ _ => hw _) (fun i _ => hl _ _ (hp i))).trans hb.le)
+  exact ha.not_ge ((prod_le_prod₀ (fun _ _ => hw _) (fun i _ => hl _ _ (hp i))).trans hb.le)
 
 variable [Fintype Z]
 

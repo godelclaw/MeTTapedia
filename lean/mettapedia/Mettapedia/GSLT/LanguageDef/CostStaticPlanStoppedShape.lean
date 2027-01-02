@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
 
 /-!
 # Shape of the skeleton context retained by a static-region context view
@@ -23,6 +25,9 @@ the form `state.skeletonContext = .apply quoteConstructor [] ... []` -- can
 discharge its side condition by induction on a finite frame grammar instead of
 by a case analysis over all one-hole contexts.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -200,7 +205,6 @@ structure CostStaticPlanShapedContextInventoryView (source : CIGSLT)
       rootAbstract rootEntries where
   skeletonComposed : CostStaticPlanSkeletonComposed view.skeletonContext
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Shape-preserving total decomposition.  Every successful plan indexed by a
 filled context yields an exact sub-plan or intercepted boundary, a proof that
 all retained entries belong to the root finite table, and a proof that the
@@ -274,10 +278,10 @@ theorem CostStaticRegionPlan.nonempty_shapedContextInventoryView
                 simp [frame, CostStaticRegionPlan.abstractPattern,
                   OneHoleContext.fill, active.abstracts_eq])
               entryEmbedding := by
-                rw [CostStaticPlanContextView.retainedEntries_liftSkeleton]
+                erw [CostStaticPlanContextView.retainedEntries_liftSkeleton]
                 exact inventory.entryEmbedding.comp active.entryEmbedding
               skeletonComposed := by
-                rw [CostStaticPlanContextView.skeletonContext_liftSkeleton]
+                erw [CostStaticPlanContextView.skeletonContext_liftSkeleton]
                 exact CostStaticPlanSkeletonComposed.comp
                   (.apply _ _ _ .hole) inventory.skeletonComposed }⟩
   | .lambda binderName inner, _, _, _, _, _, pattern, payload, _, plan,
@@ -306,10 +310,10 @@ theorem CostStaticRegionPlan.nonempty_shapedContextInventoryView
                 simp [frame, CostStaticRegionPlan.abstractPattern,
                   OneHoleContext.fill])
               entryEmbedding := by
-                rw [CostStaticPlanContextView.retainedEntries_liftSkeleton]
+                erw [CostStaticPlanContextView.retainedEntries_liftSkeleton]
                 exact inventory.entryEmbedding
               skeletonComposed := by
-                rw [CostStaticPlanContextView.skeletonContext_liftSkeleton]
+                erw [CostStaticPlanContextView.skeletonContext_liftSkeleton]
                 exact CostStaticPlanSkeletonComposed.comp
                   (.lambda _ .hole) inventory.skeletonComposed }⟩
   | .multiLambda arity binderNames inner, _, _, _, _, _, pattern, payload,
@@ -339,10 +343,10 @@ theorem CostStaticRegionPlan.nonempty_shapedContextInventoryView
                 simp [frame, CostStaticRegionPlan.abstractPattern,
                   OneHoleContext.fill])
               entryEmbedding := by
-                rw [CostStaticPlanContextView.retainedEntries_liftSkeleton]
+                erw [CostStaticPlanContextView.retainedEntries_liftSkeleton]
                 exact inventory.entryEmbedding
               skeletonComposed := by
-                rw [CostStaticPlanContextView.skeletonContext_liftSkeleton]
+                erw [CostStaticPlanContextView.skeletonContext_liftSkeleton]
                 exact CostStaticPlanSkeletonComposed.comp
                   (.multiLambda _ _ .hole) inventory.skeletonComposed }⟩
   | .substBody inner replacement, _, _, _, _, _, pattern, payload, _, plan,
@@ -397,10 +401,10 @@ theorem CostStaticRegionPlan.nonempty_shapedContextInventoryView
                 simp [frame, CostStaticRegionPlan.abstractPattern,
                   OneHoleContext.fill, active.abstracts_eq])
               entryEmbedding := by
-                rw [CostStaticPlanContextView.retainedEntries_liftSkeleton]
+                erw [CostStaticPlanContextView.retainedEntries_liftSkeleton]
                 exact inventory.entryEmbedding.comp active.entryEmbedding
               skeletonComposed := by
-                rw [CostStaticPlanContextView.skeletonContext_liftSkeleton]
+                erw [CostStaticPlanContextView.skeletonContext_liftSkeleton]
                 exact CostStaticPlanSkeletonComposed.comp
                   (.collection _ _ _ _ .hole)
                   inventory.skeletonComposed }⟩

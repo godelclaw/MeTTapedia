@@ -227,6 +227,7 @@ def hypercubicQuarticJet (F : CartanCurvature) : ℝ :=
     F 0 1 ^ 4 + F 0 2 ^ 4 + F 0 3 ^ 4 +
     F 1 2 ^ 4 + F 1 3 ^ 4 + F 2 3 ^ 4
 
+set_option maxHeartbeats 600000 in
 /-- The fourth derivative of one squared Wilson plaquette potential.  This is
 the analytic seal connecting the formal fourth-power polynomial to the exact
 Wilson potential rather than to a substituted polynomial model. -/

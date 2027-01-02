@@ -48,8 +48,8 @@ theorem number_step {q : ℕ} (a : 0 < q) (s : Finset I) (v : ℕ → ℕ)
 theorem initial {q : ℕ} (a : 0 < q) :
     ∀ n : ℕ, ∀ {J : Type} [DecidableEq J] (t : Finset J), t.card = n → number q t = T q n := by
   intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     intro J _ t e
     rw [number_step a t (T q) (fun b hb => ih _ ((smaller hb).trans_eq e) _ rfl),e,T,
       number_step a univ (T q) (fun b hb => ih _ ((smaller hb).trans_eq (card_fin n)) _ rfl),

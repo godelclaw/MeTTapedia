@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.DeFinettiKernelInterface
-import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiKernelInterface
+public import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
 
 /-!
 # Lightweight Limit-Cone Package for Categorical de Finetti
@@ -13,6 +15,8 @@ mediator API (`KernelRepresentsLatentTheta` and associated existence-uniqueness
 theorems) as its semantic core.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 noncomputable section
@@ -20,7 +24,7 @@ noncomputable section
 namespace Mettapedia.CategoryTheory
 
 open MeasureTheory
-open ProbabilityTheory
+open _root_.Mettapedia.ProbabilityTheory
 open Mettapedia.ProbabilityTheory.HigherOrderProbability
 
 variable {Y Ω : Type*} [MeasurableSpace Y] [MeasurableSpace Ω]

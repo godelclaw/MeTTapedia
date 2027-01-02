@@ -79,9 +79,9 @@ noncomputable def toConnectedShoreNodeOfConnectedSides
     {edgeCut : Finset G.edgeSet}
     (realization : CyclicEdgeCutRealization G edgeCut)
     (hcubic : ∀ vertex : V, (incidentEdgeFinset G vertex).card = 3)
-    (hside : (G.induce realization.side).Connected)
+    (hside : (G.induce {vertex | realization.side vertex}).Connected)
     (hcomplement :
-      (G.induce (fun vertex => ¬ realization.side vertex)).Connected)
+      (G.induce {vertex | ¬ realization.side vertex}).Connected)
     (bound : Nat) (hcard : edgeCut.card ≤ bound) :
     ConnectedShoreNode (G := G) bound bound := by
   have hgeometry :=
@@ -106,9 +106,9 @@ theorem toConnectedShoreNodeOfConnectedSides_shore
     {edgeCut : Finset G.edgeSet}
     (realization : CyclicEdgeCutRealization G edgeCut)
     (hcubic : ∀ vertex : V, (incidentEdgeFinset G vertex).card = 3)
-    (hside : (G.induce realization.side).Connected)
+    (hside : (G.induce {vertex | realization.side vertex}).Connected)
     (hcomplement :
-      (G.induce (fun vertex => ¬ realization.side vertex)).Connected)
+      (G.induce {vertex | ¬ realization.side vertex}).Connected)
     (bound : Nat) (hcard : edgeCut.card ≤ bound) :
     (realization.toConnectedShoreNodeOfConnectedSides hcubic hside
       hcomplement bound hcard).shore =
@@ -123,9 +123,9 @@ noncomputable def toConnectedShoreNodeOfVertexMinimal
     (minimal : GraphBackedVertexMinimalTaitCounterexample rotation)
     {edgeCut : Finset G.edgeSet}
     (realization : CyclicEdgeCutRealization G edgeCut)
-    (hside : (G.induce realization.side).Connected)
+    (hside : (G.induce {vertex | realization.side vertex}).Connected)
     (hcomplement :
-      (G.induce (fun vertex => ¬ realization.side vertex)).Connected)
+      (G.induce {vertex | ¬ realization.side vertex}).Connected)
     (bound : Nat) (hcard : edgeCut.card ≤ bound) :
     ConnectedShoreNode (G := G) bound bound :=
   realization.toConnectedShoreNodeOfConnectedSides
@@ -139,9 +139,9 @@ theorem toConnectedShoreNodeOfVertexMinimal_shore
     (minimal : GraphBackedVertexMinimalTaitCounterexample rotation)
     {edgeCut : Finset G.edgeSet}
     (realization : CyclicEdgeCutRealization G edgeCut)
-    (hside : (G.induce realization.side).Connected)
+    (hside : (G.induce {vertex | realization.side vertex}).Connected)
     (hcomplement :
-      (G.induce (fun vertex => ¬ realization.side vertex)).Connected)
+      (G.induce {vertex | ¬ realization.side vertex}).Connected)
     (bound : Nat) (hcard : edgeCut.card ≤ bound) :
     (realization.toConnectedShoreNodeOfVertexMinimal rotation minimal
       hside hcomplement bound hcard).shore =
@@ -194,12 +194,12 @@ theorem exists_endpointSimple_replacement_of_nested_connected_cyclicCuts
     {oldCut newCut : Finset G.edgeSet}
     (oldRealization : CyclicEdgeCutRealization G oldCut)
     (newRealization : CyclicEdgeCutRealization G newCut)
-    (hOldSide : (G.induce oldRealization.side).Connected)
+    (hOldSide : (G.induce {vertex | oldRealization.side vertex}).Connected)
     (hOldComplement :
-      (G.induce (fun vertex => ¬ oldRealization.side vertex)).Connected)
-    (hNewSide : (G.induce newRealization.side).Connected)
+      (G.induce {vertex | ¬ oldRealization.side vertex}).Connected)
+    (hNewSide : (G.induce {vertex | newRealization.side vertex}).Connected)
     (hNewComplement :
-      (G.induce (fun vertex => ¬ newRealization.side vertex)).Connected)
+      (G.induce {vertex | ¬ newRealization.side vertex}).Connected)
     (hOldCard : oldCut.card ≤ bound)
     (hNewCard : newCut.card ≤ bound)
     (hproper : incidentEdgeShore G newRealization.side ⊂

@@ -1,7 +1,29 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
-import Mettapedia.Languages.Metamath.GroundedSemantics
-import Mettapedia.Languages.Metamath.Simulation
-import Mettapedia.Languages.Metamath.Fixtures
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
+public import Mettapedia.Languages.Metamath.GroundedSemantics
+public import Mettapedia.Languages.Metamath.Simulation
+public import Mettapedia.Languages.Metamath.Fixtures
+-- Kernel evaluation of the verifier fixtures needs these upstream bodies (byte slices, hash maps, string slicing, arrays, Nat printing).
+import all Batteries.Data.ByteSlice
+import all Init.Data.Array.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Defs
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Std.Data.ByteSlice
+import all Std.Data.DHashMap.Basic
+import all Init.Data.Nat.Power2.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Pattern.Basic
+import all Std.Data.DHashMap.Internal.AssocList.Basic
+import all Std.Data.DHashMap.Internal.Index
+import all Std.Data.DHashMap.RawDef
 
 /-!
 # Metamath Acceptance Equivalence Scaffold
@@ -9,6 +31,8 @@ import Mettapedia.Languages.Metamath.Fixtures
 This module exposes local aliases for implementation acceptance and
 spec provability, then reuses `mm-lean4`'s proved biconditional directly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.AcceptanceEquivalence
 
@@ -233,7 +257,7 @@ Positive example: a token can refine to a singleton identical engine label.
 Negative example: a non-authored token may refine to an empty segment (it is
 not forced to appear as an engine rewrite label). -/
 def RuntimeTokenRefinesEngineSegment (tok : String) (seg : List String) : Prop :=
-  seg = [tok] ∨ (¬ AuthoredRewriteLabel tok ∧ seg = [])
+  seg = [tok] ∨ (¬ DeclaredRewriteLabel tok ∧ seg = [])
 
 /-- Runtime proof-token trace refines an engine-label trace via a list of
 per-token segments whose concatenation is the engine trace. -/
@@ -315,7 +339,7 @@ def EngineRefinedAlignmentComplete
 any checker token that genuinely resolves to a hypothesis/assertion object is
 not itself the name of an authored Metamath rewrite rule. -/
 def RuntimeProvenanceDisjointFromAuthored (bytes : ByteArray) : Prop :=
-  ∀ step, RuntimeLabelProvenance (checkBytesDB bytes) step → ¬ AuthoredRewriteLabel step
+  ∀ step, RuntimeLabelProvenance (checkBytesDB bytes) step → ¬ DeclaredRewriteLabel step
 
 /-- Honest weaker witness: a successful runtime proof-checking trace together
 with some declarative engine acceptance path, without identifying proof tokens
@@ -348,16 +372,18 @@ def EngineAcceptanceComplete
     Metamath.Kernel.toExpr f' = Metamath.Kernel.toExpr f →
     ∃ start finish, LanguageDefAccepts start finish
 
-private def trivialEnginePattern : Pattern :=
+protected def trivialEnginePattern : Pattern :=
   .fvar "__engine_acceptance_dummy"
+open Mettapedia.Languages.Metamath.AcceptanceEquivalence (trivialEnginePattern)
 
-private def trivialLabeledEngineTraceWitness :
+protected def trivialLabeledEngineTraceWitness :
     LabeledLanguageDefEngineTraceWitness trivialEnginePattern trivialEnginePattern where
   trace := [trivialEnginePattern]
   labels := []
   head_eq := by simp [trivialEnginePattern]
   last_eq := by simp [trivialEnginePattern]
   reduces := by simp [LabeledReducesAlong]
+open Mettapedia.Languages.Metamath.AcceptanceEquivalence (trivialLabeledEngineTraceWitness)
 
 /-- Honest weak completeness is always inhabitable via reflexive declarative
 engine acceptance.
@@ -399,14 +425,14 @@ private theorem emptySegments_flatten
 
 private theorem tokenEmptyRefines
     (xs : List String)
-    (hNoAuth : ∀ step ∈ xs, ¬ AuthoredRewriteLabel step) :
+    (hNoAuth : ∀ step ∈ xs, ¬ DeclaredRewriteLabel step) :
     List.Forall₂ RuntimeTokenRefinesEngineSegment xs (xs.map (fun _ => ([] : List String))) := by
   induction xs with
   | nil =>
       simp
   | cons x xs ih =>
-      have hx : ¬ AuthoredRewriteLabel x := hNoAuth x (by simp)
-      have hxs : ∀ step ∈ xs, ¬ AuthoredRewriteLabel step := by
+      have hx : ¬ DeclaredRewriteLabel x := hNoAuth x (by simp)
+      have hxs : ∀ step ∈ xs, ¬ DeclaredRewriteLabel step := by
         intro step hMem
         exact hNoAuth step (by simp [hMem])
       have hhead : RuntimeTokenRefinesEngineSegment x ([] : List String) :=
@@ -430,7 +456,7 @@ private theorem runtimeTraceRefines_of_strictLabelAlignment
 
 private theorem runtimeTraceRefines_all_empty_of_nonAuthored
     {proofLabels : List String}
-    (hNoAuth : ∀ step ∈ proofLabels, ¬ AuthoredRewriteLabel step) :
+    (hNoAuth : ∀ step ∈ proofLabels, ¬ DeclaredRewriteLabel step) :
     RuntimeTraceRefinesEngineLabels proofLabels [] := by
   refine ⟨proofLabels.map (fun _ => ([] : List String)), tokenEmptyRefines proofLabels hNoAuth, ?_⟩
   exact emptySegments_flatten proofLabels
@@ -468,7 +494,7 @@ theorem runtimeProvenanceDisjoint_to_engineRefinedAlignmentComplete
   have hTraceAuth : TraceLabelsAuthored bytes proof :=
     authoredTraceCompleteness_from_runtime bytes label f
       proof prFinal f' hFold hSize hTop hExpr
-  have hNoAuth : ∀ step ∈ proof.toList, ¬ AuthoredRewriteLabel step := by
+  have hNoAuth : ∀ step ∈ proof.toList, ¬ DeclaredRewriteLabel step := by
     intro step hMem
     exact hDisjoint step (hTraceAuth step hMem)
   exact ⟨trivialEnginePattern, trivialEnginePattern, trivialLabeledEngineTraceWitness,
@@ -725,7 +751,7 @@ condition, not generic parser completeness. -/
 theorem engineAlignedTraceWitness_proof_labels_are_rewrite_names
     (bytes : ByteArray) (label : String) (f : Metamath.Verify.Formula)
     (hTrace : EngineAlignedTraceWitness bytes label f) :
-    ∃ proof : Array String, ∀ step ∈ proof.toList, AuthoredRewriteLabel step := by
+    ∃ proof : Array String, ∀ step ∈ proof.toList, DeclaredRewriteLabel step := by
   rcases hTrace with
     ⟨proof, _prFinal, _f', _start, _finish, _hNoErr, _hAuthored,
       hAligned, _hFold, _hSize, _hTop, _hExpr⟩
@@ -733,7 +759,7 @@ theorem engineAlignedTraceWitness_proof_labels_are_rewrite_names
   refine ⟨proof, ?_⟩
   intro step hMem
   have hAuthoredTrace :
-      ∀ label ∈ engTrace.labels, AuthoredRewriteLabel label :=
+      ∀ label ∈ engTrace.labels, DeclaredRewriteLabel label :=
     labeledLanguageDefEngineTraceWitness_labels_authored engTrace
   have hMemTrace : step ∈ engTrace.labels := by
     have hTransport :
@@ -1137,24 +1163,26 @@ theorem recommended_usage_engineAccepts_of_specAccepts
   exact specAccepts_to_exists_engineAccepts_of_acceptanceComplete
     bytes label f hSuccess hComplete hSpec
 
-theorem ax1_not_authoredRewriteLabel : ¬ AuthoredRewriteLabel "ax1" := by
+theorem ax1_not_authoredRewriteLabel : ¬ DeclaredRewriteLabel "ax1" := by
   intro h
   have hTrue : hasRewriteByName "ax1" = true :=
     (authoredRewriteLabel_iff_hasRewriteByName_true "ax1").1 h
-  have hFalse : hasRewriteByName "ax1" = false := by native_decide
+  have hFalse : hasRewriteByName "ax1" = false := by decide +kernel
   exact Bool.false_ne_true (hFalse.trans hTrue)
 
-theorem wph_not_authoredRewriteLabel : ¬ AuthoredRewriteLabel "wph" := by
+theorem wph_not_authoredRewriteLabel : ¬ DeclaredRewriteLabel "wph" := by
   intro h
   have hTrue : hasRewriteByName "wph" = true :=
     (authoredRewriteLabel_iff_hasRewriteByName_true "wph").1 h
-  have hFalse : hasRewriteByName "wph" = false := by native_decide
+  have hFalse : hasRewriteByName "wph" = false := by decide +kernel
   exact Bool.false_ne_true (hFalse.trans hTrue)
 
-private def minimalAxiom_wfph : Metamath.Verify.Formula :=
+protected def minimalAxiom_wfph : Metamath.Verify.Formula :=
   #[Metamath.Verify.Sym.const "wff", Metamath.Verify.Sym.var "ph"]
+open Mettapedia.Languages.Metamath.AcceptanceEquivalence (minimalAxiom_wfph)
 
-private def minimalAxiom_ax1Trace : Array String := #["wph", "ax1"]
+protected def minimalAxiom_ax1Trace : Array String := #["wph", "ax1"]
+open Mettapedia.Languages.Metamath.AcceptanceEquivalence (minimalAxiom_ax1Trace)
 
 private def minimalAxiom_ax1Run :
     Except Metamath.Verify.ProofCheckFail Metamath.Verify.ProofState :=
@@ -1181,8 +1209,14 @@ private theorem minimalAxiom_ax1Run_exists :
       prFinal.stack.size = 1 ∧
       prFinal.stack[0]? = some f' ∧
       Metamath.Kernel.toExpr f' = Metamath.Kernel.toExpr minimalAxiom_wfph := by
-  have hSz : minimalAxiom_ax1RunStackSize = 1 := by native_decide
-  have hTop : minimalAxiom_ax1RunTopExprMatches = true := by native_decide
+  have hSz : minimalAxiom_ax1RunStackSize = 1 := by
+    unfold minimalAxiom_ax1RunStackSize minimalAxiom_ax1Run initialProofState
+    rw [minimalAxiomBytes_parsedDB_eq]
+    cbv
+  have hTop : minimalAxiom_ax1RunTopExprMatches = true := by
+    unfold minimalAxiom_ax1RunTopExprMatches minimalAxiom_ax1Run initialProofState
+    rw [minimalAxiomBytes_parsedDB_eq]
+    cbv
   cases hRun : minimalAxiom_ax1Run with
   | error e =>
       simp [minimalAxiom_ax1RunStackSize, hRun] at hSz
@@ -1215,7 +1249,9 @@ private theorem minimalAxiom_ax1Trace_labelsAuthored :
 
 theorem minimalAxiom_ax1_languageDefTraceWitness :
     LanguageDefTraceWitness minimalAxiomBytes "ax1" minimalAxiom_wfph := by
-  have hNoErr : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hNoErr : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   rcases minimalAxiom_ax1Run_exists with ⟨prFinal, f', hRun, hSz, hTop, hExpr⟩
   exact ⟨minimalAxiom_ax1Trace, prFinal, f', hNoErr,
     minimalAxiom_ax1Trace_labelsAuthored, hRun, hSz, hTop, hExpr⟩
@@ -1242,18 +1278,18 @@ theorem minimalAxiom_ax1_not_engineAlignmentComplete :
   rcases hComplete minimalAxiom_ax1Trace prFinal f' hRun hSz hTop hExpr with
     ⟨_start, _finish, engTrace, hRel⟩
   have hAuthTrace :
-      ∀ lbl ∈ engTrace.labels, AuthoredRewriteLabel lbl :=
+      ∀ lbl ∈ engTrace.labels, DeclaredRewriteLabel lbl :=
     labeledLanguageDefEngineTraceWitness_labels_authored engTrace
   have hAx1InTrace : "ax1" ∈ engTrace.labels := by
     have hAx1InProof : "ax1" ∈ minimalAxiom_ax1Trace.toList := by
       simp [minimalAxiom_ax1Trace]
     exact token_mem_of_forall2 hRel hAx1InProof
-  have hAx1Auth : AuthoredRewriteLabel "ax1" :=
+  have hAx1Auth : DeclaredRewriteLabel "ax1" :=
     hAuthTrace "ax1" hAx1InTrace
   exact ax1_not_authoredRewriteLabel hAx1Auth
 
 private theorem minimalAxiom_ax1Trace_nonAuthored :
-    ∀ step ∈ minimalAxiom_ax1Trace.toList, ¬ AuthoredRewriteLabel step := by
+    ∀ step ∈ minimalAxiom_ax1Trace.toList, ¬ DeclaredRewriteLabel step := by
   intro step hMem
   have hCases : step = "wph" ∨ step = "ax1" := by
     simpa [minimalAxiom_ax1Trace] using hMem
@@ -1275,7 +1311,9 @@ theorem minimalAxiom_ax1Trace_refines_empty_engineTrace :
 /-- Positive refined witness for the canonical accepted minimal axiom proof. -/
 theorem minimalAxiom_ax1_engineRefinedTraceWitness :
     EngineRefinedTraceWitness minimalAxiomBytes "ax1" minimalAxiom_wfph := by
-  have hNoErr : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hNoErr : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   rcases minimalAxiom_ax1Run_exists with ⟨prFinal, f', hRun, hSz, hTop, hExpr⟩
   exact ⟨minimalAxiom_ax1Trace, prFinal, f',
     trivialEnginePattern, trivialEnginePattern,
@@ -1304,7 +1342,9 @@ theorem minimalAxiom_ax1_refinedTraceAgreement :
   have hSpec : SpecAccepts minimalAxiomBytes minimalAxiom_wfph :=
     (engineRefinedTraceWitness_to_engineAndSpec
       minimalAxiomBytes "ax1" minimalAxiom_wfph hWitness).2
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   have hImpl : ImplAccepts minimalAxiomBytes "ax1" minimalAxiom_wfph :=
     (implAccepts_iff_specAccepts minimalAxiomBytes "ax1" minimalAxiom_wfph hSuccess).2 hSpec
   have hEng :
@@ -1337,7 +1377,7 @@ theorem brokenIncludeBytes_no_languageDefTraceWitness
   have hSome :
       parseErrorCode? brokenIncludeBytes =
         some Metamath.Verify.ParseErrorCode.notACommand := by
-    native_decide
+    decide +kernel
   have hNone : parseErrorCode? brokenIncludeBytes = none := by
     unfold parseErrorCode?
     have hNoneDB : (checkBytesDB brokenIncludeBytes).parseErrorCode? = none := by
@@ -1393,7 +1433,7 @@ theorem emptyBytes_engineAlignedTraceWitness_iff_specAccepts_of_complete
     (label : String) (f : Metamath.Verify.Formula)
     (hComplete : EngineAlignmentComplete emptyBytes label f) :
     EngineAlignedTraceWitness emptyBytes label f ↔ SpecAccepts emptyBytes f := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact engineAlignedTraceWitness_iff_specAccepts_of_complete
     emptyBytes label f hSuccess hComplete
 
@@ -1403,7 +1443,9 @@ theorem minimalAxiomBytes_engineAlignedTraceWitness_iff_specAccepts_of_complete
     (label : String) (f : Metamath.Verify.Formula)
     (hComplete : EngineAlignmentComplete minimalAxiomBytes label f) :
     EngineAlignedTraceWitness minimalAxiomBytes label f ↔ SpecAccepts minimalAxiomBytes f := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact engineAlignedTraceWitness_iff_specAccepts_of_complete
     minimalAxiomBytes label f hSuccess hComplete
 
@@ -1414,7 +1456,7 @@ theorem emptyBytes_specAccepts_to_exists_engineAccepts_of_complete
     (hComplete : EngineAlignmentComplete emptyBytes label f)
     (hSpec : SpecAccepts emptyBytes f) :
     ∃ start finish, LanguageDefAccepts start finish := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact specAccepts_to_exists_engineAccepts_of_complete
     emptyBytes label f hSuccess hComplete hSpec
 
@@ -1425,7 +1467,9 @@ theorem minimalAxiomBytes_specAccepts_to_exists_engineAccepts_of_complete
     (hComplete : EngineAlignmentComplete minimalAxiomBytes label f)
     (hSpec : SpecAccepts minimalAxiomBytes f) :
     ∃ start finish, LanguageDefAccepts start finish := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact specAccepts_to_exists_engineAccepts_of_complete
     minimalAxiomBytes label f hSuccess hComplete hSpec
 
@@ -1435,7 +1479,7 @@ theorem emptyBytes_engineAcceptanceWitness_iff_specAccepts_of_alignmentComplete
     (label : String) (f : Metamath.Verify.Formula)
     (hComplete : EngineAlignmentComplete emptyBytes label f) :
     EngineAcceptanceWitness emptyBytes label f ↔ SpecAccepts emptyBytes f := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact engineAcceptanceWitness_iff_specAccepts_of_alignmentComplete
     emptyBytes label f hSuccess hComplete
 
@@ -1446,7 +1490,9 @@ theorem minimalAxiomBytes_engineAcceptanceWitness_iff_specAccepts_of_alignmentCo
     (hComplete : EngineAlignmentComplete minimalAxiomBytes label f) :
     EngineAcceptanceWitness minimalAxiomBytes label f ↔
       SpecAccepts minimalAxiomBytes f := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact engineAcceptanceWitness_iff_specAccepts_of_alignmentComplete
     minimalAxiomBytes label f hSuccess hComplete
 
@@ -1457,7 +1503,7 @@ theorem emptyBytes_specAccepts_to_exists_engineAccepts_of_alignmentComplete
     (hComplete : EngineAlignmentComplete emptyBytes label f)
     (hSpec : SpecAccepts emptyBytes f) :
     ∃ start finish, LanguageDefAccepts start finish := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact specAccepts_to_exists_engineAccepts_of_alignmentComplete
     emptyBytes label f hSuccess hComplete hSpec
 
@@ -1468,7 +1514,9 @@ theorem minimalAxiomBytes_specAccepts_to_exists_engineAccepts_of_alignmentComple
     (hComplete : EngineAlignmentComplete minimalAxiomBytes label f)
     (hSpec : SpecAccepts minimalAxiomBytes f) :
     ∃ start finish, LanguageDefAccepts start finish := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact specAccepts_to_exists_engineAccepts_of_alignmentComplete
     minimalAxiomBytes label f hSuccess hComplete hSpec
 
@@ -1478,7 +1526,7 @@ theorem emptyBytes_engineAcceptanceWitness_iff_specAccepts_of_complete
     (label : String) (f : Metamath.Verify.Formula)
     (hComplete : EngineAcceptanceComplete emptyBytes label f) :
     EngineAcceptanceWitness emptyBytes label f ↔ SpecAccepts emptyBytes f := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact engineAcceptanceWitness_iff_specAccepts_of_complete
     emptyBytes label f hSuccess hComplete
 
@@ -1489,7 +1537,9 @@ theorem minimalAxiomBytes_engineAcceptanceWitness_iff_specAccepts_of_complete
     (hComplete : EngineAcceptanceComplete minimalAxiomBytes label f) :
     EngineAcceptanceWitness minimalAxiomBytes label f ↔
       SpecAccepts minimalAxiomBytes f := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact engineAcceptanceWitness_iff_specAccepts_of_complete
     minimalAxiomBytes label f hSuccess hComplete
 
@@ -1499,7 +1549,7 @@ theorem emptyBytes_specAccepts_to_exists_engineAccepts_of_acceptanceComplete
     (hComplete : EngineAcceptanceComplete emptyBytes label f)
     (hSpec : SpecAccepts emptyBytes f) :
     ∃ start finish, LanguageDefAccepts start finish := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact specAccepts_to_exists_engineAccepts_of_acceptanceComplete
     emptyBytes label f hSuccess hComplete hSpec
 
@@ -1509,7 +1559,9 @@ theorem minimalAxiomBytes_specAccepts_to_exists_engineAccepts_of_acceptanceCompl
     (hComplete : EngineAcceptanceComplete minimalAxiomBytes label f)
     (hSpec : SpecAccepts minimalAxiomBytes f) :
     ∃ start finish, LanguageDefAccepts start finish := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact specAccepts_to_exists_engineAccepts_of_acceptanceComplete
     minimalAxiomBytes label f hSuccess hComplete hSpec
 
@@ -1517,14 +1569,16 @@ theorem minimalAxiomBytes_specAccepts_to_exists_engineAccepts_of_acceptanceCompl
 theorem emptyBytes_engineAcceptanceWitness_iff_specAccepts
     (label : String) (f : Metamath.Verify.Formula) :
     EngineAcceptanceWitness emptyBytes label f ↔ SpecAccepts emptyBytes f := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact engineAcceptanceWitness_iff_specAccepts emptyBytes label f hSuccess
 
 /-- Fixture parity (honest weak iff): minimal axiom fixture, unconditional. -/
 theorem minimalAxiomBytes_engineAcceptanceWitness_iff_specAccepts
     (label : String) (f : Metamath.Verify.Formula) :
     EngineAcceptanceWitness minimalAxiomBytes label f ↔ SpecAccepts minimalAxiomBytes f := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact engineAcceptanceWitness_iff_specAccepts minimalAxiomBytes label f hSuccess
 
 /-- Fixture parity (honest weak spec -> engine path): empty fixture,
@@ -1533,7 +1587,7 @@ theorem emptyBytes_specAccepts_to_exists_engineAccepts
     (label : String) (f : Metamath.Verify.Formula)
     (hSpec : SpecAccepts emptyBytes f) :
     ∃ start finish, LanguageDefAccepts start finish := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact specAccepts_to_exists_engineAccepts emptyBytes label f hSuccess hSpec
 
 /-- Fixture parity (honest weak spec -> engine path): minimal axiom fixture,
@@ -1542,7 +1596,9 @@ theorem minimalAxiomBytes_specAccepts_to_exists_engineAccepts
     (label : String) (f : Metamath.Verify.Formula)
     (hSpec : SpecAccepts minimalAxiomBytes f) :
     ∃ start finish, LanguageDefAccepts start finish := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact specAccepts_to_exists_engineAccepts minimalAxiomBytes label f hSuccess hSpec
 
 /-- Fixture-level packaged bridge for the empty database case. -/
@@ -1551,7 +1607,7 @@ theorem emptyBytes_metamath_languageDef_bridge
     (EngineAcceptanceWitness emptyBytes label f ↔ ImplAccepts emptyBytes label f) ∧
       (EngineAcceptanceWitness emptyBytes label f ↔ SpecAccepts emptyBytes f) ∧
       (SpecAccepts emptyBytes f → ∃ start finish, LanguageDefAccepts start finish) := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact metamath_languageDef_bridge emptyBytes label f hSuccess
 
 /-- Fixture-level packaged bridge for the minimal-axiom database case. -/
@@ -1560,7 +1616,9 @@ theorem minimalAxiomBytes_metamath_languageDef_bridge
     (EngineAcceptanceWitness minimalAxiomBytes label f ↔ ImplAccepts minimalAxiomBytes label f) ∧
       (EngineAcceptanceWitness minimalAxiomBytes label f ↔ SpecAccepts minimalAxiomBytes f) ∧
       (SpecAccepts minimalAxiomBytes f → ∃ start finish, LanguageDefAccepts start finish) := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact metamath_languageDef_bridge minimalAxiomBytes label f hSuccess
 
 /-- Fixture-level packaged bridge for the empty database case, assuming
@@ -1571,7 +1629,7 @@ theorem emptyBytes_metamath_languageDef_bridge_of_refinedComplete
     (EngineAcceptanceWitness emptyBytes label f ↔ ImplAccepts emptyBytes label f) ∧
       (EngineAcceptanceWitness emptyBytes label f ↔ SpecAccepts emptyBytes f) ∧
       (SpecAccepts emptyBytes f → ∃ start finish, LanguageDefAccepts start finish) := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact metamath_languageDef_bridge_of_refinedComplete emptyBytes label f hSuccess hComplete
 
 /-- Fixture-level packaged bridge for the minimal-axiom database case,
@@ -1582,7 +1640,9 @@ theorem minimalAxiomBytes_metamath_languageDef_bridge_of_refinedComplete
     (EngineAcceptanceWitness minimalAxiomBytes label f ↔ ImplAccepts minimalAxiomBytes label f) ∧
       (EngineAcceptanceWitness minimalAxiomBytes label f ↔ SpecAccepts minimalAxiomBytes f) ∧
       (SpecAccepts minimalAxiomBytes f → ∃ start finish, LanguageDefAccepts start finish) := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact metamath_languageDef_bridge_of_refinedComplete minimalAxiomBytes label f hSuccess hComplete
 
 /-- Fixture-level packaged bridge for the empty database case, assuming
@@ -1593,7 +1653,7 @@ theorem emptyBytes_metamath_languageDef_bridge_of_alignmentComplete
     (EngineAcceptanceWitness emptyBytes label f ↔ ImplAccepts emptyBytes label f) ∧
       (EngineAcceptanceWitness emptyBytes label f ↔ SpecAccepts emptyBytes f) ∧
       (SpecAccepts emptyBytes f → ∃ start finish, LanguageDefAccepts start finish) := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
   exact metamath_languageDef_bridge_of_alignmentComplete emptyBytes label f hSuccess hComplete
 
 /-- Fixture-level packaged bridge for the minimal-axiom database case,
@@ -1604,7 +1664,9 @@ theorem minimalAxiomBytes_metamath_languageDef_bridge_of_alignmentComplete
     (EngineAcceptanceWitness minimalAxiomBytes label f ↔ ImplAccepts minimalAxiomBytes label f) ∧
       (EngineAcceptanceWitness minimalAxiomBytes label f ↔ SpecAccepts minimalAxiomBytes f) ∧
       (SpecAccepts minimalAxiomBytes f → ∃ start finish, LanguageDefAccepts start finish) := by
-  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by native_decide
+  have hSuccess : (checkBytesDB minimalAxiomBytes).error? = none := by
+    rw [minimalAxiomBytes_parsedDB_eq]
+    rfl
   exact metamath_languageDef_bridge_of_alignmentComplete minimalAxiomBytes label f hSuccess hComplete
 
 /-- Fixture-level packaged negative bridge for parse-failing include input. -/

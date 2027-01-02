@@ -1,13 +1,15 @@
-import Mathlib.MeasureTheory.OuterMeasure.OfFunction
-import Mathlib.MeasureTheory.Measure.Basic
-import Mathlib.MeasureTheory.Measure.Continuity
-import Mathlib.MeasureTheory.Measure.OuterMeasure
-import Mathlib.MeasureTheory.Measure.Module
-import Mathlib.MeasureTheory.Measure.CompleteLattice
-import Mathlib.MeasureTheory.Measure.Sum
-import Mathlib.MeasureTheory.Measure.Filter
-import Mathlib.MeasureTheory.Measure.Interval
-import Mettapedia.UniversalAI.SolomonoffPrior
+module
+
+public import Mathlib.MeasureTheory.OuterMeasure.OfFunction
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mettapedia.UniversalAI.SolomonoffPrior
 
 /-!
 # Solomonoff Prior as a Measure
@@ -42,6 +44,8 @@ We construct:
 - Hutter (2005): "Universal Artificial Intelligence"
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SolomonoffMeasure
 
@@ -365,7 +369,7 @@ theorem noLeakageAtCylindersLaw_totalOutputProgramMeasure
           ENNReal.ofReal ((2 : ℝ) ^ (-(p.length : ℤ))) *
             (MeasureTheory.Measure.dirac (totalOutputStream U programs htot p)
               (InfBinString.Cylinder x))) := by
-        simp [MeasureTheory.Measure.smul_apply, smul_eq_mul]
+        simp [smul_eq_mul]
     _ = Finset.sum programs (fun p =>
           ENNReal.ofReal ((2 : ℝ) ^ (-(p.length : ℤ))) *
             (if U.produces p x then (1 : ℝ≥0∞) else 0)) := by

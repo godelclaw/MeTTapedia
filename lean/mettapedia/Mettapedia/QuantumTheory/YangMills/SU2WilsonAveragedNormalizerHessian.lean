@@ -724,7 +724,7 @@ theorem normalizer_step_second_bound {n : ℕ} (U : ℝ → Link 4 (doubleIndex 
   have hf (l : Link 4 n) : ∀ᶠt : ℝ in 𝓝 (0:ℝ),DifferentiableAt ℝ (f l) t := by
     filter_upwards [(hM l).continuous.continuousAt.eventually_ne (hn l)] with t ht
     exact ((hasDerivAt_radialRemainder s ‖mean (U t) l‖).comp t
-      (SU2WilsonAveragedHessian.hasDerivAt_norm
+      (h := fun r => ‖mean (U r) l‖) (SU2WilsonAveragedHessian.hasDerivAt_norm
         ((hM l).differentiable (by norm_num)).differentiableAt.hasDerivAt ht)).differentiableAt
   have hd (l : Link 4 n) : HasDerivAt (deriv (f l)) (deriv (deriv (f l)) 0) 0:=by
     exact (radialRemainder_curve_second ((hM l).contDiffAt.norm ℝ (hn l)) s).differentiableAt.hasDerivAt

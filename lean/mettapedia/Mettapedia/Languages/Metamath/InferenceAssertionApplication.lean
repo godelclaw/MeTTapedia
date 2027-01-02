@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceProjectionSideConservativity
-import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
-import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjectionSideConservativity
+public import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+public import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+
+@[expose] public section
 
 /-!
 # Independent Metamath assertion-application semantics
@@ -19,6 +23,7 @@ them and does not discuss runtime `stepNormal`.
 namespace Mettapedia.Languages.Metamath.InferenceProjection.AssertionApplication
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
+open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.Languages.Metamath.MMLean4Bridge
 open Mettapedia.Languages.Metamath.InferenceEncoding
@@ -170,7 +175,7 @@ private theorem length_eraseDups_le {alpha : Type} [BEq alpha]
     values.eraseDups.length ≤ values.length := by
   induction hlength : values.length using Nat.strong_induction_on
       generalizing values with
-  | h size ih =>
+  | ind size ih =>
       cases values with
       | nil => simp
       | cons value values =>
@@ -237,32 +242,32 @@ private theorem find?_eq_some_of_mem_of_map_eraseDups_length_eq
         simp [hheadNe, ih htailUnique hmem]
 
 private theorem lookupRule?_eq_some_of_mem
-    (presentation : ValidatedPresentation) {rule : RuleSchema}
+    (presentation : ValidatedCalculusLanguageDef) {rule : RuleSchema}
     (hmem : rule ∈ presentation.1.rules) :
     presentation.1.lookupRule? rule.id = some rule := by
   have hvalid := presentation.2
-  simp only [Presentation.isValidV2, Presentation.isValidV1,
+  simp only [CalculusLanguageDef.isValid, CalculusLanguageDef.hasValidLocalRules,
     Bool.and_eq_true, beq_iff_eq] at hvalid
   have hunique :
       (presentation.1.rules.map RuleSchema.id).eraseDups.length =
         presentation.1.rules.length := by
-    simpa [Presentation.ruleIds] using hvalid.1.1.1.2
-  simpa [Presentation.lookupRule?] using
+    simpa [CalculusLanguageDef.ruleIds] using hvalid.1.1.1.2
+  simpa [CalculusLanguageDef.lookupRule?] using
     find?_eq_some_of_mem_of_map_eraseDups_length_eq
       RuleSchema.id presentation.1.rules rule hunique hmem
 
 /-- Assertion membership in an exact successful projection determines the
 schema selected by the assertion label. -/
 theorem lookup_assertionRule_of_projection
-    (projection : PrefixProjection) (target : ValidatedPresentation)
+    (projection : PrefixProjection) (target : ValidatedCalculusLanguageDef)
     (hprojection :
-      presentationOfProjection? projection = some target.1)
+      calculusLanguageDefOfProjection? projection = some target.1)
     {assertion : AssertionView} (hassertion : assertion ∈ projection.assertions) :
     target.1.lookupRule? ⟨assertion.label⟩ =
       some (assertionRule projection.callerFrame assertion) := by
   have hmem :
       assertionRule projection.callerFrame assertion ∈ target.1.rules := by
-    rw [rules_eq_of_presentationOfProjection?_eq_some
+    rw [rules_eq_of_calculusLanguageDefOfProjection?_eq_some
       projection target.1 hprojection]
     apply List.mem_append.mpr
     apply Or.inr
@@ -276,7 +281,7 @@ theorem lookup_assertionRule_of_projection
   exact lookupRule?_eq_some_of_mem target hmem
 
 private theorem assertionRuleFormalNames_nodup_of_lookup
-    (target : ValidatedPresentation) (callerFrame : RuntimeFrame)
+    (target : ValidatedCalculusLanguageDef) (callerFrame : RuntimeFrame)
     (assertion : AssertionView)
     (hlookup :
       target.1.lookupRule? ⟨assertion.label⟩ =
@@ -284,7 +289,7 @@ private theorem assertionRuleFormalNames_nodup_of_lookup
     ((assertionRule callerFrame assertion).metavariables.map Prod.fst).Nodup := by
   have hvalidIn := rule_isValidIn_of_lookup target hlookup
   have hvalidV1 :
-      RuleSchema.isValidV1 (assertionRule callerFrame assertion) = true := by
+      RuleSchema.isLocallyValid (assertionRule callerFrame assertion) = true := by
     simp only [RuleSchema.isValidIn, Bool.and_eq_true] at hvalidIn
     exact hvalidIn.1
   have hunique :
@@ -292,7 +297,7 @@ private theorem assertionRuleFormalNames_nodup_of_lookup
           (assertionRule callerFrame assertion)).eraseDups).length =
         (RuleSchema.metavariableNames
           (assertionRule callerFrame assertion)).length := by
-    simp only [RuleSchema.isValidV1, Bool.and_eq_true, beq_iff_eq] at hvalidV1
+    simp only [RuleSchema.isLocallyValid, Bool.and_eq_true, beq_iff_eq] at hvalidV1
     exact hvalidV1.1.1.1.1.1.2
   have hnames :
       (RuleSchema.metavariableNames
@@ -301,7 +306,7 @@ private theorem assertionRuleFormalNames_nodup_of_lookup
   simpa [RuleSchema.metavariableNames] using hnames
 
 private theorem assertionHypothesisFormalNames_nodup_of_lookup
-    (target : ValidatedPresentation) (callerFrame : RuntimeFrame)
+    (target : ValidatedCalculusLanguageDef) (callerFrame : RuntimeFrame)
     (assertion : AssertionView)
     (hlookup :
       target.1.lookupRule? ⟨assertion.label⟩ =
@@ -322,6 +327,24 @@ private theorem assertionHypothesisFormalNames_nodup_of_lookup
 
 /-! ## Exact assertion-schema instantiation -/
 
+/-- An item property lifts through the original ordered list encoding
+when the empty carrier and constructor preserve it. -/
+private theorem encodeListWith_preserves {A : Type} (P : Pattern → Prop)
+    (encode : A → Pattern) (nil : P Builder.nil)
+    (cons : ∀ head tail, P head → P tail → P (Builder.cons head tail))
+    (item : ∀ x, P (encode x)) (values : List A) : P (encodeListWith encode values) := by
+  induction values with
+  | nil => exact nil
+  | cons value rest ih => exact cons _ _ (item value) ih
+
+private theorem encodeListWith_ground {A : Type} (depth : Nat) (encode : A → Pattern)
+    (item : ∀ x, (encode x).isGroundAt depth = true) (values : List A) :
+    (encodeListWith encode values).isGroundAt depth = true := by
+  apply encodeListWith_preserves (fun p => p.isGroundAt depth = true) encode _ _ item
+  · rfl
+  · intro head tail headGround tailGround
+    simp [Builder.cons, Pattern.isGroundAt, Pattern.isGroundListAt, headGround, tailGround]
+
 @[simp] private theorem encodeSym_isGroundAt (depth : Nat)
     (symbol : RuntimeSym) :
     (encodeSym symbol).isGroundAt depth = true := by
@@ -329,25 +352,6 @@ private theorem assertionHypothesisFormalNames_nodup_of_lookup
     simp [encodeSym, encodeString, Builder.constSym, Builder.varSym,
       Builder.encodedString, Builder.rawString, Pattern.isGroundAt,
       Pattern.isGroundListAt]
-
-@[simp] private theorem formulaBodyPattern_isGroundAt (depth : Nat)
-    (formula : ConstantHeadedFormula) :
-    (formulaBodyPattern formula).isGroundAt depth = true := by
-  rcases formula with ⟨typecode, body⟩
-  induction body with
-  | nil =>
-      simp [formulaBodyPattern, encodeListWith, Builder.nil,
-        Pattern.isGroundAt, Pattern.isGroundListAt]
-  | cons symbol body ih =>
-      simp [formulaBodyPattern, encodeListWith, Builder.cons,
-        Pattern.isGroundAt, Pattern.isGroundListAt]
-
-@[simp] private theorem encodeFormula_isGroundAt (depth : Nat)
-    (formula : ConstantHeadedFormula) :
-    (encodeFormula formula).isGroundAt depth = true := by
-  rcases formula with ⟨typecode, body⟩
-  simp [encodeFormula, Builder.formula, Pattern.isGroundAt,
-    Pattern.isGroundListAt]
 
 @[simp] private theorem encodeString_isGroundAt (depth : Nat)
     (value : String) :
@@ -362,13 +366,25 @@ private theorem assertionHypothesisFormalNames_nodup_of_lookup
   simp [encodeDVPair, Builder.dvPair, Pattern.isGroundAt,
     Pattern.isGroundListAt]
 
-set_option backward.isDefEq.respectTransparency.types false in
+@[simp] private theorem formulaBodyPattern_isGroundAt (depth : Nat)
+    (formula : ConstantHeadedFormula) :
+    (formulaBodyPattern formula).isGroundAt depth = true :=
+  encodeListWith_ground depth encodeSym (encodeSym_isGroundAt depth) formula.body
+
+@[simp] private theorem encodeFormula_isGroundAt (depth : Nat)
+    (formula : ConstantHeadedFormula) :
+    (encodeFormula formula).isGroundAt depth = true := by
+  have bodyGround := formulaBodyPattern_isGroundAt depth formula
+  simpa only [encodeFormula, Builder.formula, Pattern.isGroundAt, Pattern.isGroundListAt,
+    encodeString_isGroundAt, Bool.true_and, Bool.and_true, formulaBodyPattern] using bodyGround
+
 @[simp] private theorem encodeFrame_isGroundAt (depth : Nat)
     (frame : RuntimeFrame) :
     (encodeFrame frame).isGroundAt depth = true := by
   rcases frame with ⟨dj, hyps⟩
-  simp [encodeFrame, Builder.frame, Pattern.isGroundAt,
-    Pattern.isGroundListAt]
+  have djGround := encodeListWith_ground depth encodeDVPair (encodeDVPair_isGroundAt depth) dj.toList
+  have hypsGround := encodeListWith_ground depth encodeString (encodeString_isGroundAt depth) hyps.toList
+  simp [encodeFrame, Builder.frame, Pattern.isGroundAt, Pattern.isGroundListAt, djGround, hypsGround]
 
 @[simp] private theorem encodeSym_hasCanonicalBinderMetadata
     (symbol : RuntimeSym) :
@@ -382,16 +398,12 @@ set_option backward.isDefEq.respectTransparency.types false in
 @[simp] private theorem formulaBodyPattern_hasCanonicalBinderMetadata
     (formula : ConstantHeadedFormula) :
     (formulaBodyPattern formula).hasCanonicalBinderMetadata = true := by
-  rcases formula with ⟨typecode, body⟩
-  induction body with
-  | nil =>
-      simp [formulaBodyPattern, encodeListWith, Builder.nil,
-        Pattern.hasCanonicalBinderMetadata,
-        Pattern.hasCanonicalBinderMetadataList]
-  | cons symbol body ih =>
-      simp [formulaBodyPattern, encodeListWith, Builder.cons,
-        Pattern.hasCanonicalBinderMetadata,
-        Pattern.hasCanonicalBinderMetadataList]
+  apply encodeListWith_preserves (fun p => p.hasCanonicalBinderMetadata = true)
+    encodeSym _ _ encodeSym_hasCanonicalBinderMetadata
+  · rfl
+  · intro head tail headMetadata tailMetadata
+    simp [Builder.cons, Pattern.hasCanonicalBinderMetadata,
+      Pattern.hasCanonicalBinderMetadataList, headMetadata, tailMetadata]
 
 private theorem assertionRule_argumentsValid_from_instances
     {hypotheses : List HypothesisView}
@@ -832,13 +844,11 @@ private theorem instantiate_assertionHypothesisProvesFrom_from_instances
           (argument := formulaBodyPattern actual)
       have htailFull := hweaken.trans (by
         simpa [instantiateSchemas?] using htail)
+      simp only [formulaBodyPattern] at htailFull
       simp [instantiateSchemas?, instantiateSchemasAt?, instantiateSchemaAt?,
         lookupArgumentAt?, proves, Builder.formula, encodeString,
         formulaBodyPattern, encodeFormula, typecode_eq,
-        assertionProvesPremises]
-      simpa [instantiateSchemas?, formulaBodyPattern,
-        assertionProvesPremises, proves, encodeFormula, encodeString]
-        using htailFull
+        assertionProvesPremises, htailFull]
   | @essential label formula actual hypotheses actuals substitution
       typecode_eq tail ih =>
       rw [show assertionHypothesisFormalsFrom index
@@ -870,13 +880,11 @@ private theorem instantiate_assertionHypothesisProvesFrom_from_instances
           (argument := formulaBodyPattern actual)
       have htailFull := hweaken.trans (by
         simpa [instantiateSchemas?] using htail)
+      simp only [formulaBodyPattern] at htailFull
       simp [instantiateSchemas?, instantiateSchemasAt?, instantiateSchemaAt?,
         lookupArgumentAt?, proves, Builder.formula, encodeString,
         formulaBodyPattern, encodeFormula, typecode_eq,
-        assertionProvesPremises]
-      simpa [instantiateSchemas?, formulaBodyPattern,
-        assertionProvesPremises, proves, encodeFormula, encodeString]
-        using htailFull
+        assertionProvesPremises, htailFull]
 
 /-! The next evidence records only instantiation of the ordered hypothesis-body
 metavariables.  It is internal plumbing for the essential side schemas; it is
@@ -1217,11 +1225,11 @@ private theorem instantiate_assertionBindingsList_from_instances
           (argument := formulaBodyPattern actual)
       have htailFull := hweaken.trans (by
         simpa [instantiateSchema?] using htail)
+      simp only [formulaBodyPattern] at htailFull
       simp [instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?,
         lookupArgumentAt?, encodeListWith, encodeBinding, Builder.cons,
         Builder.binding, Builder.formula, encodeString, formulaBodyPattern,
-        encodeFormula, typecode_eq]
-      simpa [formulaBodyPattern] using htailFull
+        encodeFormula, typecode_eq, htailFull]
   | @essential label formula actual hypotheses actuals substitution
       typecode_eq tail ih =>
       rw [show assertionHypothesisFormalsFrom index
@@ -1264,15 +1272,16 @@ private theorem instantiate_assertionSubstitution_from_instances
       some (encodeSubstitution substitution) := by
   have hbindings := instantiate_assertionBindingsList_from_instances
     instances index result hformals
-  simpa [instantiateSchema?, Builder.substitution, encodeSubstitution,
-    instantiateSchemaAt?, instantiateSchemasAt?] using hbindings
+  simp only [instantiateSchema?] at hbindings
+  simp [instantiateSchema?, Builder.substitution, encodeSubstitution,
+    instantiateSchemaAt?, instantiateSchemasAt?, hbindings]
 
 /-- Exact forward local application: the generated schema consumes the
 ordered hypothesis bodies and conclusion body, and produces precisely the
 canonical ordered premise vector. -/
 theorem assertionRuleApplication_of_instances
-    (projection : PrefixProjection) (target : ValidatedPresentation)
-    (hprojection : presentationOfProjection? projection = some target.1)
+    (projection : PrefixProjection) (target : ValidatedCalculusLanguageDef)
+    (hprojection : calculusLanguageDefOfProjection? projection = some target.1)
     {assertion : AssertionView}
     (hassertion : assertion ∈ projection.assertions)
     {actuals : List ConstantHeadedFormula}
@@ -1486,8 +1495,8 @@ private theorem argumentsValidAt_length_eq_local
           simp [ih hvalid.2]
 
 private theorem assertionRuleApplication_length
-    (projection : PrefixProjection) (target : ValidatedPresentation)
-    (hprojection : presentationOfProjection? projection = some target.1)
+    (projection : PrefixProjection) (target : ValidatedCalculusLanguageDef)
+    (hprojection : calculusLanguageDefOfProjection? projection = some target.1)
     {assertion : AssertionView}
     (hassertion : assertion ∈ projection.assertions)
     {actuals : List ConstantHeadedFormula}
@@ -1563,8 +1572,8 @@ private theorem applySubst_left_injective
 /-- The local generated-rule application carries exactly the independently
 defined mandatory-hypothesis instances and the assertion result typecode. -/
 theorem assertionRuleApplication_iff_instances
-    (projection : PrefixProjection) (target : ValidatedPresentation)
-    (hprojection : presentationOfProjection? projection = some target.1)
+    (projection : PrefixProjection) (target : ValidatedCalculusLanguageDef)
+    (hprojection : calculusLanguageDefOfProjection? projection = some target.1)
     {assertion : AssertionView}
     (hassertion : assertion ∈ projection.assertions)
     {actuals : List ConstantHeadedFormula}
@@ -1654,14 +1663,14 @@ theorem assertionRuleApplication_iff_instances
 
 /-- Ordered derivations of precisely the essential-hypothesis substitution
 judgments.  The list index records both order and exact formulas. -/
-structure EssentialPremiseEvidence (target : ValidatedPresentation)
+structure EssentialPremiseEvidence (target : ValidatedCalculusLanguageDef)
     (substitution : FiniteSubstitution) (hypotheses : List HypothesisView)
     (actuals : List ConstantHeadedFormula) : Type where
   derivations : DerivationList target
     (assertionEssentialPremises substitution hypotheses actuals)
 
 def EssentialPremiseEvidence.toDerivationList
-    {target : ValidatedPresentation} {substitution : FiniteSubstitution}
+    {target : ValidatedCalculusLanguageDef} {substitution : FiniteSubstitution}
     {hypotheses : List HypothesisView}
     {actuals : List ConstantHeadedFormula}
     (evidence : EssentialPremiseEvidence target substitution
@@ -1671,7 +1680,7 @@ def EssentialPremiseEvidence.toDerivationList
   evidence.derivations
 
 def EssentialPremiseEvidence.ofDerivationList
-    {target : ValidatedPresentation} {substitution : FiniteSubstitution}
+    {target : ValidatedCalculusLanguageDef} {substitution : FiniteSubstitution}
     {hypotheses : List HypothesisView}
     {actuals : List ConstantHeadedFormula}
     (derivations : DerivationList target
@@ -1680,7 +1689,7 @@ def EssentialPremiseEvidence.ofDerivationList
   ⟨derivations⟩
 
 @[simp] theorem EssentialPremiseEvidence.to_of
-    {target : ValidatedPresentation} {substitution : FiniteSubstitution}
+    {target : ValidatedCalculusLanguageDef} {substitution : FiniteSubstitution}
     {hypotheses : List HypothesisView}
     {actuals : List ConstantHeadedFormula}
     (derivations : DerivationList target
@@ -1689,7 +1698,7 @@ def EssentialPremiseEvidence.ofDerivationList
       derivations := rfl
 
 @[simp] theorem EssentialPremiseEvidence.of_to
-    {target : ValidatedPresentation} {substitution : FiniteSubstitution}
+    {target : ValidatedCalculusLanguageDef} {substitution : FiniteSubstitution}
     {hypotheses : List HypothesisView}
     {actuals : List ConstantHeadedFormula}
     (evidence : EssentialPremiseEvidence target substitution
@@ -1700,7 +1709,7 @@ def EssentialPremiseEvidence.ofDerivationList
   rfl
 
 /-- Concatenate ordered derivation vectors without changing any tree. -/
-def appendDerivationLists {presentation : ValidatedPresentation}
+def appendDerivationLists {presentation : ValidatedCalculusLanguageDef}
     {left right : List Pattern} :
     DerivationList presentation left →
       DerivationList presentation right →
@@ -1710,7 +1719,7 @@ def appendDerivationLists {presentation : ValidatedPresentation}
       .cons head (appendDerivationLists tail rightDerivations)
 
 /-- Split an indexed derivation vector at an exact list prefix. -/
-def splitDerivationLists {presentation : ValidatedPresentation}
+def splitDerivationLists {presentation : ValidatedCalculusLanguageDef}
     : (left right : List Pattern) →
       DerivationList presentation (left ++ right) →
         DerivationList presentation left ×
@@ -1721,7 +1730,7 @@ def splitDerivationLists {presentation : ValidatedPresentation}
       ⟨.cons head split.1, split.2⟩
 
 @[simp] theorem splitDerivationLists_append
-    {presentation : ValidatedPresentation}
+    {presentation : ValidatedCalculusLanguageDef}
     {left right : List Pattern}
     (leftDerivations : DerivationList presentation left)
     (rightDerivations : DerivationList presentation right) :
@@ -1738,7 +1747,7 @@ def splitDerivationLists {presentation : ValidatedPresentation}
           simp [appendDerivationLists, splitDerivationLists, ih]
 
 @[simp] theorem appendDerivationLists_split
-    {presentation : ValidatedPresentation}
+    {presentation : ValidatedCalculusLanguageDef}
     (left right : List Pattern)
     (derivations : DerivationList presentation (left ++ right)) :
     appendDerivationLists
@@ -1755,7 +1764,7 @@ def splitDerivationLists {presentation : ValidatedPresentation}
 /-- All side-condition evidence carried by one generated assertion node.
 The three fields retain the essential prefix, DV check, and final result check
 as distinct proof-relevant data. -/
-structure AssertionSideEvidence (target : ValidatedPresentation)
+structure AssertionSideEvidence (target : ValidatedCalculusLanguageDef)
     (substitution : FiniteSubstitution) (callerFrame : RuntimeFrame)
     (assertion : AssertionView) (actuals : List ConstantHeadedFormula)
     (result : ConstantHeadedFormula) : Type where
@@ -1769,7 +1778,7 @@ structure AssertionSideEvidence (target : ValidatedPresentation)
       (encodeFormula assertion.formula) (encodeFormula result))
 
 def AssertionSideEvidence.toDerivationList
-    {target : ValidatedPresentation} {substitution : FiniteSubstitution}
+    {target : ValidatedCalculusLanguageDef} {substitution : FiniteSubstitution}
     {callerFrame : RuntimeFrame} {assertion : AssertionView}
     {actuals : List ConstantHeadedFormula}
     {result : ConstantHeadedFormula}
@@ -1788,7 +1797,7 @@ def AssertionSideEvidence.toDerivationList
     (.cons evidence.dv (.cons evidence.result .nil))
 
 def AssertionSideEvidence.ofDerivationList
-    {target : ValidatedPresentation} {substitution : FiniteSubstitution}
+    {target : ValidatedCalculusLanguageDef} {substitution : FiniteSubstitution}
     {callerFrame : RuntimeFrame} {assertion : AssertionView}
     {actuals : List ConstantHeadedFormula}
     {result : ConstantHeadedFormula}
@@ -1828,8 +1837,8 @@ private theorem dvOK_isSideJudgment_local
   simp [IsSideJudgment, dvOK, reservedJudgmentHeads]
 
 private theorem applySubst_projection_derivation_iff_semantics
-    (projection : PrefixProjection) (target : ValidatedPresentation)
-    (hprojection : presentationOfProjection? projection = some target.1)
+    (projection : PrefixProjection) (target : ValidatedCalculusLanguageDef)
+    (hprojection : calculusLanguageDefOfProjection? projection = some target.1)
     (substitution : FiniteSubstitution)
     (source result : ConstantHeadedFormula) :
     Nonempty (Derivation target
@@ -1841,8 +1850,8 @@ private theorem applySubst_projection_derivation_iff_semantics
     (applySubst_derivation_iff substitution source result)
 
 private theorem dvOK_projection_derivation_iff_semantics
-    (projection : PrefixProjection) (target : ValidatedPresentation)
-    (hprojection : presentationOfProjection? projection = some target.1)
+    (projection : PrefixProjection) (target : ValidatedCalculusLanguageDef)
+    (hprojection : calculusLanguageDefOfProjection? projection = some target.1)
     (substitution : FiniteSubstitution)
     (callerFrame calleeFrame : RuntimeFrame) :
     Nonempty (Derivation target
@@ -1854,8 +1863,8 @@ private theorem dvOK_projection_derivation_iff_semantics
     (dvOK_derivation_iff substitution callerFrame calleeFrame)
 
 private theorem essentialEvidence_nonempty_iff_matches
-    (projection : PrefixProjection) (target : ValidatedPresentation)
-    (hprojection : presentationOfProjection? projection = some target.1)
+    (projection : PrefixProjection) (target : ValidatedCalculusLanguageDef)
+    (hprojection : calculusLanguageDefOfProjection? projection = some target.1)
     {hypotheses : List HypothesisView}
     {actuals : List ConstantHeadedFormula}
     {instanceSubstitution substitution : FiniteSubstitution}
@@ -1899,8 +1908,8 @@ private theorem essentialEvidence_nonempty_iff_matches
         exact ⟨⟨.cons head tailDerivations⟩⟩
 
 theorem assertionSideEvidence_nonempty_iff_semantics
-    (projection : PrefixProjection) (target : ValidatedPresentation)
-    (hprojection : presentationOfProjection? projection = some target.1)
+    (projection : PrefixProjection) (target : ValidatedCalculusLanguageDef)
+    (hprojection : calculusLanguageDefOfProjection? projection = some target.1)
     {assertion : AssertionView}
     {actuals : List ConstantHeadedFormula}
     {substitution : FiniteSubstitution}
@@ -1940,7 +1949,7 @@ theorem assertionSideEvidence_nonempty_iff_semantics
 and only its side premises.  Leading `Proves` premise derivations are
 deliberately absent and must be supplied by the caller during assembly. -/
 structure GeneratedAssertionNode (projection : PrefixProjection)
-    (target : ValidatedPresentation) (assertion : AssertionView)
+    (target : ValidatedCalculusLanguageDef) (assertion : AssertionView)
     (actuals : List ConstantHeadedFormula)
     (result : ConstantHeadedFormula)
     (substitution : FiniteSubstitution) : Type where
@@ -1956,7 +1965,7 @@ structure GeneratedAssertionNode (projection : PrefixProjection)
 proofs of every `Proves` premise.  This is the explicit recursive-proof
 boundary: a local generated node never fabricates those witnesses. -/
 def GeneratedAssertionNode.assemble
-    {projection : PrefixProjection} {target : ValidatedPresentation}
+    {projection : PrefixProjection} {target : ValidatedCalculusLanguageDef}
     {assertion : AssertionView}
     {actuals : List ConstantHeadedFormula}
     {result : ConstantHeadedFormula}
@@ -1978,8 +1987,8 @@ the independent assertion-application semantics.  This theorem concerns one
 local generated rule node, not arbitrary `Proves` derivations and not runtime
 reduction. -/
 theorem generatedAssertionNode_nonempty_iff_semantics
-    (projection : PrefixProjection) (target : ValidatedPresentation)
-    (hprojection : presentationOfProjection? projection = some target.1)
+    (projection : PrefixProjection) (target : ValidatedCalculusLanguageDef)
+    (hprojection : calculusLanguageDefOfProjection? projection = some target.1)
     {assertion : AssertionView}
     (hassertion : assertion ∈ projection.assertions)
     (actuals : List ConstantHeadedFormula)

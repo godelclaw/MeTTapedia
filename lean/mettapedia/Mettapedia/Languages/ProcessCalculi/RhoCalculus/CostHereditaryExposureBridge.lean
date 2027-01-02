@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderExposure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticCollapseExposure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderExposure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticCollapseExposure
 
 /-!
 # Leaf-partner normal forms for the collapsing-leaf routes
@@ -12,6 +14,9 @@ that same variable and carries no residual content.
 Consequently each variable route is *equivalent* to a statement about the
 collapsed static node alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
@@ -109,7 +114,7 @@ theorem rho_bvar_lookup_of_tree
     {index : Nat} {type : TypeExpr}
     (tree : CostRegionTree rhoCIGSLT targetFree available outer (.bvar index)
       type) :
-    (available ++ outer)[index]? = some type := by
+    getElem? (available ++ outer) index = some type := by
   cases tree.structuralRootView tree.rootIsStatic_eq_false_of_bvar with
   | bvar lookup => exact lookup
 

@@ -26,8 +26,8 @@ theorem tree_gauge (hr : Surrounds a b R) (hx : x ∈ outside a b R)
     (U : Field Site G) (g : Site → G) :
     tree (outside a b R) b (gauge basis g U) x =
       g b * tree (outside a b R) b U x * (g x)⁻¹ := by
-  induction hnx : height x b using Nat.strong_induction_on generalizing x with
-  | h n ih =>
+  induction hnx : height x b using Nat.strongRecOn generalizing x with
+  | ind n ih =>
     by_cases h : x = b
     · simp [h,tree_root]
     obtain ⟨j,hj,hstep⟩ := tree_parent hr hx h

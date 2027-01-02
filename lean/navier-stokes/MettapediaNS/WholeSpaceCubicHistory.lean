@@ -52,7 +52,7 @@ theorem cubicMass_le_quartic (A : SmoothL2Field Space) :
   have h6 := memLp_six A.field A.smooth A.memLp A.derivative.memLp
   have hcs := NavierStokes.R3EnergyNorms.integral_mul_le A.memLp.norm
     (square_memLp A.memLp h6) (fun _ ↦ norm_nonneg _) (fun _ ↦ sq_nonneg _)
-  rw [lpNorm_norm A.memLp.1, ← norm_four_sq A.memLp h6, field_lpNorm] at hcs
+  rw [lpNorm_norm A.memLp.aestronglyMeasurable, ← norm_four_sq A.memLp h6, field_lpNorm] at hcs
   have hleft : (∫ x, ‖A.field x‖ * ‖A.field x‖ ^ 2) = cubicMass A := by
     unfold cubicMass
     congr 1

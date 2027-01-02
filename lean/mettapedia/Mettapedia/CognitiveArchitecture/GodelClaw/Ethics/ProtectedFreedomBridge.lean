@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.ProtectedFreedom
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
+module
+
+public import Mettapedia.Enactive.ProtectedFreedom
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
 
 /-!
 # Dynamic individuation as protected-family transport
@@ -15,6 +17,9 @@ does not infer current executable authority from world-model agreement.
 Those are separate obligations in `Enactive.ProtectedFreedom`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.ProtectedFreedomBridge
@@ -29,7 +34,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteUniqueness.ClassicalInfiniteGroundMLNSp
 open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicOntologyGrowth
 open Mettapedia.Logic.MarkovLogicDynamicIndividuation
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open Mettapedia.UniversalAI.GodelMachine

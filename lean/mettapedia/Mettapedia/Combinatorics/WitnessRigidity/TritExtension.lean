@@ -140,8 +140,8 @@ theorem covered [Nonempty ι] {lists : ℕ → List ℕ}
     (nil : 0 ∈ lists 0) (ok : ∀ n, 1 ≤ n → n < 8 → Level lists n)
     (q : Quadratic f A) (lf : Light f) (sz : (vertices A).card = n) (le : n ≤ 8) :
     Listed n (lists n) f := by
-  induction n using Nat.strong_induction_on generalizing f A with
-  | h n ih =>
+  induction n using Nat.strongRecOn generalizing f A with
+  | ind n ih =>
     cases n with
     | zero =>
       let v : Frame ι := ⟨fun _ => Classical.arbitrary _,fun _ => 1,fun _ => one_ne_zero⟩

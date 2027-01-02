@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
-import Mettapedia.Computability.PNP.V13ConditionalClash
-import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
+public import Mettapedia.Computability.PNP.V13ConditionalClash
+public import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
+
+@[expose] public section
 
 /-!
 # PNP v15 legacy real-ensemble staging spine
@@ -3615,12 +3619,18 @@ noncomputable def ofNoTargetRowsPublicCoordinateCDENFComponents
     (v13RealLinearNoTargetRows_publicCoordinate_admissible
       i₀ coordinate hm.out)
 
+section LegacyEndpointContext1
+
+variable
+    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
+    (coordinate : V13RealLinearPublicCoordinate m)
+
+include m i₀ hm coordinate
+
 /-- The real no-target-rows CD-ENF mechanical constructor transfers the
 `singleMessage` structural field from the checked no-target-rows public
 surface. -/
 theorem ofNoTargetRowsPublicCoordinateCDENFComponents_singleMessage
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
     {Transcript : Type z} [DecidableEq Transcript]
     {Pair : Type a} [Fintype Pair]
@@ -3668,8 +3678,6 @@ theorem ofNoTargetRowsPublicCoordinateCDENFComponents_singleMessage
 construction obligation.  This does not derive hidden-gauge product from
 CD-ENF or the no-target-rows public surface. -/
 theorem ofNoTargetRowsPublicCoordinateCDENFComponents_gaugePredicateTotal
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
     {Transcript : Type z} [DecidableEq Transcript]
     {Pair : Type a} [Fintype Pair]
@@ -3715,8 +3723,6 @@ theorem ofNoTargetRowsPublicCoordinateCDENFComponents_gaugePredicateTotal
 surface.  This is a field-transfer theorem for the construction itself, not an
 endpoint wrapper. -/
 theorem ofNoTargetRowsPublicCoordinateCDENFComponents_noPublicTargetTags
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
     {Transcript : Type z} [DecidableEq Transcript]
     {Pair : Type a} [Fintype Pair]
@@ -3764,8 +3770,6 @@ theorem ofNoTargetRowsPublicCoordinateCDENFComponents_noPublicTargetTags
 `admissibleHistories` structural field from the checked public-coordinate
 history field. -/
 theorem ofNoTargetRowsPublicCoordinateCDENFComponents_admissibleHistories
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
     {Transcript : Type z} [DecidableEq Transcript]
     {Pair : Type a} [Fintype Pair]
@@ -3813,8 +3817,6 @@ theorem ofNoTargetRowsPublicCoordinateCDENFComponents_admissibleHistories
 /-- The real no-target-rows CD-ENF mechanical constructor transfers the
 `atomCompleteness` structural field from the generic CD-ENF semantics theorem. -/
 theorem ofNoTargetRowsPublicCoordinateCDENFComponents_atomCompleteness
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
     {Transcript : Type z} [DecidableEq Transcript]
     {Pair : Type a} [Fintype Pair]
@@ -3859,8 +3861,6 @@ theorem ofNoTargetRowsPublicCoordinateCDENFComponents_atomCompleteness
 /-- The real no-target-rows CD-ENF mechanical constructor transfers the
 `gaugeFaithfulness` structural field from the generic CD-ENF semantics theorem. -/
 theorem ofNoTargetRowsPublicCoordinateCDENFComponents_gaugeFaithfulness
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
     {Transcript : Type z} [DecidableEq Transcript]
     {Pair : Type a} [Fintype Pair]
@@ -3902,6 +3902,8 @@ theorem ofNoTargetRowsPublicCoordinateCDENFComponents_gaugeFaithfulness
   simpa [ofNoTargetRowsPublicCoordinateCDENFComponents,
     ofCDENFComponents] using
     realM4_gaugeFaithfulness_of_CDENF semantics
+
+end LegacyEndpointContext1
 
 /-- Fill the real mechanical interface with the three analytic frontier
 fields.  This is the exact point where safe-QSSM, bounded gauge incidence, and
@@ -4684,6 +4686,22 @@ def parameterRecordExplicitPNP
 
 end RealM4EndgameMechanicalData
 
+section LegacyEndpointContext2
+
+variable
+    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
+    {Public : Type v} {Neutral : Type w} {Safe : Type x}
+    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
+    {Pair : Type a} [Fintype Pair]
+    {Stage : Type b} {Branch : Type c}
+    {HistoryAtom : Type d} {Pivot : Type e}
+    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
+    {PublicLock : Type g} {Quotient : Type h}
+    {LockAux : Type i} {Message : Type j}
+    {CNFPublic : Type k}
+
+include Omega Public Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton PublicLock Quotient LockAux Message CNFPublic
+
 /--
 Real-ensemble conditional endgame staging theorem.  Given a construction
 certificate for the real mechanical interface/lower framework, the explicit
@@ -4694,17 +4712,7 @@ This is not a proof of `P != NP`, and it does not yet construct the manuscript
 M4 ensemble.  It records the wiring that will become the top-level theorem
 once the construction certificate is supplied by real M4 proofs.
 -/
-theorem realM4_conditionalClash_from_endgameMechanicalData
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_endgameMechanicalData {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -4742,17 +4750,7 @@ This is not a proof of `P != NP`, and it does not yet construct the manuscript
 M4 ensemble.  It records the conditional wiring to be used once the real M4
 construction certificates are supplied.
 -/
-theorem realM4_conditionalClash_from_endgameMechanicalData_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_endgameMechanicalData_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -4792,17 +4790,7 @@ This is still conditional staging for the real M4 spine, not a proof of
 `P != NP`; the listed construction ingredients remain to be proved for the
 manuscript ensemble.
 -/
-theorem realM4_conditionalClash_from_coveredLocksAndRigidity_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_coveredLocksAndRigidity_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -4850,17 +4838,7 @@ theorem.  Public-lock coverage is supplied as representative construction data
 rather than as a raw proposition; the self-reduction upper side remains
 conditional on the explicit P=NP decider family.
 -/
-theorem realM4_conditionalClash_from_coverageDataAndRigidity_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_coverageDataAndRigidity_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -4905,17 +4883,7 @@ accepted locked completions read it; public-lock coverage remains exposed as
 the D.7 construction obligation, and the upper self-reduction side remains
 conditional on the explicit P=NP decider family.
 -/
-theorem realM4_conditionalClash_from_coverageDataAndLockedMessageData_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_coverageDataAndLockedMessageData_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -4962,17 +4930,7 @@ explicit lower-machine construction object, while public-lock coverage,
 locked-message data, uniform CNF support, the constant-decoder regime, the
 StarSW input, and the three analytic fields remain visible.
 -/
-theorem realM4_conditionalClash_from_lowerMachine_coverageDataAndLockedMessageData_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_lowerMachine_coverageDataAndLockedMessageData_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -5024,17 +4982,7 @@ theorem.  The uniform CNF support package is built by enumerating all variables
 from explicit finite variable-family data; the P=NP decider remains a visible
 conditional input to the upper-side self-reduction.
 -/
-theorem realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndLockedMessageData_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndLockedMessageData_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -5087,17 +5035,7 @@ construct the public-message invariant used by the explicit-P=NP
 self-reduction package.  Thus the theorem exposes D.8 directly instead of
 assuming a prebuilt public-message data package.
 -/
-theorem realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -5155,17 +5093,7 @@ data, D.8 rigidity, public-lock coverage, finite CNF variables, strict
 boundary-mixing smallness, explicit P=NP decider, StarSW hardness, and the
 three analytic fields remain visible inputs.
 -/
-theorem realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_canonicalGap_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_canonicalGap_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -5218,17 +5146,7 @@ mechanical interface.  In particular, the strict `epsSmall` proof is carried
 by the boundary-mixing frontier rather than exposed as a separate construction
 input.
 -/
-theorem realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -5279,17 +5197,7 @@ family.  The remaining construction obligation on the upper-side syntax is
 decidable equality for variables at each public instance, while the P=NP
 decider family remains an explicit conditional input.
 -/
-theorem realM4_conditionalClash_from_lowerMachine_formulaSupport_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_lowerMachine_formulaSupport_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -5343,17 +5251,7 @@ and formula-syntax support used by the upper-side self-reduction.  Address
 syntax itself remains a visible M4 construction input, and the P=NP decider
 family remains an explicit conditional input.
 -/
-theorem realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
+theorem realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP {Address : CNFPublic -> Type q}
     {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
@@ -5408,17 +5306,7 @@ staging theorem.  This route uses the explicit public-message invariant
 package for the upper readout side, rather than taking a raw D.8 rigidity
 proposition and a default message at the theorem boundary.
 -/
-theorem realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndLockedMessageData_canonicalGap_realFrontier_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
+theorem realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndLockedMessageData_canonicalGap_realFrontier_explicitPNP {Address : CNFPublic -> Type q}
     {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
@@ -5473,17 +5361,7 @@ compatibility.  This exposes eta positivity, the two lower-framework
 identifications, and target-block growth directly on the internal
 `UpperLowerClash` route.
 -/
-theorem realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndLockedMessageData_canonicalGap_realFrontier_largeTargetKpolyCompatibility_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
+theorem realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndLockedMessageData_canonicalGap_realFrontier_largeTargetKpolyCompatibility_explicitPNP {Address : CNFPublic -> Type q}
     {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
@@ -5558,17 +5436,7 @@ neutrality payload.
 This still leaves those components as real M4 construction obligations; it
 only prevents the endgame wrapper from hiding them as one opaque parameter.
 -/
-theorem realM4_conditionalClash_from_components_coveredLocksAndRigidity_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_components_coveredLocksAndRigidity_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -5626,17 +5494,7 @@ locked-message rigidity, uniform CNF support, the constant-decoder regime,
 hidden-gauge product, no-public-target-tags, admissible histories, and the
 real lower/budget data.
 -/
-theorem realM4_conditionalClash_from_CDENFComponents_coveredLocksAndRigidity_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_CDENFComponents_coveredLocksAndRigidity_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -5745,17 +5603,7 @@ conditional.
 The remaining construction arguments are still real M4 obligations, not
 irreducible frontier assumptions.
 -/
-theorem realM4_conditionalClash_from_CDENFComponents_lowerMachine_finiteCNFVariables_coverageDataAndLockedMessageData_explicitPNP
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+theorem realM4_conditionalClash_from_CDENFComponents_lowerMachine_finiteCNFVariables_coverageDataAndLockedMessageData_explicitPNP {Var : CNFPublic -> Type l}
     {Witness : CNFPublic -> Type l}
     {D : AppendixICNFReadoutData
       PublicLock Quotient LockAux Message CNFPublic Var Witness}
@@ -5860,6 +5708,8 @@ theorem realM4_conditionalClash_from_CDENFComponents_lowerMachine_finiteCNFVaria
     (by
       simpa [RealM4MechanicalInterfaceData.ofCDENFComponents] using
         boundaryMixing)
+
+end LegacyEndpointContext2
 
 /--
 CD-ENF-component, lower-machine, finite-variable real endgame staging theorem
@@ -7014,12 +6864,9 @@ noncomputable def realM4_upperDischarge_of_pEqualsNP_pMembershipDeciderLockedMes
     RealM4SelfReductionUpperExplicitPNPDischarge D F :=
   B.upperDischarge_of_pEqualsNP hEq
 
-/--
-Official endpoint from the stricter upper bridge.  The bridge contributes only
-the NP language and the P-membership-to-upper-discharge implication; StarSW and
-the three analytic frontiers remain visible theorem hypotheses.
--/
-theorem realM4_officialSeparation_from_endgameMechanicalData_upperBridge
+section LegacyEndpointContext3
+
+variable
     {Omega : Type u} [Fintype Omega] [Nonempty Omega]
     {Public : Type v} {Neutral : Type w} {Safe : Type x}
     {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
@@ -7046,6 +6893,15 @@ theorem realM4_officialSeparation_from_endgameMechanicalData_upperBridge
       BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
         M.interfaceData.epsMix)
     {C : CookStylePNPClassInterface.{p}}
+
+include Omega Public Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton PublicLock Quotient LockAux Message CNFPublic Var Witness D M starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing C
+
+/--
+Official endpoint from the stricter upper bridge.  The bridge contributes only
+the NP language and the P-membership-to-upper-discharge implication; StarSW and
+the three analytic frontiers remain visible theorem hypotheses.
+-/
+theorem realM4_officialSeparation_from_endgameMechanicalData_upperBridge
     (bridge :
       RealM4OfficialPToUpperBridgeData D M.lowerFramework C) :
     C.officialSeparation :=
@@ -7064,32 +6920,6 @@ derived from `pEqualsNP` through the bridge's named NP language; StarSW and
 the three analytic frontiers remain the only irreducible content in the clash.
 -/
 theorem realM4_false_of_pEqualsNP_from_endgameMechanicalData_upperBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToUpperBridgeData D M.lowerFramework C)
     (hEq : C.pEqualsNP) :
@@ -7105,32 +6935,6 @@ carried by the bridge, because the upper package is available from an arbitrary
 proof that this named language is in P.
 -/
 theorem realM4_namedLanguage_not_inP_from_endgameMechanicalData_upperBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToUpperBridgeData D M.lowerFramework C) :
     ¬ C.inP bridge.separatedLanguage := by
@@ -7146,32 +6950,6 @@ same content as `realM4_officialSeparation_from_endgameMechanicalData_upperBridg
 spelled directly as `∃ L, inNP L ∧ ¬ inP L`.
 -/
 theorem realM4_exists_np_not_p_from_endgameMechanicalData_upperBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToUpperBridgeData D M.lowerFramework C) :
     ∃ separatedLanguage : C.Language,
@@ -7188,32 +6966,6 @@ the same nondegenerate endpoint as the existential theorem above, stated as
 `not (P = NP)` inside the supplied Cook-style interface.
 -/
 theorem realM4_not_pEqualsNP_from_endgameMechanicalData_upperBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToUpperBridgeData D M.lowerFramework C) :
     ¬ C.pEqualsNP :=
@@ -7233,32 +6985,6 @@ free P=NP decider family, but the bridge data must show how P-membership of
 the named NP language yields that family and the constant-decoder regime.
 -/
 theorem realM4_officialSeparation_from_endgameMechanicalData_pMembershipDeciderBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderUpperBridgeData D M.lowerFramework C) :
     C.officialSeparation :=
@@ -7269,32 +6995,6 @@ theorem realM4_officialSeparation_from_endgameMechanicalData_pMembershipDeciderB
 /-- Named-language non-membership endpoint from the decomposed
 P-membership-to-decider bridge. -/
 theorem realM4_namedLanguage_not_inP_from_endgameMechanicalData_pMembershipDeciderBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderUpperBridgeData D M.lowerFramework C) :
     ¬ C.inP bridge.separatedLanguage :=
@@ -7305,32 +7005,6 @@ theorem realM4_namedLanguage_not_inP_from_endgameMechanicalData_pMembershipDecid
 /-- Cook-style existential endpoint from the decomposed
 P-membership-to-decider bridge. -/
 theorem realM4_exists_np_not_p_from_endgameMechanicalData_pMembershipDeciderBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderUpperBridgeData D M.lowerFramework C) :
     ∃ separatedLanguage : C.Language,
@@ -7342,32 +7016,6 @@ theorem realM4_exists_np_not_p_from_endgameMechanicalData_pMembershipDeciderBrid
 /-- Cook-style negated class equality from the decomposed
 P-membership-to-decider bridge. -/
 theorem realM4_not_pEqualsNP_from_endgameMechanicalData_pMembershipDeciderBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderUpperBridgeData D M.lowerFramework C) :
     ¬ C.pEqualsNP :=
@@ -7378,32 +7026,6 @@ theorem realM4_not_pEqualsNP_from_endgameMechanicalData_pMembershipDeciderBridge
 /-- Explicit `P = NP` contradiction branch from the decomposed
 P-membership-to-decider bridge. -/
 theorem realM4_false_of_pEqualsNP_from_endgameMechanicalData_pMembershipDeciderBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderUpperBridgeData D M.lowerFramework C)
     (hEq : C.pEqualsNP) :
@@ -7419,32 +7041,6 @@ ordinary P-to-decider bridge, but the upper support package carries the
 public-message invariant as explicit locked-message data.
 -/
 theorem realM4_officialSeparation_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderLockedMessageUpperBridgeData
         D M.lowerFramework C) :
@@ -7456,32 +7052,6 @@ theorem realM4_officialSeparation_from_endgameMechanicalData_pMembershipDeciderL
 /-- Named-language non-membership endpoint from the locked-message-data
 P-membership-to-decider bridge. -/
 theorem realM4_namedLanguage_not_inP_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderLockedMessageUpperBridgeData
         D M.lowerFramework C) :
@@ -7493,32 +7063,6 @@ theorem realM4_namedLanguage_not_inP_from_endgameMechanicalData_pMembershipDecid
 /-- Cook-style existential endpoint from the locked-message-data
 P-membership-to-decider bridge. -/
 theorem realM4_exists_np_not_p_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderLockedMessageUpperBridgeData
         D M.lowerFramework C) :
@@ -7531,32 +7075,6 @@ theorem realM4_exists_np_not_p_from_endgameMechanicalData_pMembershipDeciderLock
 /-- Cook-style negated class equality from the locked-message-data
 P-membership-to-decider bridge. -/
 theorem realM4_not_pEqualsNP_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderLockedMessageUpperBridgeData
         D M.lowerFramework C) :
@@ -7568,32 +7086,6 @@ theorem realM4_not_pEqualsNP_from_endgameMechanicalData_pMembershipDeciderLocked
 /-- Explicit `P = NP` contradiction branch from the locked-message-data
 P-membership-to-decider bridge. -/
 theorem realM4_false_of_pEqualsNP_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
-    {Omega : Type u} [Fintype Omega] [Nonempty Omega]
-    {Public : Type v} {Neutral : Type w} {Safe : Type x}
-    {Gauge : Type y} {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type d} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f} {Skeleton : Type w}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (M : RealM4EndgameMechanicalData Omega Public Neutral Safe Gauge
-      Transcript Pair Stage Branch HistoryAtom Pivot Observer Output Skeleton)
-    (starSWHardness : CompressionStarSWHardness M.lowerFramework)
-    (safeQSSM :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget)
-    (boundedGaugeIncidence :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound)
-    (boundaryMixing :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix)
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderLockedMessageUpperBridgeData
         D M.lowerFramework C)
@@ -7602,6 +7094,8 @@ theorem realM4_false_of_pEqualsNP_from_endgameMechanicalData_pMembershipDeciderL
   realM4_false_of_pEqualsNP_from_endgameMechanicalData_upperBridge
     M starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing
     bridge.upperBridge hEq
+
+end LegacyEndpointContext3
 
 /--
 Official-endpoint staging theorem for already packaged real endgame data.
@@ -8082,57 +7576,56 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_finiteCNFVar
     (boundaryMixing :
       BoundaryMixingBound
         (@v13RealLinearNoTargetRowsTargetBit m i₀) pivotSummary epsMix) :
+    let mechanicalInterface :=
+      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer)
+        (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget
+        gaugeIncidence gaugeBound gaugePredicateTotal
     UpperLowerClash
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachine
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           fixedGapBudget phaseABudget epsSmall lowerMachine).interfaceWithAnalyticFrontier
         safeQSSM boundedGaugeIncidence boundaryMixing)
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachine
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           fixedGapBudget phaseABudget epsSmall lowerMachine).parameterRecordExplicitPNP
         (RealM4SelfReductionUpperExplicitPNPDischarge.ofCoverageDataAndRigidity
           (D := D) (F := lowerMachine.lowerFramework)
           defaultMessage coverageData lockedMessageRigidity
           finiteVariables.uniformSupport pnpDeciderFamily
           constantDecoderRegime)
-        starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing) :=
-  realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_explicitPNP
-    (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
-      i₀ coordinate law transcript observerBit phaseA semantics
-      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
-      gaugeBound gaugePredicateTotal)
-    fixedGapBudget
-    (by
-      simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-        RealM4MechanicalInterfaceData.ofCDENFComponents] using
-        phaseABudget)
-    (by
-      simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-        RealM4MechanicalInterfaceData.ofCDENFComponents] using epsSmall)
-    lowerMachine defaultMessage coverageData lockedMessageRigidity
-    finiteVariables pnpDeciderFamily constantDecoderRegime starSWHardness
-    (by
-      simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-        RealM4MechanicalInterfaceData.ofCDENFComponents] using safeQSSM)
-    (by
-      simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-        RealM4MechanicalInterfaceData.ofCDENFComponents] using
-        boundedGaugeIncidence)
-    (by
-      simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-        RealM4MechanicalInterfaceData.ofCDENFComponents] using
-        boundaryMixing)
+        starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing) := by
+  intro mechanicalInterface
+  exact realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_explicitPNP
+      (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
+        gaugeBound gaugePredicateTotal)
+      fixedGapBudget
+      (by
+        simpa [mechanicalInterface, RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
+          RealM4MechanicalInterfaceData.ofCDENFComponents] using
+          phaseABudget)
+      (by
+        simpa [mechanicalInterface, RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
+          RealM4MechanicalInterfaceData.ofCDENFComponents] using epsSmall)
+      lowerMachine defaultMessage coverageData lockedMessageRigidity
+      finiteVariables pnpDeciderFamily constantDecoderRegime starSWHardness
+      (by
+        simpa [mechanicalInterface, RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
+          RealM4MechanicalInterfaceData.ofCDENFComponents] using safeQSSM)
+      (by
+        simpa [mechanicalInterface, RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
+          RealM4MechanicalInterfaceData.ofCDENFComponents] using
+          boundedGaugeIncidence)
+      (by
+        simpa [mechanicalInterface, RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
+          RealM4MechanicalInterfaceData.ofCDENFComponents] using
+          boundaryMixing)
+
 
 /--
 Canonical-gap no-target-rows conditional staging theorem.  Compared with
@@ -8203,78 +7696,33 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_finiteCNFVar
     (boundaryMixing :
       BoundaryMixingBound
         (@v13RealLinearNoTargetRowsTargetBit m i₀) pivotSummary epsMix) :
+    let mechanicalInterface :=
+      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer)
+        (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget
+        gaugeIncidence gaugeBound gaugePredicateTotal
+    let endgame :=
+      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
+        mechanicalInterface epsSmall lowerMachine
     UpperLowerClash
-      ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
-          (by
-            simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-              RealM4MechanicalInterfaceData.ofCDENFComponents] using
-              epsSmall)
-          lowerMachine).interfaceWithAnalyticFrontier
-        (by
-          simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-            RealM4MechanicalInterfaceData.ofCDENFComponents,
-            RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponents] using safeQSSM)
-        (by
-          simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-            RealM4MechanicalInterfaceData.ofCDENFComponents,
-            RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponents] using
-            boundedGaugeIncidence)
-        (by
-          simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-            RealM4MechanicalInterfaceData.ofCDENFComponents,
-            RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponents] using
-            boundaryMixing))
-      ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
-          (by
-            simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-              RealM4MechanicalInterfaceData.ofCDENFComponents] using
-              epsSmall)
-          lowerMachine).parameterRecordExplicitPNP
+      (endgame.interfaceWithAnalyticFrontier
+        safeQSSM
+        boundedGaugeIncidence
+        boundaryMixing)
+      (endgame.parameterRecordExplicitPNP
         (RealM4SelfReductionUpperExplicitPNPDischarge.ofCoverageDataAndRigidity
           (D := D) (F := lowerMachine.lowerFramework)
           defaultMessage coverageData lockedMessageRigidity
           finiteVariables.uniformSupport pnpDeciderFamily
           constantDecoderRegime)
         starSWHardness
-        (by
-          simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-            RealM4MechanicalInterfaceData.ofCDENFComponents,
-            RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponents] using safeQSSM)
-        (by
-          simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-            RealM4MechanicalInterfaceData.ofCDENFComponents,
-            RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponents] using
-            boundedGaugeIncidence)
-        (by
-          simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-            RealM4MechanicalInterfaceData.ofCDENFComponents,
-            RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-            RealM4EndgameMechanicalData.ofComponents] using
-            boundaryMixing)) := by
-  simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
+        safeQSSM
+        boundedGaugeIncidence
+        boundaryMixing) := by
+  intro mechanicalInterface endgame
+  simpa [endgame, mechanicalInterface, RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
     RealM4MechanicalInterfaceData.ofCDENFComponents,
     RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
     RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
@@ -8286,19 +7734,19 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_finiteCNFVar
         observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
         gaugeBound gaugePredicateTotal)
       (by
-        simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
+        simpa [endgame, mechanicalInterface, RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
           RealM4MechanicalInterfaceData.ofCDENFComponents] using epsSmall)
       lowerMachine defaultMessage coverageData lockedMessageRigidity
       finiteVariables pnpDeciderFamily constantDecoderRegime starSWHardness
       (by
-        simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
+        simpa [endgame, mechanicalInterface, RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
           RealM4MechanicalInterfaceData.ofCDENFComponents] using safeQSSM)
       (by
-        simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
+        simpa [endgame, mechanicalInterface, RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
           RealM4MechanicalInterfaceData.ofCDENFComponents] using
           boundedGaugeIncidence)
       (by
-        simpa [RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
+        simpa [endgame, mechanicalInterface, RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
           RealM4MechanicalInterfaceData.ofCDENFComponents] using
           boundaryMixing))
 
@@ -8385,24 +7833,21 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_finiteCNFVar
           i₀ coordinate law transcript observerBit phaseA semantics
           observerEvidence pivotSummary epsMix safeCost safeBudget
           gaugeIncidence gaugeBound gaugePredicateTotal)) :
+    let mechanicalInterface :=
+      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer)
+        (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget
+        gaugeIncidence gaugeBound gaugePredicateTotal
     UpperLowerClash
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           boundaryMixing.epsSmall lowerMachine).interfaceWithAnalyticFrontier
         safeQSSM.safeQSSM boundedGaugeIncidence.boundedGaugeIncidence
         boundaryMixing.boundaryMixing)
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           boundaryMixing.epsSmall lowerMachine).parameterRecordExplicitPNP
         (RealM4SelfReductionUpperExplicitPNPDischarge.ofCoverageDataAndRigidity
           (D := D) (F := lowerMachine.lowerFramework)
@@ -8411,16 +7856,18 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_finiteCNFVar
           constantDecoderRegime)
         starSWHardness safeQSSM.safeQSSM
         boundedGaugeIncidence.boundedGaugeIncidence
-        boundaryMixing.boundaryMixing) :=
-  realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
-    (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
-      i₀ coordinate law transcript observerBit phaseA semantics
-      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
-      gaugeBound gaugePredicateTotal)
-    lowerMachine defaultMessage coverageData lockedMessageRigidity
-    finiteVariables pnpDeciderFamily constantDecoderRegime starSWHardness
-    safeQSSM boundedGaugeIncidence boundaryMixing
+        boundaryMixing.boundaryMixing) := by
+  intro mechanicalInterface
+  exact realM4_conditionalClash_from_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
+      (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
+        gaugeBound gaugePredicateTotal)
+      lowerMachine defaultMessage coverageData lockedMessageRigidity
+      finiteVariables pnpDeciderFamily constantDecoderRegime starSWHardness
+      safeQSSM boundedGaugeIncidence boundaryMixing
+
 
 /--
 No-target-rows real-frontier staging with the CNF variable cover extracted
@@ -8503,24 +7950,21 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_formulaSuppo
           i₀ coordinate law transcript observerBit phaseA semantics
           observerEvidence pivotSummary epsMix safeCost safeBudget
           gaugeIncidence gaugeBound gaugePredicateTotal)) :
+    let mechanicalInterface :=
+      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer)
+        (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget
+        gaugeIncidence gaugeBound gaugePredicateTotal
     UpperLowerClash
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           boundaryMixing.epsSmall lowerMachine).interfaceWithAnalyticFrontier
         safeQSSM.safeQSSM boundedGaugeIncidence.boundedGaugeIncidence
         boundaryMixing.boundaryMixing)
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           boundaryMixing.epsSmall lowerMachine).parameterRecordExplicitPNP
         (RealM4SelfReductionUpperExplicitPNPDischarge.ofCoverageDataAndRigidity
           (D := D) (F := lowerMachine.lowerFramework)
@@ -8529,16 +7973,18 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_formulaSuppo
           pnpDeciderFamily constantDecoderRegime)
         starSWHardness safeQSSM.safeQSSM
         boundedGaugeIncidence.boundedGaugeIncidence
-        boundaryMixing.boundaryMixing) :=
-  realM4_conditionalClash_from_lowerMachine_formulaSupport_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
-    (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
-      i₀ coordinate law transcript observerBit phaseA semantics
-      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
-      gaugeBound gaugePredicateTotal)
-    lowerMachine defaultMessage coverageData lockedMessageRigidity
-    varDecidable pnpDeciderFamily constantDecoderRegime starSWHardness
-    safeQSSM boundedGaugeIncidence boundaryMixing
+        boundaryMixing.boundaryMixing) := by
+  intro mechanicalInterface
+  exact realM4_conditionalClash_from_lowerMachine_formulaSupport_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
+      (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
+        gaugeBound gaugePredicateTotal)
+      lowerMachine defaultMessage coverageData lockedMessageRigidity
+      varDecidable pnpDeciderFamily constantDecoderRegime starSWHardness
+      safeQSSM boundedGaugeIncidence boundaryMixing
+
 
 /--
 No-target-rows real-frontier staging from real CNF variable address syntax.
@@ -8623,24 +8069,21 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_addressSynta
           i₀ coordinate law transcript observerBit phaseA semantics
           observerEvidence pivotSummary epsMix safeCost safeBudget
           gaugeIncidence gaugeBound gaugePredicateTotal)) :
+    let mechanicalInterface :=
+      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer)
+        (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget
+        gaugeIncidence gaugeBound gaugePredicateTotal
     UpperLowerClash
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           boundaryMixing.epsSmall lowerMachine).interfaceWithAnalyticFrontier
         safeQSSM.safeQSSM boundedGaugeIncidence.boundedGaugeIncidence
         boundaryMixing.boundaryMixing)
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           boundaryMixing.epsSmall lowerMachine).parameterRecordExplicitPNP
         (RealM4SelfReductionUpperExplicitPNPDischarge.ofCoverageDataAndRigidity
           (D := D) (F := lowerMachine.lowerFramework)
@@ -8650,16 +8093,18 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_addressSynta
           pnpDeciderFamily constantDecoderRegime)
         starSWHardness safeQSSM.safeQSSM
         boundedGaugeIncidence.boundedGaugeIncidence
-        boundaryMixing.boundaryMixing) :=
-  realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
-    (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
-      i₀ coordinate law transcript observerBit phaseA semantics
-      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
-      gaugeBound gaugePredicateTotal)
-    lowerMachine defaultMessage coverageData lockedMessageRigidity
-    variableAddressSyntax pnpDeciderFamily constantDecoderRegime
-    starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing
+        boundaryMixing.boundaryMixing) := by
+  intro mechanicalInterface
+  exact realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
+      (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
+        gaugeBound gaugePredicateTotal)
+      lowerMachine defaultMessage coverageData lockedMessageRigidity
+      variableAddressSyntax pnpDeciderFamily constantDecoderRegime
+      starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing
+
 
 /--
 No-target-rows real-frontier staging from address syntax and explicit
@@ -8741,24 +8186,21 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_addressSynta
           i₀ coordinate law transcript observerBit phaseA semantics
           observerEvidence pivotSummary epsMix safeCost safeBudget
           gaugeIncidence gaugeBound gaugePredicateTotal)) :
+    let mechanicalInterface :=
+      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer)
+        (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget
+        gaugeIncidence gaugeBound gaugePredicateTotal
     UpperLowerClash
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           boundaryMixing.epsSmall lowerMachine).interfaceWithAnalyticFrontier
         safeQSSM.safeQSSM boundedGaugeIncidence.boundedGaugeIncidence
         boundaryMixing.boundaryMixing)
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           boundaryMixing.epsSmall lowerMachine).parameterRecordExplicitPNP
         (RealM4SelfReductionUpperExplicitPNPDischarge.ofCoverageDataAndLockedMessageData
           (D := D) (F := lowerMachine.lowerFramework)
@@ -8768,16 +8210,18 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_addressSynta
           pnpDeciderFamily constantDecoderRegime)
         starSWHardness safeQSSM.safeQSSM
         boundedGaugeIncidence.boundedGaugeIncidence
-        boundaryMixing.boundaryMixing) :=
-  realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndLockedMessageData_canonicalGap_realFrontier_explicitPNP
-    (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
-      i₀ coordinate law transcript observerBit phaseA semantics
-      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
-      gaugeBound gaugePredicateTotal)
-    lowerMachine coverageData lockedMessageData variableAddressSyntax
-    pnpDeciderFamily constantDecoderRegime starSWHardness safeQSSM
-    boundedGaugeIncidence boundaryMixing
+        boundaryMixing.boundaryMixing) := by
+  intro mechanicalInterface
+  exact realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndLockedMessageData_canonicalGap_realFrontier_explicitPNP
+      (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
+        gaugeBound gaugePredicateTotal)
+      lowerMachine coverageData lockedMessageData variableAddressSyntax
+      pnpDeciderFamily constantDecoderRegime starSWHardness safeQSSM
+      boundedGaugeIncidence boundaryMixing
+
 
 /--
 No-target-rows locked-message/address-syntax real-frontier staging with the
@@ -8870,24 +8314,21 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_addressSynta
           i₀ coordinate law transcript observerBit phaseA semantics
           observerEvidence pivotSummary epsMix safeCost safeBudget
           gaugeIncidence gaugeBound gaugePredicateTotal)) :
+    let mechanicalInterface :=
+      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer)
+        (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget
+        gaugeIncidence gaugeBound gaugePredicateTotal
     UpperLowerClash
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           boundaryMixing.epsSmall lowerMachine).interfaceWithAnalyticFrontier
         safeQSSM.safeQSSM boundedGaugeIncidence.boundedGaugeIncidence
         boundaryMixing.boundaryMixing)
       ((RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-          (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-            (HistoryAtom := HistoryAtom) (Observer := Observer)
-            (Output := Output)
-            i₀ coordinate law transcript observerBit phaseA semantics
-            observerEvidence pivotSummary epsMix safeCost safeBudget
-            gaugeIncidence gaugeBound gaugePredicateTotal)
+          mechanicalInterface
           boundaryMixing.epsSmall lowerMachine).parameterRecordExplicitPNP
         (RealM4SelfReductionUpperExplicitPNPDischarge.ofCoverageDataLockedMessageDataAndLargeTargetKpolyCompatibility
           (D := D) (F := lowerMachine.lowerFramework)
@@ -8898,17 +8339,89 @@ theorem realM4_conditionalClash_from_noTargetRowsCDENF_lowerMachine_addressSynta
           targetBlocks_gt_decoder)
         starSWHardness safeQSSM.safeQSSM
         boundedGaugeIncidence.boundedGaugeIncidence
-        boundaryMixing.boundaryMixing) :=
-  realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndLockedMessageData_canonicalGap_realFrontier_largeTargetKpolyCompatibility_explicitPNP
-    (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
-      i₀ coordinate law transcript observerBit phaseA semantics
-      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
-      gaugeBound gaugePredicateTotal)
-    lowerMachine coverageData lockedMessageData variableAddressSyntax
-    pnpDeciderFamily eta eta_pos kpolyAt_eq etaTimes_eq
-    targetBlocks_gt_decoder starSWHardness safeQSSM boundedGaugeIncidence
-    boundaryMixing
+        boundaryMixing.boundaryMixing) := by
+  intro mechanicalInterface
+  exact realM4_conditionalClash_from_lowerMachine_addressSyntax_coverageDataAndLockedMessageData_canonicalGap_realFrontier_largeTargetKpolyCompatibility_explicitPNP
+      (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+        (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
+        i₀ coordinate law transcript observerBit phaseA semantics
+        observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
+        gaugeBound gaugePredicateTotal)
+      lowerMachine coverageData lockedMessageData variableAddressSyntax
+      pnpDeciderFamily eta eta_pos kpolyAt_eq etaTimes_eq
+      targetBlocks_gt_decoder starSWHardness safeQSSM boundedGaugeIncidence
+      boundaryMixing
+
+
+section LegacyEndpointContext4
+
+variable
+    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
+    (coordinate : V13RealLinearPublicCoordinate m)
+    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
+    {Transcript : Type z} [DecidableEq Transcript]
+    {Pair : Type a} [Fintype Pair]
+    {Stage : Type b} {Branch : Type c}
+    {HistoryAtom : Type} {Pivot : Type e}
+    {Observer : Type f} {Output : Type f}
+    {PublicLock : Type g} {Quotient : Type h}
+    {LockAux : Type i} {Message : Type j}
+    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
+    {Witness : CNFPublic -> Type l}
+    {D : AppendixICNFReadoutData
+      PublicLock Quotient LockAux Message CNFPublic Var Witness}
+    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
+    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
+    (observerBit : Transcript -> Bool)
+    (phaseA :
+      EvidenceSpineBound law
+        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
+        Pair Stage Branch)
+    (semantics :
+      EvidenceSemantics
+        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
+    (observerEvidence :
+      ObserverEvidenceInterface
+        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
+        Observer Output Neutral Safe Gauge)
+    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
+    (epsMix : Rat)
+    (safeCost : Safe -> Rat)
+    (safeBudget : Rat)
+    (gaugeIncidence : Gauge -> Nat)
+    (gaugeBound : Nat)
+    (gaugePredicateTotal :
+      ∀ gamma omega, semantics.gaugeSat gamma omega)
+    (lowerMachine : RealM4CompressionLowerMachineData)
+    (starSWHardness :
+      CompressionStarSWHardness lowerMachine.lowerFramework)
+    (safeQSSM :
+      RealM4MechanicalInterfaceData.SafeQSSMFrontier
+        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+          (HistoryAtom := HistoryAtom) (Observer := Observer)
+          (Output := Output)
+          i₀ coordinate law transcript observerBit phaseA semantics
+          observerEvidence pivotSummary epsMix safeCost safeBudget
+          gaugeIncidence gaugeBound gaugePredicateTotal))
+    (boundedGaugeIncidence :
+      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
+        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+          (HistoryAtom := HistoryAtom) (Observer := Observer)
+          (Output := Output)
+          i₀ coordinate law transcript observerBit phaseA semantics
+          observerEvidence pivotSummary epsMix safeCost safeBudget
+          gaugeIncidence gaugeBound gaugePredicateTotal))
+    (boundaryMixing :
+      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
+        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+          (HistoryAtom := HistoryAtom) (Observer := Observer)
+          (Output := Output)
+          i₀ coordinate law transcript observerBit phaseA semantics
+          observerEvidence pivotSummary epsMix safeCost safeBudget
+          gaugeIncidence gaugeBound gaugePredicateTotal))
+    {C : CookStylePNPClassInterface.{p}}
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Var Witness D law transcript observerBit phaseA semantics observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence gaugeBound gaugePredicateTotal lowerMachine starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing C
 
 /--
 Cook-style official endpoint for the no-target-rows canonical-gap real-frontier
@@ -8921,70 +8434,6 @@ This is still conditional real-spine staging, not a proof of P != NP and not a
 claim that the full manuscript M4 ensemble has already been identified.
 -/
 theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderBridge
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderUpperBridgeData D lowerMachine.lowerFramework C) :
     C.officialSeparation := by
@@ -8997,48 +8446,9 @@ theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalG
   let M :=
     RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
       interfaceData boundaryMixing.epsSmall lowerMachine
-  have hStar : CompressionStarSWHardness M.lowerFramework := by
-    simpa [M, RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents] using starSWHardness
-  have hSafe :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      safeQSSM.safeQSSM
-  have hBounded :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      boundedGaugeIncidence.boundedGaugeIncidence
-  have hBoundary :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      boundaryMixing.boundaryMixing
-  have hBridge :
-      RealM4OfficialPToDeciderUpperBridgeData D M.lowerFramework C := by
-    simpa [M, RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents] using bridge
-  exact
-    realM4_officialSeparation_from_endgameMechanicalData_pMembershipDeciderBridge
-      M hStar hSafe hBounded hBoundary hBridge
+  exact realM4_officialSeparation_from_endgameMechanicalData_pMembershipDeciderBridge
+    M starSWHardness safeQSSM.safeQSSM boundedGaugeIncidence.boundedGaugeIncidence
+    boundaryMixing.boundaryMixing bridge
 
 /--
 Existential Cook-style endpoint for the same no-target-rows canonical-gap
@@ -9047,70 +8457,6 @@ The result exposes `∃ L, inNP L ∧ ¬ inP L` while keeping the bridge, StarSW
 and the three analytic frontiers visible.
 -/
 theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderBridge
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
     (bridge :
       RealM4OfficialPToDeciderUpperBridgeData D lowerMachine.lowerFramework C) :
     ∃ separatedLanguage : C.Language,
@@ -9124,48 +8470,9 @@ theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_
   let M :=
     RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
       interfaceData boundaryMixing.epsSmall lowerMachine
-  have hStar : CompressionStarSWHardness M.lowerFramework := by
-    simpa [M, RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents] using starSWHardness
-  have hSafe :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      safeQSSM.safeQSSM
-  have hBounded :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      boundedGaugeIncidence.boundedGaugeIncidence
-  have hBoundary :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      boundaryMixing.boundaryMixing
-  have hBridge :
-      RealM4OfficialPToDeciderUpperBridgeData D M.lowerFramework C := by
-    simpa [M, RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents] using bridge
-  exact
-    realM4_exists_np_not_p_from_endgameMechanicalData_pMembershipDeciderBridge
-      M hStar hSafe hBounded hBoundary hBridge
+  exact realM4_exists_np_not_p_from_endgameMechanicalData_pMembershipDeciderBridge
+    M starSWHardness safeQSSM.safeQSSM boundedGaugeIncidence.boundedGaugeIncidence
+    boundaryMixing.boundaryMixing bridge
 
 /--
 No-target-rows official endpoint from separated support and language bridge
@@ -9175,70 +8482,6 @@ but the construction-side M4 support data and the official-language
 P-membership implication are separate hypotheses.
 -/
 theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderSupportAndLanguage
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
     (supportData : RealM4OfficialPToDeciderUpperSupportData D)
     (languageData :
       RealM4OfficialPToDeciderLanguageData
@@ -9257,70 +8500,6 @@ Existential no-target-rows endpoint from separated construction support and
 official-language implication data.
 -/
 theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderSupportAndLanguage
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
     (supportData : RealM4OfficialPToDeciderUpperSupportData D)
     (languageData :
       RealM4OfficialPToDeciderLanguageData
@@ -9344,70 +8523,6 @@ StarSW hardness, and the three analytic frontier fields remain theorem
 hypotheses.
 -/
 theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderEncodableSyntax
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
     (defaultMessage : Message)
     (coverageData : RealM4PublicLockCoverageData D)
     (lockedMessageRigidity : D.core.LockedMessageRigidity)
@@ -9427,6 +8542,8 @@ theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalG
     (RealM4OfficialPToDeciderUpperSupportData.ofCoverageRigidityAndEncodableSyntax
       defaultMessage coverageData lockedMessageRigidity variableSyntax)
     languageData
+
+end LegacyEndpointContext4
 
 /--
 Existential no-target-rows official endpoint from locally encodable real CNF
@@ -9518,15 +8635,9 @@ theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_
       defaultMessage coverageData lockedMessageRigidity variableSyntax)
     languageData
 
-/--
-No-target-rows official endpoint from real CNF variable address syntax.  This
-is the sharper supplier wrapper around the decomposed P-membership-to-decider
-route: address syntax constructs the local encodable syntax, Nat coding, and
-formula support used by the construction-side upper bridge.  The official
-language data, StarSW hardness, and the three analytic frontier fields remain
-visible hypotheses.
--/
-theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderAddressSyntax
+section LegacyEndpointContext5
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -9597,6 +8708,18 @@ theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalG
     (lockedMessageRigidity : D.core.LockedMessageRigidity)
     (variableAddressSyntax :
       RealM4CNFVariableAddressSyntaxData (Address := Address) D)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D law transcript observerBit phaseA semantics observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence gaugeBound gaugePredicateTotal lowerMachine starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing C defaultMessage coverageData lockedMessageRigidity variableAddressSyntax
+
+/--
+No-target-rows official endpoint from real CNF variable address syntax.  This
+is the sharper supplier wrapper around the decomposed P-membership-to-decider
+route: address syntax constructs the local encodable syntax, Nat coding, and
+formula support used by the construction-side upper bridge.  The official
+language data, StarSW hardness, and the three analytic frontier fields remain
+visible hypotheses.
+-/
+theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderAddressSyntax
     (languageData :
       RealM4OfficialPToDeciderLanguageData
         D lowerMachine.lowerFramework C
@@ -9618,76 +8741,6 @@ Existential no-target-rows official endpoint from real CNF variable address
 syntax and official-language P-membership-to-decider data.
 -/
 theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderAddressSyntax
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (defaultMessage : Message)
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageRigidity : D.core.LockedMessageRigidity)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
     (languageData :
       RealM4OfficialPToDeciderLanguageData
         D lowerMachine.lowerFramework C
@@ -9713,76 +8766,6 @@ the named NP language, P-to-SAT-decider implication, and P-to-constant-decoder
 regime as separate theorem hypotheses.
 -/
 theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderAddressSyntaxSplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (defaultMessage : Message)
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageRigidity : D.core.LockedMessageRigidity)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
     (languageNPData : RealM4OfficialLanguageNPData C)
     (pToDeciderFamilyData :
       RealM4OfficialPToDeciderFamilyData D C languageNPData)
@@ -9808,76 +8791,6 @@ Existential no-target-rows official endpoint from real CNF variable address
 syntax and split official bridge obligations.
 -/
 theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderAddressSyntaxSplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (defaultMessage : Message)
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageRigidity : D.core.LockedMessageRigidity)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
     (languageNPData : RealM4OfficialLanguageNPData C)
     (pToDeciderFamilyData :
       RealM4OfficialPToDeciderFamilyData D C languageNPData)
@@ -9899,475 +8812,11 @@ theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_
     (RealM4OfficialPToDeciderLanguageData.ofSplitOfficialData
       languageNPData pToDeciderFamilyData pToConstantDecoderRegimeData)
 
-/--
-No-target-rows official endpoint through the locked-message-data
-P-membership-to-decider bridge.  This is the real-spine variant of the
-decomposed official route whose upper-side support carries explicit
-locked-message public-message data rather than a default message plus a raw
-D.8 rigidity proposition.
--/
-theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (bridge :
-      RealM4OfficialPToDeciderLockedMessageUpperBridgeData
-        D lowerMachine.lowerFramework C) :
-    C.officialSeparation := by
-  let interfaceData :=
-    RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
-      i₀ coordinate law transcript observerBit phaseA semantics
-      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
-      gaugeBound gaugePredicateTotal
-  let M :=
-    RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-      interfaceData boundaryMixing.epsSmall lowerMachine
-  have hStar : CompressionStarSWHardness M.lowerFramework := by
-    simpa [M, RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents] using starSWHardness
-  have hSafe :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      safeQSSM.safeQSSM
-  have hBounded :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      boundedGaugeIncidence.boundedGaugeIncidence
-  have hBoundary :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      boundaryMixing.boundaryMixing
-  have hBridge :
-      RealM4OfficialPToDeciderLockedMessageUpperBridgeData
-        D M.lowerFramework C := by
-    simpa [M, RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents] using bridge
-  exact
-    realM4_officialSeparation_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
-      M hStar hSafe hBounded hBoundary hBridge
+end LegacyEndpointContext5
 
-/--
-Named-language non-membership endpoint for the no-target-rows canonical-gap
-route through the locked-message-data P-membership-to-decider bridge.  This
-is the direct `not in P` statement for the bridge's named NP language, not
-only the Cook-style existential packaging.
--/
-theorem realM4_namedLanguage_not_inP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (bridge :
-      RealM4OfficialPToDeciderLockedMessageUpperBridgeData
-        D lowerMachine.lowerFramework C) :
-    ¬ C.inP bridge.separatedLanguage := by
-  let interfaceData :=
-    RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
-      i₀ coordinate law transcript observerBit phaseA semantics
-      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
-      gaugeBound gaugePredicateTotal
-  let M :=
-    RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-      interfaceData boundaryMixing.epsSmall lowerMachine
-  have hStar : CompressionStarSWHardness M.lowerFramework := by
-    simpa [M, RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents] using starSWHardness
-  have hSafe :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      safeQSSM.safeQSSM
-  have hBounded :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      boundedGaugeIncidence.boundedGaugeIncidence
-  have hBoundary :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      boundaryMixing.boundaryMixing
-  let hBridge :
-      RealM4OfficialPToDeciderLockedMessageUpperBridgeData
-        D M.lowerFramework C := by
-    simpa [M, RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents] using bridge
-  change ¬ C.inP hBridge.separatedLanguage
-  exact
-    realM4_namedLanguage_not_inP_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
-      M hStar hSafe hBounded hBoundary hBridge
+section LegacyEndpointContext6
 
-/--
-Existential Cook-style endpoint for the no-target-rows canonical-gap route
-through the locked-message-data P-membership-to-decider bridge.
--/
-theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (bridge :
-      RealM4OfficialPToDeciderLockedMessageUpperBridgeData
-        D lowerMachine.lowerFramework C) :
-    ∃ separatedLanguage : C.Language,
-      C.inNP separatedLanguage ∧ ¬ C.inP separatedLanguage := by
-  let interfaceData :=
-    RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
-      i₀ coordinate law transcript observerBit phaseA semantics
-      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
-      gaugeBound gaugePredicateTotal
-  let M :=
-    RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
-      interfaceData boundaryMixing.epsSmall lowerMachine
-  have hStar : CompressionStarSWHardness M.lowerFramework := by
-    simpa [M, RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents] using starSWHardness
-  have hSafe :
-      ∀ q : Safe, 0 ≤ M.interfaceData.safeCost q ∧
-        M.interfaceData.safeCost q ≤ M.interfaceData.safeBudget := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      safeQSSM.safeQSSM
-  have hBounded :
-      ∀ gamma : Gauge,
-        M.interfaceData.gaugeIncidence gamma ≤ M.interfaceData.gaugeBound := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      boundedGaugeIncidence.boundedGaugeIncidence
-  have hBoundary :
-      BoundaryMixingBound M.interfaceData.target M.interfaceData.pivotSummary
-        M.interfaceData.epsMix := by
-    simpa [M, interfaceData,
-      RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents,
-      RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents,
-      RealM4MechanicalInterfaceData.ofCDENFComponents] using
-      boundaryMixing.boundaryMixing
-  have hBridge :
-      RealM4OfficialPToDeciderLockedMessageUpperBridgeData
-        D M.lowerFramework C := by
-    simpa [M, RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponentsWithCanonicalGap,
-      RealM4EndgameMechanicalData.ofComponents] using bridge
-  exact
-    realM4_exists_np_not_p_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
-      M hStar hSafe hBounded hBoundary hBridge
-
-/--
-Cook-style class inequality for the no-target-rows canonical-gap route through
-the locked-message-data P-membership-to-decider bridge.  This packages the
-official upper-side implications in the bridge object; it does not construct
-that bridge or discharge the real constant-decoder-regime obligation.
--/
-theorem realM4_not_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (bridge :
-      RealM4OfficialPToDeciderLockedMessageUpperBridgeData
-        D lowerMachine.lowerFramework C) :
-    ¬ C.pEqualsNP :=
-  C.not_pEqualsNP_of_officialSeparation
-    (realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge
-      i₀ coordinate law transcript observerBit phaseA semantics
-      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
-      gaugeBound gaugePredicateTotal lowerMachine starSWHardness safeQSSM
-      boundedGaugeIncidence boundaryMixing bridge)
-
-/-- Explicit contradiction branch for the same locked-message bridge route. -/
-theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -10435,6 +8884,89 @@ theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalG
     (bridge :
       RealM4OfficialPToDeciderLockedMessageUpperBridgeData
         D lowerMachine.lowerFramework C)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Var Witness D law transcript observerBit phaseA semantics observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence gaugeBound gaugePredicateTotal lowerMachine starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing C bridge
+
+/--
+No-target-rows official endpoint through the locked-message-data
+P-membership-to-decider bridge.  This is the real-spine variant of the
+decomposed official route whose upper-side support carries explicit
+locked-message public-message data rather than a default message plus a raw
+D.8 rigidity proposition.
+-/
+theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge :
+    C.officialSeparation := by
+  let interfaceData :=
+    RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
+      i₀ coordinate law transcript observerBit phaseA semantics
+      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
+      gaugeBound gaugePredicateTotal
+  let M :=
+    RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
+      interfaceData boundaryMixing.epsSmall lowerMachine
+  exact realM4_officialSeparation_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
+    M starSWHardness safeQSSM.safeQSSM boundedGaugeIncidence.boundedGaugeIncidence
+    boundaryMixing.boundaryMixing bridge
+
+/--
+Named-language non-membership endpoint for the no-target-rows canonical-gap
+route through the locked-message-data P-membership-to-decider bridge.  This
+is the direct `not in P` statement for the bridge's named NP language, not
+only the Cook-style existential packaging.
+-/
+theorem realM4_namedLanguage_not_inP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge :
+    ¬ C.inP bridge.separatedLanguage := by
+  let interfaceData :=
+    RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
+      i₀ coordinate law transcript observerBit phaseA semantics
+      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
+      gaugeBound gaugePredicateTotal
+  let M :=
+    RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
+      interfaceData boundaryMixing.epsSmall lowerMachine
+  exact realM4_namedLanguage_not_inP_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
+    M starSWHardness safeQSSM.safeQSSM boundedGaugeIncidence.boundedGaugeIncidence
+    boundaryMixing.boundaryMixing bridge
+
+/--
+Existential Cook-style endpoint for the no-target-rows canonical-gap route
+through the locked-message-data P-membership-to-decider bridge.
+-/
+theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge :
+    ∃ separatedLanguage : C.Language,
+      C.inNP separatedLanguage ∧ ¬ C.inP separatedLanguage := by
+  let interfaceData :=
+    RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
+      (HistoryAtom := HistoryAtom) (Observer := Observer) (Output := Output)
+      i₀ coordinate law transcript observerBit phaseA semantics
+      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
+      gaugeBound gaugePredicateTotal
+  let M :=
+    RealM4EndgameMechanicalData.ofComponentsWithLowerMachineCanonicalGap
+      interfaceData boundaryMixing.epsSmall lowerMachine
+  exact realM4_exists_np_not_p_from_endgameMechanicalData_pMembershipDeciderLockedMessageBridge
+    M starSWHardness safeQSSM.safeQSSM boundedGaugeIncidence.boundedGaugeIncidence
+    boundaryMixing.boundaryMixing bridge
+
+/--
+Cook-style class inequality for the no-target-rows canonical-gap route through
+the locked-message-data P-membership-to-decider bridge.  This packages the
+official upper-side implications in the bridge object; it does not construct
+that bridge or discharge the real constant-decoder-regime obligation.
+-/
+theorem realM4_not_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge :
+    ¬ C.pEqualsNP :=
+  C.not_pEqualsNP_of_officialSeparation
+    (realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge
+      i₀ coordinate law transcript observerBit phaseA semantics
+      observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence
+      gaugeBound gaugePredicateTotal lowerMachine starSWHardness safeQSSM
+      boundedGaugeIncidence boundaryMixing bridge)
+
+/-- Explicit contradiction branch for the same locked-message bridge route. -/
+theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge
     (hEq : C.pEqualsNP) :
     False :=
   (realM4_not_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageBridge
@@ -10443,14 +8975,11 @@ theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalG
     gaugeBound gaugePredicateTotal lowerMachine starSWHardness safeQSSM
     boundedGaugeIncidence boundaryMixing bridge) hEq
 
-/--
-No-target-rows official endpoint from real CNF address syntax, explicit
-locked-message data, and split official bridge obligations.  This removes the
-default-message/raw-rigidity adapter from the sharp address-syntax official
-route while keeping StarSW and the three analytic fields as the only content
-inputs after construction data.
--/
-theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxSplit
+end LegacyEndpointContext6
+
+section LegacyEndpointContext7
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -10523,6 +9052,17 @@ theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalG
     (languageNPData : RealM4OfficialLanguageNPData C)
     (pToDeciderFamilyData :
       RealM4OfficialPToDeciderFamilyData D C languageNPData)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D law transcript observerBit phaseA semantics observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence gaugeBound gaugePredicateTotal lowerMachine starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing C coverageData lockedMessageData variableAddressSyntax languageNPData pToDeciderFamilyData
+
+/--
+No-target-rows official endpoint from real CNF address syntax, explicit
+locked-message data, and split official bridge obligations.  This removes the
+default-message/raw-rigidity adapter from the sharp address-syntax official
+route while keeping StarSW and the three analytic fields as the only content
+inputs after construction data.
+-/
+theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxSplit
     (pToConstantDecoderRegimeData :
       RealM4OfficialPToLockedMessageConstantDecoderRegimeData
         D lowerMachine.lowerFramework C
@@ -10546,78 +9086,6 @@ Named-language endpoint from real CNF address syntax, explicit locked-message
 data, and split official bridge obligations.
 -/
 theorem realM4_namedLanguage_not_inP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxSplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (pToConstantDecoderRegimeData :
       RealM4OfficialPToLockedMessageConstantDecoderRegimeData
         D lowerMachine.lowerFramework C
@@ -10643,78 +9111,6 @@ Existential no-target-rows official endpoint from real CNF address syntax,
 explicit locked-message data, and split official bridge obligations.
 -/
 theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxSplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (pToConstantDecoderRegimeData :
       RealM4OfficialPToLockedMessageConstantDecoderRegimeData
         D lowerMachine.lowerFramework C
@@ -10741,78 +9137,6 @@ part is support-neutral.  The wrapper reindexes that obligation to the
 locked-message support package internally.
 -/
 theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxUniformRegimeSplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (pToUniformConstantDecoderRegimeData :
       RealM4OfficialPToUniformConstantDecoderRegimeData
         D lowerMachine.lowerFramework C
@@ -10836,78 +9160,6 @@ Named-language endpoint for the sharp support-neutral split official route:
 the actual language carried by `languageNPData` is refuted as a P-language.
 -/
 theorem realM4_namedLanguage_not_inP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxUniformRegimeSplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (pToUniformConstantDecoderRegimeData :
       RealM4OfficialPToUniformConstantDecoderRegimeData
         D lowerMachine.lowerFramework C
@@ -10932,78 +9184,6 @@ locked-message data, and split official obligations whose constant-decoder
 part is support-neutral.
 -/
 theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxUniformRegimeSplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (pToUniformConstantDecoderRegimeData :
       RealM4OfficialPToUniformConstantDecoderRegimeData
         D lowerMachine.lowerFramework C
@@ -11033,78 +9213,6 @@ This is conditional staging for the current real public-surface spine, not a
 proof of P != NP and not yet a full manuscript M4 identification.
 -/
 theorem realM4_not_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxUniformRegimeSplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (pToUniformConstantDecoderRegimeData :
       RealM4OfficialPToUniformConstantDecoderRegimeData
         D lowerMachine.lowerFramework C
@@ -11125,78 +9233,6 @@ theorem realM4_not_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_re
 /-- Explicit contradiction form of the same sharp no-target-rows
 support-neutral official route. -/
 theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxUniformRegimeSplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (pToUniformConstantDecoderRegimeData :
       RealM4OfficialPToUniformConstantDecoderRegimeData
         D lowerMachine.lowerFramework C
@@ -11224,78 +9260,6 @@ real construction surface, the official P-to-decider bridge obligations, the
 support-neutral constant-decoder regime, and the four real frontier inputs.
 -/
 theorem realM4_namedLanguageRealRouteEndpoints_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxUniformRegimeSplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (pToUniformConstantDecoderRegimeData :
       RealM4OfficialPToUniformConstantDecoderRegimeData
         D lowerMachine.lowerFramework C
@@ -11348,78 +9312,6 @@ identifications or floor inequality from P-membership; those remain visible
 obligations, alongside the named NP language and the P-to-decider family.
 -/
 theorem realM4_not_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxKpolyCompatibilitySplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (eta_of_inP : C.inP languageNPData.separatedLanguage -> Nat)
     (kpolyAt_eq_of_inP :
       ∀ hP : C.inP languageNPData.separatedLanguage,
@@ -11461,78 +9353,6 @@ removes the bundled uniform-regime hypothesis from the direct `not in P`
 surface by constructing it from the P-membership-indexed K-poly/floor facts.
 -/
 theorem realM4_namedLanguage_not_inP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxKpolyCompatibilitySplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (eta_of_inP : C.inP languageNPData.separatedLanguage -> Nat)
     (kpolyAt_eq_of_inP :
       ∀ hP : C.inP languageNPData.separatedLanguage,
@@ -11577,78 +9397,6 @@ real target-block count exceeds the fixed decoder cost for each P-derived
 decider family.
 -/
 theorem realM4_not_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilitySplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (eta_of_inP : C.inP languageNPData.separatedLanguage -> Nat)
     (eta_pos_of_inP :
       ∀ hP : C.inP languageNPData.separatedLanguage, 0 < eta_of_inP hP)
@@ -11692,78 +9440,6 @@ route.  Eta positivity plus target-block growth supplies the concrete
 below-linear-floor fact needed by the direct named-language route.
 -/
 theorem realM4_namedLanguage_not_inP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilitySplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (eta_of_inP : C.inP languageNPData.separatedLanguage -> Nat)
     (eta_pos_of_inP :
       ∀ hP : C.inP languageNPData.separatedLanguage, 0 < eta_of_inP hP)
@@ -11804,78 +9480,6 @@ theorem realM4_namedLanguage_not_inP_from_noTargetRowsCDENF_lowerMachine_canonic
 /-- Explicit contradiction form of the large-target K-poly-compatibility split
 route. -/
 theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilitySplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (eta_of_inP : C.inP languageNPData.separatedLanguage -> Nat)
     (eta_pos_of_inP :
       ∀ hP : C.inP languageNPData.separatedLanguage, 0 < eta_of_inP hP)
@@ -11916,78 +9520,6 @@ existential NP-not-P statement after the P-membership-indexed large-target
 decoder facts construct the upper side.
 -/
 theorem realM4_namedLanguageLargeTargetKpolySplitEndpoints_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilitySplit
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (eta_of_inP : C.inP languageNPData.separatedLanguage -> Nat)
     (eta_pos_of_inP :
       ∀ hP : C.inP languageNPData.separatedLanguage, 0 < eta_of_inP hP)
@@ -12037,6 +9569,8 @@ theorem realM4_namedLanguageLargeTargetKpolySplitEndpoints_from_noTargetRowsCDEN
         languageNPData.separatedLanguage_inNP hNotInP,
       ⟨languageNPData.separatedLanguage,
         languageNPData.separatedLanguage_inNP, hNotInP⟩⟩
+
+end LegacyEndpointContext7
 
 /--
 Strict named-language construction surface for the large-target K-poly route.
@@ -12526,53 +10060,9 @@ theorem
       realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_mechanicalInterface_structuralFields
         i₀ coordinate KAddr
 
-/--
-Locked-message upper support projected from the strict named-language
-large-target construction surface.  Public-lock coverage and explicit
-locked-message data come from `K`, while real address syntax supplies the
-uniform CNF support used by bit-fixing.
--/
-def
-    realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_lockedMessageUpperSupport
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
-    RealM4OfficialPToDeciderLockedMessageUpperSupportData D :=
-  RealM4OfficialPToDeciderLockedMessageUpperSupportData.ofCoverageLockedMessageDataAndAddressSyntax
-    K.coverageData K.lockedMessageData K.variableAddressSyntax
+section LockedMessageSupport
 
-/--
-Uniform bit-fixing data extracted from the strict named-language construction
-surface under a concrete P-membership proof for the named NP language.  This
-is the real search-to-decision upper branch: P-membership supplies the SAT
-decider family, and construction-side address syntax supplies uniform CNF
-support.
--/
-def
-    realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_uniformBitFixing_givenInP
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -12599,6 +10089,31 @@ def
         (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
         (Address := Address) (Var := Var) (Witness := Witness)
         i₀ coordinate D C)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D C K
+
+/--
+Locked-message upper support projected from the strict named-language
+large-target construction surface.  Public-lock coverage and explicit
+locked-message data come from `K`, while real address syntax supplies the
+uniform CNF support used by bit-fixing.
+-/
+def
+    realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_lockedMessageUpperSupport
+    :
+    RealM4OfficialPToDeciderLockedMessageUpperSupportData D :=
+  RealM4OfficialPToDeciderLockedMessageUpperSupportData.ofCoverageLockedMessageDataAndAddressSyntax
+    K.coverageData K.lockedMessageData K.variableAddressSyntax
+
+/--
+Uniform bit-fixing data extracted from the strict named-language construction
+surface under a concrete P-membership proof for the named NP language.  This
+is the real search-to-decision upper branch: P-membership supplies the SAT
+decider family, and construction-side address syntax supplies uniform CNF
+support.
+-/
+def
+    realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_uniformBitFixing_givenInP
     (hP : C.inP K.languageNPData.separatedLanguage) :
     RealM4CNFUniformBitFixingData D :=
   (realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_lockedMessageUpperSupport
@@ -12613,32 +10128,6 @@ uniformity, and the large-target K-poly facts before they are packaged into a
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_uniformBitFixing_givenInP_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage) :
     let U :=
       realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_uniformBitFixing_givenInP
@@ -12696,32 +10185,6 @@ construction data under P-membership of the named NP language.
 -/
 def
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_constantDecoderRegime_givenInP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage) :
     RealM4UniformConstantDecoderRegime K.lowerMachine.lowerFramework
       (realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_uniformBitFixing_givenInP
@@ -12751,32 +10214,6 @@ framework.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_constantDecoderRegime_givenInP_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage) :
     let U :=
       realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_uniformBitFixing_givenInP
@@ -12816,32 +10253,6 @@ locked-message data carried by the real construction surface.
 -/
 def
     realM4_selfReductionUpperDischarge_of_noTargetRowsNamedLanguageLargeTargetConstructionData_inP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage) :
     RealM4SelfReductionUpperExplicitPNPDischarge
       D K.lowerMachine.lowerFramework := by
@@ -12863,32 +10274,6 @@ fixed public message, instance decoder costs are uniformly bounded, and
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_selfReduction_outputs_givenInP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage) :
     let S :=
       realM4_selfReductionUpperDischarge_of_noTargetRowsNamedLanguageLargeTargetConstructionData_inP
@@ -12918,32 +10303,6 @@ P-membership upper package.
 -/
 def
     realM4_selfReductionUpperDischarge_of_noTargetRowsNamedLanguageLargeTargetConstructionData_pEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP) :
     RealM4SelfReductionUpperExplicitPNPDischarge
       D K.lowerMachine.lowerFramework :=
@@ -12959,32 +10318,6 @@ the lock-in route, stated separately from StarSW and the analytic frontiers.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_selfReduction_outputs_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP) :
     let S :=
       realM4_selfReductionUpperDischarge_of_noTargetRowsNamedLanguageLargeTargetConstructionData_pEqualsNP
@@ -13006,49 +10339,11 @@ theorem
       (hEq K.languageNPData.separatedLanguage
         K.languageNPData.separatedLanguage_inNP)
 
-/--
-Locked-message upper support projected from the finite-variable strict
-construction surface.  This is the finite-variable supplier form of the same
-upper package: finite CNF variable-family data provides the uniform support
-used by bit-fixing.
--/
-noncomputable def
-    realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_lockedMessageUpperSupport
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
-    RealM4OfficialPToDeciderLockedMessageUpperSupportData D :=
-  RealM4OfficialPToDeciderLockedMessageUpperSupportData.ofCoverageLockedMessageDataAndFiniteVariables
-    K.coverageData K.lockedMessageData K.finiteVariables
+end LockedMessageSupport
 
-/--
-Uniform bit-fixing data extracted from finite-variable strict construction
-data under P-membership of the named NP language.
--/
-noncomputable def
-    realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_uniformBitFixing_givenInP
+section FiniteVariableConstruction
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -13074,6 +10369,28 @@ noncomputable def
         (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
         (Var := Var) (Witness := Witness)
         i₀ coordinate D C)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Var Witness D C K
+
+/--
+Locked-message upper support projected from the finite-variable strict
+construction surface.  This is the finite-variable supplier form of the same
+upper package: finite CNF variable-family data provides the uniform support
+used by bit-fixing.
+-/
+noncomputable def
+    realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_lockedMessageUpperSupport
+    :
+    RealM4OfficialPToDeciderLockedMessageUpperSupportData D :=
+  RealM4OfficialPToDeciderLockedMessageUpperSupportData.ofCoverageLockedMessageDataAndFiniteVariables
+    K.coverageData K.lockedMessageData K.finiteVariables
+
+/--
+Uniform bit-fixing data extracted from finite-variable strict construction
+data under P-membership of the named NP language.
+-/
+noncomputable def
+    realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_uniformBitFixing_givenInP
     (hP : C.inP K.languageNPData.separatedLanguage) :
     RealM4CNFUniformBitFixingData D :=
   (realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_lockedMessageUpperSupport
@@ -13085,31 +10402,6 @@ Field audit for the finite-variable P-membership upper branch.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_uniformBitFixing_givenInP_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage) :
     let U :=
       realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_uniformBitFixing_givenInP
@@ -13167,31 +10459,6 @@ construction data under P-membership of the named NP language.
 -/
 noncomputable def
     realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_constantDecoderRegime_givenInP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage) :
     RealM4UniformConstantDecoderRegime K.lowerMachine.lowerFramework
       (realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_uniformBitFixing_givenInP
@@ -13221,31 +10488,6 @@ framework.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_constantDecoderRegime_givenInP_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage) :
     let U :=
       realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_uniformBitFixing_givenInP
@@ -13283,31 +10525,6 @@ construction data under P-membership of the named NP language.
 -/
 noncomputable def
     realM4_selfReductionUpperDischarge_of_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_inP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage) :
     RealM4SelfReductionUpperExplicitPNPDischarge
       D K.lowerMachine.lowerFramework := by
@@ -13326,31 +10543,6 @@ Checked output of the finite-variable P-membership upper side.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_selfReduction_outputs_givenInP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage) :
     let S :=
       realM4_selfReductionUpperDischarge_of_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_inP
@@ -13378,31 +10570,6 @@ witness.
 -/
 noncomputable def
     realM4_selfReductionUpperDischarge_of_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_pEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP) :
     RealM4SelfReductionUpperExplicitPNPDischarge
       D K.lowerMachine.lowerFramework :=
@@ -13418,31 +10585,6 @@ witness.  The equality witness is only used to place the named NP language in
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_selfReduction_outputs_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP) :
     let S :=
       realM4_selfReductionUpperDischarge_of_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_pEqualsNP
@@ -13472,31 +10614,6 @@ no-target-rows construction data as the address-syntax route.
 -/
 noncomputable def
     realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_endgameMechanicalData
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (boundaryMixing :
       RealM4MechanicalInterfaceData.BoundaryMixingFrontier
         (realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_mechanicalInterface
@@ -13516,31 +10633,6 @@ Audit theorem for the finite-variable strict endgame mechanical package.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_endgameMechanicalData_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (boundaryMixing :
       RealM4MechanicalInterfaceData.BoundaryMixingFrontier
         (realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_mechanicalInterface
@@ -13573,31 +10665,6 @@ construction surface under P-membership of the named NP language.
 -/
 noncomputable def
     realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_parameterRecord_givenInP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
@@ -13638,31 +10705,6 @@ construction surface under P-membership of the named NP language.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_upperLowerClash_givenInP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
@@ -13707,31 +10749,6 @@ route.
 -/
 theorem
     realM4_namedLanguage_not_inP_from_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -13753,14 +10770,11 @@ theorem
       i₀ coordinate K hP starSWHardness safeQSSM boundedGaugeIncidence
       boundaryMixing).noConsistentBounds
 
-/--
-Endgame mechanical data extracted directly from the strict named-language
-large-target construction surface once the boundary-mixing frontier supplies
-the strict `epsSmall` bound.  This is the direct strict route, before any
-transfer to the equality-indexed staging surface.
--/
-noncomputable def
-    realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_endgameMechanicalData
+end FiniteVariableConstruction
+
+section NamedLanguageEndgame
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -13787,6 +10801,17 @@ noncomputable def
         (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
         (Address := Address) (Var := Var) (Witness := Witness)
         i₀ coordinate D C)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D C K
+
+/--
+Endgame mechanical data extracted directly from the strict named-language
+large-target construction surface once the boundary-mixing frontier supplies
+the strict `epsSmall` bound.  This is the direct strict route, before any
+transfer to the equality-indexed staging surface.
+-/
+noncomputable def
+    realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_endgameMechanicalData
     (boundaryMixing :
       RealM4MechanicalInterfaceData.BoundaryMixingFrontier
         (realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_mechanicalInterface
@@ -13809,32 +10834,6 @@ from the construction surface plus the boundary-mixing frontier.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_endgameMechanicalData_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (boundaryMixing :
       RealM4MechanicalInterfaceData.BoundaryMixingFrontier
         (realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_mechanicalInterface
@@ -13869,32 +10868,6 @@ the self-reduction upper branch.
 -/
 noncomputable def
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_parameterRecord_givenInP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
@@ -13937,32 +10910,6 @@ not in `P`, modulo the construction surface and the four frontier inputs.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_upperLowerClash_givenInP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP K.languageNPData.separatedLanguage)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
@@ -14010,32 +10957,6 @@ are supplied.
 -/
 theorem
     realM4_namedLanguage_not_inP_from_noTargetRowsNamedLanguageLargeTargetConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -14064,32 +10985,6 @@ P-membership input already handled by the direct named route.
 -/
 noncomputable def
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_parameterRecord_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
@@ -14126,32 +11021,6 @@ the equality witness out of the construction data itself.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_upperLowerClash_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
@@ -14189,32 +11058,6 @@ theorem
 /-- Concrete contradiction form of the direct strict named-language clash. -/
 theorem
     realM4_false_of_pEqualsNP_from_noTargetRowsNamedLanguageLargeTargetConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
@@ -14238,32 +11081,6 @@ theorem
 /-- Cook-style class inequality from the direct strict named-language route. -/
 theorem
     realM4_not_pEqualsNP_from_noTargetRowsNamedLanguageLargeTargetConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -14288,32 +11105,6 @@ theorem
 /-- Official separation proposition from the direct strict named-language route. -/
 theorem
     realM4_officialSeparation_from_noTargetRowsNamedLanguageLargeTargetConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -14337,32 +11128,6 @@ theorem
 /-- Existential NP-not-P endpoint from the direct strict named-language route. -/
 theorem
     realM4_exists_np_not_p_from_noTargetRowsNamedLanguageLargeTargetConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -14395,32 +11160,6 @@ from P-membership or from a candidate P=NP witness inside the proof.
 -/
 theorem
     realM4_directStrictNamedRealLockInEndpoints_from_noTargetRowsNamedLanguageLargeTargetConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -14466,32 +11205,6 @@ existential NP-not-P endpoint.  This remains conditional real-spine staging:
 the construction bundle itself is not yet inhabited by the manuscript M4.
 -/
 theorem realM4_namedLanguageLargeTargetKpolySplitEndpoints_from_noTargetRowsNamedLanguageLargeTargetOfficialConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -14545,32 +11258,6 @@ in `K`, while StarSW and the three analytic fields remain the only
 mathematical frontier inputs.
 -/
 theorem realM4_namedLanguageLargeTargetKpolySplitEndpoints_from_noTargetRowsNamedLanguageLargeTargetConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -14594,8 +11281,11 @@ theorem realM4_namedLanguageLargeTargetKpolySplitEndpoints_from_noTargetRowsName
     i₀ coordinate K starSWHardness safeQSSM boundedGaugeIncidence
     boundaryMixing
 
-/-- Explicit contradiction form of the K-poly-compatibility split route. -/
-theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxKpolyCompatibilitySplit
+end NamedLanguageEndgame
+
+section LegacyEndpointContext8
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -14668,6 +11358,11 @@ theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalG
     (languageNPData : RealM4OfficialLanguageNPData C)
     (pToDeciderFamilyData :
       RealM4OfficialPToDeciderFamilyData D C languageNPData)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D law transcript observerBit phaseA semantics observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence gaugeBound gaugePredicateTotal lowerMachine starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing C coverageData lockedMessageData variableAddressSyntax languageNPData pToDeciderFamilyData
+
+/-- Explicit contradiction form of the K-poly-compatibility split route. -/
+theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxKpolyCompatibilitySplit
     (eta_of_inP : C.inP languageNPData.separatedLanguage -> Nat)
     (kpolyAt_eq_of_inP :
       ∀ hP : C.inP languageNPData.separatedLanguage,
@@ -14710,78 +11405,6 @@ identification and floor inequality for that extracted decider, and it is not a
 proof of P != NP or a completed manuscript M4 construction.
 -/
 theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxKpolyCompatibilityAtEquality
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (hEq : C.pEqualsNP)
     (eta : Nat)
     (kpolyAt_eq :
@@ -14841,78 +11464,6 @@ construction obligation, and the theorem is not a proof of P != NP or a
 completed manuscript M4 construction.
 -/
 theorem realM4_false_of_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEquality
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (hEq : C.pEqualsNP)
     (eta : Nat)
     (eta_pos : 0 < eta)
@@ -14964,78 +11515,6 @@ obligations, and the theorem is not a proof of P != NP or a completed
 manuscript M4 construction.
 -/
 theorem realM4_not_pEqualsNP_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEquality
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (eta_of_pEqualsNP : C.pEqualsNP -> Nat)
     (eta_pos_of_pEqualsNP :
       ∀ hEq : C.pEqualsNP, 0 < eta_of_pEqualsNP hEq)
@@ -15087,78 +11566,6 @@ for the real lower framework, locked-message readout surface, K-poly
 identifications, positive eta, and target-block growth remain explicit.
 -/
 theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalGap_realFrontier_pMembershipDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEquality
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
-    (lowerMachine : RealM4CompressionLowerMachineData)
-    (starSWHardness :
-      CompressionStarSWHardness lowerMachine.lowerFramework)
-    (safeQSSM :
-      RealM4MechanicalInterfaceData.SafeQSSMFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundedGaugeIncidence :
-      RealM4MechanicalInterfaceData.BoundedGaugeIncidenceFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    (boundaryMixing :
-      RealM4MechanicalInterfaceData.BoundaryMixingFrontier
-        (RealM4MechanicalInterfaceData.ofNoTargetRowsPublicCoordinateCDENFComponents
-          (HistoryAtom := HistoryAtom) (Observer := Observer)
-          (Output := Output)
-          i₀ coordinate law transcript observerBit phaseA semantics
-          observerEvidence pivotSummary epsMix safeCost safeBudget
-          gaugeIncidence gaugeBound gaugePredicateTotal))
-    {C : CookStylePNPClassInterface.{p}}
-    (coverageData : RealM4PublicLockCoverageData D)
-    (lockedMessageData : RealM4LockedMessageRigidityData D.core)
-    (variableAddressSyntax :
-      RealM4CNFVariableAddressSyntaxData (Address := Address) D)
-    (languageNPData : RealM4OfficialLanguageNPData C)
-    (pToDeciderFamilyData :
-      RealM4OfficialPToDeciderFamilyData D C languageNPData)
     (eta_of_pEqualsNP : C.pEqualsNP -> Nat)
     (eta_pos_of_pEqualsNP :
       ∀ hEq : C.pEqualsNP, 0 < eta_of_pEqualsNP hEq)
@@ -15195,6 +11602,8 @@ theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_canonicalG
       pToDeciderFamilyData eta_of_pEqualsNP eta_pos_of_pEqualsNP
       kpolyAt_eq_of_pEqualsNP etaTimes_eq_of_pEqualsNP
       targetBlocks_gt_decoder_of_pEqualsNP)
+
+end LegacyEndpointContext8
 
 /--
 Bundled construction surface for the strongest current real official endpoint.
@@ -15280,16 +11689,9 @@ structure RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
                 languageNPData.separatedLanguage_inNP))) <
         lowerMachine.lowerFramework.targetBlocks
 
-/--
-The mechanical real-interface surface extracted from the bundled
-no-target-rows equality-indexed construction data.  The public-surface
-constructor supplies `singleMessage`, `noPublicTargetTags`, and
-`admissibleHistories`; CD-ENF supplies atom completeness and gauge
-faithfulness; `gaugePredicateTotal` is the explicit construction field carried
-by the bundle.
--/
-noncomputable def
-    realM4_noTargetRowsEqualityIndexedConstructionData_mechanicalInterface
+section EqualityIndexedConstruction
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -15315,7 +11717,21 @@ noncomputable def
         (PublicLock := PublicLock) (Quotient := Quotient)
         (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
         (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+        i₀ coordinate D C)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D C K
+
+/--
+The mechanical real-interface surface extracted from the bundled
+no-target-rows equality-indexed construction data.  The public-surface
+constructor supplies `singleMessage`, `noPublicTargetTags`, and
+`admissibleHistories`; CD-ENF supplies atom completeness and gauge
+faithfulness; `gaugePredicateTotal` is the explicit construction field carried
+by the bundle.
+-/
+noncomputable def
+    realM4_noTargetRowsEqualityIndexedConstructionData_mechanicalInterface
+    :
     RealM4MechanicalInterfaceData
       (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
       Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot
@@ -15338,32 +11754,7 @@ hypotheses of the endpoint.
 -/
 theorem
     realM4_noTargetRowsEqualityIndexedConstructionData_mechanicalInterface_structuralFields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let M :=
       realM4_noTargetRowsEqualityIndexedConstructionData_mechanicalInterface
         i₀ coordinate K
@@ -15406,32 +11797,6 @@ fixed-gap choice.
 -/
 noncomputable def
     realM4_noTargetRowsEqualityIndexedConstructionData_endgameMechanicalData
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (boundaryMixing :
       RealM4MechanicalInterfaceData.BoundaryMixingFrontier
         (realM4_noTargetRowsEqualityIndexedConstructionData_mechanicalInterface
@@ -15455,32 +11820,6 @@ boundary-mixing frontier's `epsSmall` field.
 -/
 theorem
     realM4_noTargetRowsEqualityIndexedConstructionData_endgameMechanicalData_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (boundaryMixing :
       RealM4MechanicalInterfaceData.BoundaryMixingFrontier
         (realM4_noTargetRowsEqualityIndexedConstructionData_mechanicalInterface
@@ -15515,32 +11854,7 @@ address syntax mechanically supplies the formula-syntax uniform CNF support.
 -/
 def
     realM4_noTargetRowsEqualityIndexedConstructionData_lockedMessageUpperSupport
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     RealM4OfficialPToDeciderLockedMessageUpperSupportData D :=
   RealM4OfficialPToDeciderLockedMessageUpperSupportData.ofCoverageLockedMessageDataAndAddressSyntax
     K.coverageData K.lockedMessageData K.variableAddressSyntax
@@ -15552,32 +11866,7 @@ it does not add StarSW, analytic, or official-language hypotheses.
 -/
 theorem
     realM4_noTargetRowsEqualityIndexedConstructionData_lockedMessageUpperSupport_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let S :=
       realM4_noTargetRowsEqualityIndexedConstructionData_lockedMessageUpperSupport
         i₀ coordinate K
@@ -15610,32 +11899,7 @@ frontier.
 -/
 def
     realM4_noTargetRowsEqualityIndexedConstructionData_officialLanguageNPData
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     RealM4OfficialLanguageNPData C :=
   K.languageNPData
 
@@ -15645,32 +11909,7 @@ construction surface, over the named projected NP-language witness.
 -/
 def
     realM4_noTargetRowsEqualityIndexedConstructionData_officialPToDeciderFamilyData
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     RealM4OfficialPToDeciderFamilyData D C
       (realM4_noTargetRowsEqualityIndexedConstructionData_officialLanguageNPData
         i₀ coordinate K) :=
@@ -15685,32 +11924,7 @@ exponents.
 -/
 theorem
     realM4_noTargetRowsEqualityIndexedConstructionData_officialPToDeciderBridge_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let N :=
       realM4_noTargetRowsEqualityIndexedConstructionData_officialLanguageNPData
         i₀ coordinate K
@@ -15750,32 +11964,6 @@ support used by bit-fixing.
 -/
 def
     realM4_noTargetRowsEqualityIndexedConstructionData_uniformBitFixing_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP) :
     RealM4CNFUniformBitFixingData D :=
   let N :=
@@ -15799,32 +11987,6 @@ large-target K-poly facts identify that decoder below the linear floor.
 -/
 theorem
     realM4_noTargetRowsEqualityIndexedConstructionData_uniformBitFixing_givenPEqualsNP_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP) :
     let U :=
       realM4_noTargetRowsEqualityIndexedConstructionData_uniformBitFixing_givenPEqualsNP
@@ -15890,32 +12052,6 @@ fixed self-reduction decoder program and the large-target inequality as the
 -/
 def
     realM4_noTargetRowsEqualityIndexedConstructionData_constantDecoderRegime_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP) :
     RealM4UniformConstantDecoderRegime K.lowerMachine.lowerFramework
       (realM4_noTargetRowsEqualityIndexedConstructionData_uniformBitFixing_givenPEqualsNP
@@ -15952,32 +12088,6 @@ floor, proves the decoder below that floor, and therefore supplies the v13
 -/
 theorem
     realM4_noTargetRowsEqualityIndexedConstructionData_constantDecoderRegime_givenPEqualsNP_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP) :
     let U :=
       realM4_noTargetRowsEqualityIndexedConstructionData_uniformBitFixing_givenPEqualsNP
@@ -16017,32 +12127,6 @@ P-membership under that equality witness; the constant decoder regime is then
 built from the indexed eta/K-poly/target-block fields.
 -/
 def realM4_selfReductionUpperDischarge_of_noTargetRowsEqualityIndexedConstructionData_pEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP) :
     RealM4SelfReductionUpperExplicitPNPDischarge
       D K.lowerMachine.lowerFramework := by
@@ -16074,32 +12158,6 @@ decoder costs are bounded by the uniform constant decoder, and the v13
 -/
 theorem
     realM4_noTargetRowsEqualityIndexedConstructionData_selfReduction_outputs_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP) :
     let S :=
       realM4_selfReductionUpperDischarge_of_noTargetRowsEqualityIndexedConstructionData_pEqualsNP
@@ -16130,32 +12188,6 @@ existing conditional clash theorem.
 -/
 noncomputable def
     realM4_noTargetRowsEqualityIndexedConstructionData_parameterRecord_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
@@ -16204,32 +12236,6 @@ and not yet a completed M4 construction.
 -/
 theorem
     realM4_noTargetRowsEqualityIndexedConstructionData_upperLowerClash_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
@@ -16280,32 +12286,6 @@ separation.
 -/
 theorem
     realM4_false_of_pEqualsNP_from_noTargetRowsEqualityIndexedConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
@@ -16333,32 +12313,6 @@ boundary contains exactly the four irreducible mathematical inputs:
 StarSW hardness and the three analytic frontiers.
 -/
 theorem realM4_not_pEqualsNP_from_noTargetRowsEqualityIndexedConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -16392,32 +12346,6 @@ This is conditional real-spine staging, not an unconditional PNP separation
 and not yet a completed M4 construction.
 -/
 theorem realM4_officialSeparation_from_noTargetRowsEqualityIndexedConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -16450,32 +12378,6 @@ supplied, the theorem boundary remains exactly StarSW hardness plus the three
 analytic frontiers.
 -/
 theorem realM4_exists_np_not_p_from_noTargetRowsEqualityIndexedConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -16509,32 +12411,6 @@ surface or the four named frontier inputs.
 -/
 theorem
     realM4_realLockInEndpoints_from_noTargetRowsEqualityIndexedConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -16562,19 +12438,11 @@ theorem
       i₀ coordinate K starSWHardness safeQSSM boundedGaugeIncidence
       boundaryMixing⟩
 
-/--
-The strict named-language large-target construction surface subsumes the
-equality-indexed official construction surface.  A candidate `P = NP` witness
-puts the named NP language in `P`; the strict surface's P-membership-indexed
-eta/K-poly/target-block facts can therefore be specialized to the indexed
-fields required by the equality route.
+end EqualityIndexedConstruction
 
-This is a transfer between real-spine construction surfaces.  It does not
-inhabit the manuscript M4 construction and does not add any StarSW or analytic
-frontier hypothesis.
--/
-def
-    realM4_noTargetRowsEqualityIndexedConstructionData_of_noTargetRowsNamedLanguageLargeTargetConstructionData
+section EqualityIndexedTransfer
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -16600,7 +12468,24 @@ def
         (PublicLock := PublicLock) (Quotient := Quotient)
         (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
         (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+        i₀ coordinate D C)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D C K
+
+/--
+The strict named-language large-target construction surface subsumes the
+equality-indexed official construction surface.  A candidate `P = NP` witness
+puts the named NP language in `P`; the strict surface's P-membership-indexed
+eta/K-poly/target-block facts can therefore be specialized to the indexed
+fields required by the equality route.
+
+This is a transfer between real-spine construction surfaces.  It does not
+inhabit the manuscript M4 construction and does not add any StarSW or analytic
+frontier hypothesis.
+-/
+def
+    realM4_noTargetRowsEqualityIndexedConstructionData_of_noTargetRowsNamedLanguageLargeTargetConstructionData
+    :
     RealM4NoTargetRowsEqualityIndexedOfficialConstructionData
       (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
       (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
@@ -16678,32 +12563,7 @@ by a candidate equality witness.
 -/
 theorem
     realM4_noTargetRowsNamedLanguageLargeTargetConstructionData_subsumes_equalityIndexed_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let KEq :=
       realM4_noTargetRowsEqualityIndexedConstructionData_of_noTargetRowsNamedLanguageLargeTargetConstructionData
         i₀ coordinate K
@@ -16761,32 +12621,6 @@ frontiers.
 -/
 theorem
     realM4_realLockInEndpoints_from_noTargetRowsNamedLanguageLargeTargetConstructionData_viaEqualityIndexedRealFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -16843,32 +12677,6 @@ construction and not an unconditional proof of `P != NP`.
 -/
 theorem
     realM4_strictNamedRealLockInEndpoints_from_noTargetRowsNamedLanguageLargeTargetConstructionData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (K :
-      RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness K.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -16891,6 +12699,8 @@ theorem
   realM4_directStrictNamedRealLockInEndpoints_from_noTargetRowsNamedLanguageLargeTargetConstructionData_realFrontier
     i₀ coordinate K starSWHardness safeQSSM boundedGaugeIncidence
     boundaryMixing
+
+end EqualityIndexedTransfer
 
 /--
 Manuscript-M4 realization gate for the current strict named-language route.
@@ -16933,9 +12743,9 @@ structure RealM4ManuscriptSingleMessageSATRealizationData
       (Address := Address) (Var := Var) (Witness := Witness)
       i₀ coordinate D C
 
-/-- Forget a manuscript-M4 realization gate to the strict named construction
-surface consumed by the current real lock-in theorem. -/
-def realM4_manuscriptSingleMessageSATRealizationData_strictConstructionData
+section ManuscriptRealizationData
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -16961,7 +12771,14 @@ def realM4_manuscriptSingleMessageSATRealizationData_strictConstructionData
         (PublicLock := PublicLock) (Quotient := Quotient)
         (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
         (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+        i₀ coordinate D C)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D C R
+
+/-- Forget a manuscript-M4 realization gate to the strict named construction
+surface consumed by the current real lock-in theorem. -/
+def realM4_manuscriptSingleMessageSATRealizationData_strictConstructionData
+    :
     RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
       (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
       (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
@@ -16976,32 +12793,7 @@ def realM4_manuscriptSingleMessageSATRealizationData_strictConstructionData
 /-- Mechanical interface projected from a manuscript-M4 realization gate. -/
 noncomputable def
     realM4_manuscriptSingleMessageSATRealizationData_mechanicalInterface
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     RealM4MechanicalInterfaceData
       (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
       Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot
@@ -17014,32 +12806,7 @@ noncomputable def
 /-- Projection audit for the manuscript-M4 realization gate. -/
 theorem
     realM4_manuscriptSingleMessageSATRealizationData_projection_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let K :=
       realM4_manuscriptSingleMessageSATRealizationData_strictConstructionData
         i₀ coordinate R
@@ -17059,32 +12826,7 @@ inhabited; they project through the strict named construction surface.
 -/
 theorem
     realM4_manuscriptSingleMessageSATRealizationData_mechanicalInterface_structuralFields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let M :=
       realM4_manuscriptSingleMessageSATRealizationData_mechanicalInterface
         i₀ coordinate R
@@ -17123,32 +12865,6 @@ constructed here, and the theorem is not an unconditional proof of `P != NP`.
 -/
 theorem
     realM4_strictNamedRealLockInEndpoints_from_manuscriptSingleMessageSATRealizationData_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationData
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness
         R.strictNamedConstructionData.lowerMachine.lowerFramework)
@@ -17176,6 +12892,8 @@ theorem
       realM4_strictNamedRealLockInEndpoints_from_noTargetRowsNamedLanguageLargeTargetConstructionData_realFrontier
         i₀ coordinate R.strictNamedConstructionData starSWHardness
         safeQSSM boundedGaugeIncidence boundaryMixing
+
+end ManuscriptRealizationData
 
 /--
 Transparent component surface for the manuscript-M4 realization gate.
@@ -17255,11 +12973,9 @@ structure RealM4ManuscriptSingleMessageSATRealizationComponents
             (pToDeciderFamilyData.pnpDeciderFamily_of_inP hP)) <
         lowerMachine.lowerFramework.targetBlocks
 
-/--
-Assemble transparent manuscript-M4 realization components into the strict
-named construction surface consumed by the preferred endpoint.
--/
-def realM4_manuscriptSingleMessageSATRealizationComponents_strictConstructionData
+section ManuscriptRealizationComponents
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -17285,7 +13001,16 @@ def realM4_manuscriptSingleMessageSATRealizationComponents_strictConstructionDat
         (PublicLock := PublicLock) (Quotient := Quotient)
         (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
         (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+        i₀ coordinate D C)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D C R
+
+/--
+Assemble transparent manuscript-M4 realization components into the strict
+named construction surface consumed by the preferred endpoint.
+-/
+def realM4_manuscriptSingleMessageSATRealizationComponents_strictConstructionData
+    :
     RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
       (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
       (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
@@ -17325,32 +13050,7 @@ Package transparent manuscript-M4 realization components as the existing
 single-field realization gate.
 -/
 def realM4_manuscriptSingleMessageSATRealizationData_of_components
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     RealM4ManuscriptSingleMessageSATRealizationData
       (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
       (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
@@ -17367,32 +13067,7 @@ def realM4_manuscriptSingleMessageSATRealizationData_of_components
 /-- Mechanical interface projected directly from transparent components. -/
 noncomputable def
     realM4_manuscriptSingleMessageSATRealizationComponents_mechanicalInterface
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     RealM4MechanicalInterfaceData
       (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
       Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot
@@ -17405,32 +13080,7 @@ noncomputable def
 /-- Projection audit for transparent manuscript-M4 realization components. -/
 theorem
     realM4_manuscriptSingleMessageSATRealizationComponents_projection_fields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let K :=
       realM4_manuscriptSingleMessageSATRealizationComponents_strictConstructionData
         i₀ coordinate R
@@ -17451,32 +13101,7 @@ construction surface; they are not endpoint hypotheses.
 -/
 theorem
     realM4_manuscriptSingleMessageSATRealizationComponents_mechanicalInterface_structuralFields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let M :=
       realM4_manuscriptSingleMessageSATRealizationComponents_mechanicalInterface
         i₀ coordinate R
@@ -17514,32 +13139,6 @@ unconditional proof of `P != NP`.
 -/
 theorem
     realM4_strictNamedRealLockInEndpoints_from_manuscriptSingleMessageSATRealizationComponents_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness R.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -17568,6 +13167,8 @@ theorem
         (realM4_manuscriptSingleMessageSATRealizationComponents_strictConstructionData
           i₀ coordinate R)
         starSWHardness safeQSSM boundedGaugeIncidence boundaryMixing
+
+end ManuscriptRealizationComponents
 
 /--
 Combined manuscript-M4 realization gate tying the transparent strict
@@ -17616,9 +13217,9 @@ structure RealM4ManuscriptSingleMessageSATRealizationInterfaceComponents
       realM4_manuscriptSingleMessageSATRealizationComponents_mechanicalInterface
         i₀ coordinate components
 
-/-- Forget the combined manuscript-M4 interface gate to the transparent
-component gate consumed by the current endpoint. -/
-def realM4_manuscriptSingleMessageSATRealizationInterfaceComponents_components
+section ManuscriptInterfaceRealization
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {HiddenWitness : Type r}
@@ -17646,7 +13247,14 @@ def realM4_manuscriptSingleMessageSATRealizationInterfaceComponents_components
         (PublicLock := PublicLock) (Quotient := Quotient)
         (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
         (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+        i₀ coordinate D C)
+
+include m i₀ hm coordinate HiddenWitness Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D C R
+
+/-- Forget the combined manuscript-M4 interface gate to the transparent
+component gate consumed by the current endpoint. -/
+def realM4_manuscriptSingleMessageSATRealizationInterfaceComponents_components
+    :
     RealM4ManuscriptSingleMessageSATRealizationComponents
       (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
       (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
@@ -17662,34 +13270,7 @@ def realM4_manuscriptSingleMessageSATRealizationInterfaceComponents_components
 component gate. -/
 noncomputable def
     realM4_manuscriptSingleMessageSATRealizationInterfaceComponents_mechanicalInterface
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {HiddenWitness : Type r}
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationInterfaceComponents
-        (HiddenWitness := HiddenWitness)
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     RealM4MechanicalInterfaceData
       (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
       Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot
@@ -17701,34 +13282,7 @@ noncomputable def
 same mechanical interface as the transparent strict components. -/
 theorem
     realM4_manuscriptSingleMessageSATRealizationInterfaceComponents_mechanical_eq
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {HiddenWitness : Type r}
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationInterfaceComponents
-        (HiddenWitness := HiddenWitness)
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     R.ensembleInterface.mechanical =
       realM4_manuscriptSingleMessageSATRealizationInterfaceComponents_mechanicalInterface
         i₀ coordinate R := by
@@ -17744,34 +13298,7 @@ admissible histories project through the same mechanical equality.
 -/
 theorem
     realM4_manuscriptSingleMessageSATRealizationInterfaceComponents_satSpineStructuralFields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {HiddenWitness : Type r}
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationInterfaceComponents
-        (HiddenWitness := HiddenWitness)
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let M :=
       realM4_manuscriptSingleMessageSATRealizationInterfaceComponents_mechanicalInterface
         i₀ coordinate R
@@ -17819,34 +13346,6 @@ analytic fields in addition to this construction gate.
 -/
 theorem
     realM4_strictNamedRealLockInEndpoints_from_manuscriptSingleMessageSATRealizationInterfaceComponents_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {HiddenWitness : Type r}
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptSingleMessageSATRealizationInterfaceComponents
-        (HiddenWitness := HiddenWitness)
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -17872,6 +13371,8 @@ theorem
       realM4_strictNamedRealLockInEndpoints_from_manuscriptSingleMessageSATRealizationComponents_realFrontier
         i₀ coordinate R.components starSWHardness
         safeQSSM boundedGaugeIncidence boundaryMixing
+
+end ManuscriptInterfaceRealization
 
 /--
 CNF-anchored manuscript-M4 realization gate.
@@ -17915,130 +13416,9 @@ structure RealM4ManuscriptCNFSATRealizationComponents
         i₀ coordinate components)
       components.lockedMessageData
 
-/-- Forget the CNF-anchored realization gate to the transparent component
-gate. -/
-def realM4_manuscriptCNFSATRealizationComponents_components
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
-    RealM4ManuscriptSingleMessageSATRealizationComponents
-      (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-      (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-      (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-      (Observer := Observer) (Output := Output)
-      (PublicLock := PublicLock) (Quotient := Quotient)
-      (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-      (Address := Address) (Var := Var) (Witness := Witness)
-      i₀ coordinate D C :=
-  R.components
+section ManuscriptCNFRealization
 
-/-- Mechanical interface projected from a CNF-anchored manuscript-M4
-realization gate. -/
-noncomputable def
-    realM4_manuscriptCNFSATRealizationComponents_mechanicalInterface
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
-    RealM4MechanicalInterfaceData
-      (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-      Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot
-      Observer Output (V13RealLinearNoTargetRowsMap m i₀) :=
-  realM4_manuscriptSingleMessageSATRealizationComponents_mechanicalInterface
-    i₀ coordinate R.components
-
-/-- Strict named construction surface projected from a CNF-anchored
-manuscript-M4 realization gate. -/
-def realM4_manuscriptCNFSATRealizationComponents_strictConstructionData
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
-    RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
-      (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-      (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-      (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-      (Observer := Observer) (Output := Output)
-      (PublicLock := PublicLock) (Quotient := Quotient)
-      (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-      (Address := Address) (Var := Var) (Witness := Witness)
-      i₀ coordinate D C :=
-  realM4_manuscriptSingleMessageSATRealizationComponents_strictConstructionData
-    i₀ coordinate R.components
-
-/--
-Endgame mechanical data projected from the CNF-anchored realization gate once
-the boundary-mixing frontier supplies the strict epsilon gap.
--/
-noncomputable def
-    realM4_manuscriptCNFSATRealizationComponents_endgameMechanicalData
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -18065,6 +13445,58 @@ noncomputable def
         (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
         (Address := Address) (Var := Var) (Witness := Witness)
         i₀ coordinate D C)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Address Var Witness D C R
+
+/-- Forget the CNF-anchored realization gate to the transparent component
+gate. -/
+def realM4_manuscriptCNFSATRealizationComponents_components
+    :
+    RealM4ManuscriptSingleMessageSATRealizationComponents
+      (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
+      (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
+      (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
+      (Observer := Observer) (Output := Output)
+      (PublicLock := PublicLock) (Quotient := Quotient)
+      (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
+      (Address := Address) (Var := Var) (Witness := Witness)
+      i₀ coordinate D C :=
+  R.components
+
+/-- Mechanical interface projected from a CNF-anchored manuscript-M4
+realization gate. -/
+noncomputable def
+    realM4_manuscriptCNFSATRealizationComponents_mechanicalInterface
+    :
+    RealM4MechanicalInterfaceData
+      (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
+      Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot
+      Observer Output (V13RealLinearNoTargetRowsMap m i₀) :=
+  realM4_manuscriptSingleMessageSATRealizationComponents_mechanicalInterface
+    i₀ coordinate R.components
+
+/-- Strict named construction surface projected from a CNF-anchored
+manuscript-M4 realization gate. -/
+def realM4_manuscriptCNFSATRealizationComponents_strictConstructionData
+    :
+    RealM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionData
+      (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
+      (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
+      (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
+      (Observer := Observer) (Output := Output)
+      (PublicLock := PublicLock) (Quotient := Quotient)
+      (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
+      (Address := Address) (Var := Var) (Witness := Witness)
+      i₀ coordinate D C :=
+  realM4_manuscriptSingleMessageSATRealizationComponents_strictConstructionData
+    i₀ coordinate R.components
+
+/--
+Endgame mechanical data projected from the CNF-anchored realization gate once
+the boundary-mixing frontier supplies the strict epsilon gap.
+-/
+noncomputable def
+    realM4_manuscriptCNFSATRealizationComponents_endgameMechanicalData
     (boundaryMixing :
       RealM4MechanicalInterfaceData.BoundaryMixingFrontier
         (realM4_manuscriptCNFSATRealizationComponents_mechanicalInterface
@@ -18091,32 +13523,6 @@ real bit-fixing self-reduction package derived from that P-membership.
 -/
 noncomputable def
     realM4_manuscriptCNFSATRealizationComponents_parameterRecord_givenInP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP R.components.languageNPData.separatedLanguage)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
@@ -18176,32 +13582,6 @@ mathematical inputs remain StarSW hardness plus the three analytic frontiers.
 -/
 theorem
     realM4_manuscriptCNFSATRealizationComponents_upperLowerClash_givenInP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hP : C.inP R.components.languageNPData.separatedLanguage)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
@@ -18263,32 +13643,6 @@ candidate P-membership branch.
 -/
 theorem
     realM4_namedLanguage_not_inP_from_manuscriptCNFSATRealizationComponents_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -18317,32 +13671,6 @@ branch used to construct the real self-reduction upper side.
 -/
 noncomputable def
     realM4_manuscriptCNFSATRealizationComponents_parameterRecord_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
@@ -18378,32 +13706,6 @@ CNF-anchored manuscript-M4 realization gate.
 -/
 theorem
     realM4_manuscriptCNFSATRealizationComponents_upperLowerClash_givenPEqualsNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
@@ -18445,32 +13747,6 @@ route at a candidate `P = NP` witness.
 -/
 theorem
     realM4_false_of_pEqualsNP_from_manuscriptCNFSATRealizationComponents_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (hEq : C.pEqualsNP)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
@@ -18494,32 +13770,6 @@ theorem
 /-- Cook-style class inequality from the CNF-anchored manuscript-M4 gate. -/
 theorem
     realM4_not_pEqualsNP_from_manuscriptCNFSATRealizationComponents_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -18544,32 +13794,6 @@ theorem
 /-- Official separation proposition from the CNF-anchored manuscript-M4 gate. -/
 theorem
     realM4_officialSeparation_from_manuscriptCNFSATRealizationComponents_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -18593,32 +13817,6 @@ theorem
 /-- Existential NP-not-P endpoint from the CNF-anchored manuscript-M4 gate. -/
 theorem
     realM4_exists_np_not_p_from_manuscriptCNFSATRealizationComponents_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -18653,32 +13851,6 @@ gate and does not prove the four frontier inputs.
 -/
 theorem
     realM4_directOfficialEndpoints_from_manuscriptCNFSATRealizationComponents_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -18716,32 +13888,7 @@ theorem
 interface component gate. -/
 noncomputable def
     realM4_manuscriptCNFSATRealizationComponents_interfaceComponents
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     RealM4ManuscriptSingleMessageSATRealizationInterfaceComponents
       (HiddenWitness := RealM4CNFWitness D)
       (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
@@ -18762,32 +13909,7 @@ single-message/readout fields now come from the Appendix-I CNF SAT spine
 through the explicit CNF/mechanical identification data. -/
 theorem
     realM4_manuscriptCNFSATRealizationComponents_cnfSpineStructuralFields
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let M :=
       realM4_manuscriptCNFSATRealizationComponents_mechanicalInterface
         i₀ coordinate R
@@ -18839,32 +13961,7 @@ the witness-readout facts for the same mechanical target.
 -/
 theorem
     realM4_manuscriptCNFSATRealizationComponents_fullStructuralTransfer
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C) :
+    :
     let M :=
       realM4_manuscriptCNFSATRealizationComponents_mechanicalInterface
         i₀ coordinate R
@@ -18944,32 +14041,6 @@ exactly StarSW hardness and safeQSSM / boundedGaugeIncidence / boundaryMixing.
 -/
 theorem
     realM4_strictNamedRealLockInEndpoints_from_manuscriptCNFSATRealizationComponents_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -19013,32 +14084,6 @@ inhabited here, and the four frontier inputs are not proved here.
 -/
 theorem
     realM4_fullLockInAudit_from_manuscriptCNFSATRealizationComponents_realFrontier
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Address : CNFPublic -> Type q}
-    {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    {C : CookStylePNPClassInterface.{p}}
-    (R :
-      RealM4ManuscriptCNFSATRealizationComponents
-        (Neutral := Neutral) (Safe := Safe) (Gauge := Gauge)
-        (Transcript := Transcript) (Pair := Pair) (Stage := Stage)
-        (Branch := Branch) (HistoryAtom := HistoryAtom) (Pivot := Pivot)
-        (Observer := Observer) (Output := Output)
-        (PublicLock := PublicLock) (Quotient := Quotient)
-        (LockAux := LockAux) (Message := Message) (CNFPublic := CNFPublic)
-        (Address := Address) (Var := Var) (Witness := Witness)
-        i₀ coordinate D C)
     (starSWHardness :
       CompressionStarSWHardness R.components.lowerMachine.lowerFramework)
     (safeQSSM :
@@ -19091,6 +14136,8 @@ theorem
       realM4_strictNamedRealLockInEndpoints_from_manuscriptCNFSATRealizationComponents_realFrontier
         i₀ coordinate R starSWHardness safeQSSM boundedGaugeIncidence
         boundaryMixing⟩
+
+end ManuscriptCNFRealization
 
 /--
 Finite-variable supplier endpoint for the preferred strict named-language
@@ -19171,51 +14218,90 @@ theorem
           realM4_noTargetRowsNamedLanguageLargeTargetFiniteVariableConstructionData_mechanicalInterface]
           using boundaryMixing)
 
+/-! Independent expected field sequences for the exact list audits below.
+These literals are kept separate from the construction's field tables. -/
+
+abbrev expectedMechanicalEvidenceFields : List String :=
+  [ "law",
+    "transcript",
+    "observerBit",
+    "phaseA",
+    "semantics",
+    "observerEvidence",
+    "pivotSummary",
+    "epsMix",
+    "safeCost",
+    "safeBudget",
+    "gaugeIncidence",
+    "gaugeBound",
+    "gaugePredicateTotal" ]
+
+abbrev expectedStructuralTransferFields : List String :=
+  [ "singleMessage",
+    "noPublicTargetTags",
+    "atomCompleteness",
+    "gaugeFaithfulness",
+    "admissibleHistories",
+    "gaugePredicateTotalCarried" ]
+
+abbrev expectedFrontierHypothesisFields : List String :=
+  [ "starSWHardness",
+    "safeQSSM",
+    "boundedGaugeIncidence",
+    "boundaryMixing" ]
+
+/-- Ordered evidence fields shared by the real mechanical construction interfaces. -/
+def realM4MechanicalEvidenceFieldNames : List String :=
+  [ "law",
+    "transcript",
+    "observerBit",
+    "phaseA",
+    "semantics",
+    "observerEvidence",
+    "pivotSummary",
+    "epsMix",
+    "safeCost",
+    "safeBudget",
+    "gaugeIncidence",
+    "gaugeBound",
+    "gaugePredicateTotal" ]
+
+/-- Ordered structural witnesses transferred by the named mechanical interface. -/
+def realM4StructuralTransferFieldNames : List String :=
+  [ "singleMessage",
+    "noPublicTargetTags",
+    "atomCompleteness",
+    "gaugeFaithfulness",
+    "admissibleHistories",
+    "gaugePredicateTotalCarried" ]
+
+/-- The hardness and analytic hypotheses at the real v15/M4 frontier. -/
+def realM4FrontierHypothesisNames : List String :=
+  [ "starSWHardness",
+    "safeQSSM",
+    "boundedGaugeIncidence",
+    "boundaryMixing" ]
+
 def realM4NoTargetRowsEqualityIndexedOfficialConstructionDataFields :
-    List String := [
-  "noTargetRowsPublicSurface",
-  "law",
-  "transcript",
-  "observerBit",
-  "phaseA",
-  "semantics",
-  "observerEvidence",
-  "pivotSummary",
-  "epsMix",
-  "safeCost",
-  "safeBudget",
-  "gaugeIncidence",
-  "gaugeBound",
-  "gaugePredicateTotal",
-  "realCompressionLowerMachineData",
-  "publicLockCoverageData",
-  "lockedMessageRigidityData",
-  "cnfVariableAddressSyntax",
-  "officialLanguageNPData",
-  "officialPToDeciderFamilyData",
-  "pEqualsNPIndexedEtaPositive",
-  "pEqualsNPIndexedKpolyAtConstantDecoderIdentification",
-  "pEqualsNPIndexedEtaTimesLinearFloorIdentification",
-  "pEqualsNPIndexedTargetBlocksExceedsConstantDecoderCost"
-]
+    List String :=
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
+    "publicLockCoverageData",
+    "lockedMessageRigidityData",
+    "cnfVariableAddressSyntax",
+    "officialLanguageNPData",
+    "officialPToDeciderFamilyData",
+    "pEqualsNPIndexedEtaPositive",
+    "pEqualsNPIndexedKpolyAtConstantDecoderIdentification",
+    "pEqualsNPIndexedEtaTimesLinearFloorIdentification",
+    "pEqualsNPIndexedTargetBlocksExceedsConstantDecoderCost" ]
 
 theorem realM4NoTargetRowsEqualityIndexedOfficialConstructionDataFields_exact :
     realM4NoTargetRowsEqualityIndexedOfficialConstructionDataFields =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -19228,23 +14314,12 @@ theorem realM4NoTargetRowsEqualityIndexedOfficialConstructionDataFields_exact :
   rfl
 
 def realM4NoTargetRowsEqualityIndexedStructuralTransferItems :
-    List String := [
-  "singleMessage",
-  "noPublicTargetTags",
-  "atomCompleteness",
-  "gaugeFaithfulness",
-  "admissibleHistories",
-  "gaugePredicateTotalCarried"
-]
+    List String :=
+  realM4StructuralTransferFieldNames
 
 theorem realM4NoTargetRowsEqualityIndexedStructuralTransferItems_exact :
     realM4NoTargetRowsEqualityIndexedStructuralTransferItems =
-      [ "singleMessage",
-        "noPublicTargetTags",
-        "atomCompleteness",
-        "gaugeFaithfulness",
-        "admissibleHistories",
-        "gaugePredicateTotalCarried" ] := by
+      expectedStructuralTransferFields := by
   rfl
 
 def realM4NoTargetRowsEqualityIndexedStructuralTransferStatement : String :=
@@ -19375,69 +14450,48 @@ def realM4NoTargetRowsEqualityIndexedConstantDecoderRegimeStatement :
   "For the real v15/M4 no-target-rows equality-indexed construction surface, a candidate P=NP witness yields a named constant-decoder regime for the address-derived uniform bit-fixing object.  The regime packages eta positivity, kpolyAt as the fixed uniform self-reduction decoder, etaTimes as the linear floor, and the decoder below that floor; this is the exact upper-bound object consumed by the self-reduction discharge."
 
 def realM4NoTargetRowsEqualityIndexedParameterRecordHypothesisAudit :
-    List String := [
-  "noTargetRowsEqualityIndexedOfficialConstructionData",
-  "pEqualsNPWitness",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "noTargetRowsEqualityIndexedOfficialConstructionData",
+    "pEqualsNPWitness" ] ++
+  realM4FrontierHypothesisNames
 
 theorem realM4NoTargetRowsEqualityIndexedParameterRecordHypothesisAudit_exact :
     realM4NoTargetRowsEqualityIndexedParameterRecordHypothesisAudit =
       [ "noTargetRowsEqualityIndexedOfficialConstructionData",
-        "pEqualsNPWitness",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pEqualsNPWitness" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsEqualityIndexedParameterRecordStatement : String :=
   "At a concrete P=NP witness, the real v15/M4 no-target-rows equality-indexed construction surface assembles the exact v13 ParameterRecord from StarSW hardness and the three analytic frontiers.  The self-reduction upper side is derived from the P=NP witness and the bundle's indexed constant-decoder fields; structural interface fields, Phase-A budgeting, lower-framework instantiation, and kernel neutrality are construction-projected."
 
 def realM4NoTargetRowsEqualityIndexedInternalClashHypothesisAudit :
-    List String := [
-  "noTargetRowsEqualityIndexedOfficialConstructionData",
-  "pEqualsNPWitness",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "noTargetRowsEqualityIndexedOfficialConstructionData",
+    "pEqualsNPWitness" ] ++
+  realM4FrontierHypothesisNames
 
 theorem realM4NoTargetRowsEqualityIndexedInternalClashHypothesisAudit_exact :
     realM4NoTargetRowsEqualityIndexedInternalClashHypothesisAudit =
       [ "noTargetRowsEqualityIndexedOfficialConstructionData",
-        "pEqualsNPWitness",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pEqualsNPWitness" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsEqualityIndexedInternalClashStatement : String :=
   "For the real v15/M4 no-target-rows equality-indexed construction surface, the internal UpperLowerClash follows at a concrete P=NP witness from the construction bundle, exactly StarSW hardness, and the three analytic frontiers safeQSSM / boundedGaugeIncidence / boundaryMixing.  The bundle projects the structural interface, lower framework, kernel neutrality, locked readout, address syntax, official P-to-decider bridge, and indexed constant-decoder facts; this is conditional real-spine staging, not an unconditional PNP separation."
 
 def realM4NoTargetRowsEqualityIndexedContradictionHypothesisAudit :
-    List String := [
-  "noTargetRowsEqualityIndexedOfficialConstructionData",
-  "pEqualsNPWitness",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "noTargetRowsEqualityIndexedOfficialConstructionData",
+    "pEqualsNPWitness" ] ++
+  realM4FrontierHypothesisNames
 
 theorem realM4NoTargetRowsEqualityIndexedContradictionHypothesisAudit_exact :
     realM4NoTargetRowsEqualityIndexedContradictionHypothesisAudit =
       [ "noTargetRowsEqualityIndexedOfficialConstructionData",
-        "pEqualsNPWitness",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pEqualsNPWitness" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsEqualityIndexedContradictionStatement : String :=
@@ -19459,78 +14513,53 @@ def realM4NoTargetRowsEqualityIndexedPNPUpperStatement : String :=
   "For the real v15/M4 no-target-rows equality-indexed construction surface, a candidate P=NP witness supplies the P-membership proof of the named NP language, hence the extracted SAT decider family used by bit-fixing self-reduction.  The indexed eta/K-poly/target-block fields then construct the explicit upper package and the SelfReductionUpperHypothesis for the real lower framework."
 
 def realM4NoTargetRowsEqualityIndexedClassInequalityHypothesisAudit :
-    List String := [
-  "noTargetRowsEqualityIndexedOfficialConstructionData",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "noTargetRowsEqualityIndexedOfficialConstructionData" ] ++
+  realM4FrontierHypothesisNames
 
 theorem
     realM4NoTargetRowsEqualityIndexedClassInequalityHypothesisAudit_exact :
     realM4NoTargetRowsEqualityIndexedClassInequalityHypothesisAudit =
-      [ "noTargetRowsEqualityIndexedOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsEqualityIndexedOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsEqualityIndexedClassInequalityStatement : String :=
   "For the real v15/M4 no-target-rows equality-indexed construction surface, the Cook-style class inequality not P=NP follows from exactly StarSW hardness and the three analytic frontiers safeQSSM / boundedGaugeIncidence / boundaryMixing.  The P=NP side is used only internally to extract the decider family indexed by a candidate equality witness."
 
 def realM4NoTargetRowsEqualityIndexedOfficialEndpointHypothesisAudit :
-    List String := [
-  "noTargetRowsEqualityIndexedOfficialConstructionData",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "noTargetRowsEqualityIndexedOfficialConstructionData" ] ++
+  realM4FrontierHypothesisNames
 
 theorem
     realM4NoTargetRowsEqualityIndexedOfficialEndpointHypothesisAudit_exact :
     realM4NoTargetRowsEqualityIndexedOfficialEndpointHypothesisAudit =
-      [ "noTargetRowsEqualityIndexedOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsEqualityIndexedOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsEqualityIndexedOfficialEndpointStatement : String :=
   "For the real v15/M4 no-target-rows equality-indexed staging route, Cook-style official separation follows from one explicit construction-data surface plus exactly StarSW hardness and the three analytic frontiers safeQSSM / boundedGaugeIncidence / boundaryMixing.  The construction surface records the public surface, lower machine, locked readout data, address syntax, official NP-language/P-to-decider bridge data, and P=NP-indexed large-target K-poly compatibility facts.  This is conditional real-spine staging, not a proof of P != NP and not yet a completed M4 construction."
 
 def realM4NoTargetRowsEqualityIndexedExistentialEndpointHypothesisAudit :
-    List String := [
-  "noTargetRowsEqualityIndexedOfficialConstructionData",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "noTargetRowsEqualityIndexedOfficialConstructionData" ] ++
+  realM4FrontierHypothesisNames
 
 theorem
     realM4NoTargetRowsEqualityIndexedExistentialEndpointHypothesisAudit_exact :
     realM4NoTargetRowsEqualityIndexedExistentialEndpointHypothesisAudit =
-      [ "noTargetRowsEqualityIndexedOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsEqualityIndexedOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsEqualityIndexedExistentialEndpointStatement : String :=
   "For the real v15/M4 no-target-rows equality-indexed staging route, the Cook-style existential endpoint exists L, inNP L and not inP L follows from one explicit construction-data surface plus exactly StarSW hardness and the three analytic frontiers safeQSSM / boundedGaugeIncidence / boundaryMixing.  This is the official separation proposition unfolded through the class interface, not a new hidden bridge and not an unconditional proof of P != NP."
 
-/--
-Cook-style official endpoint wrapper for the no-target-rows canonical-gap
-real-frontier route.  The internal clash uses exactly the three analytic
-frontier objects plus StarSW and the explicit P=NP decider; the Cook bridge
-remains a separate visible construction obligation.
--/
-theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
+section LegacyEndpointContext9
+
+variable
     {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
     (coordinate : V13RealLinearPublicCoordinate m)
     {Neutral : Type} {Safe : Type x} {Gauge : Type y}
@@ -19567,6 +14596,16 @@ theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_finiteCNFV
     (gaugeBound : Nat)
     (gaugePredicateTotal :
       ∀ gamma omega, semantics.gaugeSat gamma omega)
+
+include m i₀ hm coordinate Neutral Safe Gauge Transcript Pair Stage Branch HistoryAtom Pivot Observer Output PublicLock Quotient LockAux Message CNFPublic Var Witness D law transcript observerBit phaseA semantics observerEvidence pivotSummary epsMix safeCost safeBudget gaugeIncidence gaugeBound gaugePredicateTotal
+
+/--
+Cook-style official endpoint wrapper for the no-target-rows canonical-gap
+real-frontier route.  The internal clash uses exactly the three analytic
+frontier objects plus StarSW and the explicit P=NP decider; the Cook bridge
+remains a separate visible construction obligation.
+-/
+theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
     (lowerMachine : RealM4CompressionLowerMachineData)
     (defaultMessage : Message)
     (coverageData : RealM4PublicLockCoverageData D)
@@ -19650,42 +14689,6 @@ data, real construction data, StarSW, three analytic frontier objects, and
 the explicit P=NP decider family are all visible hypotheses.
 -/
 theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
     (lowerMachine : RealM4CompressionLowerMachineData)
     (defaultMessage : Message)
     (coverageData : RealM4PublicLockCoverageData D)
@@ -19770,42 +14773,6 @@ data after the formula-syntax support construction, while keeping the Cook
 bridge as a separate visible construction obligation.
 -/
 theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_formulaSupport_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
     (lowerMachine : RealM4CompressionLowerMachineData)
     (defaultMessage : Message)
     (coverageData : RealM4PublicLockCoverageData D)
@@ -19890,42 +14857,6 @@ the visible bridge and construction data plus StarSW, the three analytic
 frontiers, and the explicit P=NP decider family.
 -/
 theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_formulaSupport_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
     (lowerMachine : RealM4CompressionLowerMachineData)
     (defaultMessage : Message)
     (coverageData : RealM4PublicLockCoverageData D)
@@ -20012,42 +14943,6 @@ the visible bridge and construction data plus StarSW, the three analytic
 frontiers, and the explicit P=NP decider family.
 -/
 theorem realM4_exists_np_not_p_from_noTargetRowsCDENF_lowerMachine_natCodedFormulaSupport_coverageDataAndRigidity_canonicalGap_realFrontier_explicitPNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
     (lowerMachine : RealM4CompressionLowerMachineData)
     (defaultMessage : Message)
     (coverageData : RealM4PublicLockCoverageData D)
@@ -20136,42 +15031,6 @@ finite CNF variables, budget bounds, explicit P=NP decider family, StarSW
 hardness, and the three analytic fields remain visible inputs.
 -/
 theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_finiteCNFVariables_coverageDataAndRigidity_explicitPNP
-    {m : Nat} (i₀ : Fin m) [hm : Fact (1 < m)]
-    (coordinate : V13RealLinearPublicCoordinate m)
-    {Neutral : Type} {Safe : Type x} {Gauge : Type y}
-    {Transcript : Type z} [DecidableEq Transcript]
-    {Pair : Type a} [Fintype Pair]
-    {Stage : Type b} {Branch : Type c}
-    {HistoryAtom : Type} {Pivot : Type e}
-    {Observer : Type f} {Output : Type f}
-    {PublicLock : Type g} {Quotient : Type h}
-    {LockAux : Type i} {Message : Type j}
-    {CNFPublic : Type k} {Var : CNFPublic -> Type l}
-    {Witness : CNFPublic -> Type l}
-    {D : AppendixICNFReadoutData
-      PublicLock Quotient LockAux Message CNFPublic Var Witness}
-    (law : FiniteRationalLaw (V13RealLinearNoTargetRowsWorld m i₀))
-    (transcript : V13RealLinearNoTargetRowsWorld m i₀ -> Transcript)
-    (observerBit : Transcript -> Bool)
-    (phaseA :
-      EvidenceSpineBound law
-        (@v13RealLinearNoTargetRowsTargetBit m i₀) transcript observerBit
-        Pair Stage Branch)
-    (semantics :
-      EvidenceSemantics
-        (V13RealLinearNoTargetRowsWorld m i₀) Neutral Safe Gauge)
-    (observerEvidence :
-      ObserverEvidenceInterface
-        (V13RealLinearNoTargetRowsWorld m i₀) (V13RealLinearPublic m)
-        Observer Output Neutral Safe Gauge)
-    (pivotSummary : V13RealLinearNoTargetRowsWorld m i₀ -> Pivot)
-    (epsMix : Rat)
-    (safeCost : Safe -> Rat)
-    (safeBudget : Rat)
-    (gaugeIncidence : Gauge -> Nat)
-    (gaugeBound : Nat)
-    (gaugePredicateTotal :
-      ∀ gamma omega, semantics.gaugeSat gamma omega)
     (fixedGapBudget : Rat)
     (phaseABudget :
       (1 / 2 : Rat) * phaseA.telescoping.derivativeSum ≤ fixedGapBudget)
@@ -20230,6 +15089,8 @@ theorem realM4_officialSeparation_from_noTargetRowsCDENF_lowerMachine_finiteCNFV
       lowerMachine defaultMessage coverageData lockedMessageRigidity
       finiteVariables pnpDeciderFamily constantDecoderRegime starSWHardness
       safeQSSM boundedGaugeIncidence boundaryMixing)
+
+end LegacyEndpointContext9
 
 def realM4OfficialPNPBridgeConstructionInputs : List String := [
   "cookStylePNPClassInterface",
@@ -20644,19 +15505,12 @@ theorem realM4EndgameStagingConstructionInputs_exact :
         "realM4SelfReductionUpperDischarge" ] := by
   rfl
 
-def realM4EndgameStagingIrreducibleInputs : List String := [
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+def realM4EndgameStagingIrreducibleInputs : List String :=
+  realM4FrontierHypothesisNames
 
 theorem realM4EndgameStagingIrreducibleInputs_exact :
     realM4EndgameStagingIrreducibleInputs =
-      [ "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4EndgameStagingStatement : String :=
@@ -20682,21 +15536,14 @@ theorem realM4EndgameStagingConditionalInputsExplicitPNP_exact :
       [ "pnpDeciderFamily" ] := by
   rfl
 
-def realM4EndgameStagingHypothesisAuditExplicitPNP : List String := [
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing",
-  "pnpDeciderFamily"
-]
+def realM4EndgameStagingHypothesisAuditExplicitPNP : List String :=
+  realM4FrontierHypothesisNames ++
+  [ "pnpDeciderFamily" ]
 
 theorem realM4EndgameStagingHypothesisAuditExplicitPNP_exact :
     realM4EndgameStagingHypothesisAuditExplicitPNP =
-      [ "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4EndgameStagingStatementExplicitPNP : String :=
@@ -20736,19 +15583,12 @@ theorem realM4CoveredLocksEndgameConditionalInputsExplicitPNP_exact :
       [ "pnpDeciderFamily" ] := by
   rfl
 
-def realM4CoveredLocksEndgameIrreducibleInputsExplicitPNP : List String := [
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+def realM4CoveredLocksEndgameIrreducibleInputsExplicitPNP : List String :=
+  realM4FrontierHypothesisNames
 
 theorem realM4CoveredLocksEndgameIrreducibleInputsExplicitPNP_exact :
     realM4CoveredLocksEndgameIrreducibleInputsExplicitPNP =
-      [ "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4CoveredLocksEndgameHypothesisAuditExplicitPNP : List String :=
@@ -20766,12 +15606,9 @@ theorem realM4CoveredLocksEndgameHypothesisAuditExplicitPNP_exact :
         "publicLockSupportCoverage",
         "lockedMessageRigidity",
         "uniformCNFSupportData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4CoveredLocksEndgameStatementExplicitPNP : String :=
@@ -20817,12 +15654,9 @@ theorem realM4CoverageDataEndgameHypothesisAuditExplicitPNP_exact :
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "uniformCNFSupportData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4CoverageDataEndgameStatementExplicitPNP : String :=
@@ -20870,12 +15704,9 @@ theorem realM4CoverageAndLockedMessageDataEndgameHypothesisAuditExplicitPNP_exac
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "uniformCNFSupportData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4CoverageAndLockedMessageDataEndgameStatementExplicitPNP : String :=
@@ -20920,12 +15751,9 @@ theorem realM4LowerMachineCoverageAndLockedMessageDataEndgameHypothesisAuditExpl
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "uniformCNFSupportData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4LowerMachineCoverageAndLockedMessageDataEndgameStatementExplicitPNP : String :=
@@ -20970,12 +15798,9 @@ theorem realM4LowerMachineFiniteCNFVariablesCoverageAndLockedMessageDataEndgameH
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "finiteCNFVariableFamilyData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4LowerMachineFiniteCNFVariablesCoverageAndLockedMessageDataEndgameStatementExplicitPNP : String :=
@@ -21083,12 +15908,9 @@ theorem realM4CDENFComponentLowerMachineFiniteCNFVariablesCoverageAndLockedMessa
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "finiteCNFVariableFamilyData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4CDENFComponentLowerMachineFiniteCNFVariablesCoverageAndLockedMessageDataEndgameStatementExplicitPNP : String :=
@@ -21199,12 +16021,9 @@ theorem realM4CDENFComponentCoveredLocksEndgameHypothesisAuditExplicitPNP_exact 
         "publicLockSupportCoverage",
         "lockedMessageRigidity",
         "uniformCNFSupportData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4CDENFComponentCoveredLocksEndgameStatementExplicitPNP : String :=
@@ -21315,65 +16134,37 @@ theorem realM4CDENFComponentLowerMachineFiniteCNFVariablesCoverageAndRigidityEnd
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "finiteCNFVariableFamilyData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4CDENFComponentLowerMachineFiniteCNFVariablesCoverageAndRigidityEndgameStatementExplicitPNP : String :=
   "For the real v15/M4 staging layer, UpperLowerClash follows by constructing the CD-ENF mechanical components, the real lower machine, public-lock representative data, D.8 locked-message rigidity, finite CNF variable-family data, and the constant decoder regime, then using StarSW hardness and the three analytic fields safeQSSM / boundedGaugeIncidence / boundaryMixing with the explicit P=NP decider family.  D.7 plus D.8 construct the fixed public-message readout; locked-message public-message data is not a separate hypothesis on this route."
 
 def realM4NoTargetRowsLowerMachineFiniteCNFVariablesCoverageAndRigidityEndgameConstructionInputsExplicitPNP :
-    List String := [
-  "targetCoordinate",
-  "dimensionNontrivial",
-  "publicCoordinateHistory",
-  "law",
-  "transcript",
-  "observerBit",
-  "phaseA",
-  "semantics",
-  "observerEvidence",
-  "pivotSummary",
-  "epsMix",
-  "safeCost",
-  "safeBudget",
-  "gaugeIncidence",
-  "gaugeBound",
-  "gaugePredicateTotal",
-  "fixedGapBudget",
-  "phaseABudget",
-  "epsSmall",
-  "realCompressionLowerMachineData",
-  "defaultMessage",
-  "publicLockCoverageData",
-  "lockedMessageRigidity",
-  "finiteCNFVariableFamilyData",
-  "realConstantDecoderRegime"
-]
+    List String :=
+  [ "targetCoordinate",
+    "dimensionNontrivial",
+    "publicCoordinateHistory" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "fixedGapBudget",
+    "phaseABudget",
+    "epsSmall",
+    "realCompressionLowerMachineData",
+    "defaultMessage",
+    "publicLockCoverageData",
+    "lockedMessageRigidity",
+    "finiteCNFVariableFamilyData",
+    "realConstantDecoderRegime" ]
 
 theorem realM4NoTargetRowsLowerMachineFiniteCNFVariablesCoverageAndRigidityEndgameConstructionInputsExplicitPNP_exact :
     realM4NoTargetRowsLowerMachineFiniteCNFVariablesCoverageAndRigidityEndgameConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "fixedGapBudget",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "fixedGapBudget",
         "phaseABudget",
         "epsSmall",
         "realCompressionLowerMachineData",
@@ -21394,21 +16185,9 @@ theorem realM4NoTargetRowsLowerMachineFiniteCNFVariablesCoverageAndRigidityEndga
     realM4NoTargetRowsLowerMachineFiniteCNFVariablesCoverageAndRigidityEndgameHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "fixedGapBudget",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "fixedGapBudget",
         "phaseABudget",
         "epsSmall",
         "realCompressionLowerMachineData",
@@ -21416,12 +16195,9 @@ theorem realM4NoTargetRowsLowerMachineFiniteCNFVariablesCoverageAndRigidityEndga
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "finiteCNFVariableFamilyData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsLowerMachineFiniteCNFVariablesCoverageAndRigidityEndgameStatementExplicitPNP : String :=
@@ -21436,21 +16212,9 @@ theorem realM4NoTargetRowsOfficialEndpointConstructionInputsExplicitPNP_exact :
     realM4NoTargetRowsOfficialEndpointConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "fixedGapBudget",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "fixedGapBudget",
         "phaseABudget",
         "epsSmall",
         "realCompressionLowerMachineData",
@@ -21475,21 +16239,9 @@ theorem realM4NoTargetRowsOfficialEndpointHypothesisAuditExplicitPNP_exact :
     realM4NoTargetRowsOfficialEndpointHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "fixedGapBudget",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "fixedGapBudget",
         "phaseABudget",
         "epsSmall",
         "realCompressionLowerMachineData",
@@ -21501,63 +16253,35 @@ theorem realM4NoTargetRowsOfficialEndpointHypothesisAuditExplicitPNP_exact :
         "cookStylePNPClassInterface",
         "separatedLanguage",
         "separatedLanguageInNP",
-        "internalClashNotInP",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "internalClashNotInP" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsOfficialEndpointStatementExplicitPNP : String :=
   "For the adjusted real no-target-rows public surface, a Cook-style official separation follows from the no-target-rows component assembly, D.8 locked-message rigidity, StarSW hardness, the three analytic fields safeQSSM / boundedGaugeIncidence / boundaryMixing, the explicit P=NP decider family used by the upper side, and a separate Cook-style bridge.  The no-target-rows constructor derives singleMessage, noPublicTargetTags, and admissibleHistories; this is conditional staging, not a proof of P != NP and not yet a full M4 identification."
 
 def realM4NoTargetRowsCanonicalGapEndgameConstructionInputsExplicitPNP :
-    List String := [
-  "targetCoordinate",
-  "dimensionNontrivial",
-  "publicCoordinateHistory",
-  "law",
-  "transcript",
-  "observerBit",
-  "phaseA",
-  "semantics",
-  "observerEvidence",
-  "pivotSummary",
-  "epsMix",
-  "safeCost",
-  "safeBudget",
-  "gaugeIncidence",
-  "gaugeBound",
-  "gaugePredicateTotal",
-  "epsSmall",
-  "realCompressionLowerMachineData",
-  "defaultMessage",
-  "publicLockCoverageData",
-  "lockedMessageRigidity",
-  "finiteCNFVariableFamilyData",
-  "realConstantDecoderRegime"
-]
+    List String :=
+  [ "targetCoordinate",
+    "dimensionNontrivial",
+    "publicCoordinateHistory" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "epsSmall",
+    "realCompressionLowerMachineData",
+    "defaultMessage",
+    "publicLockCoverageData",
+    "lockedMessageRigidity",
+    "finiteCNFVariableFamilyData",
+    "realConstantDecoderRegime" ]
 
 theorem realM4NoTargetRowsCanonicalGapEndgameConstructionInputsExplicitPNP_exact :
     realM4NoTargetRowsCanonicalGapEndgameConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "epsSmall",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "epsSmall",
         "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
@@ -21576,32 +16300,17 @@ theorem realM4NoTargetRowsCanonicalGapEndgameHypothesisAuditExplicitPNP_exact :
     realM4NoTargetRowsCanonicalGapEndgameHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "epsSmall",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "epsSmall",
         "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "finiteCNFVariableFamilyData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsCanonicalGapEndgameStatementExplicitPNP : String :=
@@ -21616,21 +16325,9 @@ theorem realM4NoTargetRowsCanonicalGapOfficialEndpointConstructionInputsExplicit
     realM4NoTargetRowsCanonicalGapOfficialEndpointConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "epsSmall",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "epsSmall",
         "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
@@ -21653,21 +16350,9 @@ theorem realM4NoTargetRowsCanonicalGapOfficialEndpointHypothesisAuditExplicitPNP
     realM4NoTargetRowsCanonicalGapOfficialEndpointHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "epsSmall",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "epsSmall",
         "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
@@ -21677,62 +16362,34 @@ theorem realM4NoTargetRowsCanonicalGapOfficialEndpointHypothesisAuditExplicitPNP
         "cookStylePNPClassInterface",
         "separatedLanguage",
         "separatedLanguageInNP",
-        "internalClashNotInP",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "internalClashNotInP" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsCanonicalGapOfficialEndpointStatementExplicitPNP : String :=
   "For the adjusted real no-target-rows public surface, a Cook-style official separation follows from the no-target-rows canonical-gap component assembly, D.8 locked-message rigidity, StarSW hardness, the three analytic fields safeQSSM / boundedGaugeIncidence / boundaryMixing, the explicit P=NP decider family used by the upper side, and a separate Cook-style bridge.  The route derives singleMessage, noPublicTargetTags, admissibleHistories, and phaseABudget; this is conditional staging, not a proof of P != NP and not yet a full M4 identification."
 
 def realM4NoTargetRowsCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP :
-    List String := [
-  "targetCoordinate",
-  "dimensionNontrivial",
-  "publicCoordinateHistory",
-  "law",
-  "transcript",
-  "observerBit",
-  "phaseA",
-  "semantics",
-  "observerEvidence",
-  "pivotSummary",
-  "epsMix",
-  "safeCost",
-  "safeBudget",
-  "gaugeIncidence",
-  "gaugeBound",
-  "gaugePredicateTotal",
-  "realCompressionLowerMachineData",
-  "defaultMessage",
-  "publicLockCoverageData",
-  "lockedMessageRigidity",
-  "finiteCNFVariableFamilyData",
-  "realConstantDecoderRegime"
-]
+    List String :=
+  [ "targetCoordinate",
+    "dimensionNontrivial",
+    "publicCoordinateHistory" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
+    "defaultMessage",
+    "publicLockCoverageData",
+    "lockedMessageRigidity",
+    "finiteCNFVariableFamilyData",
+    "realConstantDecoderRegime" ]
 
 theorem realM4NoTargetRowsCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP_exact :
     realM4NoTargetRowsCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -21750,81 +16407,41 @@ theorem realM4NoTargetRowsCanonicalGapRealFrontierEndgameHypothesisAuditExplicit
     realM4NoTargetRowsCanonicalGapRealFrontierEndgameHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "finiteCNFVariableFamilyData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsCanonicalGapRealFrontierEndgameStatementExplicitPNP : String :=
   "For the adjusted real no-target-rows public surface, UpperLowerClash follows from the no-target-rows CD-ENF mechanical constructor, canonical Phase-A fixed-gap choice, the real lower machine, public-lock representative data, D.8 locked-message rigidity, finite CNF variable-family data, and the constant decoder regime, then exactly StarSW hardness and the three real analytic frontier objects safeQSSM / boundedGaugeIncidence / boundaryMixing with the explicit P=NP decider family.  The route derives singleMessage, noPublicTargetTags, admissibleHistories, and phaseABudget by construction; boundaryMixing carries epsSmall, so epsSmall is not a separate construction input."
 
 def realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP :
-    List String := [
-  "targetCoordinate",
-  "dimensionNontrivial",
-  "publicCoordinateHistory",
-  "law",
-  "transcript",
-  "observerBit",
-  "phaseA",
-  "semantics",
-  "observerEvidence",
-  "pivotSummary",
-  "epsMix",
-  "safeCost",
-  "safeBudget",
-  "gaugeIncidence",
-  "gaugeBound",
-  "gaugePredicateTotal",
-  "realCompressionLowerMachineData",
-  "defaultMessage",
-  "publicLockCoverageData",
-  "lockedMessageRigidity",
-  "cnfVariableDecidableEquality",
-  "realConstantDecoderRegime"
-]
+    List String :=
+  [ "targetCoordinate",
+    "dimensionNontrivial",
+    "publicCoordinateHistory" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
+    "defaultMessage",
+    "publicLockCoverageData",
+    "lockedMessageRigidity",
+    "cnfVariableDecidableEquality",
+    "realConstantDecoderRegime" ]
 
 theorem realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP_exact :
     realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -21842,81 +16459,41 @@ theorem realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierEndgameHypothesi
     realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierEndgameHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "cnfVariableDecidableEquality",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierEndgameStatementExplicitPNP : String :=
   "For the adjusted real no-target-rows public surface, UpperLowerClash follows from the no-target-rows CD-ENF mechanical constructor, canonical Phase-A fixed-gap choice, the real lower machine, public-lock representative data, D.8 locked-message rigidity, formula-syntax CNF variable support with decidable variable equality, and the constant decoder regime, then exactly StarSW hardness and the three real analytic frontier objects safeQSSM / boundedGaugeIncidence / boundaryMixing with the explicit P=NP decider family.  The route derives singleMessage, noPublicTargetTags, admissibleHistories, and phaseABudget by construction; boundaryMixing carries epsSmall, so epsSmall is not a separate construction input."
 
 def realM4NoTargetRowsAddressSyntaxCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP :
-    List String := [
-  "targetCoordinate",
-  "dimensionNontrivial",
-  "publicCoordinateHistory",
-  "law",
-  "transcript",
-  "observerBit",
-  "phaseA",
-  "semantics",
-  "observerEvidence",
-  "pivotSummary",
-  "epsMix",
-  "safeCost",
-  "safeBudget",
-  "gaugeIncidence",
-  "gaugeBound",
-  "gaugePredicateTotal",
-  "realCompressionLowerMachineData",
-  "defaultMessage",
-  "publicLockCoverageData",
-  "lockedMessageRigidity",
-  "cnfVariableAddressSyntax",
-  "realConstantDecoderRegime"
-]
+    List String :=
+  [ "targetCoordinate",
+    "dimensionNontrivial",
+    "publicCoordinateHistory" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
+    "defaultMessage",
+    "publicLockCoverageData",
+    "lockedMessageRigidity",
+    "cnfVariableAddressSyntax",
+    "realConstantDecoderRegime" ]
 
 theorem realM4NoTargetRowsAddressSyntaxCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP_exact :
     realM4NoTargetRowsAddressSyntaxCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -21934,80 +16511,40 @@ theorem realM4NoTargetRowsAddressSyntaxCanonicalGapRealFrontierEndgameHypothesis
     realM4NoTargetRowsAddressSyntaxCanonicalGapRealFrontierEndgameHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "cnfVariableAddressSyntax",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsAddressSyntaxCanonicalGapRealFrontierEndgameStatementExplicitPNP : String :=
   "For the adjusted real no-target-rows public surface, UpperLowerClash follows from the no-target-rows CD-ENF mechanical constructor, canonical Phase-A fixed-gap choice, the real lower machine, public-lock representative data, D.8 locked-message rigidity, real CNF variable address syntax, and the constant decoder regime, then exactly StarSW hardness and the three real analytic frontier objects safeQSSM / boundedGaugeIncidence / boundaryMixing with the explicit P=NP decider family.  The address syntax constructs the local syntax roundtrip, Nat coding, and formula support; this is conditional staging, not a proof of P != NP and not yet a full M4 identification."
 
 def realM4NoTargetRowsAddressSyntaxLockedMessageDataCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP :
-    List String := [
-  "targetCoordinate",
-  "dimensionNontrivial",
-  "publicCoordinateHistory",
-  "law",
-  "transcript",
-  "observerBit",
-  "phaseA",
-  "semantics",
-  "observerEvidence",
-  "pivotSummary",
-  "epsMix",
-  "safeCost",
-  "safeBudget",
-  "gaugeIncidence",
-  "gaugeBound",
-  "gaugePredicateTotal",
-  "realCompressionLowerMachineData",
-  "publicLockCoverageData",
-  "lockedMessageRigidityData",
-  "cnfVariableAddressSyntax",
-  "realConstantDecoderRegime"
-]
+    List String :=
+  [ "targetCoordinate",
+    "dimensionNontrivial",
+    "publicCoordinateHistory" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
+    "publicLockCoverageData",
+    "lockedMessageRigidityData",
+    "cnfVariableAddressSyntax",
+    "realConstantDecoderRegime" ]
 
 theorem realM4NoTargetRowsAddressSyntaxLockedMessageDataCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP_exact :
     realM4NoTargetRowsAddressSyntaxLockedMessageDataCanonicalGapRealFrontierEndgameConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -22024,30 +16561,15 @@ theorem realM4NoTargetRowsAddressSyntaxLockedMessageDataCanonicalGapRealFrontier
     realM4NoTargetRowsAddressSyntaxLockedMessageDataCanonicalGapRealFrontierEndgameHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsAddressSyntaxLockedMessageDataCanonicalGapRealFrontierEndgameStatementExplicitPNP : String :=
@@ -22062,21 +16584,9 @@ theorem realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierOfficialEndpoint
     realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierOfficialEndpointConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -22098,21 +16608,9 @@ theorem realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierOfficialEndpoint
     realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierOfficialEndpointHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -22121,66 +16619,38 @@ theorem realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierOfficialEndpoint
         "cookStylePNPClassInterface",
         "separatedLanguage",
         "separatedLanguageInNP",
-        "internalClashNotInP",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "internalClashNotInP" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsFormulaSupportCanonicalGapRealFrontierOfficialEndpointStatementExplicitPNP : String :=
   "For the adjusted real no-target-rows public surface, a Cook-style official separation endpoint follows from the no-target-rows canonical-gap real-frontier assembly, public-lock representative data, D.8 locked-message rigidity, formula-syntax CNF variable support with decidable variable equality, exactly StarSW hardness and the three analytic fields safeQSSM / boundedGaugeIncidence / boundaryMixing, the explicit P=NP decider family used by the upper side, and a separate Cook-style bridge.  The route derives singleMessage, noPublicTargetTags, admissibleHistories, and phaseABudget; boundaryMixing includes epsSmall.  This is conditional staging, not a proof of P != NP and not yet a full M4 identification."
 
 def realM4NoTargetRowsNatCodedFormulaSupportCanonicalGapRealFrontierOfficialEndpointConstructionInputsExplicitPNP :
-    List String := [
-  "targetCoordinate",
-  "dimensionNontrivial",
-  "publicCoordinateHistory",
-  "law",
-  "transcript",
-  "observerBit",
-  "phaseA",
-  "semantics",
-  "observerEvidence",
-  "pivotSummary",
-  "epsMix",
-  "safeCost",
-  "safeBudget",
-  "gaugeIncidence",
-  "gaugeBound",
-  "gaugePredicateTotal",
-  "realCompressionLowerMachineData",
-  "defaultMessage",
-  "publicLockCoverageData",
-  "lockedMessageRigidity",
-  "cnfVariableNatCoding",
-  "realConstantDecoderRegime",
-  "cookStylePNPClassInterface",
-  "separatedLanguage",
-  "separatedLanguageInNP",
-  "internalClashNotInP"
-]
+    List String :=
+  [ "targetCoordinate",
+    "dimensionNontrivial",
+    "publicCoordinateHistory" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
+    "defaultMessage",
+    "publicLockCoverageData",
+    "lockedMessageRigidity",
+    "cnfVariableNatCoding",
+    "realConstantDecoderRegime",
+    "cookStylePNPClassInterface",
+    "separatedLanguage",
+    "separatedLanguageInNP",
+    "internalClashNotInP" ]
 
 theorem realM4NoTargetRowsNatCodedFormulaSupportCanonicalGapRealFrontierOfficialEndpointConstructionInputsExplicitPNP_exact :
     realM4NoTargetRowsNatCodedFormulaSupportCanonicalGapRealFrontierOfficialEndpointConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -22202,21 +16672,9 @@ theorem realM4NoTargetRowsNatCodedFormulaSupportCanonicalGapRealFrontierOfficial
     realM4NoTargetRowsNatCodedFormulaSupportCanonicalGapRealFrontierOfficialEndpointHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -22225,12 +16683,9 @@ theorem realM4NoTargetRowsNatCodedFormulaSupportCanonicalGapRealFrontierOfficial
         "cookStylePNPClassInterface",
         "separatedLanguage",
         "separatedLanguageInNP",
-        "internalClashNotInP",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "internalClashNotInP" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsNatCodedFormulaSupportCanonicalGapRealFrontierOfficialEndpointStatementExplicitPNP : String :=
@@ -22245,21 +16700,9 @@ theorem realM4NoTargetRowsCanonicalGapRealFrontierOfficialEndpointConstructionIn
     realM4NoTargetRowsCanonicalGapRealFrontierOfficialEndpointConstructionInputsExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -22281,21 +16724,9 @@ theorem realM4NoTargetRowsCanonicalGapRealFrontierOfficialEndpointHypothesisAudi
     realM4NoTargetRowsCanonicalGapRealFrontierOfficialEndpointHypothesisAuditExplicitPNP =
       [ "targetCoordinate",
         "dimensionNontrivial",
-        "publicCoordinateHistory",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+        "publicCoordinateHistory" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -22304,12 +16735,9 @@ theorem realM4NoTargetRowsCanonicalGapRealFrontierOfficialEndpointHypothesisAudi
         "cookStylePNPClassInterface",
         "separatedLanguage",
         "separatedLanguageInNP",
-        "internalClashNotInP",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "internalClashNotInP" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4NoTargetRowsCanonicalGapRealFrontierOfficialEndpointStatementExplicitPNP : String :=
@@ -22351,12 +16779,9 @@ theorem realM4CanonicalGapRealFrontierEndgameHypothesisAuditExplicitPNP_exact :
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "finiteCNFVariableFamilyData",
-        "realConstantDecoderRegime",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "realConstantDecoderRegime" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4CanonicalGapRealFrontierEndgameStatementExplicitPNP : String :=
@@ -22400,12 +16825,9 @@ theorem realM4CanonicalGapRealFrontierOfficialEndpointHypothesisAuditExplicitPNP
         "cookStylePNPClassInterface",
         "separatedLanguage",
         "separatedLanguageInNP",
-        "internalClashNotInP",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "internalClashNotInP" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4CanonicalGapRealFrontierOfficialEndpointStatementExplicitPNP : String :=
@@ -22413,58 +16835,28 @@ def realM4CanonicalGapRealFrontierOfficialEndpointStatementExplicitPNP : String 
 
 def realM4NoTargetRowsPToDeciderOfficialEndpointConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "officialPToDeciderUpperSupportData",
     "officialPToDeciderLanguageData" ]
 
 theorem realM4NoTargetRowsPToDeciderOfficialEndpointConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderOfficialEndpointConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "officialPToDeciderUpperSupportData",
         "officialPToDeciderLanguageData" ] := by
   rfl
 
 def realM4NoTargetRowsPToDeciderOfficialEndpointContentInputs :
     List String :=
-  [ "starSWHardness",
-    "safeQSSM",
-    "boundedGaugeIncidence",
-    "boundaryMixing" ]
+  realM4FrontierHypothesisNames
 
 theorem realM4NoTargetRowsPToDeciderOfficialEndpointContentInputs_exact :
     realM4NoTargetRowsPToDeciderOfficialEndpointContentInputs =
-      [ "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderOfficialEndpointHypothesisAudit :
@@ -22474,27 +16866,12 @@ def realM4NoTargetRowsPToDeciderOfficialEndpointHypothesisAudit :
 
 theorem realM4NoTargetRowsPToDeciderOfficialEndpointHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderOfficialEndpointHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "officialPToDeciderUpperSupportData",
-        "officialPToDeciderLanguageData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "officialPToDeciderLanguageData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderOfficialEndpointStatement : String :=
@@ -22502,40 +16879,16 @@ def realM4NoTargetRowsPToDeciderOfficialEndpointStatement : String :=
 
 def realM4NoTargetRowsPToDeciderLockedMessageBridgeClassInequalityConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "officialPToDeciderLockedMessageUpperBridgeData" ]
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageBridgeClassInequalityConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderLockedMessageBridgeClassInequalityConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "officialPToDeciderLockedMessageUpperBridgeData" ] := by
   rfl
 
@@ -22546,26 +16899,11 @@ def realM4NoTargetRowsPToDeciderLockedMessageBridgeClassInequalityHypothesisAudi
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageBridgeClassInequalityHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderLockedMessageBridgeClassInequalityHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
-        "officialPToDeciderLockedMessageUpperBridgeData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
+        "officialPToDeciderLockedMessageUpperBridgeData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderLockedMessageBridgeClassInequalityStatement : String :=
@@ -22573,21 +16911,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageBridgeClassInequalityStatement : St
 
 def realM4NoTargetRowsPToDeciderEncodableSyntaxOfficialEndpointConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "defaultMessage",
     "publicLockCoverageData",
     "lockedMessageRigidity",
@@ -22596,21 +16922,9 @@ def realM4NoTargetRowsPToDeciderEncodableSyntaxOfficialEndpointConstructionInput
 
 theorem realM4NoTargetRowsPToDeciderEncodableSyntaxOfficialEndpointConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderEncodableSyntaxOfficialEndpointConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -22625,30 +16939,15 @@ def realM4NoTargetRowsPToDeciderEncodableSyntaxOfficialEndpointHypothesisAudit :
 
 theorem realM4NoTargetRowsPToDeciderEncodableSyntaxOfficialEndpointHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderEncodableSyntaxOfficialEndpointHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "cnfVariableEncodableSyntax",
-        "officialPToDeciderLanguageData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "officialPToDeciderLanguageData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderEncodableSyntaxOfficialEndpointStatement : String :=
@@ -22656,21 +16955,9 @@ def realM4NoTargetRowsPToDeciderEncodableSyntaxOfficialEndpointStatement : Strin
 
 def realM4NoTargetRowsPToDeciderAddressSyntaxOfficialEndpointConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "defaultMessage",
     "publicLockCoverageData",
     "lockedMessageRigidity",
@@ -22679,21 +16966,9 @@ def realM4NoTargetRowsPToDeciderAddressSyntaxOfficialEndpointConstructionInputs 
 
 theorem realM4NoTargetRowsPToDeciderAddressSyntaxOfficialEndpointConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderAddressSyntaxOfficialEndpointConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -22708,30 +16983,15 @@ def realM4NoTargetRowsPToDeciderAddressSyntaxOfficialEndpointHypothesisAudit :
 
 theorem realM4NoTargetRowsPToDeciderAddressSyntaxOfficialEndpointHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderAddressSyntaxOfficialEndpointHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "cnfVariableAddressSyntax",
-        "officialPToDeciderLanguageData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "officialPToDeciderLanguageData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderAddressSyntaxOfficialEndpointStatement : String :=
@@ -22739,21 +16999,9 @@ def realM4NoTargetRowsPToDeciderAddressSyntaxOfficialEndpointStatement : String 
 
 def realM4NoTargetRowsPToDeciderAddressSyntaxSplitOfficialEndpointConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "defaultMessage",
     "publicLockCoverageData",
     "lockedMessageRigidity",
@@ -22764,21 +17012,9 @@ def realM4NoTargetRowsPToDeciderAddressSyntaxSplitOfficialEndpointConstructionIn
 
 theorem realM4NoTargetRowsPToDeciderAddressSyntaxSplitOfficialEndpointConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderAddressSyntaxSplitOfficialEndpointConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
@@ -22795,32 +17031,17 @@ def realM4NoTargetRowsPToDeciderAddressSyntaxSplitOfficialEndpointHypothesisAudi
 
 theorem realM4NoTargetRowsPToDeciderAddressSyntaxSplitOfficialEndpointHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderAddressSyntaxSplitOfficialEndpointHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "defaultMessage",
         "publicLockCoverageData",
         "lockedMessageRigidity",
         "cnfVariableAddressSyntax",
         "officialLanguageNPData",
         "officialPToDeciderFamilyData",
-        "officialPToConstantDecoderRegimeData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "officialPToConstantDecoderRegimeData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderAddressSyntaxSplitOfficialEndpointStatement : String :=
@@ -22828,21 +17049,9 @@ def realM4NoTargetRowsPToDeciderAddressSyntaxSplitOfficialEndpointStatement : St
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxSplitOfficialEndpointConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "publicLockCoverageData",
     "lockedMessageRigidityData",
     "cnfVariableAddressSyntax",
@@ -22852,21 +17061,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxSplitOfficialEndpointC
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxSplitOfficialEndpointConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxSplitOfficialEndpointConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -22882,31 +17079,16 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxSplitOfficialEndpointH
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxSplitOfficialEndpointHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxSplitOfficialEndpointHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
         "officialLanguageNPData",
         "officialPToDeciderFamilyData",
-        "officialPToLockedMessageConstantDecoderRegimeData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "officialPToLockedMessageConstantDecoderRegimeData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxSplitOfficialEndpointStatement : String :=
@@ -22914,21 +17096,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxSplitOfficialEndpointS
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxUniformRegimeSplitOfficialEndpointConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "publicLockCoverageData",
     "lockedMessageRigidityData",
     "cnfVariableAddressSyntax",
@@ -22938,21 +17108,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxUniformRegimeSplitOffi
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxUniformRegimeSplitOfficialEndpointConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxUniformRegimeSplitOfficialEndpointConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -22968,31 +17126,16 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxUniformRegimeSplitOffi
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxUniformRegimeSplitOfficialEndpointHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxUniformRegimeSplitOfficialEndpointHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
         "officialLanguageNPData",
         "officialPToDeciderFamilyData",
-        "officialPToUniformConstantDecoderRegimeData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "officialPToUniformConstantDecoderRegimeData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxUniformRegimeSplitOfficialEndpointStatement : String :=
@@ -23000,21 +17143,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxUniformRegimeSplitOffi
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilitySplitClassInequalityConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "publicLockCoverageData",
     "lockedMessageRigidityData",
     "cnfVariableAddressSyntax",
@@ -23026,21 +17157,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilitySpli
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilitySplitClassInequalityConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilitySplitClassInequalityConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23058,21 +17177,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilitySpli
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilitySplitClassInequalityHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilitySplitClassInequalityHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23080,11 +17187,8 @@ theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibility
         "officialPToDeciderFamilyData",
         "pMembershipKpolyAtConstantDecoderIdentification",
         "pMembershipEtaTimesLinearFloorIdentification",
-        "pMembershipConstantDecoderBelowLinearFloor",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pMembershipConstantDecoderBelowLinearFloor" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilitySplitClassInequalityStatement : String :=
@@ -23092,21 +17196,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilitySpli
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilitySplitClassInequalityConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "publicLockCoverageData",
     "lockedMessageRigidityData",
     "cnfVariableAddressSyntax",
@@ -23119,21 +17211,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompat
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilitySplitClassInequalityConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilitySplitClassInequalityConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23152,21 +17232,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompat
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilitySplitClassInequalityHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilitySplitClassInequalityHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23175,11 +17243,8 @@ theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCo
         "pMembershipEtaPositive",
         "pMembershipKpolyAtConstantDecoderIdentification",
         "pMembershipEtaTimesLinearFloorIdentification",
-        "pMembershipTargetBlocksExceedsConstantDecoderCost",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pMembershipTargetBlocksExceedsConstantDecoderCost" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilitySplitClassInequalityStatement :
@@ -23188,21 +17253,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompat
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilityAtEqualityContradictionConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "publicLockCoverageData",
     "lockedMessageRigidityData",
     "cnfVariableAddressSyntax",
@@ -23215,21 +17268,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilityAtEq
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilityAtEqualityContradictionConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilityAtEqualityContradictionConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23248,21 +17289,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilityAtEq
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilityAtEqualityContradictionHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilityAtEqualityContradictionHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23271,11 +17300,8 @@ theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibility
         "pEqualsNPWitness",
         "pEqualsNPWitnessKpolyAtConstantDecoderIdentification",
         "pEqualsNPWitnessEtaTimesLinearFloorIdentification",
-        "pEqualsNPWitnessConstantDecoderBelowLinearFloor",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pEqualsNPWitnessConstantDecoderBelowLinearFloor" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilityAtEqualityContradictionStatement : String :=
@@ -23283,21 +17309,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxKpolyCompatibilityAtEq
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityContradictionConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "publicLockCoverageData",
     "lockedMessageRigidityData",
     "cnfVariableAddressSyntax",
@@ -23311,21 +17325,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompat
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityContradictionConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityContradictionConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23345,21 +17347,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompat
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityContradictionHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityContradictionHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23369,11 +17359,8 @@ theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCo
         "pEqualsNPWitnessEtaPositive",
         "pEqualsNPWitnessKpolyAtConstantDecoderIdentification",
         "pEqualsNPWitnessEtaTimesLinearFloorIdentification",
-        "pEqualsNPWitnessTargetBlocksExceedsConstantDecoderCost",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pEqualsNPWitnessTargetBlocksExceedsConstantDecoderCost" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityContradictionStatement :
@@ -23382,21 +17369,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompat
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityClassInequalityConstructionInputs :
     List String :=
-  [ "noTargetRowsPublicSurface",
-    "law",
-    "transcript",
-    "observerBit",
-    "phaseA",
-    "semantics",
-    "observerEvidence",
-    "pivotSummary",
-    "epsMix",
-    "safeCost",
-    "safeBudget",
-    "gaugeIncidence",
-    "gaugeBound",
-    "gaugePredicateTotal",
-    "realCompressionLowerMachineData",
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
     "publicLockCoverageData",
     "lockedMessageRigidityData",
     "cnfVariableAddressSyntax",
@@ -23409,21 +17384,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompat
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityClassInequalityConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityClassInequalityConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23442,21 +17405,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompat
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityClassInequalityHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityClassInequalityHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23465,11 +17416,8 @@ theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCo
         "pEqualsNPIndexedEtaPositive",
         "pEqualsNPIndexedKpolyAtConstantDecoderIdentification",
         "pEqualsNPIndexedEtaTimesLinearFloorIdentification",
-        "pEqualsNPIndexedTargetBlocksExceedsConstantDecoderCost",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pEqualsNPIndexedTargetBlocksExceedsConstantDecoderCost" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityClassInequalityStatement :
@@ -23482,21 +17430,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompat
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityOfficialEndpointConstructionInputs_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityOfficialEndpointConstructionInputs =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23515,21 +17451,9 @@ def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompat
 
 theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityOfficialEndpointHypothesisAudit_exact :
     realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityOfficialEndpointHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -23538,11 +17462,8 @@ theorem realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCo
         "pEqualsNPIndexedEtaPositive",
         "pEqualsNPIndexedKpolyAtConstantDecoderIdentification",
         "pEqualsNPIndexedEtaTimesLinearFloorIdentification",
-        "pEqualsNPIndexedTargetBlocksExceedsConstantDecoderCost",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pEqualsNPIndexedTargetBlocksExceedsConstantDecoderCost" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NoTargetRowsPToDeciderLockedMessageAddressSyntaxLargeTargetKpolyCompatibilityAtEqualityOfficialEndpointStatement :
@@ -23631,12 +17552,9 @@ theorem realM4OfficialEndpointHypothesisAuditExplicitPNP_exact :
         "cookStylePNPClassInterface",
         "separatedLanguage",
         "separatedLanguageInNP",
-        "internalClashNotInP",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing",
-        "pnpDeciderFamily" ] := by
+        "internalClashNotInP" ] ++
+      expectedFrontierHypothesisFields ++
+      [ "pnpDeciderFamily" ] := by
   rfl
 
 def realM4OfficialEndpointStatementExplicitPNP : String :=
@@ -24548,21 +18466,9 @@ def realM4NoTargetRowsEqualityIndexedConcreteConstructionItems :
 theorem
     realM4NoTargetRowsEqualityIndexedConcreteConstructionItems_exact :
     realM4NoTargetRowsEqualityIndexedConcreteConstructionItems =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "publicLockCoverageData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax" ] := by
   rfl
@@ -24623,21 +18529,9 @@ def realM4NoTargetRowsNamedLanguageLargeTargetConcreteConstructionItems :
 theorem
     realM4NoTargetRowsNamedLanguageLargeTargetConcreteConstructionItems_exact :
     realM4NoTargetRowsNamedLanguageLargeTargetConcreteConstructionItems =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax" ] := by
@@ -24782,21 +18676,9 @@ def realM4EqualityIndexedLargeTargetOpenConstructionItems : List String :=
 
 theorem realM4EqualityIndexedLargeTargetOpenConstructionItems_exact :
     realM4EqualityIndexedLargeTargetOpenConstructionItems =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "publicLockCoverageData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
         "realCompressionLowerMachineData",
@@ -24827,19 +18709,12 @@ theorem realM4PNPConditionalUpperInputs_exact :
         "pnpDeciderFamilyDerivedFromPEqualsNP" ] := by
   rfl
 
-def realM4AfterConstructionIrreducibleInputs : List String := [
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+def realM4AfterConstructionIrreducibleInputs : List String :=
+  realM4FrontierHypothesisNames
 
 theorem realM4AfterConstructionIrreducibleInputs_exact :
     realM4AfterConstructionIrreducibleInputs =
-      [ "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4CompletionFrontierHypothesisAudit : List String :=
@@ -24863,11 +18738,8 @@ theorem realM4CompletionFrontierHypothesisAudit_exact :
         "pMembershipEtaTimesLinearFloorIdentification",
         "pMembershipConstantDecoderBelowLinearFloor",
         "pEqualsNPWitness",
-        "pnpDeciderFamilyDerivedFromPEqualsNP",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pnpDeciderFamilyDerivedFromPEqualsNP" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4CompletionFrontierStatement : String :=
@@ -24894,11 +18766,8 @@ theorem realM4LargeTargetCompletionFrontierHypothesisAudit_exact :
         "pMembershipEtaTimesLinearFloorIdentification",
         "pMembershipTargetBlocksExceedsConstantDecoderCost",
         "pEqualsNPWitness",
-        "pnpDeciderFamilyDerivedFromPEqualsNP",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pnpDeciderFamilyDerivedFromPEqualsNP" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4LargeTargetCompletionFrontierStatement : String :=
@@ -24911,21 +18780,9 @@ def realM4EqualityIndexedLargeTargetCompletionFrontierHypothesisAudit :
 
 theorem realM4EqualityIndexedLargeTargetCompletionFrontierHypothesisAudit_exact :
     realM4EqualityIndexedLargeTargetCompletionFrontierHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "publicLockCoverageData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
         "realCompressionLowerMachineData",
@@ -24934,11 +18791,8 @@ theorem realM4EqualityIndexedLargeTargetCompletionFrontierHypothesisAudit_exact 
         "pEqualsNPIndexedEtaPositive",
         "pEqualsNPIndexedKpolyAtConstantDecoderIdentification",
         "pEqualsNPIndexedEtaTimesLinearFloorIdentification",
-        "pEqualsNPIndexedTargetBlocksExceedsConstantDecoderCost",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pEqualsNPIndexedTargetBlocksExceedsConstantDecoderCost" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4EqualityIndexedLargeTargetCompletionFrontierStatement : String :=
@@ -24951,21 +18805,9 @@ def realM4RealLockInConstructionObligations : List String :=
 
 theorem realM4RealLockInConstructionObligations_exact :
     realM4RealLockInConstructionObligations =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -24982,10 +18824,7 @@ def realM4RealLockInIrreducibleInputs : List String :=
 
 theorem realM4RealLockInIrreducibleInputs_exact :
     realM4RealLockInIrreducibleInputs =
-      [ "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4RealLockInEndpointChainItems : List String := [
@@ -25042,21 +18881,9 @@ theorem realM4RealLockInCompletionAudit_eq_namedLargeTargetFrontier :
 
 theorem realM4RealLockInCompletionAudit_exact :
     realM4RealLockInCompletionAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -25065,30 +18892,21 @@ theorem realM4RealLockInCompletionAudit_exact :
         "pMembershipEtaPositive",
         "pMembershipKpolyAtConstantDecoderIdentification",
         "pMembershipEtaTimesLinearFloorIdentification",
-        "pMembershipTargetBlocksExceedsConstantDecoderCost",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pMembershipTargetBlocksExceedsConstantDecoderCost" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4RealLockInCompletionStatement : String :=
   "The real v15/M4 lock-in route is the strict named large-target route: first inhabit the real no-target-rows construction surface, locked-message readout data, CNF address syntax, real lower machine, official NP-language/P-to-decider data, and P-membership-indexed eta/K-poly/target-block facts.  Once those construction obligations are discharged, the preferred endpoint chain uses the checked structural projections, derives the self-reduction upper side from P-membership of the named NP language, constructs the internal UpperLowerClash directly, proves the named language outside P, and then packages the Cook-style class inequality, official separation proposition, and existential endpoint.  The remaining irreducible inputs are exactly StarSW hardness plus safeQSSM / boundedGaugeIncidence / boundaryMixing.  The v14 toy endpoint, the raw official bridge adapter, a free unconditional SAT decider, hidden structural hypotheses, and the older equality-indexed route are not the preferred lock-in route."
 
 def realM4RealLockInEndpointHypothesisAudit : List String :=
-  [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData",
-    "starSWHardness",
-    "safeQSSM",
-    "boundedGaugeIncidence",
-    "boundaryMixing" ]
+  [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData" ] ++
+  realM4FrontierHypothesisNames
 
 theorem realM4RealLockInEndpointHypothesisAudit_exact :
     realM4RealLockInEndpointHypothesisAudit =
-      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4RealLockInEndpointStatement : String :=
@@ -25119,31 +18937,16 @@ def realM4NamedLanguageRealRouteEndpointHypothesisAudit : List String :=
 
 theorem realM4NamedLanguageRealRouteEndpointHypothesisAudit_exact :
     realM4NamedLanguageRealRouteEndpointHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
         "officialLanguageNPData",
         "officialPToDeciderFamilyData",
-        "officialPToUniformConstantDecoderRegimeData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "officialPToUniformConstantDecoderRegimeData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NamedLanguageRealRouteEndpointStatement : String :=
@@ -25155,21 +18958,9 @@ def realM4NamedLanguageLargeTargetKpolySplitEndpointHypothesisAudit :
 
 theorem realM4NamedLanguageLargeTargetKpolySplitEndpointHypothesisAudit_exact :
     realM4NamedLanguageLargeTargetKpolySplitEndpointHypothesisAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -25178,11 +18969,8 @@ theorem realM4NamedLanguageLargeTargetKpolySplitEndpointHypothesisAudit_exact :
         "pMembershipEtaPositive",
         "pMembershipKpolyAtConstantDecoderIdentification",
         "pMembershipEtaTimesLinearFloorIdentification",
-        "pMembershipTargetBlocksExceedsConstantDecoderCost",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pMembershipTargetBlocksExceedsConstantDecoderCost" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NamedLanguageLargeTargetKpolySplitEndpointStatement : String :=
@@ -25197,21 +18985,9 @@ def realM4NamedLanguageLargeTargetKpolySplitConstructionObligations :
 theorem
     realM4NamedLanguageLargeTargetKpolySplitConstructionObligations_exact :
     realM4NamedLanguageLargeTargetKpolySplitConstructionObligations =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -25229,10 +19005,7 @@ def realM4NamedLanguageLargeTargetKpolySplitIrreducibleInputs :
 
 theorem realM4NamedLanguageLargeTargetKpolySplitIrreducibleInputs_exact :
     realM4NamedLanguageLargeTargetKpolySplitIrreducibleInputs =
-      [ "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NamedLanguageLargeTargetKpolySplitCompletionAudit :
@@ -25248,21 +19021,9 @@ theorem
 
 theorem realM4NamedLanguageLargeTargetKpolySplitCompletionAudit_exact :
     realM4NamedLanguageLargeTargetKpolySplitCompletionAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -25271,62 +19032,34 @@ theorem realM4NamedLanguageLargeTargetKpolySplitCompletionAudit_exact :
         "pMembershipEtaPositive",
         "pMembershipKpolyAtConstantDecoderIdentification",
         "pMembershipEtaTimesLinearFloorIdentification",
-        "pMembershipTargetBlocksExceedsConstantDecoderCost",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pMembershipTargetBlocksExceedsConstantDecoderCost" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NamedLanguageLargeTargetKpolySplitCompletionStatement : String :=
   "The named-language large-target K-poly split route has a checked theorem boundary equal to its construction obligations followed by exactly StarSW hardness plus safeQSSM / boundedGaugeIncidence / boundaryMixing.  The construction side contains the no-target-rows public surface, hidden-gauge product, real lower machine, public-lock coverage, locked-message data, CNF address syntax, official language/P-to-decider data, and P-membership-indexed eta/K-poly/target-block facts.  It is the strict named-language route, not an unconditional PNP proof and not a claim that the real M4 construction surface is already inhabited."
 
 def realM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionDataFields :
-    List String := [
-  "noTargetRowsPublicSurface",
-  "law",
-  "transcript",
-  "observerBit",
-  "phaseA",
-  "semantics",
-  "observerEvidence",
-  "pivotSummary",
-  "epsMix",
-  "safeCost",
-  "safeBudget",
-  "gaugeIncidence",
-  "gaugeBound",
-  "gaugePredicateTotal",
-  "realCompressionLowerMachineData",
-  "publicLockCoverageData",
-  "lockedMessageRigidityData",
-  "cnfVariableAddressSyntax",
-  "officialLanguageNPData",
-  "officialPToDeciderFamilyData",
-  "pMembershipEtaPositive",
-  "pMembershipKpolyAtConstantDecoderIdentification",
-  "pMembershipEtaTimesLinearFloorIdentification",
-  "pMembershipTargetBlocksExceedsConstantDecoderCost"
-]
+    List String :=
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
+    "publicLockCoverageData",
+    "lockedMessageRigidityData",
+    "cnfVariableAddressSyntax",
+    "officialLanguageNPData",
+    "officialPToDeciderFamilyData",
+    "pMembershipEtaPositive",
+    "pMembershipKpolyAtConstantDecoderIdentification",
+    "pMembershipEtaTimesLinearFloorIdentification",
+    "pMembershipTargetBlocksExceedsConstantDecoderCost" ]
 
 theorem
     realM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionDataFields_exact :
     realM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionDataFields =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -25344,51 +19077,26 @@ def realM4NoTargetRowsNamedLanguageLargeTargetOfficialConstructionDataStatement 
 
 def
     realM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionDataFields :
-    List String := [
-  "noTargetRowsPublicSurface",
-  "law",
-  "transcript",
-  "observerBit",
-  "phaseA",
-  "semantics",
-  "observerEvidence",
-  "pivotSummary",
-  "epsMix",
-  "safeCost",
-  "safeBudget",
-  "gaugeIncidence",
-  "gaugeBound",
-  "gaugePredicateTotal",
-  "realCompressionLowerMachineData",
-  "publicLockCoverageData",
-  "lockedMessageRigidityData",
-  "finiteCNFVariableFamilyData",
-  "officialLanguageNPData",
-  "officialPToDeciderFamilyData",
-  "pMembershipEtaPositive",
-  "pMembershipKpolyAtConstantDecoderIdentification",
-  "pMembershipEtaTimesLinearFloorIdentification",
-  "pMembershipTargetBlocksExceedsConstantDecoderCost"
-]
+    List String :=
+  [ "noTargetRowsPublicSurface" ] ++
+  realM4MechanicalEvidenceFieldNames ++
+  [ "realCompressionLowerMachineData",
+    "publicLockCoverageData",
+    "lockedMessageRigidityData",
+    "finiteCNFVariableFamilyData",
+    "officialLanguageNPData",
+    "officialPToDeciderFamilyData",
+    "pMembershipEtaPositive",
+    "pMembershipKpolyAtConstantDecoderIdentification",
+    "pMembershipEtaTimesLinearFloorIdentification",
+    "pMembershipTargetBlocksExceedsConstantDecoderCost" ]
 
 theorem
     realM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionDataFields_exact :
     realM4NoTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionDataFields =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "finiteCNFVariableFamilyData",
@@ -25406,22 +19114,15 @@ def
   "The finite-variable strict named-language large-target construction-data surface replaces raw CNF address syntax by finite CNF variable-family data.  That finite family mechanically supplies the address syntax consumed by the existing strict route.  This is a finite-variable supplier path, not a construction of the sharper tagged manuscript variable syntax and not an inhabited M4 construction."
 
 def realM4NamedLanguageLargeTargetFiniteVariableEndpointHypothesisAudit :
-    List String := [
-  "noTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "noTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData" ] ++
+  realM4FrontierHypothesisNames
 
 theorem
     realM4NamedLanguageLargeTargetFiniteVariableEndpointHypothesisAudit_exact :
     realM4NamedLanguageLargeTargetFiniteVariableEndpointHypothesisAudit =
-      [ "noTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NamedLanguageLargeTargetFiniteVariableEndpointStatement :
@@ -25429,24 +19130,13 @@ def realM4NamedLanguageLargeTargetFiniteVariableEndpointStatement :
   "The finite-variable strict named-language endpoint follows by projecting finite CNF variable-family data to the existing address-syntax strict construction surface.  Its theorem boundary is one finite-variable construction-data object plus exactly StarSW hardness and the three analytic frontier inputs safeQSSM / boundedGaugeIncidence / boundaryMixing.  This does not remove the remaining real construction obligations and does not prove P != NP unconditionally."
 
 def realM4NamedLanguageLargeTargetFiniteVariableStructuralTransferItems :
-    List String := [
-  "singleMessage",
-  "noPublicTargetTags",
-  "atomCompleteness",
-  "gaugeFaithfulness",
-  "admissibleHistories",
-  "gaugePredicateTotalCarried"
-]
+    List String :=
+  realM4StructuralTransferFieldNames
 
 theorem
     realM4NamedLanguageLargeTargetFiniteVariableStructuralTransferItems_exact :
     realM4NamedLanguageLargeTargetFiniteVariableStructuralTransferItems =
-      [ "singleMessage",
-        "noPublicTargetTags",
-        "atomCompleteness",
-        "gaugeFaithfulness",
-        "admissibleHistories",
-        "gaugePredicateTotalCarried" ] := by
+      expectedStructuralTransferFields := by
   rfl
 
 def realM4NamedLanguageLargeTargetFiniteVariableStructuralTransferStatement :
@@ -25496,21 +19186,9 @@ theorem
 
 theorem realM4StrictNamedFiniteVariableRealLockInConstructionObligations_exact :
     realM4StrictNamedFiniteVariableRealLockInConstructionObligations =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "finiteCNFVariableFamilyData",
@@ -25529,21 +19207,9 @@ def realM4StrictNamedFiniteVariableRealLockInCompletionAudit :
 
 theorem realM4StrictNamedFiniteVariableRealLockInCompletionAudit_exact :
     realM4StrictNamedFiniteVariableRealLockInCompletionAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "finiteCNFVariableFamilyData",
@@ -25552,11 +19218,8 @@ theorem realM4StrictNamedFiniteVariableRealLockInCompletionAudit_exact :
         "pMembershipEtaPositive",
         "pMembershipKpolyAtConstantDecoderIdentification",
         "pMembershipEtaTimesLinearFloorIdentification",
-        "pMembershipTargetBlocksExceedsConstantDecoderCost",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pMembershipTargetBlocksExceedsConstantDecoderCost" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4StrictNamedFiniteVariableRealLockInStatement : String :=
@@ -25583,33 +19246,23 @@ def realM4StrictNamedFiniteVariableDirectClashHypothesisAudit :
 
 theorem realM4StrictNamedFiniteVariableDirectClashHypothesisAudit_exact :
     realM4StrictNamedFiniteVariableDirectClashHypothesisAudit =
-      [ "noTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsNamedLanguageLargeTargetFiniteVariableOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4StrictNamedFiniteVariableDirectClashStatement : String :=
   "The finite-variable strict named-language direct clash route constructs endgame mechanical data, the v13 ParameterRecord, and the internal UpperLowerClash directly from the finite-variable construction surface and P-membership of the named NP language; this proves the named language outside P.  The theorem boundary is one finite-variable construction-data object plus exactly StarSW hardness and safeQSSM / boundedGaugeIncidence / boundaryMixing, while the self-reduction upper side is discharged inside the proof using finite CNF variable-family data."
 
 def realM4NamedLanguageLargeTargetConstructionDataEndpointHypothesisAudit :
-    List String := [
-  "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData" ] ++
+  realM4FrontierHypothesisNames
 
 theorem
     realM4NamedLanguageLargeTargetConstructionDataEndpointHypothesisAudit_exact :
     realM4NamedLanguageLargeTargetConstructionDataEndpointHypothesisAudit =
-      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NamedLanguageLargeTargetConstructionDataEndpointStatement :
@@ -25617,24 +19270,13 @@ def realM4NamedLanguageLargeTargetConstructionDataEndpointStatement :
   "The strict named-language large-target endpoint theorem packages the named NP language, its non-membership in P, Cook-style class inequality, official separation, and the existential NP-not-P endpoint from one explicit construction-data surface plus exactly StarSW hardness and the three analytic frontiers safeQSSM / boundedGaugeIncidence / boundaryMixing.  This is stronger than the equality-indexed surface in that it identifies the named language outside P, but it requires P-membership-indexed K-poly/target-block construction facts and is not a completed M4 construction or an unconditional proof of P != NP."
 
 def realM4NoTargetRowsNamedLanguageLargeTargetStructuralTransferItems :
-    List String := [
-  "singleMessage",
-  "noPublicTargetTags",
-  "atomCompleteness",
-  "gaugeFaithfulness",
-  "admissibleHistories",
-  "gaugePredicateTotalCarried"
-]
+    List String :=
+  realM4StructuralTransferFieldNames
 
 theorem
     realM4NoTargetRowsNamedLanguageLargeTargetStructuralTransferItems_exact :
     realM4NoTargetRowsNamedLanguageLargeTargetStructuralTransferItems =
-      [ "singleMessage",
-        "noPublicTargetTags",
-        "atomCompleteness",
-        "gaugeFaithfulness",
-        "admissibleHistories",
-        "gaugePredicateTotalCarried" ] := by
+      expectedStructuralTransferFields := by
   rfl
 
 def realM4NoTargetRowsNamedLanguageLargeTargetStructuralTransferStatement :
@@ -25648,11 +19290,8 @@ def realM4NamedLanguageLargeTargetNamedInterfaceEndpointHypothesisAudit :
 theorem
     realM4NamedLanguageLargeTargetNamedInterfaceEndpointHypothesisAudit_exact :
     realM4NamedLanguageLargeTargetNamedInterfaceEndpointHypothesisAudit =
-      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NamedLanguageLargeTargetNamedInterfaceEndpointStatement :
@@ -25691,11 +19330,8 @@ def realM4NamedLanguageLargeTargetViaEqualityIndexedLockInHypothesisAudit :
 theorem
     realM4NamedLanguageLargeTargetViaEqualityIndexedLockInHypothesisAudit_exact :
     realM4NamedLanguageLargeTargetViaEqualityIndexedLockInHypothesisAudit =
-      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4NamedLanguageLargeTargetViaEqualityIndexedLockInStatement :
@@ -25712,21 +19348,9 @@ theorem realM4StrictNamedRealLockInConstructionObligations_eq_fields :
 
 theorem realM4StrictNamedRealLockInConstructionObligations_exact :
     realM4StrictNamedRealLockInConstructionObligations =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -25743,10 +19367,7 @@ def realM4StrictNamedRealLockInIrreducibleInputs : List String :=
 
 theorem realM4StrictNamedRealLockInIrreducibleInputs_exact :
     realM4StrictNamedRealLockInIrreducibleInputs =
-      [ "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4StrictNamedRealLockInCompletionAudit : List String :=
@@ -25760,21 +19381,9 @@ theorem realM4StrictNamedRealLockInCompletionAudit_eq_namedCompletion :
 
 theorem realM4StrictNamedRealLockInCompletionAudit_exact :
     realM4StrictNamedRealLockInCompletionAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -25783,11 +19392,8 @@ theorem realM4StrictNamedRealLockInCompletionAudit_exact :
         "pMembershipEtaPositive",
         "pMembershipKpolyAtConstantDecoderIdentification",
         "pMembershipEtaTimesLinearFloorIdentification",
-        "pMembershipTargetBlocksExceedsConstantDecoderCost",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "pMembershipTargetBlocksExceedsConstantDecoderCost" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4StrictNamedRealLockInEndpointHypothesisAudit : List String :=
@@ -25795,11 +19401,8 @@ def realM4StrictNamedRealLockInEndpointHypothesisAudit : List String :=
 
 theorem realM4StrictNamedRealLockInEndpointHypothesisAudit_exact :
     realM4StrictNamedRealLockInEndpointHypothesisAudit =
-      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4StrictNamedRealLockInStatement : String :=
@@ -25824,22 +19427,15 @@ theorem realM4ManuscriptSingleMessageSATRealizationGateItems_exact :
   rfl
 
 def realM4ManuscriptSingleMessageSATRealizationEndpointHypothesisAudit :
-    List String := [
-  "manuscriptM4SingleMessageSATRealizationData",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "manuscriptM4SingleMessageSATRealizationData" ] ++
+  realM4FrontierHypothesisNames
 
 theorem
     realM4ManuscriptSingleMessageSATRealizationEndpointHypothesisAudit_exact :
     realM4ManuscriptSingleMessageSATRealizationEndpointHypothesisAudit =
-      [ "manuscriptM4SingleMessageSATRealizationData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "manuscriptM4SingleMessageSATRealizationData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4ManuscriptSingleMessageSATRealizationStatement : String :=
@@ -25858,21 +19454,9 @@ theorem
 theorem
     realM4ManuscriptSingleMessageSATRealizationComponentFields_exact :
     realM4ManuscriptSingleMessageSATRealizationComponentFields =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -25907,22 +19491,15 @@ theorem
 
 def
     realM4ManuscriptSingleMessageSATRealizationComponentEndpointHypothesisAudit :
-    List String := [
-  "manuscriptM4SingleMessageSATRealizationComponents",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "manuscriptM4SingleMessageSATRealizationComponents" ] ++
+  realM4FrontierHypothesisNames
 
 theorem
     realM4ManuscriptSingleMessageSATRealizationComponentEndpointHypothesisAudit_exact :
     realM4ManuscriptSingleMessageSATRealizationComponentEndpointHypothesisAudit =
-      [ "manuscriptM4SingleMessageSATRealizationComponents",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "manuscriptM4SingleMessageSATRealizationComponents" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4ManuscriptSingleMessageSATRealizationComponentStatement : String :=
@@ -25991,22 +19568,15 @@ theorem
 
 def
     realM4ManuscriptSingleMessageSATRealizationInterfaceComponentEndpointHypothesisAudit :
-    List String := [
-  "manuscriptM4SingleMessageSATRealizationInterfaceComponents",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "manuscriptM4SingleMessageSATRealizationInterfaceComponents" ] ++
+  realM4FrontierHypothesisNames
 
 theorem
     realM4ManuscriptSingleMessageSATRealizationInterfaceComponentEndpointHypothesisAudit_exact :
     realM4ManuscriptSingleMessageSATRealizationInterfaceComponentEndpointHypothesisAudit =
-      [ "manuscriptM4SingleMessageSATRealizationInterfaceComponents",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "manuscriptM4SingleMessageSATRealizationInterfaceComponents" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def
@@ -26053,21 +19623,9 @@ theorem
 theorem
     realM4ManuscriptCNFSATRealizationComponentConstructionObligations_exact :
     realM4ManuscriptCNFSATRealizationComponentConstructionObligations =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -26093,10 +19651,7 @@ def realM4ManuscriptCNFSATRealizationComponentIrreducibleInputs :
 theorem
     realM4ManuscriptCNFSATRealizationComponentIrreducibleInputs_exact :
     realM4ManuscriptCNFSATRealizationComponentIrreducibleInputs =
-      [ "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4ManuscriptCNFSATRealizationComponentCompletionAudit :
@@ -26107,21 +19662,9 @@ def realM4ManuscriptCNFSATRealizationComponentCompletionAudit :
 theorem
     realM4ManuscriptCNFSATRealizationComponentCompletionAudit_exact :
     realM4ManuscriptCNFSATRealizationComponentCompletionAudit =
-      [ "noTargetRowsPublicSurface",
-        "law",
-        "transcript",
-        "observerBit",
-        "phaseA",
-        "semantics",
-        "observerEvidence",
-        "pivotSummary",
-        "epsMix",
-        "safeCost",
-        "safeBudget",
-        "gaugeIncidence",
-        "gaugeBound",
-        "gaugePredicateTotal",
-        "realCompressionLowerMachineData",
+      [ "noTargetRowsPublicSurface" ] ++
+      expectedMechanicalEvidenceFields ++
+      [ "realCompressionLowerMachineData",
         "publicLockCoverageData",
         "lockedMessageRigidityData",
         "cnfVariableAddressSyntax",
@@ -26137,11 +19680,8 @@ theorem
         "cnfPublicMessageCompatibility",
         "mappedCNFWitnessReadoutEqualsMechanicalTarget",
         "realSingleMessageSATSpineFromCNF",
-        "manuscriptEnsembleInterfaceFromCNF",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+        "manuscriptEnsembleInterfaceFromCNF" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4ManuscriptCNFSATRealizationComponentCompletionStatement :
@@ -26199,22 +19739,15 @@ theorem realM4ManuscriptCNFSATRealizationComponentItems_exact :
   rfl
 
 def realM4ManuscriptCNFSATRealizationComponentEndpointHypothesisAudit :
-    List String := [
-  "manuscriptM4CNFSATRealizationComponents",
-  "starSWHardness",
-  "safeQSSM",
-  "boundedGaugeIncidence",
-  "boundaryMixing"
-]
+    List String :=
+  [ "manuscriptM4CNFSATRealizationComponents" ] ++
+  realM4FrontierHypothesisNames
 
 theorem
     realM4ManuscriptCNFSATRealizationComponentEndpointHypothesisAudit_exact :
     realM4ManuscriptCNFSATRealizationComponentEndpointHypothesisAudit =
-      [ "manuscriptM4CNFSATRealizationComponents",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "manuscriptM4CNFSATRealizationComponents" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4ManuscriptCNFSATRealizationComponentDirectOfficialEndpointItems :
@@ -26244,11 +19777,8 @@ def
 theorem
     realM4ManuscriptCNFSATRealizationComponentDirectOfficialEndpointHypothesisAudit_exact :
     realM4ManuscriptCNFSATRealizationComponentDirectOfficialEndpointHypothesisAudit =
-      [ "manuscriptM4CNFSATRealizationComponents",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "manuscriptM4CNFSATRealizationComponents" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def
@@ -26335,11 +19865,8 @@ def realM4StrictNamedDirectClashHypothesisAudit :
 
 theorem realM4StrictNamedDirectClashHypothesisAudit_exact :
     realM4StrictNamedDirectClashHypothesisAudit =
-      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4StrictNamedDirectClashStatement : String :=
@@ -26375,11 +19902,8 @@ def realM4StrictNamedPreferredEndpointHypothesisAudit : List String :=
 
 theorem realM4StrictNamedPreferredEndpointHypothesisAudit_exact :
     realM4StrictNamedPreferredEndpointHypothesisAudit =
-      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData",
-        "starSWHardness",
-        "safeQSSM",
-        "boundedGaugeIncidence",
-        "boundaryMixing" ] := by
+      [ "noTargetRowsNamedLanguageLargeTargetOfficialConstructionData" ] ++
+      expectedFrontierHypothesisFields := by
   rfl
 
 def realM4StrictNamedPreferredEndpointStatement : String :=
@@ -26402,3 +19926,5 @@ theorem realM4_deterministicReadoutOnly_counterexample :
       ambiguousAppendixDLockedCore_not_lockedMessageRigidity⟩
 
 end Mettapedia.Computability.PNP
+
+end

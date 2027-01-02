@@ -124,8 +124,8 @@ theorem connected_of_rank (RS : RotationSystem V E) (root : V)
   have reach : ∀ n : Nat, ∀ v, rank v = n →
       (rotationPrimalGraph RS).Reachable root v := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       intro v hv
       by_cases hz : v = root
       · subst v

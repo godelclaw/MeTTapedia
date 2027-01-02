@@ -33,7 +33,7 @@ theorem Frame.power_bound (b : Frame R w h v) (hn : ∀ t, 0 ≤ u t)
     dot_power (fun _ => h) v (s y) (s y)
   have hb (y) : dot (power J w) (f y) (f y) ≤ dot (power J w) a (f y) := by
     rw [he,dot_power]
-    exact prod_le_prod (fun _ _ => dot_nonneg b.positive _) fun _ _ => b.norm _
+    exact prod_le_prod₀ (fun _ _ => dot_nonneg b.positive _) fun _ _ => b.norm _
   have ho (x y) (e : x ≠ y) : dot (power J w) (f x) (f y) = 0 := by
     obtain ⟨j,hj⟩ := hs x y e
     rw [dot_power]
@@ -48,7 +48,7 @@ theorem Frame.power_bound (b : Frame R w h v) (hn : ∀ t, 0 ≤ u t)
   apply sum_le_sum
   intro y _
   rw [he]
-  exact prod_le_prod (fun _ _ => hn _) fun _ _ => hu _
+  exact prod_le_prod₀ (fun _ _ => hn _) fun _ _ => hu _
 
 theorem Covers.power_bound {r : ℚ} (b : Covers R u r) (hn : ∀ t, 0 ≤ u t)
     (s : Y → J → T) (hs : ∀ x y, x ≠ y → ∃ j, R (s x j) (s y j)) :

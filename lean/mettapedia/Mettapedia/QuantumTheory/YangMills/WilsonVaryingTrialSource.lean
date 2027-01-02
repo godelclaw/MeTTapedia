@@ -532,6 +532,7 @@ theorem compensated_joint_cutoff_le (n : ℕ) {β θ v k : ℝ}
         (hP.trans (mul_le_mul_of_nonneg_left (hD V) (Real.exp_nonneg _))) (Real.exp_nonneg _)
     _ = _ := by rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 /-- The fractional source budget pays both the prior physical source and
 the exponential envelope of a mark in the normalized second law. -/
 theorem fine_source_envelope_le (n j : ℕ) {β β' t a : ℝ}

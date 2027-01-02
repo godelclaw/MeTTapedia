@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
 
 /-!
 # Incremental compression and conditional algorithmic probability
@@ -25,6 +27,8 @@ References:
 * Arthur Franz, Anton Antonenko, and Anton Soletskyi, "A Theory of
   Incremental Compression" (2021).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.IncrementalCompressionBridge
 
@@ -58,7 +62,6 @@ theorem compressionStep_conditionalTwoPartCode_lt_source
       step.residual.length)
     step.compresses
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A single witnessed program contributes exactly its dyadic weight to the
 finite algorithmic probability formed from that singleton program set. -/
 theorem singletonAlgorithmicProbability_eq_programWeight
@@ -71,7 +74,8 @@ theorem singletonAlgorithmicProbability_eq_programWeight
     Mettapedia.UniversalAI.SolomonoffPrior.algorithmicProbability_add_program
       (conditionalSlice U condition) ({} : Finset BinString) program source
       (by simp) computes
-  simpa [Mettapedia.UniversalAI.SolomonoffPrior.algorithmicProbability] using added
+  simpa only [Mettapedia.UniversalAI.SolomonoffPrior.algorithmicProbability,
+    Finset.filter_empty, Finset.sum_empty, zero_add] using! added
 
 /-- The feature program contributes its dyadic weight to the finite
 conditional algorithmic probability of the source. -/

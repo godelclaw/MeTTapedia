@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactSwitchedFamily
+module
+
+public import Mettapedia.Computability.PNP.ExactSwitchedFamily
 
 /-!
 # P vs NP crux: tree structure alone does not force a small message class
@@ -13,6 +15,8 @@ perfect binary tree architecture* of depth `n` realizes every Boolean rule on
 `n` visible bits, just by choosing the leaf labels appropriately.  So no exact
 compression theorem can follow from tree-likeness alone.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -37,6 +41,9 @@ lemma tailBits_consBits {n : ℕ} (b : Bool) (x : VisibleBits n) :
     tailBits (consBits b x) = x := by
   funext i
   simp [tailBits, consBits]
+
+@[simp] lemma consBits_zero {n : ℕ} (b : Bool) (x : VisibleBits n) :
+    consBits b x 0 = b := rfl
 
 lemma consBits_head_tail {n : ℕ} (x : VisibleBits (n + 1)) :
     consBits (x 0) (tailBits x) = x := by

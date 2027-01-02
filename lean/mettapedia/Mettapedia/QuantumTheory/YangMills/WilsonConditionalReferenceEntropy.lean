@@ -28,6 +28,7 @@ open Mettapedia.ProbabilityTheory.LocalConvexity
 
 def sourcePlaquetteMeanBudget : ℝ := WilsonConditionalResponse.markMeanBudget
   sourceMeanBiasBudget (fluctuationEntropy)
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 lemma sourcePlaquetteMeanBudget_pos : 0 < sourcePlaquetteMeanBudget := by
   unfold sourcePlaquetteMeanBudget WilsonConditionalResponse.markMeanBudget
   positivity [sourceMeanBiasBudget_pos,fluctuationEntropy_pos]
@@ -83,6 +84,7 @@ theorem source_wilson_mark_mean_le (n j : ℕ) {α β p t : ℝ}
 def pairMeanBudget : ℝ := (3*WilsonKineticResponse.pairResponseBudget 1)*sourceMeanBiasBudget+
   (9*WilsonKineticResponse.pairResponseBudget 3)*fluctuationEntropy
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 lemma pairMeanBudget_nonneg : 0≤pairMeanBudget := by
   have h1 : 0≤WilsonKineticResponse.pairResponseBudget 1 := by
     unfold WilsonKineticResponse.pairResponseBudget
@@ -155,6 +157,7 @@ theorem source_pair_mean_le (n j : ℕ) {α β p t : ℝ}
   exact (mul_le_mul_of_nonneg_left hbound hβ0.le).trans_eq (by field_simp [hβ0.ne'])
 
 def referenceMeanBudget : ℝ := wilsonReserve*sourcePlaquetteMeanBudget+pairMeanBudget
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 lemma referenceMeanBudget_pos : 0<referenceMeanBudget :=
   add_pos_of_pos_of_nonneg (mul_pos wilsonReserve_pos sourcePlaquetteMeanBudget_pos) pairMeanBudget_nonneg
 
@@ -464,6 +467,7 @@ theorem abs_log_partition_add_minimum_sub_le (p : ℝ) (hp : 0 ≤ p) {β α σ 
 
 /-- One fixed entropy constant for the frozen positive-reference source. -/
 def conditionalReferenceEntropyBudget : ℝ := referenceMeanBudget*WilsonKineticResponse.sourceRate
+attribute [local irreducible] WilsonKineticResponse.sourceRate in
 lemma conditionalReferenceEntropyBudget_pos : 0<conditionalReferenceEntropyBudget :=
   mul_pos referenceMeanBudget_pos WilsonKineticResponse.sourceRate_pos
 

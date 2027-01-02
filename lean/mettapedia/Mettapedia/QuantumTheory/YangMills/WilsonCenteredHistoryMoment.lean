@@ -86,7 +86,7 @@ private theorem integral_pinnedTilt_eq_ratio (β α : ℝ) (V : Field n)
   let Z := ∫ x, W (pin P ξ x)
   have hZ : 0 < Z :=
     partition_pos volume (W.comp ⟨pin P ξ,continuous_pin P ξ⟩)
-      (fun x => fixedWeight_pos n j β α V _)
+      (fun x => fixedWeight_pos n j β α V (pin P ξ x))
   have hbase (G : NoiseConfig n j → ℝ) (hG : Measurable G) :
       (∫ w, G w ∂pinnedLaw n j β α V P ξ) = (∫ x, W (pin P ξ x)*G (pin P ξ x))/Z := by
     rw [integral_pinnedLaw n j β α V P ξ G hG]

@@ -28,7 +28,7 @@ theorem Multiple.power (h : Multiple R a S) (A : Type*) [Fintype A] :
   constructor
   · intro y
     rw [palettes,Fintype.card_piFinset]
-    have he := prod_le_prod' (s := univ) (f := fun _ => a)
+    have he := prod_le_prod (s := univ) (f := fun _ => a)
       (g := fun i => (S (y i)).card) (fun i _ => h.1 (y i))
     simpa using he
   intro y z hr g hy hz

@@ -1,11 +1,13 @@
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.Typing
-import Mettapedia.Languages.GF.VisibleLayer
-import Mettapedia.Languages.GF.VisibleLayerGFInstance
-import Mettapedia.Languages.GF.StoreToLogicalForm
-import Mettapedia.Languages.GF.WorldModelVisibleBridge
-import Mettapedia.OSLF.QuantifiedFormula2
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.Typing
+public import Mettapedia.Languages.GF.VisibleLayer
+public import Mettapedia.Languages.GF.VisibleLayerGFInstance
+public import Mettapedia.Languages.GF.StoreToLogicalForm
+public import Mettapedia.Languages.GF.WorldModelVisibleBridge
+public import Mettapedia.OSLF.QuantifiedFormula2
 
 /-!
 # End-to-End Example: "Every man loves a woman" (Scope Ambiguity)
@@ -29,6 +31,9 @@ The two readings are ordered: inverse ≤ surface (by `scope_ordering_qsemE2`).
 4. **Store → QFormula2**: Two distinct logical forms
 5. **BinaryEvidence ordering**: `∃∀ ≤ ∀∃`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.Examples.ScopeAmbiguity
 
@@ -229,7 +234,7 @@ def emla_state3_inverse : GrammarState :=
 /-- Auto-assembly (surface): `storeToQFormula2` on the surface-scoped state
     agrees with the manual `surfaceScope` formula.
 
-    Proof: rewrite store to literal form, apply `scopeOrderedQuants_two_surface_spec`,
+    Proof: rewrite store to literal form, apply `scopeOrderedQuants_two_source_order_spec`,
     then reduce `assembleFromQuants`. -/
 theorem emla_surface_auto_assembly :
     storeToQFormula2 emla_state3_surface = surfaceScope := by
@@ -245,7 +250,7 @@ theorem emla_surface_auto_assembly :
       StoreAtom.scope "q1" "q2"} : Multiset StoreAtom) := by
     simp [Multiset.singleton_add, Multiset.cons_add]
   rw [hstore]
-  rw [scopeOrderedQuants_two_surface_spec
+  rw [scopeOrderedQuants_two_source_order_spec
     "q1" (.fvar "every_Det") (.apply "UseN" [.fvar "man_N"])
     "q2" (.fvar "someSg_Det") (.apply "UseN" [.fvar "woman_N"])
     (by simp) (by simp)]
@@ -266,7 +271,7 @@ theorem emla_inverse_auto_assembly :
     simp [Multiset.singleton_add, Multiset.cons_add]
     exact Multiset.cons_swap _ _ _
   rw [hstore]
-  rw [scopeOrderedQuants_two_surface_spec
+  rw [scopeOrderedQuants_two_source_order_spec
     "q2" (.fvar "someSg_Det") (.apply "UseN" [.fvar "woman_N"])
     "q1" (.fvar "every_Det") (.apply "UseN" [.fvar "man_N"])
     (by simp) (by simp)]

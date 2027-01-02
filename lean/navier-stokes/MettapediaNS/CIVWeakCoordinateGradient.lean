@@ -138,7 +138,7 @@ theorem original_coordinate_test_identity {u : VelocityField} {a b r t ρ : ℝ}
       fderiv ℝ φ x (Pi.single j 1)) =
       -∫ x in coordinateBall ρ, coordinateGradient (fun y => u (t, y)) x i j * φ x := by
   obtain ⟨G, hG, he⟩ := slice_extension hu ht hρ hρr
-  have hGi : ContDiff ℝ ∞ (fun y => G y i) := (contDiff_apply ℝ ℝ i).comp hG
+  have hGi : ContDiff ℝ ∞ (fun y => G y i) := (contDiff_apply ℝ (fun _ => ℝ) i).comp hG
   calc
     _ = ∫ x in coordinateBall ρ, G x i * fderiv ℝ φ x (Pi.single j 1) := by
       apply setIntegral_congr_fun (coordinateBall_isOpen ρ).measurableSet
@@ -161,7 +161,7 @@ theorem original_coordinate_gradient_continuousOn {u : VelocityField} {a b r t �
     (ht : t ∈ Ioo a b) (hρ : 0 < ρ) (hρr : ρ < r) (i j : Fin 3) :
     ContinuousOn (fun x => coordinateGradient (fun y => u (t, y)) x i j) (coordinateBall ρ) := by
   obtain ⟨G, hG, he⟩ := slice_extension hu ht hρ hρr
-  have hGi : ContDiff ℝ ∞ (fun y => G y i) := (contDiff_apply ℝ ℝ i).comp hG
+  have hGi : ContDiff ℝ ∞ (fun y => G y i) := (contDiff_apply ℝ (fun _ => ℝ) i).comp hG
   exact ((hGi.continuous_fderiv (by simp)).clm_apply continuous_const).continuousOn.congr
     (fun x hx => (he x hx).2 i j)
 

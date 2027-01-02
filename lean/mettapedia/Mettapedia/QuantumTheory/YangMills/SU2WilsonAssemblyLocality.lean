@@ -983,7 +983,7 @@ theorem fluctuation_wilson_density (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
       ContinuousMap.coe_mk, ContinuousMap.smul_apply, smul_eq_mul]
   simp only [ContinuousMap.sum_apply, ContinuousMap.smul_apply, smul_eq_mul,
     interactionDensity, ContinuousMap.coe_mk, Real.exp_add]
-  congr 1
+  refine congrArg (fun x : ℝ => Real.exp (-β * Fintype.card (Plaquette 4 (doubleIndex n))) * x) ?_
   apply congrArg Real.exp
   simpa only [ContinuousMap.sum_apply] using hs.symm
 
@@ -1149,7 +1149,7 @@ theorem twoFluctuation_wilson_density (n : ℕ) (β : ℝ) (c : CoarseConfig n) 
       ContinuousMap.coe_mk, ContinuousMap.smul_apply, smul_eq_mul]
   simp only [ContinuousMap.sum_apply, ContinuousMap.smul_apply, smul_eq_mul,
     interactionDensity, ContinuousMap.coe_mk, Real.exp_add]
-  congr 1
+  refine congrArg (fun x : ℝ => Real.exp (-β * Fintype.card (Plaquette 4 (doubleIndex (doubleIndex n)))) * x) ?_
   apply congrArg Real.exp
   simpa only [ContinuousMap.sum_apply] using hs.symm
 

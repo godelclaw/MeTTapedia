@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.Evidence.KnuthSkillingCompatibility
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import KnuthSkilling.Core.TotalityImprecision
 
 /-!
 # PLN BinaryEvidence vs Scalar Order Reflection
@@ -19,11 +21,13 @@ domains where incomparability itself is meaningful, an order-reflecting scalar
 readout cannot retain it.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence.PLN_KS_Bridge
 
 open scoped ENNReal
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open KnuthSkilling.TotalityImprecision
 
 /-! ## BinaryEvidence has incomparable elements -/

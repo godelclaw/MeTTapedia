@@ -890,13 +890,13 @@ lemma four_dimensional_ratio {L : ℕ} (hL : 2≤L) : 16*(L/2)^4≤L^4 := by
 lemma local_cell_card_le (L : ℕ) (c : Fin 4 → Fin (L/2)) :
     Fintype.card (∀i : Fin 4,Fin (width L (c i)))≤81 := by
   simp only [Fintype.card_pi,Fintype.card_fin]
-  apply le_trans (Finset.prod_le_prod' (fun i _ => (width_bounds L (c i)).2))
+  apply le_trans (Finset.prod_le_prod (fun i _ => (width_bounds L (c i)).2))
   norm_num
 
 lemma local_cell_card_ge (L : ℕ) (c : Fin 4 → Fin (L/2)) :
     16≤Fintype.card (∀i : Fin 4,Fin (width L (c i))) := by
   simp only [Fintype.card_pi,Fintype.card_fin]
-  have h:=Finset.prod_le_prod' (s:=Finset.univ) (fun i _ => (width_bounds L (c i)).1)
+  have h:=Finset.prod_le_prod (s:=Finset.univ) (fun i _ => (width_bounds L (c i)).1)
   norm_num at h ⊢
   exact h
 

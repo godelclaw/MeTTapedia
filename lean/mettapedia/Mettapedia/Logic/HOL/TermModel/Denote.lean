@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.TermModel.Realize
-import Mettapedia.Logic.HOL.TermModel.Truth
-import Mettapedia.Logic.HOL.Syntax.FreshConst
+module
+
+public import Mettapedia.Logic.HOL.TermModel.Realize
+public import Mettapedia.Logic.HOL.TermModel.Truth
+public import Mettapedia.Logic.HOL.Syntax.FreshConst
 
 /-!
 # Term denotation and reification for the canonical general model
@@ -12,6 +14,8 @@ chosen by `Classical.choice`).  The key correctness facts —
 `Rep (tval τ t) t` and the uniqueness/`eq`-respecting lemmas — are proved together by
 induction on the type.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace ClosedTheorySet
@@ -34,7 +38,7 @@ noncomputable def treify (M : World (WithParams Const)) :
 theorem rep_treify (M : World (WithParams Const)) {τ : Ty Base}
     {d : Ty.denote (termCarrier M) τ} (h : admissible M τ d) :
     Rep M τ d (treify M τ d) := by
-  rw [treify, dif_pos h]
+  rw [treify, dite_eq_left h]
   exact h.choose_spec
 
 /-- Denotation of a closed term in the canonical general model, by recursion on type:
@@ -117,7 +121,6 @@ theorem eq_of_app_eq (M : World (WithParams Const)) {σ ρ : Ty Base}
 
 /-! ## Realization correctness: `tval` represents, and representatives are unique -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The denotation `tval τ t` is represented by `t`, and any two closed terms
 representing the same element are provably equal — proved together by type induction.
 The `arr` cases close the loop via `treify`, `eq_of_app_eq` (functional extensionality)
@@ -135,7 +138,7 @@ theorem repCore (M : World (WithParams Const))
       simp only [Rep] at h1 h2
       exact eqProp_mem_of_iff M hC (h1.symm.trans h2)
   | .base b => by
-      refine ⟨fun t => by simp only [tval, Rep], fun {d u₁ u₂} h1 h2 => ?_⟩
+      refine ⟨fun t => by simp only [tval, Rep]; rfl, fun {d u₁ u₂} h1 h2 => ?_⟩
       simp only [Rep] at h1 h2
       rw [h1] at h2
       exact TermDom.mk_eq.mp (congrArg ULift.down h2)

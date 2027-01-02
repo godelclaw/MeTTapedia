@@ -42,10 +42,12 @@ theorem continuous_coefficientCost (s : LocalInfiniteVelocitySolution ν u₀ T 
     (p : TripleIndex) : Continuous (fun t ↦ coefficientCost (s.coefficients t) p) := by
   have hu := s.continuous
   have hc := continuous_curl_component s.coefficients hu
-  have he (j i : Fin 3) : Continuous (fun t ↦ exchangeCoeff (s.coefficients t) p j i) := by
-    simp only [exchangeCoeff, combinedStretchCoeff, Pi.smul_apply, Pi.add_apply,
-      smul_eq_mul, modeDot]
+  have hb (q : TripleIndex) (j i : Fin 3) :
+      Continuous (fun t ↦ combinedStretchCoeff (s.coefficients t) q j i) := by
+    simp only [combinedStretchCoeff, Pi.smul_apply, smul_eq_mul, modeDot]
     fun_prop
+  have he (j i : Fin 3) : Continuous (fun t ↦ exchangeCoeff (s.coefficients t) p j i) := by
+    exact ((hb p j i).add (hb (innerExchange p) j i)).const_smul (1 / 2 : ℝ)
   simp only [coefficientCost, norm_coefficientVec_sq]
   exact continuous_finsetSum Finset.univ (fun j _ ↦ continuous_coefficientEnergy _ (he j))
 

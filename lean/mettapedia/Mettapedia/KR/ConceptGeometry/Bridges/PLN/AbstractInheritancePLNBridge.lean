@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.AbstractInheritanceWitness
-import Mettapedia.KR.ConceptOntology.WMBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritanceWitness
+public import Mettapedia.KR.ConceptOntology.WMBridge
 
 /-!
 # Abstract Inheritance Bridge for WM-PLN
@@ -15,11 +17,13 @@ WM-PLN / Chapter-12 bridge:
 - finite abstract witness-evidence is available for finite WM canaries
 -/
 
+@[expose] public section
+
 namespace Mettapedia.KR.ConceptOntology
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
 open Mettapedia.KR.ConceptGeometry
 open Mettapedia.KR.ConceptGeometry.AbstractInheritance

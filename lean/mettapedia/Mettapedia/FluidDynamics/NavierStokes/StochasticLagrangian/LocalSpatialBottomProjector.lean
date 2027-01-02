@@ -94,8 +94,8 @@ theorem hasDerivAt_projector_line (chi : Wavevector → ℂ) (modes : Finset Wav
   have hline := ((hasDerivAt_id (0 : ℝ)).smul_const (Pi.single j (1 : ℝ))).const_add r
   have hP' : HasFDerivAt (projector chi modes u) (fderiv ℝ (projector chi modes u) r)
       (r + (0 : ℝ) • Pi.single j 1) := by simpa only [zero_smul, add_zero] using hP
-  convert! hP'.comp_hasDerivAt 0 hline using 1
-  simp only [coordinateDerivative, one_smul]
+  have h := hP'.comp_hasDerivAt 0 hline
+  simpa only [coordinateDerivative, one_smul, Function.comp_def, id_eq] using h
 
 theorem contDiffAt_projector_shift (chi : Wavevector → ℂ) (modes : Finset Wavevector)
     (u : FourierVelocity) (x : T3)

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedDerivedPresentationSyntax
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedDerivedPresentationSyntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
 
 /-!
 # Canonicalization preserves rho sorts
@@ -10,6 +12,8 @@ presentation-derived processes to processes.  The parallel case is the only
 substantial one: flattening, unit removal, sorting, and wrapper collapse all
 preserve the process-list judgment.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
 
@@ -432,6 +436,15 @@ theorem canonicalize_binderSafeAt
                 (normalizeBagElements_binderSafeListAt canonicalElementsSafe)
           | some restValue =>
               simpa [canonicalize, binderSafeAt] using canonicalElementsSafe
+
+/-- Recognizing an equivalent bound name cannot produce an index
+beyond the quote-aware scope of the original expression. -/
+theorem canonical_bound_index_lt {pattern : Pattern} {depth index : Nat}
+    (safe : binderSafeAt "NQuote" depth pattern = true)
+    (hit : canonicalize pattern = .bvar index) : index < depth := by
+  have within := canonicalize_binderSafeAt pattern depth safe
+  rw [hit] at within
+  simpa only [binderSafeAt, decide_eq_true_eq] using within
 
 /-- List form of quote-aware scope preservation. -/
 theorem canonicalizeList_binderSafeListAt

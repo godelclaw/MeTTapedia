@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
+module
+
+public import Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
 
 /-!
 # List construction hosted by an allocating C-like array machine
@@ -15,14 +17,17 @@ module does not claim that a live C allocator is infallible; it isolates the
 successful-allocation fibre that a later outcome-aware target must embed.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CArray1ListConstructionHosting
 
 open Mettapedia.GSLT
 open Mettapedia.GSLT.IndexedOperational
 open Mettapedia.GSLT.Ultrainfinite
-open Mettapedia.GSLT.LanguageDef.NIKRouteAdmission
-open Mettapedia.GSLT.LanguageDef.NIKObservedRefinement
-open Mettapedia.GSLT.LanguageDef.AuthoredGSLTHosting
+open Mettapedia.GSLT.LanguageDef.OperationalAdmission
+open Mettapedia.GSLT.LanguageDef.ObservationRefinement
+open Mettapedia.GSLT.LanguageDef.GSLTHosting
 open Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
 
 /-! ## Authored finite-list construction -/
@@ -51,12 +56,12 @@ inductive SourceMeaning : SourceTerm α → Prop
   | request (program : ListConstruction α) : SourceMeaning (.request program)
   | done (program : ListConstruction α) : SourceMeaning (.done program)
 
-private def eqSetoid (β : Type) : Setoid β :=
+protected def eqSetoid (β : Type) : Setoid β :=
   ⟨Eq, ⟨fun _ => rfl, Eq.symm, Eq.trans⟩⟩
 
 def sourceGSLT (α : Type) : GSLT where
   Term := SourceTerm α
-  equations := eqSetoid (SourceTerm α)
+  equations := CArray1ListConstructionHosting.eqSetoid (SourceTerm α)
   rewrites := SourceStep
   rewrites_resp_left := by
     intro first first' last equal step
@@ -116,7 +121,7 @@ structure AllocatorAdequacy (allocator : AllocatorSpec α) : Prop where
 def referenceAllocator : AllocatorSpec α :=
   fun requested returned => returned.toArray = requested
 
-def referenceAllocatorAdequacy : AllocatorAdequacy (referenceAllocator :
+theorem referenceAllocatorAdequacy : AllocatorAdequacy (referenceAllocator :
     AllocatorSpec α) where
   complete := by intro requested; simp [referenceAllocator]
   sound := fun returned => returned
@@ -155,7 +160,7 @@ inductive TargetMeaning (allocator : AllocatorSpec α) : TargetTerm α → Prop
 
 def targetGSLT (α : Type) (allocator : AllocatorSpec α) : GSLT where
   Term := TargetTerm α
-  equations := eqSetoid (TargetTerm α)
+  equations := CArray1ListConstructionHosting.eqSetoid (TargetTerm α)
   rewrites := TargetStep allocator
   rewrites_resp_left := by
     intro first first' last equal step
@@ -190,7 +195,7 @@ private def one {allocator : AllocatorSpec α} {source target : TargetTerm α}
     ExecutionPath (targetGSLT α allocator) source target :=
   .cons ⟨step⟩ (.refl _)
 
-private def two {allocator : AllocatorSpec α}
+def two {allocator : AllocatorSpec α}
     {first middle last : TargetTerm α}
     (firstStep : TargetStep allocator first middle)
     (secondStep : TargetStep allocator middle last) :
@@ -220,7 +225,7 @@ def compileStep {allocator : AllocatorSpec α}
       exact two (TargetStep.request _)
         (TargetStep.returnBuffer (adequate.complete _))
 
-def preservesMeaning {allocator : AllocatorSpec α}
+theorem preservesMeaning {allocator : AllocatorSpec α}
     (adequate : AllocatorAdequacy allocator) {term : SourceTerm α}
     (meaning : SourceMeaning term) :
     TargetMeaning allocator (compileTerm term) := by

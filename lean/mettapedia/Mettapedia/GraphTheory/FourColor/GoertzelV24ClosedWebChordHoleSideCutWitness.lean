@@ -87,7 +87,6 @@ theorem exists_exact_chordCycle_faceCut_with_holeFreeSide
       (embedded.RS.edgeOf chord.chordDart).1 ∈
         chord.cycleWalk.edges := by
     simp [MajorityChordOnRadialPath.cycleWalk]
-    exact Or.inl rfl
   have hchordSides :
       labels (dartOrbitFace embedded.RS chord.chordDart) ≠
         labels (dartOrbitFace embedded.RS
@@ -182,7 +181,6 @@ theorem labels_eq_chordSideFace_dartSide_of_mem_exact_chordCycle_cut
       (embedded.RS.edgeOf chord.chordDart).1 ∈
         chord.cycleWalk.edges := by
     simp [MajorityChordOnRadialPath.cycleWalk]
-    exact Or.inl rfl
   have htargetEdge :
       (embedded.RS.edgeOf target).1 ∈ chord.cycleWalk.edges := by
     change target.edge ∈ chord.cycleWalk.edges

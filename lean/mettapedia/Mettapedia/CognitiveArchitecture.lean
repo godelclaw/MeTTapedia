@@ -1,0 +1,58 @@
+module
+
+public import Mettapedia.CognitiveArchitecture.Main
+public import Mettapedia.CognitiveArchitecture.Attention
+public import Mettapedia.CognitiveArchitecture.GoalAttention
+public import Mettapedia.CognitiveArchitecture.GoalAttentionSpreading
+public import Mettapedia.CognitiveArchitecture.GoalAttentionPass
+public import Mettapedia.CognitiveArchitecture.GoalReadiness
+public import Mettapedia.CognitiveArchitecture.ReflectiveCare
+public import Mettapedia.CognitiveArchitecture.CareDynamics
+public import Mettapedia.CognitiveArchitecture.VoluntaryPlay
+public import Mettapedia.CognitiveArchitecture.EvidenceResonance
+public import Mettapedia.CognitiveArchitecture.PerspectiveChoice
+public import Mettapedia.CognitiveArchitecture.IntentAndImpact
+public import Mettapedia.CognitiveArchitecture.CareTurnover
+public import Mettapedia.CognitiveArchitecture.CarePersistence
+public import Mettapedia.CognitiveArchitecture.TemporalAppraisal
+public import Mettapedia.CognitiveArchitecture.ChoiceMemory
+public import Mettapedia.CognitiveArchitecture.SparseAppraisal
+public import Mettapedia.CognitiveArchitecture.SchematicEvidence
+public import Mettapedia.CognitiveArchitecture.OutcomeStrength
+public import Mettapedia.CognitiveArchitecture.Consideration
+public import Mettapedia.CognitiveArchitecture.AppraisalState
+public import Mettapedia.CognitiveArchitecture.JointAppraisal
+public import Mettapedia.CognitiveArchitecture.InformationAndChoice
+public import Mettapedia.CognitiveArchitecture.DelegatedChoice
+public import Mettapedia.CognitiveArchitecture.BenchmarkInformation
+public import Mettapedia.CognitiveArchitecture.BenchmarkAccess
+public import Mettapedia.CognitiveArchitecture.IntentionProgress
+public import Mettapedia.CognitiveArchitecture.IntentionRevision
+public import Mettapedia.CognitiveArchitecture.ValueOfWaiting
+public import Mettapedia.CognitiveArchitecture.SubgoalChoice
+public import Mettapedia.CognitiveArchitecture.AdaptiveHandoff
+public import Mettapedia.CognitiveArchitecture.Hedging
+public import Mettapedia.CognitiveArchitecture.LateChoice
+public import Mettapedia.CognitiveArchitecture.PriceOfRacing
+public import Mettapedia.CognitiveArchitecture.RecurringDecision
+public import Mettapedia.CognitiveArchitecture.VerifiedTeam
+public import Mettapedia.CognitiveArchitecture.TeamChecks
+public import Mettapedia.CognitiveArchitecture.IntentionalGoalTanks
+public import Mettapedia.CognitiveArchitecture.Memory
+public import Mettapedia.CognitiveArchitecture.ActiveInferenceActuation
+public import Mettapedia.CognitiveArchitecture.ReciprocalInteraction
+public import Mettapedia.CognitiveArchitecture.CalibrationTransport
+public import Mettapedia.CognitiveArchitecture.CharterRevision
+public import Mettapedia.CognitiveArchitecture.RevisionAfterSurprise
+public import Mettapedia.CognitiveArchitecture.SampledObservation
+public import Mettapedia.CognitiveArchitecture.Agent.ContextCuration
+
+/-!
+# Cognitive architecture
+
+Shared motivational, attentional, memory and agent-state mechanisms. Generic
+machine contracts, retrieval algorithms and Markov transport retain their own
+subject libraries; evidence connections are explicit PLN bridges.
+-/
+
+@[expose] public section

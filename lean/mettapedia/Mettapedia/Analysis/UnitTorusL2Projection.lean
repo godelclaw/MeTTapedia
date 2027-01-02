@@ -68,13 +68,15 @@ omit [Fintype ι] in
     (P : Finset (d → ℤ)) (x : UnitAddTorus d) (i : ι) :
     vectorProjection f P x i = projection (fun y ↦ f y i) P x := rfl
 
+set_option maxHeartbeats 800000 in
 theorem mFourierCoeff_vector_apply (f : UnitAddTorus d → EuclideanSpace ℂ ι)
     (hf : Integrable f) (q : d → ℤ) (i : ι) :
     mFourierCoeff f q i = mFourierCoeff (fun x ↦ f x i) q := by
-  have hi : Integrable (fun x ↦ mFourier (-q) x • f x) :=
-    hf.bdd_smul 1 (mFourier (-q)).continuous.aestronglyMeasurable
+  let g : UnitAddTorus d → EuclideanSpace ℂ ι := fun x ↦ mFourier (-q) x • f x
+  have hi := hf.bdd_smul 1 (mFourier (-q)).continuous.aestronglyMeasurable
       (Eventually.of_forall (fun x ↦ ((mFourier (-q)).norm_coe_le_norm x).trans_eq mFourier_norm))
-  exact eval_integral_piLp (fun j ↦ hi.eval_piLp j) i
+  have h := eval_integral_piLp (f := g) (fun j ↦ hi.eval_piLp j) i
+  simpa only [mFourierCoeff, g, PiLp.smul_apply] using h
 
 theorem vectorProjection_eq_sum (f : UnitAddTorus d → EuclideanSpace ℂ ι)
     (hf : Integrable f) (P : Finset (d → ℤ)) (x : UnitAddTorus d) :

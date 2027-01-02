@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticSection
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticSection
 
 /-!
 # Intrinsic typing and static-frame soundness for semantic Cost regions
@@ -7,6 +9,9 @@ The intrinsic tree indices reconstruct typed compact terms without declaration
 search.  Static-frame normalization then composes authored source
 canonicalization with pointwise finite-boundary substitution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -17,7 +22,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 mutual
   /-- Intrinsic typing of the exact compact pattern indexed by a semantic
   tree.  No checker or declaration search is rerun. -/
-  def CostSemanticTree.originalTyped {source : CIGSLT}
+  theorem CostSemanticTree.originalTyped {source : CIGSLT}
       {targetFree : WellSorted.FreeTypeContext}
       {available outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (tree : CostSemanticTree source targetFree available outer pattern type) :
@@ -50,7 +55,7 @@ mutual
     all_goals omega
 
   /-- Intrinsic typing of a semantic constructor-argument spine. -/
-  def CostSemanticArgumentTrees.originalTyped {source : CIGSLT}
+  theorem CostSemanticArgumentTrees.originalTyped {source : CIGSLT}
       {targetFree : WellSorted.FreeTypeContext}
       {available outer : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -68,7 +73,7 @@ mutual
     all_goals omega
 
   /-- Intrinsic typing of a semantic collection-element spine. -/
-  def CostSemanticElementTrees.originalTyped {source : CIGSLT}
+  theorem CostSemanticElementTrees.originalTyped {source : CIGSLT}
       {targetFree : WellSorted.FreeTypeContext}
       {available outer : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
@@ -197,7 +202,7 @@ def originalAvailable {source : CIGSLT}
     (canonical : Pattern.hasCanonicalBinderMetadataList arguments = true)
     (objects : WellSorted.isObjectPatternList arguments = true)
     (scope : ∀ presentation ∈ source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true) :
     WellSorted.AvailableOpenArguments source.costWholeReflectionProfile
       source.costWholeLanguage targetFree available outer parameters :=
@@ -214,7 +219,7 @@ def normalizedAvailable {source : CIGSLT}
     (canonical : Pattern.hasCanonicalBinderMetadataList arguments = true)
     (objects : WellSorted.isObjectPatternList arguments = true)
     (scope : ∀ presentation ∈ source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true) :
     WellSorted.AvailableOpenArguments source.costWholeReflectionProfile
       source.costWholeLanguage targetFree available outer parameters :=
@@ -235,7 +240,7 @@ theorem originalAvailable_patterns {source : CIGSLT}
     (canonical : Pattern.hasCanonicalBinderMetadataList arguments = true)
     (objects : WellSorted.isObjectPatternList arguments = true)
     (scope : ∀ presentation ∈ source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true) :
     (trees.originalAvailable canonical objects scope).patterns = arguments :=
   rfl
@@ -250,7 +255,7 @@ theorem normalizedAvailable_patterns {source : CIGSLT}
     (canonical : Pattern.hasCanonicalBinderMetadataList arguments = true)
     (objects : WellSorted.isObjectPatternList arguments = true)
     (scope : ∀ presentation ∈ source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true) :
     (trees.normalizedAvailable canonical objects scope).patterns =
       trees.normalize.result.patterns :=
@@ -270,7 +275,7 @@ def originalAvailable {source : CIGSLT}
     (canonical : Pattern.hasCanonicalBinderMetadataList elements = true)
     (objects : WellSorted.isObjectPatternList elements = true)
     (scope : ∀ presentation ∈ source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true) :
     WellSorted.AvailableOpenElements source.costWholeReflectionProfile
       source.costWholeLanguage targetFree available outer elementType :=
@@ -287,7 +292,7 @@ def normalizedAvailable {source : CIGSLT}
     (canonical : Pattern.hasCanonicalBinderMetadataList elements = true)
     (objects : WellSorted.isObjectPatternList elements = true)
     (scope : ∀ presentation ∈ source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true) :
     WellSorted.AvailableOpenElements source.costWholeReflectionProfile
       source.costWholeLanguage targetFree available outer elementType :=
@@ -308,7 +313,7 @@ theorem originalAvailable_patterns {source : CIGSLT}
     (canonical : Pattern.hasCanonicalBinderMetadataList elements = true)
     (objects : WellSorted.isObjectPatternList elements = true)
     (scope : ∀ presentation ∈ source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true) :
     (trees.originalAvailable canonical objects scope).patterns = elements :=
   rfl
@@ -323,7 +328,7 @@ theorem normalizedAvailable_patterns {source : CIGSLT}
     (canonical : Pattern.hasCanonicalBinderMetadataList elements = true)
     (objects : WellSorted.isObjectPatternList elements = true)
     (scope : ∀ presentation ∈ source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true) :
     (trees.normalizedAvailable canonical objects scope).patterns =
       trees.normalize.result.patterns :=

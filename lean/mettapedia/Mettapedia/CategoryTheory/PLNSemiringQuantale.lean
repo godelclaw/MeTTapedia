@@ -1,4 +1,7 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
 
 /-!
 # PLN Semiring Quantale
@@ -18,10 +21,12 @@ This file formalizes the semiring quantale structure on BinaryEvidence:
 - Goertzel, "Weakness: A Quantale-Theoretic Approach"
 -/
 
+@[expose] public section
+
 
 namespace Mettapedia.CategoryTheory.PLNSemiringQuantale
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 /-! ## Semiring Quantale Operations -/
 

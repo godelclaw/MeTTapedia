@@ -1,6 +1,15 @@
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSortedChecker
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Data.List.OptionMapM
+public import Mettapedia.GSLT.LanguageDef.ContextRenamingScope
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeThinning
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticAction
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticPreimage
 
 /-!
 # Typed alternating regions for Cost canonicalization
@@ -17,6 +26,8 @@ binder support, and the agreement between each selected occurrence and its
 stored content are part of the node.  The first results below establish the
 decomposition/recomposition round trip and a typed one-stratum normalizer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -74,7 +85,7 @@ theorem decodeDeclaredCostStaticConstructor_symbols_of_wrapped
     (wrapped : rule.label ∈ source.continuationRetyping.wrappedLabels) :
     decodeDeclaredCostStaticConstructor source color
         ((color.symbols source).constructor rule.label) = some rule.label := by
-  let authored : AuthoredConstructor
+  let authored : DeclaredConstructor
       source.theory.presentation.presentation := ⟨rule, membership⟩
   have wrappedConstructor : authored ∈
       source.continuationRetyping.wrappedConstructors :=
@@ -92,7 +103,7 @@ theorem decodeDeclaredCostStaticConstructor_symbols_of_wrapped
       change decodeDeclaredCostStaticConstructor source .base
           (source.renderDeclaredCostConstructor generated) = some rule.label
       simp only [decodeDeclaredCostStaticConstructor,
-        source.decodeDeclaredCostConstructor_render, role, if_pos]
+        source.decodeDeclaredCostConstructor_render, role, ite_eq_left]
       rw [show source.renderDeclaredCostConstructor generated =
           ((CostStaticColor.base.symbols source).constructor rule.label) by rfl]
       exact decodeCostStaticConstructor_symbols source .base rule.label
@@ -106,7 +117,7 @@ theorem decodeDeclaredCostStaticConstructor_symbols_of_wrapped
       change decodeDeclaredCostStaticConstructor source .wrapped
           (source.renderDeclaredCostConstructor generated) = some rule.label
       simp only [decodeDeclaredCostStaticConstructor,
-        source.decodeDeclaredCostConstructor_render, role, if_pos]
+        source.decodeDeclaredCostConstructor_render, role, ite_eq_left]
       rw [show source.renderDeclaredCostConstructor generated =
           ((CostStaticColor.wrapped.symbols source).constructor rule.label) by rfl]
       exact decodeCostStaticConstructor_symbols source .wrapped rule.label
@@ -207,7 +218,7 @@ theorem WellSorted.ElementsHaveType.extendOuter
 /-- Mapping a declaration's type and constructor names cannot change whether
 an already-concrete argument uses the required binder representation. -/
 theorem WellSorted.matchesParameterRepresentation_mapTermParam_iff
-    (symbols : PresentationSymbols) (parameter : TermParam)
+    (symbols : LanguageDefSymbolMap) (parameter : TermParam)
     (argument : Pattern) :
     WellSorted.MatchesParameterRepresentation
         (mapTermParam symbols parameter) argument ↔
@@ -216,11 +227,9 @@ theorem WellSorted.matchesParameterRepresentation_mapTermParam_iff
   | simple parameterName parameterType =>
       cases argument <;> rfl
   | abstractionNamed binderName bodyName parameterType =>
-      cases argument <;> try rfl
-      case lambda binder body => cases binder <;> rfl
+      cases argument <;> rfl
   | multiAbstractionNamed binderNames bodyName parameterType =>
-      cases argument <;> try rfl
-      case multiLambda arity binders body => cases binders <;> rfl
+      cases argument <;> rfl
 
 
 /-- Declaration-classified maximal foreign occurrences of a complete Cost
@@ -611,7 +620,7 @@ theorem ReflectiveWellSorted.OpenPatternWellSorted.extendOuter
       (bound ++ outer) type pattern := by
   refine ⟨wellSorted.1.extendOuter outer, ?_⟩
   intro presentation membership
-  exact binderSafeAt_mono presentation.quoteConstructor
+  exact scopeSafeAt_mono
     (wellSorted.2 presentation membership) (by simp)
 
 /-- Executable typing cannot observe an unused outer binder suffix on an
@@ -722,7 +731,7 @@ theorem WellSorted.HasType.ReflectiveSupportSafeAt.transportPattern
   exact safe.reindex
 
 /-- Transport a typing derivation along equality of its raw pattern index. -/
-def WellSorted.HasType.transportPattern
+theorem WellSorted.HasType.transportPattern
     {language : LanguageDef} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {sourcePattern targetPattern : Pattern}
     {type : TypeExpr}
@@ -733,7 +742,7 @@ def WellSorted.HasType.transportPattern
 
 /-- Transport an argument-spine typing derivation along equality of its
 ordered raw argument list. -/
-def WellSorted.ArgumentsHaveTypes.transportArguments
+theorem WellSorted.ArgumentsHaveTypes.transportArguments
     {language : LanguageDef} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {sourceArguments targetArguments : List Pattern}
     {parameters : List TermParam}
@@ -746,7 +755,7 @@ def WellSorted.ArgumentsHaveTypes.transportArguments
 
 /-- Transport a homogeneous collection-spine derivation along equality of
 its ordered element list. -/
-def WellSorted.ElementsHaveType.transportElements
+theorem WellSorted.ElementsHaveType.transportElements
     {language : LanguageDef} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {sourceElements targetElements : List Pattern}
     {elementType : TypeExpr}
@@ -808,188 +817,60 @@ def TypedCostRegionBoundary.openPattern {source : CIGSLT}
 /-- Decode a complete binder-support fiber.  Failure of any component rejects
 the boundary; there is no default source type for a generated Cost type that
 does not lie in the selected static image. -/
-def decodeCostStaticTypeExprList (source : CIGSLT)
+def CostStaticTypeImage.decodeList (theory : IGSLT)
     (color : CostStaticColor) : List TypeExpr → Option (List TypeExpr)
   | [] => some []
   | type :: types => do
-      let sourceType ← decodeCostStaticTypeExpr source color type
-      let sourceTypes ← decodeCostStaticTypeExprList source color types
+      let sourceType ← CostStaticTypeImage.decode theory color type
+      let sourceTypes ← CostStaticTypeImage.decodeList theory color types
       pure (sourceType :: sourceTypes)
 
 /-- Decoding a uniformly mapped support is exact. -/
 @[simp]
-theorem decodeCostStaticTypeExprList_map (source : CIGSLT)
+theorem CostStaticTypeImage.decodeList_map (theory : IGSLT)
     (color : CostStaticColor) (types : List TypeExpr) :
-    decodeCostStaticTypeExprList source color
-        (types.map (mapTypeExpr (color.symbols source))) = some types := by
+    CostStaticTypeImage.decodeList theory color
+        (types.map (mapTypeExpr (color.symbolsOf theory))) = some types := by
   induction types with
   | nil => rfl
   | cons type types inductionHypothesis =>
-      simp [decodeCostStaticTypeExprList, inductionHypothesis]
+      simp [CostStaticTypeImage.decodeList, inductionHypothesis]
 
 /-- Successful support decoding witnesses membership in the exact selected
 static fiber. -/
-theorem map_decodeCostStaticTypeExprList (source : CIGSLT)
+theorem CostStaticTypeImage.map_decodeList (theory : IGSLT)
     (color : CostStaticColor) {target sourceTypes : List TypeExpr}
-    (decoded : decodeCostStaticTypeExprList source color target =
+    (decoded : CostStaticTypeImage.decodeList theory color target =
       some sourceTypes) :
-    sourceTypes.map (mapTypeExpr (color.symbols source)) = target := by
+    sourceTypes.map (mapTypeExpr (color.symbolsOf theory)) = target := by
   induction target generalizing sourceTypes with
   | nil =>
-      simp [decodeCostStaticTypeExprList] at decoded
+      simp [CostStaticTypeImage.decodeList] at decoded
       subst sourceTypes
       rfl
   | cons target targets inductionHypothesis =>
-      simp only [decodeCostStaticTypeExprList] at decoded
-      cases typeDecoded : decodeCostStaticTypeExpr source color target with
+      simp only [CostStaticTypeImage.decodeList] at decoded
+      cases typeDecoded : CostStaticTypeImage.decode theory color target with
       | none => simp [typeDecoded] at decoded
       | some sourceType =>
-          cases typesDecoded : decodeCostStaticTypeExprList source color targets with
+          cases typesDecoded : CostStaticTypeImage.decodeList theory color targets with
           | none => simp [typeDecoded, typesDecoded] at decoded
           | some sourceTail =>
               simp [typeDecoded, typesDecoded] at decoded
               subst sourceTypes
-              simp [mapTypeExpr_decodeCostStaticTypeExpr source color typeDecoded,
+              simp [CostStaticTypeImage.mapTypeExpr_decode theory color typeDecoded,
                 inductionHypothesis typesDecoded]
 
 /-! ### Binder-context thinning for maximal static regions -/
 
 /-- An order-preserving decomposition of a target binder context into the
 entries belonging to one static Cost type image and the entries foreign to
-that image.  The source list contains exactly the decoded image entries;
-foreign entries remain in the target list as explicit skipped positions. -/
-inductive CostStaticBinderThinning (source : CIGSLT)
-    (color : CostStaticColor) : List TypeExpr → List TypeExpr → Type where
-  | nil : CostStaticBinderThinning source color [] []
-  | mapped {sourceBound targetBound : List TypeExpr}
-      (sourceType : TypeExpr)
-      (tail : CostStaticBinderThinning source color sourceBound targetBound) :
-      CostStaticBinderThinning source color (sourceType :: sourceBound)
-        (mapTypeExpr (color.symbols source) sourceType :: targetBound)
-  | foreign {sourceBound targetBound : List TypeExpr}
-      (targetType : TypeExpr)
-      (rejected : decodeCostStaticTypeExpr source color targetType = none)
-      (tail : CostStaticBinderThinning source color sourceBound targetBound) :
-      CostStaticBinderThinning source color sourceBound
-        (targetType :: targetBound)
+that image, for a continued theory: the thinning of its underlying theory. -/
+abbrev CostStaticBinderThinning (source : CIGSLT) (color : CostStaticColor) :
+    List TypeExpr → List TypeExpr → Type :=
+  CostStaticTypeThinning source.theory color
 
-namespace CostStaticBinderThinning
-
-/-- The source binder context obtained by filtering a target context through
-one exact static Cost image.  Foreign entries are omitted but remain recorded
-in `ofTargetThinning`; this computation alone is never used as evidence. -/
-def sourceContextOfTarget (source : CIGSLT) (color : CostStaticColor)
-    (targetBound : List TypeExpr) : List TypeExpr :=
-  match targetBound with
-  | [] => []
-  | targetType :: targetBound =>
-      match decodeCostStaticTypeExpr source color targetType with
-      | none => sourceContextOfTarget source color targetBound
-      | some sourceType =>
-          sourceType :: sourceContextOfTarget source color targetBound
-termination_by targetBound.length
-
-/-- Proof-relevant companion to `sourceContextOfTarget`.  It records every
-retained and skipped target position in the same left-to-right traversal. -/
-def ofTargetThinning (source : CIGSLT) (color : CostStaticColor)
-    (targetBound : List TypeExpr) :
-    CostStaticBinderThinning source color
-      (sourceContextOfTarget source color targetBound) targetBound := by
-  match targetBound with
-  | [] => simpa [sourceContextOfTarget] using
-      (CostStaticBinderThinning.nil (source := source) (color := color))
-  | targetType :: targetBound =>
-      cases decoded : decodeCostStaticTypeExpr source color targetType with
-      | none =>
-          simpa [sourceContextOfTarget, decoded] using
-            CostStaticBinderThinning.foreign targetType decoded
-              (ofTargetThinning source color targetBound)
-      | some sourceType =>
-          have mapped :
-              mapTypeExpr (color.symbols source) sourceType = targetType :=
-            mapTypeExpr_decodeCostStaticTypeExpr source color decoded
-          subst targetType
-          simpa [sourceContextOfTarget] using
-            CostStaticBinderThinning.mapped sourceType
-              (ofTargetThinning source color targetBound)
-termination_by targetBound.length
-
-/-- Extend a static binder thinning by an ordered block of freshly introduced
-source binders and their exact target images.  This is the intrinsic context
-action used by multi-binder region plans. -/
-def prependMapped {source : CIGSLT} {color : CostStaticColor}
-    {sourceBound targetBound : List TypeExpr} :
-    (arity : Nat) → (sourceType : TypeExpr) →
-    (tail : CostStaticBinderThinning source color sourceBound targetBound) →
-    CostStaticBinderThinning source color
-      (List.replicate arity sourceType ++ sourceBound)
-      (List.replicate arity (mapTypeExpr (color.symbols source) sourceType) ++
-        targetBound)
-  | 0, _sourceType, tail => tail
-  | Nat.succ arity, sourceType, tail =>
-      CostStaticBinderThinning.mapped sourceType
-        (prependMapped arity sourceType tail)
-
-/-- Filtering a context already wholly in the selected static image recovers
-the authored source context exactly. -/
-@[simp]
-theorem sourceContextOfTarget_map (source : CIGSLT)
-    (color : CostStaticColor) (sourceBound : List TypeExpr) :
-    sourceContextOfTarget source color
-      (sourceBound.map (mapTypeExpr (color.symbols source))) = sourceBound := by
-  induction sourceBound with
-  | nil => simp [sourceContextOfTarget]
-  | cons sourceType sourceBound inductionHypothesis =>
-      simp [sourceContextOfTarget, inductionHypothesis]
-
-/-- The proof-relevant thinning computes exactly the same selected-colour
-source context as the executable target-context filter. -/
-@[simp]
-theorem sourceContextOfTarget_eq_of_thinning
-    {source : CIGSLT} {color : CostStaticColor}
-    {sourceBound targetBound : List TypeExpr}
-    (thinning : CostStaticBinderThinning source color sourceBound targetBound) :
-    sourceContextOfTarget source color targetBound = sourceBound := by
-  induction thinning with
-  | nil => simp [sourceContextOfTarget]
-  | mapped sourceType tail inductionHypothesis =>
-      simp [sourceContextOfTarget, inductionHypothesis]
-  | foreign targetType rejected tail inductionHypothesis =>
-      simp [sourceContextOfTarget, rejected, inductionHypothesis]
-
-/-- The proof-relevant thinning of a fixed target context into one static
-colour is unique.  Decoding decides whether each target binder is retained or
-foreign; the constructors retain the resulting evidence rather than adding a
-second choice. -/
-theorem all_eq {source : CIGSLT} {color : CostStaticColor}
-    {sourceBound targetBound : List TypeExpr}
-    (left right : CostStaticBinderThinning source color sourceBound
-      targetBound) :
-    left = right := by
-  induction left with
-  | nil =>
-      cases right
-      rfl
-  | mapped sourceType tail inductionHypothesis =>
-      cases right with
-      | mapped sourceType' tail' =>
-          congr
-          exact inductionHypothesis tail'
-      | foreign targetType rejected tail' =>
-          simp [decodeCostStaticTypeExpr_mapTypeExpr] at rejected
-  | foreign targetType rejected tail inductionHypothesis =>
-      cases right with
-      | mapped sourceType tail' =>
-          simp [decodeCostStaticTypeExpr_mapTypeExpr] at rejected
-      | foreign targetType' rejected' tail' =>
-          congr
-          exact inductionHypothesis tail'
-
-instance {source : CIGSLT} {color : CostStaticColor}
-    {sourceBound targetBound : List TypeExpr} :
-    Subsingleton (CostStaticBinderThinning source color sourceBound
-      targetBound) :=
-  ⟨all_eq⟩
+namespace CostStaticTypeThinning
 
 /-- A source context together with its exact proof-relevant thinning into one
 fixed target context.  Packaging the dependent pair lets callers transport
@@ -1042,7 +923,7 @@ def mappedContext (source : CIGSLT) (color : CostStaticColor)
     (sourceBound : List TypeExpr) :
     CostStaticBinderThinning source color sourceBound
       (sourceBound.map (mapTypeExpr (color.symbols source))) := by
-  simpa using ofTargetThinning source color
+  simpa using ofTargetThinning source.theory color
     (sourceBound.map (mapTypeExpr (color.symbols source)))
 
 /-- Filtering an exact mapped prefix commutes with appending an arbitrary
@@ -1050,9 +931,9 @@ target suffix. -/
 @[simp]
 theorem sourceContextOfTarget_map_append (source : CIGSLT)
     (color : CostStaticColor) (sourcePrefix targetBound : List TypeExpr) :
-    sourceContextOfTarget source color
+    sourceContextOfTarget source.theory color
         (sourcePrefix.map (mapTypeExpr (color.symbols source)) ++ targetBound) =
-      sourcePrefix ++ sourceContextOfTarget source color targetBound := by
+      sourcePrefix ++ sourceContextOfTarget source.theory color targetBound := by
   induction sourcePrefix with
   | nil => rfl
   | cons sourceType sourcePrefix inductionHypothesis =>
@@ -1064,45 +945,17 @@ availability checks. -/
 @[simp]
 theorem sourceContextOfTarget_append (source : CIGSLT)
     (color : CostStaticColor) (left right : List TypeExpr) :
-    sourceContextOfTarget source color (left ++ right) =
-      sourceContextOfTarget source color left ++
-        sourceContextOfTarget source color right := by
+    sourceContextOfTarget source.theory color (left ++ right) =
+      sourceContextOfTarget source.theory color left ++
+        sourceContextOfTarget source.theory color right := by
   induction left with
   | nil => simp [sourceContextOfTarget]
   | cons targetType left inductionHypothesis =>
-      cases decoded : decodeCostStaticTypeExpr source color targetType with
+      cases decoded : CostStaticTypeImage.decode source.theory color targetType with
       | none =>
           simp [sourceContextOfTarget, decoded, inductionHypothesis]
       | some sourceType =>
           simp [sourceContextOfTarget, decoded, inductionHypothesis]
-
-/-- Embed a decoded source-context index into its original target position.
-The function is total on naturals, while the lookup theorems below give its
-meaning precisely on in-range source indices. -/
-def toTargetIndex {source : CIGSLT} {color : CostStaticColor} :
-    {sourceBound targetBound : List TypeExpr} →
-      CostStaticBinderThinning source color sourceBound targetBound → Nat → Nat
-  | [], [], .nil, index => index
-  | _ :: _, _ :: _, .mapped _ _, 0 => 0
-  | _ :: _, _ :: _, .mapped _ tail, index + 1 =>
-      tail.toTargetIndex index + 1
-  | _, _ :: _, .foreign _ _ tail, index =>
-      tail.toTargetIndex index + 1
-
-/-- Partially contract a target-context index to the decoded source context.
-Foreign binder positions return `none`; no neighboring image entry is used as
-a fallback. -/
-def toSourceIndex? {source : CIGSLT} {color : CostStaticColor} :
-    {sourceBound targetBound : List TypeExpr} →
-      CostStaticBinderThinning source color sourceBound targetBound →
-      Nat → Option Nat
-  | [], [], .nil, _ => none
-  | _ :: _, _ :: _, .mapped _ _, 0 => some 0
-  | _ :: _, _ :: _, .mapped _ tail, index + 1 =>
-      (tail.toSourceIndex? index).map Nat.succ
-  | _, _ :: _, .foreign _ _ _, 0 => none
-  | _, _ :: _, .foreign _ _ tail, index + 1 =>
-      tail.toSourceIndex? index
 
 /-- Erased computation of the source index selected by one target binder
 position.  Unlike `CostStaticBinderThinning`, this function depends only on
@@ -1112,11 +965,11 @@ def targetToSourceIndex? (source : CIGSLT) (color : CostStaticColor) :
     List TypeExpr → Nat → Option Nat
   | [], _ => none
   | targetType :: _targetBound, 0 =>
-      match decodeCostStaticTypeExpr source color targetType with
+      match CostStaticTypeImage.decode source.theory color targetType with
       | none => none
       | some _ => some 0
   | targetType :: targetBound, index + 1 =>
-      match decodeCostStaticTypeExpr source color targetType with
+      match CostStaticTypeImage.decode source.theory color targetType with
       | none => targetToSourceIndex? source color targetBound index
       | some _ =>
           (targetToSourceIndex? source color targetBound index).map Nat.succ
@@ -1133,91 +986,11 @@ theorem toSourceIndex?_eq_targetToSourceIndex?
   | nil => cases index <;> rfl
   | mapped sourceType tail inductionHypothesis =>
       cases index <;>
-        simp [toSourceIndex?, targetToSourceIndex?, inductionHypothesis,
-          decodeCostStaticTypeExpr_mapTypeExpr]
+        simp [toSourceIndex?, targetToSourceIndex?, inductionHypothesis]
   | foreign targetType rejected tail inductionHypothesis =>
       cases index <;>
         simp [toSourceIndex?, targetToSourceIndex?, inductionHypothesis,
           rejected]
-
-/-- Every in-range decoded source entry embeds at an equal mapped target
-type. -/
-theorem lookup_toTargetIndex {source : CIGSLT} {color : CostStaticColor}
-    {sourceBound targetBound : List TypeExpr}
-    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
-    {index : Nat} {sourceType : TypeExpr}
-    (lookup : sourceBound[index]? = some sourceType) :
-    targetBound[thinning.toTargetIndex index]? =
-      some (mapTypeExpr (color.symbols source) sourceType) := by
-  induction thinning generalizing index sourceType with
-  | nil => simp at lookup
-  | mapped head tail inductionHypothesis =>
-      cases index with
-      | zero =>
-          simp at lookup
-          subst sourceType
-          rfl
-      | succ index =>
-          simp only [List.getElem?_cons_succ] at lookup
-          simpa [toTargetIndex] using inductionHypothesis lookup
-  | foreign targetType rejected tail inductionHypothesis =>
-      simpa [toTargetIndex] using inductionHypothesis lookup
-
-/-- Contracting an embedded in-range source index recovers that exact source
-index. -/
-theorem toSourceIndex?_toTargetIndex {source : CIGSLT}
-    {color : CostStaticColor} {sourceBound targetBound : List TypeExpr}
-    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
-    {index : Nat} {sourceType : TypeExpr}
-    (lookup : sourceBound[index]? = some sourceType) :
-    thinning.toSourceIndex? (thinning.toTargetIndex index) = some index := by
-  induction thinning generalizing index sourceType with
-  | nil => simp at lookup
-  | mapped head tail inductionHypothesis =>
-      cases index with
-      | zero => simp [toTargetIndex, toSourceIndex?]
-      | succ index =>
-          simp only [List.getElem?_cons_succ] at lookup
-          simp [toTargetIndex, toSourceIndex?, inductionHypothesis lookup]
-  | foreign targetType rejected tail inductionHypothesis =>
-      simp [toTargetIndex, toSourceIndex?, inductionHypothesis lookup]
-
-/-- Every target index accepted by contraction is the exact image of the
-reported source index. -/
-theorem toTargetIndex_of_toSourceIndex?_eq_some {source : CIGSLT}
-    {color : CostStaticColor} {sourceBound targetBound : List TypeExpr}
-    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
-    {targetIndex sourceIndex : Nat}
-    (contracted : thinning.toSourceIndex? targetIndex = some sourceIndex) :
-    thinning.toTargetIndex sourceIndex = targetIndex := by
-  induction thinning generalizing targetIndex sourceIndex with
-  | nil => simp [toSourceIndex?] at contracted
-  | mapped head tail inductionHypothesis =>
-      cases targetIndex with
-      | zero =>
-          simp [toSourceIndex?] at contracted
-          subst sourceIndex
-          rfl
-      | succ targetIndex =>
-          simp only [toSourceIndex?] at contracted
-          cases sourceIndex with
-          | zero => simp at contracted
-          | succ sourceIndex =>
-              simp only [Option.map_eq_some_iff] at contracted
-              obtain ⟨contractedIndex, contracted, equality⟩ := contracted
-              have contractedIndex_eq : contractedIndex = sourceIndex := by
-                omega
-              subst contractedIndex
-              simp [toTargetIndex, inductionHypothesis contracted]
-  | foreign targetType rejected tail inductionHypothesis =>
-      cases targetIndex with
-      | zero => simp [toSourceIndex?] at contracted
-      | succ targetIndex =>
-          have contractedTail :
-              tail.toSourceIndex? targetIndex = some sourceIndex := by
-            simpa [toSourceIndex?] using contracted
-          simp [toTargetIndex,
-            inductionHypothesis contractedTail]
 
 /-- A target binder whose type lies in the selected static image is retained
 by the proof-relevant context filter.  The result exposes both the contracted
@@ -1275,15 +1048,15 @@ theorem exists_toSourceIndex?_of_lookup_map_of_lt_prefix
       some (mapTypeExpr (color.symbols source) sourceType))
     (inside : targetIndex < available.length) :
     ∃ sourceIndex,
-      (ofTargetThinning source color (available ++ sealed)).toSourceIndex?
+      (ofTargetThinning source.theory color (available ++ sealed)).toSourceIndex?
           targetIndex = some sourceIndex ∧
-        (sourceContextOfTarget source color (available ++ sealed))[sourceIndex]? =
+        (sourceContextOfTarget source.theory color (available ++ sealed))[sourceIndex]? =
           some sourceType ∧
-        sourceIndex < (sourceContextOfTarget source color available).length := by
+        sourceIndex < (sourceContextOfTarget source.theory color available).length := by
   induction available generalizing targetIndex sourceType with
   | nil => simp at inside
   | cons targetType available inductionHypothesis =>
-      cases decoded : decodeCostStaticTypeExpr source color targetType with
+      cases decoded : CostStaticTypeImage.decode source.theory color targetType with
       | none =>
           cases targetIndex with
           | zero =>
@@ -1298,7 +1071,7 @@ theorem exists_toSourceIndex?_of_lookup_map_of_lt_prefix
                 inductionHypothesis lookup inside
               refine ⟨sourceIndex, ?_, ?_, ?_⟩
               · change
-                  (ofTargetThinning source color
+                  (ofTargetThinning source.theory color
                     (targetType :: (available ++ sealed))).toSourceIndex?
                       (targetIndex + 1) = some sourceIndex
                 calc
@@ -1309,7 +1082,7 @@ theorem exists_toSourceIndex?_of_lookup_map_of_lt_prefix
                   _ = targetToSourceIndex? source color
                         (available ++ sealed) targetIndex := by
                     simp [targetToSourceIndex?, decoded]
-                  _ = (ofTargetThinning source color
+                  _ = (ofTargetThinning source.theory color
                         (available ++ sealed)).toSourceIndex? targetIndex :=
                     (toSourceIndex?_eq_targetToSourceIndex? _ _).symm
                   _ = some sourceIndex := contracted
@@ -1318,7 +1091,7 @@ theorem exists_toSourceIndex?_of_lookup_map_of_lt_prefix
       | some decodedType =>
           have targetTypeMap :
               mapTypeExpr (color.symbols source) decodedType = targetType :=
-            mapTypeExpr_decodeCostStaticTypeExpr source color decoded
+            CostStaticTypeImage.mapTypeExpr_decode source.theory color decoded
           subst targetType
           cases targetIndex with
           | zero =>
@@ -1329,7 +1102,7 @@ theorem exists_toSourceIndex?_of_lookup_map_of_lt_prefix
               subst sourceType
               refine ⟨0, ?_, ?_, ?_⟩
               · change
-                  (ofTargetThinning source color
+                  (ofTargetThinning source.theory color
                     (mapTypeExpr (color.symbols source) decodedType ::
                       (available ++ sealed))).toSourceIndex? 0 = some 0
                 calc
@@ -1348,7 +1121,7 @@ theorem exists_toSourceIndex?_of_lookup_map_of_lt_prefix
                 inductionHypothesis lookup inside
               refine ⟨sourceIndex + 1, ?_, ?_, ?_⟩
               · change
-                  (ofTargetThinning source color
+                  (ofTargetThinning source.theory color
                     (mapTypeExpr (color.symbols source) decodedType ::
                       (available ++ sealed))).toSourceIndex?
                         (targetIndex + 1) = some (sourceIndex + 1)
@@ -1360,7 +1133,7 @@ theorem exists_toSourceIndex?_of_lookup_map_of_lt_prefix
                   _ = (targetToSourceIndex? source color
                         (available ++ sealed) targetIndex).map Nat.succ := by
                     simp [targetToSourceIndex?]
-                  _ = ((ofTargetThinning source color
+                  _ = ((ofTargetThinning source.theory color
                         (available ++ sealed)).toSourceIndex?
                           targetIndex).map Nat.succ := by
                     rw [toSourceIndex?_eq_targetToSourceIndex?]
@@ -1392,42 +1165,6 @@ def embedIndexAt {source : CIGSLT} {color : CostStaticColor}
   else
     depth + thinning.toTargetIndex (index - depth)
 
-/-- A proof-relevant static thinning preserves the order of every source
-binder position.  Foreign target binders only insert positions; they cannot
-reorder or collapse the retained source context. -/
-theorem toTargetIndex_strictMono {source : CIGSLT}
-    {color : CostStaticColor} {sourceBound targetBound : List TypeExpr}
-    (thinning : CostStaticBinderThinning source color sourceBound targetBound) :
-    StrictMono thinning.toTargetIndex := by
-  intro left right less
-  induction thinning generalizing left right with
-  | nil => exact less
-  | mapped sourceType tail inductionHypothesis =>
-      cases left with
-      | zero =>
-          cases right with
-          | zero => omega
-          | succ right => simp [toTargetIndex]
-      | succ left =>
-          cases right with
-          | zero => omega
-          | succ right =>
-              simp only [toTargetIndex]
-              simpa [Nat.add_comm] using Nat.add_lt_add_left
-                (inductionHypothesis (by omega)) 1
-  | foreign targetType rejected tail inductionHypothesis =>
-      simp only [toTargetIndex]
-      simpa [Nat.add_comm] using
-        Nat.add_lt_add_left (inductionHypothesis less) 1
-
-/-- A static thinning therefore never identifies two source binder
-positions. -/
-theorem toTargetIndex_injective {source : CIGSLT}
-    {color : CostStaticColor} {sourceBound targetBound : List TypeExpr}
-    (thinning : CostStaticBinderThinning source color sourceBound targetBound) :
-    Function.Injective thinning.toTargetIndex :=
-  thinning.toTargetIndex_strictMono.injective
-
 /-- Ambient embedding is injective at every local binder depth.  In
 particular, locally introduced indices remain distinct from every reinserted
 ambient index.  This is the exact occurrence-preservation fact needed before
@@ -1441,14 +1178,14 @@ theorem embedIndexAt_injective {source : CIGSLT}
   · by_cases rightInside : right < depth
     · simpa [embedIndexAt, leftInside, rightInside] using equality
     · have rightLe : depth ≤ right := Nat.le_of_not_gt rightInside
-      simp only [embedIndexAt, if_pos leftInside, if_neg rightInside] at equality
+      simp only [embedIndexAt, ite_eq_left leftInside, ite_eq_right rightInside] at equality
       omega
   · have leftLe : depth ≤ left := Nat.le_of_not_gt leftInside
     by_cases rightInside : right < depth
-    · simp only [embedIndexAt, if_neg leftInside, if_pos rightInside] at equality
+    · simp only [embedIndexAt, ite_eq_right leftInside, ite_eq_left rightInside] at equality
       omega
     · have rightLe : depth ≤ right := Nat.le_of_not_gt rightInside
-      simp only [embedIndexAt, if_neg leftInside, if_neg rightInside] at equality
+      simp only [embedIndexAt, ite_eq_right leftInside, ite_eq_right rightInside] at equality
       have mappedEquality :
           thinning.toTargetIndex (left - depth) =
             thinning.toTargetIndex (right - depth) :=
@@ -1471,7 +1208,7 @@ theorem lookup_embedIndexAt {source : CIGSLT} {color : CostStaticColor}
     (inner ++ targetBound)[thinning.embedIndexAt inner.length index]? =
       some type := by
   by_cases inside : index < inner.length
-  · rw [embedIndexAt, if_pos inside]
+  · rw [embedIndexAt, ite_eq_left inside]
     rw [List.getElem?_append_left inside] at lookup ⊢
     exact lookup
   · have afterInner : inner.length ≤ index := Nat.le_of_not_gt inside
@@ -1479,7 +1216,7 @@ theorem lookup_embedIndexAt {source : CIGSLT} {color : CostStaticColor}
     simp only [Option.map_eq_some_iff] at lookup
     obtain ⟨sourceType, sourceLookup, mappedType⟩ := lookup
     subst type
-    rw [embedIndexAt, if_neg inside]
+    rw [embedIndexAt, ite_eq_right inside]
     rw [List.getElem?_append_right (by omega), Nat.add_sub_cancel_left]
     exact thinning.lookup_toTargetIndex sourceLookup
 
@@ -1504,11 +1241,11 @@ theorem embedIndexAt_of_contractIndexAt?_eq_some {source : CIGSLT}
       sourceIndexEquality⟩ := contracted
     subst sourceIndex
     have depthLe : depth ≤ targetIndex := Nat.le_of_not_gt outside
-    have embedded := thinning.toTargetIndex_of_toSourceIndex?_eq_some
+    have embedded := thinning.toTargetIndex_toSourceIndex?
       contractedIndexEquality
     simp only [embedIndexAt]
     have notInside : ¬ depth + contractedIndex < depth := by omega
-    rw [if_neg notInside, Nat.add_sub_cancel_left, embedded,
+    rw [ite_eq_right notInside, Nat.add_sub_cancel_left, embedded,
       Nat.add_sub_of_le depthLe]
 
 /-- Partially remove foreign ambient binder positions from a raw pattern.
@@ -1540,27 +1277,104 @@ def thinAmbientBVars? {source : CIGSLT} {color : CostStaticColor}
 termination_by pattern => sizeOf pattern
 
 /-- Restore contracted ambient binder indices to their original target
-positions. -/
+positions: the ambient renaming along the thinning's index embedding. -/
 def thickenAmbientBVars {source : CIGSLT} {color : CostStaticColor}
     {sourceBound targetBound : List TypeExpr}
     (thinning : CostStaticBinderThinning source color sourceBound targetBound)
-    (depth : Nat) : Pattern → Pattern
-  | .bvar index => .bvar (thinning.embedIndexAt depth index)
-  | .fvar name => .fvar name
-  | .apply constructor arguments =>
-      .apply constructor (arguments.map (thickenAmbientBVars thinning depth))
-  | .lambda binder body =>
-      .lambda binder (thickenAmbientBVars thinning (depth + 1) body)
-  | .multiLambda arity binders body =>
+    (depth : Nat) : Pattern → Pattern :=
+  ContextSubstitution.renameAmbientBVarsAt thinning.toTargetIndex depth
+
+/-- Cost binder reinsertion is the generic ambient-context action, by
+definition. -/
+theorem thickenAmbientBVars_eq_renameAmbientBVarsAt
+    {source : CIGSLT} {color : CostStaticColor}
+    {sourceBound targetBound : List TypeExpr}
+    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
+    (depth : Nat) (pattern : Pattern) :
+    thinning.thickenAmbientBVars depth pattern =
+      ContextSubstitution.renameAmbientBVarsAt thinning.toTargetIndex depth
+        pattern :=
+  rfl
+
+theorem thickenAmbientBVars_bvar
+    {source : CIGSLT} {color : CostStaticColor}
+    {sourceBound targetBound : List TypeExpr}
+    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
+    (depth index : Nat) :
+    thinning.thickenAmbientBVars depth (.bvar index) =
+      .bvar (thinning.embedIndexAt depth index) := by
+  rw [thickenAmbientBVars_eq_renameAmbientBVarsAt,
+    ContextSubstitution.renameAmbientBVarsAt, embedIndexAt]
+  split <;> rfl
+
+theorem thickenAmbientBVars_fvar
+    {source : CIGSLT} {color : CostStaticColor}
+    {sourceBound targetBound : List TypeExpr}
+    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
+    (depth : Nat) (name : String) :
+    thinning.thickenAmbientBVars depth (.fvar name) = .fvar name := by
+  rw [thickenAmbientBVars_eq_renameAmbientBVarsAt,
+    ContextSubstitution.renameAmbientBVarsAt]
+
+theorem thickenAmbientBVars_apply
+    {source : CIGSLT} {color : CostStaticColor}
+    {sourceBound targetBound : List TypeExpr}
+    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
+    (depth : Nat) (constructor : String) (arguments : List Pattern) :
+    thinning.thickenAmbientBVars depth (.apply constructor arguments) =
+      .apply constructor (arguments.map (thinning.thickenAmbientBVars depth)) := by
+  rw [thickenAmbientBVars_eq_renameAmbientBVarsAt,
+    ContextSubstitution.renameAmbientBVarsAt]
+  rfl
+
+theorem thickenAmbientBVars_lambda
+    {source : CIGSLT} {color : CostStaticColor}
+    {sourceBound targetBound : List TypeExpr}
+    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
+    (depth : Nat) (binder : Option String) (body : Pattern) :
+    thinning.thickenAmbientBVars depth (.lambda binder body) =
+      .lambda binder (thinning.thickenAmbientBVars (depth + 1) body) := by
+  rw [thickenAmbientBVars_eq_renameAmbientBVarsAt,
+    ContextSubstitution.renameAmbientBVarsAt]
+  rfl
+
+theorem thickenAmbientBVars_multiLambda
+    {source : CIGSLT} {color : CostStaticColor}
+    {sourceBound targetBound : List TypeExpr}
+    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
+    (depth arity : Nat) (binders : List String) (body : Pattern) :
+    thinning.thickenAmbientBVars depth (.multiLambda arity binders body) =
       .multiLambda arity binders
-        (thickenAmbientBVars thinning (depth + arity) body)
-  | .subst body replacement =>
-      .subst (thickenAmbientBVars thinning (depth + 1) body)
-        (thickenAmbientBVars thinning depth replacement)
-  | .collection collectionType elements rest =>
+        (thinning.thickenAmbientBVars (depth + arity) body) := by
+  rw [thickenAmbientBVars_eq_renameAmbientBVarsAt,
+    ContextSubstitution.renameAmbientBVarsAt]
+  rfl
+
+theorem thickenAmbientBVars_subst
+    {source : CIGSLT} {color : CostStaticColor}
+    {sourceBound targetBound : List TypeExpr}
+    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
+    (depth : Nat) (body replacement : Pattern) :
+    thinning.thickenAmbientBVars depth (.subst body replacement) =
+      .subst (thinning.thickenAmbientBVars (depth + 1) body)
+        (thinning.thickenAmbientBVars depth replacement) := by
+  rw [thickenAmbientBVars_eq_renameAmbientBVarsAt,
+    ContextSubstitution.renameAmbientBVarsAt]
+  rfl
+
+theorem thickenAmbientBVars_collection
+    {source : CIGSLT} {color : CostStaticColor}
+    {sourceBound targetBound : List TypeExpr}
+    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
+    (depth : Nat) (collectionType : CollType) (elements : List Pattern)
+    (rest : Option String) :
+    thinning.thickenAmbientBVars depth
+        (.collection collectionType elements rest) =
       .collection collectionType
-        (elements.map (thickenAmbientBVars thinning depth)) rest
-termination_by pattern => sizeOf pattern
+        (elements.map (thinning.thickenAmbientBVars depth)) rest := by
+  rw [thickenAmbientBVars_eq_renameAmbientBVarsAt,
+    ContextSubstitution.renameAmbientBVarsAt]
+  rfl
 
 /-- A thinning into the empty target context carries no ambient positions to
 insert, so it acts identically at every local binder depth. -/
@@ -1574,35 +1388,35 @@ theorem thickenAmbientBVars_eq_self_of_targetBound_eq_nil
   cases thinning
   induction pattern using Pattern.inductionOn generalizing depth with
   | hbvar index =>
-      simp [thickenAmbientBVars, embedIndexAt, toTargetIndex]
+      simp [thickenAmbientBVars_bvar, embedIndexAt, toTargetIndex]
       omega
   | hfvar name =>
-      simp [thickenAmbientBVars]
+      simp [thickenAmbientBVars_fvar]
   | happly constructor arguments inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.apply.injEq, true_and]
+      simp only [thickenAmbientBVars_apply, Pattern.apply.injEq, true_and]
       calc
         arguments.map
-              (CostStaticBinderThinning.nil.thickenAmbientBVars depth) =
+              (CostStaticTypeThinning.nil.thickenAmbientBVars depth) =
             arguments.map id :=
           List.map_congr_left (fun argument membership =>
             inductionHypothesis argument membership depth)
         _ = arguments := List.map_id arguments
   | hlambda binder body inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.lambda.injEq, true_and]
+      simp only [thickenAmbientBVars_lambda, Pattern.lambda.injEq, true_and]
       exact inductionHypothesis (depth + 1)
   | hmultiLambda arity binders body inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.multiLambda.injEq, true_and]
+      simp only [thickenAmbientBVars_multiLambda, Pattern.multiLambda.injEq, true_and]
       exact inductionHypothesis (depth + arity)
   | hsubst body replacement bodyInduction replacementInduction =>
-      simp only [thickenAmbientBVars, Pattern.subst.injEq]
+      simp only [thickenAmbientBVars_subst, Pattern.subst.injEq]
       exact
         ⟨bodyInduction (depth + 1), replacementInduction depth⟩
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.collection.injEq, true_and]
+      simp only [thickenAmbientBVars_collection, Pattern.collection.injEq, true_and]
       constructor
       · calc
           elements.map
-                (CostStaticBinderThinning.nil.thickenAmbientBVars depth) =
+                (CostStaticTypeThinning.nil.thickenAmbientBVars depth) =
               elements.map id :=
             List.map_congr_left (fun element membership =>
               inductionHypothesis element membership depth)
@@ -1616,19 +1430,19 @@ theorem embedIndexAt_mapped {source : CIGSLT}
     (sourceType : TypeExpr)
     (tail : CostStaticBinderThinning source color sourceBound targetBound)
     (depth index : Nat) :
-    (CostStaticBinderThinning.mapped sourceType tail).embedIndexAt depth index =
+    (CostStaticTypeThinning.mapped sourceType tail).embedIndexAt depth index =
       tail.embedIndexAt (depth + 1) index := by
   unfold embedIndexAt
   by_cases before : index < depth
   · have beforeNext : index < depth + 1 := by omega
-    rw [if_pos before, if_pos beforeNext]
-  · rw [if_neg before]
+    rw [ite_eq_left before, ite_eq_left beforeNext]
+  · rw [ite_eq_right before]
     by_cases atBinder : index = depth
     · subst index
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       simp [toTargetIndex]
     · have afterNext : ¬ index < depth + 1 := by omega
-      rw [if_neg afterNext]
+      rw [ite_eq_right afterNext]
       have difference : index - depth = index - (depth + 1) + 1 := by omega
       rw [difference]
       simp only [toTargetIndex]
@@ -1641,33 +1455,33 @@ theorem thickenAmbientBVars_mapped {source : CIGSLT}
     (sourceType : TypeExpr)
     (tail : CostStaticBinderThinning source color sourceBound targetBound)
     (depth : Nat) (pattern : Pattern) :
-    (CostStaticBinderThinning.mapped sourceType tail).thickenAmbientBVars
+    (CostStaticTypeThinning.mapped sourceType tail).thickenAmbientBVars
         depth pattern =
       tail.thickenAmbientBVars (depth + 1) pattern := by
   induction pattern using Pattern.inductionOn generalizing depth with
   | hbvar index =>
-      simpa only [thickenAmbientBVars, Pattern.bvar.injEq] using
+      simpa only [thickenAmbientBVars_bvar, thickenAmbientBVars_fvar, thickenAmbientBVars_apply, thickenAmbientBVars_lambda, thickenAmbientBVars_multiLambda, thickenAmbientBVars_subst, thickenAmbientBVars_collection, Pattern.bvar.injEq] using
         embedIndexAt_mapped sourceType tail depth index
-  | hfvar name => simp [thickenAmbientBVars]
+  | hfvar name => simp [thickenAmbientBVars_fvar]
   | happly constructor arguments inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.apply.injEq, true_and]
+      simp only [thickenAmbientBVars_apply, Pattern.apply.injEq, true_and]
       apply List.map_congr_left
       intro argument membership
       exact inductionHypothesis argument membership depth
   | hlambda binder body inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.lambda.injEq, true_and]
+      simp only [thickenAmbientBVars_lambda, Pattern.lambda.injEq, true_and]
       simpa [Nat.add_assoc] using inductionHypothesis (depth + 1)
   | hmultiLambda arity binders body inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.multiLambda.injEq, true_and]
+      simp only [thickenAmbientBVars_multiLambda, Pattern.multiLambda.injEq, true_and]
       simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
         inductionHypothesis (depth + arity)
   | hsubst body replacement bodyInduction replacementInduction =>
-      simp only [thickenAmbientBVars, Pattern.subst.injEq]
+      simp only [thickenAmbientBVars_subst, Pattern.subst.injEq]
       exact ⟨by
         simpa [Nat.add_assoc] using bodyInduction (depth + 1),
         replacementInduction depth⟩
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.collection.injEq, true_and]
+      simp only [thickenAmbientBVars_collection, Pattern.collection.injEq, true_and]
       constructor
       · apply List.map_congr_left
         intro element membership
@@ -1712,73 +1526,30 @@ theorem thickenAmbientBVars_prependMapped {source : CIGSLT}
       tail.thickenAmbientBVars (depth + arity) pattern := by
   induction pattern using Pattern.inductionOn generalizing depth with
   | hbvar index =>
-      simpa only [thickenAmbientBVars, Pattern.bvar.injEq] using
+      simpa only [thickenAmbientBVars_bvar, thickenAmbientBVars_fvar, thickenAmbientBVars_apply, thickenAmbientBVars_lambda, thickenAmbientBVars_multiLambda, thickenAmbientBVars_subst, thickenAmbientBVars_collection, Pattern.bvar.injEq] using
         embedIndexAt_prependMapped arity sourceType tail depth index
-  | hfvar name => simp [thickenAmbientBVars]
+  | hfvar name => simp [thickenAmbientBVars_fvar]
   | happly constructor arguments inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.apply.injEq, true_and]
+      simp only [thickenAmbientBVars_apply, Pattern.apply.injEq, true_and]
       apply List.map_congr_left
       intro argument membership
       exact inductionHypothesis argument membership depth
   | hlambda binder body inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.lambda.injEq, true_and]
+      simp only [thickenAmbientBVars_lambda, Pattern.lambda.injEq, true_and]
       simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
         inductionHypothesis (depth + 1)
   | hmultiLambda innerArity binders body inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.multiLambda.injEq, true_and]
+      simp only [thickenAmbientBVars_multiLambda, Pattern.multiLambda.injEq, true_and]
       simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
         inductionHypothesis (depth + innerArity)
   | hsubst body replacement bodyInduction replacementInduction =>
-      simp only [thickenAmbientBVars, Pattern.subst.injEq]
+      simp only [thickenAmbientBVars_subst, Pattern.subst.injEq]
       exact ⟨by
         simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
           bodyInduction (depth + 1),
         replacementInduction depth⟩
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.collection.injEq, true_and]
-      constructor
-      · apply List.map_congr_left
-        intro element membership
-        exact inductionHypothesis element membership depth
-      · trivial
-
-/-- Cost binder reinsertion is an instance of the generic ambient-context
-action.  Keeping this bridge explicit lets the equation semantics prove one
-renaming theorem and reuse it for both ordinary weakening and finite Cost
-region recomposition. -/
-theorem thickenAmbientBVars_eq_renameAmbientBVarsAt {source : CIGSLT}
-    {color : CostStaticColor} {sourceBound targetBound : List TypeExpr}
-    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
-    (depth : Nat) (pattern : Pattern) :
-    thinning.thickenAmbientBVars depth pattern =
-      ContextSubstitution.renameAmbientBVarsAt thinning.toTargetIndex depth
-        pattern := by
-  induction pattern using Pattern.inductionOn generalizing depth with
-  | hbvar index =>
-      by_cases inside : index < depth <;>
-        simp [thickenAmbientBVars, embedIndexAt,
-          ContextSubstitution.renameAmbientBVarsAt, inside]
-  | hfvar name =>
-      simp [thickenAmbientBVars, ContextSubstitution.renameAmbientBVarsAt]
-  | happly constructor arguments inductionHypothesis =>
-      simp only [thickenAmbientBVars,
-        ContextSubstitution.renameAmbientBVarsAt, Pattern.apply.injEq, true_and]
-      apply List.map_congr_left
-      intro argument membership
-      exact inductionHypothesis argument membership depth
-  | hlambda binderName body inductionHypothesis =>
-      simp [thickenAmbientBVars, ContextSubstitution.renameAmbientBVarsAt,
-        inductionHypothesis]
-  | hmultiLambda arity binderNames body inductionHypothesis =>
-      simp [thickenAmbientBVars, ContextSubstitution.renameAmbientBVarsAt,
-        inductionHypothesis]
-  | hsubst body replacement bodyInduction replacementInduction =>
-      simp [thickenAmbientBVars, ContextSubstitution.renameAmbientBVarsAt,
-        bodyInduction, replacementInduction]
-  | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [thickenAmbientBVars,
-        ContextSubstitution.renameAmbientBVarsAt, Pattern.collection.injEq,
-        true_and]
+      simp only [thickenAmbientBVars_collection, Pattern.collection.injEq, true_and]
       constructor
       · apply List.map_congr_left
         intro element membership
@@ -1866,19 +1637,8 @@ theorem embedIndexAt_lt {source : CIGSLT} {color : CostStaticColor}
     omega
   · have ambientRange : index - depth < sourceBound.length := by omega
     have targetRange := thinning.toTargetIndex_lt_length ambientRange
-    simp only [embedIndexAt, if_neg inside]
+    simp only [embedIndexAt, ite_eq_right inside]
     omega
-
-private theorem list_map_eq_self_of_mem {α : Type*} (function : α → α)
-    (values : List α) (fixed : ∀ value ∈ values, function value = value) :
-    values.map function = values := by
-  induction values with
-  | nil => rfl
-  | cons head tail inductionHypothesis =>
-      simp only [List.map]
-      rw [fixed head (by simp), inductionHypothesis]
-      intro value membership
-      exact fixed value (by simp [membership])
 
 /-- A pattern already safe using only locally introduced binders is unchanged
 when a deeper ambient context is embedded.  This is the quotation case of
@@ -1892,78 +1652,9 @@ theorem thickenAmbientBVars_eq_self_of_binderSafeAt_le
     {pattern : Pattern}
     (safe : binderSafeAt quoteConstructor safeDepth pattern = true)
     (depthOrder : safeDepth ≤ transformDepth) :
-    thinning.thickenAmbientBVars transformDepth pattern = pattern := by
-  induction pattern using Pattern.inductionOn generalizing safeDepth
-      transformDepth with
-  | hbvar index =>
-      simp only [binderSafeAt, decide_eq_true_eq] at safe
-      simp [thickenAmbientBVars, embedIndexAt,
-        if_pos (lt_of_lt_of_le safe depthOrder)]
-  | hfvar name => simp [thickenAmbientBVars]
-  | happly constructor arguments inductionHypothesis =>
-      cases arguments with
-      | nil => simp [thickenAmbientBVars]
-      | cons argument arguments =>
-          cases arguments with
-          | nil =>
-              by_cases quoted : constructor = quoteConstructor
-              · subst constructor
-                have argumentSafe :
-                    binderSafeAt quoteConstructor 0 argument = true := by
-                  simpa [binderSafeAt] using safe
-                have fixed := inductionHypothesis argument (by simp)
-                  argumentSafe (Nat.zero_le transformDepth)
-                simp [thickenAmbientBVars, fixed]
-              · have argumentSafe :
-                    binderSafeAt quoteConstructor safeDepth argument = true := by
-                  simpa [binderSafeAt, binderSafeListAt, quoted] using safe
-                have fixed := inductionHypothesis argument (by simp)
-                  argumentSafe depthOrder
-                simp [thickenAmbientBVars, fixed]
-          | cons second remainder =>
-              have argumentsSafe : ∀ member ∈
-                  argument :: second :: remainder,
-                  binderSafeAt quoteConstructor safeDepth member = true := by
-                rw [← binderSafeListAt_eq_true_iff]
-                simpa [binderSafeAt] using safe
-              have fixed := list_map_eq_self_of_mem
-                (thickenAmbientBVars thinning transformDepth)
-                (argument :: second :: remainder) (by
-                  intro member membership
-                  exact inductionHypothesis member membership
-                    (argumentsSafe member membership) depthOrder)
-              simp [thickenAmbientBVars, fixed]
-  | hlambda binder body inductionHypothesis =>
-      have bodySafe :
-          binderSafeAt quoteConstructor (safeDepth + 1) body = true := by
-        simpa [binderSafeAt] using safe
-      have fixed := inductionHypothesis bodySafe
-        (Nat.add_le_add_right depthOrder 1)
-      simp [thickenAmbientBVars, fixed]
-  | hmultiLambda arity binders body inductionHypothesis =>
-      have bodySafe :
-          binderSafeAt quoteConstructor (safeDepth + arity) body = true := by
-        simpa [binderSafeAt] using safe
-      have fixed := inductionHypothesis bodySafe
-        (Nat.add_le_add_right depthOrder arity)
-      simp [thickenAmbientBVars, fixed]
-  | hsubst body replacement bodyHypothesis replacementHypothesis =>
-      simp only [binderSafeAt, Bool.and_eq_true] at safe
-      have bodyFixed := bodyHypothesis safe.1
-        (Nat.add_le_add_right depthOrder 1)
-      have replacementFixed := replacementHypothesis safe.2 depthOrder
-      simp [thickenAmbientBVars, bodyFixed, replacementFixed]
-  | hcollection collectionType elements rest inductionHypothesis =>
-      have elementsSafe : ∀ element ∈ elements,
-          binderSafeAt quoteConstructor safeDepth element = true := by
-        rw [← binderSafeListAt_eq_true_iff]
-        simpa [binderSafeAt] using safe
-      have fixed := list_map_eq_self_of_mem
-        (thickenAmbientBVars thinning transformDepth) elements (by
-          intro element membership
-          exact inductionHypothesis element membership
-            (elementsSafe element membership) depthOrder)
-      simp [thickenAmbientBVars, fixed]
+    thinning.thickenAmbientBVars transformDepth pattern = pattern :=
+  ContextSubstitution.renameAmbientBVarsAt_eq_self_of_isWellScopedAt
+    thinning.toTargetIndex (isWellScopedAt_mono (isWellScopedAt_of_binderSafeAt quoteConstructor safe) depthOrder)
 
 /-- A frame sealed by a quotation boundary is unchanged by insertion of any
 target-only ambient binders. -/
@@ -1988,111 +1679,10 @@ theorem binderSafeAt_thickenAmbientBVars
     (safe : binderSafeAt quoteConstructor
       (depth + sourceBound.length) pattern = true) :
     binderSafeAt quoteConstructor (depth + targetBound.length)
-      (thinning.thickenAmbientBVars depth pattern) = true := by
-  induction pattern using Pattern.inductionOn generalizing depth with
-  | hbvar index =>
-      simp only [binderSafeAt, thickenAmbientBVars,
-        decide_eq_true_eq] at safe ⊢
-      exact thinning.embedIndexAt_lt safe
-  | hfvar name => simp [thickenAmbientBVars, binderSafeAt]
-  | happly constructor arguments inductionHypothesis =>
-      cases arguments with
-      | nil => simp [thickenAmbientBVars, binderSafeAt, binderSafeListAt]
-      | cons argument arguments =>
-          cases arguments with
-          | nil =>
-              by_cases quoted : constructor = quoteConstructor
-              · subst constructor
-                have argumentSafe :
-                    binderSafeAt quoteConstructor 0 argument = true := by
-                  simpa [binderSafeAt] using safe
-                have fixed :=
-                  thickenAmbientBVars_eq_self_of_binderSafeAt_le thinning
-                    quoteConstructor argumentSafe (Nat.zero_le depth)
-                simpa [thickenAmbientBVars, binderSafeAt, fixed] using
-                  argumentSafe
-              · have argumentSafe : binderSafeAt quoteConstructor
-                    (depth + sourceBound.length) argument = true := by
-                  simpa [binderSafeAt, binderSafeListAt, quoted] using safe
-                have mappedSafe := inductionHypothesis argument (by simp)
-                  depth argumentSafe
-                simpa [thickenAmbientBVars, binderSafeAt, binderSafeListAt,
-                  quoted] using
-                  mappedSafe
-          | cons second remainder =>
-              have argumentsSafe : ∀ member ∈
-                  argument :: second :: remainder,
-                  binderSafeAt quoteConstructor
-                    (depth + sourceBound.length) member = true := by
-                rw [← binderSafeListAt_eq_true_iff]
-                simpa [binderSafeAt] using safe
-              simp only [thickenAmbientBVars]
-              change binderSafeListAt quoteConstructor
-                (depth + targetBound.length)
-                ((argument :: second :: remainder).map
-                  (thinning.thickenAmbientBVars depth)) = true
-              rw [binderSafeListAt_eq_true_iff]
-              intro mapped membership
-              rw [List.mem_map] at membership
-              obtain ⟨member, memberIn, rfl⟩ := membership
-              exact inductionHypothesis member memberIn depth
-                (argumentsSafe member memberIn)
-  | hlambda binder body inductionHypothesis =>
-      have bodySafe : binderSafeAt quoteConstructor
-          ((depth + 1) + sourceBound.length) body = true := by
-        simpa [binderSafeAt, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
-          using safe
-      simpa [thickenAmbientBVars, binderSafeAt, Nat.add_assoc, Nat.add_comm,
-        Nat.add_left_comm] using inductionHypothesis (depth + 1) bodySafe
-  | hmultiLambda arity binders body inductionHypothesis =>
-      have bodySafe : binderSafeAt quoteConstructor
-          ((depth + arity) + sourceBound.length) body = true := by
-        simpa [binderSafeAt, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
-          using safe
-      simpa [thickenAmbientBVars, binderSafeAt, Nat.add_assoc, Nat.add_comm,
-        Nat.add_left_comm] using inductionHypothesis (depth + arity) bodySafe
-  | hsubst body replacement bodyHypothesis replacementHypothesis =>
-      simp only [thickenAmbientBVars, binderSafeAt,
-        Bool.and_eq_true] at safe ⊢
-      have bodySafe : binderSafeAt quoteConstructor
-          ((depth + 1) + sourceBound.length) body = true := by
-        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using safe.1
-      exact ⟨by
-          simpa [thickenAmbientBVars, Nat.add_assoc, Nat.add_comm,
-            Nat.add_left_comm] using bodyHypothesis (depth + 1) bodySafe,
-        replacementHypothesis depth safe.2⟩
-  | hcollection collectionType elements rest inductionHypothesis =>
-      have elementsSafe : ∀ element ∈ elements,
-          binderSafeAt quoteConstructor
-            (depth + sourceBound.length) element = true := by
-        rw [← binderSafeListAt_eq_true_iff]
-        simpa [binderSafeAt] using safe
-      simp only [thickenAmbientBVars, binderSafeAt]
-      rw [binderSafeListAt_eq_true_iff]
-      intro mapped membership
-      rw [List.mem_map] at membership
-      obtain ⟨element, elementIn, rfl⟩ := membership
-      exact inductionHypothesis element elementIn depth
-        (elementsSafe element elementIn)
-
-private theorem canonicalBinderMetadataList_thickenAmbientBVars
-    {source : CIGSLT} {color : CostStaticColor}
-    {sourceBound targetBound : List TypeExpr}
-    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
-    (depth : Nat) (patterns : List Pattern)
-    (pointwise : ∀ pattern ∈ patterns,
-      (thinning.thickenAmbientBVars depth pattern).hasCanonicalBinderMetadata =
-        pattern.hasCanonicalBinderMetadata) :
-    Pattern.hasCanonicalBinderMetadataList
-        (patterns.map (thinning.thickenAmbientBVars depth)) =
-      Pattern.hasCanonicalBinderMetadataList patterns := by
-  induction patterns with
-  | nil => rfl
-  | cons pattern patterns inductionHypothesis =>
-      simp only [List.map, Pattern.hasCanonicalBinderMetadataList]
-      rw [pointwise pattern (by simp), inductionHypothesis]
-      intro member membership
-      exact pointwise member (by simp [membership])
+      (thinning.thickenAmbientBVars depth pattern) = true :=
+  ContextSubstitution.binderSafeAt_renameAmbientBVarsAt thinning.toTargetIndex
+    (fun _ inRange => thinning.toTargetIndex_lt_length inRange)
+    quoteConstructor depth pattern safe
 
 /-- Ambient binder insertion changes indices only; locally nameless display
 metadata and its canonicality are invariant. -/
@@ -2103,50 +1693,9 @@ theorem hasCanonicalBinderMetadata_thickenAmbientBVars
     (thinning : CostStaticBinderThinning source color sourceBound targetBound)
     (depth : Nat) (pattern : Pattern) :
     (thinning.thickenAmbientBVars depth pattern).hasCanonicalBinderMetadata =
-      pattern.hasCanonicalBinderMetadata := by
-  induction pattern using Pattern.inductionOn generalizing depth with
-  | hbvar index => simp [thickenAmbientBVars,
-      Pattern.hasCanonicalBinderMetadata]
-  | hfvar name => simp [thickenAmbientBVars,
-      Pattern.hasCanonicalBinderMetadata]
-  | happly constructor arguments inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.hasCanonicalBinderMetadata]
-      exact canonicalBinderMetadataList_thickenAmbientBVars thinning depth
-        arguments (fun member membership =>
-          inductionHypothesis member membership depth)
-  | hlambda binder body inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.hasCanonicalBinderMetadata]
-      rw [inductionHypothesis (depth + 1)]
-  | hmultiLambda arity binders body inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.hasCanonicalBinderMetadata]
-      rw [inductionHypothesis (depth + arity)]
-  | hsubst body replacement bodyHypothesis replacementHypothesis =>
-      simp [thickenAmbientBVars, Pattern.hasCanonicalBinderMetadata,
-        bodyHypothesis, replacementHypothesis]
-  | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [thickenAmbientBVars, Pattern.hasCanonicalBinderMetadata]
-      exact canonicalBinderMetadataList_thickenAmbientBVars thinning depth
-        elements (fun member membership =>
-          inductionHypothesis member membership depth)
-
-private theorem objectPatternList_thickenAmbientBVars
-    {source : CIGSLT} {color : CostStaticColor}
-    {sourceBound targetBound : List TypeExpr}
-    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
-    (depth : Nat) (patterns : List Pattern)
-    (pointwise : ∀ pattern ∈ patterns,
-      WellSorted.isObjectPattern (thinning.thickenAmbientBVars depth pattern) =
-        WellSorted.isObjectPattern pattern) :
-    WellSorted.isObjectPatternList
-        (patterns.map (thinning.thickenAmbientBVars depth)) =
-      WellSorted.isObjectPatternList patterns := by
-  induction patterns with
-  | nil => rfl
-  | cons pattern patterns inductionHypothesis =>
-      simp only [List.map, WellSorted.isObjectPatternList]
-      rw [pointwise pattern (by simp), inductionHypothesis]
-      intro member membership
-      exact pointwise member (by simp [membership])
+      pattern.hasCanonicalBinderMetadata :=
+  ContextSubstitution.hasCanonicalBinderMetadata_renameAmbientBVarsAt
+    thinning.toTargetIndex depth pattern
 
 /-- Ambient binder insertion preserves the object/schema boundary. -/
 @[simp]
@@ -2156,26 +1705,9 @@ theorem isObjectPattern_thickenAmbientBVars
     (thinning : CostStaticBinderThinning source color sourceBound targetBound)
     (depth : Nat) (pattern : Pattern) :
     WellSorted.isObjectPattern (thinning.thickenAmbientBVars depth pattern) =
-      WellSorted.isObjectPattern pattern := by
-  induction pattern using Pattern.inductionOn generalizing depth with
-  | hbvar index => simp [thickenAmbientBVars, WellSorted.isObjectPattern]
-  | hfvar name => simp [thickenAmbientBVars, WellSorted.isObjectPattern]
-  | happly constructor arguments inductionHypothesis =>
-      simp only [thickenAmbientBVars, WellSorted.isObjectPattern]
-      exact objectPatternList_thickenAmbientBVars thinning depth arguments
-        (fun member membership => inductionHypothesis member membership depth)
-  | hlambda binder body inductionHypothesis =>
-      simpa [thickenAmbientBVars, WellSorted.isObjectPattern] using
-        inductionHypothesis (depth + 1)
-  | hmultiLambda arity binders body inductionHypothesis =>
-      simpa [thickenAmbientBVars, WellSorted.isObjectPattern] using
-        inductionHypothesis (depth + arity)
-  | hsubst body replacement bodyHypothesis replacementHypothesis =>
-      simp [thickenAmbientBVars, WellSorted.isObjectPattern]
-  | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [thickenAmbientBVars, WellSorted.isObjectPattern]
-      rw [objectPatternList_thickenAmbientBVars thinning depth elements
-        (fun member membership => inductionHypothesis member membership depth)]
+      WellSorted.isObjectPattern pattern :=
+  ContextSubstitution.isObjectPattern_renameAmbientBVarsAt
+    thinning.toTargetIndex depth pattern
 
 /-- Pointwise contraction/embedding round trips lift to an ordered pattern
 spine without changing order or multiplicity. -/
@@ -2190,27 +1722,9 @@ private theorem thickenAmbientBVarList_of_mapM_eq_some
     (contracted :
       patterns.mapM (thinAmbientBVars? thinning depth) = some thinnedPatterns) :
     thinnedPatterns.map (thickenAmbientBVars thinning depth) = patterns := by
-  induction patterns generalizing thinnedPatterns with
-  | nil =>
-      simp only [List.mapM_nil, Option.pure_def, Option.some.injEq] at contracted
-      subst thinnedPatterns
-      rfl
-  | cons head tail inductionHypothesis =>
-      simp only [List.mapM_cons] at contracted
-      cases headResult : thinAmbientBVars? thinning depth head with
-      | none => simp [headResult] at contracted
-      | some thinnedHead =>
-          cases tailResult :
-              tail.mapM (thinAmbientBVars? thinning depth) with
-          | none => simp [headResult, tailResult] at contracted
-          | some thinnedTail =>
-              simp [headResult, tailResult] at contracted
-              subst thinnedPatterns
-              simp only [List.map_cons, List.cons.injEq]
-              refine ⟨pointwise head (by simp) thinnedHead headResult, ?_⟩
-              exact inductionHypothesis thinnedTail
-                (fun pattern membership => pointwise pattern (by simp [membership]))
-                tailResult
+  simpa only [List.map_id] using Mettapedia.Data.List.option_mapM_projection_on
+    (thinAmbientBVars? thinning depth) patterns thinnedPatterns id
+    (thickenAmbientBVars thinning depth) contracted pointwise
 
 /-- Successful contraction and subsequent embedding is an exact raw-pattern
 round trip, including beneath binders and through ordered argument and
@@ -2226,12 +1740,12 @@ theorem thickenAmbientBVars_of_thinAmbientBVars?_eq_some
   | hbvar index =>
       simp only [thinAmbientBVars?, Option.map_eq_some_iff] at contracted
       obtain ⟨sourceIndex, contractedIndex, rfl⟩ := contracted
-      simp only [thickenAmbientBVars]
+      simp only [thickenAmbientBVars_bvar]
       rw [thinning.embedIndexAt_of_contractIndexAt?_eq_some contractedIndex]
   | hfvar name =>
       simp only [thinAmbientBVars?, Option.some.injEq] at contracted
       subst thinned
-      simp [thickenAmbientBVars]
+      simp [thickenAmbientBVars_fvar]
   | happly constructor arguments argumentsIH =>
       simp only [thinAmbientBVars?] at contracted
       cases argumentsResult :
@@ -2240,7 +1754,7 @@ theorem thickenAmbientBVars_of_thinAmbientBVars?_eq_some
       | some thinnedArguments =>
           simp [argumentsResult] at contracted
           subst thinned
-          simp only [thickenAmbientBVars, Pattern.apply.injEq]
+          simp only [thickenAmbientBVars_apply, Pattern.apply.injEq]
           exact ⟨True.intro,
             thickenAmbientBVarList_of_mapM_eq_some thinning depth
               arguments thinnedArguments
@@ -2254,7 +1768,7 @@ theorem thickenAmbientBVars_of_thinAmbientBVars?_eq_some
       | some thinnedBody =>
           simp [bodyResult] at contracted
           subst thinned
-          simp only [thickenAmbientBVars, Pattern.lambda.injEq]
+          simp only [thickenAmbientBVars_lambda, Pattern.lambda.injEq]
           exact ⟨True.intro, bodyIH bodyResult⟩
   | hmultiLambda arity binders body bodyIH =>
       simp only [thinAmbientBVars?] at contracted
@@ -2263,7 +1777,7 @@ theorem thickenAmbientBVars_of_thinAmbientBVars?_eq_some
       | some thinnedBody =>
           simp [bodyResult] at contracted
           subst thinned
-          simp only [thickenAmbientBVars, Pattern.multiLambda.injEq]
+          simp only [thickenAmbientBVars_multiLambda, Pattern.multiLambda.injEq]
           exact ⟨True.intro, True.intro, bodyIH bodyResult⟩
   | hsubst body replacement bodyIH replacementIH =>
       simp only [thinAmbientBVars?] at contracted
@@ -2276,7 +1790,7 @@ theorem thickenAmbientBVars_of_thinAmbientBVars?_eq_some
           | some thinnedReplacement =>
               simp [bodyResult, replacementResult] at contracted
               subst thinned
-              simp only [thickenAmbientBVars, Pattern.subst.injEq]
+              simp only [thickenAmbientBVars_subst, Pattern.subst.injEq]
               exact ⟨bodyIH bodyResult, replacementIH replacementResult⟩
   | hcollection collectionType elements rest elementsIH =>
       simp only [thinAmbientBVars?] at contracted
@@ -2286,7 +1800,7 @@ theorem thickenAmbientBVars_of_thinAmbientBVars?_eq_some
       | some thinnedElements =>
           simp [elementsResult] at contracted
           subst thinned
-          simp only [thickenAmbientBVars, Pattern.collection.injEq, true_and]
+          simp only [thickenAmbientBVars_collection, Pattern.collection.injEq, true_and]
           exact ⟨thickenAmbientBVarList_of_mapM_eq_some thinning depth
               elements thinnedElements
               (fun pattern membership _ contractedPattern =>
@@ -2294,419 +1808,126 @@ theorem thickenAmbientBVars_of_thinAmbientBVars?_eq_some
               elementsResult,
             True.intro⟩
 
-/-- Ambient binder embedding preserves the source representation required
-by an authored constructor parameter. -/
-private theorem matchesParameterRepresentation_thickenAmbientBVars
+end CostStaticTypeThinning
+
+/-- Binder thinning is semantic weakening: inserting target-only ambient
+binders and embedding the affected de Bruijn indices preserves typing.
+The `inner` prefix is shared verbatim and accounts for binders introduced
+inside the traversed pattern. -/
+theorem WellSorted.HasType.thickenAmbientBVars
     {source : CIGSLT} {color : CostStaticColor}
-    {sourceBound targetBound : List TypeExpr}
-    (thinning : CostStaticBinderThinning source color sourceBound targetBound)
-    (depth : Nat) (parameter : TermParam) (pattern : Pattern) :
-    WellSorted.MatchesParameterRepresentation parameter pattern →
-      WellSorted.MatchesParameterRepresentation parameter
-        (thinning.thickenAmbientBVars depth pattern) := by
-  cases parameter with
-  | simple => exact fun _ => trivial
-  | abstractionNamed binderName bodyName type =>
-      cases pattern <;>
-        simp [WellSorted.MatchesParameterRepresentation,
-          CostStaticBinderThinning.thickenAmbientBVars]
-      case lambda binder body => cases binder <;> simp
-  | multiAbstractionNamed binderNames bodyName type =>
-      cases pattern <;>
-        simp [WellSorted.MatchesParameterRepresentation,
-          CostStaticBinderThinning.thickenAmbientBVars]
-      case multiLambda arity binders body => cases binders <;> simp
+    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {sourceBound targetBound inner : List TypeExpr}
+    {pattern : Pattern} {type : TypeExpr}
+    (typed : WellSorted.HasType language free
+      (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
+      pattern type)
+    (thinning : CostStaticBinderThinning source color sourceBound
+      targetBound) :
+    WellSorted.HasType language free (inner ++ targetBound)
+      (thinning.thickenAmbientBVars inner.length pattern) type :=
+  typed.renameAmbientBVarsAt thinning.toTargetIndex thinning.preservesBoundTypes
 
-end CostStaticBinderThinning
+/-- Ordered constructor arguments inherit binder-thinning preservation
+pointwise, without changing arity or parameter representation. -/
+theorem WellSorted.ArgumentsHaveTypes.thickenAmbientBVars
+    {source : CIGSLT} {color : CostStaticColor}
+    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {sourceBound targetBound inner : List TypeExpr}
+    {arguments : List Pattern} {parameters : List TermParam}
+    (typed : WellSorted.ArgumentsHaveTypes language free
+      (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
+      arguments parameters)
+    (thinning : CostStaticBinderThinning source color sourceBound
+      targetBound) :
+    WellSorted.ArgumentsHaveTypes language free (inner ++ targetBound)
+      (arguments.map (thinning.thickenAmbientBVars inner.length))
+      parameters :=
+  typed.renameAmbientBVarsAt thinning.toTargetIndex thinning.preservesBoundTypes
 
-mutual
-  /-- Binder thinning is semantic weakening: inserting target-only ambient
-  binders and embedding the affected de Bruijn indices preserves typing.
-  The `inner` prefix is shared verbatim and accounts for binders introduced
-  inside the traversed pattern. -/
-  theorem WellSorted.HasType.thickenAmbientBVars
-      {source : CIGSLT} {color : CostStaticColor}
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
-      {sourceBound targetBound inner : List TypeExpr}
-      {pattern : Pattern} {type : TypeExpr}
-      (typed : WellSorted.HasType language free
-        (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
-        pattern type)
-      (thinning : CostStaticBinderThinning source color sourceBound
-        targetBound) :
-      WellSorted.HasType language free (inner ++ targetBound)
-        (thinning.thickenAmbientBVars inner.length pattern) type := by
-    cases typed with
-    | bvar lookup =>
-        simpa [CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.bvar
-            (thinning.lookup_embedIndexAt inner lookup))
-    | fvar lookup =>
-        simpa [CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.fvar (bound := inner ++ targetBound) lookup)
-    | constructor membership notBare argumentsTyped =>
-        simpa [CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.constructor membership notBare
-            (WellSorted.ArgumentsHaveTypes.thickenAmbientBVars
-              (inner := inner) argumentsTyped thinning))
-    | @lambda _ binder body domain codomain bodyTyped =>
-        have thickenedBody := WellSorted.HasType.thickenAmbientBVars
-          (inner := domain :: inner) bodyTyped thinning
-        simpa [CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.lambda (binder := binder) thickenedBody)
-    | @multiLambda _ arity binders body domain codomain bodyTyped =>
-        have bodyTyped' : WellSorted.HasType language free
-            ((List.replicate arity domain ++ inner) ++
-              sourceBound.map (mapTypeExpr (color.symbols source)))
-            body codomain := by
-          simpa only [List.append_assoc] using bodyTyped
-        have thickenedBody := WellSorted.HasType.thickenAmbientBVars
-          (inner := List.replicate arity domain ++ inner) bodyTyped' thinning
-        have thickenedBody' : WellSorted.HasType language free
-            (List.replicate arity domain ++ (inner ++ targetBound))
-            (thinning.thickenAmbientBVars (inner.length + arity) body)
-            codomain := by
-          simpa [List.append_assoc, List.length_append,
-            List.length_replicate, Nat.add_comm] using thickenedBody
-        simpa [CostStaticBinderThinning.thickenAmbientBVars,
-          List.append_assoc, List.length_append, List.length_replicate,
-          Nat.add_comm] using
-            (WellSorted.HasType.multiLambda (binders := binders)
-              thickenedBody')
-    | @subst _ body replacement domain codomain bodyTyped replacementTyped =>
-        have thickenedBody := WellSorted.HasType.thickenAmbientBVars
-          (inner := domain :: inner) bodyTyped thinning
-        have thickenedReplacement :=
-          WellSorted.HasType.thickenAmbientBVars (inner := inner)
-            replacementTyped thinning
-        simpa [CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.subst thickenedBody thickenedReplacement)
-    | collection elementsTyped =>
-        simpa [CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.collection
-            (WellSorted.ElementsHaveType.thickenAmbientBVars (inner := inner)
-              elementsTyped thinning))
-    | collectionConstructor membership parameterShape elementsTyped =>
-        simpa [CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.collectionConstructor membership parameterShape
-            (WellSorted.ElementsHaveType.thickenAmbientBVars (inner := inner)
-              elementsTyped thinning))
+/-- Homogeneous collection elements inherit binder-thinning preservation
+pointwise. -/
+theorem WellSorted.ElementsHaveType.thickenAmbientBVars
+    {source : CIGSLT} {color : CostStaticColor}
+    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {sourceBound targetBound inner : List TypeExpr}
+    {elements : List Pattern} {elementType : TypeExpr}
+    (typed : WellSorted.ElementsHaveType language free
+      (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
+      elements elementType)
+    (thinning : CostStaticBinderThinning source color sourceBound
+      targetBound) :
+    WellSorted.ElementsHaveType language free (inner ++ targetBound)
+      (elements.map (thinning.thickenAmbientBVars inner.length))
+      elementType :=
+  typed.renameAmbientBVarsAt thinning.toTargetIndex thinning.preservesBoundTypes
 
-  /-- Ordered constructor arguments inherit binder-thinning preservation
-  pointwise, without changing arity or parameter representation. -/
-  theorem WellSorted.ArgumentsHaveTypes.thickenAmbientBVars
-      {source : CIGSLT} {color : CostStaticColor}
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
-      {sourceBound targetBound inner : List TypeExpr}
-      {arguments : List Pattern} {parameters : List TermParam}
-      (typed : WellSorted.ArgumentsHaveTypes language free
-        (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
-        arguments parameters)
-      (thinning : CostStaticBinderThinning source color sourceBound
-        targetBound) :
-      WellSorted.ArgumentsHaveTypes language free (inner ++ targetBound)
-        (arguments.map (thinning.thickenAmbientBVars inner.length))
-        parameters := by
-    cases typed with
-    | nil => exact .nil
-    | cons representation parameterType argumentTyped argumentsTyped =>
-        exact .cons
-          (CostStaticBinderThinning.matchesParameterRepresentation_thickenAmbientBVars thinning
-            inner.length _ _ representation)
-          parameterType
-          (WellSorted.HasType.thickenAmbientBVars (inner := inner)
-            argumentTyped thinning)
-          (WellSorted.ArgumentsHaveTypes.thickenAmbientBVars (inner := inner)
-            argumentsTyped thinning)
+/-- Inserting target-only ambient binders preserves reflective support:
+support suffixes remain in the exact target fibre, while only the typed
+skeleton indices are embedded. -/
+theorem WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
+    {source : CIGSLT} {color : CostStaticColor}
+    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {sourceBound targetBound inner : List TypeExpr}
+    {pattern : Pattern} {type : TypeExpr}
+    {typed : WellSorted.HasType language free
+      (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
+      pattern type}
+    {profile : ReflectionProfile}
+    {support : ContextSupport.Support} {available : List TypeExpr}
+    (safe : typed.ReflectiveSupportSafeAt profile support available id)
+    (thinning : CostStaticBinderThinning source color sourceBound
+      targetBound) :
+    (typed.thickenAmbientBVars (inner := inner) thinning).ReflectiveSupportSafeAt
+      profile support available id :=
+  safe.renameAmbientBVarsAt thinning.toTargetIndex thinning.preservesBoundTypes
 
-  /-- Homogeneous collection elements inherit binder-thinning preservation
-  pointwise. -/
-  theorem WellSorted.ElementsHaveType.thickenAmbientBVars
-      {source : CIGSLT} {color : CostStaticColor}
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
-      {sourceBound targetBound inner : List TypeExpr}
-      {elements : List Pattern} {elementType : TypeExpr}
-      (typed : WellSorted.ElementsHaveType language free
-        (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
-        elements elementType)
-      (thinning : CostStaticBinderThinning source color sourceBound
-        targetBound) :
-      WellSorted.ElementsHaveType language free (inner ++ targetBound)
-        (elements.map (thinning.thickenAmbientBVars inner.length))
-        elementType := by
-    cases typed with
-    | nil => exact .nil _ _
-    | cons elementTyped elementsTyped =>
-        exact .cons
-          (WellSorted.HasType.thickenAmbientBVars (inner := inner)
-            elementTyped thinning)
-          (WellSorted.ElementsHaveType.thickenAmbientBVars (inner := inner)
-            elementsTyped thinning)
-end
+/-- Argument-spine companion to reflective-support-preserving ambient
+binder insertion. -/
+theorem WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.thickenAmbientBVars
+    {source : CIGSLT} {color : CostStaticColor}
+    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {sourceBound targetBound inner : List TypeExpr}
+    {arguments : List Pattern} {parameters : List TermParam}
+    {typed : WellSorted.ArgumentsHaveTypes language free
+      (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
+      arguments parameters}
+    {profile : ReflectionProfile}
+    {support : ContextSupport.Support} {available : List TypeExpr}
+    (safe : typed.ReflectiveSupportSafeAt profile support available id)
+    (thinning : CostStaticBinderThinning source color sourceBound
+      targetBound) :
+    (typed.thickenAmbientBVars (inner := inner) thinning).ReflectiveSupportSafeAt
+      profile support available id :=
+  safe.renameAmbientBVarsAt thinning.toTargetIndex thinning.preservesBoundTypes
 
-mutual
-  /-- Inserting target-only ambient binders preserves reflective support:
-  support suffixes remain in the exact target fibre, while only the typed
-  skeleton indices are embedded. -/
-  theorem WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
-      {source : CIGSLT} {color : CostStaticColor}
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
-      {sourceBound targetBound inner : List TypeExpr}
-      {pattern : Pattern} {type : TypeExpr}
-      {typed : WellSorted.HasType language free
-        (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
-        pattern type}
-      {profile : ReflectionProfile}
-      {support : ContextSupport.Support} {available : List TypeExpr}
-      (safe : typed.ReflectiveSupportSafeAt profile support available id)
-      (thinning : CostStaticBinderThinning source color sourceBound
-        targetBound) :
-      (typed.thickenAmbientBVars (inner := inner) thinning).ReflectiveSupportSafeAt
-        profile support available id := by
-    cases safe with
-    | bvar lookup available =>
-        simpa [WellSorted.HasType.thickenAmbientBVars,
-          CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.ReflectiveSupportSafeAt.bvar
-          (support := support)
-          (binderImage := id)
-          (thinning.lookup_embedIndexAt inner lookup) available)
-    | fvar lookup available shape =>
-        simpa [WellSorted.HasType.thickenAmbientBVars,
-          CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.ReflectiveSupportSafeAt.fvar
-          (support := support)
-          (binderImage := id)
-          lookup available shape)
-    | @constructorQuote _ _ _ membership notBare _ _ _ quoted argumentsSafe =>
-        have thickenedArguments :=
-          WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color)
-            (inner := inner) argumentsSafe thinning
-        simpa [WellSorted.HasType.thickenAmbientBVars,
-          CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.ReflectiveSupportSafeAt.constructorQuote
-            (support := support) (membership := membership)
-            (notBare := notBare) quoted thickenedArguments)
-    | @constructorOrdinary _ _ _ membership notBare _ _ _ ordinary
-        argumentsSafe =>
-        have thickenedArguments :=
-          WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color)
-            (inner := inner) argumentsSafe thinning
-        simpa [WellSorted.HasType.thickenAmbientBVars,
-          CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.ReflectiveSupportSafeAt.constructorOrdinary
-            (support := support) (membership := membership)
-            (notBare := notBare) ordinary thickenedArguments)
-    | @lambda _ binder _ domain _ _ _ _ bodySafe =>
-        have thickenedBody :=
-          WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color) (sourceBound := sourceBound)
-            (targetBound := targetBound) (inner := domain :: inner)
-            (support := support)
-            (available := domain :: available)
-            bodySafe thinning
-        have constructed :=
-          WellSorted.HasType.ReflectiveSupportSafeAt.lambda
-            (support := support) (binder := binder) (binderImage := id)
-            thickenedBody
-        simpa [WellSorted.HasType.thickenAmbientBVars,
-          CostStaticBinderThinning.thickenAmbientBVars] using
-          constructed
-    | @multiLambda _ arity binders body domain codomain bodyTyped _ _
-        bodySafe =>
-        have contextEquality :
-            List.replicate arity domain ++
-                (inner ++ sourceBound.map
-                  (mapTypeExpr (color.symbols source))) =
-              (List.replicate arity domain ++ inner) ++
-                sourceBound.map (mapTypeExpr (color.symbols source)) := by
-          simp only [List.append_assoc]
-        change bodyTyped.ReflectiveSupportSafeAt profile support
-          (List.replicate arity domain ++ available) id at bodySafe
-        have bodyTypedSafe :
-            ∃ bodyTyped' : WellSorted.HasType language free
-                ((List.replicate arity domain ++ inner) ++
-                  sourceBound.map (mapTypeExpr (color.symbols source)))
-                body codomain,
-              bodyTyped'.ReflectiveSupportSafeAt profile support
-                (List.replicate arity domain ++ available) id := by
-          rw [← contextEquality]
-          exact ⟨bodyTyped, by simpa only using bodySafe⟩
-        obtain ⟨bodyTyped', bodySafe'⟩ := bodyTypedSafe
-        have thickenedBody :=
-          WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color) (sourceBound := sourceBound)
-            (targetBound := targetBound)
-            (inner := List.replicate arity domain ++ inner)
-            (support := support)
-            (available := List.replicate arity domain ++ available)
-            bodySafe' thinning
-        have thickenedBodyTyped : WellSorted.HasType language free
-            (List.replicate arity domain ++ (inner ++ targetBound))
-            (thinning.thickenAmbientBVars (inner.length + arity) body)
-            codomain := by
-          simpa [List.append_assoc, List.length_append,
-            List.length_replicate, Nat.add_comm] using
-              bodyTyped'.thickenAmbientBVars
-                (inner := List.replicate arity domain ++ inner) thinning
-        have thickenedBodySafe :
-            thickenedBodyTyped.ReflectiveSupportSafeAt profile support
-              (List.replicate arity domain ++ available) id := by
-          simpa [List.append_assoc, List.length_append,
-            List.length_replicate, Nat.add_comm] using thickenedBody
-        have constructed :=
-          WellSorted.HasType.ReflectiveSupportSafeAt.multiLambda
-            (support := support) (arity := arity) (binders := binders)
-            (domain := domain) (bodyTyped := thickenedBodyTyped)
-            (binderImage := id)
-            thickenedBodySafe
-        simpa [WellSorted.HasType.thickenAmbientBVars,
-          CostStaticBinderThinning.thickenAmbientBVars,
-          List.append_assoc, List.length_append, List.length_replicate,
-          Nat.add_comm] using constructed
-    | @subst _ _ _ domain _ _ _ _ _ bodySafe replacementSafe =>
-        have thickenedBody :=
-          WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color) (sourceBound := sourceBound)
-            (targetBound := targetBound) (inner := domain :: inner)
-            (support := support)
-            (available := domain :: available)
-            bodySafe thinning
-        have thickenedReplacement :=
-          WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color) (sourceBound := sourceBound)
-            (targetBound := targetBound) (inner := inner)
-            (support := support) (available := available)
-            replacementSafe thinning
-        have constructed :=
-          WellSorted.HasType.ReflectiveSupportSafeAt.subst (support := support)
-            thickenedBody thickenedReplacement
-        simpa [WellSorted.HasType.thickenAmbientBVars,
-          CostStaticBinderThinning.thickenAmbientBVars] using
-          constructed
-    | @collection _ _ _ _ _ elementsTyped _ _ elementsSafe =>
-        have thickenedElements :=
-          WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color)
-            (inner := inner) elementsSafe thinning
-        simpa [WellSorted.HasType.thickenAmbientBVars,
-          CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.ReflectiveSupportSafeAt.collection
-            (support := support) thickenedElements)
-    | @collectionConstructor _ _ parameterName _ _ _ _ membership parameterShape
-        elementsTyped _ _ elementsSafe =>
-        have thickenedElements :=
-          WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color)
-            (inner := inner) elementsSafe thinning
-        simpa [WellSorted.HasType.thickenAmbientBVars,
-          CostStaticBinderThinning.thickenAmbientBVars] using
-          (WellSorted.HasType.ReflectiveSupportSafeAt.collectionConstructor
-            (support := support) (parameterName := parameterName)
-            (membership := membership) (parameterShape := parameterShape)
-            thickenedElements)
+/-- Collection-spine companion to reflective-support-preserving ambient
+binder insertion. -/
+theorem WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.thickenAmbientBVars
+    {source : CIGSLT} {color : CostStaticColor}
+    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {sourceBound targetBound inner : List TypeExpr}
+    {elements : List Pattern} {elementType : TypeExpr}
+    {typed : WellSorted.ElementsHaveType language free
+      (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
+      elements elementType}
+    {profile : ReflectionProfile}
+    {support : ContextSupport.Support} {available : List TypeExpr}
+    (safe : typed.ReflectiveSupportSafeAt profile support available id)
+    (thinning : CostStaticBinderThinning source color sourceBound
+      targetBound) :
+    (typed.thickenAmbientBVars (inner := inner) thinning).ReflectiveSupportSafeAt
+      profile support available id :=
+  safe.renameAmbientBVarsAt thinning.toTargetIndex thinning.preservesBoundTypes
 
-  /-- Argument-spine companion to reflective-support-preserving ambient
-  binder insertion. -/
-  theorem WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.thickenAmbientBVars
-      {source : CIGSLT} {color : CostStaticColor}
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
-      {sourceBound targetBound inner : List TypeExpr}
-      {arguments : List Pattern} {parameters : List TermParam}
-      {typed : WellSorted.ArgumentsHaveTypes language free
-        (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
-        arguments parameters}
-      {profile : ReflectionProfile}
-      {support : ContextSupport.Support} {available : List TypeExpr}
-      (safe : typed.ReflectiveSupportSafeAt profile support available id)
-      (thinning : CostStaticBinderThinning source color sourceBound
-        targetBound) :
-      (typed.thickenAmbientBVars (inner := inner) thinning).ReflectiveSupportSafeAt
-        profile support available id := by
-    cases safe with
-    | nil bound available =>
-        simpa [WellSorted.ArgumentsHaveTypes.thickenAmbientBVars] using
-          (WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.nil
-            (support := support)
-            (binderImage := id)
-            (inner ++ targetBound) available)
-    | @cons _ _ _ _ _ _ representation parameterType argumentTyped
-        argumentsTyped _ _ argumentSafe argumentsSafe =>
-        have thickenedArgument :=
-          WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color) (inner := inner)
-            argumentSafe thinning
-        have thickenedArguments :=
-          WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color)
-            (inner := inner) argumentsSafe thinning
-        have transformedRepresentation :=
-          CostStaticBinderThinning.matchesParameterRepresentation_thickenAmbientBVars
-            thinning inner.length _ _ representation
-        simpa [WellSorted.ArgumentsHaveTypes.thickenAmbientBVars] using
-          (WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.cons
-            (support := support) (representation := transformedRepresentation)
-            (parameterType := parameterType)
-            (argumentTyped := argumentTyped.thickenAmbientBVars
-              (inner := inner) thinning)
-            (argumentsTyped := argumentsTyped.thickenAmbientBVars
-              (inner := inner) thinning)
-            thickenedArgument thickenedArguments)
-
-  /-- Collection-spine companion to reflective-support-preserving ambient
-  binder insertion. -/
-  theorem WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.thickenAmbientBVars
-      {source : CIGSLT} {color : CostStaticColor}
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
-      {sourceBound targetBound inner : List TypeExpr}
-      {elements : List Pattern} {elementType : TypeExpr}
-      {typed : WellSorted.ElementsHaveType language free
-        (inner ++ sourceBound.map (mapTypeExpr (color.symbols source)))
-        elements elementType}
-      {profile : ReflectionProfile}
-      {support : ContextSupport.Support} {available : List TypeExpr}
-      (safe : typed.ReflectiveSupportSafeAt profile support available id)
-      (thinning : CostStaticBinderThinning source color sourceBound
-        targetBound) :
-      (typed.thickenAmbientBVars (inner := inner) thinning).ReflectiveSupportSafeAt
-        profile support available id := by
-    cases safe with
-    | nil bound elementType available =>
-        simpa [WellSorted.ElementsHaveType.thickenAmbientBVars] using
-          (WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.nil
-            (support := support)
-            (binderImage := id)
-            (inner ++ targetBound) elementType available)
-    | @cons _ _ _ _ elementTyped elementsTyped _ _ elementSafe
-        elementsSafe =>
-        have thickenedElement :=
-          WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color) (inner := inner)
-            elementSafe thinning
-        have thickenedElements :=
-          WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.thickenAmbientBVars
-            (source := source) (color := color)
-            (inner := inner) elementsSafe thinning
-        simpa [WellSorted.ElementsHaveType.thickenAmbientBVars] using
-          (WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.cons
-            (support := support)
-            (elementTyped := elementTyped.thickenAmbientBVars
-              (inner := inner) thinning)
-            (elementsTyped := elementsTyped.thickenAmbientBVars
-              (inner := inner) thinning)
-            thickenedElement.castTyping thickenedElements.castTyping)
-end
-
-namespace CostStaticBinderThinning
+namespace CostStaticTypeThinning
 
 /-- The characteristic mixed-context witness contracts a reference through
 one foreign binder to the retained static-image binder. -/
 theorem thinAmbientBVars?_foreign_then_mapped
     (source : CIGSLT) (color : CostStaticColor)
     (foreignType sourceType : TypeExpr)
-    (foreign : decodeCostStaticTypeExpr source color foreignType = none) :
+    (foreign : CostStaticTypeImage.decode source.theory color foreignType = none) :
     let thinning : CostStaticBinderThinning source color [sourceType]
         [foreignType, mapTypeExpr (color.symbols source) sourceType] :=
       .foreign foreignType foreign (.mapped sourceType .nil)
@@ -2718,14 +1939,14 @@ silently redirected to the retained neighboring binder. -/
 theorem thinAmbientBVars?_rejects_foreign
     (source : CIGSLT) (color : CostStaticColor)
     (foreignType sourceType : TypeExpr)
-    (foreign : decodeCostStaticTypeExpr source color foreignType = none) :
+    (foreign : CostStaticTypeImage.decode source.theory color foreignType = none) :
     let thinning : CostStaticBinderThinning source color [sourceType]
         [foreignType, mapTypeExpr (color.symbols source) sourceType] :=
       .foreign foreignType foreign (.mapped sourceType .nil)
     thinning.thinAmbientBVars? 0 (.bvar 0) = none := by
   simp [thinAmbientBVars?, contractIndexAt?, toSourceIndex?]
 
-end CostStaticBinderThinning
+end CostStaticTypeThinning
 
 /-- Raw boundary data decoded from its exact generated typing fiber.  The
 source type must lie in the selected static image.  The source binder context
@@ -2735,12 +1956,12 @@ binders. -/
 def decodeCostRegionBoundary? (source : CIGSLT) (color : CostStaticColor)
     (targetSupport : List TypeExpr) (targetType : TypeExpr)
     (content : Pattern) : Option CostRegionBoundary :=
-  match decodeCostStaticTypeExpr source color targetType with
+  match CostStaticTypeImage.decode source.theory color targetType with
   | none => none
   | some sourceType =>
       some
         { type := sourceType
-          support := CostStaticBinderThinning.sourceContextOfTarget source color
+          support := CostStaticTypeThinning.sourceContextOfTarget source.theory color
             targetSupport
           targetType := targetType
           targetSupport := targetSupport
@@ -2755,12 +1976,12 @@ theorem decodeCostRegionBoundary_typeMap {source : CIGSLT}
     (decoded : decodeCostRegionBoundary? source color targetSupport targetType
       content = some boundary) :
     mapTypeExpr (color.symbols source) boundary.type = boundary.targetType := by
-  cases typeDecoded : decodeCostStaticTypeExpr source color targetType with
+  cases typeDecoded : CostStaticTypeImage.decode source.theory color targetType with
   | none => simp [decodeCostRegionBoundary?, typeDecoded] at decoded
   | some sourceType =>
       simp [decodeCostRegionBoundary?, typeDecoded] at decoded
       subst boundary
-      exact mapTypeExpr_decodeCostStaticTypeExpr source color typeDecoded
+      exact CostStaticTypeImage.mapTypeExpr_decode source.theory color typeDecoded
 
 /-- Successful boundary decoding records exactly the selected-color
 subcontext of the observed target binder support. -/
@@ -2771,9 +1992,9 @@ theorem decodeCostRegionBoundary_sourceSupport {source : CIGSLT}
     (decoded : decodeCostRegionBoundary? source color targetSupport targetType
       content = some boundary) :
     boundary.support =
-      CostStaticBinderThinning.sourceContextOfTarget source color
+      CostStaticTypeThinning.sourceContextOfTarget source.theory color
         targetSupport := by
-  cases typeDecoded : decodeCostStaticTypeExpr source color targetType with
+  cases typeDecoded : CostStaticTypeImage.decode source.theory color targetType with
   | none => simp [decodeCostRegionBoundary?, typeDecoded] at decoded
   | some sourceType =>
       simp [decodeCostRegionBoundary?, typeDecoded] at decoded
@@ -2802,7 +2023,7 @@ def certifyCostRegionBoundary? (source : CIGSLT) (color : CostStaticColor)
     (content : Pattern) :
     Option (CertifiedCostRegionBoundary source color targetFree
       targetSupport targetType content) :=
-  match decodeCostStaticTypeExpr source color targetType with
+  match CostStaticTypeImage.decode source.theory color targetType with
   | none => none
   | some sourceType =>
       if checked : ReflectiveWellSorted.checkOpenPatternWellSorted
@@ -2817,7 +2038,7 @@ def certifyCostRegionBoundary? (source : CIGSLT) (color : CostStaticColor)
               { boundary :=
                   { type := sourceType
                     support :=
-                      CostStaticBinderThinning.sourceContextOfTarget source color
+                      CostStaticTypeThinning.sourceContextOfTarget source.theory color
                         targetSupport
                     targetType := targetType
                     targetSupport := targetSupport
@@ -2857,7 +2078,7 @@ theorem certifyCostRegionBoundary?_typeMap {source : CIGSLT}
       targetSupport targetType content = some boundary) :
     mapTypeExpr (color.symbols source) boundary.typed.boundary.type =
       targetType := by
-  cases typeDecoded : decodeCostStaticTypeExpr source color targetType with
+  cases typeDecoded : CostStaticTypeImage.decode source.theory color targetType with
   | none =>
       simp [certifyCostRegionBoundary?, typeDecoded] at certified
   | some sourceType =>
@@ -2866,7 +2087,7 @@ theorem certifyCostRegionBoundary?_typeMap {source : CIGSLT}
             targetSupport targetType content = true
       · simp [certifyCostRegionBoundary?, typeDecoded, checked] at certified
         subst boundary
-        exact mapTypeExpr_decodeCostStaticTypeExpr source color typeDecoded
+        exact CostStaticTypeImage.mapTypeExpr_decode source.theory color typeDecoded
       · simp [certifyCostRegionBoundary?, typeDecoded, checked] at certified
 
 /-- Successful certification records exactly the selected-color subcontext
@@ -2880,9 +2101,9 @@ theorem certifyCostRegionBoundary?_sourceSupport {source : CIGSLT}
     (certified : certifyCostRegionBoundary? source color targetFree
       targetSupport targetType content = some boundary) :
     boundary.typed.boundary.support =
-      CostStaticBinderThinning.sourceContextOfTarget source color
+      CostStaticTypeThinning.sourceContextOfTarget source.theory color
         targetSupport := by
-  cases typeDecoded : decodeCostStaticTypeExpr source color targetType with
+  cases typeDecoded : CostStaticTypeImage.decode source.theory color targetType with
   | none =>
       simp [certifyCostRegionBoundary?, typeDecoded] at certified
   | some sourceType =>
@@ -2910,7 +2131,7 @@ theorem certifyCostRegionBoundary?_sourceSupport_eq {source : CIGSLT}
         content = some boundary) :
     boundary.typed.boundary.support = availableSource := by
   rw [certifyCostRegionBoundary?_sourceSupport certified]
-  exact CostStaticBinderThinning.sourceContextOfTarget_map source color
+  exact CostStaticTypeThinning.sourceContextOfTarget_map source.theory color
     availableSource
 
 /-- When the observed target type is the selected static image of a source
@@ -2931,11 +2152,11 @@ theorem certifyCostRegionBoundary?_sourceType_eq {source : CIGSLT}
       source.costWholeReflectionProfile source.costWholeLanguage targetFree
         targetSupport (mapTypeExpr (color.symbols source) sourceType) content =
           true
-  · simp [certifyCostRegionBoundary?, decodeCostStaticTypeExpr_mapTypeExpr,
+  · simp [certifyCostRegionBoundary?,
       checked] at certified
     subst boundary
     rfl
-  · simp [certifyCostRegionBoundary?, decodeCostStaticTypeExpr_mapTypeExpr,
+  · simp [certifyCostRegionBoundary?,
       checked] at certified
 
 /-- Every genuine open object in a decodable static fiber is accepted by the
@@ -2945,7 +2166,7 @@ theorem exists_certifyCostRegionBoundary?_eq_some {source : CIGSLT}
     {targetSupport : List TypeExpr} {targetType : TypeExpr}
     {content : Pattern}
     (typeInFiber : ∃ sourceType,
-      decodeCostStaticTypeExpr source color targetType = some sourceType)
+      CostStaticTypeImage.decode source.theory color targetType = some sourceType)
     (wellSorted : ReflectiveWellSorted.OpenPatternWellSorted
       source.costWholeReflectionProfile source.costWholeLanguage targetFree
       targetSupport targetType content) :
@@ -3002,7 +2223,9 @@ typed element spine. -/
 inductive CostCollectionTypingChoice where
   | direct (sourceElementType : TypeExpr)
   | bare (sourceRule : GrammarRule) (sourceElementType : TypeExpr)
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CostCollectionTypingChoice
 
 namespace CostCollectionTypingChoice
 
@@ -3415,7 +2638,7 @@ def costStaticCollectionTypingChoices (source : CIGSLT)
     (targetBound : List TypeExpr)
     (collectionType : CollType) (elements : List Pattern)
     (expected : TypeExpr) : List CostCollectionTypingChoice :=
-  match decodeCostStaticTypeExpr source color expected with
+  match CostStaticTypeImage.decode source.theory color expected with
   | none => []
   | some sourceExpected =>
       let bare := bareCostStaticCollectionTypingChoices source color targetFree
@@ -3609,16 +2832,16 @@ theorem mem_costStaticCollectionTypingChoices_sound
           rule.label ∈ source.continuationRetyping.wrappedLabels ∧
           expected = mapTypeExpr (color.symbols source) (.base rule.category) ∧
           ∃ parameterName,
-            rule.params = [.simple parameterName
+            rule.bareParams = [.simple parameterName
               (.collection collectionType sourceElementType)] ∧
             WellSorted.checkElementsHaveType source.costWholeLanguage targetFree
               targetBound elements
                 (mapTypeExpr (color.symbols source) sourceElementType) = true) := by
-  cases decoded : decodeCostStaticTypeExpr source color expected with
+  cases decoded : CostStaticTypeImage.decode source.theory color expected with
   | none =>
       simp [costStaticCollectionTypingChoices, decoded] at membership
   | some sourceExpected =>
-      have expectedMap := mapTypeExpr_decodeCostStaticTypeExpr source color decoded
+      have expectedMap := CostStaticTypeImage.mapTypeExpr_decode source.theory color decoded
       cases sourceExpected with
       | collection actual sourceElementType =>
           by_cases sameCollection : actual = collectionType
@@ -3749,7 +2972,7 @@ theorem mem_costStaticCollectionTypingChoices_complete
             expected = mapTypeExpr (color.symbols source)
               (.base rule.category) ∧
             ∃ parameterName,
-              rule.params = [.simple parameterName
+              rule.bareParams = [.simple parameterName
                 (.collection collectionType sourceElementType)] ∧
               WellSorted.checkElementsHaveType source.costWholeLanguage
                 targetFree targetBound elements
@@ -3760,14 +2983,13 @@ theorem mem_costStaticCollectionTypingChoices_complete
   · rcases direct with
       ⟨sourceElementType, rfl, expectedEquality, elementsChecked⟩
     rw [expectedEquality]
-    simp [costStaticCollectionTypingChoices,
-      decodeCostStaticTypeExpr_mapTypeExpr, elementsChecked]
+    simp [costStaticCollectionTypingChoices, elementsChecked]
   · rcases bare with
       ⟨rule, sourceElementType, rfl, ruleMembership, wrappedMembership,
         expectedEquality, parameterName, parameterShape, elementsChecked⟩
     rw [expectedEquality]
     simp only [costStaticCollectionTypingChoices,
-      decodeCostStaticTypeExpr_mapTypeExpr]
+      CostStaticTypeImage.decode_mapTypeExpr]
     rw [mem_bareCostStaticCollectionTypingChoices_iff]
     exact ⟨rule, sourceElementType, rfl, ruleMembership, wrappedMembership,
       (WellSorted.bareCollectionElementType?_eq_some_iff rule collectionType
@@ -3798,7 +3020,7 @@ theorem mem_costStaticCollectionTypingChoices_iff
             expected = mapTypeExpr (color.symbols source)
               (.base rule.category) ∧
             ∃ parameterName,
-              rule.params = [.simple parameterName
+              rule.bareParams = [.simple parameterName
                 (.collection collectionType sourceElementType)] ∧
               WellSorted.checkElementsHaveType source.costWholeLanguage
                 targetFree targetBound elements
@@ -3829,7 +3051,7 @@ theorem mem_costStaticCollectionTypingChoices_empty_iff
             expected = mapTypeExpr (color.symbols source)
               (.base rule.category) ∧
             ∃ parameterName,
-              rule.params = [.simple parameterName
+              rule.bareParams = [.simple parameterName
                 (.collection collectionType sourceElementType)]) := by
   rw [mem_costStaticCollectionTypingChoices_iff]
   simp [WellSorted.checkElementsHaveType]
@@ -3927,7 +3149,7 @@ theorem crossColorEmptyBareCollectionCandidate
       rule.category ≠
         source.theory.presentation.interactingSort.1.name)
     (parameterName : String)
-    (parameterShape : rule.params = [.simple parameterName
+    (parameterShape : rule.bareParams = [.simple parameterName
       (.collection collectionType sourceElementType)]) :
     let expected :=
       mapTypeExpr (CostStaticColor.base.symbols source)
@@ -4027,7 +3249,7 @@ theorem costStaticCollectionTypingChoice?_eq_some
           rule.label ∈ source.continuationRetyping.wrappedLabels ∧
           expected = mapTypeExpr (color.symbols source) (.base rule.category) ∧
           ∃ parameterName,
-            rule.params = [.simple parameterName
+            rule.bareParams = [.simple parameterName
               (.collection collectionType sourceElementType)] ∧
             WellSorted.checkElementsHaveType source.costWholeLanguage targetFree
               targetBound elements
@@ -4168,23 +3390,16 @@ def collectCostStaticBoundaryFibers (source : CIGSLT)
   collectCostStaticBoundaryFibersAt source color targetFree available .hole
     pattern expected
 
-/-- A finite, occurrence-indexed table of typed region boundaries.  The list
-index is the exact collector output, so there is no value to invent for an
-uncollected occurrence and no total-function fallback. -/
-inductive TypedCostRegionBoundaryTable (source : CIGSLT)
-    (color : CostStaticColor)
-    (targetFree : WellSorted.FreeTypeContext) :
-    List CostRegionOccurrence → Type where
-  | nil : TypedCostRegionBoundaryTable source color targetFree []
-  | cons {occurrence : CostRegionOccurrence}
-      {occurrences : List CostRegionOccurrence}
-      (boundary : TypedCostRegionBoundary source color targetFree)
-      (content : boundary.boundary.content = occurrence.content)
-      (tail : TypedCostRegionBoundaryTable source color targetFree occurrences) :
-      TypedCostRegionBoundaryTable source color targetFree
-        (occurrence :: occurrences)
+/-- The exact collected occurrence list specializes the shared evidence
+carrier to the existing continued Cost language and reflection profile. -/
+abbrev TypedCostRegionBoundaryTable (source : CIGSLT)
+    (color : CostStaticColor) (targetFree : WellSorted.FreeTypeContext)
+    (occurrences : List CostRegionOccurrence) :=
+  CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable source.costWholeLanguage
+    source.costWholeReflectionProfile color targetFree occurrences
 
 namespace TypedCostRegionBoundaryTable
+export CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable (nil cons)
 
 /-- A table indexed by the empty occurrence list contains no invented entry.
 This is the dependent eliminator that exposes its unique constructor to
@@ -4393,13 +3608,11 @@ theorem append_split {source : CIGSLT} {color : CostStaticColor}
 
 /-- Forget the occurrence index while retaining the finite ordered boundary
 entries. -/
-def entries {source : CIGSLT} {color : CostStaticColor}
-    {targetFree : WellSorted.FreeTypeContext} :
-    {occurrences : List CostRegionOccurrence} →
-      TypedCostRegionBoundaryTable source color targetFree occurrences →
-      List (TypedCostRegionBoundary source color targetFree)
-  | [], .nil => []
-  | _ :: _, .cons boundary _ tail => boundary :: tail.entries
+abbrev entries {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {occurrences : List CostRegionOccurrence}
+    (table : TypedCostRegionBoundaryTable source color targetFree occurrences) :=
+  CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable.entries table
 
 /-- Reindexing changes only the type-level collector expression, never the
 finite entries. -/
@@ -4420,11 +3633,8 @@ theorem entries_length {source : CIGSLT} {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     {occurrences : List CostRegionOccurrence}
     (table : TypedCostRegionBoundaryTable source color targetFree occurrences) :
-    table.entries.length = occurrences.length := by
-  induction table with
-  | nil => rfl
-  | cons boundary content tail inductionHypothesis =>
-      simp [entries, inductionHypothesis]
+    table.entries.length = occurrences.length  :=
+  CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable.entries_length table
 
 /-- Boundary payloads agree pointwise with the exact occurrence list. -/
 theorem entries_content {source : CIGSLT} {color : CostStaticColor}
@@ -4432,11 +3642,8 @@ theorem entries_content {source : CIGSLT} {color : CostStaticColor}
     {occurrences : List CostRegionOccurrence}
     (table : TypedCostRegionBoundaryTable source color targetFree occurrences) :
     table.entries.map (fun boundary => boundary.boundary.content) =
-      occurrences.map CostRegionOccurrence.content := by
-  induction table with
-  | nil => rfl
-  | cons boundary content tail inductionHypothesis =>
-      simp [entries, content, inductionHypothesis]
+      occurrences.map CostRegionOccurrence.content  :=
+  CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable.entries_content table
 
 /-- Every finite typed entry is aligned with an actual collected occurrence.
 The witness retains occurrence identity; equal raw contents alone never
@@ -4472,6 +3679,19 @@ theorem entries_append {source : CIGSLT} {color : CostStaticColor}
   | nil => rfl
   | cons boundary content tail inductionHypothesis =>
       simp [append, entries, inductionHypothesis]
+
+/-- A membership observer of a concatenated table can be restricted to
+each segment. The ordered entry list is retained by `entries_append`. -/
+theorem entries_append_subset_iff {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {left right : List CostRegionOccurrence}
+    (leftTable : TypedCostRegionBoundaryTable source color targetFree left)
+    (rightTable : TypedCostRegionBoundaryTable source color targetFree right)
+    {entries : List (TypedCostRegionBoundary source color targetFree)} :
+    (append leftTable rightTable).entries ⊆ entries ↔
+      leftTable.entries ⊆ entries ∧ rightTable.entries ⊆ entries := by
+  rw [entries_append]
+  exact List.append_subset
 
 /-- Splitting a table partitions its entries without changing their order. -/
 theorem entries_split {source : CIGSLT} {color : CostStaticColor}
@@ -4520,7 +3740,7 @@ def resolve {source : CIGSLT} {color : CostStaticColor}
       if name = costRegionBoundaryVariableName boundary.boundary then
         some boundary
       else
-        tail.resolve name
+        resolve tail name
 
 /-- Successful finite lookup always returns an actual table entry. -/
 theorem mem_entries_of_resolve_eq_some {source : CIGSLT}
@@ -4557,7 +3777,7 @@ theorem resolve_of_mem_entries {source : CIGSLT}
   induction table with
   | nil => cases membership
   | cons head content tail inductionHypothesis =>
-      simp only [entries, List.mem_cons] at membership
+      simp only [entries, CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable.entries, List.mem_cons] at membership
       rcases membership with equality | tailMembership
       · subst head
         simp [resolve]
@@ -4682,23 +3902,15 @@ The table retains stable boundary identity and source/target fibers; this
 second dependent list supplies the current open value for each entry.  It is
 therefore suitable for child-first normalization without changing boundary
 keys or reintroducing a total occurrence assignment. -/
-inductive Values (source : CIGSLT) (color : CostStaticColor)
-    (targetFree : WellSorted.FreeTypeContext) :
-    {occurrences : List CostRegionOccurrence} →
-      TypedCostRegionBoundaryTable source color targetFree occurrences → Type where
-  | nil : Values source color targetFree .nil
-  | cons {occurrence : CostRegionOccurrence}
-      {occurrences : List CostRegionOccurrence}
-      {boundary : TypedCostRegionBoundary source color targetFree}
-      {content : boundary.boundary.content = occurrence.content}
-      {tail : TypedCostRegionBoundaryTable source color targetFree occurrences}
-      (value : ReflectiveWellSorted.OpenPattern
-        source.costWholeReflectionProfile source.costWholeLanguage targetFree
-        boundary.boundary.targetSupport boundary.boundary.targetType)
-      (values : Values source color targetFree tail) :
-      Values source color targetFree (.cons boundary content tail)
+abbrev Values (source : CIGSLT) (color : CostStaticColor)
+    (targetFree : WellSorted.FreeTypeContext)
+    {occurrences : List CostRegionOccurrence}
+    (table : TypedCostRegionBoundaryTable source color targetFree occurrences) :=
+  CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable.Values source.costWholeLanguage
+    source.costWholeReflectionProfile color targetFree table
 
 namespace Values
+export CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable.Values (nil cons)
 
 /-- A successful finite value lookup retains the boundary whose stable key
 selected the value, so its typing and support indices remain available. -/
@@ -4843,7 +4055,7 @@ def sourceFreeContext {source : CIGSLT} {color : CostStaticColor}
   fun name =>
     match decodeCostRegionSourceVariableName name with
     | some sourceName =>
-        (targetFree sourceName).bind (decodeCostStaticTypeExpr source color)
+        (targetFree sourceName).bind (CostStaticTypeImage.decode source.theory color)
     | none =>
         (table.resolve name).map (fun typedBoundary =>
           typedBoundary.boundary.type)
@@ -4858,7 +4070,7 @@ theorem sourceFreeContext_sourceVariable {source : CIGSLT}
     (table : TypedCostRegionBoundaryTable source color targetFree occurrences)
     (name : String) :
     table.sourceFreeContext (costRegionSourceVariableName name) =
-      (targetFree name).bind (decodeCostStaticTypeExpr source color) := by
+      (targetFree name).bind (CostStaticTypeImage.decode source.theory color) := by
   simp [sourceFreeContext, decodeCostRegionSourceVariableName_encode]
 
 /-- Generated Cost free context after transporting a source skeleton back
@@ -4873,7 +4085,7 @@ def mappedFreeContext {source : CIGSLT} {color : CostStaticColor}
     match decodeCostRegionSourceVariableName name with
     | some sourceName =>
         ((targetFree sourceName).bind
-          (decodeCostStaticTypeExpr source color)).map
+          (CostStaticTypeImage.decode source.theory color)).map
             (mapTypeExpr (color.symbols source))
     | none =>
         (table.resolve name).map (fun typedBoundary =>
@@ -5059,8 +4271,7 @@ theorem sourceFreeContext_eq_retag_of_entries_eq_nil {source : CIGSLT}
             WellSorted.FreeTypeContext.map, decoded, lookup]
       | some type =>
           simp [sourceFreeContext, retagCostRegionFreeContext,
-            WellSorted.FreeTypeContext.map, decoded, lookup,
-            decodeCostStaticTypeExpr_mapTypeExpr]
+            WellSorted.FreeTypeContext.map, decoded, lookup]
 
 /-- Every finite boundary entry is assigned exactly its decoded source type
 in the source context used to type the static skeleton. -/
@@ -5271,6 +4482,32 @@ theorem certify?_split_of_append_eq_some {source : CIGSLT}
           subst table
           simp
 
+/-- The entry returned by a singleton table is the exact certificate
+accepted for that occurrence and both of its supplied target indices. -/
+theorem certify?_singleton_entry {source : CIGSLT}
+    {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
+    {occurrence : CostRegionOccurrence}
+    {targetSupport : List TypeExpr} {targetType : TypeExpr}
+    {table : TypedCostRegionBoundaryTable source color targetFree [occurrence]}
+    (certified : certify? (source := source) (color := color)
+      (targetFree := targetFree) (.cons targetSupport targetType .nil) = some table)
+    {boundary : TypedCostRegionBoundary source color targetFree}
+    (membership : boundary ∈ table.entries) :
+    ∃ head, certifyCostRegionBoundary? source color targetFree
+        targetSupport targetType occurrence.content = some head ∧
+      head.typed = boundary := by
+  cases headResult : certifyCostRegionBoundary? source color targetFree
+      targetSupport targetType occurrence.content with
+  | none =>
+      simp [certify?, headResult] at certified
+  | some head =>
+      simp [certify?, headResult] at certified
+      cases certified
+      refine ⟨head, rfl, ?_⟩
+      simp only [entries, CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable.entries,
+        List.mem_cons, List.not_mem_nil, or_false] at membership
+      exact membership.symm
+
 /-- Every entry of a successfully certified singleton fiber recovers the
 exact source binder context whose static image was observed. -/
 theorem certify?_singleton_sourceSupport_eq {source : CIGSLT}
@@ -5286,17 +4523,8 @@ theorem certify?_singleton_sourceSupport_eq {source : CIGSLT}
     (boundary : TypedCostRegionBoundary source color targetFree)
     (membership : boundary ∈ table.entries) :
     boundary.boundary.support = availableSource := by
-  cases headResult : certifyCostRegionBoundary? source color targetFree
-      (availableSource.map (mapTypeExpr (color.symbols source))) targetType
-        occurrence.content with
-  | none =>
-      simp [certify?, headResult] at certified
-  | some head =>
-      simp [certify?, headResult] at certified
-      cases certified
-      simp only [entries, List.mem_cons, List.not_mem_nil, or_false] at membership
-      subst boundary
-      exact certifyCostRegionBoundary?_sourceSupport_eq headResult
+  obtain ⟨_, observed, rfl⟩ := certify?_singleton_entry certified membership
+  exact certifyCostRegionBoundary?_sourceSupport_eq observed
 
 /-- Every entry of a successfully certified singleton retains the exact
 observed target binder context, including positions outside the selected
@@ -5312,16 +4540,8 @@ theorem certify?_singleton_targetSupport_eq {source : CIGSLT}
     (boundary : TypedCostRegionBoundary source color targetFree)
     (membership : boundary ∈ table.entries) :
     boundary.boundary.targetSupport = targetSupport := by
-  cases headResult : certifyCostRegionBoundary? source color targetFree
-      targetSupport targetType occurrence.content with
-  | none =>
-      simp [certify?, headResult] at certified
-  | some head =>
-      simp [certify?, headResult] at certified
-      cases certified
-      simp only [entries, List.mem_cons, List.not_mem_nil, or_false] at membership
-      subst boundary
-      exact head.targetSupport_eq
+  obtain ⟨head, _, rfl⟩ := certify?_singleton_entry certified membership
+  exact head.targetSupport_eq
 
 /-- Every entry of a successfully certified singleton fiber at a mapped
 target type recovers the exact source type. -/
@@ -5337,17 +4557,8 @@ theorem certify?_singleton_sourceType_eq {source : CIGSLT}
     (boundary : TypedCostRegionBoundary source color targetFree)
     (membership : boundary ∈ table.entries) :
     boundary.boundary.type = sourceType := by
-  cases headResult : certifyCostRegionBoundary? source color targetFree
-      targetSupport (mapTypeExpr (color.symbols source) sourceType)
-        occurrence.content with
-  | none =>
-      simp [certify?, headResult] at certified
-  | some head =>
-      simp [certify?, headResult] at certified
-      cases certified
-      simp only [entries, List.mem_cons, List.not_mem_nil, or_false] at membership
-      subst boundary
-      exact certifyCostRegionBoundary?_sourceType_eq headResult
+  obtain ⟨_, observed, rfl⟩ := certify?_singleton_entry certified membership
+  exact certifyCostRegionBoundary?_sourceType_eq observed
 
 /-- Every successful finite certification table is coherently contained in
 the selected static type and binder-support fiber. -/
@@ -5381,7 +4592,7 @@ theorem certify?_fiberCoherent {source : CIGSLT}
               have tailCoherent := inductionHypothesis tailResult
               constructor
               intro entry membership
-              simp only [entries, List.mem_cons] at membership
+              simp only [entries, CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable.entries, List.mem_cons] at membership
               rcases membership with rfl | membership
               · exact (certifyCostRegionBoundary?_typeMap headResult).trans
                   boundary.targetType_eq.symm
@@ -5561,6 +4772,22 @@ theorem restorationAssignment_boundaryVariable {source : CIGSLT}
   simp [restorationAssignment, decodeCostRegionSourceVariableName_boundary,
     table.resolve_of_mem_entries boundary membership]
 
+theorem restorationAssignment_openPatternWellSorted
+    {source : CIGSLT} {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
+    {occurrences : List CostRegionOccurrence}
+    (table : TypedCostRegionBoundaryTable source color targetFree occurrences)
+    {name : String} {type : TypeExpr} (lookup : table.mappedFreeContext name = some type) :
+    ReflectiveWellSorted.OpenPatternWellSorted source.costWholeReflectionProfile
+      source.costWholeLanguage targetFree (table.restorationSupport name)
+      type (table.restorationAssignment name) := by
+  refine costRestoration_openPatternWellSorted source color table.resolve lookup ?_ ?_
+  · intro sourceName decoded
+    simp [restorationAssignment, decoded]
+  · intro boundary decoded observed
+    simpa only [restorationAssignment, decoded, observed,
+      CostRegionBoundaryEvidence.TypedCostRegionBoundary.openPattern_pattern] using
+      (CostRegionBoundaryEvidence.TypedCostRegionBoundary.openPattern boundary).2
+
 /-- The finite resolver is a typed supported assignment in the generated
 Cost language.  Every accepted boundary obtains its proof from the table
 entry itself, never from decoding a serialized key. -/
@@ -5571,43 +4798,7 @@ def supportedAssignment {source : CIGSLT} {color : CostStaticColor}
     WellSorted.SupportedAssignment source.costWholeLanguage
       table.mappedFreeContext targetFree table.restorationSupport where
   assignment := table.restorationAssignment
-  typed := by
-    intro name type lookup
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        cases targetLookup : targetFree sourceName with
-        | none =>
-            simp [mappedFreeContext, decodedName, targetLookup] at lookup
-        | some targetType =>
-            cases decodedType :
-                decodeCostStaticTypeExpr source color targetType with
-            | none =>
-                simp [mappedFreeContext, decodedName, targetLookup,
-                  decodedType] at lookup
-            | some sourceType =>
-                have encodedType :
-                    mapTypeExpr (color.symbols source) sourceType = targetType :=
-                  mapTypeExpr_decodeCostStaticTypeExpr source color decodedType
-                have mappedType :
-                    mapTypeExpr (color.symbols source) sourceType = type := by
-                  simpa [mappedFreeContext, decodedName, targetLookup,
-                    decodedType] using lookup
-                have targetTypeEquality : targetType = type :=
-                  encodedType.symm.trans mappedType
-                have targetLookup' : targetFree sourceName = some type := by
-                  simpa [targetTypeEquality] using targetLookup
-                simpa [restorationSupport, restorationAssignment,
-                  decodedName] using
-                    (WellSorted.HasType.fvar (bound := []) targetLookup')
-    | none =>
-        cases resolved : table.resolve name with
-        | none =>
-            simp [mappedFreeContext, decodedName, resolved] at lookup
-        | some typedBoundary =>
-            have targetType : typedBoundary.boundary.targetType = type := by
-              simpa [mappedFreeContext, decodedName, resolved] using lookup
-            simpa [restorationSupport, restorationAssignment, decodedName,
-              resolved, targetType] using typedBoundary.contentTyped
+  typed lookup := (table.restorationAssignment_openPatternWellSorted lookup).1.1
 
 /-- The finite resolver maps every admitted name to a complete open object,
 including locally nameless metadata and reflective quotation safety. -/
@@ -5619,53 +4810,9 @@ def supportedOpenAssignment {source : CIGSLT} {color : CostStaticColor}
       source.costWholeLanguage
       table.mappedFreeContext targetFree table.restorationSupport where
   toSupportedAssignment := table.supportedAssignment
-  canonicalBinderMetadata := by
-    intro name type lookup
-    change (table.restorationAssignment name).hasCanonicalBinderMetadata = true
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        simp only [restorationAssignment, decodedName]
-        rfl
-    | none =>
-        cases resolved : table.resolve name with
-        | none =>
-            simp [mappedFreeContext, decodedName, resolved] at lookup
-        | some typedBoundary =>
-            simpa [restorationAssignment, decodedName, resolved] using
-              typedBoundary.contentCanonicalBinderMetadata
-  objectPattern := by
-    intro name type lookup
-    change WellSorted.isObjectPattern (table.restorationAssignment name) = true
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        simp only [restorationAssignment, decodedName]
-        rfl
-    | none =>
-        cases resolved : table.resolve name with
-        | none =>
-            simp [mappedFreeContext, decodedName, resolved] at lookup
-        | some typedBoundary =>
-            simpa [restorationAssignment, decodedName, resolved] using
-              typedBoundary.contentObjectPattern
-  reflectiveScopeSafe := by
-    intro name type lookup
-    change ReflectiveWellSorted.ReflectiveScopeSafeAt
-      source.costWholeReflectionProfile
-      (table.restorationSupport name).length
-      (table.restorationAssignment name)
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        intro presentation membership
-        simp only [restorationSupport, restorationAssignment, decodedName,
-          List.length_nil]
-        rfl
-    | none =>
-        cases resolved : table.resolve name with
-        | none =>
-            simp [mappedFreeContext, decodedName, resolved] at lookup
-        | some typedBoundary =>
-            simpa [restorationSupport, restorationAssignment, decodedName,
-              resolved] using typedBoundary.contentReflectiveScopeSafe
+  canonicalBinderMetadata lookup := (table.restorationAssignment_openPatternWellSorted lookup).1.2.1
+  objectPattern lookup := (table.restorationAssignment_openPatternWellSorted lookup).1.2.2.1
+  reflectiveScopeSafe lookup := (table.restorationAssignment_openPatternWellSorted lookup).2
 
 namespace Values
 
@@ -5686,6 +4833,23 @@ def assignment {source : CIGSLT} {color : CostStaticColor}
         | some resolved => resolved.2.1
         | none => .fvar name
 
+theorem assignment_openPatternWellSorted
+    {source : CIGSLT} {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
+    {occurrences : List CostRegionOccurrence}
+    (table : TypedCostRegionBoundaryTable source color targetFree occurrences)
+    (values : Values source color targetFree table)
+    {name : String} {type : TypeExpr} (lookup : table.mappedFreeContext name = some type) :
+    ReflectiveWellSorted.OpenPatternWellSorted source.costWholeReflectionProfile
+      source.costWholeLanguage targetFree (table.restorationSupport name)
+      type (values.assignment table name) := by
+  refine costRestoration_openPatternWellSorted source color table.resolve lookup ?_ ?_
+  · intro sourceName decoded
+    simp [assignment, decoded]
+  · intro boundary decoded observed
+    have selected := (values.resolve_boundary table name).trans observed
+    obtain ⟨⟨selectedBoundary, value⟩, read, rfl⟩ := Option.map_eq_some_iff.mp selected
+    simpa only [assignment, decoded, read] using value.2
+
 /-- Finite replacement values form a supported assignment in exactly the
 same domain and support map as their stable boundary table. -/
 def supportedAssignment {source : CIGSLT} {color : CostStaticColor}
@@ -5696,50 +4860,7 @@ def supportedAssignment {source : CIGSLT} {color : CostStaticColor}
     WellSorted.SupportedAssignment source.costWholeLanguage
       table.mappedFreeContext targetFree table.restorationSupport where
   assignment := values.assignment table
-  typed := by
-    intro name type lookup
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        cases targetLookup : targetFree sourceName with
-        | none =>
-            simp [mappedFreeContext, decodedName, targetLookup] at lookup
-        | some targetType =>
-            cases decodedType :
-                decodeCostStaticTypeExpr source color targetType with
-            | none =>
-                simp [mappedFreeContext, decodedName, targetLookup,
-                  decodedType] at lookup
-            | some sourceType =>
-                have encodedType :
-                    mapTypeExpr (color.symbols source) sourceType = targetType :=
-                  mapTypeExpr_decodeCostStaticTypeExpr source color decodedType
-                have mappedType :
-                    mapTypeExpr (color.symbols source) sourceType = type := by
-                  simpa [mappedFreeContext, decodedName, targetLookup,
-                    decodedType] using lookup
-                have targetTypeEquality : targetType = type :=
-                  encodedType.symm.trans mappedType
-                have targetLookup' : targetFree sourceName = some type := by
-                  simpa [targetTypeEquality] using targetLookup
-                simpa [assignment, restorationSupport, decodedName] using
-                  (WellSorted.HasType.fvar (bound := []) targetLookup')
-    | none =>
-        cases valueResolved : values.resolve table name with
-        | none =>
-            have tableResolved : table.resolve name = none := by
-              have agrees := values.resolve_boundary table name
-              rw [valueResolved] at agrees
-              simpa using agrees.symm
-            simp [mappedFreeContext, decodedName, tableResolved] at lookup
-        | some resolved =>
-            have tableResolved : table.resolve name = some resolved.1 := by
-              have agrees := values.resolve_boundary table name
-              rw [valueResolved] at agrees
-              simpa using agrees.symm
-            have targetType : resolved.1.boundary.targetType = type := by
-              simpa [mappedFreeContext, decodedName, tableResolved] using lookup
-            simpa [assignment, restorationSupport, decodedName, valueResolved,
-              tableResolved, targetType] using resolved.2.2.1.1
+  typed lookup := (assignment_openPatternWellSorted table values lookup).1.1
 
 /-- The finite replacement vector contains complete open values, so its
 supported assignment also preserves object syntax, binder metadata, and
@@ -5753,67 +4874,9 @@ def supportedOpenAssignment {source : CIGSLT} {color : CostStaticColor}
       source.costWholeLanguage
       table.mappedFreeContext targetFree table.restorationSupport where
   toSupportedAssignment := values.supportedAssignment table
-  canonicalBinderMetadata := by
-    intro name type lookup
-    change (values.assignment table name).hasCanonicalBinderMetadata = true
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        simp only [assignment, decodedName]
-        rfl
-    | none =>
-        cases valueResolved : values.resolve table name with
-        | none =>
-            have tableResolved : table.resolve name = none := by
-              have agrees := values.resolve_boundary table name
-              rw [valueResolved] at agrees
-              simpa using agrees.symm
-            simp [mappedFreeContext, decodedName, tableResolved] at lookup
-        | some resolved =>
-            simpa [assignment, decodedName, valueResolved] using
-              resolved.2.2.1.2.1
-  objectPattern := by
-    intro name type lookup
-    change WellSorted.isObjectPattern (values.assignment table name) = true
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        simp only [assignment, decodedName]
-        rfl
-    | none =>
-        cases valueResolved : values.resolve table name with
-        | none =>
-            have tableResolved : table.resolve name = none := by
-              have agrees := values.resolve_boundary table name
-              rw [valueResolved] at agrees
-              simpa using agrees.symm
-            simp [mappedFreeContext, decodedName, tableResolved] at lookup
-        | some resolved =>
-            simpa [assignment, decodedName, valueResolved] using
-              resolved.2.2.1.2.2.1
-  reflectiveScopeSafe := by
-    intro name type lookup
-    change ReflectiveWellSorted.ReflectiveScopeSafeAt
-      source.costWholeReflectionProfile
-      (table.restorationSupport name).length (values.assignment table name)
-    cases decodedName : decodeCostRegionSourceVariableName name with
-    | some sourceName =>
-        intro presentation membership
-        simp only [restorationSupport, assignment, decodedName, List.length_nil]
-        rfl
-    | none =>
-        cases valueResolved : values.resolve table name with
-        | none =>
-            have tableResolved : table.resolve name = none := by
-              have agrees := values.resolve_boundary table name
-              rw [valueResolved] at agrees
-              simpa using agrees.symm
-            simp [mappedFreeContext, decodedName, tableResolved] at lookup
-        | some resolved =>
-            have tableResolved : table.resolve name = some resolved.1 := by
-              have agrees := values.resolve_boundary table name
-              rw [valueResolved] at agrees
-              simpa using agrees.symm
-            simpa [restorationSupport, assignment, decodedName, valueResolved,
-              tableResolved] using resolved.2.2.2
+  canonicalBinderMetadata lookup := (assignment_openPatternWellSorted table values lookup).1.2.1
+  objectPattern lookup := (assignment_openPatternWellSorted table values lookup).1.2.2.1
+  reflectiveScopeSafe lookup := (assignment_openPatternWellSorted table values lookup).2
 
 /-- Semantic agreement of a replacement-vector head and the corresponding
 original boundary value extends pointwise agreement of the tail to the whole
@@ -5843,8 +4906,8 @@ theorem supportedOpenAssignment_cons_equivalent
     (tailEquivalent :
       (values.supportedOpenAssignment tail).Equivalent
         ((Values.original tail).supportedOpenAssignment tail)) :
-    ((Values.cons value values).supportedOpenAssignment
-      (.cons boundary content tail)).Equivalent
+    (supportedOpenAssignment (.cons boundary content tail)
+      (Values.cons value values)).Equivalent
     ((Values.original (.cons boundary content tail)).supportedOpenAssignment
       (.cons boundary content tail)) := by
   intro name type lookup shift
@@ -5852,11 +4915,11 @@ theorem supportedOpenAssignment_cons_equivalent
     source.costWholeReflectionProfile defaultBasePremises
     source.costWholeLanguage
     (liftBVars 0 shift
-      ((Values.cons value values).assignment
-        (.cons boundary content tail) name))
+      (assignment (.cons boundary content tail)
+        (Values.cons value values) name))
     (liftBVars 0 shift
-      ((Values.original (.cons boundary content tail)).assignment
-        (.cons boundary content tail) name))
+      (assignment (.cons boundary content tail)
+        (Values.original (.cons boundary content tail)) name))
   cases decodedName : decodeCostRegionSourceVariableName name with
   | some sourceName =>
       simp [assignment, decodedName]
@@ -5868,7 +4931,7 @@ theorem supportedOpenAssignment_cons_equivalent
         simpa [assignment, resolve, original,
           decodeCostRegionSourceVariableName_boundary] using
           headEquivalent shift
-      · simp only [assignment, decodedName, resolve, keyEquality, if_false,
+      · simp only [assignment, decodedName, resolve, keyEquality, ite_false,
           original]
         have tailLookup : tail.mappedFreeContext name = some type := by
           simpa [TypedCostRegionBoundaryTable.mappedFreeContext,
@@ -5998,7 +5061,7 @@ theorem original_assignment {source : CIGSLT} {color : CostStaticColor}
           · simp only [assignment,
               TypedCostRegionBoundaryTable.restorationAssignment, decodedName,
               original, resolve, TypedCostRegionBoundaryTable.resolve,
-              keyEquality, if_false]
+              keyEquality, ite_false]
             simpa [assignment,
               TypedCostRegionBoundaryTable.restorationAssignment,
               decodedName] using inductionHypothesis
@@ -6517,7 +5580,6 @@ theorem abstractCostStaticApplicationFromTable_none_supportedSafe
   exact globalTable.boundaryFvar_reflectiveSupportSafeAt boundary
     globalMembership sourceSupportEquality typed.toHasType
 
-set_option backward.isDefEq.respectTransparency.types false in
 mutual
   /-- Table-native abstraction of a declaration-certified monochromatic image
   is exactly hygienic source-variable retagging, under every surrounding
@@ -6568,7 +5630,9 @@ mutual
           (collectDeclaredCostStaticBoundaryOccurrencesAt_apply source color
             outer ((color.symbols source).constructor rule.label)
               (mapPatternList (color.symbols source) arguments)) table
-        rw [abstractCostStaticRegionFromTableAt.eq_3]
+        refine (abstractCostStaticRegionFromTableAt.eq_3 source color outer
+          ((color.symbols source).constructor rule.label)
+          (mapPatternList (color.symbols source) arguments) table).trans ?_
         change abstractCostStaticApplicationFromTable source color outer
             ((color.symbols source).constructor rule.label)
             (mapPatternList (color.symbols source) arguments)
@@ -6616,7 +5680,9 @@ mutual
         change abstractCostStaticRegionFromTableAt source color outer
             (.lambda binder (mapPattern (color.symbols source) body)) table =
           .lambda binder (retagCostRegionFreeVariables body)
-        rw [abstractCostStaticRegionFromTableAt.eq_4]
+        refine (abstractCostStaticRegionFromTableAt.eq_4 source color outer
+          binder
+          (mapPattern (color.symbols source) body) table).trans ?_
         exact congrArg (Pattern.lambda binder)
           (bodyTyped.abstractCostStaticRegionFromTableAt_mapCostStatic source color
             (outer.comp (.lambda binder .hole)) table)
@@ -6626,7 +5692,9 @@ mutual
             (.multiLambda arity binders
               (mapPattern (color.symbols source) body)) table =
           .multiLambda arity binders (retagCostRegionFreeVariables body)
-        rw [abstractCostStaticRegionFromTableAt.eq_5]
+        refine (abstractCostStaticRegionFromTableAt.eq_5 source color outer
+          arity binders
+          (mapPattern (color.symbols source) body) table).trans ?_
         exact congrArg (Pattern.multiLambda arity binders)
           (bodyTyped.abstractCostStaticRegionFromTableAt_mapCostStatic source color
             (outer.comp (.multiLambda arity binders .hole)) table)
@@ -6650,7 +5718,9 @@ mutual
             (mapPattern (color.symbols source) replacement)
         let divided := TypedCostRegionBoundaryTable.split bodyOccurrences
           replacementOccurrences table
-        rw [abstractCostStaticRegionFromTableAt.eq_6]
+        refine (abstractCostStaticRegionFromTableAt.eq_6 source color outer
+          (mapPattern (color.symbols source) body)
+          (mapPattern (color.symbols source) replacement) table).trans ?_
         exact congrArg₂ Pattern.subst
           (bodyTyped.abstractCostStaticRegionFromTableAt_mapCostStatic source color
             (outer.comp (.substBody .hole
@@ -6667,7 +5737,9 @@ mutual
               (mapPatternList (color.symbols source) elements) rest) table =
           .collection collectionType (retagCostRegionFreeVariableList elements)
             (rest.map costRegionSourceVariableName)
-        rw [abstractCostStaticRegionFromTableAt.eq_7]
+        refine (abstractCostStaticRegionFromTableAt.eq_7 source color outer
+          collectionType
+          (mapPatternList (color.symbols source) elements) rest table).trans ?_
         exact congrArg
           (fun mappedElements =>
             Pattern.collection collectionType mappedElements
@@ -6682,7 +5754,9 @@ mutual
               (mapPatternList (color.symbols source) elements) rest) table =
           .collection collectionType (retagCostRegionFreeVariableList elements)
             (rest.map costRegionSourceVariableName)
-        rw [abstractCostStaticRegionFromTableAt.eq_7]
+        refine (abstractCostStaticRegionFromTableAt.eq_7 source color outer
+          collectionType
+          (mapPatternList (color.symbols source) elements) rest table).trans ?_
         exact congrArg
           (fun mappedElements =>
             Pattern.collection collectionType mappedElements
@@ -6832,7 +5906,6 @@ theorem WellSorted.HasTypeWithConstructors.abstractCostStaticRegionFromTable_map
   exact typed.abstractCostStaticRegionFromTableAt_mapCostStatic source color
     .hole _
 
-set_option backward.isDefEq.respectTransparency.types false in
 mutual
   /-- Finite abstraction followed by any resolver covering exactly the table
   entries reconstructs the original pattern.  The proof is structural and
@@ -6977,15 +6050,13 @@ mutual
         .apply constructor arguments := by
     cases decoded with
     | none =>
-        simp only [costStaticApplicationBoundaryOccurrences] at table resolves
         cases table with
         | cons boundary content tail =>
             cases tail
             have resolved : resolveBoundary
                 (costRegionBoundaryVariableName boundary.boundary) =
                   some boundary.boundary.content :=
-              resolves boundary (by
-                simp [TypedCostRegionBoundaryTable.entries])
+              resolves boundary (List.mem_cons_self)
             simp only [abstractCostStaticApplicationFromTable]
             change restoreCostStaticSkeleton color resolveBoundary
                 (.fvar (costRegionBoundaryVariableName boundary.boundary)) =
@@ -6994,7 +6065,6 @@ mutual
               decodeCostRegionSourceVariableName_boundary, resolved]
             exact content
     | some sourceConstructor =>
-        simp only [costStaticApplicationBoundaryOccurrences] at table resolves
         have argumentsResult :=
           restore_abstractCostStaticApplyRegionFromTable_of_resolves source color
             outer constructor [] arguments table resolveBoundary resolves
@@ -7392,21 +6462,21 @@ theorem decode_renderDeclaredCostConstructor_of_static
       cases color with
       | base =>
           exact ⟨sourceConstructor.1.label, by
-            simpa [CIGSLT.renderDeclaredCostConstructor,
+            simpa [CIGSLT.renderDeclaredCostConstructor, ContinuationDecorationProfile.renderDeclaredCostConstructor,
               CIGSLT.renderGeneratedCostConstructor,
               CostConstructor.render, CostStaticColor.constructorTag,
               costBaseConstructorName] using
                 decodeCostStaticConstructor_append .base
                   sourceConstructor.1.label⟩
       | wrapped =>
-          simp only [CIGSLT.declaredCostConstructorRole] at role
+          simp only [CIGSLT.declaredCostConstructorRole, ContinuationDecorationProfile.declaredCostConstructorRole] at role
           split at role <;> cases role
   | wrapped sourceConstructor =>
       cases color with
       | base => cases role
       | wrapped =>
           exact ⟨sourceConstructor.1.label, by
-            simpa [CIGSLT.renderDeclaredCostConstructor,
+            simpa [CIGSLT.renderDeclaredCostConstructor, ContinuationDecorationProfile.renderDeclaredCostConstructor,
               CIGSLT.renderGeneratedCostConstructor,
               CostConstructor.render, CostStaticColor.constructorTag,
               costWrappedConstructorName] using
@@ -7431,155 +6501,75 @@ theorem exists_decodeDeclaredCostStaticConstructor_of_static
     source.decodeDeclaredCostConstructor_render, role, decoded]
 
 /-- Exact authored preimage of one constructor in a selected static Cost
-fiber.  The parameter profile is retained as a `TermParam` map, so binder and
+fiber: the preimage record of the two-slot profile of a continued theory.
+The parameter profile is retained as a `TermParam` map, so binder and
 collection representation are not erased to result types during inversion. -/
-structure CostStaticConstructorPreimage (source : CIGSLT)
+abbrev CostStaticConstructorPreimage (source : CIGSLT)
     (color : CostStaticColor)
-    (constructor : source.DeclaredCostConstructor) where
-  sourceConstructor : AuthoredConstructor
-    source.theory.presentation.presentation
-  wrapped : sourceConstructor ∈
-    source.continuationRetyping.wrappedConstructors
-  labelMap :
-    (source.materializeDeclaredCostConstructor constructor).label =
-      (color.symbols source).constructor sourceConstructor.1.label
-  categoryMap :
-    (source.materializeDeclaredCostConstructor constructor).category =
-      (color.symbols source).sort sourceConstructor.1.category
-  parametersMap :
-    (source.materializeDeclaredCostConstructor constructor).params =
-      sourceConstructor.1.params.map (mapTermParam (color.symbols source))
+    (constructor : source.DeclaredCostConstructor) :=
+  (ContinuationDecorationProfile.ofRetypingPlan
+    source.continuationRetyping).StaticConstructorPreimage color constructor
 
-/-- The intrinsic generated constructor determines its authored static
-preimage uniquely.  The proof uses validated source-label uniqueness and the
-injectivity of the selected Cost namespace; no second constructor table is
-consulted. -/
-theorem CostStaticConstructorPreimage.eq
-    {source : CIGSLT} {color : CostStaticColor}
+namespace CostStaticConstructorPreimage
+
+theorem wrapped {source : CIGSLT} {color : CostStaticColor}
     {constructor : source.DeclaredCostConstructor}
-    (left right : CostStaticConstructorPreimage source color constructor) :
-    left = right := by
-  have sourceConstructorEquality :
-      left.sourceConstructor = right.sourceConstructor := by
-    apply ContinuationRetypingPlan.authoredConstructorLabel_injective
-      source.theory.presentation.presentation
-    have mappedLabelEquality :
-        (color.symbols source).constructor left.sourceConstructor.1.label =
-          (color.symbols source).constructor right.sourceConstructor.1.label :=
-      left.labelMap.symm.trans right.labelMap
-    cases color with
-    | base =>
-        exact costBaseConstructorName_injective mappedLabelEquality
-    | wrapped =>
-        exact costWrappedConstructorName_injective mappedLabelEquality
-  cases left
-  cases right
-  cases sourceConstructorEquality
-  rfl
+    (preimage : CostStaticConstructorPreimage source color constructor) :
+    preimage.sourceConstructor ∈
+      source.continuationRetyping.wrappedConstructors :=
+  ContinuationDecorationProfile.StaticConstructorPreimage.wrapped preimage
 
-instance {source : CIGSLT} {color : CostStaticColor}
-    {constructor : source.DeclaredCostConstructor} :
-    Subsingleton (CostStaticConstructorPreimage source color constructor) :=
-  ⟨CostStaticConstructorPreimage.eq⟩
+theorem labelMap {source : CIGSLT} {color : CostStaticColor}
+    {constructor : source.DeclaredCostConstructor}
+    (preimage : CostStaticConstructorPreimage source color constructor) :
+    (source.materializeDeclaredCostConstructor constructor).label =
+      (color.symbols source).constructor preimage.sourceConstructor.1.label :=
+  ContinuationDecorationProfile.StaticConstructorPreimage.labelMap preimage
+
+theorem categoryMap {source : CIGSLT} {color : CostStaticColor}
+    {constructor : source.DeclaredCostConstructor}
+    (preimage : CostStaticConstructorPreimage source color constructor) :
+    (source.materializeDeclaredCostConstructor constructor).category =
+      (color.symbols source).sort preimage.sourceConstructor.1.category :=
+  ContinuationDecorationProfile.StaticConstructorPreimage.categoryMap preimage
+
+theorem parametersMap {source : CIGSLT} {color : CostStaticColor}
+    {constructor : source.DeclaredCostConstructor}
+    (preimage : CostStaticConstructorPreimage source color constructor) :
+    (source.materializeDeclaredCostConstructor constructor).params =
+      preimage.sourceConstructor.1.params.map
+        (mapTermParam (color.symbols source)) :=
+  ContinuationDecorationProfile.StaticConstructorPreimage.parametersMap preimage
+
+theorem algebraMap {source : CIGSLT} {color : CostStaticColor}
+    {constructor : source.DeclaredCostConstructor}
+    (preimage : CostStaticConstructorPreimage source color constructor) :
+    (source.materializeDeclaredCostConstructor constructor).algebra? =
+      preimage.sourceConstructor.1.algebra?.map
+        (StructuralMorphism.mapCollectionAlgebra
+          (color.symbols source).constructor) :=
+  ContinuationDecorationProfile.StaticConstructorPreimage.algebraMap preimage
+
+theorem usesBareCollection_iff {source : CIGSLT} {color : CostStaticColor}
+    {constructor : source.DeclaredCostConstructor}
+    (preimage : CostStaticConstructorPreimage source color constructor) :
+    WellSorted.UsesBareCollection
+        (source.materializeDeclaredCostConstructor constructor) ↔
+      WellSorted.UsesBareCollection preimage.sourceConstructor.1 :=
+  ContinuationDecorationProfile.StaticConstructorPreimage.usesBareCollection_iff preimage
+
+end CostStaticConstructorPreimage
 
 /-- Static role classification computes the complete authored constructor
 preimage.  Base principals and apparatus constructors cannot enter this
-result; the base proof uses the exact hereditary non-principal membership. -/
+result. -/
 def costStaticConstructorPreimage (source : CIGSLT)
     (color : CostStaticColor)
     (constructor : source.DeclaredCostConstructor)
     (role : source.declaredCostConstructorRole constructor = .static color) :
-    CostStaticConstructorPreimage source color constructor := by
-  rcases constructor with ⟨generated, declared⟩
-  cases generated with
-  | base sourceConstructor =>
-      cases color with
-      | base =>
-          have wrapped := source.mem_wrappedConstructors_of_base_static
-            sourceConstructor role
-          have wrappedLabel : sourceConstructor.1.label ∈
-              source.continuationRetyping.wrappedLabels :=
-            (source.continuationRetyping.mem_wrappedLabels_iff
-              sourceConstructor).2 wrapped
-          refine
-            { sourceConstructor := sourceConstructor
-              wrapped := wrapped
-              labelMap := rfl
-              categoryMap := rfl
-              parametersMap := ?_ }
-          exact costBaseConstructor_params_eq_map_of_mem_wrappedLabels source
-            sourceConstructor.1 sourceConstructor.2 wrappedLabel
-      | wrapped =>
-          simp only [CIGSLT.declaredCostConstructorRole] at role
-          split at role <;> cases role
-  | wrapped sourceConstructor =>
-      cases color with
-      | base => cases role
-      | wrapped =>
-          refine
-            { sourceConstructor := sourceConstructor
-              wrapped := declared
-              labelMap := rfl
-              categoryMap := ?_
-              parametersMap := ?_ }
-          · simp [CIGSLT.materializeDeclaredCostConstructor,
-              costWrappedConstructor, CostStaticColor.symbols,
-              costWrappedStaticSymbols]
-          · simp [CIGSLT.materializeDeclaredCostConstructor,
-              costWrappedConstructor, CostStaticColor.symbols]
-  | apparatus kind => cases role
-
-/-- Static decoding reflects the bare-collection representation back to the
-exact authored declaration.  This keeps collection typing choices rooted in
-the source `LanguageDef`, even though the compact target syntax omits the
-constructor label. -/
-theorem CostStaticConstructorPreimage.source_usesBareCollection
-    {source : CIGSLT} {color : CostStaticColor}
-    {constructor : source.DeclaredCostConstructor}
-    (preimage : CostStaticConstructorPreimage source color constructor)
-    (role : source.declaredCostConstructorRole constructor = .static color)
-    (bare : WellSorted.UsesBareCollection
-      (source.materializeDeclaredCostConstructor constructor)) :
-    WellSorted.UsesBareCollection preimage.sourceConstructor.1 := by
-  have preimageEquality : preimage =
-      costStaticConstructorPreimage source color constructor role :=
-    Subsingleton.elim _ _
-  subst preimage
-  rcases constructor with ⟨generated, declared⟩
-  cases generated with
-  | base authored =>
-      cases color with
-      | base =>
-          simpa [costStaticConstructorPreimage] using
-            (usesBareCollection_costBaseConstructor_iff source.cut
-              authored.1).mp bare
-      | wrapped =>
-          simp only [CIGSLT.declaredCostConstructorRole] at role
-          split at role <;> cases role
-  | wrapped authored =>
-      cases color with
-      | base => cases role
-      | wrapped =>
-          simpa [costStaticConstructorPreimage] using
-            (usesBareCollection_costWrappedConstructor_iff authored.1).mp bare
-  | apparatus kind =>
-      simp [CIGSLT.declaredCostConstructorRole] at role
-
-/-- Mapping an authored static declaration preserves the bare-collection
-representation in the forward direction as well. -/
-theorem CostStaticConstructorPreimage.target_usesBareCollection
-    {source : CIGSLT} {color : CostStaticColor}
-    {constructor : source.DeclaredCostConstructor}
-    (preimage : CostStaticConstructorPreimage source color constructor)
-    (bare : WellSorted.UsesBareCollection preimage.sourceConstructor.1) :
-    WellSorted.UsesBareCollection
-      (source.materializeDeclaredCostConstructor constructor) := by
-  rcases bare with ⟨parameterName, collectionType, sourceElementType,
-    sourceShape⟩
-  refine ⟨parameterName, collectionType,
-    mapTypeExpr (color.symbols source) sourceElementType, ?_⟩
-  rw [preimage.parametersMap, sourceShape]
-  simp [mapTermParam, mapTypeExpr]
+    CostStaticConstructorPreimage source color constructor :=
+  ContinuationDecorationProfile.staticConstructorPreimage (cut := source.cut)
+    [] [] color constructor role
 
 /-- A declaration accepted by the static decoder has the exact authored
 preimage computed by the intrinsic Cost constructor classification.  This is
@@ -7631,7 +6621,9 @@ inductive CostRegionBoundaryRole (parentColor : CostStaticColor) where
   | static
   | interactionPrincipal
   | apparatus (kind : CostApparatusConstructor)
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CostRegionBoundaryRole
 
 namespace CostRegionBoundaryRole
 
@@ -7667,18 +6659,8 @@ theorem CIGSLT.renderDeclaredCostConstructor_eq_of_decode
     (constructor : source.DeclaredCostConstructor)
     (decoded : source.decodeDeclaredCostConstructor wireName =
       some constructor) :
-    source.renderDeclaredCostConstructor constructor = wireName := by
-  unfold CIGSLT.decodeDeclaredCostConstructor at decoded
-  generalize source.declaredCostConstructors = constructors at decoded
-  induction constructors with
-  | nil => simp [CIGSLT.resolveDeclaredCostConstructor] at decoded
-  | cons head tail inductionHypothesis =>
-      simp only [CIGSLT.resolveDeclaredCostConstructor] at decoded
-      split at decoded
-      · rename_i rendered
-        cases Option.some.inj decoded
-        exact rendered
-      · exact inductionHypothesis decoded
+    source.renderDeclaredCostConstructor constructor = wireName :=
+  (source.decodeDeclaredCostConstructor_eq_some_iff wireName constructor).mp decoded
 
 /-- A generated declaration is determined by its validated wire label.
 This is the proof-facing inverse to intrinsic constructor decoding: later
@@ -7735,9 +6717,10 @@ theorem CIGSLT.exists_static_role_of_materialize_usesBareCollection
   | apparatus kind =>
       rcases bare with ⟨parameterName, collectionType, elementType, shape⟩
       cases kind <;>
-        simp [CIGSLT.materializeDeclaredCostConstructor,
+        simp [CIGSLT.materializeDeclaredCostConstructor, ContinuationDecorationProfile.materializeDeclaredCostConstructor,
           CostApparatusConstructor.grammarRule,
           costSignatureUnitConstructor, costSignatureProductConstructor,
+          costKeyLeafConstructor, costKeyBranchConstructor, costSignatureCommitConstructor,
           costSignedConstructor, costTokenStackEmptyConstructor,
           costTokenStackConsConstructor, costFundingConstructor,
           costContactConstructor] at shape
@@ -7753,7 +6736,7 @@ theorem exists_costStaticCollectionTypingChoice?_of_typed_bare
     (rule : GrammarRule) (parameterName : String)
     (targetElementType : TypeExpr)
     (membership : rule ∈ source.costWholeLanguage.terms)
-    (parameterShape : rule.params =
+    (parameterShape : rule.bareParams =
       [.simple parameterName
         (.collection collectionType targetElementType)])
     (elementsTyped : WellSorted.ElementsHaveType source.costWholeLanguage
@@ -7777,12 +6760,13 @@ theorem exists_costStaticCollectionTypingChoice?_of_typed_bare
   let preimage := costStaticConstructorPreimage source color constructor role
   have sourceBare : WellSorted.UsesBareCollection
       preimage.sourceConstructor.1 :=
-    preimage.source_usesBareCollection role targetBare
+    preimage.usesBareCollection_iff.mp targetBare
   rcases sourceBare with
     ⟨sourceParameterName, sourceCollectionType, sourceElementType,
       sourceShape⟩
   have mappedShape := preimage.parametersMap
-  rw [materializes, parameterShape, sourceShape] at mappedShape
+  rw [materializes, ((GrammarRule.bareParams_cons_iff _ _ _).mp parameterShape).2,
+    ((GrammarRule.bareParams_cons_iff _ _ _).mp sourceShape).2] at mappedShape
   have shape : sourceParameterName = parameterName ∧
       sourceCollectionType = collectionType ∧
       mapTypeExpr (color.symbols source) sourceElementType = targetElementType := by
@@ -7879,7 +6863,7 @@ theorem WellSorted.HasType.collectionData
           type = .collection collectionType elementType) ∨
       (∃ rule parameterName elementType,
         rule ∈ language.terms ∧
-          rule.params = [.simple parameterName
+          rule.bareParams = [.simple parameterName
             (.collection collectionType elementType)] ∧
           WellSorted.ElementsHaveType language free bound elements elementType ∧
           type = .base rule.category) := by
@@ -7965,7 +6949,7 @@ mutual
         (correspondence : thinning.toSourceIndex? targetIndex =
           some sourceIndex)
         (availableScope : sourceIndex <
-          (CostStaticBinderThinning.sourceContextOfTarget source color
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color
             targetAvailable).length) :
         CostStaticRegionPlan source color targetFree sourceBound targetBound
           thinning targetAvailable outer (.bvar targetIndex) sourceType
@@ -8042,7 +7026,7 @@ mutual
           (List.replicate arity domain ++ sourceBound)
           (List.replicate arity
               (mapTypeExpr (color.symbols source) domain) ++ targetBound)
-          (CostStaticBinderThinning.prependMapped arity domain thinning)
+          (CostStaticTypeThinning.prependMapped arity domain thinning)
           (List.replicate arity
               (mapTypeExpr (color.symbols source) domain) ++ sourceAvailable)
           (outer.comp (.multiLambda arity binders .hole)) body codomain) :
@@ -8181,26 +7165,36 @@ end
 are inspected through a fixed-index witness.  Matches on this witness have a
 constant motive, so compiler-generated dependent `Option.rec` terms do not
 leak into downstream agreement proofs. -/
-private inductive OptionWitness {α : Type} (result : Option α) : Type where
+inductive OptionWitness {α : Type} (result : Option α) : Type where
   | rejected (rejects : result = none) : OptionWitness result
   | accepted (value : α) (produces : result = some value) : OptionWitness result
 
-private def inspectOption {α : Type} :
+def inspectOption {α : Type} :
     (result : Option α) → OptionWitness result
   | none => .rejected rfl
   | some value => .accepted value rfl
 
-@[simp] private theorem inspectOption_eq_accepted {α : Type}
+@[simp] theorem inspectOption_eq_accepted {α : Type}
     {result : Option α} {value : α} (produces : result = some value) :
     inspectOption result = .accepted value produces := by
   subst result
   rfl
 
-@[simp] private theorem inspectOption_eq_rejected {α : Type}
+@[simp] theorem inspectOption_eq_rejected {α : Type}
     {result : Option α} (rejects : result = none) :
     inspectOption result = .rejected rejects := by
   subst result
   rfl
+
+private theorem reflectiveSpine_cons {profile : ReflectionProfile} {depth : Nat}
+    {head : Pattern} {tail : List Pattern}
+    (safe : ∀ presentation ∈ profile.presentations,
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor depth (head :: tail) = true) :
+    ReflectiveWellSorted.ReflectiveScopeSafeAt profile depth head ∧
+      (∀ presentation ∈ profile.presentations,
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor depth tail = true) := by
+  simpa only [ReflectiveWellSorted.ReflectiveScopeSafeAt, scopeSafeListAt_cons,
+    Bool.and_eq_true, forall_and] using safe
 
 /- Build the unique typed structural plan selected by the authored
 presentation and exact generated constructor identities.  Failure is
@@ -8222,7 +7216,7 @@ mutual
         | .accepted sourceIndex correspondence =>
             if lookup : sourceBound[sourceIndex]? = some sourceType then
               if availableScope : sourceIndex <
-                  (CostStaticBinderThinning.sourceContextOfTarget source color
+                  (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                     sourceAvailable).length then
                 some (.bvar sourceIndex lookup correspondence availableScope)
               else
@@ -8315,7 +7309,7 @@ mutual
                   (List.replicate arity
                       (mapTypeExpr (color.symbols source) sourceDomain) ++
                     targetBound)
-                  (CostStaticBinderThinning.prependMapped arity sourceDomain
+                  (CostStaticTypeThinning.prependMapped arity sourceDomain
                     thinning)
                   (List.replicate arity
                       (mapTypeExpr (color.symbols source) sourceDomain) ++
@@ -8554,7 +7548,7 @@ theorem exists_buildCostStaticRegionPlan?_boundaryCollection
       (targetSupport := sourceAvailable)
       (targetType := mapTypeExpr (color.symbols source) sourceType)
       (content := .collection collectionType elements rest)
-      ⟨sourceType, decodeCostStaticTypeExpr_mapTypeExpr source color sourceType⟩
+      ⟨sourceType, CostStaticTypeImage.decode_mapTypeExpr source.theory color sourceType⟩
       wellSorted
   apply Option.isSome_iff_exists.mp
   simp [buildCostStaticRegionPlan?, currentRejected, oppositeSelected,
@@ -8572,16 +7566,16 @@ theorem exists_buildCostStaticRegionPlan?_bvar
     (inside : targetIndex < available.length) :
     ∃ plan,
       buildCostStaticRegionPlan? source color targetFree
-          (CostStaticBinderThinning.sourceContextOfTarget source color
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color
             (available ++ sealed))
           (available ++ sealed)
-          (CostStaticBinderThinning.ofTargetThinning source color
+          (CostStaticTypeThinning.ofTargetThinning source.theory color
             (available ++ sealed))
           available outer (.bvar targetIndex) sourceType = some plan := by
   obtain ⟨sourceIndex, contracted, sourceLookup, sourceInside⟩ :=
-    CostStaticBinderThinning.exists_toSourceIndex?_of_lookup_map_of_lt_prefix
+    CostStaticTypeThinning.exists_toSourceIndex?_of_lookup_map_of_lt_prefix
       available sealed lookup inside
-  rw [CostStaticBinderThinning.sourceContextOfTarget_append] at sourceLookup
+  rw [CostStaticTypeThinning.sourceContextOfTarget_append] at sourceLookup
   apply Option.isSome_iff_exists.mp
   simp [buildCostStaticRegionPlan?, contracted, sourceLookup, sourceInside]
 
@@ -8596,10 +7590,10 @@ theorem exists_buildCostStaticRegionPlan?_fvar
       some (mapTypeExpr (color.symbols source) sourceType)) :
     ∃ plan,
       buildCostStaticRegionPlan? source color targetFree
-          (CostStaticBinderThinning.sourceContextOfTarget source color
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color
             targetBound)
           targetBound
-          (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+          (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
           available outer (.fvar name) sourceType = some plan := by
   apply Option.isSome_iff_exists.mp
   simp [buildCostStaticRegionPlan?, lookup]
@@ -8632,7 +7626,7 @@ theorem exists_buildCostStaticRegionPlan?_boundaryApplication
       (targetSupport := available)
       (targetType := mapTypeExpr (color.symbols source) sourceType)
       (content := .apply wireName arguments)
-      ⟨sourceType, decodeCostStaticTypeExpr_mapTypeExpr source color sourceType⟩
+      ⟨sourceType, CostStaticTypeImage.decode_mapTypeExpr source.theory color sourceType⟩
       wellSorted
   apply Option.isSome_iff_exists.mp
   simp [buildCostStaticRegionPlan?, decoded, outsideCurrent, certifies]
@@ -8656,10 +7650,10 @@ theorem exists_buildCostStaticArgumentPlan?_of_typed
               argument →
           ∃ plan,
             buildCostStaticRegionPlan? source color targetFree
-                (CostStaticBinderThinning.sourceContextOfTarget source color
+                (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                   (available ++ sealed))
                 (available ++ sealed)
-                (CostStaticBinderThinning.ofTargetThinning source color
+                (CostStaticTypeThinning.ofTargetThinning source.theory color
                   (available ++ sealed))
                 available localOuter argument sourceExpected = some plan)
     (typed : WellSorted.ArgumentsHaveTypes source.costWholeLanguage targetFree
@@ -8668,14 +7662,14 @@ theorem exists_buildCostStaticArgumentPlan?_of_typed
     (objects : WellSorted.isObjectPatternList arguments = true)
     (reflective : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true) :
     ∃ plan,
       buildCostStaticArgumentPlan? source color targetFree
-          (CostStaticBinderThinning.sourceContextOfTarget source color
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color
             (available ++ sealed))
           (available ++ sealed)
-          (CostStaticBinderThinning.ofTargetThinning source color
+          (CostStaticTypeThinning.ofTargetThinning source.theory color
             (available ++ sealed))
           available outer wireName before arguments parameters = some plan := by
   induction parameters generalizing arguments before with
@@ -8718,22 +7712,7 @@ theorem exists_buildCostStaticArgumentPlan?_of_typed
                       WellSorted.isObjectPattern argument = true ∧
                         WellSorted.isObjectPatternList arguments = true := by
                     simpa [WellSorted.isObjectPatternList] using objects
-                  have argumentReflective :
-                      ReflectiveWellSorted.ReflectiveScopeSafeAt
-                        source.costWholeReflectionProfile
-                        available.length argument := by
-                    intro presentation membership
-                    have spine := reflective presentation membership
-                    simp only [binderSafeListAt, Bool.and_eq_true] at spine
-                    exact spine.1
-                  have tailReflective : ∀ presentation ∈
-                        source.costWholeReflectionProfile.presentations,
-                      binderSafeListAt presentation.quoteConstructor
-                        available.length arguments = true := by
-                    intro presentation membership
-                    have spine := reflective presentation membership
-                    simp only [binderSafeListAt, Bool.and_eq_true] at spine
-                    exact spine.2
+                  obtain ⟨argumentReflective, tailReflective⟩ := reflectiveSpine_cons reflective
                   have argumentCoreWellSorted :
                       WellSorted.OpenPatternWellSorted source.costWholeLanguage
                         targetFree available
@@ -8807,10 +7786,10 @@ theorem exists_buildCostStaticRegionPlan?_application_of_wellSorted
               (mapTypeExpr (color.symbols source) sourceExpected) argument →
           ∃ plan,
             buildCostStaticRegionPlan? source color targetFree
-                (CostStaticBinderThinning.sourceContextOfTarget source color
+                (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                   (childAvailable ++ childSealed))
                 (childAvailable ++ childSealed)
-                (CostStaticBinderThinning.ofTargetThinning source color
+                (CostStaticTypeThinning.ofTargetThinning source.theory color
                   (childAvailable ++ childSealed))
                 childAvailable localOuter argument sourceExpected = some plan)
     (wellSorted : ReflectiveWellSorted.OpenPatternWellSorted
@@ -8819,10 +7798,10 @@ theorem exists_buildCostStaticRegionPlan?_application_of_wellSorted
         (.apply wireName arguments)) :
     ∃ plan,
       buildCostStaticRegionPlan? source color targetFree
-          (CostStaticBinderThinning.sourceContextOfTarget source color
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color
             (available ++ sealed))
           (available ++ sealed)
-          (CostStaticBinderThinning.ofTargetThinning source color
+          (CostStaticTypeThinning.ofTargetThinning source.theory color
             (available ++ sealed))
           available outer (.apply wireName arguments) sourceType = some plan := by
   have admission := wellSorted
@@ -8876,7 +7855,7 @@ theorem exists_buildCostStaticRegionPlan?_application_of_wellSorted
           intro sourceBare
           apply targetNotBare
           rw [← materializes]
-          exact preimage.target_usesBareCollection sourceBare
+          exact preimage.usesBareCollection_iff.mpr sourceBare
         have parametersEquality : rule.params =
             preimage.sourceConstructor.1.params.map
               (mapTermParam (color.symbols source)) := by
@@ -8929,17 +7908,17 @@ theorem exists_buildCostStaticRegionPlan?_application_of_wellSorted
               reflectiveAtZero
           have argumentPlanBuilt :
               buildCostStaticArgumentPlan? source color targetFree
-                  (CostStaticBinderThinning.sourceContextOfTarget source color
+                  (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                     (available ++ sealed))
                   (available ++ sealed)
-                  (CostStaticBinderThinning.ofTargetThinning source color
+                  (CostStaticTypeThinning.ofTargetThinning source.theory color
                     (available ++ sealed))
                   [] outer rule.label [] arguments
                     preimage.sourceConstructor.1.params = some argumentPlan := by
             simpa using _argumentPlanBuilt
           apply exists_buildCostStaticRegionPlan?_application constructor
             rendered current preimage sourceNotBare
-          rw [if_pos quoted]
+          rw [ite_eq_left quoted]
           exact Option.isSome_iff_exists.mpr
             ⟨argumentPlan, argumentPlanBuilt⟩
         · have sourceOrdinary : ReflectiveContextSupport.isQuoteConstructor
@@ -8968,7 +7947,7 @@ theorem exists_buildCostStaticRegionPlan?_application_of_wellSorted
               reflectiveArguments
           apply exists_buildCostStaticRegionPlan?_application constructor
             rendered current preimage sourceNotBare
-          rw [if_neg quoted]
+          rw [ite_eq_right quoted]
           exact Option.isSome_iff_exists.mpr
             ⟨argumentPlan, _argumentPlanBuilt⟩
       · exact exists_buildCostStaticRegionPlan?_boundaryApplication
@@ -9000,10 +7979,10 @@ theorem exists_buildCostStaticElementPlan?_of_typed
               (mapTypeExpr (color.symbols source) sourceElementType) element →
           ∃ plan,
             buildCostStaticRegionPlan? source color targetFree
-                (CostStaticBinderThinning.sourceContextOfTarget source color
+                (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                   (available ++ sealed))
                 (available ++ sealed)
-                (CostStaticBinderThinning.ofTargetThinning source color
+                (CostStaticTypeThinning.ofTargetThinning source.theory color
                   (available ++ sealed))
                 available localOuter element sourceElementType = some plan)
     (typed : WellSorted.ElementsHaveType source.costWholeLanguage targetFree
@@ -9013,14 +7992,14 @@ theorem exists_buildCostStaticElementPlan?_of_typed
     (objects : WellSorted.isObjectPatternList elements = true)
     (reflective : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true) :
     ∃ plan,
       buildCostStaticElementPlan? source color targetFree
-          (CostStaticBinderThinning.sourceContextOfTarget source color
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color
             (available ++ sealed))
           (available ++ sealed)
-          (CostStaticBinderThinning.ofTargetThinning source color
+          (CostStaticTypeThinning.ofTargetThinning source.theory color
             (available ++ sealed))
           available outer collectionType before elements rest
             sourceElementType = some plan := by
@@ -9038,22 +8017,7 @@ theorem exists_buildCostStaticElementPlan?_of_typed
               WellSorted.isObjectPattern element = true ∧
                 WellSorted.isObjectPatternList elements = true := by
             simpa [WellSorted.isObjectPatternList] using objects
-          have elementReflective :
-              ReflectiveWellSorted.ReflectiveScopeSafeAt
-                source.costWholeReflectionProfile
-                available.length element := by
-            intro presentation membership
-            have spine := reflective presentation membership
-            simp only [binderSafeListAt, Bool.and_eq_true] at spine
-            exact spine.1
-          have tailReflective : ∀ presentation ∈
-                source.costWholeReflectionProfile.presentations,
-              binderSafeListAt presentation.quoteConstructor available.length
-                elements = true := by
-            intro presentation membership
-            have spine := reflective presentation membership
-            simp only [binderSafeListAt, Bool.and_eq_true] at spine
-            exact spine.2
+          obtain ⟨elementReflective, tailReflective⟩ := reflectiveSpine_cons reflective
           have elementCoreWellSorted :
               WellSorted.OpenPatternWellSorted source.costWholeLanguage
                 targetFree available
@@ -9109,10 +8073,10 @@ theorem exists_buildCostStaticRegionPlan?_collection_of_selected
               (mapTypeExpr (color.symbols source) sourceExpected) element →
           ∃ plan,
             buildCostStaticRegionPlan? source color targetFree
-                (CostStaticBinderThinning.sourceContextOfTarget source color
+                (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                   (childAvailable ++ childSealed))
                 (childAvailable ++ childSealed)
-                (CostStaticBinderThinning.ofTargetThinning source color
+                (CostStaticTypeThinning.ofTargetThinning source.theory color
                   (childAvailable ++ childSealed))
                 childAvailable localOuter element sourceExpected = some plan)
     (wellSorted : ReflectiveWellSorted.OpenPatternWellSorted
@@ -9121,10 +8085,10 @@ theorem exists_buildCostStaticRegionPlan?_collection_of_selected
         (.collection collectionType elements rest)) :
     ∃ plan,
       buildCostStaticRegionPlan? source color targetFree
-          (CostStaticBinderThinning.sourceContextOfTarget source color
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color
             (available ++ sealed))
           (available ++ sealed)
-          (CostStaticBinderThinning.ofTargetThinning source color
+          (CostStaticTypeThinning.ofTargetThinning source.theory color
             (available ++ sealed))
           available outer (.collection collectionType elements rest)
             sourceType = some plan := by
@@ -9146,7 +8110,7 @@ theorem exists_buildCostStaticRegionPlan?_collection_of_selected
     exact parts.2
   have reflective : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true := by
     intro presentation membership
     simpa [binderSafeAt] using wellSorted.2 presentation membership
@@ -9181,10 +8145,10 @@ theorem exists_buildCostStaticRegionPlan?_collection_of_wellSorted
               (mapTypeExpr (color.symbols source) sourceExpected) element →
           ∃ plan,
             buildCostStaticRegionPlan? source color targetFree
-                (CostStaticBinderThinning.sourceContextOfTarget source color
+                (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                   (childAvailable ++ childSealed))
                 (childAvailable ++ childSealed)
-                (CostStaticBinderThinning.ofTargetThinning source color
+                (CostStaticTypeThinning.ofTargetThinning source.theory color
                   (childAvailable ++ childSealed))
                 childAvailable localOuter element sourceExpected = some plan)
     (wellSorted : ReflectiveWellSorted.OpenPatternWellSorted
@@ -9193,10 +8157,10 @@ theorem exists_buildCostStaticRegionPlan?_collection_of_wellSorted
         (.collection collectionType elements rest)) :
     ∃ plan,
       buildCostStaticRegionPlan? source color targetFree
-          (CostStaticBinderThinning.sourceContextOfTarget source color
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color
             (available ++ sealed))
           (available ++ sealed)
-          (CostStaticBinderThinning.ofTargetThinning source color
+          (CostStaticTypeThinning.ofTargetThinning source.theory color
             (available ++ sealed))
           available outer (.collection collectionType elements rest)
             sourceType = some plan := by
@@ -9251,10 +8215,10 @@ theorem exists_buildCostStaticRegionPlan?_of_wellSorted
         pattern) :
     ∃ plan,
       buildCostStaticRegionPlan? source color targetFree
-          (CostStaticBinderThinning.sourceContextOfTarget source color
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color
             (available ++ sealed))
           (available ++ sealed)
-          (CostStaticBinderThinning.ofTargetThinning source color
+          (CostStaticTypeThinning.ofTargetThinning source.theory color
             (available ++ sealed))
           available outer pattern sourceType = some plan := by
   induction pattern using Pattern.inductionOn generalizing available sealed
@@ -9321,12 +8285,12 @@ theorem exists_buildCostStaticRegionPlan?_of_wellSorted
                 (outer.comp (.lambda binder .hole)) codomain bodyWellSorted
               have bodyIsSome :
                   (buildCostStaticRegionPlan? source color targetFree
-                    (CostStaticBinderThinning.sourceContextOfTarget source color
+                    (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                       ((mapTypeExpr (color.symbols source) domain :: available) ++
                         sealed))
                     ((mapTypeExpr (color.symbols source) domain :: available) ++
                       sealed)
-                    (CostStaticBinderThinning.ofTargetThinning source color
+                    (CostStaticTypeThinning.ofTargetThinning source.theory color
                       ((mapTypeExpr (color.symbols source) domain :: available) ++
                         sealed))
                     (mapTypeExpr (color.symbols source) domain :: available)
@@ -9337,12 +8301,12 @@ theorem exists_buildCostStaticRegionPlan?_of_wellSorted
               have normalizedBodyIsSome :
                   (buildCostStaticRegionPlan? source color targetFree
                     (domain ::
-                      CostStaticBinderThinning.sourceContextOfTarget source color
+                      CostStaticTypeThinning.sourceContextOfTarget source.theory color
                         (available ++ sealed))
                     (mapTypeExpr (color.symbols source) domain ::
                       (available ++ sealed))
                     (.mapped domain
-                      (CostStaticBinderThinning.ofTargetThinning source color
+                      (CostStaticTypeThinning.ofTargetThinning source.theory color
                         (available ++ sealed)))
                     (mapTypeExpr (color.symbols source) domain :: available)
                     (outer.comp (.lambda binder .hole)) body codomain).isSome =
@@ -9350,21 +8314,21 @@ theorem exists_buildCostStaticRegionPlan?_of_wellSorted
                 let targetContext :=
                   mapTypeExpr (color.symbols source) domain ::
                     (available ++ sealed)
-                let canonicalSlice : CostStaticBinderThinning.Slice source
+                let canonicalSlice : CostStaticTypeThinning.Slice source
                     color targetContext :=
-                  ⟨CostStaticBinderThinning.sourceContextOfTarget source color
+                  ⟨CostStaticTypeThinning.sourceContextOfTarget source.theory color
                       targetContext,
-                    CostStaticBinderThinning.ofTargetThinning source color
+                    CostStaticTypeThinning.ofTargetThinning source.theory color
                       targetContext⟩
-                let extendedSlice : CostStaticBinderThinning.Slice source
+                let extendedSlice : CostStaticTypeThinning.Slice source
                     color targetContext :=
                   ⟨domain ::
-                      CostStaticBinderThinning.sourceContextOfTarget source
+                      CostStaticTypeThinning.sourceContextOfTarget source.theory
                         color (available ++ sealed),
                     .mapped domain
-                      (CostStaticBinderThinning.ofTargetThinning source color
+                      (CostStaticTypeThinning.ofTargetThinning source.theory color
                         (available ++ sealed))⟩
-                let succeeds : CostStaticBinderThinning.Slice source color
+                let succeeds : CostStaticTypeThinning.Slice source color
                     targetContext → Prop := fun slice =>
                   (buildCostStaticRegionPlan? source color targetFree
                     slice.1 targetContext slice.2
@@ -9375,7 +8339,7 @@ theorem exists_buildCostStaticRegionPlan?_of_wellSorted
                   simpa [succeeds, canonicalSlice, targetContext] using
                     bodyIsSome
                 have sliceEquality : canonicalSlice = extendedSlice :=
-                  CostStaticBinderThinning.slice_all_eq _ _
+                  CostStaticTypeThinning.slice_all_eq _ _
                 have extendedSucceeds : succeeds extendedSlice :=
                   Eq.mp (congrArg succeeds sliceEquality) canonicalSucceeds
                 simpa [succeeds, extendedSlice, targetContext] using
@@ -9437,7 +8401,7 @@ theorem exists_buildCostStaticRegionPlan?_of_wellSorted
                     codomain bodyWellSorted
                   have bodyIsSome :
                       (buildCostStaticRegionPlan? source color targetFree
-                        (CostStaticBinderThinning.sourceContextOfTarget source
+                        (CostStaticTypeThinning.sourceContextOfTarget source.theory
                           color
                           ((List.replicate arity
                               (mapTypeExpr (color.symbols source) sourceDomain) ++
@@ -9445,7 +8409,7 @@ theorem exists_buildCostStaticRegionPlan?_of_wellSorted
                         ((List.replicate arity
                             (mapTypeExpr (color.symbols source) sourceDomain) ++
                           available) ++ sealed)
-                        (CostStaticBinderThinning.ofTargetThinning source color
+                        (CostStaticTypeThinning.ofTargetThinning source.theory color
                           ((List.replicate arity
                               (mapTypeExpr (color.symbols source) sourceDomain) ++
                             available) ++ sealed))
@@ -9459,13 +8423,13 @@ theorem exists_buildCostStaticRegionPlan?_of_wellSorted
                   have normalizedBodyIsSome :
                       (buildCostStaticRegionPlan? source color targetFree
                         (List.replicate arity sourceDomain ++
-                          CostStaticBinderThinning.sourceContextOfTarget source
+                          CostStaticTypeThinning.sourceContextOfTarget source.theory
                             color (available ++ sealed))
                         (List.replicate arity
                             (mapTypeExpr (color.symbols source) sourceDomain) ++
                           (available ++ sealed))
-                        (CostStaticBinderThinning.prependMapped arity sourceDomain
-                          (CostStaticBinderThinning.ofTargetThinning source color
+                        (CostStaticTypeThinning.prependMapped arity sourceDomain
+                          (CostStaticTypeThinning.ofTargetThinning source.theory color
                             (available ++ sealed)))
                         (List.replicate arity
                             (mapTypeExpr (color.symbols source) sourceDomain) ++
@@ -9481,23 +8445,23 @@ theorem exists_buildCostStaticRegionPlan?_of_wellSorted
                           (mapTypeExpr (color.symbols source) sourceDomain) ++
                         (available ++ sealed)
                     let canonicalBundle :
-                        CostStaticBinderThinning.ContextSlice source color :=
+                        CostStaticTypeThinning.ContextSlice source color :=
                       ⟨canonicalContext,
-                        ⟨CostStaticBinderThinning.sourceContextOfTarget source
+                        ⟨CostStaticTypeThinning.sourceContextOfTarget source.theory
                             color canonicalContext,
-                          CostStaticBinderThinning.ofTargetThinning source color
+                          CostStaticTypeThinning.ofTargetThinning source.theory color
                             canonicalContext⟩⟩
                     let extendedBundle :
-                        CostStaticBinderThinning.ContextSlice source color :=
+                        CostStaticTypeThinning.ContextSlice source color :=
                       ⟨extendedContext,
                         ⟨List.replicate arity sourceDomain ++
-                            CostStaticBinderThinning.sourceContextOfTarget source
+                            CostStaticTypeThinning.sourceContextOfTarget source.theory
                               color (available ++ sealed),
-                          CostStaticBinderThinning.prependMapped arity
+                          CostStaticTypeThinning.prependMapped arity
                             sourceDomain
-                            (CostStaticBinderThinning.ofTargetThinning source
+                            (CostStaticTypeThinning.ofTargetThinning source.theory
                               color (available ++ sealed))⟩⟩
-                    let succeeds : CostStaticBinderThinning.ContextSlice source
+                    let succeeds : CostStaticTypeThinning.ContextSlice source
                         color → Prop := fun bundle =>
                       (buildCostStaticRegionPlan? source color targetFree
                         bundle.2.1 bundle.1 bundle.2.2
@@ -9514,7 +8478,7 @@ theorem exists_buildCostStaticRegionPlan?_of_wellSorted
                       simp [canonicalBundle, extendedBundle, canonicalContext,
                         extendedContext, List.append_assoc]
                     have bundleEquality : canonicalBundle = extendedBundle :=
-                      CostStaticBinderThinning.contextSlice_eq_of_target_eq
+                      CostStaticTypeThinning.contextSlice_eq_of_target_eq
                         canonicalBundle extendedBundle targetEquality
                     have extendedSucceeds : succeeds extendedBundle :=
                       Eq.mp (congrArg succeeds bundleEquality) canonicalSucceeds
@@ -9554,25 +8518,25 @@ theorem exists_buildCostStaticRegionPlan?_root_of_wellSorted
         pattern) :
     ∃ plan,
       buildCostStaticRegionPlan? source color targetFree
-          (CostStaticBinderThinning.sourceContextOfTarget source color available)
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color available)
           available
-          (CostStaticBinderThinning.ofTargetThinning source color available)
+          (CostStaticTypeThinning.ofTargetThinning source.theory color available)
           available .hole pattern sourceType = some plan := by
   obtain ⟨plan, built⟩ :=
     exists_buildCostStaticRegionPlan?_of_wellSorted
       (source := source) (color := color) (targetFree := targetFree)
       available [] .hole pattern sourceType wellSorted
-  let appendedBundle : CostStaticBinderThinning.ContextSlice source color :=
+  let appendedBundle : CostStaticTypeThinning.ContextSlice source color :=
     ⟨available ++ [],
-      ⟨CostStaticBinderThinning.sourceContextOfTarget source color
+      ⟨CostStaticTypeThinning.sourceContextOfTarget source.theory color
           (available ++ []),
-        CostStaticBinderThinning.ofTargetThinning source color
+        CostStaticTypeThinning.ofTargetThinning source.theory color
           (available ++ [])⟩⟩
-  let rootBundle : CostStaticBinderThinning.ContextSlice source color :=
+  let rootBundle : CostStaticTypeThinning.ContextSlice source color :=
     ⟨available,
-      ⟨CostStaticBinderThinning.sourceContextOfTarget source color available,
-        CostStaticBinderThinning.ofTargetThinning source color available⟩⟩
-  let succeeds : CostStaticBinderThinning.ContextSlice source color → Prop :=
+      ⟨CostStaticTypeThinning.sourceContextOfTarget source.theory color available,
+        CostStaticTypeThinning.ofTargetThinning source.theory color available⟩⟩
+  let succeeds : CostStaticTypeThinning.ContextSlice source color → Prop :=
     fun bundle =>
       (buildCostStaticRegionPlan? source color targetFree
         bundle.2.1 bundle.1 bundle.2.2 available .hole pattern sourceType).isSome =
@@ -9584,7 +8548,7 @@ theorem exists_buildCostStaticRegionPlan?_root_of_wellSorted
   have targetEquality : appendedBundle.1 = rootBundle.1 := by
     simp [appendedBundle, rootBundle]
   have bundleEquality : appendedBundle = rootBundle :=
-    CostStaticBinderThinning.contextSlice_eq_of_target_eq
+    CostStaticTypeThinning.contextSlice_eq_of_target_eq
       appendedBundle rootBundle targetEquality
   have rootSucceeds : succeeds rootBundle :=
     Eq.mp (congrArg succeeds bundleEquality) appendedSucceeds
@@ -10108,111 +9072,6 @@ theorem CostStaticRegionPlan.matchesParameterRepresentation
       cases parameter <;>
         simp_all [WellSorted.MatchesParameterRepresentation]
 
-/-- Pointwise scope monotonicity for an ordered pattern spine. -/
-theorem binderSafeListAt_mono (quoteConstructor : String)
-    {small large : Nat} {patterns : List Pattern}
-    (safe : binderSafeListAt quoteConstructor small patterns = true)
-    (scope : small ≤ large) :
-    binderSafeListAt quoteConstructor large patterns = true := by
-  rw [binderSafeListAt_eq_true_iff] at safe ⊢
-  intro pattern membership
-  exact binderSafeAt_mono quoteConstructor (safe pattern membership) scope
-
-/-- An application is reflectively safe when its ordinary argument spine is
-safe and its singleton quote case is safe at the reset depth. -/
-theorem binderSafeAt_apply_of_spines (quoteConstructor constructor : String)
-    (depth : Nat) (arguments : List Pattern)
-    (resetSafe : constructor = quoteConstructor →
-      binderSafeListAt quoteConstructor 0 arguments = true)
-    (ordinarySafe : binderSafeListAt quoteConstructor depth arguments =
-      true) :
-    binderSafeAt quoteConstructor depth
-      (.apply constructor arguments) = true := by
-  cases arguments with
-  | nil => simp [binderSafeAt, binderSafeListAt]
-  | cons argument arguments =>
-      cases arguments with
-      | nil =>
-          by_cases quoted : constructor = quoteConstructor
-          · have reset := resetSafe quoted
-            simpa [binderSafeAt, binderSafeListAt, quoted] using
-              reset
-          · simpa [binderSafeAt, binderSafeListAt, quoted]
-              using ordinarySafe
-      | cons second remainder =>
-          simpa [binderSafeAt] using ordinarySafe
-
-/-- Away from the distinguished quotation constructor, application scope is
-exactly pointwise scope of its argument spine. -/
-theorem binderSafeListAt_of_binderSafeAt_apply_of_ne
-    (quoteConstructor constructor : String) (depth : Nat)
-    (arguments : List Pattern) (different : constructor ≠ quoteConstructor)
-    (safe : binderSafeAt quoteConstructor depth
-      (.apply constructor arguments) = true) :
-    binderSafeListAt quoteConstructor depth arguments = true := by
-  cases arguments with
-  | nil => simp [binderSafeListAt]
-  | cons argument remainder =>
-      cases remainder with
-      | nil => simpa [binderSafeAt, different] using safe
-      | cons second remainder => simpa [binderSafeAt] using safe
-
-/-- Replacing an application spine by a length-preserving, pointwise
-scope-safe spine preserves the quotation boundary of the application.  The
-singleton quotation case is checked at depth zero; every other application
-shape is checked at the ambient depth. -/
-theorem binderSafeAt_apply_of_length_eq_of_list_preserving
-    (quoteConstructor constructor : String) (depth : Nat)
-    {source target : List Pattern}
-    (length_eq : target.length = source.length)
-    (preserves : ∀ localDepth,
-      binderSafeListAt quoteConstructor localDepth source = true →
-        binderSafeListAt quoteConstructor localDepth target = true)
-    (safe : binderSafeAt quoteConstructor depth
-      (.apply constructor source) = true) :
-    binderSafeAt quoteConstructor depth (.apply constructor target) = true := by
-  cases source with
-  | nil =>
-      have targetEmpty : target = [] :=
-        List.eq_nil_of_length_eq_zero (by simpa using length_eq)
-      simp [targetEmpty, binderSafeAt, binderSafeListAt]
-  | cons argument remainder =>
-      cases remainder with
-      | nil =>
-          obtain ⟨targetArgument, targetShape⟩ :=
-            List.length_eq_one_iff.mp (by simpa using length_eq)
-          by_cases quoted : constructor = quoteConstructor
-          · have inputHead : binderSafeAt quoteConstructor 0 argument = true := by
-              simpa [binderSafeAt, quoted] using safe
-            have outputList := preserves 0 (by
-              simpa [binderSafeListAt] using inputHead)
-            have outputHead :
-                binderSafeAt quoteConstructor 0 targetArgument = true := by
-              simpa [targetShape, binderSafeListAt] using outputList
-            simpa [targetShape, binderSafeAt, quoted] using outputHead
-          · have inputList : binderSafeListAt quoteConstructor depth
-                [argument] = true := by
-              simpa [binderSafeAt, quoted] using safe
-            have outputList := preserves depth inputList
-            simpa [targetShape, binderSafeAt, quoted] using outputList
-      | cons second remainder =>
-          have targetAtLeastTwo : 2 ≤ target.length := by
-            rw [length_eq]
-            simp
-          obtain ⟨targetFirst, targetSecond, targetRemainder, targetShape⟩ :
-              ∃ first second rest, target = first :: second :: rest := by
-            cases target with
-            | nil => simp at targetAtLeastTwo
-            | cons first rest =>
-                cases rest with
-                | nil => simp at targetAtLeastTwo
-                | cons second tail => exact ⟨first, second, tail, rfl⟩
-          have inputList : binderSafeListAt quoteConstructor depth
-              (argument :: second :: remainder) = true := by
-            simpa [binderSafeAt] using safe
-          have outputList := preserves depth inputList
-          simpa [targetShape, binderSafeAt] using outputList
-
 mutual
   /-- Structural abstraction can only improve canonical binder metadata:
   rigid boundaries become free variables, while every retained binder keeps
@@ -10409,21 +9268,20 @@ mutual
         targetBound thinning sourceAvailable outer pattern sourceType) :
       ReflectiveWellSorted.ReflectiveScopeSafeAt
         source.reflection.1
-        (CostStaticBinderThinning.sourceContextOfTarget source color
+        (CostStaticTypeThinning.sourceContextOfTarget source.theory color
           sourceAvailable).length plan.abstractPattern := by
     intro presentation membership
     cases plan with
     | bvar sourceIndex lookup correspondence availableScope =>
-        simpa [CostStaticRegionPlan.abstractPattern, binderSafeAt] using
-          availableScope
+        simpa [CostStaticRegionPlan.abstractPattern] using availableScope
     | fvar lookup =>
-        simp [CostStaticRegionPlan.abstractPattern, binderSafeAt]
+        simp [CostStaticRegionPlan.abstractPattern]
     | boundaryApplication constructor rendered outsideCurrent certified
         certifies =>
-        simp [CostStaticRegionPlan.abstractPattern, binderSafeAt]
+        simp [CostStaticRegionPlan.abstractPattern]
     | boundaryCollection currentRejected oppositeChoice oppositeSelected
         certified certifies =>
-        simp [CostStaticRegionPlan.abstractPattern, binderSafeAt]
+        simp [CostStaticRegionPlan.abstractPattern]
     | application constructor rendered current preimage notBare children =>
         have childSafe := children.abstractPatterns_binderSafeListAt
           presentation membership
@@ -10431,80 +9289,68 @@ mutual
             ReflectiveContextSupport.isQuoteConstructor
                 source.reflection.1
                 preimage.sourceConstructor.1.label = true
-        · have resetSafe : binderSafeListAt
+        · have resetSafe : scopeSafeListAt presentation.quoteScope
               presentation.quoteConstructor 0 children.abstractPatterns =
                 true := by
             simpa [globallyQuoted,
-              CostStaticBinderThinning.sourceContextOfTarget] using childSafe
-          have ordinarySafe : binderSafeListAt
+              CostStaticTypeThinning.sourceContextOfTarget] using childSafe
+          have ordinarySafe : scopeSafeListAt presentation.quoteScope
               presentation.quoteConstructor
-                (CostStaticBinderThinning.sourceContextOfTarget source color
+                (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                   sourceAvailable).length
                 children.abstractPatterns = true :=
-            binderSafeListAt_mono presentation.quoteConstructor resetSafe
-              (Nat.zero_le _)
-          exact binderSafeAt_apply_of_spines presentation.quoteConstructor
-            preimage.sourceConstructor.1.label
-            (CostStaticBinderThinning.sourceContextOfTarget source color
-              sourceAvailable).length
-            children.abstractPatterns (fun _ => resetSafe) ordinarySafe
-        · have ordinarySafe : binderSafeListAt
+            scopeSafeListAt_mono resetSafe (Nat.zero_le _)
+          exact scopeSafeAt_apply_of_arguments (fun _ _ => resetSafe) ordinarySafe
+        · have ordinarySafe : scopeSafeListAt presentation.quoteScope
               presentation.quoteConstructor
-                (CostStaticBinderThinning.sourceContextOfTarget source color
+                (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                   sourceAvailable).length
                 children.abstractPatterns = true := by
             simpa [globallyQuoted] using childSafe
-          apply binderSafeAt_apply_of_spines presentation.quoteConstructor
-            preimage.sourceConstructor.1.label
-            (CostStaticBinderThinning.sourceContextOfTarget source color
-              sourceAvailable).length
-            children.abstractPatterns
-          · intro labelEquality
-            have quoteDetected : ReflectiveContextSupport.isQuoteConstructor
-                source.reflection.1
-                preimage.sourceConstructor.1.label = true := by
-              unfold ReflectiveContextSupport.isQuoteConstructor
-              rw [List.any_eq_true]
-              exact ⟨presentation, membership, by simp [labelEquality]⟩
-            exact (globallyQuoted quoteDetected).elim
-          · exact ordinarySafe
+          refine scopeSafeAt_apply_of_arguments (fun closed labelEquality => ?_) ordinarySafe
+          have quoteDetected : ReflectiveContextSupport.isQuoteConstructor
+              source.reflection.1
+              preimage.sourceConstructor.1.label = true := by
+            rw [labelEquality]
+            exact ReflectiveContextSupport.isQuoteConstructor_of_mem membership closed
+          exact (globallyQuoted quoteDetected).elim
     | lambda bodyPlan =>
-        simpa [CostStaticRegionPlan.abstractPattern, binderSafeAt,
-          CostStaticBinderThinning.sourceContextOfTarget,
+        simpa [CostStaticRegionPlan.abstractPattern,
+          CostStaticTypeThinning.sourceContextOfTarget,
           Nat.add_comm] using
           bodyPlan.abstractPattern_reflectiveScopeSafeAt presentation membership
     | @multiLambda sourceBound targetBound sourceAvailable thinning outer arity
         binders body domain codomain bodyPlan =>
         have sourceContextEquality :
-            CostStaticBinderThinning.sourceContextOfTarget source color
+            CostStaticTypeThinning.sourceContextOfTarget source.theory color
                 (List.replicate arity
                     (mapTypeExpr (color.symbols source) domain) ++
                   sourceAvailable) =
               List.replicate arity domain ++
-                CostStaticBinderThinning.sourceContextOfTarget source color
+                CostStaticTypeThinning.sourceContextOfTarget source.theory color
                   sourceAvailable := by
           simpa only [List.map_replicate] using
-            CostStaticBinderThinning.sourceContextOfTarget_map_append
+            CostStaticTypeThinning.sourceContextOfTarget_map_append
               source color (List.replicate arity domain) sourceAvailable
         have depthEquality :
-            (CostStaticBinderThinning.sourceContextOfTarget source color
+            (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                 (List.replicate arity
                     (mapTypeExpr (color.symbols source) domain) ++
                   sourceAvailable)).length =
               arity +
-                (CostStaticBinderThinning.sourceContextOfTarget source color
+                (CostStaticTypeThinning.sourceContextOfTarget source.theory color
                   sourceAvailable).length := by
           rw [sourceContextEquality]
           simp
         have bodySafe :=
           bodyPlan.abstractPattern_reflectiveScopeSafeAt presentation membership
         rw [depthEquality] at bodySafe
-        simpa only [CostStaticRegionPlan.abstractPattern, binderSafeAt,
+        simpa only [CostStaticRegionPlan.abstractPattern, scopeSafeAt_multiLambda,
           Nat.add_comm] using
           bodySafe
     | collection choice selected children =>
         simpa only [CostStaticRegionPlan.abstractPattern,
-          binderSafeAt] using
+          scopeSafeAt_collection] using
             children.abstractPatterns_binderSafeListAt presentation membership
 
   theorem CostStaticArgumentPlan.abstractPatterns_binderSafeListAt
@@ -10521,13 +9367,13 @@ mutual
       (presentation : ReflectivePresentationDecl)
       (membership : presentation ∈
         source.reflection.1.presentations) :
-      binderSafeListAt presentation.quoteConstructor
-        (CostStaticBinderThinning.sourceContextOfTarget source color
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
+        (CostStaticTypeThinning.sourceContextOfTarget source.theory color
           sourceAvailable).length plan.abstractPatterns = true := by
     cases plan with
-    | nil => rfl
+    | nil => simp [CostStaticArgumentPlan.abstractPatterns]
     | cons representation parameterType head tail =>
-        simp only [CostStaticArgumentPlan.abstractPatterns, binderSafeListAt,
+        simp only [CostStaticArgumentPlan.abstractPatterns, scopeSafeListAt_cons,
           Bool.and_eq_true]
         exact ⟨head.abstractPattern_reflectiveScopeSafeAt presentation
             membership,
@@ -10548,13 +9394,13 @@ mutual
       (presentation : ReflectivePresentationDecl)
       (membership : presentation ∈
         source.reflection.1.presentations) :
-      binderSafeListAt presentation.quoteConstructor
-        (CostStaticBinderThinning.sourceContextOfTarget source color
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
+        (CostStaticTypeThinning.sourceContextOfTarget source.theory color
           sourceAvailable).length plan.abstractPatterns = true := by
     cases plan with
-    | nil => rfl
+    | nil => simp [CostStaticElementPlan.abstractPatterns]
     | cons head tail =>
-        simp only [CostStaticElementPlan.abstractPatterns, binderSafeListAt,
+        simp only [CostStaticElementPlan.abstractPatterns, scopeSafeListAt_cons,
           Bool.and_eq_true]
         exact ⟨head.abstractPattern_reflectiveScopeSafeAt presentation
             membership,
@@ -10725,16 +9571,15 @@ mutual
     cases plan with
     | bvar sourceIndex lookup correspondence availableScope =>
         have embedded :=
-          thinning.toTargetIndex_of_toSourceIndex?_eq_some correspondence
+          thinning.toTargetIndex_toSourceIndex? correspondence
         simp [CostStaticRegionPlan.abstractPattern,
           CostStaticRegionPlan.recomposePattern, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
-          CostStaticBinderThinning.embedIndexAt,
+          CostStaticTypeThinning.thickenAmbientBVars_bvar,
+          CostStaticTypeThinning.embedIndexAt,
           ReflectiveContextSupport.substituteAt, embedded]
     | @fvar _ _ _ _ _ name _ lookup =>
         simp [CostStaticRegionPlan.abstractPattern,
-          CostStaticRegionPlan.recomposePattern, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticRegionPlan.recomposePattern, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar,
           ReflectiveContextSupport.substituteAt,
           globalTable.restorationAssignment_sourceVariable, liftBVars]
     | boundaryApplication constructor rendered outsideCurrent certified
@@ -10744,8 +9589,7 @@ mutual
           change certified.typed ∈ [certified.typed]
           simp
         simp [CostStaticRegionPlan.abstractPattern,
-          CostStaticRegionPlan.recomposePattern, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticRegionPlan.recomposePattern, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar,
           ReflectiveContextSupport.substituteAt,
           globalTable.restorationAssignment_boundaryVariable certified.typed
             globalMembership,
@@ -10776,8 +9620,7 @@ mutual
             rw [← CostStaticColor.symbols_constructor source color]
             simpa only [reflectiveIsQuoteConstructor_mapCostStatic] using quoted
           simp only [CostStaticRegionPlan.abstractPattern,
-            CostStaticRegionPlan.recomposePattern, mapPattern,
-            CostStaticBinderThinning.thickenAmbientBVars,
+            CostStaticRegionPlan.recomposePattern, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
             ReflectiveContextSupport.substituteAt, Pattern.apply.injEq]
           constructor
           · exact labelEquality
@@ -10797,8 +9640,7 @@ mutual
             simpa only [reflectiveIsQuoteConstructor_mapCostStatic] using
               sourceOrdinary
           simp only [CostStaticRegionPlan.abstractPattern,
-            CostStaticRegionPlan.recomposePattern, mapPattern,
-            CostStaticBinderThinning.thickenAmbientBVars,
+            CostStaticRegionPlan.recomposePattern, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
             ReflectiveContextSupport.substituteAt, Pattern.apply.injEq]
           constructor
           · exact labelEquality
@@ -10815,9 +9657,9 @@ mutual
             globalTable entriesSubset bodyObject
         simpa [CostStaticRegionPlan.abstractPattern,
           CostStaticRegionPlan.recomposePattern, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           ReflectiveContextSupport.substituteAt,
-          CostStaticBinderThinning.thickenAmbientBVars_mapped,
+          CostStaticTypeThinning.thickenAmbientBVars_mapped,
           Nat.add_comm] using bodyRestored
     | @multiLambda sourceBound targetBound sourceAvailable thinning outer arity
         binders body domain codomain bodyPlan =>
@@ -10828,9 +9670,9 @@ mutual
             globalTable entriesSubset bodyObject
         simpa [CostStaticRegionPlan.abstractPattern,
           CostStaticRegionPlan.recomposePattern, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticTypeThinning.thickenAmbientBVars_bvar, CostStaticTypeThinning.thickenAmbientBVars_fvar, CostStaticTypeThinning.thickenAmbientBVars_apply, CostStaticTypeThinning.thickenAmbientBVars_lambda, CostStaticTypeThinning.thickenAmbientBVars_multiLambda, CostStaticTypeThinning.thickenAmbientBVars_subst, CostStaticTypeThinning.thickenAmbientBVars_collection,
           ReflectiveContextSupport.substituteAt,
-          CostStaticBinderThinning.thickenAmbientBVars_prependMapped,
+          CostStaticTypeThinning.thickenAmbientBVars_prependMapped,
           List.length_append, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
           using bodyRestored
     | @collection sourceBound targetBound sourceAvailable thinning outer
@@ -10847,8 +9689,7 @@ mutual
           CostStaticElementPlan.restoreMappedAbstractPatterns children
             globalTable entriesSubset childrenObject
         simp only [CostStaticRegionPlan.abstractPattern,
-          CostStaticRegionPlan.recomposePattern, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticRegionPlan.recomposePattern, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_collection,
           ReflectiveContextSupport.substituteAt, Pattern.collection.injEq,
           true_and]
         constructor
@@ -10862,8 +9703,7 @@ mutual
           change certified.typed ∈ [certified.typed]
           simp
         simp [CostStaticRegionPlan.abstractPattern,
-          CostStaticRegionPlan.recomposePattern, mapPattern,
-          CostStaticBinderThinning.thickenAmbientBVars,
+          CostStaticRegionPlan.recomposePattern, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_fvar,
           ReflectiveContextSupport.substituteAt,
           globalTable.restorationAssignment_boundaryVariable certified.typed
             globalMembership,
@@ -10901,22 +9741,9 @@ mutual
     | nil => rfl
     | cons representation parameterType head tail =>
         simp only [WellSorted.isObjectPatternList, Bool.and_eq_true] at object
-        have headSubset : head.boundaryTable.entries ⊆ globalTable.entries := by
-          intro boundary membership
-          apply entriesSubset
-          change boundary ∈
-            (TypedCostRegionBoundaryTable.append head.boundaryTable
-              tail.boundaryTable).entries
-          rw [TypedCostRegionBoundaryTable.entries_append]
-          exact List.mem_append_left tail.boundaryTable.entries membership
-        have tailSubset : tail.boundaryTable.entries ⊆ globalTable.entries := by
-          intro boundary membership
-          apply entriesSubset
-          change boundary ∈
-            (TypedCostRegionBoundaryTable.append head.boundaryTable
-              tail.boundaryTable).entries
-          rw [TypedCostRegionBoundaryTable.entries_append]
-          exact List.mem_append_right head.boundaryTable.entries membership
+        obtain ⟨headSubset, tailSubset⟩ :=
+          (TypedCostRegionBoundaryTable.entries_append_subset_iff
+            head.boundaryTable tail.boundaryTable).mp entriesSubset
         have headRestored :=
           CostStaticRegionPlan.restoreMappedAbstractPattern head globalTable
             headSubset object.1
@@ -10958,22 +9785,9 @@ mutual
     | nil => rfl
     | cons head tail =>
         simp only [WellSorted.isObjectPatternList, Bool.and_eq_true] at object
-        have headSubset : head.boundaryTable.entries ⊆ globalTable.entries := by
-          intro boundary membership
-          apply entriesSubset
-          change boundary ∈
-            (TypedCostRegionBoundaryTable.append head.boundaryTable
-              tail.boundaryTable).entries
-          rw [TypedCostRegionBoundaryTable.entries_append]
-          exact List.mem_append_left tail.boundaryTable.entries membership
-        have tailSubset : tail.boundaryTable.entries ⊆ globalTable.entries := by
-          intro boundary membership
-          apply entriesSubset
-          change boundary ∈
-            (TypedCostRegionBoundaryTable.append head.boundaryTable
-              tail.boundaryTable).entries
-          rw [TypedCostRegionBoundaryTable.entries_append]
-          exact List.mem_append_right head.boundaryTable.entries membership
+        obtain ⟨headSubset, tailSubset⟩ :=
+          (TypedCostRegionBoundaryTable.entries_append_subset_iff
+            head.boundaryTable tail.boundaryTable).mp entriesSubset
         have headRestored :=
           CostStaticRegionPlan.restoreMappedAbstractPattern head globalTable
             headSubset object.1
@@ -11483,24 +10297,9 @@ mutual
         refine ⟨typed, ?_⟩
         exact .nil sourceBound sourceAvailable
     | cons representation parameterType head tail =>
-        have headSubset : head.boundaryTable.entries ⊆
-            globalTable.entries := by
-          intro boundary membership
-          apply entriesSubset
-          change boundary ∈
-            (TypedCostRegionBoundaryTable.append head.boundaryTable
-              tail.boundaryTable).entries
-          rw [TypedCostRegionBoundaryTable.entries_append]
-          exact List.mem_append_left _ membership
-        have tailSubset : tail.boundaryTable.entries ⊆
-            globalTable.entries := by
-          intro boundary membership
-          apply entriesSubset
-          change boundary ∈
-            (TypedCostRegionBoundaryTable.append head.boundaryTable
-              tail.boundaryTable).entries
-          rw [TypedCostRegionBoundaryTable.entries_append]
-          exact List.mem_append_right _ membership
+        obtain ⟨headSubset, tailSubset⟩ :=
+          (TypedCostRegionBoundaryTable.entries_append_subset_iff
+            head.boundaryTable tail.boundaryTable).mp entriesSubset
         obtain ⟨headTyped, headSafe⟩ :=
           CostStaticRegionPlan.abstractPattern_supportedSafe
             (sourceBound := sourceBound) (targetBound := targetBound)
@@ -11564,24 +10363,9 @@ mutual
         refine ⟨typed, ?_⟩
         exact .nil sourceBound sourceElementType sourceAvailable
     | cons head tail =>
-        have headSubset : head.boundaryTable.entries ⊆
-            globalTable.entries := by
-          intro boundary membership
-          apply entriesSubset
-          change boundary ∈
-            (TypedCostRegionBoundaryTable.append head.boundaryTable
-              tail.boundaryTable).entries
-          rw [TypedCostRegionBoundaryTable.entries_append]
-          exact List.mem_append_left _ membership
-        have tailSubset : tail.boundaryTable.entries ⊆
-            globalTable.entries := by
-          intro boundary membership
-          apply entriesSubset
-          change boundary ∈
-            (TypedCostRegionBoundaryTable.append head.boundaryTable
-              tail.boundaryTable).entries
-          rw [TypedCostRegionBoundaryTable.entries_append]
-          exact List.mem_append_right _ membership
+        obtain ⟨headSubset, tailSubset⟩ :=
+          (TypedCostRegionBoundaryTable.entries_append_subset_iff
+            head.boundaryTable tail.boundaryTable).mp entriesSubset
         obtain ⟨headTyped, headSafe⟩ :=
           CostStaticRegionPlan.abstractPattern_supportedSafe
             (sourceBound := sourceBound) (targetBound := targetBound)
@@ -11771,13 +10555,28 @@ theorem CostStaticRegionPlan.collection_choice_of_isStaticRoot
       boundaryCollection =>
       simp [CostStaticRegionPlan.isStaticRoot] at rootStatic
 
+
+/-- A measure that strictly increases across each child edge of a static region. -/
+private structure CostRegionMeasure (measure : Pattern → Nat) : Prop where
+  lambda_lt : ∀ display body, measure body < measure (.lambda display body)
+  multiLambda_lt : ∀ arity displays body, measure body < measure (.multiLambda arity displays body)
+  argument_lt : ∀ wireName arguments argument, argument ∈ arguments →
+    measure argument < measure (.apply wireName arguments)
+  element_lt : ∀ kind elements rest element, element ∈ elements →
+    measure element < measure (.collection kind elements rest)
+
+section
+
+variable {source : CIGSLT} {color : CostStaticColor}
+variable {targetFree : WellSorted.FreeTypeContext}
+variable {measure : Pattern → Nat}
+
 mutual
   /-- Every finite boundary payload is no larger than the region fragment
   that emitted it.  Equality occurs only when the entire fragment is itself
   a foreign-color boundary. -/
-  theorem CostStaticRegionPlan.boundary_content_size_le
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
+  private theorem CostStaticRegionPlan.boundary_content_measure_le
+    (observe : CostRegionMeasure measure)
       {sourceBound targetBound : List TypeExpr}
       {thinning : CostStaticBinderThinning source color sourceBound targetBound}
       {sourceAvailable : List TypeExpr}
@@ -11786,7 +10585,7 @@ mutual
         targetBound thinning sourceAvailable outer pattern sourceType)
       (boundary : TypedCostRegionBoundary source color targetFree)
       (membership : boundary ∈ plan.boundaryTable.entries) :
-      sizeOf boundary.boundary.content ≤ sizeOf pattern := by
+      measure boundary.boundary.content ≤ measure pattern := by
     cases plan with
     | bvar sourceIndex lookup correspondence availableScope | fvar lookup =>
         change boundary ∈ ([] : List
@@ -11801,18 +10600,18 @@ mutual
         rw [certified.content_eq]
     | application constructor rendered current preimage notBare children =>
         exact Nat.le_of_lt
-          (children.boundary_content_size_lt_application boundary membership)
+          (children.boundary_content_measure_lt_application observe boundary membership)
     | lambda bodyPlan =>
         exact Nat.le_trans
-          (bodyPlan.boundary_content_size_le boundary membership)
-          (Nat.le_of_lt (by simp_wf))
+          (bodyPlan.boundary_content_measure_le observe boundary membership)
+          (Nat.le_of_lt (observe.lambda_lt _ _))
     | multiLambda bodyPlan =>
         exact Nat.le_trans
-          (bodyPlan.boundary_content_size_le boundary membership)
-          (Nat.le_of_lt (by simp_wf))
+          (bodyPlan.boundary_content_measure_le observe boundary membership)
+          (Nat.le_of_lt (observe.multiLambda_lt _ _ _))
     | collection choice selected children =>
         exact Nat.le_of_lt
-          (children.boundary_content_size_lt_collection boundary membership)
+          (children.boundary_content_measure_lt_collection observe boundary membership)
     | boundaryCollection currentRejected oppositeChoice oppositeSelected
         certified certifies =>
         have equality : boundary = certified.typed := by
@@ -11823,9 +10622,8 @@ mutual
 
   /-- An argument boundary is a strict subterm of the full constructor
   application represented by the accumulated prefix and remaining spine. -/
-  theorem CostStaticArgumentPlan.boundary_content_size_lt_application
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
+  private theorem CostStaticArgumentPlan.boundary_content_measure_lt_application
+    (observe : CostRegionMeasure measure)
       {sourceBound targetBound : List TypeExpr}
       {thinning : CostStaticBinderThinning source color sourceBound targetBound}
       {sourceAvailable : List TypeExpr}
@@ -11836,8 +10634,8 @@ mutual
         parameters)
       (boundary : TypedCostRegionBoundary source color targetFree)
       (membership : boundary ∈ plan.boundaryTable.entries) :
-      sizeOf boundary.boundary.content <
-        sizeOf (Pattern.apply wireName (before ++ arguments)) := by
+      measure boundary.boundary.content <
+        measure (Pattern.apply wireName (before ++ arguments)) := by
     cases plan with
     | nil =>
         change boundary ∈ ([] : List
@@ -11851,17 +10649,12 @@ mutual
         rw [TypedCostRegionBoundaryTable.entries_append] at membership
         rcases List.mem_append.mp membership with headMembership | tailMembership
         · have headBound :=
-            head.boundary_content_size_le boundary headMembership
+            head.boundary_content_measure_le observe boundary headMembership
           have argumentMembership :
               argument ∈ before ++ argument :: arguments := by simp
-          have argumentBound := List.sizeOf_lt_of_mem argumentMembership
-          have spineBound : sizeOf (before ++ argument :: arguments) <
-              sizeOf (Pattern.apply wireName
-                (before ++ argument :: arguments)) := by
-            simp_wf
-          omega
+          exact Nat.lt_of_le_of_lt headBound (observe.argument_lt _ _ _ argumentMembership)
         · have tailBound :=
-            tail.boundary_content_size_lt_application boundary tailMembership
+            tail.boundary_content_measure_lt_application observe boundary tailMembership
           have spineEquality :
               (before ++ [argument]) ++ arguments =
                 before ++ argument :: arguments := by
@@ -11871,9 +10664,8 @@ mutual
 
   /-- A homogeneous-element boundary is a strict subterm of the full
   collection represented by the accumulated prefix and remaining spine. -/
-  theorem CostStaticElementPlan.boundary_content_size_lt_collection
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
+  private theorem CostStaticElementPlan.boundary_content_measure_lt_collection
+    (observe : CostRegionMeasure measure)
       {sourceBound targetBound : List TypeExpr}
       {thinning : CostStaticBinderThinning source color sourceBound targetBound}
       {sourceAvailable : List TypeExpr}
@@ -11885,8 +10677,8 @@ mutual
         elements rest sourceElementType)
       (boundary : TypedCostRegionBoundary source color targetFree)
       (membership : boundary ∈ plan.boundaryTable.entries) :
-      sizeOf boundary.boundary.content <
-        sizeOf (Pattern.collection collectionType (before ++ elements) rest) := by
+      measure boundary.boundary.content <
+        measure (Pattern.collection collectionType (before ++ elements) rest) := by
     cases plan with
     | nil =>
         change boundary ∈ ([] : List
@@ -11900,18 +10692,12 @@ mutual
         rw [TypedCostRegionBoundaryTable.entries_append] at membership
         rcases List.mem_append.mp membership with headMembership | tailMembership
         · have headBound :=
-            head.boundary_content_size_le boundary headMembership
+            head.boundary_content_measure_le observe boundary headMembership
           have elementMembership :
               element ∈ before ++ element :: elements := by simp
-          have elementBound := List.sizeOf_lt_of_mem elementMembership
-          have spineBound : sizeOf (before ++ element :: elements) <
-              sizeOf (Pattern.collection collectionType
-                (before ++ element :: elements) rest) := by
-            simp_wf
-            omega
-          omega
+          exact Nat.lt_of_le_of_lt headBound (observe.element_lt _ _ _ _ elementMembership)
         · have tailBound :=
-            tail.boundary_content_size_lt_collection boundary tailMembership
+            tail.boundary_content_measure_lt_collection observe boundary tailMembership
           have spineEquality :
               (before ++ [element]) ++ elements =
                 before ++ element :: elements := by
@@ -11919,6 +10705,97 @@ mutual
           rw [spineEquality] at tailBound
           exact tailBound
 end
+
+private theorem CostStaticRegionPlan.boundary_content_measure_lt_of_isStaticRoot
+    (observe : CostRegionMeasure measure)
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {pattern : Pattern} {sourceType : TypeExpr}
+    (plan : CostStaticRegionPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer pattern sourceType)
+    (rootStatic : plan.isStaticRoot = true)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    measure boundary.boundary.content < measure pattern := by
+  cases plan with
+  | application constructor rendered current preimage notBare children =>
+      simpa using
+        children.boundary_content_measure_lt_application observe boundary membership
+  | collection choice selected children =>
+      simpa using
+        children.boundary_content_measure_lt_collection observe boundary membership
+  | bvar | fvar | boundaryApplication | lambda | multiLambda |
+      boundaryCollection =>
+      simp [CostStaticRegionPlan.isStaticRoot] at rootStatic
+
+end
+
+private theorem sizeOf_costRegionMeasure : CostRegionMeasure sizeOf where
+  lambda_lt := by intros; simp_wf
+  multiLambda_lt := by intros; simp_wf
+  argument_lt := by
+    intro wireName arguments argument member
+    exact (List.sizeOf_lt_of_mem member).trans (by simp_wf)
+  element_lt := by
+    intro kind elements rest element member
+    exact (List.sizeOf_lt_of_mem member).trans (by simp_wf; omega)
+
+/-- Every finite boundary payload is no larger than the region fragment
+that emitted it.  Equality occurs only when the entire fragment is itself
+a foreign-color boundary. -/
+theorem CostStaticRegionPlan.boundary_content_size_le
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {pattern : Pattern} {sourceType : TypeExpr}
+    (plan : CostStaticRegionPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer pattern sourceType)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    sizeOf boundary.boundary.content ≤ sizeOf pattern :=
+  plan.boundary_content_measure_le sizeOf_costRegionMeasure boundary membership
+
+/-- An argument boundary is a strict subterm of the full constructor
+application represented by the accumulated prefix and remaining spine. -/
+theorem CostStaticArgumentPlan.boundary_content_size_lt_application
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {wireName : String}
+    {before arguments : List Pattern} {parameters : List TermParam}
+    (plan : CostStaticArgumentPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer wireName before arguments
+      parameters)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    sizeOf boundary.boundary.content <
+      sizeOf (Pattern.apply wireName (before ++ arguments)) :=
+  plan.boundary_content_measure_lt_application sizeOf_costRegionMeasure boundary membership
+
+/-- A homogeneous-element boundary is a strict subterm of the full
+collection represented by the accumulated prefix and remaining spine. -/
+theorem CostStaticElementPlan.boundary_content_size_lt_collection
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {collectionType : CollType}
+    {before elements : List Pattern} {rest : Option String}
+    {sourceElementType : TypeExpr}
+    (plan : CostStaticElementPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer collectionType before
+      elements rest sourceElementType)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    sizeOf boundary.boundary.content <
+      sizeOf (Pattern.collection collectionType (before ++ elements) rest) :=
+  plan.boundary_content_measure_lt_collection sizeOf_costRegionMeasure boundary membership
 
 /-- Every boundary of a genuine maximal static root is strictly smaller than
 that root.  This is the well-foundedness theorem for recursive region-tree
@@ -11936,17 +10813,8 @@ theorem CostStaticRegionPlan.boundary_content_size_lt_of_isStaticRoot
     (rootStatic : plan.isStaticRoot = true)
     (boundary : TypedCostRegionBoundary source color targetFree)
     (membership : boundary ∈ plan.boundaryTable.entries) :
-    sizeOf boundary.boundary.content < sizeOf pattern := by
-  cases plan with
-  | application constructor rendered current preimage notBare children =>
-      simpa using
-        children.boundary_content_size_lt_application boundary membership
-  | collection choice selected children =>
-      simpa using
-        children.boundary_content_size_lt_collection boundary membership
-  | bvar | fvar | boundaryApplication | lambda | multiLambda |
-      boundaryCollection =>
-      simp [CostStaticRegionPlan.isStaticRoot] at rootStatic
+    sizeOf boundary.boundary.content < sizeOf pattern :=
+  plan.boundary_content_measure_lt_of_isStaticRoot sizeOf_costRegionMeasure rootStatic boundary membership
 
 /-- One proof-carrying node of the alternating Cost region decomposition.
 
@@ -11963,15 +10831,15 @@ structure CostStaticRegionNode (source : CIGSLT)
     targetBound
     (color.mapLangSort source sourceSort)
   plan : CostStaticRegionPlan source color targetFree
-    (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+    (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
     targetBound
-    (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+    (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
     targetBound .hole term.1 (.base sourceSort.1)
   rootStatic : plan.isStaticRoot = true
   skeleton : ReflectiveWellSorted.OpenTerm source.reflection.1
     source.theory.presentation.presentation.language
     plan.boundaryTable.sourceFreeContext
-    (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+    (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
     sourceSort
   skeleton_pattern : skeleton.1 =
     plan.abstractPattern
@@ -11979,7 +10847,7 @@ structure CostStaticRegionNode (source : CIGSLT)
     source.theory.presentation.presentation.language
     (· ∈ source.continuationRetyping.wrappedLabels)
     plan.boundaryTable.sourceFreeContext
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       skeleton.1
       (.base sourceSort.1)
   supportSafe : skeleton.toCore.2.1.ReflectiveSupportSafeAt
@@ -11992,7 +10860,7 @@ namespace CostStaticRegionNode
 abbrev sourceBound {source : CIGSLT} {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (node : CostStaticRegionNode source color targetFree) : List TypeExpr :=
-  CostStaticBinderThinning.sourceContextOfTarget source color node.targetBound
+  CostStaticTypeThinning.sourceContextOfTarget source.theory color node.targetBound
 
 /-- Every node uses the executable target-context thinning, rather than an
 independently supplied proof-relevant path. -/
@@ -12000,7 +10868,7 @@ abbrev thinning {source : CIGSLT} {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (node : CostStaticRegionNode source color targetFree) :
     CostStaticBinderThinning source color node.sourceBound node.targetBound :=
-  CostStaticBinderThinning.ofTargetThinning source color node.targetBound
+  CostStaticTypeThinning.ofTargetThinning source.theory color node.targetBound
 
 /-- The finite table is a projection of the sole structural plan. -/
 def boundaryTable {source : CIGSLT} {color : CostStaticColor}
@@ -12020,9 +10888,9 @@ def ofPlan {source : CIGSLT} {color : CostStaticColor}
       targetBound
       (color.mapLangSort source sourceSort))
     (plan : CostStaticRegionPlan source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+      (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
       targetBound .hole term.1 (.base sourceSort.1))
     (rootStatic : plan.isStaticRoot = true) :
     CostStaticRegionNode source color targetFree := by
@@ -12037,7 +10905,7 @@ def ofPlan {source : CIGSLT} {color : CostStaticColor}
   let coreSkeleton : WellSorted.OpenTerm
       source.theory.presentation.presentation.language
       table.sourceFreeContext
-        (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+        (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
         sourceSort :=
     ⟨plan.abstractPattern, supported.toHasType,
       plan.abstractPattern_canonicalBinderMetadata term.2.2.1,
@@ -12046,7 +10914,7 @@ def ofPlan {source : CIGSLT} {color : CostStaticColor}
   let skeleton : ReflectiveWellSorted.OpenTerm source.reflection.1
       source.theory.presentation.presentation.language
       table.sourceFreeContext
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       sourceSort :=
     ⟨coreSkeleton.1, coreSkeleton.2,
       plan.abstractPattern_reflectiveScopeSafeAt⟩
@@ -12091,9 +10959,9 @@ def build? {source : CIGSLT} {color : CostStaticColor}
       targetBound
       (color.mapLangSort source sourceSort)) :
     Option (CostStaticRegionNode source color targetFree) :=
-  let sourceBound := CostStaticBinderThinning.sourceContextOfTarget source color
+  let sourceBound := CostStaticTypeThinning.sourceContextOfTarget source.theory color
     targetBound
-  let thinning := CostStaticBinderThinning.ofTargetThinning source color
+  let thinning := CostStaticTypeThinning.ofTargetThinning source.theory color
     targetBound
   match buildCostStaticRegionPlan? source color targetFree sourceBound
       targetBound thinning targetBound .hole term.1 (.base sourceSort.1) with
@@ -12103,6 +10971,40 @@ def build? {source : CIGSLT} {color : CostStaticColor}
         some (CostStaticRegionNode.ofPlan term plan rootStatic)
       else
         none
+
+/-- Success retains the actual compiler receipt and the static-root
+guard for the exact node and its input. -/
+theorem build?_eq_some_iff_planned {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {targetBound : List TypeExpr}
+    {sourceSort : LangSort source.theory.presentation.presentation.language}
+    (term : WellSorted.OpenTerm source.costWholeLanguage targetFree
+      targetBound (color.mapLangSort source sourceSort))
+    {node : CostStaticRegionNode source color targetFree} :
+    build? term = some node ↔
+      ∃ (plan : CostStaticRegionPlan source color targetFree
+          (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
+          targetBound
+          (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
+          targetBound .hole term.1 (.base sourceSort.1))
+        (rootStatic : plan.isStaticRoot = true),
+        plan.CompilerReceipt ∧ node = ofPlan term plan rootStatic := by
+  constructor
+  · intro built
+    unfold build? at built
+    dsimp only at built
+    split at built
+    · simp at built
+    · rename_i chosen selected
+      split at built
+      · rename_i root
+        exact ⟨chosen, root, selected, (Option.some.inj built).symm⟩
+      · simp at built
+  · rintro ⟨plan, rootStatic, receipt, rfl⟩
+    unfold build?
+    dsimp only
+    rw [receipt]
+    simp [rootStatic]
 
 /-- A successful executable node build retains the input generated term
 definitionally; the planner can only add evidence and finite boundary data. -/
@@ -12116,21 +11018,8 @@ theorem build?_term_eq {source : CIGSLT} {color : CostStaticColor}
     {node : CostStaticRegionNode source color targetFree}
     (built : CostStaticRegionNode.build? term = some node) :
     node.term.1 = term.1 := by
-  unfold CostStaticRegionNode.build? at built
-  dsimp only at built
-  cases planned : buildCostStaticRegionPlan? source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
-      targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
-      targetBound .hole term.1 (.base sourceSort.1) with
-  | none => simp [planned] at built
-  | some plan =>
-      rw [planned] at built
-      by_cases rootStatic : plan.isStaticRoot = true
-      · simp [rootStatic] at built
-        subst node
-        rfl
-      · simp [rootStatic] at built
+  obtain ⟨_, _, _, rfl⟩ := (build?_eq_some_iff_planned term).mp built
+  rfl
 
 /-- A successful executable node build also retains the exact ambient binder
 fiber supplied to the planner. -/
@@ -12143,21 +11032,8 @@ theorem build?_targetBound_eq {source : CIGSLT} {color : CostStaticColor}
     {node : CostStaticRegionNode source color targetFree}
     (built : CostStaticRegionNode.build? term = some node) :
     node.targetBound = targetBound := by
-  unfold CostStaticRegionNode.build? at built
-  dsimp only at built
-  cases planned : buildCostStaticRegionPlan? source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
-      targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
-      targetBound .hole term.1 (.base sourceSort.1) with
-  | none => simp [planned] at built
-  | some plan =>
-      rw [planned] at built
-      by_cases rootStatic : plan.isStaticRoot = true
-      · simp [rootStatic] at built
-        subst node
-        rfl
-      · simp [rootStatic] at built
+  obtain ⟨_, _, _, rfl⟩ := (build?_eq_some_iff_planned term).mp built
+  rfl
 
 /-- A successful executable node build retains the exact source sort used to
 index its input term.  Raw-pattern equality alone cannot recover this
@@ -12171,21 +11047,8 @@ theorem build?_sourceSort_eq {source : CIGSLT} {color : CostStaticColor}
     {node : CostStaticRegionNode source color targetFree}
     (built : CostStaticRegionNode.build? term = some node) :
     node.sourceSort = sourceSort := by
-  unfold CostStaticRegionNode.build? at built
-  dsimp only at built
-  cases planned : buildCostStaticRegionPlan? source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
-      targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
-      targetBound .hole term.1 (.base sourceSort.1) with
-  | none => simp [planned] at built
-  | some plan =>
-      rw [planned] at built
-      by_cases rootStatic : plan.isStaticRoot = true
-      · simp [rootStatic] at built
-        subst node
-        rfl
-      · simp [rootStatic] at built
+  obtain ⟨_, _, _, rfl⟩ := (build?_eq_some_iff_planned term).mp built
+  rfl
 
 /-- One successful static-root candidate for a term in an arbitrary generated
 Cost sort.  The source sort and color are retained as data, while the two
@@ -12352,7 +11215,7 @@ theorem buildForColor?_mem_buildForColorCandidates
   apply List.mem_filterMap.mpr
   refine ⟨sourceName, ?_, ?_⟩
   · simp [split]
-  · simpa [candidateBuilt]
+  · simp [candidateBuilt]
 
 theorem mem_buildForColorCandidates_iff
     {source : CIGSLT}
@@ -12378,7 +11241,6 @@ theorem mem_buildForColorCandidates_iff
   · rintro ⟨sourceName, built⟩
     exact ⟨sourceName, by simp, built⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Every compiler-selected plan has a corresponding member of the finite
 executable root family carrying the same color and source sort. -/
 theorem exists_mem_buildForColorCandidates_of_plan
@@ -12389,9 +11251,9 @@ theorem exists_mem_buildForColorCandidates_of_plan
     (term : WellSorted.OpenTerm source.costWholeLanguage targetFree targetBound
       (color.mapLangSort source sourceSort))
     (plan : CostStaticRegionPlan source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+      (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
       targetBound .hole term.1 (.base sourceSort.1))
     (compiled : plan.CompilerReceipt)
     (rootStatic : plan.isStaticRoot = true) :
@@ -12411,7 +11273,7 @@ theorem exists_mem_buildForColorCandidates_of_plan
   obtain ⟨candidate, built⟩ := Option.isSome_iff_exists.mp rootSome
   refine ⟨candidate, ?_, ?_⟩
   · rw [CostStaticRootNode.mem_buildForColorCandidates_iff]
-    exact ⟨⟨sourceSort.1, sourceSort.2⟩, by simpa using built⟩
+    exact ⟨sourceSort, built⟩
   · exact CostStaticRootNode.buildFor?_fields term color sourceSort built
 
 /-- The complete two-colour candidate family.  Base-first ordering is only a
@@ -12632,9 +11494,9 @@ theorem exists_mem_buildCandidates_of_plan
     (term : WellSorted.OpenTerm source.costWholeLanguage targetFree targetBound
       (color.mapLangSort source sourceSort))
     (plan : CostStaticRegionPlan source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+      (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
       targetBound .hole term.1 (.base sourceSort.1))
     (compiled : plan.CompilerReceipt)
     (rootStatic : plan.isStaticRoot = true) :
@@ -12859,18 +11721,15 @@ theorem exists_build?_eq_some_of_plan {source : CIGSLT}
     (term : WellSorted.OpenTerm source.costWholeLanguage targetFree
       targetBound (color.mapLangSort source sourceSort))
     (plan : CostStaticRegionPlan source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+      (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
       targetBound .hole term.1 (.base sourceSort.1))
     (compiled : plan.CompilerReceipt)
     (rootStatic : plan.isStaticRoot = true) :
     ∃ node, CostStaticRegionNode.build? term = some node := by
-  refine ⟨CostStaticRegionNode.ofPlan term plan rootStatic, ?_⟩
-  unfold CostStaticRegionNode.build?
-  dsimp only
-  rw [compiled]
-  simp [rootStatic]
+  exact ⟨ofPlan term plan rootStatic,
+    (build?_eq_some_iff_planned term).mpr ⟨plan, rootStatic, compiled, rfl⟩⟩
 
 /-- Exact replay form of `exists_build?_eq_some_of_plan`: the deterministic
 node builder returns the node packaged from the supplied structural plan. -/
@@ -12881,18 +11740,15 @@ theorem build?_eq_some_of_plan {source : CIGSLT}
     (term : WellSorted.OpenTerm source.costWholeLanguage targetFree
       targetBound (color.mapLangSort source sourceSort))
     (plan : CostStaticRegionPlan source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+      (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
       targetBound .hole term.1 (.base sourceSort.1))
     (compiled : plan.CompilerReceipt)
     (rootStatic : plan.isStaticRoot = true) :
     CostStaticRegionNode.build? term =
       some (CostStaticRegionNode.ofPlan term plan rootStatic) := by
-  unfold CostStaticRegionNode.build?
-  dsimp only
-  rw [compiled]
-  simp [rootStatic]
+  exact (build?_eq_some_iff_planned term).mpr ⟨plan, rootStatic, compiled, rfl⟩
 
 /-- Re-running the deterministic structural planner returns an existing node
 exactly when that node carries the corresponding compiler receipt. -/
@@ -12939,9 +11795,9 @@ def CostStaticRootNode.ofPlan {source : CIGSLT} {color : CostStaticColor}
     (term : WellSorted.OpenTerm source.costWholeLanguage targetFree targetBound
       (color.mapLangSort source sourceSort))
     (plan : CostStaticRegionPlan source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+      (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
       targetBound .hole term.1 (.base sourceSort.1))
     (rootStatic : plan.isStaticRoot = true) :
     CostStaticRootNode source targetFree targetBound
@@ -13084,10 +11940,10 @@ def monochromatic {source : CIGSLT} {free : WellSorted.FreeTypeContext}
     (color : CostStaticColor)
     (plan : CostStaticRegionPlan source color
       (free.map (color.symbols source))
-      (CostStaticBinderThinning.sourceContextOfTarget source color
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color
         (bound.map (mapTypeExpr (color.symbols source))))
       (bound.map (mapTypeExpr (color.symbols source)))
-      (CostStaticBinderThinning.ofTargetThinning source color
+      (CostStaticTypeThinning.ofTargetThinning source.theory color
         (bound.map (mapTypeExpr (color.symbols source))))
       (bound.map (mapTypeExpr (color.symbols source))) .hole
       (term.mapCostStatic supported color).1 (.base sort.1))
@@ -13107,7 +11963,7 @@ def finiteBoundaryTable {source : CIGSLT} {color : CostStaticColor}
 
 /-- Transport is derived from the finite table's pointwise coherence; it is
 not a separately authored premise of a region node. -/
-def transport {source : CIGSLT} {color : CostStaticColor}
+theorem transport {source : CIGSLT} {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (node : CostStaticRegionNode source color targetFree) :
     node.boundaryTable.Transport node.boundaryTable.sourceFreeContext
@@ -13153,7 +12009,6 @@ theorem skeletonIn_pattern {source : CIGSLT} {color : CostStaticColor}
   rw [node.skeleton_pattern]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Enlarging the finite boundary table without changing any entry used by a
 region does not change the exact representative chosen for its authored
 source skeleton.  This is free-context naturality of the sole authored open
@@ -13198,7 +12053,8 @@ theorem normalizeCostStaticStratum_skeletonIn_eq
       node.skeleton.recontextualizeFree preserves =
         node.skeletonIn globalTable entriesSubset := by
     apply Subtype.ext
-    simp
+    exact (ReflectiveWellSorted.OpenTerm.recontextualizeFree_pattern node.skeleton preserves).trans
+      (node.skeletonIn_pattern globalTable entriesSubset).symm
   have natural :=
     source.openCanonical.normalizeRecontextualizeFree node.skeleton preserves
   unfold normalizeCostStaticStratum
@@ -13286,7 +12142,6 @@ theorem recompose_eq_term {source : CIGSLT} {color : CostStaticColor}
   apply Subtype.ext
   exact node.recomposeRaw_eq
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Map the unnormalized authored skeleton into its selected static Cost fiber
 and reinsert exactly the target-only ambient binders.  This is the rigid-
 boundary source endpoint paired with `normalizedThickenedSkeleton`. -/
@@ -13309,12 +12164,10 @@ def mappedThickenedSkeleton {source : CIGSLT}
   · simpa only [List.nil_append, List.length_nil, mapTypeExpr,
       CostStaticColor.mapLangSort_name] using
       mappedTyped.thickenAmbientBVars (inner := []) node.thinning
-  · rw [CostStaticBinderThinning.hasCanonicalBinderMetadata_thickenAmbientBVars]
-    simpa only [mapped, WellSorted.OpenTerm.mapCostStatic_pattern] using
-      mapped.2.2.1
-  · rw [CostStaticBinderThinning.isObjectPattern_thickenAmbientBVars]
-    simpa only [mapped, WellSorted.OpenTerm.mapCostStatic_pattern] using
-      mapped.2.2.2.1
+  · rw [CostStaticTypeThinning.hasCanonicalBinderMetadata_thickenAmbientBVars]
+    exact mapped.2.2.1
+  · rw [CostStaticTypeThinning.isObjectPattern_thickenAmbientBVars]
+    exact mapped.2.2.2.1
   · simpa [WellSorted.ScopeSafeAt] using
       (mappedTyped.thickenAmbientBVars (inner := []) node.thinning).isWellScopedAt
 
@@ -13329,7 +12182,6 @@ theorem mappedThickenedSkeleton_pattern {source : CIGSLT}
         (mapPattern (color.symbols source) node.skeleton.toCore.1) := by
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The mapped rigid-boundary endpoint retains the independently authored
 quote-scope certificate selected by the generated Cost reflection profile. -/
 def mappedThickenedReflectiveSkeleton {source : CIGSLT}
@@ -13345,17 +12197,25 @@ def mappedThickenedReflectiveSkeleton {source : CIGSLT}
   have mappedOrdinaryScope :
       (mapPattern (color.symbols source) node.skeleton.toCore.1).isWellScopedAt
           node.sourceBound.length = true := by
-    simpa only [mapped, WellSorted.OpenTerm.mapCostStatic_pattern,
-      List.length_map] using mapped.2.1.isWellScopedAt
+    have scope : (mapPattern (color.symbols source) node.skeleton.toCore.1).isWellScopedAt
+        (node.sourceBound.map (mapTypeExpr (color.symbols source))).length = true :=
+      mapped.2.1.isWellScopedAt
+    simpa only [List.length_map] using scope
   have mappedScope := reflectiveScopeSafeAt_mapCostStatic source color
     sourceScope mappedOrdinaryScope
   refine ⟨node.mappedThickenedSkeleton.1,
     node.mappedThickenedSkeleton.2, ?_⟩
   intro declaration membership
+  have sealed := mappedScope declaration membership
+  cases scopeEq : declaration.quoteScope with
+  | reaching view => exact node.mappedThickenedSkeleton.2.2.2.2
+  | closed =>
+  rw [scopeEq, scopeSafeAt_closed] at sealed
+  rw [scopeSafeAt_closed]
   have thickenedScope := node.thinning.binderSafeAt_thickenAmbientBVars
     declaration.quoteConstructor 0
       (mapPattern (color.symbols source) node.skeleton.toCore.1) (by
-        simpa only [zero_add] using mappedScope declaration membership)
+        simpa only [zero_add] using sealed)
   rw [node.mappedThickenedSkeleton_pattern]
   simpa only [zero_add] using thickenedScope
 
@@ -13411,6 +12271,7 @@ theorem normalizedThickenedSkeletonRaw_equationEquiv
     {source : CIGSLT} {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (node : CostStaticRegionNode source color targetFree)
+    (derivedStable : DerivedEquationMapCostStaticStable source color)
     (stable : SupportedEquationAmbientRenamingStable
       (profile := source.costWholeReflectionProfile)
       source.costWholeLanguage) :
@@ -13420,12 +12281,12 @@ theorem normalizedThickenedSkeletonRaw_equationEquiv
       (node.thinning.thickenAmbientBVars 0
         (mapPattern (color.symbols source) node.skeleton.1)) := by
   have normalized := normalizeCostStaticStratum_equationEquiv
-    source color node.skeleton
+    source color derivedStable node.skeleton
   have renamed := equationEquiv_renameAmbientBVarsAt stable
     node.thinning.toTargetIndex node.thinning.toTargetIndex_strictMono 0
       normalized
   simpa only [normalizedThickenedSkeletonRaw,
-    CostStaticBinderThinning.thickenAmbientBVars_eq_renameAmbientBVarsAt]
+    CostStaticTypeThinning.thickenAmbientBVars_eq_renameAmbientBVarsAt]
     using renamed
 
 /-- The normalized, binder-reinserted skeleton inhabits the exact target
@@ -13466,7 +12327,6 @@ theorem normalizedThickenedSkeleton_pattern {source : CIGSLT}
       node.normalizedThickenedSkeletonRaw := by
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Canonicalization, static mapping, and binder reinsertion preserve the
 quote-scope certificate independently of ordinary typing. -/
 def normalizedThickenedReflectiveSkeleton {source : CIGSLT}
@@ -13486,17 +12346,25 @@ def normalizedThickenedReflectiveSkeleton {source : CIGSLT}
   have mappedOrdinaryScope :
       (mapPattern (color.symbols source) normalizedSource.toCore.1).isWellScopedAt
           node.sourceBound.length = true := by
-    simpa only [mapped, WellSorted.OpenTerm.mapCostStatic_pattern,
-      List.length_map] using mapped.2.1.isWellScopedAt
+    have scope : (mapPattern (color.symbols source) normalizedSource.toCore.1).isWellScopedAt
+        (node.sourceBound.map (mapTypeExpr (color.symbols source))).length = true :=
+      mapped.2.1.isWellScopedAt
+    simpa only [List.length_map] using scope
   have mappedScope := reflectiveScopeSafeAt_mapCostStatic source color
     sourceScope mappedOrdinaryScope
   refine ⟨node.normalizedThickenedSkeleton.1,
     node.normalizedThickenedSkeleton.2, ?_⟩
   intro declaration membership
+  have sealed := mappedScope declaration membership
+  cases scopeEq : declaration.quoteScope with
+  | reaching view => exact node.normalizedThickenedSkeleton.2.2.2.2
+  | closed =>
+  rw [scopeEq, scopeSafeAt_closed] at sealed
+  rw [scopeSafeAt_closed]
   have thickenedScope := node.thinning.binderSafeAt_thickenAmbientBVars
     declaration.quoteConstructor 0
       (mapPattern (color.symbols source) normalizedSource.toCore.1) (by
-        simpa only [zero_add] using mappedScope declaration membership)
+        simpa only [zero_add] using sealed)
   rw [node.normalizedThickenedSkeleton_pattern]
   change binderSafeAt declaration.quoteConstructor node.targetBound.length
     (node.thinning.thickenAmbientBVars 0
@@ -13731,20 +12599,15 @@ authored source generator is mapped into a single selected colour, ambient
 binders are reinserted by one intrinsic thinning, and only then are rigid
 boundary variables replaced by arbitrary well-sorted Cost values. -/
 
-/-- A source open term together with exactly the constructor and reflective-
-support evidence needed to act on it inside one generated static colour. -/
-structure CostStaticSourceTerm (source : CIGSLT) (color : CostStaticColor)
+/-- The finite-profile static source fibre at the existing continued plan.
+Its source term, declaration support and target binder support are retained
+by the general carrier. -/
+abbrev CostStaticSourceTerm (source : CIGSLT) (color : CostStaticColor)
     (free : WellSorted.FreeTypeContext) (support : ContextSupport.Support)
     (sourceBound targetBound : List TypeExpr)
-    (sort : LangSort source.theory.presentation.presentation.language) where
-  term : ReflectiveWellSorted.OpenTerm source.reflection.1
-    source.theory.presentation.presentation.language free sourceBound sort
-  supported : WellSorted.HasTypeWithConstructors
-    source.theory.presentation.presentation.language
-    (· ∈ source.continuationRetyping.wrappedLabels)
-    free sourceBound term.1 (.base sort.1)
-  safe : term.2.1.1.ReflectiveSupportSafeAt source.reflection.1 support
-    targetBound (mapTypeExpr (color.symbols source))
+    (sort : LangSort source.theory.presentation.presentation.language) :=
+  (ContinuationDecorationProfile.ofRetypingPlan source.continuationRetyping).StaticSourceTerm
+    source.reflection color free support sourceBound targetBound sort
 
 namespace CostStaticSourceTerm
 
@@ -13758,9 +12621,7 @@ def generator {source : CIGSLT} {color : CostStaticColor}
     {sort : LangSort source.theory.presentation.presentation.language}
     (left right : CostStaticSourceTerm source color free support sourceBound
       targetBound sort) : Prop :=
-  ReflectiveEquationSemantics.ReflectiveEquationContextStep
-    source.reflection.1 defaultBasePremises
-      source.theory.presentation.presentation.language left.term.1 right.term.1
+  ContinuationDecorationProfile.StaticSourceTerm.generator left right
 
 /-- Least source equation relation whose intermediate vertices all retain
 the selected static constructor fragment and the same target-support fiber. -/
@@ -13769,12 +12630,8 @@ def equationSetoid (source : CIGSLT) (color : CostStaticColor)
     (sourceBound targetBound : List TypeExpr)
     (sort : LangSort source.theory.presentation.presentation.language) :
     Setoid (CostStaticSourceTerm source color free support sourceBound
-      targetBound sort) where
-  r := Relation.EqvGen generator
-  iseqv :=
-    { refl := Relation.EqvGen.refl
-      symm := fun relation => Relation.EqvGen.symm _ _ relation
-      trans := fun first second => Relation.EqvGen.trans _ _ _ first second }
+      targetBound sort) :=
+  ContinuationDecorationProfile.StaticSourceTerm.equationSetoid
 
 /-- Map one certified source term into a single Cost colour, reinsert its
 ambient target binders, and restore an arbitrary supported finite value
@@ -13808,20 +12665,11 @@ def mappedThickenedOpenTerm {source : CIGSLT} {color : CostStaticColor}
     (thinning : CostStaticBinderThinning source color sourceBound targetBound) :
     WellSorted.OpenTerm source.costWholeLanguage
       (free.map (color.symbols source)) targetBound
-      (color.mapLangSort source sort) := by
-  let mapped := term.term.toCore.mapCostStatic term.supported color
-  refine ⟨thinning.thickenAmbientBVars 0 mapped.1, ?_, ?_, ?_, ?_⟩
-  · simpa only [List.nil_append, List.length_nil,
-      WellSorted.OpenTerm.mapCostStatic_pattern] using
-      mapped.2.1.thickenAmbientBVars (inner := []) thinning
-  · rw [CostStaticBinderThinning.hasCanonicalBinderMetadata_thickenAmbientBVars]
-    exact mapped.2.2.1
-  · rw [CostStaticBinderThinning.isObjectPattern_thickenAmbientBVars]
-    exact mapped.2.2.2.1
-  · simpa [WellSorted.ScopeSafeAt] using
-      (mapped.2.1.thickenAmbientBVars (inner := []) thinning).isWellScopedAt
+      (color.mapLangSort source sort) :=
+  (ContinuationDecorationProfile.StaticSourceTerm.reinsert term
+    (ContinuationDecorationProfile.ofRetypingPlan_nonprincipal
+      source.continuationRetyping) thinning).toCore
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The mapped endpoint together with the independently authored quote-scope
 certificate selected by the Cost reflection profile. -/
 def mappedThickenedReflectiveOpenTerm
@@ -13834,30 +12682,10 @@ def mappedThickenedReflectiveOpenTerm
     (thinning : CostStaticBinderThinning source color sourceBound targetBound) :
     ReflectiveWellSorted.OpenTerm source.costWholeReflectionProfile
       source.costWholeLanguage (free.map (color.symbols source)) targetBound
-      (color.mapLangSort source sort) := by
-  let mapped := term.term.toCore.mapCostStatic term.supported color
-  let core := term.mappedThickenedOpenTerm thinning
-  have mappedOrdinaryScope :
-      (mapPattern (color.symbols source) term.term.toCore.1).isWellScopedAt
-          sourceBound.length = true := by
-    simpa only [mapped, WellSorted.OpenTerm.mapCostStatic_pattern,
-      List.length_map] using mapped.2.1.isWellScopedAt
-  have mappedScope := reflectiveScopeSafeAt_mapCostStatic source color
-    term.term.2.2 mappedOrdinaryScope
-  have mappedScopeCore : ReflectiveWellSorted.ReflectiveScopeSafeAt
-      source.costWholeReflectionProfile sourceBound.length
-        (mapPattern (color.symbols source) term.term.toCore.1) := by
-    simpa only [ReflectiveWellSorted.OpenTerm.toCore_pattern] using mappedScope
-  refine ⟨core.1, core.2, ?_⟩
-  intro declaration membership
-  have thickenedScope := thinning.binderSafeAt_thickenAmbientBVars
-    declaration.quoteConstructor 0
-      (mapPattern (color.symbols source) term.term.toCore.1) (by
-        simpa only [zero_add] using mappedScopeCore declaration membership)
-  change binderSafeAt declaration.quoteConstructor targetBound.length
-    (thinning.thickenAmbientBVars 0
-      (mapPattern (color.symbols source) term.term.toCore.1)) = true
-  simpa only [zero_add] using thickenedScope
+      (color.mapLangSort source sort) :=
+  ContinuationDecorationProfile.StaticSourceTerm.reinsert term
+    (ContinuationDecorationProfile.ofRetypingPlan_nonprincipal
+      source.continuationRetyping) thinning
 
 /-- The mapped and binder-reinserted source endpoint is safe for the exact
 support index carried by the source static fibre. -/
@@ -13870,13 +12698,11 @@ theorem mappedThickenedOpenTerm_supportSafe
       targetBound sort)
     (thinning : CostStaticBinderThinning source color sourceBound targetBound) :
     (term.mappedThickenedOpenTerm thinning).2.1.ReflectiveSupportSafeAt
-      source.costWholeReflectionProfile support targetBound := by
-  obtain ⟨mappedTyped, mappedSafe⟩ := term.safe.mapCostStatic source color
-    term.supported.constructorsWithin
-  have thickenedSafe :=
-    WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
-      (source := source) (color := color) (inner := []) mappedSafe thinning
-  exact thickenedSafe.castTyping
+      source.costWholeReflectionProfile support targetBound :=
+  ContinuationDecorationProfile.StaticSourceTerm.reinsert_support term
+    (ContinuationDecorationProfile.ofRetypingPlan_nonprincipal
+      source.continuationRetyping)
+    source.bareCollectionConstructorsWrapped thinning
 
 /-- Package one mapped static endpoint in the support-safe carrier consumed
 by finite boundary substitution. -/
@@ -13923,8 +12749,9 @@ def mappedThickenedAvailable
       source.costWholeLanguage
       (free.map (color.symbols source)) targetBound []
       (.base (color.mapLangSort source sort).1) :=
-  WellSorted.AvailableOpenPattern.ofOpenPattern
-    (term.mappedThickenedReflectiveOpenTerm thinning)
+  ContinuationDecorationProfile.StaticSourceTerm.reinsertAvailable term
+    (ContinuationDecorationProfile.ofRetypingPlan_nonprincipal
+      source.continuationRetyping) thinning
 
 @[simp]
 theorem mappedThickenedAvailable_pattern
@@ -13951,10 +12778,11 @@ theorem mappedThickenedAvailable_supportSafe
       targetBound sort)
     (thinning : CostStaticBinderThinning source color sourceBound targetBound) :
     (term.mappedThickenedAvailable thinning).typed.ReflectiveSupportSafeAt
-      source.costWholeReflectionProfile support targetBound := by
-  exact WellSorted.HasType.ReflectiveSupportSafeAt.castBound
-    (List.append_nil targetBound).symm
-    (term.mappedThickenedOpenTerm_supportSafe thinning)
+      source.costWholeReflectionProfile support targetBound :=
+  ContinuationDecorationProfile.StaticSourceTerm.reinsertAvailable_support term
+    (ContinuationDecorationProfile.ofRetypingPlan_nonprincipal
+      source.continuationRetyping)
+    source.bareCollectionConstructorsWrapped thinning
 
 /-- Apply one finite boundary assignment while preserving the exact target
 typing fiber and quote-visible binder split. -/
@@ -13977,8 +12805,10 @@ def actAvailable
       (.base (color.mapLangSort source sort).1) := by
   subst assignmentFree
   subst assignmentSupport
-  exact (term.mappedThickenedAvailable thinning).substitute assignment
-    (term.mappedThickenedAvailable_supportSafe thinning)
+  exact ContinuationDecorationProfile.StaticSourceTerm.actAvailable term
+    (ContinuationDecorationProfile.ofRetypingPlan_nonprincipal
+      source.continuationRetyping)
+    source.bareCollectionConstructorsWrapped thinning assignment
 
 @[simp]
 theorem actAvailable_pattern
@@ -14776,7 +13606,6 @@ def CostRegionTree.buildStatic? {source : CIGSLT}
   (CostRegionBoundaryTrees.build? decompose node.finiteBoundaryTable).map
     (CostRegionTree.static node)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Pointwise success on the entries actually emitted by one node is enough
 for executable construction of the complete static subtree. -/
 theorem CostRegionTree.exists_buildStatic?_eq_some
@@ -14795,9 +13624,8 @@ theorem CostRegionTree.exists_buildStatic?_eq_some
     CostRegionBoundaryTrees.exists_build?_eq_some decompose
       node.finiteBoundaryTable succeeds
   exact ⟨.static node children, by
-    simp [CostRegionTree.buildStatic?, childrenBuilt]⟩
+    exact (congrArg (Option.map (CostRegionTree.static node)) childrenBuilt).trans rfl⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Inversion for one completed static node.  A successful result contains
 exactly the recursively built finite boundary forest; no other tree
 constructor can be introduced by this layer. -/
@@ -14818,7 +13646,12 @@ theorem CostRegionTree.buildStatic?_eq_some_iff
   unfold CostRegionTree.buildStatic?
   cases childrenBuilt : CostRegionBoundaryTrees.build? decompose
       node.finiteBoundaryTable with
-  | none => simp
+  | none =>
+      constructor
+      · intro impossible
+        cases impossible
+      · rintro ⟨_, impossible, _⟩
+        cases impossible
   | some children =>
       simp only [Option.map_some, Option.some.injEq]
       constructor
@@ -14861,9 +13694,9 @@ theorem CostStaticRegionNode.exists_ofPlan_buildStatic?_eq_some
     (term : WellSorted.OpenTerm source.costWholeLanguage targetFree targetBound
       (color.mapLangSort source sourceSort))
     (plan : CostStaticRegionPlan source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+      (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
       targetBound .hole term.1 (.base sourceSort.1))
     (rootStatic : plan.isStaticRoot = true)
     (decompose : (boundary : TypedCostRegionBoundary source color targetFree) →
@@ -14923,6 +13756,26 @@ def CostRegionArgumentTrees.build? {source : CIGSLT}
           else
             none
   | _, _ => none
+
+/-- A successful declared argument step retains the actual parameter
+representation, sort check, head result, and ordered tail. -/
+theorem CostRegionArgumentTrees.build?_cons
+    {source : CIGSLT} {targetFree : WellSorted.FreeTypeContext}
+    {decompose : (available outer : List TypeExpr) → (pattern : Pattern) → (type : TypeExpr) →
+      Option (CostRegionTree source targetFree available outer pattern type)}
+    {available outer : List TypeExpr} {argument : Pattern} {arguments : List Pattern}
+    {parameter : TermParam} {parameters : List TermParam} {expected : TypeExpr}
+    (representation : WellSorted.MatchesParameterRepresentation parameter argument)
+    (parameterType : WellSorted.parameterType? parameter = some expected)
+    {head : CostRegionTree source targetFree available outer argument expected}
+    {tail : CostRegionArgumentTrees source targetFree available outer arguments parameters}
+    (headBuilt : decompose available outer argument expected = some head)
+    (tailBuilt : CostRegionArgumentTrees.build? decompose available outer arguments parameters = some tail) :
+    CostRegionArgumentTrees.build? decompose available outer (argument :: arguments) (parameter :: parameters) =
+      some (.cons representation parameterType head tail) := by
+  have checked := (WellSorted.matchesParameterRepresentation?_eq_true_iff parameter argument).mpr representation
+  simp only [CostRegionArgumentTrees.build?, inspectOption_eq_accepted parameterType, dite_eq_left checked,
+    headBuilt, tailBuilt]
 
 /-- Compile a homogeneous element spine using the same recursive
 decomposition callback.  Element order and duplicate occurrences are
@@ -15114,9 +13967,9 @@ theorem CostRegionTree.buildCheckedStaticRoot?_isSome_of_plan
     (term : WellSorted.OpenTerm source.costWholeLanguage targetFree targetBound
       (color.mapLangSort source sourceSort))
     (plan : CostStaticRegionPlan source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+      (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
       targetBound .hole term.1 (.base sourceSort.1))
     (compiled : plan.CompilerReceipt)
     (rootStatic : plan.isStaticRoot = true)
@@ -15164,9 +14017,9 @@ theorem CostRegionTree.exists_buildStaticRootForColor?_eq_some_of_plan
     (term : WellSorted.OpenTerm source.costWholeLanguage targetFree targetBound
       (color.mapLangSort source sourceSort))
     (plan : CostStaticRegionPlan source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+      (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
       targetBound .hole term.1 (.base sourceSort.1))
     (compiled : plan.CompilerReceipt)
     (rootStatic : plan.isStaticRoot = true)
@@ -15659,9 +14512,9 @@ theorem CostRegionTree.buildFuel?_isSome_of_staticPlan
     (term : WellSorted.OpenTerm source.costWholeLanguage targetFree targetBound
       (color.mapLangSort source sourceSort))
     (plan : CostStaticRegionPlan source color targetFree
-      (CostStaticBinderThinning.sourceContextOfTarget source color targetBound)
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color targetBound)
       targetBound
-      (CostStaticBinderThinning.ofTargetThinning source color targetBound)
+      (CostStaticTypeThinning.ofTargetThinning source.theory color targetBound)
       targetBound .hole term.1 (.base sourceSort.1))
     (compiled : plan.CompilerReceipt)
     (rootStatic : plan.isStaticRoot = true)
@@ -15753,6 +14606,12 @@ theorem costRegionPatternWeight_le_listWeight_of_mem
       · have := inductionHypothesis membership
         omega
 
+private theorem costRegionPatternListWeight_cons_lt {pattern : Pattern} {patterns : List Pattern}
+    {fuel : Nat} (enough : costRegionPatternListWeight (pattern :: patterns) < fuel) :
+    costRegionPatternWeight pattern < fuel ∧ costRegionPatternListWeight patterns < fuel := by
+  simp only [costRegionPatternListWeight] at enough
+  omega
+
 /-- Typed open-object admission and recursive success on strictly smaller
 arguments are sufficient to compile an authored constructor spine.  This is
 the direct totality companion to `CostRegionArgumentTrees.build?`; it does not
@@ -15777,7 +14636,7 @@ theorem CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
     (objects : WellSorted.isObjectPatternList arguments = true)
     (reflective : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         arguments = true)
     (enough : costRegionPatternListWeight arguments < fuelBound) :
     ∃ built,
@@ -15798,20 +14657,7 @@ theorem CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
           have objectParts : WellSorted.isObjectPattern argument = true ∧
               WellSorted.isObjectPatternList arguments = true := by
             simpa [WellSorted.isObjectPatternList] using objects
-          have reflectiveHead : ReflectiveWellSorted.ReflectiveScopeSafeAt
-              source.costWholeReflectionProfile available.length argument := by
-            intro presentation membership
-            have spine := reflective presentation membership
-            simp only [binderSafeListAt, Bool.and_eq_true] at spine
-            exact spine.1
-          have reflectiveTail : ∀ presentation ∈
-                source.costWholeReflectionProfile.presentations,
-              binderSafeListAt presentation.quoteConstructor available.length
-                arguments = true := by
-            intro presentation membership
-            have spine := reflective presentation membership
-            simp only [binderSafeListAt, Bool.and_eq_true] at spine
-            exact spine.2
+          obtain ⟨reflectiveHead, reflectiveTail⟩ := reflectiveSpine_cons reflective
           have argumentCoreWellSorted : WellSorted.OpenPatternWellSorted
               source.costWholeLanguage targetFree available expected argument :=
             ⟨argumentTyped, canonicalParts.1, objectParts.1,
@@ -15821,25 +14667,12 @@ theorem CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
                 source.costWholeReflectionProfile source.costWholeLanguage
                 targetFree available expected argument :=
             ⟨argumentCoreWellSorted, reflectiveHead⟩
-          have headBound : costRegionPatternWeight argument < fuelBound := by
-            simp only [costRegionPatternListWeight] at enough
-            omega
+          obtain ⟨headBound, tailBound⟩ := costRegionPatternListWeight_cons_lt enough
           obtain ⟨head, headBuilt⟩ :=
             succeeds (outer := outer) argumentWellSorted headBound
-          have tailBound :
-              costRegionPatternListWeight arguments < fuelBound := by
-            simp only [costRegionPatternListWeight] at enough
-            omega
           obtain ⟨tail, tailBuilt⟩ := inductionHypothesis argumentsTyped
             canonicalParts.2 objectParts.2 reflectiveTail tailBound
-          have representationChecked :
-              WellSorted.matchesParameterRepresentation? headParameter argument =
-                true :=
-            (WellSorted.matchesParameterRepresentation?_eq_true_iff
-              headParameter argument).mpr representation
-          apply Option.isSome_iff_exists.mp
-          simp [CostRegionArgumentTrees.build?, parameterType,
-            representationChecked, headBuilt, tailBuilt]
+          exact ⟨_, CostRegionArgumentTrees.build?_cons representation parameterType headBuilt tailBuilt⟩
 
 /-- Homogeneous collection companion to direct argument-spine totality. -/
 theorem CostRegionElementTrees.exists_build?_eq_some_of_wellSorted
@@ -15862,7 +14695,7 @@ theorem CostRegionElementTrees.exists_build?_eq_some_of_wellSorted
     (objects : WellSorted.isObjectPatternList elements = true)
     (reflective : ∀ presentation ∈
         source.costWholeReflectionProfile.presentations,
-      binderSafeListAt presentation.quoteConstructor available.length
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor available.length
         elements = true)
     (enough : costRegionPatternListWeight elements < fuelBound) :
     ∃ built,
@@ -15881,20 +14714,7 @@ theorem CostRegionElementTrees.exists_build?_eq_some_of_wellSorted
           have objectParts : WellSorted.isObjectPattern element = true ∧
               WellSorted.isObjectPatternList elements = true := by
             simpa [WellSorted.isObjectPatternList] using objects
-          have reflectiveHead : ReflectiveWellSorted.ReflectiveScopeSafeAt
-              source.costWholeReflectionProfile available.length element := by
-            intro presentation membership
-            have spine := reflective presentation membership
-            simp only [binderSafeListAt, Bool.and_eq_true] at spine
-            exact spine.1
-          have reflectiveTail : ∀ presentation ∈
-                source.costWholeReflectionProfile.presentations,
-              binderSafeListAt presentation.quoteConstructor available.length
-                elements = true := by
-            intro presentation membership
-            have spine := reflective presentation membership
-            simp only [binderSafeListAt, Bool.and_eq_true] at spine
-            exact spine.2
+          obtain ⟨reflectiveHead, reflectiveTail⟩ := reflectiveSpine_cons reflective
           have elementCoreWellSorted : WellSorted.OpenPatternWellSorted
               source.costWholeLanguage targetFree available elementType
                 element :=
@@ -15905,15 +14725,9 @@ theorem CostRegionElementTrees.exists_build?_eq_some_of_wellSorted
                 source.costWholeReflectionProfile source.costWholeLanguage
                 targetFree available elementType element :=
             ⟨elementCoreWellSorted, reflectiveHead⟩
-          have headBound : costRegionPatternWeight element < fuelBound := by
-            simp only [costRegionPatternListWeight] at enough
-            omega
+          obtain ⟨headBound, tailBound⟩ := costRegionPatternListWeight_cons_lt enough
           obtain ⟨head, headBuilt⟩ :=
             succeeds (outer := outer) elementWellSorted headBound
-          have tailBound :
-              costRegionPatternListWeight elements < fuelBound := by
-            simp only [costRegionPatternListWeight] at enough
-            omega
           obtain ⟨tail, tailBuilt⟩ := inductionHypothesis elementsTyped
             canonicalParts.2 objectParts.2 reflectiveTail tailBound
           exact ⟨.cons head tail, by
@@ -15950,85 +14764,13 @@ theorem CostRegionArgumentTrees.exists_build?_eq_some_of_trees
   | cons argument arguments inductionHypothesis =>
       cases trees with
       | cons representation parameterType head tail =>
-          rename_i parameter parameters expected
-          have headBound : costRegionPatternWeight argument < fuelBound := by
-            simp only [costRegionPatternListWeight] at enough
-            omega
+          obtain ⟨headBound, tailBound⟩ := costRegionPatternListWeight_cons_lt enough
           simp only [WellSorted.isObjectPatternList, Bool.and_eq_true] at objects
           obtain ⟨headBuilt, headBuilds⟩ :=
             succeeds head objects.1 headBound
-          have tailBound : costRegionPatternListWeight arguments < fuelBound := by
-            simp only [costRegionPatternListWeight] at enough
-            omega
           obtain ⟨tailBuilt, tailBuilds⟩ :=
             inductionHypothesis tail objects.2 tailBound
-          have representationChecked :
-              WellSorted.matchesParameterRepresentation? _ argument =
-                true :=
-            (WellSorted.matchesParameterRepresentation?_eq_true_iff
-              _ argument).mpr representation
-          apply Option.isSome_iff_exists.mp
-          cases parameter with
-          | simple parameterName parameterTypeExpr =>
-              have expectedEquality : parameterTypeExpr = expected :=
-                Option.some.inj parameterType
-              subst expected
-              simp [WellSorted.parameterType?,
-                CostRegionArgumentTrees.build?, representationChecked,
-                headBuilds, tailBuilds]
-          | abstractionNamed binderName bodyName parameterTypeExpr =>
-              cases parameterTypeExpr with
-              | base sort =>
-                  have expectedEquality :
-                      (.arrow (.base sort) (.base sort) : TypeExpr) =
-                        expected := Option.some.inj parameterType
-                  subst expected
-                  simp [WellSorted.parameterType?,
-                    CostRegionArgumentTrees.build?, representationChecked,
-                    headBuilds, tailBuilds]
-              | arrow domain codomain =>
-                  have expectedEquality :
-                      (.arrow domain codomain : TypeExpr) = expected :=
-                    Option.some.inj parameterType
-                  subst expected
-                  simp [WellSorted.parameterType?,
-                    CostRegionArgumentTrees.build?, representationChecked,
-                    headBuilds, tailBuilds]
-              | multiBinder body =>
-                  simp [WellSorted.parameterType?] at parameterType
-              | collection collectionType elementType =>
-                  simp [WellSorted.parameterType?] at parameterType
-          | multiAbstractionNamed binderNames bodyName parameterTypeExpr =>
-              cases parameterTypeExpr with
-              | base sort =>
-                  have expectedEquality :
-                      (.arrow (.multiBinder (.base sort)) (.base sort) :
-                        TypeExpr) = expected := Option.some.inj parameterType
-                  subst expected
-                  simp [WellSorted.parameterType?,
-                    CostRegionArgumentTrees.build?, representationChecked,
-                    headBuilds, tailBuilds]
-              | arrow domain codomain =>
-                  cases domain with
-                  | base sort =>
-                      simp [WellSorted.parameterType?] at parameterType
-                  | arrow first second =>
-                      simp [WellSorted.parameterType?] at parameterType
-                  | multiBinder binderType =>
-                      have expectedEquality :
-                          (.arrow (.multiBinder binderType) codomain :
-                            TypeExpr) = expected :=
-                        Option.some.inj parameterType
-                      subst expected
-                      simp [WellSorted.parameterType?,
-                        CostRegionArgumentTrees.build?, representationChecked,
-                        headBuilds, tailBuilds]
-                  | collection collectionType elementType =>
-                      simp [WellSorted.parameterType?] at parameterType
-              | multiBinder body =>
-                  simp [WellSorted.parameterType?] at parameterType
-              | collection collectionType elementType =>
-                  simp [WellSorted.parameterType?] at parameterType
+          exact ⟨_, CostRegionArgumentTrees.build?_cons representation parameterType headBuilds tailBuilds⟩
 
 /-- The analogous finite-spine completeness theorem for homogeneous
 collections.  Duplicate elements remain separate recursive calls. -/
@@ -16059,15 +14801,10 @@ theorem CostRegionElementTrees.exists_build?_eq_some_of_trees
   | cons element elements inductionHypothesis =>
       cases trees with
       | cons head tail =>
-          have headBound : costRegionPatternWeight element < fuelBound := by
-            simp only [costRegionPatternListWeight] at enough
-            omega
+          obtain ⟨headBound, tailBound⟩ := costRegionPatternListWeight_cons_lt enough
           simp only [WellSorted.isObjectPatternList, Bool.and_eq_true] at objects
           obtain ⟨headBuilt, headBuilds⟩ :=
             succeeds head objects.1 headBound
-          have tailBound : costRegionPatternListWeight elements < fuelBound := by
-            simp only [costRegionPatternListWeight] at enough
-            omega
           obtain ⟨tailBuilt, tailBuilds⟩ :=
             inductionHypothesis tail objects.2 tailBound
           exact ⟨.cons headBuilt tailBuilt, by
@@ -16097,150 +14834,73 @@ theorem CostRegionBoundaryTrees.exists_tree_of_mem
             exact ⟨head⟩
           · exact inductionHypothesis children boundary tailMembership
 
-mutual
-  /-- Every boundary payload contributes no more executable fuel than the
-  region fragment that emitted it. -/
-  theorem CostStaticRegionPlan.boundary_content_weight_le
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
-      {sourceBound targetBound : List TypeExpr}
-      {thinning : CostStaticBinderThinning source color sourceBound targetBound}
-      {sourceAvailable : List TypeExpr}
-      {outer : OneHoleContext} {pattern : Pattern} {sourceType : TypeExpr}
-      (plan : CostStaticRegionPlan source color targetFree sourceBound
-        targetBound thinning sourceAvailable outer pattern sourceType)
-      (boundary : TypedCostRegionBoundary source color targetFree)
-      (membership : boundary ∈ plan.boundaryTable.entries) :
-      costRegionPatternWeight boundary.boundary.content ≤
-        costRegionPatternWeight pattern := by
-    cases plan with
-    | bvar sourceIndex lookup correspondence availableScope | fvar lookup =>
-        change boundary ∈ ([] : List
-          (TypedCostRegionBoundary source color targetFree)) at membership
-        simp at membership
-    | boundaryApplication constructor rendered outsideCurrent certified
-        certifies =>
-        have equality : boundary = certified.typed := by
-          change boundary ∈ [certified.typed] at membership
-          simpa using membership
-        subst boundary
-        rw [certified.content_eq]
-    | application constructor rendered current preimage notBare children =>
-        exact Nat.le_of_lt
-          (children.boundary_content_weight_lt_application boundary membership)
-    | lambda bodyPlan =>
-        have := bodyPlan.boundary_content_weight_le boundary membership
-        simp only [costRegionPatternWeight]
-        omega
-    | multiLambda bodyPlan =>
-        have := bodyPlan.boundary_content_weight_le boundary membership
-        simp only [costRegionPatternWeight]
-        omega
-    | collection choice selected children =>
-        exact Nat.le_of_lt
-          (children.boundary_content_weight_lt_collection boundary membership)
-    | boundaryCollection currentRejected oppositeChoice oppositeSelected
-        certified certifies =>
-        have equality : boundary = certified.typed := by
-          change boundary ∈ [certified.typed] at membership
-          simpa using membership
-        subst boundary
-        rw [certified.content_eq]
 
-  /-- Every boundary in an argument plan is a strict executable-fuel subterm
-  of its enclosing application. -/
-  theorem CostStaticArgumentPlan.boundary_content_weight_lt_application
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
-      {sourceBound targetBound : List TypeExpr}
-      {thinning : CostStaticBinderThinning source color sourceBound targetBound}
-      {sourceAvailable : List TypeExpr}
-      {outer : OneHoleContext} {wireName : String}
-      {before arguments : List Pattern} {parameters : List TermParam}
-      (plan : CostStaticArgumentPlan source color targetFree sourceBound
-        targetBound thinning sourceAvailable outer wireName before arguments
-        parameters)
-      (boundary : TypedCostRegionBoundary source color targetFree)
-      (membership : boundary ∈ plan.boundaryTable.entries) :
-      costRegionPatternWeight boundary.boundary.content <
-        costRegionPatternWeight (.apply wireName (before ++ arguments)) := by
-    cases plan with
-    | nil =>
-        change boundary ∈ ([] : List
-          (TypedCostRegionBoundary source color targetFree)) at membership
-        simp at membership
-    | cons representation parameterType head tail =>
-        rename_i argument arguments parameter parameters sourceExpected
-        change boundary ∈
-          (TypedCostRegionBoundaryTable.append head.boundaryTable
-            tail.boundaryTable).entries at membership
-        rw [TypedCostRegionBoundaryTable.entries_append] at membership
-        rcases List.mem_append.mp membership with headMembership | tailMembership
-        · have headBound :=
-            head.boundary_content_weight_le boundary headMembership
-          have argumentMembership :
-              argument ∈ before ++ argument :: arguments := by simp
-          have argumentBound :=
-            costRegionPatternWeight_le_listWeight_of_mem argumentMembership
-          simp only [costRegionPatternWeight]
-          omega
-        · have tailBound :=
-            tail.boundary_content_weight_lt_application boundary tailMembership
-          have spineEquality :
-              (before ++ [argument]) ++ arguments =
-                before ++ argument :: arguments := by
-            simp only [List.append_assoc, List.singleton_append]
-          rw [spineEquality] at tailBound
-          exact tailBound
+private theorem weight_costRegionMeasure : CostRegionMeasure costRegionPatternWeight where
+  lambda_lt := by intros; simp [costRegionPatternWeight]
+  multiLambda_lt := by intros; simp [costRegionPatternWeight]
+  argument_lt := by
+    intro wireName arguments argument member
+    exact Nat.lt_succ_of_le (costRegionPatternWeight_le_listWeight_of_mem member)
+  element_lt := by
+    intro kind elements rest element member
+    exact Nat.lt_succ_of_le (costRegionPatternWeight_le_listWeight_of_mem member)
 
-  /-- Every boundary in an element plan is a strict executable-fuel subterm
-  of its enclosing collection. -/
-  theorem CostStaticElementPlan.boundary_content_weight_lt_collection
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
-      {sourceBound targetBound : List TypeExpr}
-      {thinning : CostStaticBinderThinning source color sourceBound targetBound}
-      {sourceAvailable : List TypeExpr}
-      {outer : OneHoleContext} {collectionType : CollType}
-      {before elements : List Pattern} {rest : Option String}
-      {sourceElementType : TypeExpr}
-      (plan : CostStaticElementPlan source color targetFree sourceBound
-        targetBound thinning sourceAvailable outer collectionType before
-        elements rest sourceElementType)
-      (boundary : TypedCostRegionBoundary source color targetFree)
-      (membership : boundary ∈ plan.boundaryTable.entries) :
-      costRegionPatternWeight boundary.boundary.content <
-        costRegionPatternWeight
-          (.collection collectionType (before ++ elements) rest) := by
-    cases plan with
-    | nil =>
-        change boundary ∈ ([] : List
-          (TypedCostRegionBoundary source color targetFree)) at membership
-        simp at membership
-    | cons head tail =>
-        rename_i element elements
-        change boundary ∈
-          (TypedCostRegionBoundaryTable.append head.boundaryTable
-            tail.boundaryTable).entries at membership
-        rw [TypedCostRegionBoundaryTable.entries_append] at membership
-        rcases List.mem_append.mp membership with headMembership | tailMembership
-        · have headBound :=
-            head.boundary_content_weight_le boundary headMembership
-          have elementMembership :
-              element ∈ before ++ element :: elements := by simp
-          have elementBound :=
-            costRegionPatternWeight_le_listWeight_of_mem elementMembership
-          simp only [costRegionPatternWeight]
-          omega
-        · have tailBound :=
-            tail.boundary_content_weight_lt_collection boundary tailMembership
-          have spineEquality :
-              (before ++ [element]) ++ elements =
-                before ++ element :: elements := by
-            simp only [List.append_assoc, List.singleton_append]
-          rw [spineEquality] at tailBound
-          exact tailBound
-end
+/-- Every boundary payload contributes no more executable fuel than the
+region fragment that emitted it. -/
+theorem CostStaticRegionPlan.boundary_content_weight_le
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {pattern : Pattern} {sourceType : TypeExpr}
+    (plan : CostStaticRegionPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer pattern sourceType)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    costRegionPatternWeight boundary.boundary.content ≤
+      costRegionPatternWeight pattern :=
+  plan.boundary_content_measure_le weight_costRegionMeasure boundary membership
+
+/-- Every boundary in an argument plan is a strict executable-fuel subterm
+of its enclosing application. -/
+theorem CostStaticArgumentPlan.boundary_content_weight_lt_application
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {wireName : String}
+    {before arguments : List Pattern} {parameters : List TermParam}
+    (plan : CostStaticArgumentPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer wireName before arguments
+      parameters)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    costRegionPatternWeight boundary.boundary.content <
+      costRegionPatternWeight (.apply wireName (before ++ arguments)) :=
+  plan.boundary_content_measure_lt_application weight_costRegionMeasure boundary membership
+
+/-- Every boundary in an element plan is a strict executable-fuel subterm
+of its enclosing collection. -/
+theorem CostStaticElementPlan.boundary_content_weight_lt_collection
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {collectionType : CollType}
+    {before elements : List Pattern} {rest : Option String}
+    {sourceElementType : TypeExpr}
+    (plan : CostStaticElementPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer collectionType before
+      elements rest sourceElementType)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    costRegionPatternWeight boundary.boundary.content <
+      costRegionPatternWeight
+        (.collection collectionType (before ++ elements) rest) :=
+  plan.boundary_content_measure_lt_collection weight_costRegionMeasure boundary membership
 
 /-- Every boundary of a certified maximal static root consumes strictly less
 runtime fuel than that root. -/
@@ -16257,17 +14917,72 @@ theorem CostStaticRegionPlan.boundary_content_weight_lt_of_isStaticRoot
     (boundary : TypedCostRegionBoundary source color targetFree)
     (membership : boundary ∈ plan.boundaryTable.entries) :
     costRegionPatternWeight boundary.boundary.content <
-      costRegionPatternWeight pattern := by
-  cases plan with
-  | application constructor rendered current preimage notBare children =>
-      simpa only [List.nil_append] using
-        children.boundary_content_weight_lt_application boundary membership
-  | collection choice selected children =>
-      simpa only [List.nil_append] using
-        children.boundary_content_weight_lt_collection boundary membership
-  | bvar | fvar | boundaryApplication | lambda | multiLambda |
-      boundaryCollection =>
-      simp [CostStaticRegionPlan.isStaticRoot] at rootStatic
+      costRegionPatternWeight pattern :=
+  plan.boundary_content_measure_lt_of_isStaticRoot weight_costRegionMeasure rootStatic boundary membership
+
+/-- At successor fuel, an intrinsically decoded neutral application enters
+its neutral builder with the same recursive compiler and exact arguments. -/
+private theorem CostRegionTree.buildFuel?_neutral_dispatch
+    {source : CIGSLT} {targetFree : WellSorted.FreeTypeContext}
+    (fuel : Nat) (available outer : List TypeExpr) (wireName : String)
+    (arguments : List Pattern) (category : String)
+    (constructor : source.DeclaredCostConstructor)
+    (neutral : source.declaredCostConstructorRole constructor = .interactionPrincipal ∨
+      ∃ kind, source.declaredCostConstructorRole constructor = .apparatus kind)
+    (decoded : source.decodeDeclaredCostConstructor wireName = some constructor) :
+    CostRegionTree.buildFuel? (source := source) (targetFree := targetFree)
+        (fuel + 1) available outer (.apply wireName arguments) (.base category) =
+      CostRegionTree.buildNeutralApplication?
+        (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel)
+        available outer wireName arguments category constructor neutral := by
+  simp only [CostRegionTree.buildFuel?]
+  rcases neutral with role | ⟨kind, role⟩
+  · rw [source.decodeCostRegionApplication?_interactionPrincipal wireName constructor decoded role]
+  · rw [source.decodeCostRegionApplication?_apparatus wireName kind constructor decoded role]
+
+/-- A neutral application succeeds when the argument compiler succeeds in
+its selected context. A quote clears the available context and moves the
+previously available binders into the sealed outer context. -/
+private theorem CostRegionTree.buildFuel?_isSome_neutral_arguments
+    {source : CIGSLT} {targetFree : WellSorted.FreeTypeContext}
+    (fuel : Nat) (available outer : List TypeExpr) (arguments : List Pattern)
+    (constructor : source.DeclaredCostConstructor)
+    (neutral : source.declaredCostConstructorRole constructor = .interactionPrincipal ∨
+      ∃ kind, source.declaredCostConstructorRole constructor = .apparatus kind)
+    (notBare : ¬ WellSorted.UsesBareCollection (source.materializeDeclaredCostConstructor constructor))
+    (children :
+      let rule := source.materializeDeclaredCostConstructor constructor
+      let recurse := CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel
+      if ReflectiveContextSupport.isQuoteConstructor source.costWholeReflectionProfile rule.label then
+        (CostRegionArgumentTrees.build? recurse [] (available ++ outer) arguments rule.params).isSome = true
+      else
+        (CostRegionArgumentTrees.build? recurse available outer arguments rule.params).isSome = true) :
+    (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree)
+      (fuel + 1) available outer (.apply (source.materializeDeclaredCostConstructor constructor).label arguments)
+      (.base (source.materializeDeclaredCostConstructor constructor).category)).isSome = true := by
+  have decoded := source.decodeDeclaredCostConstructor_render constructor
+  have label := source.materializeDeclaredCostConstructor_label constructor
+  rw [CostRegionTree.buildFuel?_neutral_dispatch _ _ _ _ _ _ constructor neutral (label.symm ▸ decoded)]
+  have notBareChecked : WellSorted.usesBareCollection?
+      (source.materializeDeclaredCostConstructor constructor) = false :=
+    Bool.eq_false_of_not_eq_true fun checked =>
+      notBare ((WellSorted.usesBareCollection?_eq_true_iff _).mp checked)
+  have rendered := label.symm
+  dsimp only at children
+  by_cases quoted : ReflectiveContextSupport.isQuoteConstructor
+      source.costWholeReflectionProfile (source.materializeDeclaredCostConstructor constructor).label = true
+  · simp only [ite_eq_left quoted] at children
+    obtain ⟨_, built⟩ := Option.isSome_iff_exists.mp children
+    unfold CostRegionTree.buildNeutralApplication?
+    dsimp only
+    simp only [rendered, notBareChecked, quoted, built]
+    rfl
+  · simp only [ite_eq_right quoted] at children
+    obtain ⟨_, built⟩ := Option.isSome_iff_exists.mp children
+    unfold CostRegionTree.buildNeutralApplication?
+    dsimp only
+    simp only [rendered, notBareChecked, quoted, built]
+    rfl
 
 /-- Direct totality of one generated application layer.  Intrinsic
 constructor identity separates static roots from equation-neutral apparatus;
@@ -16309,10 +15024,6 @@ theorem CostRegionTree.buildFuel?_isSome_of_wellSorted_application
     rw [← materializes,
       source.materializeDeclaredCostConstructor_label constructor]
     exact source.decodeDeclaredCostConstructor_render constructor
-  have rendered : source.renderDeclaredCostConstructor constructor =
-      rule.label :=
-    source.renderDeclaredCostConstructor_eq_of_decode rule.label constructor
-      decoded
   subst rule
   have canonicalArguments :
       Pattern.hasCanonicalBinderMetadataList arguments = true := by
@@ -16323,6 +15034,43 @@ theorem CostRegionTree.buildFuel?_isSome_of_wellSorted_application
   have argumentBound : costRegionPatternListWeight arguments < fuel := by
     simp only [costRegionPatternWeight] at enough
     omega
+  have neutralSucceeds
+      (neutral : source.declaredCostConstructorRole constructor = .interactionPrincipal ∨
+        ∃ kind, source.declaredCostConstructorRole constructor = .apparatus kind) :
+      (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree)
+        (fuel + 1) available outer
+        (.apply (source.materializeDeclaredCostConstructor constructor).label arguments)
+        (.base (source.materializeDeclaredCostConstructor constructor).category)).isSome = true := by
+    refine CostRegionTree.buildFuel?_isSome_neutral_arguments fuel available outer arguments constructor neutral notBare ?_
+    dsimp only
+    by_cases quoted : ReflectiveContextSupport.isQuoteConstructor
+        source.costWholeReflectionProfile (source.materializeDeclaredCostConstructor constructor).label = true
+    · have zeroScope := WellSorted.isWellScopedListAt_zero_of_typed_quote
+        source.costWholeLanguage_validate source.costWholeReflectionProfile_validate
+        membership argumentsTyped quoted wellSorted.2
+      have argumentsTypedAtZero : WellSorted.ArgumentsHaveTypes
+          source.costWholeLanguage targetFree [] arguments
+            (source.materializeDeclaredCostConstructor constructor).params := by
+        simpa using argumentsTyped.restrictOuterOfScoped (inner := []) (outer := available) zeroScope
+      have reflectiveAtZero := WellSorted.reflectiveScopeSafeListAt_zero_of_typed_quote
+        source.costWholeLanguage_validate source.costWholeReflectionProfile_validate
+        membership argumentsTyped quoted wellSorted.2
+      obtain ⟨_, built⟩ := CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
+        (fuelBound := fuel) (outer := available ++ outer)
+        (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel)
+        (fun childWellSorted childEnough => succeeds childWellSorted childEnough)
+        argumentsTypedAtZero canonicalArguments objectArguments reflectiveAtZero argumentBound
+      simp only [ite_eq_left quoted, built]
+      rfl
+    · have ordinary := Bool.eq_false_of_not_eq_true quoted
+      have reflectiveArguments := WellSorted.reflectiveScopeSafeListAt_of_nonquote ordinary wellSorted.2
+      obtain ⟨_, built⟩ := CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
+        (fuelBound := fuel) (outer := outer)
+        (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel)
+        (fun childWellSorted childEnough => succeeds childWellSorted childEnough)
+        argumentsTyped canonicalArguments objectArguments reflectiveArguments argumentBound
+      simp only [ite_eq_right quoted, built]
+      rfl
   cases role : source.declaredCostConstructorRole constructor with
   | static color =>
       let preimage :=
@@ -16385,176 +15133,12 @@ theorem CostRegionTree.buildFuel?_isSome_of_wellSorted_application
               simp only [costRegionPatternWeight] at enough boundaryBound
               omega
             exact succeeds
-              ⟨boundary.openPattern.2,
+              ⟨(TypedCostRegionBoundary.openPattern boundary).2,
                 boundary.contentReflectiveScopeSafe⟩ childBound)
       rw [targetCategoryEquality]
       simpa [term, sourceSort] using staticSuccess
-  | interactionPrincipal =>
-      by_cases quoted : ReflectiveContextSupport.isQuoteConstructor
-          source.costWholeReflectionProfile
-            (source.materializeDeclaredCostConstructor constructor).label = true
-      · have zeroScope :=
-          WellSorted.isWellScopedListAt_zero_of_typed_quote
-            source.costWholeLanguage_validate
-              source.costWholeReflectionProfile_validate membership
-              argumentsTyped quoted wellSorted.2
-        have argumentsTypedAtZero : WellSorted.ArgumentsHaveTypes
-            source.costWholeLanguage targetFree [] arguments
-              (source.materializeDeclaredCostConstructor constructor).params := by
-          simpa using argumentsTyped.restrictOuterOfScoped
-            (inner := []) (outer := available) zeroScope
-        have reflectiveAtZero :=
-          WellSorted.reflectiveScopeSafeListAt_zero_of_typed_quote
-            source.costWholeLanguage_validate
-              source.costWholeReflectionProfile_validate membership
-              argumentsTyped quoted wellSorted.2
-        obtain ⟨children, childrenBuilt⟩ :=
-          CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
-            (fuelBound := fuel)
-            (outer := available ++ outer)
-            (fun childAvailable childOuter childPattern childType =>
-              CostRegionTree.buildFuel? (source := source)
-                (targetFree := targetFree) fuel childAvailable childOuter
-                  childPattern childType)
-            (fun childWellSorted childEnough =>
-              succeeds childWellSorted childEnough)
-            argumentsTypedAtZero canonicalArguments objectArguments
-              reflectiveAtZero argumentBound
-        have notBareChecked : WellSorted.usesBareCollection?
-            (source.materializeDeclaredCostConstructor constructor) = false :=
-          Bool.eq_false_of_not_eq_true (fun checked =>
-            notBare
-              ((WellSorted.usesBareCollection?_eq_true_iff
-                (source.materializeDeclaredCostConstructor constructor)).mp
-                  checked))
-        have dispatched :=
-          source.decodeCostRegionApplication?_interactionPrincipal
-            (source.materializeDeclaredCostConstructor constructor).label
-              constructor decoded role
-        simp only [CostRegionTree.buildFuel?]
-        rw [dispatched]
-        unfold CostRegionTree.buildNeutralApplication?
-        dsimp only
-        simp only [rendered, notBareChecked, quoted, childrenBuilt]
-        simp
-      · have ordinary : ReflectiveContextSupport.isQuoteConstructor
-            source.costWholeReflectionProfile
-              (source.materializeDeclaredCostConstructor constructor).label =
-              false := Bool.eq_false_of_not_eq_true quoted
-        have reflectiveArguments :=
-          WellSorted.reflectiveScopeSafeListAt_of_nonquote ordinary
-            wellSorted.2
-        obtain ⟨children, childrenBuilt⟩ :=
-          CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
-            (fuelBound := fuel)
-            (outer := outer)
-            (fun childAvailable childOuter childPattern childType =>
-              CostRegionTree.buildFuel? (source := source)
-                (targetFree := targetFree) fuel childAvailable childOuter
-                  childPattern childType)
-            (fun childWellSorted childEnough =>
-              succeeds childWellSorted childEnough)
-            argumentsTyped canonicalArguments objectArguments
-              reflectiveArguments argumentBound
-        have notBareChecked : WellSorted.usesBareCollection?
-            (source.materializeDeclaredCostConstructor constructor) = false :=
-          Bool.eq_false_of_not_eq_true (fun checked =>
-            notBare
-              ((WellSorted.usesBareCollection?_eq_true_iff
-                (source.materializeDeclaredCostConstructor constructor)).mp
-                  checked))
-        have dispatched :=
-          source.decodeCostRegionApplication?_interactionPrincipal
-            (source.materializeDeclaredCostConstructor constructor).label
-              constructor decoded role
-        simp only [CostRegionTree.buildFuel?]
-        rw [dispatched]
-        unfold CostRegionTree.buildNeutralApplication?
-        dsimp only
-        simp only [rendered, notBareChecked, ordinary, childrenBuilt]
-        simp
-  | apparatus kind =>
-      by_cases quoted : ReflectiveContextSupport.isQuoteConstructor
-          source.costWholeReflectionProfile
-            (source.materializeDeclaredCostConstructor constructor).label = true
-      · have zeroScope :=
-          WellSorted.isWellScopedListAt_zero_of_typed_quote
-            source.costWholeLanguage_validate
-              source.costWholeReflectionProfile_validate membership
-              argumentsTyped quoted wellSorted.2
-        have argumentsTypedAtZero : WellSorted.ArgumentsHaveTypes
-            source.costWholeLanguage targetFree [] arguments
-              (source.materializeDeclaredCostConstructor constructor).params := by
-          simpa using argumentsTyped.restrictOuterOfScoped
-            (inner := []) (outer := available) zeroScope
-        have reflectiveAtZero :=
-          WellSorted.reflectiveScopeSafeListAt_zero_of_typed_quote
-            source.costWholeLanguage_validate
-              source.costWholeReflectionProfile_validate membership
-              argumentsTyped quoted wellSorted.2
-        obtain ⟨children, childrenBuilt⟩ :=
-          CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
-            (fuelBound := fuel)
-            (outer := available ++ outer)
-            (fun childAvailable childOuter childPattern childType =>
-              CostRegionTree.buildFuel? (source := source)
-                (targetFree := targetFree) fuel childAvailable childOuter
-                  childPattern childType)
-            (fun childWellSorted childEnough =>
-              succeeds childWellSorted childEnough)
-            argumentsTypedAtZero canonicalArguments objectArguments
-              reflectiveAtZero argumentBound
-        have notBareChecked : WellSorted.usesBareCollection?
-            (source.materializeDeclaredCostConstructor constructor) = false :=
-          Bool.eq_false_of_not_eq_true (fun checked =>
-            notBare
-              ((WellSorted.usesBareCollection?_eq_true_iff
-                (source.materializeDeclaredCostConstructor constructor)).mp
-                  checked))
-        have dispatched := source.decodeCostRegionApplication?_apparatus
-          (source.materializeDeclaredCostConstructor constructor).label kind
-            constructor decoded role
-        simp only [CostRegionTree.buildFuel?]
-        rw [dispatched]
-        unfold CostRegionTree.buildNeutralApplication?
-        dsimp only
-        simp only [rendered, notBareChecked, quoted, childrenBuilt]
-        simp
-      · have ordinary : ReflectiveContextSupport.isQuoteConstructor
-            source.costWholeReflectionProfile
-              (source.materializeDeclaredCostConstructor constructor).label =
-              false := Bool.eq_false_of_not_eq_true quoted
-        have reflectiveArguments :=
-          WellSorted.reflectiveScopeSafeListAt_of_nonquote ordinary
-            wellSorted.2
-        obtain ⟨children, childrenBuilt⟩ :=
-          CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
-            (fuelBound := fuel)
-            (outer := outer)
-            (fun childAvailable childOuter childPattern childType =>
-              CostRegionTree.buildFuel? (source := source)
-                (targetFree := targetFree) fuel childAvailable childOuter
-                  childPattern childType)
-            (fun childWellSorted childEnough =>
-              succeeds childWellSorted childEnough)
-            argumentsTyped canonicalArguments objectArguments
-              reflectiveArguments argumentBound
-        have notBareChecked : WellSorted.usesBareCollection?
-            (source.materializeDeclaredCostConstructor constructor) = false :=
-          Bool.eq_false_of_not_eq_true (fun checked =>
-            notBare
-              ((WellSorted.usesBareCollection?_eq_true_iff
-                (source.materializeDeclaredCostConstructor constructor)).mp
-                  checked))
-        have dispatched := source.decodeCostRegionApplication?_apparatus
-          (source.materializeDeclaredCostConstructor constructor).label kind
-            constructor decoded role
-        simp only [CostRegionTree.buildFuel?]
-        rw [dispatched]
-        unfold CostRegionTree.buildNeutralApplication?
-        dsimp only
-        simp only [rendered, notBareChecked, ordinary, childrenBuilt]
-        simp
+  | interactionPrincipal => exact neutralSucceeds (.inl role)
+  | apparatus kind => exact neutralSucceeds (.inr ⟨kind, role⟩)
 
 /-- Direct totality of one authored bare-collection layer.  The executable
 candidate identifies its intrinsic static colour and exact authored element
@@ -16667,7 +15251,7 @@ theorem CostRegionTree.buildFuel?_isSome_of_wellSorted_bareCollection
               simp only [costRegionPatternWeight] at enough boundaryBound
               omega
             exact succeeds
-              ⟨boundary.openPattern.2,
+              ⟨(TypedCostRegionBoundary.openPattern boundary).2,
                 boundary.contentReflectiveScopeSafe⟩ childBound)
       rw [expectedEquality]
       simpa [mapTypeExpr, term, sourceSort] using staticSuccess
@@ -16837,7 +15421,7 @@ theorem CostRegionTree.buildFuel?_isSome_of_wellSorted
                       wellSorted.1.2.2.1
                   have reflectiveElements : ∀ presentation ∈
                         source.costWholeReflectionProfile.presentations,
-                      binderSafeListAt presentation.quoteConstructor
+                      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
                         available.length elements = true := by
                     intro presentation membership
                     simpa [binderSafeAt] using
@@ -16903,120 +15487,40 @@ theorem CostRegionTree.buildFuel?_isSome_of_tree
           neutral ordinary children =>
           rename_i rule arguments
           subst rule
-          have argumentObjects :
-              WellSorted.isObjectPatternList arguments = true := by
+          refine CostRegionTree.buildFuel?_isSome_neutral_arguments fuel available outer arguments constructor neutral notBare ?_
+          have argumentObjects : WellSorted.isObjectPatternList arguments = true := by
             simpa [WellSorted.isObjectPattern] using object
-          have argumentBound :
-              costRegionPatternListWeight arguments < fuel := by
+          have argumentBound : costRegionPatternListWeight arguments < fuel := by
             simp only [costRegionPatternWeight] at enough
             omega
-          obtain ⟨builtChildren, childrenBuild⟩ :=
-            CostRegionArgumentTrees.exists_build?_eq_some_of_trees
-              (fuelBound := fuel)
-              (fun available outer pattern type =>
-                CostRegionTree.buildFuel? (source := source)
-                  (targetFree := targetFree) fuel available outer pattern type)
-              (fun child childObject childBound =>
-                Option.isSome_iff_exists.mp
-                  (inductionHypothesis child childObject childBound))
-              children argumentObjects argumentBound
-          have decoded : source.decodeDeclaredCostConstructor
-              (source.materializeDeclaredCostConstructor constructor).label =
-                some constructor := by
-            rw [source.materializeDeclaredCostConstructor_label constructor]
-            exact source.decodeDeclaredCostConstructor_render constructor
-          have rendered :
-              source.renderDeclaredCostConstructor constructor =
-                (source.materializeDeclaredCostConstructor constructor).label :=
-            (source.materializeDeclaredCostConstructor_label constructor).symm
-          have notBareChecked :
-              WellSorted.usesBareCollection?
-                  (source.materializeDeclaredCostConstructor constructor) = false :=
-            Bool.eq_false_of_not_eq_true (fun checked =>
-              notBare
-                ((WellSorted.usesBareCollection?_eq_true_iff
-                  (source.materializeDeclaredCostConstructor constructor)).mp
-                    checked))
-          rcases neutral with role | ⟨kind, role⟩
-          · have dispatched :=
-              source.decodeCostRegionApplication?_interactionPrincipal
-                (source.materializeDeclaredCostConstructor constructor).label
-                  constructor decoded role
-            simp only [CostRegionTree.buildFuel?]
-            rw [dispatched]
-            unfold CostRegionTree.buildNeutralApplication?
-            dsimp only
-            simp only [rendered, notBareChecked, ordinary, childrenBuild]
-            simp
-          · have dispatched :=
-              source.decodeCostRegionApplication?_apparatus
-                (source.materializeDeclaredCostConstructor constructor).label
-                  kind constructor decoded role
-            simp only [CostRegionTree.buildFuel?]
-            rw [dispatched]
-            unfold CostRegionTree.buildNeutralApplication?
-            dsimp only
-            simp only [rendered, notBareChecked, ordinary, childrenBuild]
-            simp
+          obtain ⟨_, built⟩ := CostRegionArgumentTrees.exists_build?_eq_some_of_trees
+            (fuelBound := fuel)
+            (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel)
+            (fun child childObject childBound => Option.isSome_iff_exists.mp
+              (inductionHypothesis child childObject childBound))
+            children argumentObjects argumentBound
+          dsimp only
+          simp only [ordinary, Bool.false_eq_true, ite_false, built]
+          rfl
       | neutralApplicationQuote membership notBare constructor materializes
           neutral quoted children =>
           rename_i rule arguments
           subst rule
-          have argumentObjects :
-              WellSorted.isObjectPatternList arguments = true := by
+          refine CostRegionTree.buildFuel?_isSome_neutral_arguments fuel available outer arguments constructor neutral notBare ?_
+          have argumentObjects : WellSorted.isObjectPatternList arguments = true := by
             simpa [WellSorted.isObjectPattern] using object
-          have argumentBound :
-              costRegionPatternListWeight arguments < fuel := by
+          have argumentBound : costRegionPatternListWeight arguments < fuel := by
             simp only [costRegionPatternWeight] at enough
             omega
-          obtain ⟨builtChildren, childrenBuild⟩ :=
-            CostRegionArgumentTrees.exists_build?_eq_some_of_trees
-              (fuelBound := fuel)
-              (fun available outer pattern type =>
-                CostRegionTree.buildFuel? (source := source)
-                  (targetFree := targetFree) fuel available outer pattern type)
-              (fun child childObject childBound =>
-                Option.isSome_iff_exists.mp
-                  (inductionHypothesis child childObject childBound))
-              children argumentObjects argumentBound
-          have decoded : source.decodeDeclaredCostConstructor
-              (source.materializeDeclaredCostConstructor constructor).label =
-                some constructor := by
-            rw [source.materializeDeclaredCostConstructor_label constructor]
-            exact source.decodeDeclaredCostConstructor_render constructor
-          have rendered :
-              source.renderDeclaredCostConstructor constructor =
-                (source.materializeDeclaredCostConstructor constructor).label :=
-            (source.materializeDeclaredCostConstructor_label constructor).symm
-          have notBareChecked :
-              WellSorted.usesBareCollection?
-                  (source.materializeDeclaredCostConstructor constructor) = false :=
-            Bool.eq_false_of_not_eq_true (fun checked =>
-              notBare
-                ((WellSorted.usesBareCollection?_eq_true_iff
-                  (source.materializeDeclaredCostConstructor constructor)).mp
-                    checked))
-          rcases neutral with role | ⟨kind, role⟩
-          · have dispatched :=
-              source.decodeCostRegionApplication?_interactionPrincipal
-                (source.materializeDeclaredCostConstructor constructor).label
-                  constructor decoded role
-            simp only [CostRegionTree.buildFuel?]
-            rw [dispatched]
-            unfold CostRegionTree.buildNeutralApplication?
-            dsimp only
-            simp only [rendered, notBareChecked, quoted, childrenBuild]
-            simp
-          · have dispatched :=
-              source.decodeCostRegionApplication?_apparatus
-                (source.materializeDeclaredCostConstructor constructor).label
-                  kind constructor decoded role
-            simp only [CostRegionTree.buildFuel?]
-            rw [dispatched]
-            unfold CostRegionTree.buildNeutralApplication?
-            dsimp only
-            simp only [rendered, notBareChecked, quoted, childrenBuild]
-            simp
+          obtain ⟨_, built⟩ := CostRegionArgumentTrees.exists_build?_eq_some_of_trees
+            (fuelBound := fuel)
+            (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel)
+            (fun child childObject childBound => Option.isSome_iff_exists.mp
+              (inductionHypothesis child childObject childBound))
+            children argumentObjects argumentBound
+          dsimp only
+          simp only [quoted, ite_true, built]
+          rfl
       | lambda bodyTree =>
           rename_i binder body domain codomain
           have bodyObject : WellSorted.isObjectPattern body = true := by
@@ -17253,10 +15757,10 @@ def CostRegionTree.monochromatic {source : CIGSLT}
     (color : CostStaticColor)
     (plan : CostStaticRegionPlan source color
       (free.map (color.symbols source))
-      (CostStaticBinderThinning.sourceContextOfTarget source color
+      (CostStaticTypeThinning.sourceContextOfTarget source.theory color
         (bound.map (mapTypeExpr (color.symbols source))))
       (bound.map (mapTypeExpr (color.symbols source)))
-      (CostStaticBinderThinning.ofTargetThinning source color
+      (CostStaticTypeThinning.ofTargetThinning source.theory color
         (bound.map (mapTypeExpr (color.symbols source))))
       (bound.map (mapTypeExpr (color.symbols source))) .hole
       (term.mapCostStatic supported color).1 (.base sort.1))
@@ -17278,7 +15782,7 @@ mutual
   /-- Forget the decomposition certificate and recover the original typing
   derivation.  Thus every tree is a typed view of the sole `Pattern` carrier,
   never an independently admitted syntax. -/
-  def CostRegionTree.toHasType {source : CIGSLT}
+  theorem CostRegionTree.toHasType {source : CIGSLT}
       {targetFree : WellSorted.FreeTypeContext}
       {available outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr} :
       CostRegionTree source targetFree available outer pattern type →
@@ -17305,7 +15809,7 @@ mutual
         .collection children.toElementsHaveType
 
   /-- Forget the region decomposition of constructor arguments. -/
-  def CostRegionArgumentTrees.toArgumentsHaveTypes {source : CIGSLT}
+  theorem CostRegionArgumentTrees.toArgumentsHaveTypes {source : CIGSLT}
       {targetFree : WellSorted.FreeTypeContext}
       {available outer : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam} :
@@ -17319,7 +15823,7 @@ mutual
           tail.toArgumentsHaveTypes
 
   /-- Forget the region decomposition of homogeneous collection elements. -/
-  def CostRegionElementTrees.toElementsHaveType {source : CIGSLT}
+  theorem CostRegionElementTrees.toElementsHaveType {source : CIGSLT}
       {targetFree : WellSorted.FreeTypeContext}
       {available outer : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr} :
@@ -17630,77 +16134,28 @@ The following mutually recursive projections expose that typing directly,
 without re-running the executable checker or consulting constructor order.
 -/
 
-mutual
-  def CostRegionTree.originalTyped {source : CIGSLT}
-      {targetFree : WellSorted.FreeTypeContext}
-      {available outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
-      (tree : CostRegionTree source targetFree available outer pattern type) :
-      WellSorted.HasType source.costWholeLanguage targetFree
-        (available ++ outer) pattern type :=
-    match tree with
-    | .bvar lookup => .bvar lookup
-    | .fvar lookup => .fvar lookup
-    | @CostRegionTree.static _ _ color outer node children =>
-        node.term.2.1.extendOuter outer
-    | .neutralApplicationOrdinary membership notBareCollection _constructor
-        _materializes _neutral _ordinary children =>
-        .constructor membership notBareCollection children.originalTyped
-    | @CostRegionTree.neutralApplicationQuote _ _ available outer rule
-        arguments membership notBareCollection constructor materializes neutral
-        quoted children =>
-        .constructor membership notBareCollection (by
-          simpa only [List.nil_append, List.append_assoc] using
-            children.originalTyped)
-    | .lambda bodyTree =>
-        .lambda bodyTree.originalTyped
-    | @CostRegionTree.multiLambda _ _ available outer arity binders body domain
-        codomain bodyTree =>
-        .multiLambda (by
-          simpa only [List.append_assoc] using bodyTree.originalTyped)
-    | .subst bodyTree replacementTree =>
-        .subst bodyTree.originalTyped replacementTree.originalTyped
-    | .collection children =>
-        .collection children.originalTyped
-  termination_by tree.weight
-  decreasing_by
-    all_goals simp [CostRegionTree.weight]
-    all_goals omega
+/-- The original typing is the intrinsic tree projection. -/
+theorem CostRegionTree.originalTyped {source : CIGSLT}
+    {targetFree : WellSorted.FreeTypeContext}
+    {available outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
+    (tree : CostRegionTree source targetFree available outer pattern type) :
+    WellSorted.HasType source.costWholeLanguage targetFree
+      (available ++ outer) pattern type := tree.toHasType
 
-  def CostRegionArgumentTrees.originalTyped {source : CIGSLT}
-      {targetFree : WellSorted.FreeTypeContext}
-      {available outer : List TypeExpr} {arguments : List Pattern}
-      {parameters : List TermParam}
-      (trees : CostRegionArgumentTrees source targetFree available outer
-        arguments parameters) :
-      WellSorted.ArgumentsHaveTypes source.costWholeLanguage targetFree
-        (available ++ outer) arguments parameters :=
-    match trees with
-    | .nil => .nil
-    | .cons representation parameterType head tail =>
-        .cons representation parameterType head.originalTyped
-          tail.originalTyped
-  termination_by trees.weight
-  decreasing_by
-    all_goals simp [CostRegionArgumentTrees.weight]
-    all_goals omega
+theorem CostRegionArgumentTrees.originalTyped {source : CIGSLT}
+    {targetFree : WellSorted.FreeTypeContext}
+    {available outer : List TypeExpr} {arguments : List Pattern}
+    {parameters : List TermParam}
+    (trees : CostRegionArgumentTrees source targetFree available outer arguments parameters) :
+    WellSorted.ArgumentsHaveTypes source.costWholeLanguage targetFree
+      (available ++ outer) arguments parameters := trees.toArgumentsHaveTypes
 
-  def CostRegionElementTrees.originalTyped {source : CIGSLT}
-      {targetFree : WellSorted.FreeTypeContext}
-      {available outer : List TypeExpr} {elements : List Pattern}
-      {elementType : TypeExpr}
-      (trees : CostRegionElementTrees source targetFree available outer elements
-        elementType) :
-      WellSorted.ElementsHaveType source.costWholeLanguage targetFree
-        (available ++ outer) elements elementType :=
-    match trees with
-    | .nil _ _ _ => .nil _ _
-    | .cons head tail =>
-        .cons head.originalTyped tail.originalTyped
-  termination_by trees.weight
-  decreasing_by
-    all_goals simp [CostRegionElementTrees.weight]
-    all_goals omega
-end
+theorem CostRegionElementTrees.originalTyped {source : CIGSLT}
+    {targetFree : WellSorted.FreeTypeContext}
+    {available outer : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
+    (trees : CostRegionElementTrees source targetFree available outer elements elementType) :
+    WellSorted.ElementsHaveType source.costWholeLanguage targetFree
+      (available ++ outer) elements elementType := trees.toElementsHaveType
 
 /-- Package the original tree index in the split binder-fiber carrier. -/
 def CostRegionTree.originalAvailableOpenPattern {source : CIGSLT}
@@ -17739,8 +16194,8 @@ structure NormalizedCostRegionPattern (source : CIGSLT)
   reflectiveScope : ∀ (presentation : ReflectivePresentationDecl),
     presentation ∈ source.costWholeReflectionProfile.presentations →
     ∀ {depth : Nat}, available.length ≤ depth →
-      binderSafeAt presentation.quoteConstructor depth original = true →
-        binderSafeAt presentation.quoteConstructor depth pattern = true
+      scopeSafeAt presentation.quoteScope presentation.quoteConstructor depth original = true →
+        scopeSafeAt presentation.quoteScope presentation.quoteConstructor depth pattern = true
   matchesParameterRepresentation : ∀ parameter,
     WellSorted.MatchesParameterRepresentation parameter original →
       WellSorted.MatchesParameterRepresentation parameter pattern
@@ -17803,7 +16258,7 @@ def toOpenPattern {source : CIGSLT}
       normalized.objectPattern object,
       normalized.typed.isWellScopedAt⟩, by
       intro presentation membership
-      exact binderSafeAt_mono presentation.quoteConstructor
+      exact scopeSafeAt_mono
         (normalized.reflectiveScope presentation membership
           (Nat.le_refl available.length) (scope presentation membership))
         (by simp)⟩⟩
@@ -17828,8 +16283,8 @@ structure NormalizedCostRegionArguments (source : CIGSLT)
   reflectiveScope : ∀ (presentation : ReflectivePresentationDecl),
     presentation ∈ source.costWholeReflectionProfile.presentations →
     ∀ {depth : Nat}, available.length ≤ depth →
-      binderSafeListAt presentation.quoteConstructor depth original = true →
-        binderSafeListAt presentation.quoteConstructor depth patterns = true
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor depth original = true →
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor depth patterns = true
 
 /-- Normalized homogeneous elements with the same proof boundary as
 constructor arguments. -/
@@ -17849,8 +16304,8 @@ structure NormalizedCostRegionElements (source : CIGSLT)
   reflectiveScope : ∀ (presentation : ReflectivePresentationDecl),
     presentation ∈ source.costWholeReflectionProfile.presentations →
     ∀ {depth : Nat}, available.length ≤ depth →
-      binderSafeListAt presentation.quoteConstructor depth original = true →
-        binderSafeListAt presentation.quoteConstructor depth patterns = true
+      scopeSafeListAt presentation.quoteScope presentation.quoteConstructor depth original = true →
+        scopeSafeListAt presentation.quoteScope presentation.quoteConstructor depth patterns = true
 
 /-- The only semantic choice made by child-first region-tree normalization.
 Every non-static frame is rebuilt structurally; a kernel supplies the typed
@@ -17908,206 +16363,199 @@ mutual
             cases parameter <;>
               simp_all [WellSorted.MatchesParameterRepresentation] }
     | @CostRegionTree.static _ _ color outer node children =>
-        let values := children.normalizeValues (normalizeStatic := normalizeStatic)
-        let normalized := normalizeStatic node values
-        {
-          pattern := normalized.1
-          typed := normalized.2.1.1.extendOuter outer
-          canonicalBinderMetadata := fun _ => normalized.2.1.2.1
-          objectPattern := fun _ => normalized.2.1.2.2.1
-          reflectiveScope := by
-            intro presentation membership depth availableWithin safe
-            exact binderSafeAt_mono presentation.quoteConstructor
-              (normalized.2.2 presentation membership)
-              (by simpa using availableWithin)
-          matchesParameterRepresentation := by
-            intro parameter representation
-            exact matchesParameterRepresentation_of_base_typed parameter
-              (node.term.2.1.extendOuter outer) representation }
+        (fun (values : type_of% (children.normalizeValues (normalizeStatic := normalizeStatic))) =>
+          let normalized := normalizeStatic node values
+          {
+            pattern := normalized.1
+            typed := normalized.2.1.1.extendOuter outer
+            canonicalBinderMetadata := fun _ => normalized.2.1.2.1
+            objectPattern := fun _ => normalized.2.1.2.2.1
+            reflectiveScope := by
+              intro presentation membership depth availableWithin safe
+              exact scopeSafeAt_mono
+                (normalized.2.2 presentation membership)
+                (by simpa using availableWithin)
+            matchesParameterRepresentation := by
+              intro parameter representation
+              exact matchesParameterRepresentation_of_base_typed parameter
+                (node.term.2.1.extendOuter outer) representation })
+          (children.normalizeValues (normalizeStatic := normalizeStatic))
     | @CostRegionTree.neutralApplicationOrdinary _ _ available outer rule
         arguments membership notBareCollection constructor materializes neutral
         ordinary children =>
-        let normalized := children.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .apply rule.label normalized.patterns
-          typed := .constructor membership notBareCollection normalized.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            exact normalized.canonicalBinderMetadata (by
-              simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
-          objectPattern := by
-            intro objects
-            exact normalized.objectPatterns (by
-              simpa [WellSorted.isObjectPattern] using objects)
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            have notThisQuote :
-                rule.label ≠ presentation.quoteConstructor := by
-              intro labelEquality
-              have detected : ReflectiveContextSupport.isQuoteConstructor
-                  source.costWholeReflectionProfile rule.label = true := by
-                unfold ReflectiveContextSupport.isQuoteConstructor
-                rw [List.any_eq_true]
-                exact ⟨presentation, presentationMembership,
-                  by simp [labelEquality]⟩
-              rw [detected] at ordinary
-              contradiction
-            have inputList : binderSafeListAt presentation.quoteConstructor
-                depth arguments = true :=
-              binderSafeListAt_of_binderSafeAt_apply_of_ne
-                presentation.quoteConstructor rule.label depth arguments
-                notThisQuote safe
-            have outputList := normalized.reflectiveScope presentation
-              presentationMembership availableWithin inputList
-            exact binderSafeAt_apply_of_spines
-              presentation.quoteConstructor rule.label depth
-              normalized.patterns
-              (fun equality => (notThisQuote equality).elim)
-              outputList
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalized : type_of% (children.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .apply rule.label normalized.patterns
+            typed := .constructor membership notBareCollection normalized.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              exact normalized.canonicalBinderMetadata (by
+                simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
+            objectPattern := by
+              intro objects
+              exact normalized.objectPatterns (by
+                simpa [WellSorted.isObjectPattern] using objects)
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              have notThisQuote :=
+                ReflectiveContextSupport.not_sealing_of_ordinary presentationMembership ordinary
+              have inputList : scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
+                  depth arguments = true :=
+                scopeSafeListAt_of_apply notThisQuote safe
+              have outputList := normalized.reflectiveScope presentation
+                presentationMembership availableWithin inputList
+              exact scopeSafeAt_apply_of_arguments
+                  (fun closed equality => (notThisQuote closed equality).elim)
+                outputList
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (children.normalize (normalizeStatic := normalizeStatic))
     | @CostRegionTree.neutralApplicationQuote _ _ available outer rule
         arguments membership notBareCollection constructor materializes neutral
         quoted children =>
-        let normalized := children.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .apply rule.label normalized.patterns
-          typed := .constructor membership notBareCollection (by
-            simpa only [List.nil_append, List.append_assoc] using
-              normalized.typed)
-          canonicalBinderMetadata := by
-            intro canonical
-            exact normalized.canonicalBinderMetadata (by
-              simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
-          objectPattern := by
-            intro objects
-            exact normalized.objectPatterns (by
-              simpa [WellSorted.isObjectPattern] using objects)
-          reflectiveScope := by
-            intro presentation presentationMembership depth _ safe
-            exact binderSafeAt_apply_of_length_eq_of_list_preserving
-              presentation.quoteConstructor rule.label depth
-              normalized.length_eq
-              (fun localDepth inputList =>
-                normalized.reflectiveScope presentation
-                  presentationMembership (Nat.zero_le localDepth) inputList)
-              safe
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalized : type_of% (children.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .apply rule.label normalized.patterns
+            typed := .constructor membership notBareCollection (by
+              simpa only [List.nil_append, List.append_assoc] using
+                normalized.typed)
+            canonicalBinderMetadata := by
+              intro canonical
+              exact normalized.canonicalBinderMetadata (by
+                simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
+            objectPattern := by
+              intro objects
+              exact normalized.objectPatterns (by
+                simpa [WellSorted.isObjectPattern] using objects)
+            reflectiveScope := by
+              intro presentation presentationMembership depth _ safe
+              exact scopeSafeAt_apply_of_length_eq_of_list_preserving
+                normalized.length_eq
+                (fun localDepth inputList =>
+                  normalized.reflectiveScope presentation
+                    presentationMembership (Nat.zero_le localDepth) inputList)
+                safe
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (children.normalize (normalizeStatic := normalizeStatic))
     | @CostRegionTree.lambda _ _ available outer binder body domain codomain
         bodyTree =>
-        let normalized := bodyTree.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .lambda binder normalized.pattern
-          typed := .lambda normalized.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            simp only [Pattern.hasCanonicalBinderMetadata,
-              Bool.and_eq_true] at canonical ⊢
-            exact ⟨canonical.1,
-              normalized.canonicalBinderMetadata canonical.2⟩
-          objectPattern := by
-            intro object
-            simpa [WellSorted.isObjectPattern] using
-              normalized.objectPattern object
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            simp only [binderSafeAt] at safe ⊢
-            exact normalized.reflectiveScope presentation
-              presentationMembership (by simp; omega) safe
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;> cases binder <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalized : type_of% (bodyTree.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .lambda binder normalized.pattern
+            typed := .lambda normalized.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              simp only [Pattern.hasCanonicalBinderMetadata,
+                Bool.and_eq_true] at canonical ⊢
+              exact ⟨canonical.1,
+                normalized.canonicalBinderMetadata canonical.2⟩
+            objectPattern := by
+              intro object
+              simpa [WellSorted.isObjectPattern] using
+                normalized.objectPattern object
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              simp only [scopeSafeAt_lambda] at safe ⊢
+              exact normalized.reflectiveScope presentation
+                presentationMembership (by simp; omega) safe
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;> cases binder <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (bodyTree.normalize (normalizeStatic := normalizeStatic))
     | @CostRegionTree.multiLambda _ _ available outer arity binders body domain
         codomain bodyTree =>
-        let normalized := bodyTree.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .multiLambda arity binders normalized.pattern
-          typed := .multiLambda (by
-            simpa only [List.append_assoc] using normalized.typed)
-          canonicalBinderMetadata := by
-            intro canonical
-            simp only [Pattern.hasCanonicalBinderMetadata,
-              Bool.and_eq_true] at canonical ⊢
-            exact ⟨canonical.1,
-              normalized.canonicalBinderMetadata canonical.2⟩
-          objectPattern := by
-            intro object
-            simpa [WellSorted.isObjectPattern] using
-              normalized.objectPattern object
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            simp only [binderSafeAt] at safe ⊢
-            exact normalized.reflectiveScope presentation
-              presentationMembership (by
-                simp [List.length_append, List.length_replicate]
-                omega) safe
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;> cases binders <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalized : type_of% (bodyTree.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .multiLambda arity binders normalized.pattern
+            typed := .multiLambda (by
+              simpa only [List.append_assoc] using normalized.typed)
+            canonicalBinderMetadata := by
+              intro canonical
+              simp only [Pattern.hasCanonicalBinderMetadata,
+                Bool.and_eq_true] at canonical ⊢
+              exact ⟨canonical.1,
+                normalized.canonicalBinderMetadata canonical.2⟩
+            objectPattern := by
+              intro object
+              simpa [WellSorted.isObjectPattern] using
+                normalized.objectPattern object
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              simp only [scopeSafeAt_multiLambda] at safe ⊢
+              exact normalized.reflectiveScope presentation
+                presentationMembership (by
+                  simp [List.length_append, List.length_replicate]
+                  omega) safe
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;> cases binders <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (bodyTree.normalize (normalizeStatic := normalizeStatic))
     | @CostRegionTree.subst _ _ available outer body replacement domain codomain
         bodyTree replacementTree =>
-        let normalizedBody := bodyTree.normalize (normalizeStatic := normalizeStatic)
-        let normalizedReplacement :=
-          replacementTree.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .subst normalizedBody.pattern normalizedReplacement.pattern
-          typed := .subst normalizedBody.typed normalizedReplacement.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            simp only [Pattern.hasCanonicalBinderMetadata,
-              Bool.and_eq_true] at canonical ⊢
-            exact ⟨normalizedBody.canonicalBinderMetadata canonical.1,
-              normalizedReplacement.canonicalBinderMetadata canonical.2⟩
-          objectPattern := by
-            intro object
-            simp [WellSorted.isObjectPattern] at object
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            simp only [binderSafeAt, Bool.and_eq_true] at safe ⊢
-            exact ⟨normalizedBody.reflectiveScope presentation
-                presentationMembership (by simp; omega) safe.1,
-              normalizedReplacement.reflectiveScope presentation
-                presentationMembership availableWithin safe.2⟩
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalizedBody : type_of% (bodyTree.normalize (normalizeStatic := normalizeStatic)))
+            (normalizedReplacement : type_of% (replacementTree.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .subst normalizedBody.pattern normalizedReplacement.pattern
+            typed := .subst normalizedBody.typed normalizedReplacement.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              simp only [Pattern.hasCanonicalBinderMetadata,
+                Bool.and_eq_true] at canonical ⊢
+              exact ⟨normalizedBody.canonicalBinderMetadata canonical.1,
+                normalizedReplacement.canonicalBinderMetadata canonical.2⟩
+            objectPattern := by
+              intro object
+              simp [WellSorted.isObjectPattern] at object
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              simp only [scopeSafeAt_subst, Bool.and_eq_true] at safe ⊢
+              exact ⟨normalizedBody.reflectiveScope presentation
+                  presentationMembership (by simp; omega) safe.1,
+                normalizedReplacement.reflectiveScope presentation
+                  presentationMembership availableWithin safe.2⟩
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (bodyTree.normalize (normalizeStatic := normalizeStatic))
+          (replacementTree.normalize (normalizeStatic := normalizeStatic))
     | @CostRegionTree.collection _ _ available outer collectionType elements
         rest elementType children =>
-        let normalized := children.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .collection collectionType normalized.patterns rest
-          typed := .collection normalized.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            exact normalized.canonicalBinderMetadata (by
-              simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
-          objectPattern := by
-            intro objects
-            have sourceParts : rest.isNone = true ∧
-                WellSorted.isObjectPatternList elements = true := by
-              simpa [WellSorted.isObjectPattern] using objects
-            simpa [WellSorted.isObjectPattern, sourceParts.1] using
-              normalized.objectPatterns sourceParts.2
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            have inputList : binderSafeListAt presentation.quoteConstructor
-                depth elements = true := by
-              simpa [binderSafeAt] using safe
-            simpa [binderSafeAt] using
-              normalized.reflectiveScope presentation presentationMembership
-                availableWithin inputList
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalized : type_of% (children.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .collection collectionType normalized.patterns rest
+            typed := .collection normalized.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              exact normalized.canonicalBinderMetadata (by
+                simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
+            objectPattern := by
+              intro objects
+              have sourceParts : rest.isNone = true ∧
+                  WellSorted.isObjectPatternList elements = true := by
+                simpa [WellSorted.isObjectPattern] using objects
+              simpa [WellSorted.isObjectPattern, sourceParts.1] using
+                normalized.objectPatterns sourceParts.2
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              have inputList : scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
+                  depth elements = true := by
+                simpa [binderSafeAt] using safe
+              simpa [binderSafeAt] using
+                normalized.reflectiveScope presentation presentationMembership
+                  availableWithin inputList
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (children.normalize (normalizeStatic := normalizeStatic))
   termination_by tree.weight
   decreasing_by
     all_goals simp [CostRegionTree.weight]
@@ -18134,38 +16582,40 @@ mutual
           canonicalBinderMetadata := by simp [Pattern.hasCanonicalBinderMetadataList]
           objectPatterns := by simp [WellSorted.isObjectPatternList]
           reflectiveScope := by
-            simp [binderSafeListAt] }
+            simp }
     | @CostRegionArgumentTrees.cons _ _ available outer argument arguments
         parameter parameters expected representation parameterType head tail =>
-        let normalizedHead := head.normalize (normalizeStatic := normalizeStatic)
-        let normalizedTail := tail.normalize (normalizeStatic := normalizeStatic)
-        {
-          patterns := normalizedHead.pattern :: normalizedTail.patterns
-          length_eq := by
-            simp [normalizedTail.length_eq]
-          typed := .cons
-            (normalizedHead.matchesParameterRepresentation _
-              representation)
-            parameterType normalizedHead.typed normalizedTail.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            simp only [Pattern.hasCanonicalBinderMetadataList,
-              Bool.and_eq_true] at canonical ⊢
-            exact ⟨normalizedHead.canonicalBinderMetadata canonical.1,
-              normalizedTail.canonicalBinderMetadata canonical.2⟩
-          objectPatterns := by
-            intro objects
-            simp only [WellSorted.isObjectPatternList,
-              Bool.and_eq_true] at objects ⊢
-            exact ⟨normalizedHead.objectPattern objects.1,
-              normalizedTail.objectPatterns objects.2⟩
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            simp only [binderSafeListAt, Bool.and_eq_true] at safe ⊢
-            exact ⟨normalizedHead.reflectiveScope presentation
-                presentationMembership availableWithin safe.1,
-              normalizedTail.reflectiveScope presentation
-                presentationMembership availableWithin safe.2⟩ }
+        (fun (normalizedHead : type_of% (head.normalize (normalizeStatic := normalizeStatic)))
+            (normalizedTail : type_of% (tail.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            patterns := normalizedHead.pattern :: normalizedTail.patterns
+            length_eq := by
+              simp [normalizedTail.length_eq]
+            typed := .cons
+              (normalizedHead.matchesParameterRepresentation _
+                representation)
+              parameterType normalizedHead.typed normalizedTail.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              simp only [Pattern.hasCanonicalBinderMetadataList,
+                Bool.and_eq_true] at canonical ⊢
+              exact ⟨normalizedHead.canonicalBinderMetadata canonical.1,
+                normalizedTail.canonicalBinderMetadata canonical.2⟩
+            objectPatterns := by
+              intro objects
+              simp only [WellSorted.isObjectPatternList,
+                Bool.and_eq_true] at objects ⊢
+              exact ⟨normalizedHead.objectPattern objects.1,
+                normalizedTail.objectPatterns objects.2⟩
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              simp only [scopeSafeListAt_cons, Bool.and_eq_true] at safe ⊢
+              exact ⟨normalizedHead.reflectiveScope presentation
+                  presentationMembership availableWithin safe.1,
+                normalizedTail.reflectiveScope presentation
+                  presentationMembership availableWithin safe.2⟩ })
+          (head.normalize (normalizeStatic := normalizeStatic))
+          (tail.normalize (normalizeStatic := normalizeStatic))
   termination_by trees.weight
   decreasing_by
     all_goals simp [CostRegionArgumentTrees.weight]
@@ -18191,35 +16641,37 @@ mutual
           canonicalBinderMetadata := by simp [Pattern.hasCanonicalBinderMetadataList]
           objectPatterns := by simp [WellSorted.isObjectPatternList]
           reflectiveScope := by
-            simp [binderSafeListAt] }
+            simp }
     | @CostRegionElementTrees.cons _ _ available outer element elements
         elementType head tail =>
-        let normalizedHead := head.normalize (normalizeStatic := normalizeStatic)
-        let normalizedTail := tail.normalize (normalizeStatic := normalizeStatic)
-        {
-          patterns := normalizedHead.pattern :: normalizedTail.patterns
-          length_eq := by
-            simp [normalizedTail.length_eq]
-          typed := .cons normalizedHead.typed normalizedTail.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            simp only [Pattern.hasCanonicalBinderMetadataList,
-              Bool.and_eq_true] at canonical ⊢
-            exact ⟨normalizedHead.canonicalBinderMetadata canonical.1,
-              normalizedTail.canonicalBinderMetadata canonical.2⟩
-          objectPatterns := by
-            intro objects
-            simp only [WellSorted.isObjectPatternList,
-              Bool.and_eq_true] at objects ⊢
-            exact ⟨normalizedHead.objectPattern objects.1,
-              normalizedTail.objectPatterns objects.2⟩
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            simp only [binderSafeListAt, Bool.and_eq_true] at safe ⊢
-            exact ⟨normalizedHead.reflectiveScope presentation
-                presentationMembership availableWithin safe.1,
-              normalizedTail.reflectiveScope presentation
-                presentationMembership availableWithin safe.2⟩ }
+        (fun (normalizedHead : type_of% (head.normalize (normalizeStatic := normalizeStatic)))
+            (normalizedTail : type_of% (tail.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            patterns := normalizedHead.pattern :: normalizedTail.patterns
+            length_eq := by
+              simp [normalizedTail.length_eq]
+            typed := .cons normalizedHead.typed normalizedTail.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              simp only [Pattern.hasCanonicalBinderMetadataList,
+                Bool.and_eq_true] at canonical ⊢
+              exact ⟨normalizedHead.canonicalBinderMetadata canonical.1,
+                normalizedTail.canonicalBinderMetadata canonical.2⟩
+            objectPatterns := by
+              intro objects
+              simp only [WellSorted.isObjectPatternList,
+                Bool.and_eq_true] at objects ⊢
+              exact ⟨normalizedHead.objectPattern objects.1,
+                normalizedTail.objectPatterns objects.2⟩
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              simp only [scopeSafeListAt_cons, Bool.and_eq_true] at safe ⊢
+              exact ⟨normalizedHead.reflectiveScope presentation
+                  presentationMembership availableWithin safe.1,
+                normalizedTail.reflectiveScope presentation
+                  presentationMembership availableWithin safe.2⟩ })
+          (head.normalize (normalizeStatic := normalizeStatic))
+          (tail.normalize (normalizeStatic := normalizeStatic))
   termination_by trees.weight
   decreasing_by
     all_goals simp [CostRegionElementTrees.weight]
@@ -18239,24 +16691,25 @@ mutual
     | .nil => .nil
     | @CostRegionBoundaryTrees.cons _ _ color occurrence occurrences boundary
         content tail head children =>
-        let normalizedHead := head.normalize (normalizeStatic := normalizeStatic)
-        .cons
-          ⟨normalizedHead.pattern,
-            ⟨⟨by simpa only [List.append_nil] using normalizedHead.typed,
-              normalizedHead.canonicalBinderMetadata
-                boundary.contentCanonicalBinderMetadata,
-              normalizedHead.objectPattern boundary.contentObjectPattern,
-              by
-                change normalizedHead.pattern.isWellScopedAt
-                  boundary.boundary.targetSupport.length = true
-                simpa only [List.append_nil] using
-                  normalizedHead.typed.isWellScopedAt⟩,
-              by
-                intro presentation membership
-                exact normalizedHead.reflectiveScope presentation membership
-                  (Nat.le_refl boundary.boundary.targetSupport.length)
-                  (boundary.contentReflectiveScopeSafe presentation membership)⟩⟩
-          (children.normalizeValues (normalizeStatic := normalizeStatic))
+        (fun (normalizedHead : type_of% (head.normalize (normalizeStatic := normalizeStatic))) =>
+          .cons
+            ⟨normalizedHead.pattern,
+              ⟨⟨by simpa only [List.append_nil] using normalizedHead.typed,
+                normalizedHead.canonicalBinderMetadata
+                  boundary.contentCanonicalBinderMetadata,
+                normalizedHead.objectPattern boundary.contentObjectPattern,
+                by
+                  change normalizedHead.pattern.isWellScopedAt
+                    boundary.boundary.targetSupport.length = true
+                  simpa only [List.append_nil] using
+                    normalizedHead.typed.isWellScopedAt⟩,
+                by
+                  intro presentation membership
+                  exact normalizedHead.reflectiveScope presentation membership
+                    (Nat.le_refl boundary.boundary.targetSupport.length)
+                    (boundary.contentReflectiveScopeSafe presentation membership)⟩⟩
+            (children.normalizeValues (normalizeStatic := normalizeStatic)))
+          (head.normalize (normalizeStatic := normalizeStatic))
   termination_by trees.weight
   decreasing_by
     all_goals simp [CostRegionBoundaryTrees.weight]
@@ -18913,15 +17366,9 @@ theorem CostRegionTree.buildFuel?_eq_some_buildNeutralApplication
             (targetFree := targetFree) fuel childAvailable childOuter
               childPattern childType)
         available outer wireName arguments category constructor neutral =
-      some built := by
-  simp only [CostRegionTree.buildFuel?] at builtEq
-  rcases neutral with role | ⟨kind, role⟩
-  · rw [source.decodeCostRegionApplication?_interactionPrincipal wireName
-      constructor decoded role] at builtEq
-    exact builtEq
-  · rw [source.decodeCostRegionApplication?_apparatus wireName kind
-      constructor decoded role] at builtEq
-    exact builtEq
+      some built :=
+  (CostRegionTree.buildFuel?_neutral_dispatch fuel available outer wireName arguments category
+    constructor neutral decoded).symm.trans builtEq
 
 /-- Successful fuelled construction transports along a raw-pattern equality
 to the correspondingly reindexed result. -/
@@ -19282,7 +17729,6 @@ structure CostRawFiberNormalizationLaws (source : CIGSLT) : Prop where
     source.costWholeReflectionProfile defaultBasePremises
       source.costWholeLanguage
 
-set_option backward.isDefEq.respectTransparency.types false in
 mutual
   /-- Every valid proof-relevant region tree normalizes inside the contextual
   equation class of its exact input.  Static nodes use the one-root canonical
@@ -19326,8 +17772,12 @@ mutual
         have normalized := node.normalizeRawWith_equationEquiv
           laws.mappedGeneratorAction children.normalizeValues valuesEquivalent
           (laws.canonicalPathSafe node)
-        simpa only [CostRegionTree.normalize,
-          CostStaticRegionNode.normalizeWithReflective_pattern] using normalized
+        simp only [CostRegionTree.normalize]
+        exact Eq.mpr (congrArg
+          (fun pattern => ReflectiveEquationSemantics.ReflectiveEquationEquiv
+            source.costWholeReflectionProfile defaultBasePremises
+            source.costWholeLanguage pattern node.term.1)
+          (node.normalizeWithReflective_pattern children.normalizeValues)) normalized
     | @CostRegionTree.neutralApplicationOrdinary _ _ available outer rule
         arguments membership notBareCollection constructor materializes neutral
         ordinary children => by

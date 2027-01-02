@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySemanticAtomClassification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySemanticFrameInversion
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNonBoundaryCrossTie
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCommonCospanAtomRestoration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanProvenancedReification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySemanticAtomClassification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySemanticFrameInversion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNonBoundaryCrossTie
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCommonCospanAtomRestoration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanProvenancedReification
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.WellSorted
@@ -990,7 +995,7 @@ theorem rho_planFrames_commonRestorationApex_of_keyEq
       (isQuoteConstructor_costStaticReflectivePresentationDecl color _ (by
         change rhoReflectivePresentation.toReflectivePresentationDecl ∈
           ReflectionExtension.rhoReflectionProfile.presentations
-        simp [ReflectionExtension.rhoReflectionProfile]))
+        simp [ReflectionExtension.rhoReflectionProfile]) rfl)
       (fun name _ =>
         rhoNode_commonAssignment_rigidOrFixedQuote leftNode rightNode leftTrees
           rightTrees leftInventory rightInventory name)
@@ -1136,12 +1141,12 @@ theorem rho_processPlan_frontier_crossTies
   exact CostStaticAtomKeyCospan.CommonRestorationApex.reindex leftEndpointEq
     rightEndpointEq subplanApex
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- A paired authored quotation reached under a foreign declaration has a
 common restoration apex once every strictly smaller argument stop has one.
 The proof coordinates the only root-changing Quote/Drop case through the
 argument-spine apex itself. -/
-noncomputable def rho_quotePlanStops_commonRestorationApex_of_below
+theorem rho_quotePlanStops_commonRestorationApex_of_below
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}
     {left : CostRegionTree rhoCIGSLT targetFree available outer leftPattern
@@ -1261,7 +1266,7 @@ noncomputable def rho_quotePlanStops_commonRestorationApex_of_below
         rightView.node.thinning.thickenAmbientBVars depth pattern := by
     simpa only [CostStaticRegionNode.thinning] using congrArg
       (fun targetBound =>
-        (CostStaticBinderThinning.ofTargetThinning rhoCIGSLT color targetBound)
+        (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory color targetBound)
           |>.thickenAmbientBVars depth pattern)
       (leftView.targetBound_eq_targetBound rightView)
   have argumentsApexWithLeftThinning :=
@@ -1307,7 +1312,7 @@ noncomputable def rho_quotePlanStops_commonRestorationApex_of_below
             targetDeclaration rootDepth
           simpa [CostStaticAtomEnvironment.reify, Pattern.renameFVars,
             canonicalizeByDepths, mapPattern,
-            CostStaticBinderThinning.thickenAmbientBVars,
+            CostStaticTypeThinning.thickenAmbientBVars_fvar,
             CostStaticAtomKeyCospan.reifyLeft,
             CostStaticAtomKeyCospan.reifyRight, targetDeclaration,
             costStaticReflectivePresentationDecl_eq_map] using memberApex)
@@ -1389,7 +1394,7 @@ noncomputable def rho_quotePlanStops_commonRestorationApex_of_below
       (isQuoteConstructor_costStaticReflectivePresentationDecl color _ (by
         change rhoReflectivePresentation.toReflectivePresentationDecl ∈
           ReflectionExtension.rhoReflectionProfile.presentations
-        simp [ReflectionExtension.rhoReflectionProfile]))
+        simp [ReflectionExtension.rhoReflectionProfile]) rfl)
       (rho_currentStaticHead_reflectiveConstructorsAllowed color).drop
       (declC_dropNeQuote color)
       (CostCanonicalLaws.rho_costStatic_drop_isOrdinary color)
@@ -1435,7 +1440,6 @@ noncomputable def rho_quotePlanStops_commonRestorationApex_of_below
     leftEnvironment.reify_eq_renameFVars,
     rightEnvironment.reify_eq_renameFVars,
     Pattern.renameFVars, mapPattern,
-    CostStaticBinderThinning.thickenAmbientBVars,
     CostStaticAtomKeyCospan.reifyLeft, CostStaticAtomKeyCospan.reifyRight,
     CostStaticAtomKeyCospan.reifyWith, mapPatternList_eq_map, List.map_map,
     Function.comp_def, costStaticReflectivePresentationDecl_eq_map,
@@ -1449,7 +1453,7 @@ noncomputable def rho_quotePlanStops_commonRestorationApex_of_below
 while keeping available, structural, and restoration depths independent.
 The paired frontier callback handles corresponding raw leaves; all remaining
 equal-key ties are discharged from their exact retained subplans. -/
-noncomputable def
+theorem
     rho_reachedPlanPairCommonApex_of_foreignCanonical
     {targetFree : FreeTypeContext} {available outer : List TypeExpr}
     {leftPattern rightPattern : Pattern} {type : TypeExpr}

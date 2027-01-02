@@ -108,7 +108,7 @@ lemma logZ_hessian (s : ℝ) (q d e : ℍ) :
     (fun _ _=>hasDerivAt_const _ _) 0 (weight_pos _ _)
   have hE':HasDerivAt (fun t : ℝ=>s*expectation volume (weight s (q+t • e)) (pairingMark d))
       (s^2*covariance volume (weight s q) (pairingMark d) (pairingMark e)) 0:=by
-    convert! hE.const_mul s using 1
+    refine (hE.const_mul s).congr_deriv ?_
     simp only [zero_smul,add_zero,expectation,ContinuousMap.zero_apply,mul_zero,integral_zero,zero_div]
     ring
   change HasDerivAt (fun t : ℝ=>fderiv ℝ L (q+t • e) d) _ 0 at h
@@ -233,7 +233,7 @@ private lemma jet_root_exp_global (n : ℕ) (B : Tangent n) (hB : ∀i,‖B i‖
     intro A
     simpa only [L,ContinuousLinearMap.comp_apply,imaginaryL_apply,norm_imaginary,
       ContinuousLinearMap.proj_apply,one_mul] using norm_le_pi_norm A i
-  refine ⟨contDiff_quaternion_expChart.comp (contDiff_apply ℝ Vector i),fun k=>?_⟩
+  refine ⟨contDiff_quaternion_expChart.comp (contDiff_apply ℝ (fun _ => Vector) i),fun k=>?_⟩
   cases k with
   | zero=>simp [norm_iteratedFDeriv_zero]
   | succ k=>

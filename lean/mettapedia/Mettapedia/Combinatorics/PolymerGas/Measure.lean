@@ -114,7 +114,7 @@ def restrictTo (S : Finset X) (ω : X → E) : S → E := fun i => ω i
 
 omit [DecidableEq X] in
 theorem measurable_restrictTo (S : Finset X) : Measurable (restrictTo (E := E) S) :=
-  measurable_pi_lambda _ fun i => measurable_pi_apply (i : X)
+  Measurable.of_eval fun i => measurable_pi_apply (i : X)
 
 variable [Fintype X] (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
 
@@ -146,7 +146,7 @@ theorem integral_prod_supported_eq_prod {P 𝕜 : Type*} [DecidableEq P] [RCLike
       ∏ S ∈ I.attach, f S.1 fun i => v ⟨i.1, mem_biUnion.mpr ⟨S.1, S.2, i.2⟩⟩
     have hg : Measurable g :=
       Finset.measurable_prod _ fun S _ =>
-        (hf S.1).comp (measurable_pi_lambda _ fun i => measurable_pi_apply _)
+        (hf S.1).comp (Measurable.of_eval fun i => measurable_pi_apply _)
     have hgI : ∀ ω : X → E, ∏ S ∈ I, f S (restrictTo (supp S) ω) = g (restrictTo T ω) := by
       intro ω
       rw [← Finset.prod_attach I]
@@ -189,7 +189,7 @@ theorem integral_mul_prod_restrictTo (Y : Finset X) (H : (Y → E) → ℂ) (hH 
     ∏ S ∈ I.attach, f S.1 fun i => v ⟨i.1, mem_biUnion.mpr ⟨S.1, S.2, i.2⟩⟩
   have hg : Measurable g :=
     Finset.measurable_prod _ fun S _ =>
-      (hf S.1).comp (measurable_pi_lambda _ fun i => measurable_pi_apply _)
+      (hf S.1).comp (Measurable.of_eval fun i => measurable_pi_apply _)
   have hgI : ∀ ω : X → E, ∏ S ∈ I, f S (restrictTo S ω) = g (restrictTo T ω) := by
     intro ω
     rw [← Finset.prod_attach I]
@@ -227,7 +227,7 @@ theorem integrable_prod_restrictTo (K : ∀ S : Finset X, (S → E) → ℂ)
       (hK S).comp (measurable_restrictTo S)).aestronglyMeasurable
     (∏ S ∈ I, k S) (ae_of_all _ fun ω => ?_)
   rw [norm_prod]
-  exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun S _ => hk S _
+  exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun S _ => hk S _
 
 /-- The integral of the polymer density is the partition function of the
 integrated polymer gas. -/
@@ -268,7 +268,7 @@ theorem integral_mul_of_dependsOutside [Nonempty E] (Y : Finset X) (H : (Y → E
   set Yc : Finset X := Finset.univ \ Y with hYc
   let ext : (Yc → E) → (X → E) := fun v i => if h : i ∈ Yc then v ⟨i, h⟩ else e₀
   have hext : Measurable ext := by
-    refine measurable_pi_lambda _ fun i => ?_
+    refine Measurable.of_eval fun i => ?_
     by_cases h : i ∈ Yc
     · simp only [ext, h, ↓reduceDIte]
       exact measurable_pi_apply _
@@ -456,7 +456,7 @@ theorem norm_polymerDensity_le [Nonempty E] (K : ∀ S : Finset X, (S → E) →
   refine (norm_sum_le _ _).trans (sum_le_sum fun I _ => ?_)
   split_ifs
   · rw [norm_prod]
-    exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun γ _ => hk γ _
+    exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun γ _ => hk γ _
   · rw [norm_zero]
     exact Finset.prod_nonneg fun γ _ => activityBound_nonneg hk γ
 
@@ -491,9 +491,9 @@ theorem integral_mul_polymerDensity [Nonempty E] (S : Finset X) (F : (S → E) �
           ∏ γ ∈ Γ.attach, K γ.1 fun i =>
             v ⟨i.1, mem_union_right _ (mem_biUnion.mpr ⟨γ.1, γ.2, i.2⟩)⟩
       have hH : Measurable H :=
-        (hF.comp (measurable_pi_lambda _ fun i => measurable_pi_apply _)).mul
+        (hF.comp (Measurable.of_eval fun i => measurable_pi_apply _)).mul
           (Finset.measurable_prod _ fun γ _ =>
-            (hK γ.1).comp (measurable_pi_lambda _ fun i => measurable_pi_apply _))
+            (hK γ.1).comp (Measurable.of_eval fun i => measurable_pi_apply _))
       have hHY : ∀ ω, H (restrictTo Y ω) =
           F (restrictTo S ω) * ∏ γ ∈ Γ, K γ (restrictTo γ ω) := by
         intro ω
@@ -519,7 +519,7 @@ theorem integral_mul_polymerDensity [Nonempty E] (S : Finset X) (F : (S → E) �
           ∏ γ ∈ I, k γ)) (ae_of_all _ fun ω => ?_)
       rw [norm_mul, norm_mul, norm_prod]
       have hkn : ∀ γ, 0 ≤ k γ := activityBound_nonneg hk
-      refine mul_le_mul (hFb _) (mul_le_mul (Finset.prod_le_prod (fun _ _ => norm_nonneg _)
+      refine mul_le_mul (hFb _) (mul_le_mul (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
         fun γ _ => hk γ _) (norm_polymerDensity_le K k hk _ ω) (norm_nonneg _)
         (Finset.prod_nonneg fun γ _ => hkn γ)) (by positivity) hCF
     · simp

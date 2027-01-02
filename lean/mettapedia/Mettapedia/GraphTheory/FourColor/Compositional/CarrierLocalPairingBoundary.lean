@@ -171,7 +171,7 @@ theorem orderedSitePairings_are_cyclicNeighbors
           (cycleForwardDart sigma site position).fst
           (cycleForwardDart sigma site position).snd := by
       rw [← SimpleGraph.mem_edgeSet]
-      simpa [SimpleGraph.Dart.edge] using hedge
+      simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge] using hedge
     simpa only [vertex, forwardVertex, forward, rotate,
       cycleForwardDart_fst, cycleForwardDart_snd] using hadj
   have hpreviousUnion :
@@ -187,7 +187,7 @@ theorem orderedSitePairings_are_cyclicNeighbors
           (cycleForwardDart sigma site previous).fst
           (cycleForwardDart sigma site previous).snd := by
       rw [← SimpleGraph.mem_edgeSet]
-      simpa [SimpleGraph.Dart.edge] using hedge
+      simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge] using hedge
     have hadj :
         (pairingCarrierGraph sigma site.carrier ⊔
           pairingCarrierGraph site.tau site.carrier).Adj

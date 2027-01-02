@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.GSLT.InferenceControl
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.InferenceControl
 
 /-!
 # Algorithmic-compression estimators as GSLT guidance
@@ -25,13 +27,16 @@ correctness boundary for the CeTTa Prime showcase.  No WILLIAM or `infcontrol`
 implementation is imported or redistributed here.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.GSLT.AlgorithmicCompressionGuidance
 
 open scoped Classical
 
 open Mettapedia.GSLT.Core.BranchingTemporal
 open Mettapedia.GSLT.Core.InferenceControl
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.InferenceControl.PremiseSelection
 open Mettapedia.PLN.Bridges.GSLT.InferenceControl
 

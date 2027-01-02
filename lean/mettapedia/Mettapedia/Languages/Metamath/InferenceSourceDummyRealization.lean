@@ -1,8 +1,40 @@
-import Mettapedia.Languages.Metamath.SourceGSLTState
-import Mettapedia.Languages.Metamath.SourceInferenceOperationalAdequacy
-import Mettapedia.Languages.Metamath.SourceGSLTSpecGrounding
-import Mettapedia.Languages.Metamath.InferenceDummyAllocation
+module
 
+public import Mettapedia.Languages.Metamath.SourceGSLTState
+import all Mettapedia.Languages.Metamath.SourceGSLTState
+public import Mettapedia.Languages.Metamath.SourceInferenceOperationalAdequacy
+import all Mettapedia.Languages.Metamath.SourceInferenceOperationalAdequacy
+public import Mettapedia.Languages.Metamath.SourceGSLTSpecGrounding
+import all Mettapedia.Languages.Metamath.SourceGSLTSpecGrounding
+public import Mettapedia.Languages.Metamath.InferenceDummyAllocation
+import all Mettapedia.Languages.Metamath.InferenceDummyAllocation
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.ByteArray.Basic
+import all Mettapedia.Languages.Metamath.InferenceAssertionResultFrame
+import all Mettapedia.Languages.Metamath.InferenceOperationalAssertionReification
+import all Mettapedia.Languages.Metamath.InferenceOperationalProjectionReification
+import all Mettapedia.Languages.Metamath.InferenceOperationalSpecStepSoundness
+import all Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+import all Mettapedia.Languages.Metamath.InferenceSemanticFiniteSupport
+import all Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+import all Mettapedia.Languages.Metamath.SourceGSLTOperations
+import all Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
+import all Mettapedia.Languages.Metamath.SourceInferenceExecution
+import all Mettapedia.Languages.Metamath.SourceInferenceProjection
 /-!
 # Source-admissible realization of optional dummy declarations
 
@@ -39,7 +71,7 @@ Main results:
   valid, ready, bound-short source state, a finite-support witness over
   the caller frame with declared support typecodes and base-supported
   conclusion yields a constructed plan, its gate acceptance, and
-  `SupportedProvable` over the successor's caller frame.
+  `FrameDerivable` over the successor's caller frame.
 * `provable_toSupported_sourceAccepted` — the Provable-form corollary:
   the typed extraction `Provable.exists_finiteSupport_typed` bounds
   every support-leaf typecode by the conclusion's typecode or a
@@ -54,6 +86,9 @@ hypothesis' formula, and prefix validity requires every hypothesis
 formula's symbols to respect the declarations, so a never-declared
 typecode cannot be accepted (negative fixtures below).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceSourceDummyRealization
 
@@ -105,7 +140,7 @@ theorem declareDummy?_shape {state after : SourceState}
       obtain ⟨-, -, hs₁⟩ := declareVariables?_singleton_inv hvar
       obtain ⟨-, -, hs₂⟩ := declareFloating?_inv h
       subst hs₁
-      rw [hs₂, if_neg hfresh]
+      rw [hs₂, ite_eq_right hfresh]
 
 /-- Typecode availability survives a dummy declaration. -/
 theorem declareDummy?_declaredConstants {state after : SourceState}
@@ -310,13 +345,13 @@ theorem supported_transport_sourceRealized
     (hopt : OptionalFloatSequence
       (sourceOperationalCallerFrame state.toSourcePrefix)
       (decls.map DummyDecl.spec))
-    {formula : Metamath.Spec.Bridge.MarioFormula}
-    (hsupported : SupportedProvable Γ
+    {formula : Metamath.Spec.Bridge.DeclarativeFormula}
+    (hsupported : FrameDerivable Γ
       (sourceOperationalCallerFrame state.toSourcePrefix) formula) :
-    SupportedProvable Γ
+    FrameDerivable Γ
       (sourceOperationalCallerFrame after.toSourcePrefix) formula := by
   rw [declareDummies?_callerFrame hseq haccept]
-  exact SupportedProvable.extendFloats hopt hsupported
+  exact FrameDerivable.extendFloats hopt hsupported
 
 /-! ## Calibration -/
 
@@ -621,7 +656,7 @@ theorem stateBounded_step {state after : SourceState} {bound i : Nat}
 /-- The supply plan for a support list: positionally typed, freshly
 named and labeled. -/
 def supplyPlan (bound : Nat) :
-    List Metamath.Spec.Bridge.MarioVR → Nat → List DummyDecl
+    List Metamath.Spec.Bridge.DeclarativeVR → Nat → List DummyDecl
   | [], _ => []
   | v :: rest, i =>
       ⟨supplyLabel bound i, Metamath.VR.type v, supplyName bound i⟩ ::
@@ -631,7 +666,7 @@ def supplyPlan (bound : Nat) :
 declared constants cover the support typecodes, the striped supply plan
 is accepted end to end. -/
 theorem supplyPlan_accepts (bound : Nat) :
-    ∀ (support : List Metamath.Spec.Bridge.MarioVR)
+    ∀ (support : List Metamath.Spec.Bridge.DeclarativeVR)
       (state : SourceState) (i : Nat),
       sourceStateValid state = true →
       state.pendingBlockCompletions = 0 →
@@ -683,7 +718,7 @@ open Mettapedia.Languages.Metamath.InferenceSemanticFiniteSupport
 
 /-- The supply plan is positionally typed along its support. -/
 theorem supplyPlan_typedAlong (bound : Nat) :
-    ∀ (support : List Metamath.Spec.Bridge.MarioVR) (i : Nat),
+    ∀ (support : List Metamath.Spec.Bridge.DeclarativeVR) (i : Nat),
       TypedAlong support ((supplyPlan bound support i).map DummyDecl.spec)
   | [], _ => .nil
   | _ :: rest, i => .cons rfl (supplyPlan_typedAlong bound rest (i + 1))
@@ -692,7 +727,7 @@ theorem supplyPlan_typedAlong (bound : Nat) :
 frame whose variable names are either bound-short or earlier supply
 names, and whose essential symbols are all bound-short. -/
 theorem supplyPlan_spec_optionalSequence (bound : Nat) :
-    ∀ (support : List Metamath.Spec.Bridge.MarioVR) (i : Nat)
+    ∀ (support : List Metamath.Spec.Bridge.DeclarativeVR) (i : Nat)
       (fr : Metamath.Spec.Frame),
       (∀ w ∈ fr.vars, w.v.length ≤ bound ∨
         ∃ j, j < i ∧ w.v = supplyName bound j) →
@@ -825,8 +860,8 @@ theorem witness_toSupported_sourceAccepted
     (hvalid : sourceStateValid state = true)
     (hready : state.pendingBlockCompletions = 0)
     (hbound : ∀ s ∈ state.objectNames, s.length ≤ bound)
-    {support : List Metamath.Spec.Bridge.MarioVR}
-    {formula : Metamath.Spec.Bridge.MarioFormula}
+    {support : List Metamath.Spec.Bridge.DeclarativeVR}
+    {formula : Metamath.Spec.Bridge.DeclarativeFormula}
     (hwitness : FiniteSupportWitness (Γ := Γ)
       (source := frameToContext
         (sourceOperationalCallerFrame state.toSourcePrefix))
@@ -840,7 +875,7 @@ theorem witness_toSupported_sourceAccepted
     ∃ plan after,
       DummyDeclSequence state plan ∧
       declareDummies? state plan = some after ∧
-      SupportedProvable Γ
+      FrameDerivable Γ
         (sourceOperationalCallerFrame after.toSourcePrefix) formula := by
   obtain ⟨hseq, after, hafter⟩ := supplyPlan_accepts bound support state 0
     hvalid hready
@@ -872,7 +907,7 @@ theorem provable_toSupported_sourceAccepted
     (hvalid : sourceStateValid state = true)
     (hready : state.pendingBlockCompletions = 0)
     (hbound : ∀ s ∈ state.objectNames, s.length ≤ bound)
-    {formula : Metamath.Spec.Bridge.MarioFormula}
+    {formula : Metamath.Spec.Bridge.DeclarativeFormula}
     (hdbTypes : ∀ t, AxiomPremiseTypecode Γ t →
       t ∈ state.declaredConstants)
     (hconclType : formula.1 ∈ state.declaredConstants)
@@ -886,7 +921,7 @@ theorem provable_toSupported_sourceAccepted
     ∃ plan after,
       DummyDeclSequence state plan ∧
       declareDummies? state plan = some after ∧
-      SupportedProvable Γ
+      FrameDerivable Γ
         (sourceOperationalCallerFrame after.toSourcePrefix) formula := by
   obtain ⟨support, hwitness, htyped⟩ :=
     Provable.exists_finiteSupport_typed h

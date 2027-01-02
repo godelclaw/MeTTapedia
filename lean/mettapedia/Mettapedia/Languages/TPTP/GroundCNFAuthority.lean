@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NIKDefaultProfile
-import Mettapedia.Languages.TPTP.ProblemAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+public import Mettapedia.Languages.TPTP.ProblemAuthority
 
 /-!
 # A concrete ground-CNF authority for TPTP/TSTP
@@ -23,12 +25,15 @@ derivation of the empty clause establishes unsatisfiability of the parsed
 problem.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.TPTP.GroundCNFAuthority
 
 open Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
 open Mettapedia.GSLT.LanguageDef.KernelAuthority
-open Mettapedia.GSLT.LanguageDef.NIKDefaultProfile
-open Mettapedia.Languages.TPTP.NIKAuthority
+open Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+open Mettapedia.Languages.TPTP.CheckerAuthority
 open Mettapedia.Languages.TPTP.ProblemAuthority
 open Mettapedia.Languages.TPTP.StatusSemantics
 
@@ -130,7 +135,7 @@ def InitialMatches {Atom : Type uAtom}
     (claim : LeafClaim (ParsedProblem Atom) (Formula Atom)) : Prop :=
   claim.initial = claim.problem.initialEntries
 
-private def entryEqB {Atom : Type uAtom} [DecidableEq Atom]
+def entryEqB {Atom : Type uAtom} [DecidableEq Atom]
     (left right : Entry (Formula Atom)) : Bool :=
   decide (left.id = right.id) && decide (left.formula = right.formula)
 
@@ -152,7 +157,7 @@ private theorem entryEqB_eq_true_iff
             cases equal
             exact ⟨rfl, rfl⟩
 
-private def entryListEqB {Atom : Type uAtom} [DecidableEq Atom] :
+def entryListEqB {Atom : Type uAtom} [DecidableEq Atom] :
     List (Entry (Formula Atom)) -> List (Entry (Formula Atom)) -> Bool
   | [], [] => true
   | left :: leftRest, right :: rightRest =>
@@ -552,7 +557,7 @@ theorem discharge
     {Atom : Type uAtom} [DecidableEq Atom]
     (submission : Submission (ParsedProblem Atom) (Formula Atom))
     (source : InitialMatches submission.leafClaim)
-    (localMeaning : NIKAuthority.Meaning
+    (localMeaning : CheckerAuthority.Meaning
       (ruleFamily (Atom := Atom)) submission.derivation)
     (global : AllTheoremNodes submission) :
     Objective submission := by
@@ -595,7 +600,7 @@ def compositeChecker {Atom : Type uAtom} [DecidableEq Atom] :=
   ProblemAuthority.checker (ruleFamily (Atom := Atom))
     (leafAuthority (Atom := Atom)) (globalAuthority (Atom := Atom))
 
-/-- One default-NIK authority fibre for an admitted parsed ground-CNF
+/-- One default-SemanticService authority fibre for an admitted parsed ground-CNF
 problem and its TSTP proof DAG. -/
 def authorityFamily {Atom : Type uAtom} [DecidableEq Atom] :
     AuthorityFamily Unit where
@@ -667,7 +672,7 @@ theorem refutation_establishes_unsatisfiable_objective :
     (global := globalAuthority (Atom := Atom))
     (bridge := objectiveBridge (Atom := Atom)) submission certified
 
-theorem refutation_has_default_NIK_acceptance :
+theorem refutation_has_submissionProfile_acceptance :
     (Frontend.typed (authorityFamily (Atom := Atom))).run
       ⟨(), submission, evidence⟩ =
         .accepted ⟨(), submission⟩ := by

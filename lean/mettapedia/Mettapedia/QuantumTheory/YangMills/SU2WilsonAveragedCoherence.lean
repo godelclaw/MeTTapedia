@@ -789,10 +789,8 @@ lemma quartic_stereo_factor (n : ℕ) (s : ℝ) :
   fun_prop
 
 @[fun_prop] lemma continuous_stereoA : Continuous stereoA := by
-  apply Continuous.div
-  · fun_prop
-  · exact continuous_stereoDen
-  · exact fun s=>ne_of_gt (stereoDen_pos s)
+  have hn : Continuous (fun s : ℝ => 1-s^4-s^6) := by fun_prop
+  exact hn.div continuous_stereoDen (fun s => ne_of_gt (stereoDen_pos s))
 
 @[fun_prop] lemma continuous_stereoB : Continuous stereoB := by
   unfold stereoB
@@ -860,11 +858,11 @@ def quarticCoefficient (s : ℝ) : ℝ := 16384*s^4*(1-s^2)^4/stereoDen s^8+2048
 
 @[fun_prop] lemma continuous_quarticCoefficient : Continuous quarticCoefficient := by
   unfold quarticCoefficient
-  apply Continuous.add
-  · exact (by fun_prop : Continuous (fun s:ℝ=>16384*s^4*(1-s^2)^4)).div
-      (continuous_stereoDen.pow 8) (fun s=>pow_ne_zero _ (ne_of_gt (stereoDen_pos s)))
-  · exact continuous_const.div (continuous_stereoDen.pow 4)
-      (fun s=>pow_ne_zero _ (ne_of_gt (stereoDen_pos s)))
+  have h₁ := (by fun_prop : Continuous (fun s:ℝ=>16384*s^4*(1-s^2)^4)).div
+    (continuous_stereoDen.pow 8) (fun s => pow_ne_zero 8 (ne_of_gt (stereoDen_pos s)))
+  have h₂ := (continuous_const (y := (2048:ℝ))).div (continuous_stereoDen.pow 4)
+    (fun s => pow_ne_zero 4 (ne_of_gt (stereoDen_pos s)))
+  exact h₁.add h₂
 
 lemma fine_action_tendsto (n : ℕ) :
     Tendsto (fun s:ℝ=>SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (stereoField n s))

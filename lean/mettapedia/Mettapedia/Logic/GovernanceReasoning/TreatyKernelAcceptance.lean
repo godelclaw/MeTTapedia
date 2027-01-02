@@ -1,5 +1,7 @@
-import Mettapedia.Logic.GovernanceReasoning.ActualityPolicy
-import Mettapedia.Logic.GovernanceReasoning.OccurrenceMVP
+module
+
+public import Mettapedia.Logic.GovernanceReasoning.ActualityPolicy
+public import Mettapedia.Logic.GovernanceReasoning.OccurrenceMVP
 
 /-!
 # Treaty Kernel Acceptance: Provenance-First Admitted-Trace Demo
@@ -38,12 +40,14 @@ and low negative evidence (≤ 1) are admitted.
 - Shafer (1976): belief functions, not just probability
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.GovernanceReasoning.TreatyKernelAcceptance
 
 open Mettapedia.Logic.GovernanceReasoning.Core
 open Mettapedia.Logic.GovernanceReasoning.Subsumption
 open Mettapedia.Logic.GovernanceReasoning.TreatyKernel
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 
 /-! ## §1 Assessed Treaty Event Wrapper
 

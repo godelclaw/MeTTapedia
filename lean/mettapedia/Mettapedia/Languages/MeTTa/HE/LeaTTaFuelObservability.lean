@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.Substitution
+
+@[expose] public section
 
 /-!
 # LeaTTa fuel-observability counterexample
@@ -23,16 +27,34 @@ open Spec.Eval
 open Spec.Eval.Outcome
 open Spec.Type
 
-private def q4LeaEnv : Metta.Minimal.MinEnv :=
+/-- Classify the exact LeaTTa stack-depth exhaustion shape outside the
+semantic result lane.  Other error atoms remain semantic results. -/
+def classifyLeaTTaResult :
+    Metta.Atom × Metta.Bindings → ExecutionOutcome Metta.Atom Metta.Bindings
+  | (.expr [.sym "Error", source, .sym "StackOverflow"], bindings) =>
+      .resourceExhausted source bindings
+  | result => .semantic result
+
+/-- Positive: the documented LeaTTa exhaustion shape is classified as a
+resource outcome. -/
+example :
+    classifyLeaTTaResult
+        (.expr [.sym "Error", .sym "a", .sym "StackOverflow"], []) =
+      .resourceExhausted (.sym "a") [] := rfl
+
+/-- Negative boundary canary: an ordinary LeaTTa result remains semantic. -/
+example : classifyLeaTTaResult (.sym "a", []) = .semantic (.sym "a", []) := rfl
+
+def q4LeaEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [] []
 
-private def q4LeaStackOverflow : Metta.Atom :=
+def q4LeaStackOverflow : Metta.Atom :=
   .expr [.sym "Error", .sym "a", .sym "StackOverflow"]
 
-private def q4HEStackOverflow : Atom :=
+def q4HEStackOverflow : Atom :=
   .expression [.symbol "Error", .symbol "a", .symbol "StackOverflow"]
 
-private def q4NoHost : GroundedDispatch where
+def q4NoHost : Spec.Eval.GroundedDispatch where
   executable := fun _ => False
   outcome := fun _ _ _ => False
 
@@ -48,22 +70,11 @@ unchanged. -/
 theorem fuelOne_symbol_normal :
     (Metta.Minimal.mettaEval q4LeaEnv 1 Metta.Minimal.St.init []
       (.sym "a")).1 = [(.sym "a", [])] := by
-  have hNotEmpty :
-      (Metta.Atom.sym "NotReducible" != Metta.Atom.sym "Empty") = true := rfl
-  have hNotReducible :
-      (Metta.Atom.sym "NotReducible" ==
-        Metta.Atom.sym "NotReducible") = true := rfl
   simp [q4LeaEnv, Metta.Minimal.mettaEval, Metta.instantiate_nil,
-    Metta.Minimal.interpretFuel, Metta.Minimal.interpretStack1,
-    Metta.Minimal.atomToStack, Metta.Minimal.evalOp, Metta.Minimal.queryOp,
-    Metta.Minimal.candidatesW, Metta.Minimal.MinEnv.candidates,
     Metta.Minimal.MinEnv.ofAtomsGT, Metta.Minimal.extractRules,
-    Metta.Minimal.isFinal, Metta.Minimal.finalPair,
-    Metta.Minimal.notReducibleA, Metta.Minimal.emptyA, Metta.Minimal.finItem,
-    Metta.Minimal.isVariableHeaded, Metta.Minimal.isEmbeddedOp,
-    Metta.Minimal.headKey, Metta.Minimal.World.empty, Metta.Minimal.St.init,
-    Metta.Minimal.varsCopy, Metta.Minimal.returnsAtom,
-    hNotEmpty, hNotReducible]
+    Metta.Minimal.emptyA, Metta.Minimal.headKey,
+    Metta.Minimal.World.empty, Metta.Minimal.St.init,
+    Metta.Minimal.prioritizeSemanticResults, Metta.Atom.isError]
 
 /-- Fuel is observable even on an inert closed symbol. -/
 theorem symbol_results_depend_on_fuel :

@@ -50,6 +50,6 @@ theorem triple {π : R →ₗ[K] K} {τ : R →ₗ[K] A} (test : Cubic π τ)
   simp only [Fintype.card_fin] at h
   apply h
   intro x y z
-  simp only [eq,mul_apply,Fintype.sum_prod_type,Finset.mul_sum,mul_assoc]
+  simp only [eq,Matrix.mul_apply,Fintype.sum_prod_type,Finset.mul_sum,mul_assoc]
 
 end Mettapedia.Combinatorics.WitnessRigidity.CutGap

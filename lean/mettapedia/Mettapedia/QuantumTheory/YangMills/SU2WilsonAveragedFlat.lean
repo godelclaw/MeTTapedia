@@ -276,11 +276,14 @@ theorem hasDerivAt_mean {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1
     HasDerivAt (fun t => mean (U t) l) (charged (block u A l)*(((u l.2)^2:ℂ):ℍ)) 0 := by
   have h := (HasDerivAt.fun_sum (u := (univ : Finset (Cell 4)))
     (fun ε _ => hasDerivAt_path u hu U A hU hdU l ε)).const_smul (1/16:ℝ)
-  convert! h using 1
-  rw [←sum_mul,←map_sum,←smul_mul_assoc,←map_smul]
-  congr 2
-  simp only [block,Complex.real_smul]
-  norm_num
+  have he : charged (block u A l)*(((u l.2)^2:ℂ):ℍ) =
+      (1/16:ℝ) • ∑ ε : Cell 4, charged (pathSum u A l ε)*(((u l.2)^2:ℂ):ℍ) := by
+    rw [←sum_mul,←map_sum,←smul_mul_assoc,←map_smul]
+    refine congrArg (fun z : ℂ => charged z * (((u l.2)^2:ℂ):ℍ)) ?_
+    simp only [block,Complex.real_smul]
+    norm_num
+  rw [he]
+  exact h
 
 /-- The actual connector-anchored charged block retains Maxwell energy at
 coefficient one, uniformly over volume and every constant Cartan background. -/
@@ -505,10 +508,13 @@ lemma deriv_centeredPath {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=
       (star (((u l.2)^2:ℂ):ℍ))
   simp only [mul_assoc,
     complex_mul_star _ (unit_square u hu l.2),mul_one] at h
-  convert! h.deriv using 1
-  congr 1
-  funext t
-  simp only [centeredPath,quaternion_mul,SU2WilsonAveragedLinearization.quaternion_inv_star,quaternion_cartan]
+  have he : centeredPath u hu A l ε =
+      fun t => quaternion (path (variation u hu A t) l ε) * star (((u l.2)^2:ℂ):ℍ) := by
+    funext t
+    simp only [centeredPath,quaternion_mul,SU2WilsonAveragedLinearization.quaternion_inv_star,
+      quaternion_cartan]
+  rw [he]
+  exact h.deriv
 
 lemma centered_mean_eq {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1)
     (A : Link 4 (doubleIndex n) → ℂ) (l : Link 4 n) (t : ℝ) :

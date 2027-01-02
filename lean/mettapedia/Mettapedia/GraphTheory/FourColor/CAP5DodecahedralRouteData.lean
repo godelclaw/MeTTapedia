@@ -223,10 +223,11 @@ def dodecahedralEmbedding : PlaneEmbeddingWithBoundary dodecahedralGraph where
   faceBoundary := dodecahedralFaceBoundary
   edge_mem_faceSupport := by
     intro e
-    rcases dodecahedral_edge_eq e with
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    by_contra he
+    have hz := totalIncidenceCount_eq_zero_of_not_mem_biUnion
+      dodecahedralFaceBoundary dodecahedralFaces he
+    rw [dodecahedral_totalIncidenceCount_eq_two] at hz
+    contradiction
   edge_one_or_two_faces := by
     intro e _he
     exact Or.inr (dodecahedral_totalIncidenceCount_eq_two e)
@@ -252,7 +253,7 @@ theorem dod0_1_mem_interiorEdgeSupport :
     dod0_1 ∈ interiorEdgeSupport dodecahedralEmbedding.faceBoundary
       dodecahedralEmbedding.faces := by
   rw [mem_interiorEdgeSupport_iff]
-  exact ⟨by decide, dodecahedral_totalIncidenceCount_eq_two dod0_1⟩
+  exact ⟨dodecahedralEmbedding.edge_mem_faceSupport dod0_1, dodecahedral_totalIncidenceCount_eq_two dod0_1⟩
 
 def dodecahedralEdgeColor (e : dodecahedralGraph.edgeSet) : Color :=
   if e = dod0_1 then red else

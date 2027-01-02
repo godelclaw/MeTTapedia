@@ -181,7 +181,7 @@ theorem oppositePortFusion_returnEdge_mem_iff
     let root : G.Dart :=
       ⟨(data.secondVertex, data.firstVertex), data.centralAdjacent.symm⟩
     have hrootEdge : root.edge = centralEdgeValue data := by
-      simp [root, SimpleGraph.Dart.edge, centralEdgeValue, Sym2.eq_swap]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, root, SimpleGraph.Dart.edge, centralEdgeValue, Sym2.eq_swap]
     have hroot : root.edge ∈ fusion.edges := hrootEdge ▸ hcentral
     rcases hfusion.exists_nextEdge_ne_at_dart root hroot with
       ⟨edge, hfirst, hedge, hne⟩
@@ -207,7 +207,7 @@ theorem oppositePortFusion_returnEdge_mem_iff
     let root : G.Dart :=
       ⟨(data.portVertex 0, data.firstVertex), data.first_adj_port_zero.symm⟩
     have hrootEdge : root.edge = boundaryEdgeValue data 0 := by
-      simp [root, SimpleGraph.Dart.edge, Sym2.eq_swap]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, root, SimpleGraph.Dart.edge, Sym2.eq_swap]
     have hroot : root.edge ∈ fusion.edges := hrootEdge ▸ hzero
     rcases hfusion.exists_nextEdge_ne_at_dart root hroot with
       ⟨edge, hfirst, hedge, hne⟩
@@ -220,7 +220,7 @@ theorem oppositePortFusion_returnEdge_mem_iff
     let root : G.Dart :=
       ⟨(data.portVertex 2, data.secondVertex), data.second_adj_port_two.symm⟩
     have hrootEdge : root.edge = boundaryEdgeValue data 2 := by
-      simp [root, SimpleGraph.Dart.edge, Sym2.eq_swap]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, root, SimpleGraph.Dart.edge, Sym2.eq_swap]
     have hroot : root.edge ∈ fusion.edges := hrootEdge ▸ htwo
     rcases hfusion.exists_nextEdge_ne_at_dart root hroot with
       ⟨edge, hsecond, hedge, hne⟩
@@ -293,7 +293,7 @@ theorem alternateOppositePortFusion_returnEdge_mem_iff
     let root : G.Dart :=
       ⟨(data.secondVertex, data.firstVertex), data.centralAdjacent.symm⟩
     have hrootEdge : root.edge = centralEdgeValue data := by
-      simp [root, SimpleGraph.Dart.edge, centralEdgeValue, Sym2.eq_swap]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, root, SimpleGraph.Dart.edge, centralEdgeValue, Sym2.eq_swap]
     have hroot : root.edge ∈ fusion.edges := hrootEdge ▸ hcentral
     rcases hfusion.exists_nextEdge_ne_at_dart root hroot with
       ⟨edge, hfirst, hedge, hne⟩
@@ -319,7 +319,7 @@ theorem alternateOppositePortFusion_returnEdge_mem_iff
     let root : G.Dart :=
       ⟨(data.portVertex 1, data.firstVertex), data.first_adj_port_one.symm⟩
     have hrootEdge : root.edge = boundaryEdgeValue data 1 := by
-      simp [root, SimpleGraph.Dart.edge, Sym2.eq_swap]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, root, SimpleGraph.Dart.edge, Sym2.eq_swap]
     have hroot : root.edge ∈ fusion.edges := hrootEdge ▸ hone
     rcases hfusion.exists_nextEdge_ne_at_dart root hroot with
       ⟨edge, hfirst, hedge, hne⟩
@@ -332,7 +332,7 @@ theorem alternateOppositePortFusion_returnEdge_mem_iff
     let root : G.Dart :=
       ⟨(data.portVertex 3, data.secondVertex), data.second_adj_port_three.symm⟩
     have hrootEdge : root.edge = boundaryEdgeValue data 3 := by
-      simp [root, SimpleGraph.Dart.edge, Sym2.eq_swap]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, root, SimpleGraph.Dart.edge, Sym2.eq_swap]
     have hroot : root.edge ∈ fusion.edges := hrootEdge ▸ hthree
     rcases hfusion.exists_nextEdge_ne_at_dart root hroot with
       ⟨edge, hsecond, hedge, hne⟩

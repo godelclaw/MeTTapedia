@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
-import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
+public import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
 
 /-!
 # Paired nonlinear context views of static-region plans
@@ -26,6 +29,9 @@ equal typed boundary entries keep distinct replayable positions and no
 dependent cast can conflate them after the fact.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -34,10 +40,11 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open WellSorted
 
 /-- The authored source declaration selected by a generator witness, with
-the equation/reflection distinction preserved. -/
+the equation/reflection/derived-law distinction preserved. -/
 inductive SourceGeneratorDeclaration : Type where
   | equation (declaration : Equation)
   | reflective (declaration : ReflectivePresentationDecl)
+  | derived (declaration : GrammarRule)
 
 namespace ReflectiveEquationSemantics.ReflectiveAuthoredGeneratorWitness
 
@@ -51,8 +58,9 @@ def sourceDeclaration
         profile base language left right → SourceGeneratorDeclaration
   | .core (.equation _ instanceWitness) =>
       match instanceWitness with
-      | .forward _ used _ _ _ _ _ => .equation used.1
-      | .reverse _ used _ _ _ _ _ => .equation used.1
+      | .forward _ used _ _ _ _ _ _ => .equation used.1
+      | .reverse _ used _ _ _ _ _ _ => .equation used.1
+  | .core (.derived _ lawWitness) => .derived lawWitness.rule
   | .reflective _ used _ => .reflective used.1
 
 end ReflectiveEquationSemantics.ReflectiveAuthoredGeneratorWitness
@@ -167,7 +175,7 @@ theorem position_injective {source : CIGSLT} {color : CostStaticColor}
 end CostStaticPlanEntryEmbedding
 
 /-- Two spellings of one boundary list have exactly transferable lengths. -/
-private theorem map_eq_map_length {α β γ : Type _} {f : α → γ} {g : β → γ}
+theorem map_eq_map_length {α β γ : Type _} {f : α → γ} {g : β → γ}
     {left : List α} {right : List β}
     (spelling : left.map f = right.map g) : left.length = right.length := by
   simpa using congrArg List.length spelling

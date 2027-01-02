@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Metamath inference carrier encoding
@@ -12,6 +14,8 @@ body, and frames retain both array orders exactly.
 The encoding is data only.  It does not define Metamath inference rules or
 claim correspondence with the runtime checker.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceEncoding
 
@@ -286,11 +290,14 @@ def decodeFrame : Pattern → Option RuntimeFrame
         none
   | _ => none
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem decodeFrame_encodeFrame (frame : RuntimeFrame) :
     decodeFrame (encodeFrame frame) = some frame := by
-  cases frame
-  simp [encodeFrame, decodeFrame, frameHead]
+  cases frame with
+  | mk dj hyps =>
+    simp [encodeFrame, decodeFrame, frameHead,
+      decodeListWith_encodeListWith encodeDVPair decodeDVPair
+        decodeDVPair_encodeDVPair dj.toList]
+    rfl
 
 theorem encodeFrame_injective : Function.Injective encodeFrame := by
   intro left right h

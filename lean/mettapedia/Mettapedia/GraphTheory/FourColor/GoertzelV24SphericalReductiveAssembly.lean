@@ -98,7 +98,7 @@ noncomputable def connectedDecompositionSupply_of_raw_and_connectedization
         have hfree :=
           (GoertzelV24RotationEdgeBridge.edgeBridgeFree_toRotationSystem_iff
             rotation).1 minimal.edgeBridgeFree dart
-        simpa [dart, SimpleGraph.Dart.edge] using hfree
+        simpa [-SimpleGraph.Dart.sym2Mk_fst_snd, dart, SimpleGraph.Dart.edge] using hfree
   have htwo : G.IsEdgeConnected 2 :=
     isEdgeConnected_two_of_connected_no_bridges
       hgraphConnected hnoBridge

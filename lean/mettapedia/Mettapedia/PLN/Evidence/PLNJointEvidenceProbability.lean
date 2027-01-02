@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.PLNJointEvidence
+module
+
+public import Mettapedia.PLN.Evidence.PLNJointEvidence
 
 /-!
 # Joint BinaryEvidence → Probability Views (Posterior Means)
@@ -15,12 +17,14 @@ These are *views* (projections) of the joint evidence, and are exactly the stren
 the extracted `BinaryEvidence` objects (`propEvidence`, `linkEvidence`).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence.PLNJointEvidenceProbability
 
 open scoped ENNReal
 
 open Mettapedia.PLN.Core.CompletePLN
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.PLNJointEvidence
 open Mettapedia.PLN.Evidence.PLNJointEvidence.JointEvidence
 

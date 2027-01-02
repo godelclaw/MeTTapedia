@@ -42,8 +42,8 @@ theorem ordered (A D : R) (n : ℕ) :
 /-- No commutation of a perturbation with the original matrix is needed. -/
 theorem powers (A D : R) (n : ℕ) :
     series (fun j => A^j) D n = (A+D)^n := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     cases n with
     | zero => simp [series]
     | succ n =>
@@ -108,8 +108,8 @@ theorem dominate {R : ℕ → Mat ι}
     (hw : ∀ i j, 0 ≤ w i j) (ht : ∀ i j k, w i k ≤ w i j * w j k)
     (hA : ∀ n, Dominated w (A^n) (R n)) (hB : Dominated w B V)
     (n : ℕ) : Dominated w ((A+B)^n) (series R V n) := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     cases n with
     | zero => simpa [series] using hA 0
     | succ n =>
@@ -177,8 +177,8 @@ b*a^n and the total perturbation row costs at most d. -/
 theorem budget {R : ℕ → Mat ι} (ha : 0 ≤ a) (hb : 0 ≤ b) (hd : 0 ≤ d)
     (hR : ∀ n : ℕ, Budget (R n) (b * a^n)) (hV : Budget V d)
     (n : ℕ) : Budget (series R V n) (b * (a+b*d)^n) := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     cases n with
     | zero => simpa [series] using hR 0
     | succ n =>

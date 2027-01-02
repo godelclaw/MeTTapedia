@@ -375,13 +375,13 @@ def neighborDeficit (x : Site 4 n) (U : Field n) (X : Field (doubleIndex n)) : �
 
 @[fun_prop] lemma continuous_neighborDeficit (x : Site 4 n) :
     Continuous (fun p : Field n × Field (doubleIndex n)=>neighborDeficit x p.1 p.2) := by
-  unfold neighborDeficit neighborCenter
-  apply continuous_const.sub
-  apply Continuous.norm
-  apply continuous_finsetSum
-  intro l _
-  unfold endpointRow
-  split_ifs <;> fun_prop
+  have h : Continuous (fun p : Field n × Field (doubleIndex n) => neighborCenter x p.1 p.2) := by
+    unfold neighborCenter
+    apply continuous_finsetSum
+    intro l _
+    unfold endpointRow
+    split_ifs <;> fun_prop
+  exact (continuous_const (y := (8:ℝ))).sub h.norm
 
 private lemma neighborDeficit_rotateOld {k : ℕ} {x y : Site 4 (doubleIndex k)}
     (hy : y∈neighborSites x) (g : SU2) (U : Field (doubleIndex k))

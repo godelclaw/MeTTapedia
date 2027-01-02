@@ -48,7 +48,7 @@ theorem lift_eval (p : MvPolynomial V R) (u : Finset (V ⊕ V)) :
 
 omit [CharP R 2] in
 theorem lift_coeff (p : MvPolynomial V R) (d : V ⊕ V →₀ ℕ) :
-    coeff d (lift p) = if ∀ i, d i ≤ 1 then extend (table p) d.support else 0 :=
+    (lift p).coeff d = if ∀ i, d i ≤ 1 then extend (table p) d.support else 0 :=
   poly_exact _ _
 
 theorem project [Nontrivial R] (p : MvPolynomial V R) :

@@ -923,7 +923,7 @@ lemma physicalCurl_mode_inner (n : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ζ : Fin 
       _=_:=by rw [hu,one_mul]
   simp only [ht]
   rw [Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
-  congr 1
+  refine congrArg (fun z : ℂ => (Fintype.card (Site 4 n) : ℂ) * z) ?_
   change _=∑r : Cell.Corner × Plane 4,star (cellCurlL ψ ζ a r)*cellCurlL ψ ζ b r
   rw [Fintype.sum_prod_type]
   simp only [cellCurlL_apply]

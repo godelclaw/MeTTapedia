@@ -88,7 +88,7 @@ lemma hasDerivAt_deriv_norm {f : ℝ → ℍ} (hf : ContDiff ℝ 2 f)
   simp only [h0,inner_one,hpure,norm_one,real_inner_self_eq_norm_sq,mul_one,mul_zero,
     sub_zero,one_pow,div_one] at hh
   rw [add_comm (deriv (deriv f) 0).re] at hh
-  apply hh.congr_of_eventuallyEq
+  with_reducible_and_instances apply hh.congr_of_eventuallyEq
   have hnear : ∀ᶠ t in 𝓝 (0:ℝ), f t ≠ 0 :=
     hf.continuous.continuousAt.eventually_ne hz
   filter_upwards [hnear] with t ht
@@ -180,15 +180,15 @@ lemma hasDerivAt_deriv_logZ {f : ℝ → ℍ} (hf : ContDiff ℝ 2 f)
   have hn := hasDerivAt_norm (hd 0) hz
   simp only [h0,inner_one,hpure,norm_one,zero_div] at hn
   have hn2 := hasDerivAt_deriv_norm hf h0 hpure
-  have hc := ((hasDerivAt_radialMean s ‖f 0‖).comp 0 hn).const_mul s
+  have hc := ((hasDerivAt_radialMean s ‖f 0‖).comp 0 (h := fun x => ‖f x‖) hn).const_mul s
   have hh := hc.mul hn2
   have hdn : deriv (fun x => ‖f x‖) 0 = 0 := hn.deriv
   simp only [Function.comp_apply,h0,norm_one,mul_zero,hdn,zero_add] at hh
-  apply hh.congr_of_eventuallyEq
+  with_reducible_and_instances apply hh.congr_of_eventuallyEq
   have hnear : ∀ᶠ t in 𝓝 (0:ℝ), f t ≠ 0 := hf.continuous.continuousAt.eventually_ne hz
   filter_upwards [hnear] with t ht
   have hnt := ((hd t).differentiableAt.norm ℝ ht).hasDerivAt
-  have hlog := (hasDerivAt_log_radialZ s ‖f t‖).comp t hnt
+  have hlog := (hasDerivAt_log_radialZ s ‖f t‖).comp t (h := fun x => ‖f x‖) hnt
   have he : (fun x => Real.log (Z s (f x))) =
       (fun x => Real.log (radialZ s ‖f x‖)) := by
     funext x

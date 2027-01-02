@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevisionProfile
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevisionProfile
 
 /-!
 # Revision Bayesian Grounding Profile
@@ -13,11 +15,13 @@ It is intentionally a bridge profile: the rule-family algebra stays in
 exchangeable-not-Beta guardrail stay in the probability bridge layer.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionBayesianGrounding
 
 open scoped ENNReal
 open Mettapedia.KR.ConceptGeometry.AbstractInheritance
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
 open Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge

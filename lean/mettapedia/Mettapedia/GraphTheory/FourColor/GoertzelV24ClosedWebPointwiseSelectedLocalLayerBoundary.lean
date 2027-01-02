@@ -251,7 +251,7 @@ theorem pointwiseSelectedLocalLayerPair_complement_connected
     (boundary : SourceSelectedBoundaryData
       formation.annular.cellulation.rotation
       (layers.pointwiseSelectedLocalLayerPair hinterior)) :
-    (G.induce (fun vertex => vertex ∉ boundary.component.supp)).Connected := by
+    (G.induce {vertex | vertex ∉ boundary.component.supp}).Connected := by
   let pair := layers.pointwiseSelectedLocalLayerPair hinterior
   let rotationData := formation.annular.cellulation.rotation
   have hcard : (pair.primalCutEdges rotationData).card = 4 := by

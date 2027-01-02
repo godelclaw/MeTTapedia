@@ -307,7 +307,7 @@ theorem comparison (hs : 0 < s) (hu : 5*s ≤ 1) (hη : 0 < η) (hη' : η < 1)
     · have h (ρ : Measure E) [IsProbabilityMeasure ρ] :
           Measurable (output (scaled (s^2) ρ)) := by
         have h' : IsProbabilityMeasure (scaled (s^2) ρ) :=
-          Measure.isProbabilityMeasure_map (by fun_prop)
+          (Measure.isProbabilityMeasure_map_iff (by fun_prop)).mpr inferInstance
         have hm : StronglyMeasurable (fun z : E × E => shift z.2 z.1) :=
           by unfold shift; fun_prop
         exact (hm.integral_prod_right' (ν := scaled (s^2) ρ)).measurable

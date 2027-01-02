@@ -125,12 +125,12 @@ theorem projectedFlux_inviscid_eq_combinedTripleSeries (u : FourierVelocity)
     projectedFlux 0 u = -∑' p : TripleIndex,
       toTensorL2 (fun j ↦ realMode (tripleFrequency p) (combinedStretchCoeff u p j)) := by
   rw [projectedFlux_inviscid_eq_tripleSeries u hu hr]
-  congr 1
+  refine congrArg Neg.neg ?_
   rw [← Summable.tsum_finsetSum (fun r _ ↦ summable_depletedTripleModes u hu r)]
   apply tsum_congr
   intro p
   simp only [toTensorL2, ← map_sum]
-  congr 1
+  refine congrArg (fun x : Fin 3 → C(T3,R3) ↦ toTensorL2 x) ?_
   funext j
   change (∑ r, realModeCLM (tripleFrequency p) (depletedStretchCoeff u r p j)) =
     realModeCLM (tripleFrequency p) (combinedStretchCoeff u p j)

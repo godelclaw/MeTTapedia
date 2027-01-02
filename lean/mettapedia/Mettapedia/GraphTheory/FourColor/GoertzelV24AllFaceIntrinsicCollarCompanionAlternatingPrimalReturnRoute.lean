@@ -452,7 +452,7 @@ theorem arrivalForwardPrefix_head?_val_eq_rootFirst :
         (fun edge : boundary.returnCorner.complementarySupportGraph.edgeSet =>
           (edge.1 : Sym2 collar.commonCoreVertex)) =
       some (@Subtype.val (Sym2 collar.commonCoreVertex)
-        boundary.arrival.witness.corner.complementarySupportGraph.edgeSet
+        (· ∈ boundary.arrival.witness.corner.complementarySupportGraph.edgeSet)
         boundary.arrival.witness.route.rootedAtLaunch.rootFirstSupportEdge) := by
   let forwardPrefix :=
     (boundary.arrivalCycleInReturnGraph.takeUntil boundary.middle.junction
@@ -507,7 +507,7 @@ theorem arrivalForwardSuffix_getLast?_val_eq_rootLast :
         (fun edge : boundary.returnCorner.complementarySupportGraph.edgeSet =>
           (edge.1 : Sym2 collar.commonCoreVertex)) =
       some (@Subtype.val (Sym2 collar.commonCoreVertex)
-        boundary.arrival.witness.corner.complementarySupportGraph.edgeSet
+        (· ∈ boundary.arrival.witness.corner.complementarySupportGraph.edgeSet)
         boundary.arrival.witness.route.rootedAtLaunch.rootLastSupportEdge) := by
   let forwardPrefix :=
     (boundary.arrivalCycleInReturnGraph.takeUntil boundary.middle.junction

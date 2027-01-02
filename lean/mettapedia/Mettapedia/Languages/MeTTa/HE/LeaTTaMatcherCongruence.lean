@@ -1,6 +1,20 @@
-import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
-import Mettapedia.Languages.MeTTa.HE.MatcherMergeExistence
-import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+module
+
+public import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+public import Mettapedia.Languages.MeTTa.HE.MatcherMergeExistence
+public import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+meta import Batteries.Tactic.OpenPrivate
+import all Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+import all MettaHyperonFull.Core.Substitution
+
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
 
 /-!
 # Structural HE/LeaTTa matcher congruence
@@ -17,7 +31,12 @@ namespace Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
 
 open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge (AtomOccurs SemanticLoopFree)
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
+
+open private encodeModelGround_injective assignment_mem_of_lookup_eq_some
+  heLookup_eq_some_of_assignment_mem_of_nodup
+  from Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
 
 /-- The structural part of cross-engine binding congruence.  It deliberately
 omits solution theory: successful executable operations supply that field
@@ -53,13 +72,13 @@ theorem heMatch_leaMatch_reversed_solutionTheoryEquiv
     {lb : Metta.Bindings}
     (hHE : b ∈ matchAtoms query pattern fuel)
     (hLea : lb ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query)) :
+      (encodeModelAtom pattern) (encodeModelAtom query)) :
     LeaBindingSolutionTheoryEquiv b lb := by
   intro valuation
   rw [matchAtoms_solution_iff hHE valuation,
     leaMatchAtoms_solution_iff valuation
-      (toLeaTTaAtom_noFloat pattern)
-      (toLeaTTaAtom_noFloat query) hLea]
+      (encodeModelAtom_noFloat pattern)
+      (encodeModelAtom_noFloat query) hLea]
   simp only [MettaEquationSatisfied]
   exact eq_comm
 
@@ -70,7 +89,7 @@ theorem matchAtoms_congruence_of_structural
     {lb : Metta.Bindings}
     (hHE : b ∈ matchAtoms query pattern fuel)
     (hLea : lb ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query))
+      (encodeModelAtom pattern) (encodeModelAtom query))
     (hstruct : LeaBindingStructuralCongruence b lb) :
     LeaBindingCongruence b lb :=
   hstruct.withSolutions
@@ -106,7 +125,7 @@ theorem addVarBinding_congruence_of_structural
     (hlbNoFloat : LeaBindingsNoFloat lb)
     (hHE : heOut ∈ addVarBinding b v value fuel)
     (hLea : leaOut ∈
-      Metta.Bindings.addVarBinding lb v (toLeaTTaAtom value))
+      Metta.Bindings.addVarBinding lb v (encodeModelAtom value))
     (hstruct : LeaBindingStructuralCongruence heOut leaOut) :
     LeaBindingCongruence heOut leaOut := by
   apply hstruct.withSolutions
@@ -114,7 +133,7 @@ theorem addVarBinding_congruence_of_structural
   rw [addVarBinding_solution_iff hHE valuation,
     hbase.semantic.solutions valuation,
     leaAddVarBinding_solution_iff valuation hlbNoFloat
-      (toLeaTTaAtom_noFloat value) hLea]
+      (encodeModelAtom_noFloat value) hLea]
 
 /-- Successful equality insertion obtains its complete solution theory
 outside the structural preservation induction as well. -/
@@ -138,7 +157,7 @@ carried recursively. -/
 def LeaMatcherStructuralTransport
     (query pattern : Atom) (b : Bindings) : Prop :=
   ∃ lb,
-    lb ∈ Metta.matchAtoms (toLeaTTaAtom pattern) (toLeaTTaAtom query) ∧
+    lb ∈ Metta.matchAtoms (encodeModelAtom pattern) (encodeModelAtom query) ∧
       LeaBindingStructuralCongruence b lb
 
 /-- Upgrade the smaller matcher witness after executable HE success. -/
@@ -160,12 +179,12 @@ theorem leaMatchAtoms_leaf_subsingleton
     {query pattern : Atom} {left right : Metta.Bindings}
     (hleaf : ¬ BothExpressions query pattern)
     (hleft : left ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query))
+      (encodeModelAtom pattern) (encodeModelAtom query))
     (hright : right ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query)) :
+      (encodeModelAtom pattern) (encodeModelAtom query)) :
     left = right := by
   cases query <;> cases pattern <;>
-    simp_all [BothExpressions, toLeaTTaAtom, Metta.matchAtoms,
+    simp_all [BothExpressions, encodeModelAtom, Metta.matchAtoms,
       Metta.matchAtomsWith.eq_def]
   split at hleft <;> simp_all
 
@@ -176,7 +195,7 @@ executable LeaTTa matcher, rather than an extra caller premise. -/
 theorem reflexiveVar_or_varsDisjoint_of_leaMatchAtoms_leaf
     {query pattern : Atom} {lb : Metta.Bindings}
     (hLea : lb ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query))
+      (encodeModelAtom pattern) (encodeModelAtom query))
     (hleaf : ¬ BothExpressions query pattern) :
     (∃ name, query = .var name ∧ pattern = .var name) ∨
       VarsDisjoint query pattern := by
@@ -184,43 +203,43 @@ theorem reflexiveVar_or_varsDisjoint_of_leaMatchAtoms_leaf
   | symbol queryName =>
       exact Or.inr (by
         intro name hquery
-        simp [toLeaTTaAtom, Metta.Atom.vars] at hquery)
+        simp [encodeModelAtom, Metta.Atom.vars] at hquery)
   | grounded queryGround =>
       exact Or.inr (by
         intro name hquery
-        simp [toLeaTTaAtom, Metta.Atom.vars] at hquery)
+        simp [encodeModelAtom, Metta.Atom.vars] at hquery)
   | var queryName =>
       cases pattern with
       | symbol patternName =>
           exact Or.inr (by
             intro name hquery hpattern
-            simp [toLeaTTaAtom, Metta.Atom.vars] at hpattern)
+            simp [encodeModelAtom, Metta.Atom.vars] at hpattern)
       | grounded patternGround =>
           exact Or.inr (by
             intro name hquery hpattern
-            simp [toLeaTTaAtom, Metta.Atom.vars] at hpattern)
+            simp [encodeModelAtom, Metta.Atom.vars] at hpattern)
       | var patternName =>
           by_cases hsame : queryName = patternName
           · subst patternName
             exact Or.inl ⟨queryName, rfl, rfl⟩
           · exact Or.inr (by
               intro name hquery hpattern
-              simp [toLeaTTaAtom, Metta.Atom.vars] at hquery hpattern
+              simp [encodeModelAtom, Metta.Atom.vars] at hquery hpattern
               exact hsame (hquery.symm.trans hpattern))
       | expression patternAtoms =>
           cases hoccurs :
-              Metta.Subst.occurs queryName (.expr (toLeaTTaAtoms patternAtoms)) with
+              Metta.Subst.occurs queryName (.expr (encodeModelAtoms patternAtoms)) with
           | true =>
-              simp [Metta.matchAtoms, Metta.matchAtomsWith, toLeaTTaAtom,
+              simp [Metta.matchAtoms, Metta.matchAtomsWith, encodeModelAtom,
                 hoccurs] at hLea
           | false =>
               have hfresh :
-                  queryName ∉ (.expr (toLeaTTaAtoms patternAtoms) : Metta.Atom).vars :=
+                  queryName ∉ (.expr (encodeModelAtoms patternAtoms) : Metta.Atom).vars :=
                 not_mem_vars_of_occurs_eq_false queryName _ hoccurs
               exact Or.inr (by
                 intro name hquery hpattern
                 have hname : name = queryName := by
-                  simpa [toLeaTTaAtom, Metta.Atom.vars] using hquery
+                  simpa [encodeModelAtom, Metta.Atom.vars] using hquery
                 subst name
                 exact hfresh hpattern)
   | expression queryAtoms =>
@@ -228,25 +247,25 @@ theorem reflexiveVar_or_varsDisjoint_of_leaMatchAtoms_leaf
       | symbol patternName =>
           exact Or.inr (by
             intro name hquery hpattern
-            simp [toLeaTTaAtom, Metta.Atom.vars] at hpattern)
+            simp [encodeModelAtom, Metta.Atom.vars] at hpattern)
       | grounded patternGround =>
           exact Or.inr (by
             intro name hquery hpattern
-            simp [toLeaTTaAtom, Metta.Atom.vars] at hpattern)
+            simp [encodeModelAtom, Metta.Atom.vars] at hpattern)
       | var patternName =>
           cases hoccurs :
-              Metta.Subst.occurs patternName (.expr (toLeaTTaAtoms queryAtoms)) with
+              Metta.Subst.occurs patternName (.expr (encodeModelAtoms queryAtoms)) with
           | true =>
-              simp [Metta.matchAtoms, Metta.matchAtomsWith, toLeaTTaAtom,
+              simp [Metta.matchAtoms, Metta.matchAtomsWith, encodeModelAtom,
                 hoccurs] at hLea
           | false =>
               have hfresh :
-                  patternName ∉ (.expr (toLeaTTaAtoms queryAtoms) : Metta.Atom).vars :=
+                  patternName ∉ (.expr (encodeModelAtoms queryAtoms) : Metta.Atom).vars :=
                 not_mem_vars_of_occurs_eq_false patternName _ hoccurs
               exact Or.inr (by
                 intro name hquery hpattern
                 have hname : name = patternName := by
-                  simpa [toLeaTTaAtom, Metta.Atom.vars] using hpattern
+                  simpa [encodeModelAtom, Metta.Atom.vars] using hpattern
                 subst name
                 exact hfresh hquery)
       | expression patternAtoms =>
@@ -259,7 +278,7 @@ mutual operational induction. -/
 theorem exists_matchRel_of_leaMatchAtoms_leaf
     {query pattern : Atom} {lb : Metta.Bindings}
     (hLea : lb ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query))
+      (encodeModelAtom pattern) (encodeModelAtom query))
     (hdisj : VarsDisjoint query pattern)
     (hleaf : ¬ BothExpressions query pattern) :
     ∃ heOut, DeclMatchSpec.MatchRel query pattern heOut := by
@@ -271,59 +290,62 @@ theorem exists_matchRel_of_leaMatchAtoms_leaf
           · subst patternName
             exact ⟨⟨[], []⟩, .symSym queryName⟩
           · simp [Metta.matchAtoms, Metta.matchAtomsWith.eq_def,
-              toLeaTTaAtom, heq] at hLea
+              encodeModelAtom, heq] at hLea
       | var patternVar =>
           exact ⟨⟨[(patternVar, .symbol queryName)], []⟩,
-            .nonVarVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
+            .nonVarVar (by simp [DeclMatchSpec.Atom.isVarB]) (by intro occurs; cases occurs)⟩
       | grounded ground =>
           simp [Metta.matchAtoms, Metta.matchAtomsWith.eq_def,
-            toLeaTTaAtom, Metta.Atom.equiv] at hLea
+            encodeModelAtom, Metta.Atom.equiv] at hLea
       | expression atoms =>
           simp [Metta.matchAtoms, Metta.matchAtomsWith.eq_def,
-            toLeaTTaAtom, Metta.Atom.equiv] at hLea
+            encodeModelAtom, Metta.Atom.equiv] at hLea
   | var queryVar =>
       cases pattern with
       | symbol patternName =>
           exact ⟨⟨[(queryVar, .symbol patternName)], []⟩,
-            .varNonVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
+            .varNonVar (by simp [DeclMatchSpec.Atom.isVarB]) (by intro occurs; cases occurs)⟩
       | var patternVar =>
           have hne : queryVar ≠ patternVar := by
             intro heq
             subst patternVar
             exact (hdisj queryVar
-              (by simp [toLeaTTaAtom, Metta.Atom.vars]))
-              (by simp [toLeaTTaAtom, Metta.Atom.vars])
+              (by simp [encodeModelAtom, Metta.Atom.vars]))
+              (by simp [encodeModelAtom, Metta.Atom.vars])
           exact ⟨⟨[], [(queryVar, patternVar)]⟩,
             .varVar queryVar patternVar⟩
       | grounded ground =>
           exact ⟨⟨[(queryVar, .grounded ground)], []⟩,
-            .varNonVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
+            .varNonVar (by simp [DeclMatchSpec.Atom.isVarB]) (by intro occurs; cases occurs)⟩
       | expression atoms =>
           exact ⟨⟨[(queryVar, .expression atoms)], []⟩,
-            .varNonVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
+            .varNonVar (by simp [DeclMatchSpec.Atom.isVarB]) (by
+              intro occurs
+              exact hdisj queryVar (by simp [encodeModelAtom, Metta.Atom.vars])
+                (mem_encodeModelAtom_vars_iff_atomOccurs.mpr occurs))⟩
   | grounded queryGround =>
       cases pattern with
       | symbol patternName =>
           simp [Metta.matchAtoms, Metta.matchAtomsWith.eq_def,
-            toLeaTTaAtom, Metta.Atom.equiv] at hLea
+            encodeModelAtom, Metta.Atom.equiv] at hLea
       | var patternVar =>
           exact ⟨⟨[(patternVar, .grounded queryGround)], []⟩,
-            .nonVarVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
+            .nonVarVar (by simp [DeclMatchSpec.Atom.isVarB]) (by intro occurs; cases occurs)⟩
       | grounded patternGround =>
           have hequiv :
-              Metta.Ground.equiv (toLeaTTaGround patternGround)
-                (toLeaTTaGround queryGround) = true := by
+              Metta.Ground.equiv (encodeModelGround patternGround)
+                (encodeModelGround queryGround) = true := by
             by_contra hnot
             have hfalse :
-                Metta.Ground.equiv (toLeaTTaGround patternGround)
-                  (toLeaTTaGround queryGround) = false :=
+                Metta.Ground.equiv (encodeModelGround patternGround)
+                  (encodeModelGround queryGround) = false :=
               Bool.eq_false_of_not_eq_true hnot
             simp [Metta.matchAtoms, Metta.matchAtomsWith.eq_def,
-              toLeaTTaAtom, Metta.Atom.equiv, hfalse] at hLea
+              encodeModelAtom, Metta.Atom.equiv, hfalse] at hLea
           have heq : patternGround = queryGround := by
             cases patternGround <;> cases queryGround
             all_goals
-              simp only [toLeaTTaGround, Metta.Ground.equiv] at hequiv
+              simp only [encodeModelGround, Metta.Ground.equiv] at hequiv
             all_goals
               change Metta.Ground.beq _ _ = true at hequiv
             all_goals
@@ -332,182 +354,24 @@ theorem exists_matchRel_of_leaMatchAtoms_leaf
           exact ⟨⟨[], []⟩, .grounded queryGround⟩
       | expression atoms =>
           simp [Metta.matchAtoms, Metta.matchAtomsWith.eq_def,
-            toLeaTTaAtom, Metta.Atom.equiv] at hLea
+            encodeModelAtom, Metta.Atom.equiv] at hLea
   | expression queryAtoms =>
       cases pattern with
       | symbol patternName =>
           simp [Metta.matchAtoms, Metta.matchAtomsWith.eq_def,
-            toLeaTTaAtom, Metta.Atom.equiv] at hLea
+            encodeModelAtom, Metta.Atom.equiv] at hLea
       | var patternVar =>
           exact ⟨⟨[(patternVar, .expression queryAtoms)], []⟩,
-            .nonVarVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
+            .nonVarVar (by simp [DeclMatchSpec.Atom.isVarB]) (by
+              intro occurs
+              exact hdisj patternVar
+                (mem_encodeModelAtom_vars_iff_atomOccurs.mpr occurs)
+                (by simp [encodeModelAtom, Metta.Atom.vars]))⟩
       | grounded ground =>
           simp [Metta.matchAtoms, Metta.matchAtomsWith.eq_def,
-            toLeaTTaAtom, Metta.Atom.equiv] at hLea
+            encodeModelAtom, Metta.Atom.equiv] at hLea
       | expression patternAtoms =>
           exact (hleaf ⟨queryAtoms, patternAtoms, rfl, rfl⟩).elim
-
-/-- Translation of HE grounded payloads is injective. -/
-private theorem toLeaTTaGround_injective :
-    Function.Injective toLeaTTaGround := by
-  intro left right heq
-  cases left <;> cases right <;>
-    simp [toLeaTTaGround] at heq <;> simp_all
-
-/-- The HE-to-LeaTTa atom embedding is injective.  Consequently, extracting
-an HE witness from a transformed Robinson equation cannot silently replace
-an original conflicting atom by a different presentation.  This is the
-constructor-level fact used by the direct strict-prefix recursion; binding
-records themselves remain compared only through `LeaBindingCongruence`. -/
-theorem toLeaTTaAtom_injective : Function.Injective toLeaTTaAtom := by
-  let AtomGoal : Atom → Prop := fun left => ∀ right,
-    toLeaTTaAtom left = toLeaTTaAtom right → left = right
-  let ListGoal : List Atom → Prop := fun left => ∀ right,
-    toLeaTTaAtoms left = toLeaTTaAtoms right → left = right
-  have hrec : ∀ left, AtomGoal left := by
-    apply Atom.rec (motive_1 := AtomGoal) (motive_2 := ListGoal)
-    · intro name right heq
-      cases right <;> simp_all [toLeaTTaAtom]
-    · intro name right heq
-      cases right <;> simp_all [toLeaTTaAtom]
-    · intro value right heq
-      cases right with
-      | symbol | var | expression => cases heq
-      | grounded other =>
-          congr
-          cases value <;> cases other <;>
-            simp [toLeaTTaAtom, toLeaTTaGround] at heq <;> simp_all
-    · intro atoms ih right heq
-      cases right with
-      | symbol | var | grounded => cases heq
-      | expression others =>
-          exact congrArg Atom.expression (ih others (by
-            simpa [toLeaTTaAtom] using heq))
-    · intro right heq
-      cases right <;> simp_all [toLeaTTaAtoms]
-    · intro atom atoms ihAtom ihAtoms right heq
-      cases right with
-      | nil => cases heq
-      | cons other others =>
-          simp only [toLeaTTaAtoms, List.cons.injEq] at heq
-          exact congrArg₂ List.cons
-            (ihAtom other heq.1) (ihAtoms others heq.2)
-  intro left right heq
-  exact hrec left right heq
-
-/-- A semantically satisfiable HE leaf equation has a declarative matcher
-witness.  Expression/expression equations are reserved for the paired list /
-merge recursion. -/
-theorem exists_matchRel_of_solution_leaf
-    {left right : Atom}
-    (hsat : ∃ valuation : String → Metta.Atom,
-      MettaEquationSatisfied valuation
-        (toLeaTTaAtom left, toLeaTTaAtom right))
-    (hleaf : ¬ BothExpressions left right) :
-    ∃ out, DeclMatchSpec.MatchRel left right out := by
-  obtain ⟨valuation, hequation⟩ := hsat
-  cases left with
-  | symbol leftName =>
-      cases right with
-      | symbol rightName =>
-          have hname : leftName = rightName := by
-            simpa [MettaEquationSatisfied, toLeaTTaAtom,
-              applyClassSolution] using hequation
-          subst rightName
-          exact ⟨Bindings.empty, .symSym leftName⟩
-      | var rightName =>
-          exact ⟨Bindings.empty.assign rightName (.symbol leftName),
-            .nonVarVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
-      | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution] at hequation
-      | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution] at hequation
-  | var leftName =>
-      cases right with
-      | symbol rightName =>
-          exact ⟨Bindings.empty.assign leftName (.symbol rightName),
-            .varNonVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
-      | var rightName =>
-          exact ⟨Bindings.empty.addEquality leftName rightName,
-            .varVar leftName rightName⟩
-      | grounded rightGround =>
-          exact ⟨Bindings.empty.assign leftName (.grounded rightGround),
-            .varNonVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
-      | expression rightAtoms =>
-          exact ⟨Bindings.empty.assign leftName (.expression rightAtoms),
-            .varNonVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
-  | grounded leftGround =>
-      cases right with
-      | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution] at hequation
-      | var rightName =>
-          exact ⟨Bindings.empty.assign rightName (.grounded leftGround),
-            .nonVarVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
-      | grounded rightGround =>
-          have hground : leftGround = rightGround :=
-            toLeaTTaGround_injective (by
-              simpa [MettaEquationSatisfied, toLeaTTaAtom,
-                applyClassSolution] using hequation)
-          subst rightGround
-          exact ⟨Bindings.empty, .grounded leftGround⟩
-      | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution] at hequation
-  | expression leftAtoms =>
-      cases right with
-      | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution] at hequation
-      | var rightName =>
-          exact ⟨Bindings.empty.assign rightName (.expression leftAtoms),
-            .nonVarVar (by simp [DeclMatchSpec.Atom.isVarB])⟩
-      | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution] at hequation
-      | expression rightAtoms =>
-          exact (hleaf ⟨leftAtoms, rightAtoms, rfl, rfl⟩).elim
-
-/-- The semantic leaf witness is returned by the executable HE matcher at
-some finite fuel. -/
-theorem exists_matchAtoms_of_solution_leaf
-    {left right : Atom}
-    (hsat : ∃ valuation : String → Metta.Atom,
-      MettaEquationSatisfied valuation
-        (toLeaTTaAtom left, toLeaTTaAtom right))
-    (hleaf : ¬ BothExpressions left right) :
-    ∃ out fuel, out ∈ matchAtoms left right fuel := by
-  obtain ⟨out, hrel⟩ := exists_matchRel_of_solution_leaf hsat hleaf
-  obtain ⟨fuel, hmem⟩ := DeclMatchSpec.matchAtoms_complete hrel
-  exact ⟨out, fuel, hmem⟩
-
-/-- A successful HE leaf match between two non-variables is necessarily
-reflexive.  Thus every unequal non-variable reconciliation that succeeds must
-enter the expression/list recursion. -/
-theorem matchAtoms_eq_of_nonvariable_leaf
-    {left right : Atom} {out : Bindings} {fuel : Nat}
-    (hleft : DeclMatchSpec.Atom.isVarB left = false)
-    (hright : DeclMatchSpec.Atom.isVarB right = false)
-    (hleaf : ¬ BothExpressions left right)
-    (hmatch : out ∈ matchAtoms left right fuel) :
-    left = right := by
-  have hrel := DeclMatchSpec.matchAtoms_sound hmatch
-  cases hrel with
-  | symSym => rfl
-  | varVar => simp [DeclMatchSpec.Atom.isVarB] at hleft
-  | varNonVar => simp [DeclMatchSpec.Atom.isVarB] at hleft
-  | nonVarVar => simp [DeclMatchSpec.Atom.isVarB] at hright
-  | grounded => rfl
-  | expr => exact (hleaf (by simp [BothExpressions])).elim
-
-/-- HE binding records produced by the matcher/merge lane never store a bare
-variable as an assignment value; variable/variable relationships are equality
-edges.  This excludes malformed tautological seeds such as `$x ← $x`, on
-which recursive merge can diverge through repeated conflict matching. -/
-def HEAssignmentsNonVariable (b : Bindings) : Prop :=
-  ∀ key target, (key, .var target) ∉ b.assignments
 
 /-- The remaining relation-level operation needed to lift semantic leaf
 completeness through expression matching.  It is restricted to right inputs
@@ -553,7 +417,7 @@ theorem exists_matchRel_of_solution_of_merge
       HEBindingSatisfied valuation seed →
       HEAssignmentsNonVariable seed →
       MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) →
+        (encodeModelAtoms lefts) (encodeModelAtoms rights) →
       ∃ out,
         DeclMatchSpec.MatchListAccRel lefts rights seed out ∧
           HEBindingSatisfied valuation out ∧
@@ -582,32 +446,34 @@ theorem exists_matchRel_of_solution_of_merge
             ⟨valuation, hequation⟩ (by simp [BothExpressions])
       | expression rights =>
           have hlists : MettaAtomListsSatisfied valuation
-              (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
+              (encodeModelAtoms lefts) (encodeModelAtoms rights) := by
             simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-              toLeaTTaAtom, applyClassSolution] using hequation
-          obtain ⟨out, hlist, _hsat⟩ :=
+              encodeModelAtom, applyClassSolution] using hequation
+          obtain ⟨out, hlist, hsatisfied, hnonvariable⟩ :=
             hlefts (seed := Bindings.empty) (valuation := valuation)
               ((hesat_empty_iff valuation).mpr trivial)
               (by simp [HEAssignmentsNonVariable, Bindings.empty]) hlists
-          exact ⟨out, .expr hlist⟩
+          exact ⟨out, .expr hlist
+            (heSemanticLoopFree_of_satisfied_nonvariable hsatisfied
+              (fun {key target} => hnonvariable key target))⟩
     · intro rights seed valuation hseed hseedNonvar hlists
       cases rights with
       | nil =>
           exact ⟨seed, .nil, hseed, hseedNonvar⟩
       | cons right rights =>
-          simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
+          simp [MettaAtomListsSatisfied, encodeModelAtoms] at hlists
     · intro left lefts hleft hlefts rights seed valuation hseed
         hseedNonvar hlists
       cases rights with
       | nil =>
-          simp [MettaAtomListsSatisfied, toLeaTTaAtoms] at hlists
+          simp [MettaAtomListsSatisfied, encodeModelAtoms] at hlists
       | cons right rights =>
           have hequations :
               HEAtomEquationSatisfied valuation left right ∧
                 MettaAtomListsSatisfied valuation
-                  (toLeaTTaAtoms lefts) (toLeaTTaAtoms rights) := by
+                  (encodeModelAtoms lefts) (encodeModelAtoms rights) := by
             simpa [HEAtomEquationSatisfied, MettaAtomListsSatisfied,
-              toLeaTTaAtoms] using hlists
+              encodeModelAtoms] using hlists
           obtain ⟨matched, hmatched⟩ := hleft hequations.1
           obtain ⟨matchFuel, hmatchMem⟩ :=
             DeclMatchSpec.matchAtoms_complete hmatched
@@ -652,7 +518,7 @@ actual executable HE matcher output carrying the settled congruence invariant. -
 theorem leaMatchAtoms_leaf_congruence_realization
     {query pattern : Atom} {lb : Metta.Bindings}
     (hLea : lb ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query))
+      (encodeModelAtom pattern) (encodeModelAtom query))
     (hdisj : VarsDisjoint query pattern)
     (hleaf : ¬ BothExpressions query pattern) :
     LeaMatcherCongruenceRealization query pattern lb := by
@@ -673,7 +539,7 @@ singleton congruence. -/
 theorem leaMatchAtoms_leaf_congruence_realization_internal
     {query pattern : Atom} {lb : Metta.Bindings}
     (hLea : lb ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query))
+      (encodeModelAtom pattern) (encodeModelAtom query))
     (hleaf : ¬ BothExpressions query pattern) :
     LeaMatcherCongruenceRealization query pattern lb := by
   rcases reflexiveVar_or_varsDisjoint_of_leaMatchAtoms_leaf hLea hleaf with
@@ -681,7 +547,7 @@ theorem leaMatchAtoms_leaf_congruence_realization_internal
   · subst query
     subst pattern
     have hout : lb = [] := by
-      simpa [Metta.matchAtoms, Metta.matchAtomsWith, toLeaTTaAtom] using hLea
+      simpa [Metta.matchAtoms, Metta.matchAtomsWith, encodeModelAtom] using hLea
     subst lb
     obtain ⟨fuel, hHE⟩ := DeclMatchSpec.matchAtoms_complete
       (DeclMatchSpec.MatchRel.varVar name name)
@@ -982,7 +848,7 @@ theorem leaAddVarBinding_fresh_congruence_realization
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
     (hclass : b.classValues key = [])
     (hLea : leaOut ∈
-      Metta.Bindings.addVarBinding lb key (toLeaTTaAtom value)) :
+      Metta.Bindings.addVarBinding lb key (encodeModelAtom value)) :
     ∃ heOut fuel,
       heOut ∈ addVarBinding b key value fuel ∧
         LeaBindingCongruence heOut leaOut := by
@@ -1028,21 +894,21 @@ theorem leaAddVarBinding_same_congruence_realization
     {key : String} {value first : Atom} {rest : List Atom}
     {leaValues : List Metta.Atom}
     (hbase : LeaBindingCongruence b lb)
-    (hnonvar : ∀ target, toLeaTTaAtom value ≠ .var target)
+    (hnonvar : ∀ target, encodeModelAtom value ≠ .var target)
     (hheClass : b.classValues key = first :: rest)
     (hheConsistent : Bindings.valuesConsistent (first :: rest) = true)
     (hsame : first = value)
     (hleaClass : Metta.Bindings.classValues lb key = leaValues)
     (hleaNonempty : leaValues ≠ [])
     (hleaUnify : Metta.Bindings.unifyValues
-      (leaValues ++ [toLeaTTaAtom value]) = some [])
+      (leaValues ++ [encodeModelAtom value]) = some [])
     (hLea : leaOut ∈
-      Metta.Bindings.addVarBinding lb key (toLeaTTaAtom value)) :
+      Metta.Bindings.addVarBinding lb key (encodeModelAtom value)) :
     ∃ heOut fuel,
       heOut ∈ addVarBinding b key value fuel ∧
         LeaBindingCongruence heOut leaOut := by
   have hcanonical : lb ∈
-      Metta.Bindings.addVarBinding lb key (toLeaTTaAtom value) := by
+      Metta.Bindings.addVarBinding lb key (encodeModelAtom value) := by
     rw [Metta.Bindings.addVarBinding_nochange
       hnonvar hleaClass hleaNonempty hleaUnify]
     simp
@@ -1184,133 +1050,6 @@ theorem leaMergeBranchRel_iff_mem_merge
   rw [leattaMergeFold_eq_flatMap_branchResults]
   simp
 
-private theorem assignment_mem_of_lookup_eq_some
-    {assignments : List (String × Atom)} {key : String} {value : Atom}
-    (hlookup : List.lookup key assignments = some value) :
-    (key, value) ∈ assignments := by
-  induction assignments with
-  | nil => simp at hlookup
-  | cons binding assignments ih =>
-      rcases binding with ⟨storedKey, storedValue⟩
-      by_cases hkey : key = storedKey
-      · subst storedKey
-        simp at hlookup
-        subst storedValue
-        simp
-      · have hbeq : (key == storedKey) = false := by simp [hkey]
-        simp only [List.lookup_cons, hbeq] at hlookup
-        exact List.mem_cons_of_mem _ (ih hlookup)
-
-private theorem heLookup_eq_some_of_assignment_mem_of_nodup
-    {assignments : List (String × Atom)}
-    (hkeys : (assignments.map Prod.fst).Nodup)
-    {key : String} {value : Atom}
-    (hmem : (key, value) ∈ assignments) :
-    List.lookup key assignments = some value := by
-  induction assignments with
-  | nil => cases hmem
-  | cons binding rest ih =>
-      rcases binding with ⟨headKey, headValue⟩
-      simp only [List.mem_cons, Prod.mk.injEq] at hmem
-      have hkeysTail : (rest.map Prod.fst).Nodup := by
-        simpa using (List.nodup_cons.mp hkeys).2
-      rcases hmem with hhead | htail
-      · rcases hhead with ⟨rfl, rfl⟩
-        simp
-      · have hheadFresh : headKey ∉ rest.map Prod.fst := by
-          simpa using (List.nodup_cons.mp hkeys).1
-        have hne : key ≠ headKey := by
-          intro heq
-          subst key
-          exact hheadFresh (List.mem_map_of_mem htail)
-        have hbeq : (key == headKey) = false := by simp [hne]
-        simpa [List.lookup_cons, hbeq] using ih hkeysTail htail
-
-/-- Every executable HE matcher output satisfies the no-bare-variable
-assignment invariant used by recursive merge-back. -/
-theorem heAssignmentsNonVariable_of_matchAtoms
-    {left right : Atom} {out : Bindings} {fuel : Nat}
-    (hmatch : out ∈ matchAtoms left right fuel) :
-    HEAssignmentsNonVariable out := by
-  intro key target hassignment
-  have hlookup : out.lookup key = some (.var target) := by
-    unfold Bindings.lookup
-    exact heLookup_eq_some_of_assignment_mem_of_nodup
-      (DeclMatchSpec.matchAtoms_assignmentsNodup hmatch) hassignment
-  exact DeclMatchSpec.matchAtoms_noVarAssignmentValues hmatch hlookup
-
-/-- Declarative matcher results have the same operational invariant. -/
-theorem heAssignmentsNonVariable_of_matchRel
-    {left right : Atom} {out : Bindings}
-    (hmatch : DeclMatchSpec.MatchRel left right out) :
-    HEAssignmentsNonVariable out := by
-  obtain ⟨fuel, hmem⟩ := DeclMatchSpec.matchAtoms_complete hmatch
-  exact heAssignmentsNonVariable_of_matchAtoms hmem
-
-/-- The no-bare-variable invariant reads directly at an assignment member. -/
-theorem HEAssignmentsNonVariable.isVarB_eq_false_of_assignment
-    {b : Bindings} (h : HEAssignmentsNonVariable b)
-    {key : String} {value : Atom}
-    (hvalue : (key, value) ∈ b.assignments) :
-    DeclMatchSpec.Atom.isVarB value = false := by
-  cases value with
-  | var target => exact (h key target hvalue).elim
-  | symbol name | grounded name | expression name => rfl
-
-/-- Overwriting or extending one assignment with a non-variable atom
-preserves the no-bare-variable invariant. -/
-theorem HEAssignmentsNonVariable.assign
-    {b : Bindings} (h : HEAssignmentsNonVariable b)
-    {key : String} {value : Atom}
-    (hvalue : DeclMatchSpec.Atom.isVarB value = false) :
-    HEAssignmentsNonVariable (b.assign key value) := by
-  intro storedKey target hmem
-  by_cases hbound : b.isBound key = true
-  · unfold Bindings.assign at hmem
-    simp only [hbound, if_true] at hmem
-    obtain ⟨binding, hbinding, hmap⟩ := List.mem_map.mp hmem
-    rcases binding with ⟨oldKey, oldValue⟩
-    by_cases hkey : oldKey = key
-    · simp [hkey] at hmap
-      rcases hmap with ⟨rfl, htarget⟩
-      subst value
-      simp [DeclMatchSpec.Atom.isVarB] at hvalue
-    · simp [hkey] at hmap
-      rcases hmap with ⟨rfl, rfl⟩
-      exact h oldKey target hbinding
-  · have hbound' : b.isBound key = false := by
-      cases h : b.isBound key <;> simp_all
-    unfold Bindings.assign at hmem
-    simp only [hbound', Bool.false_eq_true, if_false] at hmem
-    rcases List.mem_append.mp hmem with hold | hnew
-    · exact h storedKey target hold
-    · simp only [List.mem_singleton, Prod.mk.injEq] at hnew
-      rcases hnew with ⟨rfl, htarget⟩
-      subst value
-      simp [DeclMatchSpec.Atom.isVarB] at hvalue
-
-/-- Equality insertion leaves assignment payloads unchanged. -/
-theorem HEAssignmentsNonVariable.addEquality
-    {b : Bindings} (h : HEAssignmentsNonVariable b)
-    (left right : String) :
-    HEAssignmentsNonVariable (b.addEquality left right) := by
-  intro key target hmem
-  apply h key target
-  simpa [Bindings.addEquality] using hmem
-
-/-- Consequently every value selected from any equality class is a
-non-variable atom. -/
-theorem HEAssignmentsNonVariable.isVarB_eq_false_of_classValue
-    {b : Bindings} (h : HEAssignmentsNonVariable b)
-    {key : String} {value : Atom}
-    (hvalue : value ∈ b.classValues key) :
-    DeclMatchSpec.Atom.isVarB value = false := by
-  unfold Bindings.classValues at hvalue
-  rcases List.mem_filterMap.mp hvalue with ⟨storedKey, _hclass, hlookup⟩
-  apply h.isVarB_eq_false_of_assignment
-  exact assignment_mem_of_lookup_eq_some (by
-    simpa [Bindings.lookup] using hlookup)
-
 /-- Declarative HE merge preserves the no-bare-variable assignment invariant
 from both inputs.  Recursive conflict matches satisfy the invariant because
 HE represents variable/variable results as equality edges. -/
@@ -1430,7 +1169,7 @@ theorem heSatisfiedMatcherMergeRelExists_of_adds
       HEBindingSatisfied valuation seed →
       HEAssignmentsNonVariable seed →
       DeclMatchSpec.Atom.isVarB value = false →
-      valuation key = applyClassSolution valuation (toLeaTTaAtom value) →
+      valuation key = applyClassSolution valuation (encodeModelAtom value) →
       ∃ out, AddVarBindingRel seed key value out ∧
         HEBindingSatisfied valuation out ∧
           HEAssignmentsNonVariable out)
@@ -1453,7 +1192,7 @@ theorem heSatisfiedMatcherMergeRelExists_of_adds
       HEAssignmentsNonVariable before →
       (∀ key value, (key, value) ∈ assignments →
         valuation key =
-          applyClassSolution valuation (toLeaTTaAtom value)) →
+          applyClassSolution valuation (encodeModelAtom value)) →
       (∀ key value, (key, value) ∈ assignments →
         DeclMatchSpec.Atom.isVarB value = false) →
       ∃ after, MergeAssignsRel before assignments after ∧
@@ -1474,7 +1213,7 @@ theorem heSatisfiedMatcherMergeRelExists_of_adds
         have hrestSat : ∀ restKey restValue,
             (restKey, restValue) ∈ rest →
             valuation restKey = applyClassSolution valuation
-              (toLeaTTaAtom restValue) := by
+              (encodeModelAtom restValue) := by
           intro restKey restValue hmem
           exact hsat restKey restValue (by simp [hmem])
         have hrestValues : ∀ restKey restValue,
@@ -1725,11 +1464,11 @@ theorem leaMerge_singleton_fresh_value_congruence_realization
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
     (hclass : seed.classValues key = [])
     (hLea : leaOut ∈ Metta.Bindings.merge leaSeed
-      [Metta.BindingRel.val key (toLeaTTaAtom value)]) :
+      [Metta.BindingRel.val key (encodeModelAtom value)]) :
     LeaMergeCongruenceRealization seed
       ⟨[(key, value)], []⟩ leaOut := by
   have hLeaAdd : leaOut ∈
-      Metta.Bindings.addVarBinding leaSeed key (toLeaTTaAtom value) := by
+      Metta.Bindings.addVarBinding leaSeed key (encodeModelAtom value) := by
     simpa [Metta.Bindings.merge, Metta.Bindings.mergeOne] using hLea
   obtain ⟨heOut, addFuel, hHEAdd, hcongruence⟩ :=
     leaAddVarBinding_fresh_congruence_realization
@@ -1812,7 +1551,7 @@ def LeaMatchedMergeCongruenceComplete : Prop :=
     HEAssignmentsNonVariable heLeft →
     heRight ∈ matchAtoms query pattern fuel →
     leaRight ∈ Metta.matchAtoms
-      (toLeaTTaAtom pattern) (toLeaTTaAtom query) →
+      (encodeModelAtom pattern) (encodeModelAtom query) →
     LeaBindingCongruence heLeft leaLeft →
     LeaBindingCongruence heRight leaRight →
     leaOut ∈ Metta.Bindings.merge leaLeft leaRight →
@@ -1826,12 +1565,12 @@ theorem leaMatchAtoms_congruence_realization_of_merge
     (hmerge : LeaMatchedMergeCongruenceComplete) :
     ∀ {query pattern : Atom} {leaOut : Metta.Bindings},
       leaOut ∈ Metta.matchAtoms
-        (toLeaTTaAtom pattern) (toLeaTTaAtom query) →
+        (encodeModelAtom pattern) (encodeModelAtom query) →
       LeaMatcherCongruenceRealization query pattern leaOut := by
   let AtomGoal : Atom → Prop := fun query =>
     ∀ {pattern : Atom} {leaOut : Metta.Bindings},
       leaOut ∈ Metta.matchAtoms
-        (toLeaTTaAtom pattern) (toLeaTTaAtom query) →
+        (encodeModelAtom pattern) (encodeModelAtom query) →
       LeaMatcherCongruenceRealization query pattern leaOut
   let ListGoal : List Atom → Prop := fun queries =>
     ∀ {patterns : List Atom} {heSeed : Bindings}
@@ -1839,7 +1578,7 @@ theorem leaMatchAtoms_congruence_realization_of_merge
       LeaBindingCongruence heSeed leaSeed →
       HEAssignmentsNonVariable heSeed →
       leaOut ∈ Metta.matchAll none [leaSeed]
-        (toLeaTTaAtoms patterns) (toLeaTTaAtoms queries) →
+        (encodeModelAtoms patterns) (encodeModelAtoms queries) →
       ∃ heOut,
         DeclMatchSpec.MatchListAccRel queries patterns heSeed heOut ∧
           LeaBindingCongruence heOut leaOut ∧
@@ -1868,21 +1607,26 @@ theorem leaMatchAtoms_congruence_realization_of_merge
             hLea (by simp [BothExpressions])
       | expression patterns =>
           have hraw : leaOut ∈ Metta.matchAtomsWith none
-              (toLeaTTaAtom (.expression patterns))
-              (toLeaTTaAtom (.expression queries)) :=
+              (encodeModelAtom (.expression patterns))
+              (encodeModelAtom (.expression queries)) :=
             ((by simpa [Metta.matchAtoms] using hLea) :
               leaOut ∈ Metta.matchAtomsWith none
-                  (toLeaTTaAtom (.expression patterns))
-                  (toLeaTTaAtom (.expression queries)) ∧
+                  (encodeModelAtom (.expression patterns))
+                  (encodeModelAtom (.expression queries)) ∧
                 leaOut.hasLoop = false).1
           change leaOut ∈ Metta.matchAll none [[]]
-            (toLeaTTaAtoms patterns) (toLeaTTaAtoms queries) at hraw
+            (encodeModelAtoms patterns) (encodeModelAtoms queries) at hraw
           obtain ⟨heOut, hlist, hcongruence, _houtNonvar⟩ :=
             hqueries LeaBindingCongruence.empty
               (by intro key target hmem; simp [Bindings.empty] at hmem) hraw
+          have hloop : SemanticLoopFree heOut :=
+            hcongruence.heSemanticLoopFree
+              (leaMatchAtoms_semanticLoopFree
+                (encodeModelAtom_noFloat (.expression patterns))
+                (encodeModelAtom_noFloat (.expression queries)) hLea)
           obtain ⟨fuel, hHE⟩ :=
             DeclMatchSpec.matchAtoms_complete
-              (DeclMatchSpec.MatchRel.expr hlist)
+              (DeclMatchSpec.MatchRel.expr hlist hloop)
           exact ⟨heOut, fuel, hHE, hcongruence⟩
     · intro patterns heSeed leaSeed leaOut hseed hseedNonvar hLea
       cases patterns with
@@ -1898,7 +1642,7 @@ theorem leaMatchAtoms_congruence_realization_of_merge
       cases patterns with
       | nil => simp [Metta.matchAll] at hLea
       | cons pattern patterns =>
-          simp only [toLeaTTaAtoms, Metta.matchAll,
+          simp only [encodeModelAtoms, Metta.matchAll,
             List.flatMap_cons, List.flatMap_nil, List.append_nil] at hLea
           obtain ⟨leaNext, hleaNext, htail⟩ :=
             leattaMem_matchAll_seedwise.mp hLea
@@ -1940,7 +1684,7 @@ theorem addVarBinding_fresh_congruence_transport
     (hclass : b.classValues v = [])
     (hHE : heOut ∈ addVarBinding b v value fuel) :
     ∃ leaOut,
-      leaOut ∈ Metta.Bindings.addVarBinding lb v (toLeaTTaAtom value) ∧
+      leaOut ∈ Metta.Bindings.addVarBinding lb v (encodeModelAtom value) ∧
         LeaBindingCongruence heOut leaOut := by
   have hout : heOut = b.assign v value := by
     cases fuel with
@@ -2046,7 +1790,7 @@ theorem eliminationStep_nonvar_preserves_classValues
   · simp [Bindings.assign, hbound]
   · constructor
     · intro heKey heValue hmem
-      simp only [Bindings.assign, hbound, Bool.false_eq_true, if_false,
+      simp only [Bindings.assign, hbound, Bool.false_eq_true, ite_false,
         List.mem_append, List.mem_singleton, Prod.mk.injEq] at hmem
       rcases hmem with hold | hnew
       · obtain ⟨leaKey, stored, hstored, hstoredNonVar,
@@ -2177,7 +1921,7 @@ def LeaEliminationTraceAssignmentsExact
     (b : Bindings) (trace : List (String × Metta.Atom)) : Prop :=
   ∀ key value, (key, value) ∈ b.assignments →
     DeclMatchSpec.Atom.isVarB value = false ∧
-      (key, toLeaTTaAtom value) ∈ trace
+      (key, encodeModelAtom value) ∈ trace
 
 /-- List-facing form of exact trace provenance, used by the assignment fold
 inside the declarative HE merge relation. -/
@@ -2186,7 +1930,7 @@ def LeaEliminationTraceAssignmentListExact
     (trace : List (String × Metta.Atom)) : Prop :=
   ∀ key value, (key, value) ∈ assignments →
     DeclMatchSpec.Atom.isVarB value = false ∧
-      (key, toLeaTTaAtom value) ∈ trace
+      (key, encodeModelAtom value) ∈ trace
 
 /-! ### Derivation-local recursive matcher provenance
 
@@ -2376,20 +2120,23 @@ inductive MatchTraceSound (trace : List (String × Metta.Atom)) :
   | varVar {left right : String} :
       MatchTraceSound trace (DeclMatchSpec.MatchRel.varVar left right)
   | varNonVar {key : String} {value : Atom}
-      {hnonvar : DeclMatchSpec.Atom.isVarB value = false} :
+      {hnonvar : DeclMatchSpec.Atom.isVarB value = false}
+      {hoccurs : ¬Spec.Match.Merge.AtomOccurs value key} :
       MatchTraceSound trace
-        (DeclMatchSpec.MatchRel.varNonVar (v := key) (t := value) hnonvar)
+        (DeclMatchSpec.MatchRel.varNonVar (v := key) (t := value) hnonvar hoccurs)
   | nonVarVar {value : Atom} {key : String}
-      {hnonvar : DeclMatchSpec.Atom.isVarB value = false} :
+      {hnonvar : DeclMatchSpec.Atom.isVarB value = false}
+      {hoccurs : ¬Spec.Match.Merge.AtomOccurs value key} :
       MatchTraceSound trace
-        (DeclMatchSpec.MatchRel.nonVarVar (s := value) (v := key) hnonvar)
+        (DeclMatchSpec.MatchRel.nonVarVar (s := value) (v := key) hnonvar hoccurs)
   | grounded {value : OSLFCore.GroundedValue} :
       MatchTraceSound trace (DeclMatchSpec.MatchRel.grounded value)
   | expr {left right : List Atom} {out : Bindings}
       {hlist : DeclMatchSpec.MatchListAccRel
-        left right Bindings.empty out} :
+        left right Bindings.empty out}
+      {hloop : Spec.Match.Merge.SemanticLoopFree out} :
       MatchListTraceSound trace hlist →
-      MatchTraceSound trace (DeclMatchSpec.MatchRel.expr hlist)
+      MatchTraceSound trace (DeclMatchSpec.MatchRel.expr hlist hloop)
 
 /-- Pointwise-list companion to `MatchTraceSound`.  Besides recursively
 certifying the head and tail matchers, the `cons` constructor records the
@@ -2551,11 +2298,11 @@ theorem MatchTraceSound.mono
   | symSym => exact MatchTraceSound.symSym
   | varVar => exact MatchTraceSound.varVar
   | varNonVar =>
-      exact MatchTraceSound.varNonVar (hnonvar := by assumption)
+      exact MatchTraceSound.varNonVar (hnonvar := by assumption) (hoccurs := by assumption)
   | nonVarVar =>
-      exact MatchTraceSound.nonVarVar (hnonvar := by assumption)
+      exact MatchTraceSound.nonVarVar (hnonvar := by assumption) (hoccurs := by assumption)
   | grounded => exact MatchTraceSound.grounded
-  | expr hlist => exact MatchTraceSound.expr (hlist.mono hsubset)
+  | expr hlist => exact MatchTraceSound.expr (hloop := by assumption) (hlist.mono hsubset)
 
 /-- The pointwise matcher companion is monotone in the ambient Robinson
 trace, including every live accumulator merge selected by the derivation. -/
@@ -2654,19 +2401,19 @@ theorem LeaEliminationTraceAssignmentsExact.toSound
     LeaEliminationTraceAssignmentsSound b trace := by
   intro key value hmem
   have hexact := h key value hmem
-  have hnonvar : ∀ target, toLeaTTaAtom value ≠ .var target := by
+  have hnonvar : ∀ target, encodeModelAtom value ≠ .var target := by
     intro target heq
     cases value with
     | var name => simp [DeclMatchSpec.Atom.isVarB] at hexact
     | symbol name | grounded name | expression name => cases heq
-  exact ⟨key, toLeaTTaAtom value, hexact.2, hnonvar,
+  exact ⟨key, encodeModelAtom value, hexact.2, hnonvar,
     EqualityClosure.mem_eqClass_iff_reachable.mpr .rfl,
     HELeaAtomClassRel.translation b value⟩
 
 /-- Virtual binding state used while HE has processed the right operand's
 assignments but has not yet folded its equality list.  Only equality closure
 is virtualized; direct assignments are exactly the live accumulator's. -/
-def withPendingEqualities
+@[expose] def withPendingEqualities
     (b : Bindings) (pending : List (String × String)) : Bindings :=
   { assignments := b.assignments
     equalities := b.equalities ++ pending }
@@ -2824,7 +2571,7 @@ theorem LeaEliminationTraceAssignmentsSound.assign_of_classRelative
     simpa [Bindings.eqClass, Bindings.assign, hbound] using hstored
   intro outKey outValue hmem
   unfold Bindings.assign at hmem
-  simp only [hbound, Bool.false_eq_true, if_false] at hmem
+  simp only [hbound, Bool.false_eq_true, ite_false] at hmem
   rcases List.mem_append.mp hmem with hold | hnew
   · obtain ⟨storedKey, storedValue, hstored, hstoredNonvar,
         hstoredClass, hstoredAtom⟩ := h outKey outValue hold
@@ -3018,7 +2765,7 @@ theorem LeaEliminationTraceAssignmentsSound.assign_of_lookup_none
     simp [Bindings.isBound, hlookup]
   intro outKey outValue hmem
   unfold Bindings.assign at hmem
-  simp only [hbound, Bool.false_eq_true, if_false] at hmem
+  simp only [hbound, Bool.false_eq_true, ite_false] at hmem
   rcases List.mem_append.mp hmem with hold | hnew
   · obtain ⟨leaKey, stored, hstored, hstoredNonvar,
         hclass, hstoredAtom⟩ := h outKey outValue hold
@@ -3040,7 +2787,7 @@ theorem LeaEliminationTraceAssignmentsSound.assign_of_exact
     {key : String} {value : Atom}
     (hlookup : b.lookup key = none)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace) :
+    (hentry : (key, encodeModelAtom value) ∈ trace) :
     LeaEliminationTraceAssignmentsSound (b.assign key value) trace := by
   apply h.assign_of_lookup_none hlookup
     (HELeaAtomClassRel.translation b value) hentry
@@ -3149,7 +2896,7 @@ theorem mergeRel_assignmentsSound_of_exact_matchers
       (_ : AddVarBindingRel b _key _value result) =>
     LeaEliminationTraceAssignmentsSound b trace →
       (DeclMatchSpec.Atom.isVarB _value = false ∧
-        (_key, toLeaTTaAtom _value) ∈ trace) →
+        (_key, encodeModelAtom _value) ∈ trace) →
       LeaEliminationTraceAssignmentsSound result trace
   let AddEqualityMotive := fun
       (b : Bindings) (_left _right : String) (result : Bindings)
@@ -3213,7 +2960,7 @@ theorem mergeRel_assignmentsSound_of_exact_matchers
   · intro b key value rest next result hadd hrest ihadd ihrest
       hsound hexact
     have hhead : DeclMatchSpec.Atom.isVarB value = false ∧
-        (key, toLeaTTaAtom value) ∈ trace :=
+        (key, encodeModelAtom value) ∈ trace :=
       hexact key value (by simp)
     have htail : LeaEliminationTraceAssignmentListExact rest trace := by
       intro tailKey tailValue hmem
@@ -3908,7 +3655,7 @@ theorem HEConstraints_assignmentsSound
     (hnonvar : HEAssignmentsNonVariable b) :
     LeaEliminationTraceAssignmentsSound b (HEConstraints b ++ extra) := by
   intro key value hmem
-  refine ⟨key, toLeaTTaAtom value, ?_, ?_, ?_, ?_⟩
+  refine ⟨key, encodeModelAtom value, ?_, ?_, ?_, ?_⟩
   · apply List.mem_append_left extra
     simp only [HEConstraints, List.mem_append, List.mem_map]
     exact Or.inl ⟨(key, value), hmem, rfl⟩
@@ -4634,24 +4381,27 @@ inductive MatchEqualityClosureBoundSound
       MatchEqualityClosureBoundSound allowed
         (DeclMatchSpec.MatchRel.varVar left right)
   | varNonVar {key : String} {value : Atom}
-      {hnonvar : DeclMatchSpec.Atom.isVarB value = false} :
+      {hnonvar : DeclMatchSpec.Atom.isVarB value = false}
+      {hoccurs : ¬Spec.Match.Merge.AtomOccurs value key} :
       MatchEqualityClosureBoundSound allowed
         (DeclMatchSpec.MatchRel.varNonVar
-          (v := key) (t := value) hnonvar)
+          (v := key) (t := value) hnonvar hoccurs)
   | nonVarVar {value : Atom} {key : String}
-      {hnonvar : DeclMatchSpec.Atom.isVarB value = false} :
+      {hnonvar : DeclMatchSpec.Atom.isVarB value = false}
+      {hoccurs : ¬Spec.Match.Merge.AtomOccurs value key} :
       MatchEqualityClosureBoundSound allowed
         (DeclMatchSpec.MatchRel.nonVarVar
-          (s := value) (v := key) hnonvar)
+          (s := value) (v := key) hnonvar hoccurs)
   | grounded {value : OSLFCore.GroundedValue} :
       MatchEqualityClosureBoundSound allowed
         (DeclMatchSpec.MatchRel.grounded value)
   | expr {left right : List Atom} {out : Bindings}
       {hlist : DeclMatchSpec.MatchListAccRel
-        left right Bindings.empty out} :
+        left right Bindings.empty out}
+      {hloop : Spec.Match.Merge.SemanticLoopFree out} :
       MatchListEqualityClosureBoundSound allowed hlist →
       MatchEqualityClosureBoundSound allowed
-        (DeclMatchSpec.MatchRel.expr hlist)
+        (DeclMatchSpec.MatchRel.expr hlist hloop)
 
 /-- Accumulator-threaded companion to the matcher equality certificate.  It
 retains the exact locally certified merge chosen after every head match. -/
@@ -4692,10 +4442,10 @@ theorem MatchEqualityClosureBoundSound.mono
   cases h with
   | symSym => exact .symSym
   | varVar hreachable => exact .varVar (hmono hreachable)
-  | varNonVar => exact .varNonVar (hnonvar := by assumption)
-  | nonVarVar => exact .nonVarVar (hnonvar := by assumption)
+  | varNonVar => exact .varNonVar (hnonvar := by assumption) (hoccurs := by assumption)
+  | nonVarVar => exact .nonVarVar (hnonvar := by assumption) (hoccurs := by assumption)
   | grounded => exact .grounded
-  | expr hlist => exact .expr (hlist.mono hmono)
+  | expr hlist => exact .expr (hloop := by assumption) (hlist.mono hmono)
 
 /-- Accumulator-threaded matcher certificates have the same monotonicity;
 every concrete live merge is transported by its derivation-level theorem. -/
@@ -4739,14 +4489,14 @@ theorem MatchEqualityClosureBoundSound.bound
       intro left right hallowed
       exact (HEEqualityClosureBound.empty allowed).addEquality hallowed)
     (by
-      intro key value hnonvar
+      intro key value hnonvar hoccurs
       exact (HEEqualityClosureBound.empty allowed).assign key value)
     (by
-      intro value key hnonvar
+      intro value key hnonvar hoccurs
       exact (HEEqualityClosureBound.empty allowed).assign key value)
     (by intro value; exact HEEqualityClosureBound.empty allowed)
     (by
-      intro left right out hlist hlistSound ih
+      intro left right out hlist hloop hlistSound ih
       exact ih (HEEqualityClosureBound.empty allowed))
     (by intro seed hseed; exact hseed)
     (by
@@ -4782,14 +4532,14 @@ theorem MatchListEqualityClosureBoundSound.preserves
         intro left right hallowed
         exact (HEEqualityClosureBound.empty allowed).addEquality hallowed)
       (by
-        intro key value hnonvar
+        intro key value hnonvar hoccurs
         exact (HEEqualityClosureBound.empty allowed).assign key value)
       (by
-        intro value key hnonvar
+        intro value key hnonvar hoccurs
         exact (HEEqualityClosureBound.empty allowed).assign key value)
       (by intro value; exact HEEqualityClosureBound.empty allowed)
       (by
-        intro left right out hlist hlistSound ih
+        intro left right out hlist hloop hlistSound ih
         exact ih (HEEqualityClosureBound.empty allowed))
       (by intro seed hseed; exact hseed)
       (by
@@ -4978,9 +4728,13 @@ noncomputable def reflexiveMatchCertified
       exact {
         out := hlist.out
         matchRel := DeclMatchSpec.MatchRel.expr hlist.matchRel
-        traceSound := MatchTraceSound.expr hlist.traceSound
-        equalitySound :=
-          MatchEqualityClosureBoundSound.expr hlist.equalitySound
+          (Spec.Match.Merge.semanticLoopFree_of_assignments_nil hlist.assignments_nil)
+        traceSound := MatchTraceSound.expr
+          (hloop := Spec.Match.Merge.semanticLoopFree_of_assignments_nil hlist.assignments_nil)
+          hlist.traceSound
+        equalitySound := MatchEqualityClosureBoundSound.expr
+          (hloop := Spec.Match.Merge.semanticLoopFree_of_assignments_nil hlist.assignments_nil)
+          hlist.equalitySound
         assignments_nil := hlist.assignments_nil
         equalities_refl := hlist.equalities_refl
       }
@@ -5051,7 +4805,9 @@ noncomputable def reflexiveMatchListAccCertified
         equalities_refl := htail.equalities_refl
       }
 termination_by 2 * sizeOf atoms + 1
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 end
 
@@ -5229,8 +4985,8 @@ inductive HETranslatedEquationMatchMergeChain
       {rest : List (Metta.Atom × Metta.Atom)}
       (hmatch : DeclMatchSpec.MatchRel left right matched)
       (hmerge : MergeRel before matched next)
-      (left_translation : toLeaTTaAtom left = leaLeft)
-      (right_translation : toLeaTTaAtom right = leaRight)
+      (left_translation : encodeModelAtom left = leaLeft)
+      (right_translation : encodeModelAtom right = leaRight)
       (match_trace : MatchTraceSound trace hmatch)
       (matched_assignments :
         LeaEliminationTraceAssignmentsSound matched trace)
@@ -5347,7 +5103,7 @@ structure HEEliminationTraceProgressStep
     HEBindingSatisfied valuation before →
     MettaConstraintsSatisfied valuation trace →
     MettaEquationSatisfied valuation
-      (toLeaTTaAtom left, toLeaTTaAtom right)
+      (encodeModelAtom left, encodeModelAtom right)
 
 /-- The full local certificate required from an original reconciliation
 conflict step.  It retains the exact matcher and merge derivations already
@@ -5427,6 +5183,26 @@ theorem HECertifiedMatcherMergeChain.equalityClosureBound
       exact ih
         (hstep.mergeEqualityClosureBoundSound.preserves hbefore)
 
+/-- Every nonvariable constraint can be admitted as an original HE leaf
+match. This is separate from raw insertion, which may temporarily store a
+self-containing value. -/
+def HEEliminationTraceOccursSafe (trace : List (String × Metta.Atom)) : Prop :=
+  ∀ key value, (key, encodeModelAtom value) ∈ trace →
+    DeclMatchSpec.Atom.isVarB value = false → ¬AtomOccurs value key
+
+/-- A genuine solution supplies the occurs boundary for every nonvariable
+constraint; no property of the raw insertion algorithm is assumed. -/
+theorem HEEliminationTraceOccursSafe.of_satisfied
+    {valuation : String → Metta.Atom} {trace : List (String × Metta.Atom)}
+    (htrace : MettaConstraintsSatisfied valuation trace) :
+    HEEliminationTraceOccursSafe trace := by
+  intro key value hentry hnonvar
+  apply not_atomOccurs_of_satisfied_nonvariable_equation
+  · intro other heq
+    subst value
+    simp [DeclMatchSpec.Atom.isVarB] at hnonvar
+  · exact htrace _ hentry
+
 /-- A fresh non-variable Robinson constraint is one complete local progress
 step: HE matches the variable against the translated value, merges the
 singleton matcher record into the accumulator, and records the new assignment
@@ -5436,9 +5212,10 @@ theorem exists_freshNonvarProgressStep
     {key : String} {value : Atom}
     (hclass : before.classValues key = [])
     (hvalue : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace)
+    (hoccurs : ¬AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace)
     (hpending : ¬ LeaEliminationTraceEntryRealized before
-      (key, toLeaTTaAtom value))
+      (key, encodeModelAtom value))
     (hsound : LeaEliminationTraceAssignmentsSound before trace) :
     ∃ after, Nonempty (HEEliminationTraceProgressStep trace before after) := by
   have hbound : before.isBound key = false :=
@@ -5449,7 +5226,7 @@ theorem exists_freshNonvarProgressStep
     | some stored =>
         simp [Bindings.isBound, hlookup] at hbound
   obtain ⟨matchFuel, hmatch⟩ := DeclMatchSpec.matchAtoms_complete
-    (DeclMatchSpec.MatchRel.varNonVar (v := key) (t := value) hvalue)
+    (DeclMatchSpec.MatchRel.varNonVar (v := key) (t := value) hvalue hoccurs)
   have hadd : before.assign key value ∈
       addVarBinding before key value 1 := by
     simp [addVarBinding, hclass]
@@ -5457,7 +5234,7 @@ theorem exists_freshNonvarProgressStep
       mergeBindings before (Bindings.empty.assign key value) 2 := by
     rw [mergeBindings_single_assign]
     exact hadd
-  have hleaNonvar : ∀ target, toLeaTTaAtom value ≠ .var target := by
+  have hleaNonvar : ∀ target, encodeModelAtom value ≠ .var target := by
     cases value with
     | var target => simp [DeclMatchSpec.Atom.isVarB] at hvalue
     | symbol name | grounded name | expression name =>
@@ -5468,7 +5245,7 @@ theorem exists_freshNonvarProgressStep
     hsound.assign_of_lookup_none hlookup
       (HELeaAtomClassRel.translation before value) hentry hleaNonvar
   have hrealized : LeaEliminationTraceEntryRealized
-      (before.assign key value) (key, toLeaTTaAtom value) := by
+      (before.assign key value) (key, encodeModelAtom value) := by
     cases value with
     | var target => simp [DeclMatchSpec.Atom.isVarB] at hvalue
     | symbol name | grounded name | expression name =>
@@ -5483,7 +5260,7 @@ theorem exists_freshNonvarProgressStep
     mergeFuel := 2
     match_mem := hmatch
     merge_mem := hmerge
-    entry := (key, toLeaTTaAtom value)
+    entry := (key, encodeModelAtom value)
     entry_mem := hentry
     pending_before := hpending
     realized_after := hrealized
@@ -5491,7 +5268,7 @@ theorem exists_freshNonvarProgressStep
     solutionPreserving := by
       intro valuation _hbefore htrace
       have hconstraint := htrace
-        (key, toLeaTTaAtom value) hentry
+        (key, encodeModelAtom value) hentry
       simpa [MettaEquationSatisfied, applyClassSolution] using hconstraint
   }⟩⟩
 
@@ -5558,7 +5335,7 @@ inductive HEEliminationTraceProgressFrontier
       HEEliminationTraceProgressFrontier trace before
   | valueConflict {key : String} {value : Atom} {leaValue : Metta.Atom}
       {first : Atom} {rest : List Atom} :
-      toLeaTTaAtom value = leaValue →
+      encodeModelAtom value = leaValue →
       DeclMatchSpec.Atom.isVarB value = false →
       before.classValues key = first :: rest →
       (key, leaValue) ∈ trace →
@@ -5580,7 +5357,8 @@ is inspected. -/
 theorem progressFrontier_of_pending
     {trace : List (String × Metta.Atom)} {before : Bindings}
     (himage : ∀ key term, (key, term) ∈ trace →
-      ∃ atom : Atom, toLeaTTaAtom atom = term)
+      ∃ atom : Atom, encodeModelAtom atom = term)
+    (hoccurs : HEEliminationTraceOccursSafe trace)
     (hsound : LeaEliminationTraceAssignmentsSound before trace)
     (hpending : pendingEliminationTraceEntries before trace ≠ ∅) :
     HEEliminationTraceProgressFrontier trace before := by
@@ -5606,12 +5384,13 @@ theorem progressFrontier_of_pending
   | sym symbol =>
       obtain ⟨value, hvalue⟩ := himage key (.sym symbol) hentry
       have hnonvar : DeclMatchSpec.Atom.isVarB value = false := by
-        cases value <;> simp_all [toLeaTTaAtom,
+        cases value <;> simp_all [encodeModelAtom,
           DeclMatchSpec.Atom.isVarB]
       cases hclass : before.classValues key with
       | nil =>
           obtain ⟨after, ⟨hstep⟩⟩ :=
             exists_freshNonvarProgressStep hclass hnonvar
+              (hoccurs key value (by simpa [← hvalue] using hentry) hnonvar)
               (by simpa [← hvalue] using hentry)
               (by simpa [← hvalue] using hnotRealized) hsound
           exact .progressed hstep
@@ -5621,12 +5400,13 @@ theorem progressFrontier_of_pending
   | gnd ground =>
       obtain ⟨value, hvalue⟩ := himage key (.gnd ground) hentry
       have hnonvar : DeclMatchSpec.Atom.isVarB value = false := by
-        cases value <;> simp_all [toLeaTTaAtom,
+        cases value <;> simp_all [encodeModelAtom,
           DeclMatchSpec.Atom.isVarB]
       cases hclass : before.classValues key with
       | nil =>
           obtain ⟨after, ⟨hstep⟩⟩ :=
             exists_freshNonvarProgressStep hclass hnonvar
+              (hoccurs key value (by simpa [← hvalue] using hentry) hnonvar)
               (by simpa [← hvalue] using hentry)
               (by simpa [← hvalue] using hnotRealized) hsound
           exact .progressed hstep
@@ -5636,12 +5416,13 @@ theorem progressFrontier_of_pending
   | expr atoms =>
       obtain ⟨value, hvalue⟩ := himage key (.expr atoms) hentry
       have hnonvar : DeclMatchSpec.Atom.isVarB value = false := by
-        cases value <;> simp_all [toLeaTTaAtom,
+        cases value <;> simp_all [encodeModelAtom,
           DeclMatchSpec.Atom.isVarB]
       cases hclass : before.classValues key with
       | nil =>
           obtain ⟨after, ⟨hstep⟩⟩ :=
             exists_freshNonvarProgressStep hclass hnonvar
+              (hoccurs key value (by simpa [← hvalue] using hentry) hnonvar)
               (by simpa [← hvalue] using hentry)
               (by simpa [← hvalue] using hnotRealized) hsound
           exact .progressed hstep
@@ -5659,11 +5440,11 @@ theorem valueConflict_equationSatisfied
     {leaValue : Metta.Atom}
     (hbefore : HEBindingSatisfied valuation before)
     (htrace : MettaConstraintsSatisfied valuation trace)
-    (hvalue : toLeaTTaAtom value = leaValue)
+    (hvalue : encodeModelAtom value = leaValue)
     (hclass : before.classValues key = first :: rest)
     (hentry : (key, leaValue) ∈ trace) :
     MettaEquationSatisfied valuation
-      (toLeaTTaAtom first, toLeaTTaAtom value) := by
+      (encodeModelAtom first, encodeModelAtom value) := by
   have hfirst : first ∈ before.classValues key := by
     rw [hclass]
     simp
@@ -5672,124 +5453,6 @@ theorem valueConflict_equationSatisfied
   have hproposed := htrace (key, leaValue) hentry
   rw [← hvalue] at hproposed
   exact hstored.symm.trans hproposed
-
-/-- Any two values already carried by one satisfying HE equality class have
-the same valuation image. -/
-theorem classValues_equationSatisfied
-    {before : Bindings} {valuation : String → Metta.Atom}
-    {key : String} {first second : Atom}
-    (hbefore : HEBindingSatisfied valuation before)
-    (hfirst : first ∈ before.classValues key)
-    (hsecond : second ∈ before.classValues key) :
-    MettaEquationSatisfied valuation
-      (toLeaTTaAtom first, toLeaTTaAtom second) := by
-  have hfirstValue :=
-    hbefore.eq_applyClassSolution_of_mem_classValues hfirst
-  have hsecondValue :=
-    hbefore.eq_applyClassSolution_of_mem_classValues hsecond
-  exact hfirstValue.symm.trans hsecondValue
-
-/-- A satisfying class and one co-satisfied proposed value validate the exact
-replicate/append list equation used by `AddVarBindingRel.reconcile`.  This is
-purely the semantic input to the original pointwise matcher; it asserts no
-matcher or merge existence. -/
-theorem classValues_reconcileList_satisfied
-    {valuation : String → Metta.Atom} {before : Bindings}
-    {key : String} {first value : Atom} {rest : List Atom}
-    (hbefore : HEBindingSatisfied valuation before)
-    (hclass : before.classValues key = first :: rest)
-    (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value)) :
-    MettaAtomListsSatisfied valuation
-      (toLeaTTaAtoms (List.replicate (rest.length + 1) first))
-      (toLeaTTaAtoms (rest ++ [value])) := by
-  have hfirstMem : first ∈ before.classValues key := by
-    rw [hclass]
-    simp
-  have hfirstValue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom first) :=
-    hbefore.eq_applyClassSolution_of_mem_classValues hfirstMem
-  have hrestValue : ∀ other ∈ rest,
-      applyClassSolution valuation (toLeaTTaAtom other) =
-        applyClassSolution valuation (toLeaTTaAtom first) := by
-    intro other hmem
-    have hotherMem : other ∈ before.classValues key := by
-      rw [hclass]
-      simp [hmem]
-    have hotherValue :=
-      hbefore.eq_applyClassSolution_of_mem_classValues hotherMem
-    exact hotherValue.symm.trans hfirstValue
-  have hlast : applyClassSolution valuation (toLeaTTaAtom value) =
-      applyClassSolution valuation (toLeaTTaAtom first) :=
-    hvalue.symm.trans hfirstValue
-  have go : ∀ xs : List Atom,
-      (∀ other ∈ xs,
-        applyClassSolution valuation (toLeaTTaAtom other) =
-          applyClassSolution valuation (toLeaTTaAtom first)) →
-      MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms (List.replicate (xs.length + 1) first))
-        (toLeaTTaAtoms (xs ++ [value])) := by
-    intro xs hall
-    induction xs with
-    | nil =>
-        simpa [MettaAtomListsSatisfied, toLeaTTaAtoms] using hlast.symm
-    | cons other tail ih =>
-        have hother := hall other (by simp)
-        have htail : ∀ item ∈ tail,
-            applyClassSolution valuation (toLeaTTaAtom item) =
-              applyClassSolution valuation (toLeaTTaAtom first) := by
-          intro item hmem
-          exact hall item (by simp [hmem])
-        simpa [MettaAtomListsSatisfied, toLeaTTaAtoms,
-          List.replicate_succ, hother] using ih htail
-  exact go rest hrestValue
-
-/-- Pointwise equality of one class representative with every remaining
-class value.  This is the semantic input to the original class-wide HE list
-matcher; it makes no matcher-existence claim. -/
-theorem classValues_replicateTail_satisfied
-    {valuation : String → Metta.Atom} {b : Bindings}
-    {key : String} {first : Atom} {rest : List Atom}
-    (hbinding : HEBindingSatisfied valuation b)
-    (hclass : b.classValues key = first :: rest) :
-    MettaAtomListsSatisfied valuation
-      (toLeaTTaAtoms (List.replicate rest.length first))
-      (toLeaTTaAtoms rest) := by
-  have hfirstMem : first ∈ b.classValues key := by
-    rw [hclass]
-    simp
-  have hfirst :=
-    hbinding.eq_applyClassSolution_of_mem_classValues hfirstMem
-  have hall : ∀ other ∈ rest,
-      applyClassSolution valuation (toLeaTTaAtom other) =
-        applyClassSolution valuation (toLeaTTaAtom first) := by
-    intro other hmem
-    have hotherMem : other ∈ b.classValues key := by
-      rw [hclass]
-      simp [hmem]
-    have hother :=
-      hbinding.eq_applyClassSolution_of_mem_classValues hotherMem
-    exact hother.symm.trans hfirst
-  have go : ∀ xs : List Atom,
-      (∀ other ∈ xs,
-        applyClassSolution valuation (toLeaTTaAtom other) =
-          applyClassSolution valuation (toLeaTTaAtom first)) →
-      MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms (List.replicate xs.length first))
-        (toLeaTTaAtoms xs) := by
-    intro xs hxs
-    induction xs with
-    | nil => simp [MettaAtomListsSatisfied, toLeaTTaAtoms]
-    | cons other tail ih =>
-        have hother := hxs other (by simp)
-        have htail : ∀ item ∈ tail,
-            applyClassSolution valuation (toLeaTTaAtom item) =
-              applyClassSolution valuation (toLeaTTaAtom first) := by
-          intro item hmem
-          exact hxs item (by simp [hmem])
-        simpa [MettaAtomListsSatisfied, toLeaTTaAtoms,
-          List.replicate_succ, hother] using ih htail
-  exact go rest hall
 
 /-- Unequal values already present in one reachable, no-bare-variable class
 can only require expression recursion. -/
@@ -5824,7 +5487,7 @@ theorem bothExpressions_of_pending_valueConflict
     (hnonvar : HEAssignmentsNonVariable before)
     (hbefore : HEBindingSatisfied valuation before)
     (htrace : MettaConstraintsSatisfied valuation trace)
-    (hvalue : toLeaTTaAtom value = leaValue)
+    (hvalue : encodeModelAtom value = leaValue)
     (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
     (hclass : before.classValues key = first :: rest)
     (hentry : (key, leaValue) ∈ trace)
@@ -5896,7 +5559,7 @@ theorem aliasConflict_classValues_equationSatisfied
     (hsecond : second ∈
       (before.addEquality left right).classValues left) :
     MettaEquationSatisfied valuation
-      (toLeaTTaAtom first, toLeaTTaAtom second) := by
+      (encodeModelAtom first, encodeModelAtom second) := by
   have hcandidate :=
     aliasConflict_candidateSatisfied hbefore htrace hentry
   have hfirstValue :=
@@ -5949,7 +5612,7 @@ inductive HESatisfiedEliminationTraceProgressFrontier
       HESatisfiedEliminationTraceProgressFrontier valuation trace before
   | valueExpressionConflict {key : String} {value : Atom}
       {leaValue : Metta.Atom} {first : Atom} {rest : List Atom} :
-      toLeaTTaAtom value = leaValue →
+      encodeModelAtom value = leaValue →
       DeclMatchSpec.Atom.isVarB value = false →
       before.classValues key = first :: rest →
       (key, leaValue) ∈ trace →
@@ -5977,7 +5640,7 @@ theorem satisfiedProgressFrontier_of_pending
     {valuation : String → Metta.Atom}
     {trace : List (String × Metta.Atom)} {before : Bindings}
     (himage : ∀ key term, (key, term) ∈ trace →
-      ∃ atom : Atom, toLeaTTaAtom atom = term)
+      ∃ atom : Atom, encodeModelAtom atom = term)
     (hnonvar : HEAssignmentsNonVariable before)
     (hsound : LeaEliminationTraceAssignmentsSound before trace)
     (hbefore : HEBindingSatisfied valuation before)
@@ -5985,7 +5648,8 @@ theorem satisfiedProgressFrontier_of_pending
     (hpending : pendingEliminationTraceEntries before trace ≠ ∅) :
     HESatisfiedEliminationTraceProgressFrontier
       valuation trace before := by
-  cases progressFrontier_of_pending himage hsound hpending with
+  cases progressFrontier_of_pending himage
+      (.of_satisfied htrace) hsound hpending with
   | progressed hstep => exact .progressed hstep
   | valueConflict hvalue hvalueNonvar hclass hentry hnotRealized _ =>
       exact .valueExpressionConflict hvalue hvalueNonvar hclass hentry
@@ -6094,7 +5758,7 @@ theorem exists_completeCertifiedMatcherMergeChain_of_local_progress
               HEEqualityClosureBound out allowed := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound hbound
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -6166,7 +5830,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_local_progress
                 HEBindingSatisfied valuation out := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound hbound hsatisfied
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -6229,7 +5893,7 @@ theorem exists_completeMatcherMergeChain_of_local_progress
             LeaEliminationTraceStructuralRel out trace := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -6289,7 +5953,7 @@ theorem exists_completeMatcherMergeChain_of_satisfied_local_progress
               HEBindingSatisfied valuation out := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound hsatisfied
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -6373,12 +6037,13 @@ all discharged here. -/
 theorem exists_completeMatcherMergeChain_of_conflict_progress
     {trace : List (String × Metta.Atom)}
     (himage : ∀ key term, (key, term) ∈ trace →
-      ∃ atom : Atom, toLeaTTaAtom atom = term)
+      ∃ atom : Atom, encodeModelAtom atom = term)
+    (hoccurs : HEEliminationTraceOccursSafe trace)
     (hvalueProgress : ∀
       (before : Bindings) (key : String) (value : Atom)
       (leaValue : Metta.Atom) (first : Atom) (rest : List Atom),
       HEAssignmentsNonVariable before →
-      toLeaTTaAtom value = leaValue →
+      encodeModelAtom value = leaValue →
       DeclMatchSpec.Atom.isVarB value = false →
       before.classValues key = first :: rest →
       (key, leaValue) ∈ trace →
@@ -6402,7 +6067,7 @@ theorem exists_completeMatcherMergeChain_of_conflict_progress
           LeaEliminationTraceStructuralRel out trace := by
   apply exists_completeMatcherMergeChain_from_empty
   intro before hnonvar hsound hpending
-  cases progressFrontier_of_pending himage hsound hpending with
+  cases progressFrontier_of_pending himage hoccurs hsound hpending with
   | progressed hstep => exact ⟨_, ⟨hstep⟩⟩
   | valueConflict hvalue hvalueNonvar hclass hentry hnotRealized _ =>
       exact hvalueProgress before _ _ _ _ _ hnonvar hvalue
@@ -6419,7 +6084,7 @@ theorem exists_completeSatisfiedMatcherMergeChain_of_conflict_progress
     {trace : List (String × Metta.Atom)}
     {valuation : String → Metta.Atom}
     (himage : ∀ key term, (key, term) ∈ trace →
-      ∃ atom : Atom, toLeaTTaAtom atom = term)
+      ∃ atom : Atom, encodeModelAtom atom = term)
     (htraceSatisfied : MettaConstraintsSatisfied valuation trace)
     (hvalueProgress : ∀
       (before : Bindings) (key : String) (value : Atom)
@@ -6427,7 +6092,7 @@ theorem exists_completeSatisfiedMatcherMergeChain_of_conflict_progress
       HEAssignmentsNonVariable before →
       LeaEliminationTraceAssignmentsSound before trace →
       HEBindingSatisfied valuation before →
-      toLeaTTaAtom value = leaValue →
+      encodeModelAtom value = leaValue →
       DeclMatchSpec.Atom.isVarB value = false →
       before.classValues key = first :: rest →
       (key, leaValue) ∈ trace →
@@ -7393,67 +7058,69 @@ Robinson constraints.  This includes nested expressions and HE grounded
 payloads. -/
 theorem decomposeEq_toLeaTTa_self (atom : Atom) :
     Metta.Unify.decomposeEq
-      (toLeaTTaAtom atom) (toLeaTTaAtom atom) = some [] := by
+      (encodeModelAtom atom) (encodeModelAtom atom) = some [] := by
   cases atom with
   | symbol name =>
-      simp [toLeaTTaAtom, Metta.Unify.decomposeEq]
+      simp [encodeModelAtom, Metta.Unify.decomposeEq]
   | var name =>
-      simp [toLeaTTaAtom, Metta.Unify.decomposeEq]
+      simp [encodeModelAtom, Metta.Unify.decomposeEq]
   | grounded value =>
       have hground : Metta.Ground.equiv
-          (toLeaTTaGround value) (toLeaTTaGround value) = true := by
-        simpa [toLeaTTaAtom, Metta.Atom.equiv] using
-          toLeaTTaAtom_grounded_equiv_self value
-      simp [toLeaTTaAtom, Metta.Unify.decomposeEq, hground]
+          (encodeModelGround value) (encodeModelGround value) = true := by
+        simpa [encodeModelAtom, Metta.Atom.equiv] using
+          encodeModelAtom_grounded_equiv_self value
+      simp [encodeModelAtom, Metta.Unify.decomposeEq, hground]
   | expression atoms =>
-      simp only [toLeaTTaAtom, Metta.Unify.decomposeEq]
+      simp only [encodeModelAtom, Metta.Unify.decomposeEq]
       exact decomposeList_toLeaTTa_self atoms
 termination_by 2 * sizeOf atom
 
 /-- Pointwise-list companion to reflexive translated decomposition. -/
 theorem decomposeList_toLeaTTa_self (atoms : List Atom) :
     Metta.Unify.decomposeList
-      (toLeaTTaAtoms atoms) (toLeaTTaAtoms atoms) = some [] := by
+      (encodeModelAtoms atoms) (encodeModelAtoms atoms) = some [] := by
   cases atoms with
-  | nil => simp [toLeaTTaAtoms, Metta.Unify.decomposeList]
+  | nil => simp [encodeModelAtoms, Metta.Unify.decomposeList]
   | cons head tail =>
-      simp only [toLeaTTaAtoms, Metta.Unify.decomposeList]
+      simp only [encodeModelAtoms, Metta.Unify.decomposeList]
       rw [decomposeEq_toLeaTTa_self, decomposeList_toLeaTTa_self]
       rfl
 termination_by 2 * sizeOf atoms + 1
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 end
 
 /-- HE-to-LeaTTa atom-list translation commutes with append. -/
-theorem toLeaTTaAtoms_append (first second : List Atom) :
-    toLeaTTaAtoms (first ++ second) =
-      toLeaTTaAtoms first ++ toLeaTTaAtoms second := by
+theorem encodeModelAtoms_append (first second : List Atom) :
+    encodeModelAtoms (first ++ second) =
+      encodeModelAtoms first ++ encodeModelAtoms second := by
   induction first with
   | nil => rfl
   | cons head tail ih =>
-      simp only [List.cons_append, toLeaTTaAtoms, List.cons_append,
+      simp only [List.cons_append, encodeModelAtoms, List.cons_append,
         List.cons.injEq, true_and]
       exact ih
 
 /-- Translation preserves list arity. -/
-theorem length_toLeaTTaAtoms (atoms : List Atom) :
-    (toLeaTTaAtoms atoms).length = atoms.length := by
+theorem length_encodeModelAtoms (atoms : List Atom) :
+    (encodeModelAtoms atoms).length = atoms.length := by
   induction atoms with
   | nil => rfl
   | cons head tail ih =>
-      simp only [toLeaTTaAtoms, List.length_cons, Nat.succ.injEq]
+      simp only [encodeModelAtoms, List.length_cons, Nat.succ.injEq]
       exact ih
 
 /-- A zipped translated list against itself is structurally solved before
 Robinson elimination begins. -/
 theorem decomposeAll_zip_toLeaTTa_self (atoms : List Atom) :
     Metta.Unify.decomposeAll
-      (List.zip (toLeaTTaAtoms atoms) (toLeaTTaAtoms atoms)) = some [] := by
+      (List.zip (encodeModelAtoms atoms) (encodeModelAtoms atoms)) = some [] := by
   induction atoms with
-  | nil => simp [toLeaTTaAtoms, Metta.Unify.decomposeAll]
+  | nil => simp [encodeModelAtoms, Metta.Unify.decomposeAll]
   | cons head tail ih =>
-      simp only [toLeaTTaAtoms, List.zip_cons_cons,
+      simp only [encodeModelAtoms, List.zip_cons_cons,
         Metta.Unify.decomposeAll]
       rw [decomposeEq_toLeaTTa_self, ih]
       rfl
@@ -7464,19 +7131,19 @@ theorem decomposeList_toLeaTTa_drop_common
     (common left right : List Atom)
     (hlength : left.length = right.length) :
     Metta.Unify.decomposeList
-        (toLeaTTaAtoms (common ++ left))
-        (toLeaTTaAtoms (common ++ right)) =
+        (encodeModelAtoms (common ++ left))
+        (encodeModelAtoms (common ++ right)) =
       Metta.Unify.decomposeList
-        (toLeaTTaAtoms left) (toLeaTTaAtoms right) := by
+        (encodeModelAtoms left) (encodeModelAtoms right) := by
   rw [← decomposeAll_zip_eq_decomposeList
-    (toLeaTTaAtoms (common ++ left))
-    (toLeaTTaAtoms (common ++ right)) (by
-      simp only [length_toLeaTTaAtoms, List.length_append]
+    (encodeModelAtoms (common ++ left))
+    (encodeModelAtoms (common ++ right)) (by
+      simp only [length_encodeModelAtoms, List.length_append]
       omega)]
   rw [← decomposeAll_zip_eq_decomposeList
-    (toLeaTTaAtoms left) (toLeaTTaAtoms right) (by
-      simpa only [length_toLeaTTaAtoms] using hlength)]
-  rw [toLeaTTaAtoms_append, toLeaTTaAtoms_append]
+    (encodeModelAtoms left) (encodeModelAtoms right) (by
+      simpa only [length_encodeModelAtoms] using hlength)]
+  rw [encodeModelAtoms_append, encodeModelAtoms_append]
   rw [List.zip_append (by rfl)]
   exact decomposeAll_append_of_left_nil _
     (decomposeAll_zip_toLeaTTa_self common)
@@ -7487,11 +7154,11 @@ those children, including reflexive variable equalities. -/
 theorem unifyRounds_zip_drop_translated_common
     (common left right : List Atom) (fuel : Nat) (subst : Metta.Subst) :
     Metta.Unify.unifyRounds fuel
-        (List.zip (toLeaTTaAtoms (common ++ left))
-          (toLeaTTaAtoms (common ++ right))) subst =
+        (List.zip (encodeModelAtoms (common ++ left))
+          (encodeModelAtoms (common ++ right))) subst =
       Metta.Unify.unifyRounds fuel
-        (List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right)) subst := by
-  rw [toLeaTTaAtoms_append, toLeaTTaAtoms_append]
+        (List.zip (encodeModelAtoms left) (encodeModelAtoms right)) subst := by
+  rw [encodeModelAtoms_append, encodeModelAtoms_append]
   rw [List.zip_append (by rfl)]
   apply unifyRounds_eq_of_decomposeAll_eq
   exact decomposeAll_append_of_left_nil _
@@ -7544,7 +7211,7 @@ theorem exists_firstDivergence_unifyRounds_expression_success
     {fuel : Nat} {left right : List Atom} {subst result : Metta.Subst}
     (hne : left ≠ right)
     (hrun : Metta.Unify.unifyRounds fuel
-      [(.expr (toLeaTTaAtoms left), .expr (toLeaTTaAtoms right))]
+      [(.expr (encodeModelAtoms left), .expr (encodeModelAtoms right))]
       subst = some result) :
     ∃ common leftHead leftTail rightHead rightTail,
       left = common ++ leftHead :: leftTail ∧
@@ -7552,25 +7219,25 @@ theorem exists_firstDivergence_unifyRounds_expression_success
         leftHead ≠ rightHead ∧
         leftTail.length = rightTail.length ∧
         Metta.Unify.unifyRounds fuel
-          [(.expr (toLeaTTaAtoms (leftHead :: leftTail)),
-            .expr (toLeaTTaAtoms (rightHead :: rightTail)))]
+          [(.expr (encodeModelAtoms (leftHead :: leftTail)),
+            .expr (encodeModelAtoms (rightHead :: rightTail)))]
           subst = some result := by
   have htranslatedLength :=
     length_eq_of_unifyRounds_expression_success hrun
   have hlength : left.length = right.length := by
-    rw [length_toLeaTTaAtoms, length_toLeaTTaAtoms] at htranslatedLength
+    rw [length_encodeModelAtoms, length_encodeModelAtoms] at htranslatedLength
     exact htranslatedLength
   obtain ⟨common, leftHead, leftTail, rightHead, rightTail,
       hleft, hright, hheadNe, htailLength⟩ :=
     exists_commonPrefix_unequal_heads hlength hne
   have hzip : Metta.Unify.unifyRounds fuel
-      (List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right)) subst =
+      (List.zip (encodeModelAtoms left) (encodeModelAtoms right)) subst =
         some result := by
     rw [← unifyRounds_expression_eq_zip htranslatedLength]
     exact hrun
   have hdivergenceZip : Metta.Unify.unifyRounds fuel
-      (List.zip (toLeaTTaAtoms (leftHead :: leftTail))
-        (toLeaTTaAtoms (rightHead :: rightTail))) subst = some result := by
+      (List.zip (encodeModelAtoms (leftHead :: leftTail))
+        (encodeModelAtoms (rightHead :: rightTail))) subst = some result := by
     rw [← unifyRounds_zip_drop_translated_common
       common (leftHead :: leftTail) (rightHead :: rightTail) fuel subst]
     rw [← hleft, ← hright]
@@ -7578,14 +7245,14 @@ theorem exists_firstDivergence_unifyRounds_expression_success
   refine ⟨common, leftHead, leftTail, rightHead, rightTail,
     hleft, hright, hheadNe, htailLength, ?_⟩
   have htailTranslatedLength :
-      (toLeaTTaAtoms leftTail).length =
-        (toLeaTTaAtoms rightTail).length := by
-    rw [length_toLeaTTaAtoms, length_toLeaTTaAtoms]
+      (encodeModelAtoms leftTail).length =
+        (encodeModelAtoms rightTail).length := by
+    rw [length_encodeModelAtoms, length_encodeModelAtoms]
     exact htailLength
   have hfullTranslatedLength :
-      (toLeaTTaAtoms (leftHead :: leftTail)).length =
-        (toLeaTTaAtoms (rightHead :: rightTail)).length := by
-    simp only [toLeaTTaAtoms, List.length_cons, Nat.succ.injEq]
+      (encodeModelAtoms (leftHead :: leftTail)).length =
+        (encodeModelAtoms (rightHead :: rightTail)).length := by
+    simp only [encodeModelAtoms, List.length_cons, Nat.succ.injEq]
     exact htailTranslatedLength
   rw [unifyRounds_expression_eq_zip hfullTranslatedLength]
   exact hdivergenceZip
@@ -7845,11 +7512,11 @@ from the elimination trace. -/
 theorem unificationEliminationTrace_zip_drop_translated_common
     (common left right : List Atom) (fuel : Nat) :
     unificationEliminationTrace fuel
-        (List.zip (toLeaTTaAtoms (common ++ left))
-          (toLeaTTaAtoms (common ++ right))) =
+        (List.zip (encodeModelAtoms (common ++ left))
+          (encodeModelAtoms (common ++ right))) =
       unificationEliminationTrace fuel
-        (List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right)) := by
-  rw [toLeaTTaAtoms_append, toLeaTTaAtoms_append]
+        (List.zip (encodeModelAtoms left) (encodeModelAtoms right)) := by
+  rw [encodeModelAtoms_append, encodeModelAtoms_append]
   rw [List.zip_append (by rfl)]
   apply unificationEliminationTrace_eq_of_decomposeAll_eq
   exact decomposeAll_append_of_left_nil _
@@ -7861,15 +7528,15 @@ theorem unificationEliminationTrace_expression_drop_translated_common
     (common left right : List Atom) (fuel : Nat)
     (hlength : left.length = right.length) :
     unificationEliminationTrace fuel
-        [(.expr (toLeaTTaAtoms (common ++ left)),
-          .expr (toLeaTTaAtoms (common ++ right)))] =
+        [(.expr (encodeModelAtoms (common ++ left)),
+          .expr (encodeModelAtoms (common ++ right)))] =
       unificationEliminationTrace fuel
-        [(.expr (toLeaTTaAtoms left), .expr (toLeaTTaAtoms right))] := by
+        [(.expr (encodeModelAtoms left), .expr (encodeModelAtoms right))] := by
   rw [unificationEliminationTrace_expression_eq_zip (by
-    simp only [length_toLeaTTaAtoms, List.length_append]
+    simp only [length_encodeModelAtoms, List.length_append]
     omega)]
   rw [unificationEliminationTrace_expression_eq_zip (by
-    simpa only [length_toLeaTTaAtoms] using hlength)]
+    simpa only [length_encodeModelAtoms] using hlength)]
   exact unificationEliminationTrace_zip_drop_translated_common
     common left right fuel
 
@@ -8070,298 +7737,6 @@ theorem unifyValues_cons_cons_nonempty_trace_split_of_ne
     hsplit, hcontinue, hlt, ?_⟩
   simpa only [List.map_cons, List.singleton_append] using htrace
 
-/-- Singleton substitution can only retain variables from the source atom or
-introduce variables from the replacement. -/
-private theorem mem_vars_apply_singleton
-    {key : String} {replacement : Metta.Atom} :
-    ∀ (atom : Metta.Atom) {name : String},
-      name ∈ (Metta.Subst.apply [(key, replacement)] atom).vars →
-        name ∈ atom.vars ∨ name ∈ replacement.vars := by
-  refine Metta.Atom.recAux ?_ ?_ ?_ ?_
-  · intro symbol name hmem
-    simp [Metta.Subst.apply, Metta.Atom.vars] at hmem
-  · intro sourceVar name hmem
-    by_cases hvariable : sourceVar = key
-    · subst sourceVar
-      exact Or.inr (by
-        simpa [Metta.Subst.apply, Metta.Subst.lookup] using hmem)
-    · have hbeq : (sourceVar == key) = false := by simp [hvariable]
-      left
-      simpa [Metta.Subst.apply, Metta.Subst.lookup, hbeq,
-        Metta.Atom.vars] using hmem
-  · intro ground name hmem
-    simp [Metta.Subst.apply, Metta.Atom.vars] at hmem
-  · intro atoms ih name hmem
-    simp only [Metta.Subst.apply, Metta.Atom.vars,
-      List.mem_flatten] at hmem
-    obtain ⟨appliedVars, happliedVars, hname⟩ := hmem
-    obtain ⟨applied, happlied, rfl⟩ := List.mem_map.mp happliedVars
-    obtain ⟨atom, hatom, rfl⟩ := List.mem_map.mp happlied
-    rcases ih atom hatom hname with hsource | hreplacement
-    · left
-      simp only [Metta.Atom.vars, List.mem_flatten]
-      exact ⟨atom.vars, List.mem_map.mpr ⟨atom, hatom, rfl⟩,
-        hsource⟩
-    · exact Or.inr hreplacement
-
-/-- The substituted worklist of one Robinson round mentions only variables
-already present in the decomposed source worklist. -/
-private theorem remainingEquationVars_subset_source
-    {equations : List (Metta.Atom × Metta.Atom)}
-    {key : String} {term : Metta.Atom}
-    {rest : List (String × Metta.Atom)}
-    (hdecompose :
-      Metta.Unify.decomposeAll equations = some ((key, term) :: rest)) :
-    let remaining := rest.map fun constraint =>
-      (Metta.Subst.apply [(key, term)] (.var constraint.1),
-        Metta.Subst.apply [(key, term)] constraint.2)
-    ∀ name ∈ mettaEquationVars remaining,
-      name ∈ mettaEquationVars equations := by
-  dsimp only
-  intro name hname
-  simp only [mettaEquationVars, List.mem_flatMap] at hname
-  obtain ⟨equation, hequation, hname⟩ := hname
-  obtain ⟨constraint, hconstraint, rfl⟩ := List.mem_map.mp hequation
-  have htermSource : ∀ sourceVar ∈ term.vars,
-      sourceVar ∈ mettaEquationVars equations := by
-    intro sourceVar hvariable
-    apply decomposeAll_constraintVars_subset hdecompose sourceVar
-    simp [mettaConstraintVars, hvariable]
-  have hconstraintSource :
-      ∀ sourceVar ∈ constraint.1 :: constraint.2.vars,
-        sourceVar ∈ mettaEquationVars equations := by
-    intro sourceVar hvariable
-    apply decomposeAll_constraintVars_subset hdecompose sourceVar
-    unfold mettaConstraintVars
-    apply List.mem_flatMap.mpr
-    exact ⟨constraint, by simp [hconstraint], hvariable⟩
-  simp only [List.mem_append] at hname
-  rcases hname with hleft | hright
-  · rcases mem_vars_apply_singleton (.var constraint.1) hleft with
-      hsource | hreplacement
-    · have hnameEq : name = constraint.1 := by
-        simpa [Metta.Atom.vars] using hsource
-      exact hconstraintSource name (by simp [hnameEq])
-    · exact htermSource name hreplacement
-  · rcases mem_vars_apply_singleton constraint.2 hright with
-      hsource | hreplacement
-    · exact hconstraintSource name (List.mem_cons.mpr (Or.inr hsource))
-    · exact htermSource name hreplacement
-
-/-- Every variable occurring in the selected solve trace came from the
-worklist on which that trace started. -/
-theorem unificationEliminationTrace_constraintVars_subset
-    (fuel : Nat) (equations : List (Metta.Atom × Metta.Atom)) :
-    ∀ name ∈ mettaConstraintVars
-        (unificationEliminationTrace fuel equations),
-      name ∈ mettaEquationVars equations := by
-  induction fuel generalizing equations with
-  | zero => simp [unificationEliminationTrace, mettaConstraintVars]
-  | succ fuel ih =>
-      cases hdecompose : Metta.Unify.decomposeAll equations with
-      | none =>
-          simp [unificationEliminationTrace, hdecompose,
-            mettaConstraintVars]
-      | some constraints =>
-          cases constraints with
-          | nil =>
-              simp [unificationEliminationTrace, hdecompose,
-                mettaConstraintVars]
-          | cons constraint rest =>
-              rcases constraint with ⟨key, term⟩
-              cases hoccurs : Metta.Subst.occurs key term with
-              | true =>
-                  simp [unificationEliminationTrace, hdecompose, hoccurs,
-                    mettaConstraintVars]
-              | false =>
-                  let remaining := rest.map fun constraint =>
-                    (Metta.Subst.apply [(key, term)] (.var constraint.1),
-                      Metta.Subst.apply [(key, term)] constraint.2)
-                  simp only [unificationEliminationTrace, hdecompose,
-                    hoccurs]
-                  intro name hname
-                  change name ∈
-                    (key :: term.vars) ++
-                      mettaConstraintVars
-                        (unificationEliminationTrace fuel remaining) at hname
-                  rw [List.mem_append] at hname
-                  rcases hname with hhead | htail
-                  · apply decomposeAll_constraintVars_subset hdecompose name
-                    simp only [mettaConstraintVars, List.flatMap_cons,
-                      List.mem_append]
-                    exact Or.inl hhead
-                  · apply remainingEquationVars_subset_source hdecompose name
-                    exact ih remaining name htail
-
-/-- A solve trace is triangular when each eliminated key is absent from every
-later key and term.  This is an operational invariant of the successful
-Robinson loop, not a representative-order convention. -/
-def EliminationTraceTriangular :
-    List (String × Metta.Atom) → Prop
-  | [] => True
-  | binding :: trace =>
-      binding.1 ∉ mettaConstraintVars trace ∧
-        EliminationTraceTriangular trace
-
-/-- Triangularity is inherited by every left prefix. -/
-theorem EliminationTraceTriangular.left_of_append
-    {frontTrace suffix : List (String × Metta.Atom)}
-    (h : EliminationTraceTriangular (frontTrace ++ suffix)) :
-    EliminationTraceTriangular frontTrace := by
-  induction frontTrace with
-  | nil => simp [EliminationTraceTriangular]
-  | cons binding frontTrace ih =>
-      simp only [List.cons_append, EliminationTraceTriangular] at h ⊢
-      refine ⟨?_, ih h.2⟩
-      intro hmem
-      apply h.1
-      simpa [mettaConstraintVars] using
-        (List.mem_append_left (mettaConstraintVars suffix) hmem)
-
-/-- A triangular trace has distinct eliminated keys. -/
-theorem EliminationTraceTriangular.keys_nodup
-    {trace : List (String × Metta.Atom)}
-    (h : EliminationTraceTriangular trace) :
-    (trace.map Prod.fst).Nodup := by
-  induction trace with
-  | nil => simp
-  | cons binding trace ih =>
-      simp only [EliminationTraceTriangular] at h
-      simp only [List.map_cons, List.nodup_cons]
-      refine ⟨?_, ih h.2⟩
-      intro hkey
-      obtain ⟨tailBinding, htail, heq⟩ := List.mem_map.mp hkey
-      apply h.1
-      unfold mettaConstraintVars
-      apply List.mem_flatMap.mpr
-      exact ⟨tailBinding, htail, by simp [heq]⟩
-
-/-- Every successful fresh-state Robinson run produces a triangular solve
-trace.  In particular, replaying the trace from tail to head always introduces
-an isolated key. -/
-theorem unificationEliminationTrace_triangular_of_success
-    {fuel : Nat} {equations : List (Metta.Atom × Metta.Atom)}
-    {subst result : Metta.Subst}
-    (hfresh : UnifyStateFresh equations subst)
-    (hrun : Metta.Unify.unifyRounds fuel equations subst = some result) :
-    EliminationTraceTriangular
-      (unificationEliminationTrace fuel equations) := by
-  induction fuel generalizing equations subst result with
-  | zero =>
-      simp [unificationEliminationTrace, EliminationTraceTriangular]
-  | succ fuel ih =>
-      cases hdecompose : Metta.Unify.decomposeAll equations with
-      | none =>
-          simp [Metta.Unify.unifyRounds, hdecompose] at hrun
-      | some constraints =>
-          cases constraints with
-          | nil =>
-              simp [unificationEliminationTrace, hdecompose,
-                EliminationTraceTriangular]
-          | cons constraint rest =>
-              rcases constraint with ⟨key, term⟩
-              cases hoccurs : Metta.Subst.occurs key term with
-              | true =>
-                  simp [Metta.Unify.unifyRounds, hdecompose, hoccurs] at hrun
-              | false =>
-                  let remaining := rest.map fun constraint =>
-                    (Metta.Subst.apply [(key, term)] (.var constraint.1),
-                      Metta.Subst.apply [(key, term)] constraint.2)
-                  have hrun' :
-                      Metta.Unify.unifyRounds fuel remaining
-                          (Metta.Subst.extend subst key term) = some result := by
-                    simpa [Metta.Unify.unifyRounds, hdecompose, hoccurs,
-                      remaining] using hrun
-                  have hfresh' :
-                      UnifyStateFresh remaining
-                        (Metta.Subst.extend subst key term) := by
-                    simpa [remaining] using
-                      (unifyRound_preserves_freshness
-                        hdecompose hoccurs hfresh)
-                  have hkeyRecorded :
-                      key ∈ mettaSubstKeys
-                        (Metta.Subst.extend subst key term) := by
-                    simp [Metta.Subst.extend, mettaSubstKeys]
-                  have hkeyAbsent : key ∉
-                      mettaConstraintVars
-                        (unificationEliminationTrace fuel remaining) := by
-                    intro hkey
-                    exact hfresh' key hkeyRecorded
-                      (unificationEliminationTrace_constraintVars_subset
-                        fuel remaining key hkey)
-                  have htraceEq :
-                      unificationEliminationTrace (fuel + 1) equations =
-                        (key, term) ::
-                          unificationEliminationTrace fuel remaining := by
-                    simp [unificationEliminationTrace, hdecompose, hoccurs,
-                      remaining]
-                  rw [htraceEq]
-                  simp only [EliminationTraceTriangular]
-                  exact ⟨hkeyAbsent, ih hfresh' hrun'⟩
-
-/-- Whole-binding reconciliation inherits triangularity because it runs the
-Robinson loop from the empty substitution. -/
-theorem wholeBindingReconciliation_eliminationTrace_triangular
-    {bindings : Metta.Bindings}
-    {extra : List (Metta.Atom × Metta.Atom)} {result : Metta.Subst}
-    (hreconcile : wholeBindingReconciliation bindings extra = some result) :
-    EliminationTraceTriangular
-      (unificationEliminationTrace
-        (Metta.Bindings.equationFuel
-          (Metta.Bindings.equations bindings ++ extra))
-        (Metta.Bindings.equations bindings ++ extra)) := by
-  have hrun :
-      Metta.Unify.unifyRounds
-          (Metta.Bindings.equationFuel
-            (Metta.Bindings.equations bindings ++ extra))
-          (Metta.Bindings.equations bindings ++ extra) [] = some result := by
-    simpa [wholeBindingReconciliation, Metta.Bindings.reconcileAll] using
-      hreconcile
-  exact unificationEliminationTrace_triangular_of_success
-    (by simp [UnifyStateFresh, mettaSubstKeys]) hrun
-
-/-- Every selected elimination key passes the occurs check against its own
-term.  Unlike triangularity, this fact needs no successful final run: a failed
-occurs check contributes no trace entry. -/
-theorem unificationEliminationTrace_key_not_mem_value_vars
-    (fuel : Nat) (equations : List (Metta.Atom × Metta.Atom)) :
-    ∀ key value,
-      (key, value) ∈ unificationEliminationTrace fuel equations →
-        key ∉ value.vars := by
-  induction fuel generalizing equations with
-  | zero =>
-      simp [unificationEliminationTrace]
-  | succ fuel ih =>
-      cases hdecompose : Metta.Unify.decomposeAll equations with
-      | none => simp [unificationEliminationTrace, hdecompose]
-      | some constraints =>
-          cases constraints with
-          | nil => simp [unificationEliminationTrace, hdecompose]
-          | cons constraint rest =>
-              rcases constraint with ⟨selectedKey, selectedValue⟩
-              cases hoccurs : Metta.Subst.occurs selectedKey selectedValue with
-              | true =>
-                  simp [unificationEliminationTrace, hdecompose, hoccurs]
-              | false =>
-                  let remaining := rest.map fun constraint =>
-                    (Metta.Subst.apply [(selectedKey, selectedValue)]
-                        (.var constraint.1),
-                      Metta.Subst.apply [(selectedKey, selectedValue)]
-                        constraint.2)
-                  have htraceEq :
-                      unificationEliminationTrace (fuel + 1) equations =
-                        (selectedKey, selectedValue) ::
-                          unificationEliminationTrace fuel remaining := by
-                    simp [unificationEliminationTrace, hdecompose, hoccurs,
-                      remaining]
-                  intro key value hmem
-                  rw [htraceEq] at hmem
-                  simp only [List.mem_cons, Prod.mk.injEq] at hmem
-                  rcases hmem with hhead | htail
-                  · rcases hhead with ⟨rfl, rfl⟩
-                    exact not_mem_vars_of_occurs_eq_false _ _ hoccurs
-                  · exact ih remaining key value htail
-
 /-- Canonical HE replay of a repaired-LeaTTa solve trace.  The replay records
 only the two binding effects certified above; it does not impose the trace's
 list order as a semantic requirement on an executable matcher output. -/
@@ -8558,7 +7933,7 @@ theorem LeaEliminationTraceReplay.assignmentsNonVariable
   obtain ⟨leaKey, leaValue, _htrace, hnonvar, _hclass, hatom⟩ :=
     h.structural.classValues.1 key (.var target) hmem
   cases hatom
-  all_goals simp_all
+  simp_all
 
 /-- Replay composes with an existing trace certificate.  This is the full
 trace-lifting theorem used by the paired induction: each non-variable step
@@ -8593,7 +7968,7 @@ theorem LeaEliminationTraceReplay.assignmentKey_mem
   | @valueStep trace b traceKey heValue leaValue h hlookup hatom hnonvar ih =>
       have hbound : b.isBound traceKey = false := by
         simp [Bindings.isBound, hlookup]
-      simp only [Bindings.assign, hbound, Bool.false_eq_true, if_false,
+      simp only [Bindings.assign, hbound, Bool.false_eq_true, ite_false,
         List.mem_append, List.mem_singleton, Prod.mk.injEq] at hmem
       simp only [List.map_cons, List.mem_cons]
       rcases hmem with hold | hnew
@@ -8619,7 +7994,7 @@ theorem LeaEliminationTraceReplay.assignment_mem_trace_nonvar
   | @valueStep trace b traceKey heValue leaValue h hlookup hatom hnonvar ih =>
       have hbound : b.isBound traceKey = false := by
         simp [Bindings.isBound, hlookup]
-      simp only [Bindings.assign, hbound, Bool.false_eq_true, if_false,
+      simp only [Bindings.assign, hbound, Bool.false_eq_true, ite_false,
         List.mem_append, List.mem_singleton, Prod.mk.injEq] at hmem
       rcases hmem with hold | hnew
       · obtain ⟨stored, htrace, hstoredNonvar⟩ := ih hold
@@ -8827,10 +8202,10 @@ private theorem insertEqVar_nodup
   unfold insertEqVar
   by_cases hmem : name ∈ names
   · have hcontains : names.contains name = true := by simpa
-    rw [if_pos hcontains]
+    rw [ite_eq_left hcontains]
     exact hnames
   · have hcontains : ¬ names.contains name = true := by simpa
-    rw [if_neg hcontains, List.nodup_append]
+    rw [ite_eq_right hcontains, List.nodup_append]
     refine ⟨hnames, by simp, ?_⟩
     intro stored hstored appended happended heq
     simp only [List.mem_singleton] at happended
@@ -9518,6 +8893,27 @@ theorem LeaEliminationTraceExecutableReplay.replay
   | valueStep h hlookup hatom hnonvar hstep ih =>
       exact .valueStep ih hlookup hatom hnonvar
 
+/-- Raw insertion and replay can retain a self-containing candidate.  The
+accepted matcher is responsible for rejecting that candidate. -/
+theorem selfContaining_rawReplay :
+    LeaEliminationTraceExecutableReplay Bindings.empty
+      [("x", .expr [.var "x"])]
+      (Bindings.empty.assign "x" (.expression [.var "x"])) := by
+  apply LeaEliminationTraceExecutableReplay.valueStep
+    LeaEliminationTraceExecutableReplay.nil rfl
+    (HELeaAtomClassRel.translation Bindings.empty (.expression [.var "x"]))
+  · intro target
+    simp [encodeModelAtom]
+  · decide
+
+/-- The same raw candidate has no accepted variable/expression derivation. -/
+theorem selfContaining_match_rejected (out : Bindings) :
+    ¬ DeclMatchSpec.MatchRel (.var "x") (.expression [.var "x"]) out := by
+  intro hmatch
+  cases hmatch with
+  | varNonVar _hnonvar hoccurs =>
+      exact hoccurs (.expression (by simp) (.var "x"))
+
 /-- Accumulator-threaded list matching composes at its intermediate binding.
 The mutual recursor is used so that the suffix seed follows the dependent
 output index of each recursive tail. -/
@@ -9604,11 +9000,11 @@ private theorem exists_matchListAccRel_append_traceSound
       (motive_1 := AtomMotive) (motive_2 := ListMotive)
       (by intro name; trivial)
       (by intro left right; trivial)
-      (by intro key value hnonvar; trivial)
-      (by intro value key hnonvar; trivial)
+      (by intro key value hnonvar hoccurs; trivial)
+      (by intro value key hnonvar hoccurs; trivial)
       (by intro value; trivial)
       (by
-        intro left right out hlist hlistSound ih
+        intro left right out hlist hloop hlistSound ih
         trivial)
       (by
         intro seed suffixLeft suffixRight out hsuffix hsuffixSound
@@ -9656,11 +9052,11 @@ private theorem exists_matchListAccRel_append_equalitySound
       (motive_1 := AtomMotive) (motive_2 := ListMotive)
       (by intro name; trivial)
       (by intro left right hreachable; trivial)
-      (by intro key value hnonvar; trivial)
-      (by intro value key hnonvar; trivial)
+      (by intro key value hnonvar hoccurs; trivial)
+      (by intro value key hnonvar hoccurs; trivial)
       (by intro value; trivial)
       (by
-        intro left right out hlist hlistSound ih
+        intro left right out hlist hloop hlistSound ih
         trivial)
       (by
         intro seed suffixLeft suffixRight out hsuffix hsuffixSound
@@ -9679,7 +9075,7 @@ private theorem exists_matchListAccRel_append_equalitySound
 /-- Both derivation-local certificates compose on one common appended list
 proof.  Proof irrelevance aligns only the two proofs of the same declarative
 relation; it identifies no binding presentations. -/
-private theorem exists_matchListAccRel_append_certified
+protected theorem exists_matchListAccRel_append_certified
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {left right : List Atom} {seed mid : Bindings}
@@ -9701,6 +9097,7 @@ private theorem exists_matchListAccRel_append_certified
     exists_matchListAccRel_append_equalitySound hprefixBound hsuffixBound
   refine ⟨hrel, hrelTrace, ?_⟩
   simpa only [Subsingleton.elim hrel' hrel] using hrelBound
+open Mettapedia.Languages.MeTTa.HE.LeaTTaBridge (exists_matchListAccRel_append_certified)
 
 /-- General Type-valued package for one original accumulator-threaded list
 match with both local certificates.  Unlike the reflexive-prefix package, it
@@ -9848,13 +9245,14 @@ def HEMatchListAccCertified.toExpression
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)} {left right : List Atom}
     (h : HEMatchListAccCertified
-      trace allowed left right Bindings.empty) :
+      trace allowed left right Bindings.empty)
+    (hloop : SemanticLoopFree h.out) :
     HEMatchCertified trace allowed
       (.expression left) (.expression right) := {
   out := h.out
-  matchRel := DeclMatchSpec.MatchRel.expr h.matchRel
-  traceSound := MatchTraceSound.expr h.traceSound
-  equalitySound := MatchEqualityClosureBoundSound.expr h.equalitySound
+  matchRel := DeclMatchSpec.MatchRel.expr h.matchRel hloop
+  traceSound := MatchTraceSound.expr (hloop := hloop) h.traceSound
+  equalitySound := MatchEqualityClosureBoundSound.expr (hloop := hloop) h.equalitySound
 }
 
 /-- A congruent certified list match from empty bindings is a congruent
@@ -9864,10 +9262,11 @@ def HEMatchListAccCongruentCertified.toExpression
     {allowed : List (String × String)} {left right : List Atom}
     {subst : Metta.Subst}
     (h : HEMatchListAccCongruentCertified
-      trace allowed left right Bindings.empty subst) :
+      trace allowed left right Bindings.empty subst)
+    (hloop : SemanticLoopFree h.out) :
     HEMatchCongruentCertified trace allowed
       (.expression left) (.expression right) subst := {
-  toHEMatchCertified := h.toHEMatchListAccCertified.toExpression
+  toHEMatchCertified := h.toHEMatchListAccCertified.toExpression hloop
   congruence := h.congruence
 }
 
@@ -10213,10 +9612,11 @@ def HELiveListMatchMergeCoreCertified.toExpression
     {allowed : List (String × String)} {left right : List Atom}
     {seed : Bindings}
     (h : HELiveListMatchMergeCoreCertified
-      trace allowed left right seed) :
+      trace allowed left right seed)
+    (hloop : SemanticLoopFree h.matcher.out) :
     HELiveMatchMergeCoreCertified trace allowed
       (.expression left) (.expression right) seed := {
-  matcher := h.matcher.toExpression
+  matcher := h.matcher.toExpression hloop
   liveMerge := h.liveMerge
 }
 
@@ -10890,10 +10290,11 @@ def HEMatchListAccSolutionCertified.toExpression
     {allowed : List (String × String)} {left right : List Atom}
     {subst : Metta.Subst}
     (h : HEMatchListAccSolutionCertified trace allowed
-      left right Bindings.empty subst) :
+      left right Bindings.empty subst)
+    (hloop : SemanticLoopFree h.out) :
     HEMatchSolutionCertified trace allowed
       (.expression left) (.expression right) subst := {
-  toHEMatchCertified := h.toHEMatchListAccCertified.toExpression
+  toHEMatchCertified := h.toHEMatchListAccCertified.toExpression hloop
   assignmentsSound := h.assignmentsSound
   solutions := h.solutions
 }
@@ -11022,22 +10423,23 @@ noncomputable def HELiveListMatchMergeSolutionCertified.toExpression
     {allowed : List (String × String)} {left right : List Atom}
     {seed : Bindings} {subst : Metta.Subst}
     (h : HELiveListMatchMergeSolutionCertified trace allowed
-      left right seed subst) :
+      left right seed subst)
+    (hloop : SemanticLoopFree h.matched) :
     HELiveMatchMergeSolutionCertified trace allowed
       (.expression left) (.expression right) seed subst := {
   matched := h.matched
   after := h.after
   matchFuel := Classical.choose
     (DeclMatchSpec.matchAtoms_complete
-      (DeclMatchSpec.MatchRel.expr h.matchRel))
+      (DeclMatchSpec.MatchRel.expr h.matchRel hloop))
   mergeFuel := h.mergeFuel
   match_mem := Classical.choose_spec
     (DeclMatchSpec.matchAtoms_complete
-      (DeclMatchSpec.MatchRel.expr h.matchRel))
+      (DeclMatchSpec.MatchRel.expr h.matchRel hloop))
   merge_mem := h.merge_mem
-  matchTraceSound := MatchTraceSound.expr h.matchTraceSound
+  matchTraceSound := MatchTraceSound.expr (hloop := hloop) h.matchTraceSound
   matchEqualityClosureBoundSound :=
-    MatchEqualityClosureBoundSound.expr
+    MatchEqualityClosureBoundSound.expr (hloop := hloop)
       h.matchEqualityClosureBoundSound
   matchedAssignmentsSound := h.matchedAssignmentsSound
   mergeTraceSound := h.mergeTraceSound
@@ -11241,12 +10643,13 @@ noncomputable def HELiveMergeCongruentCertified.withVarNonVarMatch
     (h : HELiveMergeCongruentCertified trace allowed seed
       (Bindings.empty.assign key value) subst)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace) :
+    (hoccurs : ¬AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace) :
     HELiveMatchMergeCongruentCertified trace allowed
       (.var key) value seed subst := by
   let hrel : DeclMatchSpec.MatchRel (.var key) value
       (Bindings.empty.assign key value) :=
-    DeclMatchSpec.MatchRel.varNonVar hnonvar
+    DeclMatchSpec.MatchRel.varNonVar hnonvar hoccurs
   let hexec := DeclMatchSpec.matchAtoms_complete hrel
   let matchFuel := Classical.choose hexec
   have hmatch := Classical.choose_spec hexec
@@ -11262,13 +10665,13 @@ noncomputable def HELiveMergeCongruentCertified.withVarNonVarMatch
         Bindings.lookup, Subsingleton.elim
           (DeclMatchSpec.matchAtoms_sound hmatch) hrel] using
           (MatchTraceSound.varNonVar (trace := trace)
-            (hnonvar := hnonvar))
+            (hnonvar := hnonvar) (hoccurs := hoccurs))
     matchEqualityClosureBoundSound := by
       simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
         Bindings.lookup, Subsingleton.elim
           (DeclMatchSpec.matchAtoms_sound hmatch) hrel] using
           (MatchEqualityClosureBoundSound.varNonVar
-            (allowed := allowed) (hnonvar := hnonvar))
+            (allowed := allowed) (hnonvar := hnonvar) (hoccurs := hoccurs))
     matchedAssignmentsSound :=
       LeaEliminationTraceAssignmentsExact.toSound (by
         intro storedKey storedValue hstored
@@ -11334,15 +10737,16 @@ def HELiveMergeCertified.withCoreVarNonVarMatch
     {key : String} {value : Atom}
     (h : HELiveMergeCertified trace allowed seed
       (Bindings.empty.assign key value))
-    (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
+    (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬AtomOccurs value key) :
     HELiveMatchMergeCoreCertified trace allowed
       (.var key) value seed :=
   (show HEMatchCertified trace allowed (.var key) value from {
     out := Bindings.empty.assign key value
-    matchRel := DeclMatchSpec.MatchRel.varNonVar hnonvar
-    traceSound := MatchTraceSound.varNonVar (hnonvar := hnonvar)
+    matchRel := DeclMatchSpec.MatchRel.varNonVar hnonvar hoccurs
+    traceSound := MatchTraceSound.varNonVar (hnonvar := hnonvar) (hoccurs := hoccurs)
     equalitySound := MatchEqualityClosureBoundSound.varNonVar
-      (hnonvar := hnonvar)
+      (hnonvar := hnonvar) (hoccurs := hoccurs)
   }).withCoreLiveMerge h
 
 /-- Symmetric non-variable/variable four-certificate wrapper. -/
@@ -11352,15 +10756,16 @@ def HELiveMergeCertified.withCoreNonVarVarMatch
     {key : String} {value : Atom}
     (h : HELiveMergeCertified trace allowed seed
       (Bindings.empty.assign key value))
-    (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
+    (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬AtomOccurs value key) :
     HELiveMatchMergeCoreCertified trace allowed
       value (.var key) seed :=
   (show HEMatchCertified trace allowed value (.var key) from {
     out := Bindings.empty.assign key value
-    matchRel := DeclMatchSpec.MatchRel.nonVarVar hnonvar
-    traceSound := MatchTraceSound.nonVarVar (hnonvar := hnonvar)
+    matchRel := DeclMatchSpec.MatchRel.nonVarVar hnonvar hoccurs
+    traceSound := MatchTraceSound.nonVarVar (hnonvar := hnonvar) (hoccurs := hoccurs)
     equalitySound := MatchEqualityClosureBoundSound.nonVarVar
-      (hnonvar := hnonvar)
+      (hnonvar := hnonvar) (hoccurs := hoccurs)
   }).withCoreLiveMerge h
 
 /-- Pair a completed singleton-equality merge with the original HE
@@ -11392,12 +10797,13 @@ noncomputable def HELiveMergeCertified.withVarNonVarMatch
     (h : HELiveMergeCertified trace allowed seed
       (Bindings.empty.assign key value))
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace) :
+    (hoccurs : ¬AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace) :
     HELiveMatchMergeCertified trace allowed
       (.var key) value seed := by
   let hrel : DeclMatchSpec.MatchRel (.var key) value
       (Bindings.empty.assign key value) :=
-    DeclMatchSpec.MatchRel.varNonVar hnonvar
+    DeclMatchSpec.MatchRel.varNonVar hnonvar hoccurs
   let hexec := DeclMatchSpec.matchAtoms_complete hrel
   let matchFuel := Classical.choose hexec
   have hmatch := Classical.choose_spec hexec
@@ -11413,13 +10819,13 @@ noncomputable def HELiveMergeCertified.withVarNonVarMatch
         Bindings.lookup, Subsingleton.elim
           (DeclMatchSpec.matchAtoms_sound hmatch) hrel] using
           (MatchTraceSound.varNonVar (trace := trace)
-            (hnonvar := hnonvar))
+            (hnonvar := hnonvar) (hoccurs := hoccurs))
     matchEqualityClosureBoundSound := by
       simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
         Bindings.lookup, Subsingleton.elim
           (DeclMatchSpec.matchAtoms_sound hmatch) hrel] using
           (MatchEqualityClosureBoundSound.varNonVar
-            (allowed := allowed) (hnonvar := hnonvar))
+            (allowed := allowed) (hnonvar := hnonvar) (hoccurs := hoccurs))
     matchedAssignmentsSound :=
       LeaEliminationTraceAssignmentsExact.toSound (by
         intro storedKey storedValue hstored
@@ -11441,12 +10847,13 @@ noncomputable def HELiveMergeCertified.withNonVarVarMatch
     (h : HELiveMergeCertified trace allowed seed
       (Bindings.empty.assign key value))
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace) :
+    (hoccurs : ¬AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace) :
     HELiveMatchMergeCertified trace allowed
       value (.var key) seed := by
   let hrel : DeclMatchSpec.MatchRel value (.var key)
       (Bindings.empty.assign key value) :=
-    DeclMatchSpec.MatchRel.nonVarVar hnonvar
+    DeclMatchSpec.MatchRel.nonVarVar hnonvar hoccurs
   let hexec := DeclMatchSpec.matchAtoms_complete hrel
   let matchFuel := Classical.choose hexec
   have hmatch := Classical.choose_spec hexec
@@ -11462,13 +10869,13 @@ noncomputable def HELiveMergeCertified.withNonVarVarMatch
         Bindings.lookup, Subsingleton.elim
           (DeclMatchSpec.matchAtoms_sound hmatch) hrel] using
           (MatchTraceSound.nonVarVar (trace := trace)
-            (hnonvar := hnonvar))
+            (hnonvar := hnonvar) (hoccurs := hoccurs))
     matchEqualityClosureBoundSound := by
       simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
         Bindings.lookup, Subsingleton.elim
           (DeclMatchSpec.matchAtoms_sound hmatch) hrel] using
           (MatchEqualityClosureBoundSound.nonVarVar
-            (allowed := allowed) (hnonvar := hnonvar))
+            (allowed := allowed) (hnonvar := hnonvar) (hoccurs := hoccurs))
     matchedAssignmentsSound :=
       LeaEliminationTraceAssignmentsExact.toSound (by
         intro storedKey storedValue hstored
@@ -11532,12 +10939,13 @@ noncomputable def HELiveMergeSolutionCertified.withVarNonVarMatch
     (h : HELiveMergeSolutionCertified trace allowed seed
       (Bindings.empty.assign key value) subst)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace) :
+    (hoccurs : ¬AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace) :
     HELiveMatchMergeSolutionCertified trace allowed
       (.var key) value seed subst := by
   let hrel : DeclMatchSpec.MatchRel (.var key) value
       (Bindings.empty.assign key value) :=
-    DeclMatchSpec.MatchRel.varNonVar hnonvar
+    DeclMatchSpec.MatchRel.varNonVar hnonvar hoccurs
   let hexec := DeclMatchSpec.matchAtoms_complete hrel
   let matchFuel := Classical.choose hexec
   have hmatch := Classical.choose_spec hexec
@@ -11553,13 +10961,13 @@ noncomputable def HELiveMergeSolutionCertified.withVarNonVarMatch
         Bindings.lookup, Subsingleton.elim
           (DeclMatchSpec.matchAtoms_sound hmatch) hrel] using
           (MatchTraceSound.varNonVar (trace := trace)
-            (hnonvar := hnonvar))
+            (hnonvar := hnonvar) (hoccurs := hoccurs))
     matchEqualityClosureBoundSound := by
       simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
         Bindings.lookup, Subsingleton.elim
           (DeclMatchSpec.matchAtoms_sound hmatch) hrel] using
           (MatchEqualityClosureBoundSound.varNonVar
-            (allowed := allowed) (hnonvar := hnonvar))
+            (allowed := allowed) (hnonvar := hnonvar) (hoccurs := hoccurs))
     matchedAssignmentsSound :=
       LeaEliminationTraceAssignmentsExact.toSound (by
         intro storedKey storedValue hstored
@@ -11658,22 +11066,23 @@ noncomputable def HELiveListMatchMergeCongruentCertified.toExpression
     {allowed : List (String × String)} {left right : List Atom}
     {seed : Bindings} {subst : Metta.Subst}
     (h : HELiveListMatchMergeCongruentCertified
-      trace allowed left right seed subst) :
+      trace allowed left right seed subst)
+    (hloop : SemanticLoopFree h.matched) :
     HELiveMatchMergeCongruentCertified trace allowed
       (.expression left) (.expression right) seed subst := {
   matched := h.matched
   after := h.after
   matchFuel := Classical.choose
     (DeclMatchSpec.matchAtoms_complete
-      (DeclMatchSpec.MatchRel.expr h.matchRel))
+      (DeclMatchSpec.MatchRel.expr h.matchRel hloop))
   mergeFuel := h.mergeFuel
   match_mem := Classical.choose_spec
     (DeclMatchSpec.matchAtoms_complete
-      (DeclMatchSpec.MatchRel.expr h.matchRel))
+      (DeclMatchSpec.MatchRel.expr h.matchRel hloop))
   merge_mem := h.merge_mem
-  matchTraceSound := MatchTraceSound.expr h.matchTraceSound
+  matchTraceSound := MatchTraceSound.expr (hloop := hloop) h.matchTraceSound
   matchEqualityClosureBoundSound :=
-    MatchEqualityClosureBoundSound.expr
+    MatchEqualityClosureBoundSound.expr (hloop := hloop)
       h.matchEqualityClosureBoundSound
   matchedAssignmentsSound := h.matchedAssignmentsSound
   mergeTraceSound := h.mergeTraceSound
@@ -11802,6 +11211,134 @@ private theorem exists_matchListAccRel_snoc_traceSound
   exact MatchListTraceSound.cons (hmerge := hmerge)
     hmatchSound hmergeSound MatchListTraceSound.nil
 
+private theorem singletonAssignmentTrace
+    {trace : List (String × Metta.Atom)} {seed after : Bindings}
+    {key : String} {value : Atom} {assignment : AddVarBindingRel seed key value after}
+    (provenance : AddVarBindingTraceSound trace assignment)
+    (replayed : MergeRel seed (Bindings.empty.assign key value) after) :
+    MergeTraceSound trace replayed :=
+  show MergeTraceSound trace (MergeRel.mk (.cons assignment .nil) .nil) from
+    .mk (.cons provenance .nil) .nil
+
+private theorem singletonAssignmentClosure
+    {allowed : List (String × String)} {seed after : Bindings}
+    {key : String} {value : Atom} {assignment : AddVarBindingRel seed key value after}
+    (closure : AddVarBindingEqualityClosureBoundSound allowed assignment)
+    (replayed : MergeRel seed (Bindings.empty.assign key value) after) :
+    MergeEqualityClosureBoundSound allowed replayed :=
+  show MergeEqualityClosureBoundSound allowed (MergeRel.mk (.cons assignment .nil) .nil) from
+    .mk (.cons closure .nil) .nil
+
+private theorem singletonEqualityTrace
+    {trace : List (String × Metta.Atom)} {seed after : Bindings}
+    {left right : String} {equation : AddVarEqualityRel seed left right after}
+    (provenance : AddVarEqualityTraceSound trace equation)
+    (replayed : MergeRel seed (Bindings.empty.addEquality left right) after) :
+    MergeTraceSound trace replayed :=
+  show MergeTraceSound trace (MergeRel.mk .nil (.cons equation .nil)) from
+    .mk .nil (.cons provenance .nil)
+
+private theorem singletonEqualityClosure
+    {allowed : List (String × String)} {seed after : Bindings}
+    {left right : String} {equation : AddVarEqualityRel seed left right after}
+    (closure : AddVarEqualityEqualityClosureBoundSound allowed equation)
+    (replayed : MergeRel seed (Bindings.empty.addEquality left right) after) :
+    MergeEqualityClosureBoundSound allowed replayed :=
+  show MergeEqualityClosureBoundSound allowed (MergeRel.mk .nil (.cons equation .nil)) from
+    .mk .nil (.cons closure .nil)
+
+/-- Replay a certified merge and preserve its exact result. Both side
+conditions refer to the merge derivation that establishes that result. -/
+private theorem certifyLiveMerge
+    {trace : List (String × Metta.Atom)} {allowed : List (String × String)}
+    {seed right after : Bindings} (merge : MergeRel seed right after)
+    (provenance : MergeTraceSound trace merge)
+    (closure : MergeEqualityClosureBoundSound allowed merge) :
+    ∃ run : HELiveMergeCertified trace allowed seed right, run.after = after := by
+  obtain ⟨fuel, found⟩ := mergeBindings_complete merge
+  exact ⟨⟨after, fuel, found, provenance, closure⟩, rfl⟩
+
+/-- A singleton assignment runs one assignment step and an empty equality
+phase. The assignment supplies its trace and closure certificates. -/
+private theorem certifyLiveAssignment
+    {trace : List (String × Metta.Atom)} {allowed : List (String × String)}
+    {seed after : Bindings} {key : String} {value : Atom}
+    (assignment : AddVarBindingRel seed key value after)
+    (provenance : AddVarBindingTraceSound trace assignment)
+    (closure : AddVarBindingEqualityClosureBoundSound allowed assignment) :
+    ∃ run : HELiveMergeCertified trace allowed seed (Bindings.empty.assign key value),
+      run.after = after := by
+  let merge : MergeRel seed (Bindings.empty.assign key value) after :=
+    .mk (.cons assignment .nil) .nil
+  exact certifyLiveMerge merge (singletonAssignmentTrace provenance merge)
+    (singletonAssignmentClosure closure merge)
+
+/-- A singleton equation runs one equality step after the empty assignment
+phase. Its closure certificate accounts for the requested edge. -/
+private theorem certifyLiveEquality
+    {trace : List (String × Metta.Atom)} {allowed : List (String × String)}
+    {seed after : Bindings} {left right : String}
+    (equation : AddVarEqualityRel seed left right after)
+    (provenance : AddVarEqualityTraceSound trace equation)
+    (closure : AddVarEqualityEqualityClosureBoundSound allowed equation) :
+    ∃ run : HELiveMergeCertified trace allowed seed (Bindings.empty.addEquality left right),
+      run.after = after := by
+  let merge : MergeRel seed (Bindings.empty.addEquality left right) after :=
+    .mk .nil (.cons equation .nil)
+  exact certifyLiveMerge merge (singletonEqualityTrace provenance merge)
+    (singletonEqualityClosure closure merge)
+
+/-- Attach agreement with the Robinson state to the same evaluated merge. -/
+private def addLiveMergeCongruence
+    {trace : List (String × Metta.Atom)} {allowed : List (String × String)}
+    {seed right : Bindings} {subst : Metta.Subst}
+    (run : HELiveMergeCertified trace allowed seed right)
+    (agreement : LeaBindingCongruence run.after (Metta.Bindings.ofSubst subst)) :
+    HELiveMergeCongruentCertified trace allowed seed right subst :=
+  ⟨run.after, run.mergeFuel, run.merge_mem, run.traceSound, run.equalitySound, agreement⟩
+
+example :
+    ∃ run : HELiveMergeCertified [] [("x", "y")] Bindings.empty
+        (Bindings.empty.addEquality "x" "y"),
+      run.after = Bindings.empty.addEquality "x" "y" := by
+  have consistent : Bindings.valuesConsistent
+      ((Bindings.empty.addEquality "x" "y").classValues "x") = true := by decide
+  have edge : (EqualityClosure.edgeGraph [("x", "y")]).Adj "x" "y" := by
+    simp [EqualityClosure.edgeGraph_adj_iff]
+  exact certifyLiveEquality (.consistent consistent)
+    (.consistent (hconsistent := consistent))
+    (.consistent (hconsistent := consistent) edge.reachable)
+
+example :
+    ¬ ∃ run : HELiveMergeCertified [] [] Bindings.empty
+        (Bindings.empty.addEquality "x" "y"),
+      run.after = Bindings.empty.addEquality "x" "y" := by
+  rintro ⟨run, reached⟩
+  have bound := run.equalitySound.preserves (HEEqualityClosureBound.empty [])
+  rw [reached] at bound
+  have edge := bound.edge (left := "x") (right := "y") (by decide)
+  have eqOfWalk : ∀ {start finish : String},
+      (EqualityClosure.edgeGraph []).Walk start finish → start = finish := by
+    intro start finish walk
+    cases walk with
+    | nil => rfl
+    | cons adj _ => simp [EqualityClosure.edgeGraph_adj_iff] at adj
+  obtain ⟨walk⟩ := edge
+  exact (by decide : "x" ≠ "y") (eqOfWalk walk)
+
+
+private theorem certifySameLiveAssignment
+    {trace : List (String × Metta.Atom)} {allowed : List (String × String)}
+    {seed : Bindings} {key : String} {value first : Atom} {rest : List Atom}
+    (hclass : seed.classValues key = first :: rest)
+    (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
+    (hsame : first = value) :
+    ∃ run : HELiveMergeCertified trace allowed seed (Bindings.empty.assign key value),
+      run.after = seed :=
+  certifyLiveAssignment (.same hclass hconsistent hsame)
+    (.same (hclass := hclass) (hconsistent := hconsistent) (hsame := hsame))
+    (.same (hclass := hclass) (hconsistent := hconsistent) (hsame := hsame))
+
 /-- A singleton fresh-assignment merge has a local certificate relative to
 any ambient reconciliation trace. -/
 private theorem mergeBindings_freshSingleton_traceSound
@@ -11811,37 +11348,7 @@ private theorem mergeBindings_freshSingleton_traceSound
     (hmerge : b.assign key value ∈
       mergeBindings b (Bindings.empty.assign key value) fuel) :
     MergeTraceSound certificateTrace (mergeBindings_sound hmerge) := by
-  have hrightRecord : Bindings.empty.assign key value =
-      (⟨[(key, value)], []⟩ : Bindings) := by
-    simp [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup]
-  let hadd : AddVarBindingRel b key value (b.assign key value) :=
-    AddVarBindingRel.fresh hclass
-  let hassignments : MergeAssignsRel b [(key, value)]
-      (b.assign key value) :=
-    MergeAssignsRel.cons hadd
-      (MergeAssignsRel.nil (acc := b.assign key value))
-  let hequalities : MergeEqsRel (b.assign key value) []
-      (b.assign key value) :=
-    MergeEqsRel.nil (acc := b.assign key value)
-  let hrel : MergeRel b ⟨[(key, value)], []⟩
-      (b.assign key value) := MergeRel.mk hassignments hequalities
-  have hsound : MergeTraceSound certificateTrace hrel := by
-    apply MergeTraceSound.mk
-    · exact MergeAssignsTraceSound.cons
-        (AddVarBindingTraceSound.fresh (hclass := hclass))
-        MergeAssignsTraceSound.nil
-    · exact MergeEqsTraceSound.nil
-  obtain ⟨hrelActual, hsoundActual⟩ :
-      ∃ hrelActual : MergeRel b (Bindings.empty.assign key value)
-          (b.assign key value),
-        MergeTraceSound certificateTrace hrelActual := by
-    simpa only [hrightRecord] using
-      (show ∃ hrelRaw : MergeRel b ⟨[(key, value)], []⟩
-          (b.assign key value),
-        MergeTraceSound certificateTrace hrelRaw from ⟨hrel, hsound⟩)
-  simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrelActual]
-    using hsoundActual
+  exact singletonAssignmentTrace (.fresh (hclass := hclass)) (mergeBindings_sound hmerge)
 
 /-- A singleton consistent-equality merge likewise has a local certificate
 relative to any ambient reconciliation trace. -/
@@ -11853,37 +11360,7 @@ private theorem mergeBindings_consistentSingleton_traceSound
     (hmerge : b.addEquality left right ∈
       mergeBindings b (Bindings.empty.addEquality left right) fuel) :
     MergeTraceSound certificateTrace (mergeBindings_sound hmerge) := by
-  have hrightRecord : Bindings.empty.addEquality left right =
-      (⟨[], [(left, right)]⟩ : Bindings) := by
-    simp [Bindings.empty, Bindings.addEquality]
-  let hadd : AddVarEqualityRel b left right
-      (b.addEquality left right) :=
-    AddVarEqualityRel.consistent hconsistent
-  let hassignments : MergeAssignsRel b [] b :=
-    MergeAssignsRel.nil (acc := b)
-  let hequalities : MergeEqsRel b [(left, right)]
-      (b.addEquality left right) :=
-    MergeEqsRel.cons hadd
-      (MergeEqsRel.nil (acc := b.addEquality left right))
-  let hrel : MergeRel b ⟨[], [(left, right)]⟩
-      (b.addEquality left right) := MergeRel.mk hassignments hequalities
-  have hsound : MergeTraceSound certificateTrace hrel := by
-    apply MergeTraceSound.mk
-    · exact MergeAssignsTraceSound.nil
-    · exact MergeEqsTraceSound.cons
-        (AddVarEqualityTraceSound.consistent
-          (hconsistent := hconsistent))
-        MergeEqsTraceSound.nil
-  obtain ⟨hrelActual, hsoundActual⟩ :
-      ∃ hrelActual : MergeRel b (Bindings.empty.addEquality left right)
-          (b.addEquality left right),
-        MergeTraceSound certificateTrace hrelActual := by
-    simpa only [hrightRecord] using
-      (show ∃ hrelRaw : MergeRel b ⟨[], [(left, right)]⟩
-          (b.addEquality left right),
-        MergeTraceSound certificateTrace hrelRaw from ⟨hrel, hsound⟩)
-  simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrelActual]
-    using hsoundActual
+  exact singletonEqualityTrace (.consistent (hconsistent := hconsistent)) (mergeBindings_sound hmerge)
 
 /-- The fresh singleton merge also has the equality-closure certificate for
 every allowed graph: assigning a non-variable introduces no alias edge. -/
@@ -11895,39 +11372,7 @@ private theorem mergeBindings_freshSingleton_equalityClosureBoundSound
       mergeBindings b (Bindings.empty.assign key value) fuel) :
     MergeEqualityClosureBoundSound allowed
       (mergeBindings_sound hmerge) := by
-  have hrightRecord : Bindings.empty.assign key value =
-      (⟨[(key, value)], []⟩ : Bindings) := by
-    simp [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup]
-  let hadd : AddVarBindingRel b key value (b.assign key value) :=
-    AddVarBindingRel.fresh hclass
-  let hassignments : MergeAssignsRel b [(key, value)]
-      (b.assign key value) :=
-    MergeAssignsRel.cons hadd
-      (MergeAssignsRel.nil (acc := b.assign key value))
-  let hequalities : MergeEqsRel (b.assign key value) []
-      (b.assign key value) :=
-    MergeEqsRel.nil (acc := b.assign key value)
-  let hrel : MergeRel b ⟨[(key, value)], []⟩
-      (b.assign key value) := MergeRel.mk hassignments hequalities
-  have hsound : MergeEqualityClosureBoundSound allowed hrel := by
-    apply MergeEqualityClosureBoundSound.mk
-    · exact MergeAssignsEqualityClosureBoundSound.cons
-        (AddVarBindingEqualityClosureBoundSound.fresh
-          (hclass := hclass))
-        MergeAssignsEqualityClosureBoundSound.nil
-    · exact MergeEqsEqualityClosureBoundSound.nil
-  obtain ⟨hrelActual, hsoundActual⟩ :
-      ∃ hrelActual : MergeRel b (Bindings.empty.assign key value)
-          (b.assign key value),
-        MergeEqualityClosureBoundSound allowed hrelActual := by
-    simpa only [hrightRecord] using
-      (show ∃ hrelRaw : MergeRel b ⟨[(key, value)], []⟩
-          (b.assign key value),
-        MergeEqualityClosureBoundSound allowed hrelRaw from
-          ⟨hrel, hsound⟩)
-  simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrelActual]
-    using hsoundActual
+  exact singletonAssignmentClosure (.fresh (hclass := hclass)) (mergeBindings_sound hmerge)
 
 /-- A consistent singleton alias merge has the corresponding local equality
 certificate whenever the requested connection is already reachable in the
@@ -11943,39 +11388,7 @@ private theorem mergeBindings_consistentSingleton_equalityClosureBoundSound
       mergeBindings b (Bindings.empty.addEquality left right) fuel) :
     MergeEqualityClosureBoundSound allowed
       (mergeBindings_sound hmerge) := by
-  have hrightRecord : Bindings.empty.addEquality left right =
-      (⟨[], [(left, right)]⟩ : Bindings) := by
-    simp [Bindings.empty, Bindings.addEquality]
-  let hadd : AddVarEqualityRel b left right
-      (b.addEquality left right) :=
-    AddVarEqualityRel.consistent hconsistent
-  let hassignments : MergeAssignsRel b [] b :=
-    MergeAssignsRel.nil (acc := b)
-  let hequalities : MergeEqsRel b [(left, right)]
-      (b.addEquality left right) :=
-    MergeEqsRel.cons hadd
-      (MergeEqsRel.nil (acc := b.addEquality left right))
-  let hrel : MergeRel b ⟨[], [(left, right)]⟩
-      (b.addEquality left right) := MergeRel.mk hassignments hequalities
-  have hsound : MergeEqualityClosureBoundSound allowed hrel := by
-    apply MergeEqualityClosureBoundSound.mk
-    · exact MergeAssignsEqualityClosureBoundSound.nil
-    · exact MergeEqsEqualityClosureBoundSound.cons
-        (AddVarEqualityEqualityClosureBoundSound.consistent
-          (hconsistent := hconsistent) hallowed)
-        MergeEqsEqualityClosureBoundSound.nil
-  obtain ⟨hrelActual, hsoundActual⟩ :
-      ∃ hrelActual : MergeRel b
-          (Bindings.empty.addEquality left right)
-          (b.addEquality left right),
-        MergeEqualityClosureBoundSound allowed hrelActual := by
-    simpa only [hrightRecord] using
-      (show ∃ hrelRaw : MergeRel b ⟨[], [(left, right)]⟩
-          (b.addEquality left right),
-        MergeEqualityClosureBoundSound allowed hrelRaw from
-          ⟨hrel, hsound⟩)
-  simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrelActual]
-    using hsoundActual
+  exact singletonEqualityClosure (.consistent (hconsistent := hconsistent) hallowed) (mergeBindings_sound hmerge)
 
 /-- Operational fresh-assignment singleton merge, retaining exactly the two
 derivation-local certificates and no cross-engine presentation claim. -/
@@ -12011,50 +11424,9 @@ theorem HELiveMergeCertified.exists_sameAssignment
     (hsame : first = value) :
     Nonempty (HELiveMergeCertified trace allowed seed
       (Bindings.empty.assign key value)) := by
-  let hadd : AddVarBindingRel seed key value seed :=
-    AddVarBindingRel.same hclass hconsistent hsame
-  let hassignments : MergeAssignsRel seed [(key, value)] seed :=
-    MergeAssignsRel.cons hadd (MergeAssignsRel.nil (acc := seed))
-  let hraw : MergeRel seed (⟨[(key, value)], []⟩ : Bindings) seed :=
-    MergeRel.mk hassignments (MergeEqsRel.nil (acc := seed))
-  have hright : Bindings.empty.assign key value =
-      (⟨[(key, value)], []⟩ : Bindings) := by
-    simp [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup]
-  have hrel : MergeRel seed (Bindings.empty.assign key value) seed := by
-    simpa only [hright] using hraw
-  let hrawTrace : MergeTraceSound trace hraw :=
-    MergeTraceSound.mk
-      (MergeAssignsTraceSound.cons
-        (AddVarBindingTraceSound.same
-          (hclass := hclass) (hconsistent := hconsistent) (hsame := hsame))
-        MergeAssignsTraceSound.nil)
-      MergeEqsTraceSound.nil
-  let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-    MergeEqualityClosureBoundSound.mk
-      (MergeAssignsEqualityClosureBoundSound.cons
-        (AddVarBindingEqualityClosureBoundSound.same
-          (hclass := hclass) (hconsistent := hconsistent) (hsame := hsame))
-        MergeAssignsEqualityClosureBoundSound.nil)
-      MergeEqsEqualityClosureBoundSound.nil
-  have htrace : MergeTraceSound trace hrel := by
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawTrace
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
-  exact ⟨{
-    after := seed
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        hbound
-  }⟩
+  obtain ⟨run, _⟩ := certifySameLiveAssignment
+    (trace := trace) (allowed := allowed) hclass hconsistent hsame
+  exact ⟨run⟩
 
 /-- Operational consistent singleton equality merge. -/
 theorem HELiveMergeCertified.exists_consistentEquality
@@ -12101,7 +11473,7 @@ theorem HELiveMergeCongruentCertified.exists_freshAssignment
       (Metta.Bindings.ofSubst beforeSubst) key = none)
     (hresult : Metta.Bindings.ofSubst resultSubst =
       Metta.Bindings.addValRaw (Metta.Bindings.ofSubst beforeSubst)
-        key (toLeaTTaAtom value)) :
+        key (encodeModelAtom value)) :
     Nonempty (HELiveMergeCongruentCertified trace allowed seed
       (Bindings.empty.assign key value) resultSubst) := by
   have hmerge : seed.assign key value ∈
@@ -12141,53 +11513,12 @@ theorem HELiveMergeCongruentCertified.exists_sameAssignment
       Metta.Bindings.ofSubst beforeSubst) :
     Nonempty (HELiveMergeCongruentCertified trace allowed seed
       (Bindings.empty.assign key value) resultSubst) := by
-  let hadd : AddVarBindingRel seed key value seed :=
-    AddVarBindingRel.same hclass hconsistent hsame
-  let hassignments : MergeAssignsRel seed [(key, value)] seed :=
-    MergeAssignsRel.cons hadd (MergeAssignsRel.nil (acc := seed))
-  let hequalities : MergeEqsRel seed [] seed :=
-    MergeEqsRel.nil (acc := seed)
-  let hraw : MergeRel seed (⟨[(key, value)], []⟩ : Bindings) seed :=
-    MergeRel.mk hassignments hequalities
-  have hrel : MergeRel seed (Bindings.empty.assign key value) seed := by
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup] using hraw
-  let haddTrace : AddVarBindingTraceSound trace hadd :=
-    AddVarBindingTraceSound.same
-      (hclass := hclass) (hconsistent := hconsistent) (hsame := hsame)
-  let hrawTrace : MergeTraceSound trace hraw :=
-    MergeTraceSound.mk
-      (MergeAssignsTraceSound.cons haddTrace MergeAssignsTraceSound.nil)
-      MergeEqsTraceSound.nil
-  have htrace : MergeTraceSound trace hrel := by
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawTrace
-  let haddBound : AddVarBindingEqualityClosureBoundSound allowed hadd :=
-    AddVarBindingEqualityClosureBoundSound.same
-      (hclass := hclass) (hconsistent := hconsistent) (hsame := hsame)
-  let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-    MergeEqualityClosureBoundSound.mk
-      (MergeAssignsEqualityClosureBoundSound.cons haddBound
-        MergeAssignsEqualityClosureBoundSound.nil)
-      MergeEqsEqualityClosureBoundSound.nil
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
-  exact ⟨{
-    after := seed
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        hbound
-    congruence := by
-      rw [hresult]
-      exact hseed
-  }⟩
+  obtain ⟨run, reached⟩ := certifySameLiveAssignment
+    (trace := trace) (allowed := allowed) hclass hconsistent hsame
+  have congruence : LeaBindingCongruence run.after (Metta.Bindings.ofSubst resultSubst) := by
+    rw [reached, hresult]
+    exact hseed
+  exact ⟨addLiveMergeCongruence run congruence⟩
 
 /-- Consistent insertion of one variable equality into a live accumulator.
 The HE and repaired-LeaTTa records retain opposite raw edge orientations, so
@@ -12291,82 +11622,6 @@ theorem HELiveMergeCongruentCertified.exists_reflexiveEquality
   · rw [EqualityClosure.mem_eqClass_iff_reachable]
   · exact .rfl
 
-/-- Close one recursive `addVarBinding` value-conflict branch.  The inner
-atom matcher and its live merge are retained verbatim; this theorem only
-wraps them in the enclosing singleton-assignment fold selected by HE. -/
-theorem HELiveMatchMergeCongruentCertified.toAssignmentConflictMerge
-    {trace : List (String × Metta.Atom)}
-    {allowed : List (String × String)} {seed : Bindings}
-    {subst : Metta.Subst} {key : String} {value first : Atom}
-    {rest : List Atom}
-    (h : HELiveMatchMergeCongruentCertified
-      trace allowed first value seed subst)
-    (hclass : seed.classValues key = first :: rest)
-    (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
-    (hdifferent : first ≠ value) :
-    Nonempty (HELiveMergeCongruentCertified trace allowed seed
-      (Bindings.empty.assign key value) subst) := by
-  let hmatch : DeclMatchSpec.MatchRel first value h.matched :=
-    DeclMatchSpec.matchAtoms_sound h.match_mem
-  let hrecursive : MergeRel seed h.matched h.after :=
-    mergeBindings_sound h.merge_mem
-  let hadd : AddVarBindingRel seed key value h.after :=
-    AddVarBindingRel.conflict hclass hconsistent hdifferent
-      hmatch hrecursive
-  let hassignments : MergeAssignsRel seed [(key, value)] h.after :=
-    MergeAssignsRel.cons hadd (MergeAssignsRel.nil (acc := h.after))
-  let hequalities : MergeEqsRel h.after [] h.after :=
-    MergeEqsRel.nil (acc := h.after)
-  let hraw : MergeRel seed (⟨[(key, value)], []⟩ : Bindings) h.after :=
-    MergeRel.mk hassignments hequalities
-  have hright : Bindings.empty.assign key value =
-      (⟨[(key, value)], []⟩ : Bindings) := by
-    simp [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup]
-  have hrel : MergeRel seed (Bindings.empty.assign key value) h.after := by
-    simpa only [hright] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarBindingTraceSound trace hadd :=
-      AddVarBindingTraceSound.conflict
-        (hclass := hclass) (hconsistent := hconsistent)
-        (hdifferent := hdifferent) (hmatch := hmatch)
-        (hmerge := hrecursive) h.matchedAssignmentsSound h.mergeTraceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk
-        (MergeAssignsTraceSound.cons haddSound
-          MergeAssignsTraceSound.nil)
-        MergeEqsTraceSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    let haddBound : AddVarBindingEqualityClosureBoundSound allowed hadd :=
-      AddVarBindingEqualityClosureBoundSound.conflict
-        (hclass := hclass) (hconsistent := hconsistent)
-        (hdifferent := hdifferent) (hmatch := hmatch)
-        (hmerge := hrecursive)
-        h.matchEqualityClosureBoundSound.bound
-        h.mergeEqualityClosureBoundSound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        (MergeAssignsEqualityClosureBoundSound.cons haddBound
-          MergeAssignsEqualityClosureBoundSound.nil)
-        MergeEqsEqualityClosureBoundSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
-  exact ⟨{
-    after := h.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        hbound
-    congruence := h.congruence
-  }⟩
-
 /-- Operational core of the assignment-conflict wrapper.  It retains the
 original recursive matcher and live merge certificates but makes no semantic
 claim about the resulting accumulator. -/
@@ -12389,58 +11644,38 @@ theorem HELiveMatchMergeCertified.toAssignmentConflictMerge
   let hadd : AddVarBindingRel seed key value h.after :=
     AddVarBindingRel.conflict hclass hconsistent hdifferent
       hmatch hrecursive
-  let hassignments : MergeAssignsRel seed [(key, value)] h.after :=
-    MergeAssignsRel.cons hadd (MergeAssignsRel.nil (acc := h.after))
-  let hequalities : MergeEqsRel h.after [] h.after :=
-    MergeEqsRel.nil (acc := h.after)
-  let hraw : MergeRel seed (⟨[(key, value)], []⟩ : Bindings) h.after :=
-    MergeRel.mk hassignments hequalities
-  have hright : Bindings.empty.assign key value =
-      (⟨[(key, value)], []⟩ : Bindings) := by
-    simp [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup]
-  have hrel : MergeRel seed (Bindings.empty.assign key value) h.after := by
-    simpa only [hright] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarBindingTraceSound trace hadd :=
-      AddVarBindingTraceSound.conflict
-        (hclass := hclass) (hconsistent := hconsistent)
-        (hdifferent := hdifferent) (hmatch := hmatch)
-        (hmerge := hrecursive) h.matchedAssignmentsSound h.mergeTraceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk
-        (MergeAssignsTraceSound.cons haddSound
-          MergeAssignsTraceSound.nil)
-        MergeEqsTraceSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    let haddBound : AddVarBindingEqualityClosureBoundSound allowed hadd :=
-      AddVarBindingEqualityClosureBoundSound.conflict
-        (hclass := hclass) (hconsistent := hconsistent)
-        (hdifferent := hdifferent) (hmatch := hmatch)
-        (hmerge := hrecursive)
-        h.matchEqualityClosureBoundSound.bound
-        h.mergeEqualityClosureBoundSound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        (MergeAssignsEqualityClosureBoundSound.cons haddBound
-          MergeAssignsEqualityClosureBoundSound.nil)
-        MergeEqsEqualityClosureBoundSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
-  exact ⟨{
-    after := h.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        hbound
-  }, rfl⟩
+  let provenance : AddVarBindingTraceSound trace hadd :=
+    AddVarBindingTraceSound.conflict
+      (hclass := hclass) (hconsistent := hconsistent)
+      (hdifferent := hdifferent) (hmatch := hmatch)
+      (hmerge := hrecursive) h.matchedAssignmentsSound h.mergeTraceSound
+  let closure : AddVarBindingEqualityClosureBoundSound allowed hadd :=
+    AddVarBindingEqualityClosureBoundSound.conflict
+      (hclass := hclass) (hconsistent := hconsistent)
+      (hdifferent := hdifferent) (hmatch := hmatch)
+      (hmerge := hrecursive)
+      h.matchEqualityClosureBoundSound.bound
+      h.mergeEqualityClosureBoundSound
+  exact certifyLiveAssignment hadd provenance closure
+
+/-- Close one recursive `addVarBinding` value-conflict branch.  The inner
+atom matcher and its live merge are retained verbatim; this theorem only
+wraps them in the enclosing singleton-assignment fold selected by HE. -/
+theorem HELiveMatchMergeCongruentCertified.toAssignmentConflictMerge
+    {trace : List (String × Metta.Atom)}
+    {allowed : List (String × String)} {seed : Bindings}
+    {subst : Metta.Subst} {key : String} {value first : Atom}
+    {rest : List Atom}
+    (h : HELiveMatchMergeCongruentCertified
+      trace allowed first value seed subst)
+    (hclass : seed.classValues key = first :: rest)
+    (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
+    (hdifferent : first ≠ value) :
+    Nonempty (HELiveMergeCongruentCertified trace allowed seed
+      (Bindings.empty.assign key value) subst) := by
+  obtain ⟨run, reached⟩ := h.toSolutionCertified.toHELiveMatchMergeCertified
+    |>.toAssignmentConflictMerge hclass hconsistent hdifferent
+  exact ⟨addLiveMergeCongruence run (reached.symm ▸ h.congruence)⟩
 
 /-- Attach the independently transported solution theory to the operational
 assignment-conflict wrapper. -/
@@ -12486,135 +11721,23 @@ theorem HELiveMatchMergeCoreResidualCertified.toAssignmentConflictMergeLive
   let hadd : AddVarBindingRel seed key value h.liveMerge.after :=
     AddVarBindingRel.conflict hclass hconsistent hdifferent
       h.matcher.matchRel (mergeBindings_sound h.liveMerge.merge_mem)
-  let hassignments : MergeAssignsRel seed [(key, value)]
-      h.liveMerge.after :=
-    MergeAssignsRel.cons hadd
-      (MergeAssignsRel.nil (acc := h.liveMerge.after))
-  let hraw : MergeRel seed (⟨[(key, value)], []⟩ : Bindings)
-      h.liveMerge.after :=
-    MergeRel.mk hassignments
-      (MergeEqsRel.nil (acc := h.liveMerge.after))
-  have hright : Bindings.empty.assign key value =
-      (⟨[(key, value)], []⟩ : Bindings) := by
-    simp [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup]
-  have hrel : MergeRel seed (Bindings.empty.assign key value)
-      h.liveMerge.after := by
-    simpa only [hright] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarBindingTraceSound trace hadd :=
-      AddVarBindingTraceSound.conflictLive
-        (hclass := hclass) (hconsistent := hconsistent)
-        (hdifferent := hdifferent) (hmatch := h.matcher.matchRel)
-        (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
-        h.afterAssignmentsSound h.liveMerge.traceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk
-        (MergeAssignsTraceSound.cons haddSound
-          MergeAssignsTraceSound.nil)
-        MergeEqsTraceSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    let haddBound : AddVarBindingEqualityClosureBoundSound allowed hadd :=
-      AddVarBindingEqualityClosureBoundSound.conflict
-        (hclass := hclass) (hconsistent := hconsistent)
-        (hdifferent := hdifferent) (hmatch := h.matcher.matchRel)
-        (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
-        h.matcher.equalitySound.bound h.liveMerge.equalitySound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        (MergeAssignsEqualityClosureBoundSound.cons haddBound
-          MergeAssignsEqualityClosureBoundSound.nil)
-        MergeEqsEqualityClosureBoundSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
+  let provenance : AddVarBindingTraceSound trace hadd :=
+    AddVarBindingTraceSound.conflictLive
+      (hclass := hclass) (hconsistent := hconsistent)
+      (hdifferent := hdifferent) (hmatch := h.matcher.matchRel)
+      (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
+      h.afterAssignmentsSound h.liveMerge.traceSound
+  let closure : AddVarBindingEqualityClosureBoundSound allowed hadd :=
+    AddVarBindingEqualityClosureBoundSound.conflict
+      (hclass := hclass) (hconsistent := hconsistent)
+      (hdifferent := hdifferent) (hmatch := h.matcher.matchRel)
+      (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
+      h.matcher.equalitySound.bound h.liveMerge.equalitySound
+  obtain ⟨run, reached⟩ := certifyLiveAssignment hadd provenance closure
   exact ⟨{
-    after := h.liveMerge.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel]
-        using htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel]
-        using hbound
-    solutions := h.solutions
-  }, rfl⟩
-
-/-- Close the inconsistent-class `addVarBinding` branch.  As required by the
-HE datatype, the pointwise matcher starts from empty and its complete result
-is merged separately into the live seed; no seeded-list factorization is
-used. -/
-theorem HELiveListMatchMergeCongruentCertified.toAssignmentReconcileMerge
-    {trace : List (String × Metta.Atom)}
-    {allowed : List (String × String)} {seed : Bindings}
-    {subst : Metta.Subst} {key : String} {value first : Atom}
-    {rest : List Atom}
-    (h : HELiveListMatchMergeCongruentCertified trace allowed
-      (List.replicate (rest.length + 1) first) (rest ++ [value])
-      seed subst)
-    (hclass : seed.classValues key = first :: rest)
-    (hinconsistent : Bindings.valuesConsistent (first :: rest) = false) :
-    Nonempty (HELiveMergeCongruentCertified trace allowed seed
-      (Bindings.empty.assign key value) subst) := by
-  let hrecursive : MergeRel seed h.matched h.after :=
-    mergeBindings_sound h.merge_mem
-  let hadd : AddVarBindingRel seed key value h.after :=
-    AddVarBindingRel.reconcile hclass hinconsistent
-      h.matchRel hrecursive
-  let hassignments : MergeAssignsRel seed [(key, value)] h.after :=
-    MergeAssignsRel.cons hadd (MergeAssignsRel.nil (acc := h.after))
-  let hequalities : MergeEqsRel h.after [] h.after :=
-    MergeEqsRel.nil (acc := h.after)
-  let hraw : MergeRel seed (⟨[(key, value)], []⟩ : Bindings) h.after :=
-    MergeRel.mk hassignments hequalities
-  have hrel : MergeRel seed (Bindings.empty.assign key value) h.after := by
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarBindingTraceSound trace hadd :=
-      AddVarBindingTraceSound.reconcile
-        (hclass := hclass) (hinconsistent := hinconsistent)
-        (hmatch := h.matchRel) (hmerge := hrecursive)
-        h.matchedAssignmentsSound h.mergeTraceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk
-        (MergeAssignsTraceSound.cons haddSound
-          MergeAssignsTraceSound.nil)
-        MergeEqsTraceSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    have hmatchedBound : HEEqualityClosureBound h.matched allowed :=
-      h.matchEqualityClosureBoundSound.preserves
-        (HEEqualityClosureBound.empty allowed)
-    let haddBound : AddVarBindingEqualityClosureBoundSound allowed hadd :=
-      AddVarBindingEqualityClosureBoundSound.reconcile
-        (hclass := hclass) (hinconsistent := hinconsistent)
-        (hmatch := h.matchRel) (hmerge := hrecursive)
-        hmatchedBound h.mergeEqualityClosureBoundSound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        (MergeAssignsEqualityClosureBoundSound.cons haddBound
-          MergeAssignsEqualityClosureBoundSound.nil)
-        MergeEqsEqualityClosureBoundSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
-  exact ⟨{
-    after := h.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        hbound
-    congruence := h.congruence
-  }⟩
+    toHELiveMergeCertified := run
+    solutions := reached.symm ▸ h.solutions
+  }, reached⟩
 
 /-- Operational core of the inconsistent-class assignment wrapper. -/
 theorem HELiveListMatchMergeCertified.toAssignmentReconcileMerge
@@ -12633,56 +11756,40 @@ theorem HELiveListMatchMergeCertified.toAssignmentReconcileMerge
   let hadd : AddVarBindingRel seed key value h.after :=
     AddVarBindingRel.reconcile hclass hinconsistent
       h.matchRel hrecursive
-  let hassignments : MergeAssignsRel seed [(key, value)] h.after :=
-    MergeAssignsRel.cons hadd (MergeAssignsRel.nil (acc := h.after))
-  let hequalities : MergeEqsRel h.after [] h.after :=
-    MergeEqsRel.nil (acc := h.after)
-  let hraw : MergeRel seed (⟨[(key, value)], []⟩ : Bindings) h.after :=
-    MergeRel.mk hassignments hequalities
-  have hrel : MergeRel seed (Bindings.empty.assign key value) h.after := by
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarBindingTraceSound trace hadd :=
-      AddVarBindingTraceSound.reconcile
-        (hclass := hclass) (hinconsistent := hinconsistent)
-        (hmatch := h.matchRel) (hmerge := hrecursive)
-        h.matchedAssignmentsSound h.mergeTraceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk
-        (MergeAssignsTraceSound.cons haddSound
-          MergeAssignsTraceSound.nil)
-        MergeEqsTraceSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    have hmatchedBound : HEEqualityClosureBound h.matched allowed :=
-      h.matchEqualityClosureBoundSound.preserves
-        (HEEqualityClosureBound.empty allowed)
-    let haddBound : AddVarBindingEqualityClosureBoundSound allowed hadd :=
-      AddVarBindingEqualityClosureBoundSound.reconcile
-        (hclass := hclass) (hinconsistent := hinconsistent)
-        (hmatch := h.matchRel) (hmerge := hrecursive)
-        hmatchedBound h.mergeEqualityClosureBoundSound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        (MergeAssignsEqualityClosureBoundSound.cons haddBound
-          MergeAssignsEqualityClosureBoundSound.nil)
-        MergeEqsEqualityClosureBoundSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
-  exact ⟨{
-    after := h.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        hbound
-  }, rfl⟩
+  have hmatchedBound : HEEqualityClosureBound h.matched allowed :=
+    h.matchEqualityClosureBoundSound.preserves
+      (HEEqualityClosureBound.empty allowed)
+  let provenance : AddVarBindingTraceSound trace hadd :=
+    AddVarBindingTraceSound.reconcile
+      (hclass := hclass) (hinconsistent := hinconsistent)
+      (hmatch := h.matchRel) (hmerge := hrecursive)
+      h.matchedAssignmentsSound h.mergeTraceSound
+  let closure : AddVarBindingEqualityClosureBoundSound allowed hadd :=
+    AddVarBindingEqualityClosureBoundSound.reconcile
+      (hclass := hclass) (hinconsistent := hinconsistent)
+      (hmatch := h.matchRel) (hmerge := hrecursive)
+      hmatchedBound h.mergeEqualityClosureBoundSound
+  exact certifyLiveAssignment hadd provenance closure
+
+/-- Close the inconsistent-class `addVarBinding` branch.  As required by the
+HE datatype, the pointwise matcher starts from empty and its complete result
+is merged separately into the live seed; no seeded-list factorization is
+used. -/
+theorem HELiveListMatchMergeCongruentCertified.toAssignmentReconcileMerge
+    {trace : List (String × Metta.Atom)}
+    {allowed : List (String × String)} {seed : Bindings}
+    {subst : Metta.Subst} {key : String} {value first : Atom}
+    {rest : List Atom}
+    (h : HELiveListMatchMergeCongruentCertified trace allowed
+      (List.replicate (rest.length + 1) first) (rest ++ [value])
+      seed subst)
+    (hclass : seed.classValues key = first :: rest)
+    (hinconsistent : Bindings.valuesConsistent (first :: rest) = false) :
+    Nonempty (HELiveMergeCongruentCertified trace allowed seed
+      (Bindings.empty.assign key value) subst) := by
+  obtain ⟨run, reached⟩ := h.toSolutionCertified.toHELiveListMatchMergeCertified
+    |>.toAssignmentReconcileMerge hclass hinconsistent
+  exact ⟨addLiveMergeCongruence run (reached.symm ▸ h.congruence)⟩
 
 /-- Attach solution theory to the inconsistent-class assignment wrapper. -/
 theorem HELiveListMatchMergeSolutionCertified.toAssignmentReconcileMerge
@@ -12726,131 +11833,25 @@ theorem HELiveListMatchMergeCoreResidualCertified.toAssignmentReconcileMergeLive
   let hadd : AddVarBindingRel seed key value h.liveMerge.after :=
     AddVarBindingRel.reconcile hclass hinconsistent
       h.matcher.matchRel (mergeBindings_sound h.liveMerge.merge_mem)
-  let hassignments : MergeAssignsRel seed [(key, value)]
-      h.liveMerge.after :=
-    MergeAssignsRel.cons hadd
-      (MergeAssignsRel.nil (acc := h.liveMerge.after))
-  let hraw : MergeRel seed (⟨[(key, value)], []⟩ : Bindings)
-      h.liveMerge.after :=
-    MergeRel.mk hassignments
-      (MergeEqsRel.nil (acc := h.liveMerge.after))
-  have hrel : MergeRel seed (Bindings.empty.assign key value)
-      h.liveMerge.after := by
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarBindingTraceSound trace hadd :=
-      AddVarBindingTraceSound.reconcileLive
-        (hclass := hclass) (hinconsistent := hinconsistent)
-        (hmatch := h.matcher.matchRel)
-        (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
-        h.afterAssignmentsSound h.liveMerge.traceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk
-        (MergeAssignsTraceSound.cons haddSound
-          MergeAssignsTraceSound.nil)
-        MergeEqsTraceSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    let haddBound : AddVarBindingEqualityClosureBoundSound allowed hadd :=
-      AddVarBindingEqualityClosureBoundSound.reconcile
-        (hclass := hclass) (hinconsistent := hinconsistent)
-        (hmatch := h.matcher.matchRel)
-        (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
-        (h.matcher.equalitySound.preserves
-          (HEEqualityClosureBound.empty allowed))
-        h.liveMerge.equalitySound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        (MergeAssignsEqualityClosureBoundSound.cons haddBound
-          MergeAssignsEqualityClosureBoundSound.nil)
-        MergeEqsEqualityClosureBoundSound.nil
-    simpa [Bindings.empty, Bindings.assign, Bindings.isBound,
-      Bindings.lookup, Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
+  let provenance : AddVarBindingTraceSound trace hadd :=
+    AddVarBindingTraceSound.reconcileLive
+      (hclass := hclass) (hinconsistent := hinconsistent)
+      (hmatch := h.matcher.matchRel)
+      (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
+      h.afterAssignmentsSound h.liveMerge.traceSound
+  let closure : AddVarBindingEqualityClosureBoundSound allowed hadd :=
+    AddVarBindingEqualityClosureBoundSound.reconcile
+      (hclass := hclass) (hinconsistent := hinconsistent)
+      (hmatch := h.matcher.matchRel)
+      (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
+      (h.matcher.equalitySound.preserves
+        (HEEqualityClosureBound.empty allowed))
+      h.liveMerge.equalitySound
+  obtain ⟨run, reached⟩ := certifyLiveAssignment hadd provenance closure
   exact ⟨{
-    after := h.liveMerge.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel]
-        using htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel]
-        using hbound
-    solutions := h.solutions
-  }, rfl⟩
-
-/-- Close the two-value conflict branch of one live equality insertion.  The
-requested class edge is justified independently by `hallowed`; recursive
-matcher edges and value provenance come from the exact inner package. -/
-theorem HELiveMatchMergeCongruentCertified.toEqualityPairConflictMerge
-    {trace : List (String × Metta.Atom)}
-    {allowed : List (String × String)} {seed : Bindings}
-    {subst : Metta.Subst} {left right : String} {first second : Atom}
-    (h : HELiveMatchMergeCongruentCertified trace allowed first second
-      (seed.addEquality left right) subst)
-    (hvalues : (seed.addEquality left right).classValues left =
-      [first, second])
-    (hinconsistent : Bindings.valuesConsistent [first, second] = false)
-    (hallowed :
-      (EqualityClosure.edgeGraph allowed).Reachable left right) :
-    Nonempty (HELiveMergeCongruentCertified trace allowed seed
-      (Bindings.empty.addEquality left right) subst) := by
-  let hmatch : DeclMatchSpec.MatchRel first second h.matched :=
-    DeclMatchSpec.matchAtoms_sound h.match_mem
-  let hrecursive : MergeRel (seed.addEquality left right)
-      h.matched h.after := mergeBindings_sound h.merge_mem
-  let hadd : AddVarEqualityRel seed left right h.after :=
-    AddVarEqualityRel.pairConflict hvalues hinconsistent hmatch hrecursive
-  let hassignments : MergeAssignsRel seed [] seed :=
-    MergeAssignsRel.nil (acc := seed)
-  let hequalities : MergeEqsRel seed [(left, right)] h.after :=
-    MergeEqsRel.cons hadd (MergeEqsRel.nil (acc := h.after))
-  let hraw : MergeRel seed (⟨[], [(left, right)]⟩ : Bindings) h.after :=
-    MergeRel.mk hassignments hequalities
-  have hrel : MergeRel seed
-      (Bindings.empty.addEquality left right) h.after := by
-    simpa [Bindings.empty, Bindings.addEquality] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarEqualityTraceSound trace hadd :=
-      AddVarEqualityTraceSound.pairConflict
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := hmatch) (hmerge := hrecursive)
-        h.matchedAssignmentsSound h.mergeTraceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk MergeAssignsTraceSound.nil
-        (MergeEqsTraceSound.cons haddSound MergeEqsTraceSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    let haddBound : AddVarEqualityEqualityClosureBoundSound allowed hadd :=
-      AddVarEqualityEqualityClosureBoundSound.pairConflict
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := hmatch) (hmerge := hrecursive)
-        hallowed h.matchEqualityClosureBoundSound.bound
-          h.mergeEqualityClosureBoundSound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        MergeAssignsEqualityClosureBoundSound.nil
-        (MergeEqsEqualityClosureBoundSound.cons haddBound
-          MergeEqsEqualityClosureBoundSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
-  exact ⟨{
-    after := h.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        hbound
-    congruence := h.congruence
-  }⟩
+    toHELiveMergeCertified := run
+    solutions := reached.symm ▸ h.solutions
+  }, reached⟩
 
 /-- Operational core of the two-value equality-conflict wrapper. -/
 theorem HELiveMatchMergeCertified.toEqualityPairConflictMerge
@@ -12873,52 +11874,38 @@ theorem HELiveMatchMergeCertified.toEqualityPairConflictMerge
       h.matched h.after := mergeBindings_sound h.merge_mem
   let hadd : AddVarEqualityRel seed left right h.after :=
     AddVarEqualityRel.pairConflict hvalues hinconsistent hmatch hrecursive
-  let hassignments : MergeAssignsRel seed [] seed :=
-    MergeAssignsRel.nil (acc := seed)
-  let hequalities : MergeEqsRel seed [(left, right)] h.after :=
-    MergeEqsRel.cons hadd (MergeEqsRel.nil (acc := h.after))
-  let hraw : MergeRel seed (⟨[], [(left, right)]⟩ : Bindings) h.after :=
-    MergeRel.mk hassignments hequalities
-  have hrel : MergeRel seed
-      (Bindings.empty.addEquality left right) h.after := by
-    simpa [Bindings.empty, Bindings.addEquality] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarEqualityTraceSound trace hadd :=
-      AddVarEqualityTraceSound.pairConflict
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := hmatch) (hmerge := hrecursive)
-        h.matchedAssignmentsSound h.mergeTraceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk MergeAssignsTraceSound.nil
-        (MergeEqsTraceSound.cons haddSound MergeEqsTraceSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    let haddBound : AddVarEqualityEqualityClosureBoundSound allowed hadd :=
-      AddVarEqualityEqualityClosureBoundSound.pairConflict
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := hmatch) (hmerge := hrecursive)
-        hallowed h.matchEqualityClosureBoundSound.bound
-          h.mergeEqualityClosureBoundSound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        MergeAssignsEqualityClosureBoundSound.nil
-        (MergeEqsEqualityClosureBoundSound.cons haddBound
-          MergeEqsEqualityClosureBoundSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
-  exact ⟨{
-    after := h.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        hbound
-  }, rfl⟩
+  let provenance : AddVarEqualityTraceSound trace hadd :=
+    AddVarEqualityTraceSound.pairConflict
+      (hvalues := hvalues) (hinconsistent := hinconsistent)
+      (hmatch := hmatch) (hmerge := hrecursive)
+      h.matchedAssignmentsSound h.mergeTraceSound
+  let closure : AddVarEqualityEqualityClosureBoundSound allowed hadd :=
+    AddVarEqualityEqualityClosureBoundSound.pairConflict
+      (hvalues := hvalues) (hinconsistent := hinconsistent)
+      (hmatch := hmatch) (hmerge := hrecursive)
+      hallowed h.matchEqualityClosureBoundSound.bound
+        h.mergeEqualityClosureBoundSound
+  exact certifyLiveEquality hadd provenance closure
+
+/-- Close the two-value conflict branch of one live equality insertion.  The
+requested class edge is justified independently by `hallowed`; recursive
+matcher edges and value provenance come from the exact inner package. -/
+theorem HELiveMatchMergeCongruentCertified.toEqualityPairConflictMerge
+    {trace : List (String × Metta.Atom)}
+    {allowed : List (String × String)} {seed : Bindings}
+    {subst : Metta.Subst} {left right : String} {first second : Atom}
+    (h : HELiveMatchMergeCongruentCertified trace allowed first second
+      (seed.addEquality left right) subst)
+    (hvalues : (seed.addEquality left right).classValues left =
+      [first, second])
+    (hinconsistent : Bindings.valuesConsistent [first, second] = false)
+    (hallowed :
+      (EqualityClosure.edgeGraph allowed).Reachable left right) :
+    Nonempty (HELiveMergeCongruentCertified trace allowed seed
+      (Bindings.empty.addEquality left right) subst) := by
+  obtain ⟨run, reached⟩ := h.toSolutionCertified.toHELiveMatchMergeCertified
+    |>.toEqualityPairConflictMerge hvalues hinconsistent hallowed
+  exact ⟨addLiveMergeCongruence run (reached.symm ▸ h.congruence)⟩
 
 /-- Attach solution theory to the two-value equality-conflict wrapper. -/
 theorem HELiveMatchMergeSolutionCertified.toEqualityPairConflictMerge
@@ -12964,131 +11951,24 @@ theorem HELiveMatchMergeCoreResidualCertified.toEqualityPairConflictMergeLive
   let hadd : AddVarEqualityRel seed left right h.liveMerge.after :=
     AddVarEqualityRel.pairConflict hvalues hinconsistent
       h.matcher.matchRel (mergeBindings_sound h.liveMerge.merge_mem)
-  let hequalities : MergeEqsRel seed [(left, right)]
-      h.liveMerge.after :=
-    MergeEqsRel.cons hadd
-      (MergeEqsRel.nil (acc := h.liveMerge.after))
-  let hraw : MergeRel seed (⟨[], [(left, right)]⟩ : Bindings)
-      h.liveMerge.after :=
-    MergeRel.mk (MergeAssignsRel.nil (acc := seed)) hequalities
-  have hrel : MergeRel seed
-      (Bindings.empty.addEquality left right) h.liveMerge.after := by
-    simpa [Bindings.empty, Bindings.addEquality] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarEqualityTraceSound trace hadd :=
-      AddVarEqualityTraceSound.pairConflictLive
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := h.matcher.matchRel)
-        (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
-        h.afterAssignmentsSound h.liveMerge.traceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk MergeAssignsTraceSound.nil
-        (MergeEqsTraceSound.cons haddSound MergeEqsTraceSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    let haddBound : AddVarEqualityEqualityClosureBoundSound allowed hadd :=
-      AddVarEqualityEqualityClosureBoundSound.pairConflict
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := h.matcher.matchRel)
-        (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
-        hallowed h.matcher.equalitySound.bound
-        h.liveMerge.equalitySound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        MergeAssignsEqualityClosureBoundSound.nil
-        (MergeEqsEqualityClosureBoundSound.cons haddBound
-          MergeEqsEqualityClosureBoundSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
+  let provenance : AddVarEqualityTraceSound trace hadd :=
+    AddVarEqualityTraceSound.pairConflictLive
+      (hvalues := hvalues) (hinconsistent := hinconsistent)
+      (hmatch := h.matcher.matchRel)
+      (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
+      h.afterAssignmentsSound h.liveMerge.traceSound
+  let closure : AddVarEqualityEqualityClosureBoundSound allowed hadd :=
+    AddVarEqualityEqualityClosureBoundSound.pairConflict
+      (hvalues := hvalues) (hinconsistent := hinconsistent)
+      (hmatch := h.matcher.matchRel)
+      (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
+      hallowed h.matcher.equalitySound.bound
+      h.liveMerge.equalitySound
+  obtain ⟨run, reached⟩ := certifyLiveEquality hadd provenance closure
   exact ⟨{
-    after := h.liveMerge.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel]
-        using htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel]
-        using hbound
-    solutions := h.solutions
-  }, rfl⟩
-
-/-- Close the three-or-more-value conflict branch of one live equality
-insertion.  The returned list matcher is the original empty-seeded HE
-matcher and the following merge is the actual merge into the equality-bearing
-candidate. -/
-theorem HELiveListMatchMergeCongruentCertified.toEqualityClassConflictMerge
-    {trace : List (String × Metta.Atom)}
-    {allowed : List (String × String)} {seed : Bindings}
-    {subst : Metta.Subst} {left right : String}
-    {first second third : Atom} {rest : List Atom}
-    (h : HELiveListMatchMergeCongruentCertified trace allowed
-      (List.replicate (rest.length + 2) first)
-      (second :: third :: rest) (seed.addEquality left right) subst)
-    (hvalues : (seed.addEquality left right).classValues left =
-      first :: second :: third :: rest)
-    (hinconsistent : Bindings.valuesConsistent
-      (first :: second :: third :: rest) = false)
-    (hallowed :
-      (EqualityClosure.edgeGraph allowed).Reachable left right) :
-    Nonempty (HELiveMergeCongruentCertified trace allowed seed
-      (Bindings.empty.addEquality left right) subst) := by
-  let hrecursive : MergeRel (seed.addEquality left right)
-      h.matched h.after := mergeBindings_sound h.merge_mem
-  let hadd : AddVarEqualityRel seed left right h.after :=
-    AddVarEqualityRel.classConflict hvalues hinconsistent
-      h.matchRel hrecursive
-  let hassignments : MergeAssignsRel seed [] seed :=
-    MergeAssignsRel.nil (acc := seed)
-  let hequalities : MergeEqsRel seed [(left, right)] h.after :=
-    MergeEqsRel.cons hadd (MergeEqsRel.nil (acc := h.after))
-  let hraw : MergeRel seed (⟨[], [(left, right)]⟩ : Bindings) h.after :=
-    MergeRel.mk hassignments hequalities
-  have hrel : MergeRel seed
-      (Bindings.empty.addEquality left right) h.after := by
-    simpa [Bindings.empty, Bindings.addEquality] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarEqualityTraceSound trace hadd :=
-      AddVarEqualityTraceSound.classConflict
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := h.matchRel) (hmerge := hrecursive)
-        h.matchedAssignmentsSound h.mergeTraceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk MergeAssignsTraceSound.nil
-        (MergeEqsTraceSound.cons haddSound MergeEqsTraceSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    have hmatchedBound : HEEqualityClosureBound h.matched allowed :=
-      h.matchEqualityClosureBoundSound.preserves
-        (HEEqualityClosureBound.empty allowed)
-    let haddBound : AddVarEqualityEqualityClosureBoundSound allowed hadd :=
-      AddVarEqualityEqualityClosureBoundSound.classConflict
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := h.matchRel) (hmerge := hrecursive)
-        hallowed hmatchedBound h.mergeEqualityClosureBoundSound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        MergeAssignsEqualityClosureBoundSound.nil
-        (MergeEqsEqualityClosureBoundSound.cons haddBound
-          MergeEqsEqualityClosureBoundSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
-  exact ⟨{
-    after := h.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        hbound
-    congruence := h.congruence
-  }⟩
+    toHELiveMergeCertified := run
+    solutions := reached.symm ▸ h.solutions
+  }, reached⟩
 
 /-- Operational core of the three-or-more-value equality-conflict wrapper. -/
 theorem HELiveListMatchMergeCertified.toEqualityClassConflictMerge
@@ -13112,54 +11992,44 @@ theorem HELiveListMatchMergeCertified.toEqualityClassConflictMerge
   let hadd : AddVarEqualityRel seed left right h.after :=
     AddVarEqualityRel.classConflict hvalues hinconsistent
       h.matchRel hrecursive
-  let hassignments : MergeAssignsRel seed [] seed :=
-    MergeAssignsRel.nil (acc := seed)
-  let hequalities : MergeEqsRel seed [(left, right)] h.after :=
-    MergeEqsRel.cons hadd (MergeEqsRel.nil (acc := h.after))
-  let hraw : MergeRel seed (⟨[], [(left, right)]⟩ : Bindings) h.after :=
-    MergeRel.mk hassignments hequalities
-  have hrel : MergeRel seed
-      (Bindings.empty.addEquality left right) h.after := by
-    simpa [Bindings.empty, Bindings.addEquality] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarEqualityTraceSound trace hadd :=
-      AddVarEqualityTraceSound.classConflict
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := h.matchRel) (hmerge := hrecursive)
-        h.matchedAssignmentsSound h.mergeTraceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk MergeAssignsTraceSound.nil
-        (MergeEqsTraceSound.cons haddSound MergeEqsTraceSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    have hmatchedBound : HEEqualityClosureBound h.matched allowed :=
-      h.matchEqualityClosureBoundSound.preserves
-        (HEEqualityClosureBound.empty allowed)
-    let haddBound : AddVarEqualityEqualityClosureBoundSound allowed hadd :=
-      AddVarEqualityEqualityClosureBoundSound.classConflict
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := h.matchRel) (hmerge := hrecursive)
-        hallowed hmatchedBound h.mergeEqualityClosureBoundSound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        MergeAssignsEqualityClosureBoundSound.nil
-        (MergeEqsEqualityClosureBoundSound.cons haddBound
-          MergeEqsEqualityClosureBoundSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
-  exact ⟨{
-    after := h.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel] using
-        hbound
-  }, rfl⟩
+  have hmatchedBound : HEEqualityClosureBound h.matched allowed :=
+    h.matchEqualityClosureBoundSound.preserves
+      (HEEqualityClosureBound.empty allowed)
+  let provenance : AddVarEqualityTraceSound trace hadd :=
+    AddVarEqualityTraceSound.classConflict
+      (hvalues := hvalues) (hinconsistent := hinconsistent)
+      (hmatch := h.matchRel) (hmerge := hrecursive)
+      h.matchedAssignmentsSound h.mergeTraceSound
+  let closure : AddVarEqualityEqualityClosureBoundSound allowed hadd :=
+    AddVarEqualityEqualityClosureBoundSound.classConflict
+      (hvalues := hvalues) (hinconsistent := hinconsistent)
+      (hmatch := h.matchRel) (hmerge := hrecursive)
+      hallowed hmatchedBound h.mergeEqualityClosureBoundSound
+  exact certifyLiveEquality hadd provenance closure
+
+/-- Close the three-or-more-value conflict branch of one live equality
+insertion.  The returned list matcher is the original empty-seeded HE
+matcher and the following merge is the actual merge into the equality-bearing
+candidate. -/
+theorem HELiveListMatchMergeCongruentCertified.toEqualityClassConflictMerge
+    {trace : List (String × Metta.Atom)}
+    {allowed : List (String × String)} {seed : Bindings}
+    {subst : Metta.Subst} {left right : String}
+    {first second third : Atom} {rest : List Atom}
+    (h : HELiveListMatchMergeCongruentCertified trace allowed
+      (List.replicate (rest.length + 2) first)
+      (second :: third :: rest) (seed.addEquality left right) subst)
+    (hvalues : (seed.addEquality left right).classValues left =
+      first :: second :: third :: rest)
+    (hinconsistent : Bindings.valuesConsistent
+      (first :: second :: third :: rest) = false)
+    (hallowed :
+      (EqualityClosure.edgeGraph allowed).Reachable left right) :
+    Nonempty (HELiveMergeCongruentCertified trace allowed seed
+      (Bindings.empty.addEquality left right) subst) := by
+  obtain ⟨run, reached⟩ := h.toSolutionCertified.toHELiveListMatchMergeCertified
+    |>.toEqualityClassConflictMerge hvalues hinconsistent hallowed
+  exact ⟨addLiveMergeCongruence run (reached.symm ▸ h.congruence)⟩
 
 /-- Attach solution theory to the class-wide equality-conflict wrapper. -/
 theorem HELiveListMatchMergeSolutionCertified.toEqualityClassConflictMerge
@@ -13209,58 +12079,26 @@ theorem HELiveListMatchMergeCoreResidualCertified.toEqualityClassConflictMergeLi
   let hadd : AddVarEqualityRel seed left right h.liveMerge.after :=
     AddVarEqualityRel.classConflict hvalues hinconsistent
       h.matcher.matchRel (mergeBindings_sound h.liveMerge.merge_mem)
-  let hequalities : MergeEqsRel seed [(left, right)]
-      h.liveMerge.after :=
-    MergeEqsRel.cons hadd
-      (MergeEqsRel.nil (acc := h.liveMerge.after))
-  let hraw : MergeRel seed (⟨[], [(left, right)]⟩ : Bindings)
-      h.liveMerge.after :=
-    MergeRel.mk (MergeAssignsRel.nil (acc := seed)) hequalities
-  have hrel : MergeRel seed
-      (Bindings.empty.addEquality left right) h.liveMerge.after := by
-    simpa [Bindings.empty, Bindings.addEquality] using hraw
-  have htrace : MergeTraceSound trace hrel := by
-    let haddSound : AddVarEqualityTraceSound trace hadd :=
-      AddVarEqualityTraceSound.classConflictLive
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := h.matcher.matchRel)
-        (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
-        h.afterAssignmentsSound h.liveMerge.traceSound
-    let hrawSound : MergeTraceSound trace hraw :=
-      MergeTraceSound.mk MergeAssignsTraceSound.nil
-        (MergeEqsTraceSound.cons haddSound MergeEqsTraceSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawSound
-  have hbound : MergeEqualityClosureBoundSound allowed hrel := by
-    let haddBound : AddVarEqualityEqualityClosureBoundSound allowed hadd :=
-      AddVarEqualityEqualityClosureBoundSound.classConflict
-        (hvalues := hvalues) (hinconsistent := hinconsistent)
-        (hmatch := h.matcher.matchRel)
-        (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
-        hallowed
-        (h.matcher.equalitySound.preserves
-          (HEEqualityClosureBound.empty allowed))
-        h.liveMerge.equalitySound
-    let hrawBound : MergeEqualityClosureBoundSound allowed hraw :=
-      MergeEqualityClosureBoundSound.mk
-        MergeAssignsEqualityClosureBoundSound.nil
-        (MergeEqsEqualityClosureBoundSound.cons haddBound
-          MergeEqsEqualityClosureBoundSound.nil)
-    simpa [Bindings.empty, Bindings.addEquality,
-      Subsingleton.elim hraw hrel] using hrawBound
-  obtain ⟨mergeFuel, hmerge⟩ := mergeBindings_complete hrel
+  let provenance : AddVarEqualityTraceSound trace hadd :=
+    AddVarEqualityTraceSound.classConflictLive
+      (hvalues := hvalues) (hinconsistent := hinconsistent)
+      (hmatch := h.matcher.matchRel)
+      (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
+      h.afterAssignmentsSound h.liveMerge.traceSound
+  let closure : AddVarEqualityEqualityClosureBoundSound allowed hadd :=
+    AddVarEqualityEqualityClosureBoundSound.classConflict
+      (hvalues := hvalues) (hinconsistent := hinconsistent)
+      (hmatch := h.matcher.matchRel)
+      (hmerge := mergeBindings_sound h.liveMerge.merge_mem)
+      hallowed
+      (h.matcher.equalitySound.preserves
+        (HEEqualityClosureBound.empty allowed))
+      h.liveMerge.equalitySound
+  obtain ⟨run, reached⟩ := certifyLiveEquality hadd provenance closure
   exact ⟨{
-    after := h.liveMerge.after
-    mergeFuel := mergeFuel
-    merge_mem := hmerge
-    traceSound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel]
-        using htrace
-    equalitySound := by
-      simpa only [Subsingleton.elim (mergeBindings_sound hmerge) hrel]
-        using hbound
-    solutions := h.solutions
-  }, rfl⟩
+    toHELiveMergeCertified := run
+    solutions := reached.symm ▸ h.solutions
+  }, reached⟩
 
 /-- POSITIVE: a live assignment whose stored and proposed values are nested
 expressions closes through the original expression matcher and retains the
@@ -13277,16 +12115,10 @@ theorem nestedExpressionLiveAssignment_positiveOracle :
       Bindings.isBound, Bindings.lookup] using
       (DeclMatchSpec.MatchRel.varNonVar
         (v := "y") (t := .symbol "a")
-        (by simp [DeclMatchSpec.Atom.isVarB]))
+        (by simp [DeclMatchSpec.Atom.isVarB]) (by intro occurs; cases occurs))
   have hchildMerge : childMatched ∈
       mergeBindings Bindings.empty childMatched 2 := by
-    have hchildEq : childMatched =
-        Bindings.empty.assign "y" (.symbol "a") := by
-      simp [childMatched, Bindings.empty, Bindings.assign,
-        Bindings.isBound, Bindings.lookup]
-    rw [hchildEq, mergeBindings_single_assign]
-    simp [addVarBinding, Bindings.empty, Bindings.classValues,
-      Bindings.lookup]
+    decide +kernel
   let hlist : DeclMatchSpec.MatchListAccRel
       [.var "y"] [.symbol "a"] Bindings.empty childMatched :=
     DeclMatchSpec.MatchListAccRel.cons hchildMatch hchildMerge
@@ -13294,6 +12126,7 @@ theorem nestedExpressionLiveAssignment_positiveOracle :
   let hmatch : DeclMatchSpec.MatchRel
       (.expression [.var "y"]) (.expression [.symbol "a"])
       childMatched := DeclMatchSpec.MatchRel.expr hlist
+        (Spec.Match.Merge.semanticLoopFree_single_assignment (by intro occurrence; cases occurrence))
   let seed : Bindings :=
     ⟨[("x", .expression [.var "y"])], []⟩
   let after : Bindings := seed.assign "y" (.symbol "a")
@@ -13352,7 +12185,7 @@ def HELiveMatchMergeCongruentCertified.toCertifiedProgressStep
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom left, toLeaTTaAtom right)) :
+        (encodeModelAtom left, encodeModelAtom right)) :
     HECertifiedEliminationTraceProgressStep trace allowed before h.after := {
   progress := {
     left := left
@@ -13395,7 +12228,7 @@ def HELiveMatchMergeSolutionCertified.toCertifiedProgressStep
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom left, toLeaTTaAtom right)) :
+        (encodeModelAtom left, encodeModelAtom right)) :
     HECertifiedEliminationTraceProgressStep trace allowed before h.after := {
   progress := {
     left := left
@@ -13429,9 +12262,10 @@ theorem freshNonvarCertifiedProgressStep
     {key : String} {value : Atom}
     (hclass : before.classValues key = [])
     (hvalue : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace)
+    (hoccurs : ¬AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace)
     (hpending : ¬ LeaEliminationTraceEntryRealized before
-      (key, toLeaTTaAtom value))
+      (key, encodeModelAtom value))
     (hsound : LeaEliminationTraceAssignmentsSound before trace) :
     Nonempty (HECertifiedEliminationTraceProgressStep trace
       (eliminationTraceAliases trace) before
@@ -13444,7 +12278,7 @@ theorem freshNonvarCertifiedProgressStep
     | some stored =>
         simp [Bindings.isBound, hlookup] at hbound
   obtain ⟨matchFuel, hmatch⟩ := DeclMatchSpec.matchAtoms_complete
-    (DeclMatchSpec.MatchRel.varNonVar (v := key) (t := value) hvalue)
+    (DeclMatchSpec.MatchRel.varNonVar (v := key) (t := value) hvalue hoccurs)
   have hadd : before.assign key value ∈
       addVarBinding before key value 1 := by
     simp [addVarBinding, hclass]
@@ -13452,7 +12286,7 @@ theorem freshNonvarCertifiedProgressStep
       mergeBindings before (Bindings.empty.assign key value) 2 := by
     rw [mergeBindings_single_assign]
     exact hadd
-  have hleaNonvar : ∀ target, toLeaTTaAtom value ≠ .var target := by
+  have hleaNonvar : ∀ target, encodeModelAtom value ≠ .var target := by
     cases value with
     | var target => simp [DeclMatchSpec.Atom.isVarB] at hvalue
     | symbol name | grounded name | expression name =>
@@ -13463,7 +12297,7 @@ theorem freshNonvarCertifiedProgressStep
     hsound.assign_of_lookup_none hlookup
       (HELeaAtomClassRel.translation before value) hentry hleaNonvar
   have hrealized : LeaEliminationTraceEntryRealized
-      (before.assign key value) (key, toLeaTTaAtom value) := by
+      (before.assign key value) (key, encodeModelAtom value) := by
     cases value with
     | var target => simp [DeclMatchSpec.Atom.isVarB] at hvalue
     | symbol name | grounded name | expression name =>
@@ -13479,7 +12313,7 @@ theorem freshNonvarCertifiedProgressStep
     mergeFuel := 2
     match_mem := hmatch
     merge_mem := hmerge
-    entry := (key, toLeaTTaAtom value)
+    entry := (key, encodeModelAtom value)
     entry_mem := hentry
     pending_before := hpending
     realized_after := hrealized
@@ -13487,7 +12321,7 @@ theorem freshNonvarCertifiedProgressStep
     solutionPreserving := by
       intro valuation _hbefore htrace
       have hconstraint := htrace
-        (key, toLeaTTaAtom value) hentry
+        (key, encodeModelAtom value) hentry
       simpa [MettaEquationSatisfied, applyClassSolution] using hconstraint
   }
   refine ⟨{
@@ -13500,12 +12334,12 @@ theorem freshNonvarCertifiedProgressStep
   · simpa [hprogress, Bindings.empty, Bindings.assign,
       Bindings.isBound, Bindings.lookup] using
       (MatchTraceSound.varNonVar
-        (trace := trace) (hnonvar := hvalue))
+        (trace := trace) (hnonvar := hvalue) (hoccurs := hoccurs))
   · simpa [hprogress, Bindings.empty, Bindings.assign,
       Bindings.isBound, Bindings.lookup] using
       (MatchEqualityClosureBoundSound.varNonVar
         (allowed := eliminationTraceAliases trace)
-        (hnonvar := hvalue))
+        (hnonvar := hvalue) (hoccurs := hoccurs))
   · simpa [hprogress] using
       mergeBindings_freshSingleton_traceSound trace hclass hmerge
   · simpa [hprogress] using
@@ -13612,7 +12446,7 @@ inductive HECertifiedEliminationTraceProgressFrontier
       HECertifiedEliminationTraceProgressFrontier trace before
   | valueConflict {key : String} {value : Atom}
       {leaValue : Metta.Atom} {first : Atom} {rest : List Atom} :
-      toLeaTTaAtom value = leaValue →
+      encodeModelAtom value = leaValue →
       DeclMatchSpec.Atom.isVarB value = false →
       before.classValues key = first :: rest →
       (key, leaValue) ∈ trace →
@@ -13634,7 +12468,8 @@ the stronger conclusion changes no operational choice. -/
 theorem certifiedProgressFrontier_of_pending
     {trace : List (String × Metta.Atom)} {before : Bindings}
     (himage : ∀ key term, (key, term) ∈ trace →
-      ∃ atom : Atom, toLeaTTaAtom atom = term)
+      ∃ atom : Atom, encodeModelAtom atom = term)
+    (hoccurs : HEEliminationTraceOccursSafe trace)
     (hsound : LeaEliminationTraceAssignmentsSound before trace)
     (hpending : pendingEliminationTraceEntries before trace ≠ ∅) :
     HECertifiedEliminationTraceProgressFrontier trace before := by
@@ -13659,12 +12494,13 @@ theorem certifiedProgressFrontier_of_pending
   | sym symbol =>
       obtain ⟨value, hvalue⟩ := himage key (.sym symbol) hentry
       have hnonvar : DeclMatchSpec.Atom.isVarB value = false := by
-        cases value <;> simp_all [toLeaTTaAtom,
+        cases value <;> simp_all [encodeModelAtom,
           DeclMatchSpec.Atom.isVarB]
       cases hclass : before.classValues key with
       | nil =>
           exact .progressed
             (freshNonvarCertifiedProgressStep hclass hnonvar
+              (hoccurs key value (by simpa [← hvalue] using hentry) hnonvar)
               (by simpa [← hvalue] using hentry)
               (by simpa [← hvalue] using hnotRealized) hsound)
       | cons first rest =>
@@ -13673,12 +12509,13 @@ theorem certifiedProgressFrontier_of_pending
   | gnd ground =>
       obtain ⟨value, hvalue⟩ := himage key (.gnd ground) hentry
       have hnonvar : DeclMatchSpec.Atom.isVarB value = false := by
-        cases value <;> simp_all [toLeaTTaAtom,
+        cases value <;> simp_all [encodeModelAtom,
           DeclMatchSpec.Atom.isVarB]
       cases hclass : before.classValues key with
       | nil =>
           exact .progressed
             (freshNonvarCertifiedProgressStep hclass hnonvar
+              (hoccurs key value (by simpa [← hvalue] using hentry) hnonvar)
               (by simpa [← hvalue] using hentry)
               (by simpa [← hvalue] using hnotRealized) hsound)
       | cons first rest =>
@@ -13687,12 +12524,13 @@ theorem certifiedProgressFrontier_of_pending
   | expr atoms =>
       obtain ⟨value, hvalue⟩ := himage key (.expr atoms) hentry
       have hnonvar : DeclMatchSpec.Atom.isVarB value = false := by
-        cases value <;> simp_all [toLeaTTaAtom,
+        cases value <;> simp_all [encodeModelAtom,
           DeclMatchSpec.Atom.isVarB]
       cases hclass : before.classValues key with
       | nil =>
           exact .progressed
             (freshNonvarCertifiedProgressStep hclass hnonvar
+              (hoccurs key value (by simpa [← hvalue] using hentry) hnonvar)
               (by simpa [← hvalue] using hentry)
               (by simpa [← hvalue] using hnotRealized) hsound)
       | cons first rest =>
@@ -13708,7 +12546,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_conflict_progress
     {trace : List (String × Metta.Atom)}
     {valuation : String → Metta.Atom}
     (himage : ∀ key term, (key, term) ∈ trace →
-      ∃ atom : Atom, toLeaTTaAtom atom = term)
+      ∃ atom : Atom, encodeModelAtom atom = term)
     (htraceSatisfied : MettaConstraintsSatisfied valuation trace)
     (hvalueProgress : ∀
       (before : Bindings) (key : String) (value : Atom)
@@ -13717,7 +12555,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_conflict_progress
       LeaEliminationTraceAssignmentsSound before trace →
       HEEqualityClosureBound before (eliminationTraceAliases trace) →
       HEBindingSatisfied valuation before →
-      toLeaTTaAtom value = leaValue →
+      encodeModelAtom value = leaValue →
       DeclMatchSpec.Atom.isVarB value = false →
       before.classValues key = first :: rest →
       (key, leaValue) ∈ trace →
@@ -13763,7 +12601,8 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_conflict_progress
   · exact HEEqualityClosureBound.empty _
   · exact (hesat_empty_iff valuation).mpr trivial
   · intro before hnonvar hsound hbound hbefore hpending
-    cases certifiedProgressFrontier_of_pending himage hsound hpending with
+    cases certifiedProgressFrontier_of_pending himage
+        (.of_satisfied htraceSatisfied) hsound hpending with
     | progressed hstep => exact ⟨_, hstep⟩
     | valueConflict hvalue hvalueNonvar hclass hentry
         hnotRealized _ =>
@@ -13802,17 +12641,23 @@ HE atoms remain class-relative to the original trace terms in the final
 closure, so representative chronology is not exposed. -/
 theorem LeaEliminationTraceExecutableReplay.exists_matchListRel_reverse
     {trace : List (String × Metta.Atom)} {out : Bindings}
-    (h : LeaEliminationTraceExecutableReplay Bindings.empty trace out) :
+    (h : LeaEliminationTraceExecutableReplay Bindings.empty trace out)
+    (hoccurs : ∀ key value, (key, value) ∈ out.assignments →
+      ¬AtomOccurs value key) :
     ∃ left right,
       left = trace.reverse.map (fun entry => Atom.var entry.1) ∧
         List.Forall₂ (HELeaAtomClassRel out) right
           (trace.reverse.map Prod.snd) ∧
         DeclMatchSpec.MatchListRel left right out := by
+  revert hoccurs
   induction h with
   | nil =>
+      intro _hoccurs
       exact ⟨[], [], rfl, .nil, .nil⟩
   | @aliasStep trace b key target h hstep ih =>
-      obtain ⟨left, right, hleft, hright, hlist⟩ := ih
+      intro hoccurs
+      obtain ⟨left, right, hleft, hright, hlist⟩ :=
+        ih (by simpa [Bindings.addEquality] using hoccurs)
       have hmerge : b.addEquality key target ∈
           mergeBindings b (Bindings.empty.addEquality key target) 2 := by
         simpa [mergeBindings, Bindings.empty, Bindings.addEquality] using
@@ -13825,19 +12670,23 @@ theorem LeaEliminationTraceExecutableReplay.exists_matchListRel_reverse
           HELeaAtomClassRel.mono hext.classes hrel)
       refine ⟨left ++ [.var key], right ++ [.var target], ?_, ?_, ?_⟩
       · simp [hleft]
-      · simpa [toLeaTTaAtom] using
+      · simpa [encodeModelAtom] using
           heLeaAtomClassRel_forall₂_snoc hright'
           (HELeaAtomClassRel.translation
             (b.addEquality key target) (.var target))
       · exact matchListAccRel_snoc hlist
           (DeclMatchSpec.MatchRel.varVar key target) hmerge
   | @valueStep trace b key value leaValue h hlookup hatom hnonvar hstep ih =>
-      obtain ⟨left, right, hleft, hright, hlist⟩ := ih
+      intro hoccurs
+      obtain ⟨left, right, hleft, hright, hlist⟩ :=
+        ih (fun storedKey storedValue hmem =>
+          hoccurs storedKey storedValue (by
+            simp [Bindings.assign, Bindings.isBound, hlookup, hmem]))
       have hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false := by
         cases value with
         | var target =>
             cases hatom
-            all_goals simp_all
+            simp_all
         | symbol name | grounded name | expression name => rfl
       have hmerge : b.assign key value ∈
           mergeBindings b (Bindings.empty.assign key value) 2 := by
@@ -13854,7 +12703,9 @@ theorem LeaEliminationTraceExecutableReplay.exists_matchListRel_reverse
       · simpa using heLeaAtomClassRel_forall₂_snoc hright'
           (HELeaAtomClassRel.mono hext.classes hatom)
       · exact matchListAccRel_snoc hlist
-          (DeclMatchSpec.MatchRel.varNonVar hvalueNonvar) hmerge
+          (DeclMatchSpec.MatchRel.varNonVar hvalueNonvar
+            (hoccurs key value (by
+              simp [Bindings.assign, Bindings.isBound, hlookup]))) hmerge
 
 /-- A triangular executable Robinson replay is a genuine list matcher whose
 every internal accumulator merge carries a derivation-local certificate for
@@ -13865,21 +12716,27 @@ theorem LeaEliminationTraceExecutableReplay.exists_matchListRelTraceSound_revers
     {trace : List (String × Metta.Atom)} {out : Bindings}
     (h : LeaEliminationTraceExecutableReplay Bindings.empty trace out)
     (htriangular : EliminationTraceTriangular trace)
-    (certificateTrace : List (String × Metta.Atom)) :
+    (certificateTrace : List (String × Metta.Atom))
+    (hoccurs : ∀ key value, (key, value) ∈ out.assignments →
+      ¬AtomOccurs value key) :
     ∃ left right,
       ∃ hrel : DeclMatchSpec.MatchListRel left right out,
       left = trace.reverse.map (fun entry => Atom.var entry.1) ∧
         List.Forall₂ (HELeaAtomClassRel out) right
           (trace.reverse.map Prod.snd) ∧
         MatchListTraceSound certificateTrace hrel := by
+  revert hoccurs
   induction h generalizing certificateTrace with
   | nil =>
+      intro _hoccurs
       exact ⟨[], [], DeclMatchSpec.MatchListAccRel.nil,
         rfl, .nil, MatchListTraceSound.nil⟩
   | @aliasStep trace b key target h hstep ih =>
+      intro hoccurs
       rcases htriangular with ⟨hkeyFresh, htailTriangular⟩
       obtain ⟨left, right, hlist, hleft, hright, hlistSound⟩ :=
-        ih htailTriangular certificateTrace
+        ih htailTriangular certificateTrace (by
+          simpa [Bindings.addEquality] using hoccurs)
       have hmerge : b.addEquality key target ∈
           mergeBindings b (Bindings.empty.addEquality key target) 2 := by
         simpa [mergeBindings, Bindings.empty, Bindings.addEquality] using
@@ -13911,20 +12768,23 @@ theorem LeaEliminationTraceExecutableReplay.exists_matchListRelTraceSound_revers
       exact ⟨left ++ [.var key], right ++ [.var target], hlist',
         by simp [hleft],
         by
-          simpa [toLeaTTaAtom] using
+          simpa [encodeModelAtom] using
             heLeaAtomClassRel_forall₂_snoc hright'
               (HELeaAtomClassRel.translation
                 (b.addEquality key target) (.var target)),
         hlistSound'⟩
   | @valueStep trace b key value leaValue h hlookup hatom hnonvar hstep ih =>
+      intro hoccurs
       rcases htriangular with ⟨hkeyFresh, htailTriangular⟩
       obtain ⟨left, right, hlist, hleft, hright, hlistSound⟩ :=
-        ih htailTriangular certificateTrace
+        ih htailTriangular certificateTrace (fun storedKey storedValue hmem =>
+          hoccurs storedKey storedValue (by
+            simp [Bindings.assign, Bindings.isBound, hlookup, hmem]))
       have hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false := by
         cases value with
         | var target =>
             cases hatom
-            all_goals simp_all
+            simp_all
         | symbol name | grounded name | expression name => rfl
       have hclass : b.classValues key = [] :=
         h.replay.classValues_eq_nil_of_not_mem_constraintVars hkeyFresh
@@ -13947,7 +12807,9 @@ theorem LeaEliminationTraceExecutableReplay.exists_matchListRelTraceSound_revers
       obtain ⟨hlist', hlistSound'⟩ :=
         exists_matchListAccRel_snoc_traceSound hlistSound
           (MatchTraceSound.varNonVar
-            (trace := certificateTrace) (hnonvar := hvalueNonvar))
+            (trace := certificateTrace) (hnonvar := hvalueNonvar)
+            (hoccurs := hoccurs key value (by
+              simp [Bindings.assign, Bindings.isBound, hlookup])))
           (hmerge := hmergeLiteral) hmergeSoundLiteral
       have hext := addVarBinding_observationExtension hstep
       have hright' : List.Forall₂
@@ -13966,14 +12828,16 @@ theorem LeaEliminationTraceExecutableReplay.exists_matchListRelTraceSound_revers
 theorem LeaEliminationTraceExecutableReplay.exists_matchListRelTraceSound_reverse
     {trace : List (String × Metta.Atom)} {out : Bindings}
     (h : LeaEliminationTraceExecutableReplay Bindings.empty trace out)
-    (htriangular : EliminationTraceTriangular trace) :
+    (htriangular : EliminationTraceTriangular trace)
+    (hoccurs : ∀ key value, (key, value) ∈ out.assignments →
+      ¬AtomOccurs value key) :
     ∃ left right,
       ∃ hrel : DeclMatchSpec.MatchListRel left right out,
       left = trace.reverse.map (fun entry => Atom.var entry.1) ∧
         List.Forall₂ (HELeaAtomClassRel out) right
           (trace.reverse.map Prod.snd) ∧
         MatchListTraceSound trace hrel :=
-  h.exists_matchListRelTraceSound_reverse_for htriangular trace
+  h.exists_matchListRelTraceSound_reverse_for htriangular trace hoccurs
 
 /-- Executable expression form of the certified replay, relative to any
 ambient reconciliation trace.  Proof irrelevance identifies only two
@@ -13982,7 +12846,8 @@ theorem LeaEliminationTraceExecutableReplay.exists_mem_matchAtoms_expression_rev
     {trace : List (String × Metta.Atom)} {out : Bindings}
     (h : LeaEliminationTraceExecutableReplay Bindings.empty trace out)
     (htriangular : EliminationTraceTriangular trace)
-    (certificateTrace : List (String × Metta.Atom)) :
+    (certificateTrace : List (String × Metta.Atom))
+    (hloop : SemanticLoopFree out) :
     ∃ left right fuel,
       ∃ hmem : out ∈
           matchAtoms (.expression left) (.expression right) fuel,
@@ -13994,12 +12859,13 @@ theorem LeaEliminationTraceExecutableReplay.exists_mem_matchAtoms_expression_rev
   obtain ⟨left, right, hlist, hleft, hright, hlistSound⟩ :=
     h.exists_matchListRelTraceSound_reverse_for
       htriangular certificateTrace
+      (fun _ _ => hloop.not_atomOccurs_of_assignment)
   let hrel : DeclMatchSpec.MatchRel
       (.expression left) (.expression right) out :=
-    DeclMatchSpec.MatchRel.expr hlist
+    DeclMatchSpec.MatchRel.expr hlist hloop
   obtain ⟨fuel, hmem⟩ := DeclMatchSpec.matchAtoms_complete hrel
   have hrelSound : MatchTraceSound certificateTrace hrel :=
-    MatchTraceSound.expr hlistSound
+    MatchTraceSound.expr (hloop := hloop) hlistSound
   have hmemSound : MatchTraceSound certificateTrace
       (DeclMatchSpec.matchAtoms_sound hmem) := by
     simpa only [Subsingleton.elim
@@ -14011,7 +12877,8 @@ theorem LeaEliminationTraceExecutableReplay.exists_mem_matchAtoms_expression_rev
 theorem LeaEliminationTraceExecutableReplay.exists_mem_matchAtoms_expression_reverse_traceSound
     {trace : List (String × Metta.Atom)} {out : Bindings}
     (h : LeaEliminationTraceExecutableReplay Bindings.empty trace out)
-    (htriangular : EliminationTraceTriangular trace) :
+    (htriangular : EliminationTraceTriangular trace)
+    (hloop : SemanticLoopFree out) :
     ∃ left right fuel,
       ∃ hmem : out ∈
           matchAtoms (.expression left) (.expression right) fuel,
@@ -14020,21 +12887,23 @@ theorem LeaEliminationTraceExecutableReplay.exists_mem_matchAtoms_expression_rev
             (trace.reverse.map Prod.snd) ∧
           MatchTraceSound trace (DeclMatchSpec.matchAtoms_sound hmem) :=
   h.exists_mem_matchAtoms_expression_reverse_traceSound_for
-    htriangular trace
+    htriangular trace hloop
 
 /-- The same replay is emitted by the executable HE list matcher at some
 finite fuel.  Thus the sequencing certificate above is not merely a custom
 relation: it has an actual runtime witness. -/
 theorem LeaEliminationTraceExecutableReplay.exists_mem_matchAtomsList_reverse
     {trace : List (String × Metta.Atom)} {out : Bindings}
-    (h : LeaEliminationTraceExecutableReplay Bindings.empty trace out) :
+    (h : LeaEliminationTraceExecutableReplay Bindings.empty trace out)
+    (hoccurs : ∀ key value, (key, value) ∈ out.assignments →
+      ¬AtomOccurs value key) :
     ∃ left right fuel,
       left = trace.reverse.map (fun entry => Atom.var entry.1) ∧
         List.Forall₂ (HELeaAtomClassRel out) right
           (trace.reverse.map Prod.snd) ∧
         out ∈ matchAtomsList left right [Bindings.empty] fuel := by
   obtain ⟨left, right, hleft, hright, hrel⟩ :=
-    h.exists_matchListRel_reverse
+    h.exists_matchListRel_reverse hoccurs
   obtain ⟨fuel, hmem⟩ := DeclMatchSpec.matchAtomsList_complete hrel
   exact ⟨left, right, fuel, hleft, hright, hmem⟩
 
@@ -14043,7 +12912,8 @@ top-level HE matcher result.  The expressions encode the selected constraints;
 they are not asserted to be the original equation's presentation. -/
 theorem LeaEliminationTraceExecutableReplay.exists_mem_matchAtoms_expression_reverse
     {trace : List (String × Metta.Atom)} {out : Bindings}
-    (h : LeaEliminationTraceExecutableReplay Bindings.empty trace out) :
+    (h : LeaEliminationTraceExecutableReplay Bindings.empty trace out)
+    (hloop : SemanticLoopFree out) :
     ∃ left right fuel,
       left = trace.reverse.map (fun entry => Atom.var entry.1) ∧
         List.Forall₂ (HELeaAtomClassRel out) right
@@ -14051,8 +12921,9 @@ theorem LeaEliminationTraceExecutableReplay.exists_mem_matchAtoms_expression_rev
         out ∈ matchAtoms (.expression left) (.expression right) fuel := by
   obtain ⟨left, right, hleft, hright, hrel⟩ :=
     h.exists_matchListRel_reverse
+      (fun _ _ => hloop.not_atomOccurs_of_assignment)
   obtain ⟨fuel, hmem⟩ :=
-    DeclMatchSpec.matchAtoms_complete (DeclMatchSpec.MatchRel.expr hrel)
+    DeclMatchSpec.matchAtoms_complete (DeclMatchSpec.MatchRel.expr hrel hloop)
   exact ⟨left, right, fuel, hleft, hright, hmem⟩
 
 /-- Triangularity upgrades the canonical replay to a step-for-step executable
@@ -14082,7 +12953,7 @@ theorem exists_eliminationTraceReplay_of_nodup_of_translation
     {trace : List (String × Metta.Atom)}
     (hkeys : (trace.map Prod.fst).Nodup)
     (htranslation : ∀ key leaValue, (key, leaValue) ∈ trace →
-      ∃ value : Atom, toLeaTTaAtom value = leaValue) :
+      ∃ value : Atom, encodeModelAtom value = leaValue) :
     ∃ out, LeaEliminationTraceReplay Bindings.empty trace out := by
   induction trace with
   | nil => exact ⟨Bindings.empty, .nil⟩
@@ -14094,7 +12965,7 @@ theorem exists_eliminationTraceReplay_of_nodup_of_translation
         (List.nodup_cons.mp hkeys).2
       have htailTranslation : ∀ tailKey tailValue,
           (tailKey, tailValue) ∈ trace →
-          ∃ value : Atom, toLeaTTaAtom value = tailValue := by
+          ∃ value : Atom, encodeModelAtom value = tailValue := by
         intro tailKey tailValue hmem
         exact htranslation tailKey tailValue (List.mem_cons_of_mem _ hmem)
       obtain ⟨out, hout⟩ := ih htailKeys htailTranslation
@@ -14171,7 +13042,7 @@ theorem wholeBindingReconciliation_eliminationTrace_keys_nodup
 This is deliberately stronger than `MettaAtomNoFloat`: host unit and error
 payloads are float-free but do not belong to the HE language. -/
 def LeaAtomInHEImage (leaAtom : Metta.Atom) : Prop :=
-  ∃ atom : Atom, toLeaTTaAtom atom = leaAtom
+  ∃ atom : Atom, encodeModelAtom atom = leaAtom
 
 /-- Every term stored in a substitution belongs to the HE atom image. -/
 def LeaSubstInHEImage (subst : Metta.Subst) : Prop :=
@@ -14194,7 +13065,7 @@ theorem LeaAtomInHEImage.noFloat
     {leaAtom : Metta.Atom} (h : LeaAtomInHEImage leaAtom) :
     MettaAtomNoFloat leaAtom := by
   obtain ⟨atom, rfl⟩ := h
-  exact toLeaTTaAtom_noFloat atom
+  exact encodeModelAtom_noFloat atom
 
 /-- Worklist companion to `LeaAtomInHEImage.noFloat`. -/
 theorem LeaEquationsInHEImage.noFloat
@@ -14206,7 +13077,7 @@ theorem LeaEquationsInHEImage.noFloat
   exact ⟨(h equation hmem).1.noFloat, (h equation hmem).2.noFloat⟩
 
 @[simp] theorem LeaAtomInHEImage.translation (atom : Atom) :
-    LeaAtomInHEImage (toLeaTTaAtom atom) :=
+    LeaAtomInHEImage (encodeModelAtom atom) :=
   ⟨atom, rfl⟩
 
 /-- The literal equation carrier of every HE binding record remains inside
@@ -14227,15 +13098,15 @@ length. -/
 theorem leaEquationsInHEImage_zip_translations
     (left right : List Atom) :
     LeaEquationsInHEImage
-      (List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right)) := by
+      (List.zip (encodeModelAtoms left) (encodeModelAtoms right)) := by
   induction left generalizing right with
-  | nil => intro equation hmem; simp [toLeaTTaAtoms] at hmem
+  | nil => intro equation hmem; simp [encodeModelAtoms] at hmem
   | cons leftHead leftTail ih =>
       cases right with
-      | nil => intro equation hmem; simp [toLeaTTaAtoms] at hmem
+      | nil => intro equation hmem; simp [encodeModelAtoms] at hmem
       | cons rightHead rightTail =>
           intro equation hmem
-          simp only [toLeaTTaAtoms, List.zip_cons_cons,
+          simp only [encodeModelAtoms, List.zip_cons_cons,
             List.mem_cons] at hmem
           rcases hmem with rfl | htail
           · exact ⟨LeaAtomInHEImage.translation leftHead,
@@ -14247,17 +13118,17 @@ worklist recursion recover the original HE atom at its singleton-equation
 boundary without imposing any analogous uniqueness on matcher bindings. -/
 theorem LeaAtomInHEImage.witness_unique
     {leaAtom : Metta.Atom} {left right : Atom}
-    (hleft : toLeaTTaAtom left = leaAtom)
-    (hright : toLeaTTaAtom right = leaAtom) :
+    (hleft : encodeModelAtom left = leaAtom)
+    (hright : encodeModelAtom right = leaAtom) :
     left = right :=
-  toLeaTTaAtom_injective (hleft.trans hright.symm)
+  encodeModelAtom_injective (hleft.trans hright.symm)
 
 mutual
 
 /-- Class-relative atom provenance still implies membership in the exact
 translation image: variable representatives may change, but both endpoints
 are HE variables. -/
-def HELeaAtomClassRel.inHEImage
+theorem HELeaAtomClassRel.inHEImage
     {b : Bindings} {atom : Atom} {leaAtom : Metta.Atom}
     (h : HELeaAtomClassRel b atom leaAtom) :
     LeaAtomInHEImage leaAtom :=
@@ -14270,10 +13141,10 @@ def HELeaAtomClassRel.inHEImage
       ⟨.expression atoms, congrArg Metta.Atom.expr hatoms⟩
 
 /-- List companion to exact-image extraction. -/
-def HELeaAtomClassRel.forall₂_inHEImage
+theorem HELeaAtomClassRel.forall₂_inHEImage
     {b : Bindings} {atoms : List Atom} {leaAtoms : List Metta.Atom}
     (h : List.Forall₂ (HELeaAtomClassRel b) atoms leaAtoms) :
-    ∃ exactAtoms : List Atom, toLeaTTaAtoms exactAtoms = leaAtoms :=
+    ∃ exactAtoms : List Atom, encodeModelAtoms exactAtoms = leaAtoms :=
   match h with
   | .nil => ⟨[], rfl⟩
   | .cons hatom hrest =>
@@ -14344,42 +13215,44 @@ end
 
 mutual
 
-private theorem toLeaTTaAtom_substituteHEAtom
+private theorem encodeModelAtom_substituteHEAtom
     (key : String) (replacement atom : Atom) :
-    toLeaTTaAtom (substituteHEAtom key replacement atom) =
-      Metta.Subst.apply [(key, toLeaTTaAtom replacement)]
-        (toLeaTTaAtom atom) := by
+    encodeModelAtom (substituteHEAtom key replacement atom) =
+      Metta.Subst.apply [(key, encodeModelAtom replacement)]
+        (encodeModelAtom atom) := by
   cases atom with
-  | symbol name => simp [substituteHEAtom, toLeaTTaAtom, Metta.Subst.apply]
+  | symbol name => simp [substituteHEAtom, encodeModelAtom, Metta.Subst.apply]
   | var name =>
       by_cases h : name = key
       · subst name
-        simp [substituteHEAtom, toLeaTTaAtom, Metta.Subst.apply,
+        simp [substituteHEAtom, encodeModelAtom, Metta.Subst.apply,
           Metta.Subst.lookup]
       · have hbeq : (name == key) = false := by simp [h]
-        simp [substituteHEAtom, toLeaTTaAtom, Metta.Subst.apply,
+        simp [substituteHEAtom, encodeModelAtom, Metta.Subst.apply,
           Metta.Subst.lookup, hbeq]
   | grounded value =>
-      simp [substituteHEAtom, toLeaTTaAtom, Metta.Subst.apply]
+      simp [substituteHEAtom, encodeModelAtom, Metta.Subst.apply]
   | expression atoms =>
-      simp only [substituteHEAtom, toLeaTTaAtom, Metta.Subst.apply]
-      rw [toLeaTTaAtoms_substituteHEAtoms]
+      simp only [substituteHEAtom, encodeModelAtom, Metta.Subst.apply]
+      rw [encodeModelAtoms_substituteHEAtoms]
 termination_by 2 * sizeOf atom
 
-private theorem toLeaTTaAtoms_substituteHEAtoms
+private theorem encodeModelAtoms_substituteHEAtoms
     (key : String) (replacement : Atom) (atoms : List Atom) :
-    toLeaTTaAtoms (substituteHEAtoms key replacement atoms) =
-      (toLeaTTaAtoms atoms).map
-        (Metta.Subst.apply [(key, toLeaTTaAtom replacement)]) := by
+    encodeModelAtoms (substituteHEAtoms key replacement atoms) =
+      (encodeModelAtoms atoms).map
+        (Metta.Subst.apply [(key, encodeModelAtom replacement)]) := by
   cases atoms with
   | nil => rfl
   | cons atom atoms =>
-      simp only [substituteHEAtoms, toLeaTTaAtoms, List.map]
+      simp only [substituteHEAtoms, encodeModelAtoms, List.map]
       exact congrArg₂ List.cons
-        (toLeaTTaAtom_substituteHEAtom key replacement atom)
-        (toLeaTTaAtoms_substituteHEAtoms key replacement atoms)
+        (encodeModelAtom_substituteHEAtom key replacement atom)
+        (encodeModelAtoms_substituteHEAtoms key replacement atoms)
 termination_by 2 * sizeOf atoms + 1
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 end
 
@@ -14393,7 +13266,7 @@ theorem LeaAtomInHEImage.apply_singleton
   obtain ⟨heAtom, rfl⟩ := hatom
   obtain ⟨heTerm, rfl⟩ := hterm
   exact ⟨substituteHEAtom key heTerm heAtom,
-    toLeaTTaAtom_substituteHEAtom key heTerm heAtom⟩
+    encodeModelAtom_substituteHEAtom key heTerm heAtom⟩
 
 /-- Extending a substitution by an image term preserves the image invariant. -/
 theorem LeaSubstInHEImage.extend
@@ -14415,7 +13288,7 @@ private theorem LeaConstraintsInHEImage.nil :
 
 private theorem LeaConstraintsInHEImage.singleton_translation
     (key : String) (atom : Atom) :
-    LeaConstraintsInHEImage [(key, toLeaTTaAtom atom)] := by
+    LeaConstraintsInHEImage [(key, encodeModelAtom atom)] := by
   intro storedKey term hmem
   simp only [List.mem_singleton, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩
@@ -14437,29 +13310,29 @@ constraint term outside the HE atom image. -/
 private theorem decomposeEq_toLeaTTa_inHEImage
     (left right : Atom) {constraints : List (String × Metta.Atom)}
     (hdecompose : Metta.Unify.decomposeEq
-      (toLeaTTaAtom left) (toLeaTTaAtom right) = some constraints) :
+      (encodeModelAtom left) (encodeModelAtom right) = some constraints) :
     LeaConstraintsInHEImage constraints := by
   cases left with
   | symbol leftName =>
       cases right with
       | symbol rightName =>
-          simp only [toLeaTTaAtom, Metta.Unify.decomposeEq] at hdecompose
+          simp only [encodeModelAtom, Metta.Unify.decomposeEq] at hdecompose
           split at hdecompose
           · cases hdecompose
             exact LeaConstraintsInHEImage.nil
           · contradiction
       | var rightName =>
-          simp only [toLeaTTaAtom, Metta.Unify.decomposeEq,
+          simp only [encodeModelAtom, Metta.Unify.decomposeEq,
             Option.some.injEq] at hdecompose
           subst constraints
           exact LeaConstraintsInHEImage.singleton_translation
             rightName (.symbol leftName)
       | grounded rightValue | expression rightValue =>
-          simp [toLeaTTaAtom, Metta.Unify.decomposeEq] at hdecompose
+          simp [encodeModelAtom, Metta.Unify.decomposeEq] at hdecompose
   | var leftName =>
       cases right with
       | var rightName =>
-          simp only [toLeaTTaAtom, Metta.Unify.decomposeEq] at hdecompose
+          simp only [encodeModelAtom, Metta.Unify.decomposeEq] at hdecompose
           split at hdecompose
           · cases hdecompose
             exact LeaConstraintsInHEImage.nil
@@ -14468,19 +13341,19 @@ private theorem decomposeEq_toLeaTTa_inHEImage
             exact LeaConstraintsInHEImage.singleton_translation
               leftName (.var rightName)
       | symbol rightName =>
-          simp only [toLeaTTaAtom, Metta.Unify.decomposeEq,
+          simp only [encodeModelAtom, Metta.Unify.decomposeEq,
             Option.some.injEq] at hdecompose
           subst constraints
           exact LeaConstraintsInHEImage.singleton_translation
             leftName (.symbol rightName)
       | grounded rightValue =>
-          simp only [toLeaTTaAtom, Metta.Unify.decomposeEq,
+          simp only [encodeModelAtom, Metta.Unify.decomposeEq,
             Option.some.injEq] at hdecompose
           subst constraints
           exact LeaConstraintsInHEImage.singleton_translation
             leftName (.grounded rightValue)
       | expression rightAtoms =>
-          simp only [toLeaTTaAtom, Metta.Unify.decomposeEq,
+          simp only [encodeModelAtom, Metta.Unify.decomposeEq,
             Option.some.injEq] at hdecompose
           subst constraints
           exact LeaConstraintsInHEImage.singleton_translation
@@ -14488,23 +13361,23 @@ private theorem decomposeEq_toLeaTTa_inHEImage
   | grounded leftValue =>
       cases right with
       | var rightName =>
-          simp only [toLeaTTaAtom, Metta.Unify.decomposeEq,
+          simp only [encodeModelAtom, Metta.Unify.decomposeEq,
             Option.some.injEq] at hdecompose
           subst constraints
           exact LeaConstraintsInHEImage.singleton_translation
             rightName (.grounded leftValue)
       | grounded rightValue =>
-          simp only [toLeaTTaAtom, Metta.Unify.decomposeEq] at hdecompose
+          simp only [encodeModelAtom, Metta.Unify.decomposeEq] at hdecompose
           split at hdecompose
           · cases hdecompose
             exact LeaConstraintsInHEImage.nil
           · contradiction
       | symbol rightName | expression rightName =>
-          simp [toLeaTTaAtom, Metta.Unify.decomposeEq] at hdecompose
+          simp [encodeModelAtom, Metta.Unify.decomposeEq] at hdecompose
   | expression leftAtoms =>
       cases right with
       | var rightName =>
-          simp only [toLeaTTaAtom, Metta.Unify.decomposeEq,
+          simp only [encodeModelAtom, Metta.Unify.decomposeEq,
             Option.some.injEq] at hdecompose
           subst constraints
           exact LeaConstraintsInHEImage.singleton_translation
@@ -14513,36 +13386,36 @@ private theorem decomposeEq_toLeaTTa_inHEImage
           exact decomposeList_toLeaTTa_inHEImage
             leftAtoms rightAtoms hdecompose
       | symbol rightName | grounded rightName =>
-          simp [toLeaTTaAtom, Metta.Unify.decomposeEq] at hdecompose
+          simp [encodeModelAtom, Metta.Unify.decomposeEq] at hdecompose
 termination_by 2 * (sizeOf left + sizeOf right)
 
 /-- Pointwise-list companion to image preservation by decomposition. -/
 private theorem decomposeList_toLeaTTa_inHEImage
     (left right : List Atom) {constraints : List (String × Metta.Atom)}
     (hdecompose : Metta.Unify.decomposeList
-      (toLeaTTaAtoms left) (toLeaTTaAtoms right) = some constraints) :
+      (encodeModelAtoms left) (encodeModelAtoms right) = some constraints) :
     LeaConstraintsInHEImage constraints := by
   cases left with
   | nil =>
       cases right with
       | nil =>
-          simp [toLeaTTaAtoms, Metta.Unify.decomposeList] at hdecompose
+          simp [encodeModelAtoms, Metta.Unify.decomposeList] at hdecompose
           subst constraints
           exact LeaConstraintsInHEImage.nil
       | cons rightHead rightTail =>
-          simp [toLeaTTaAtoms, Metta.Unify.decomposeList] at hdecompose
+          simp [encodeModelAtoms, Metta.Unify.decomposeList] at hdecompose
   | cons leftHead leftTail =>
       cases right with
       | nil =>
-          simp [toLeaTTaAtoms, Metta.Unify.decomposeList] at hdecompose
+          simp [encodeModelAtoms, Metta.Unify.decomposeList] at hdecompose
       | cons rightHead rightTail =>
-          simp only [toLeaTTaAtoms, Metta.Unify.decomposeList] at hdecompose
+          simp only [encodeModelAtoms, Metta.Unify.decomposeList] at hdecompose
           cases hhead : Metta.Unify.decomposeEq
-              (toLeaTTaAtom leftHead) (toLeaTTaAtom rightHead) with
+              (encodeModelAtom leftHead) (encodeModelAtom rightHead) with
           | none => simp [hhead] at hdecompose
           | some headConstraints =>
               cases htail : Metta.Unify.decomposeList
-                  (toLeaTTaAtoms leftTail) (toLeaTTaAtoms rightTail) with
+                  (encodeModelAtoms leftTail) (encodeModelAtoms rightTail) with
               | none => simp [hhead, htail] at hdecompose
               | some tailConstraints =>
                   simp only [hhead, htail, Option.some.injEq] at hdecompose
@@ -14866,46 +13739,6 @@ theorem UnifyRoundsPrefixSplit.continuation_solution_iff_exact
       dsimp only at hround
       exact htailTheory.trans (hmap ▸ hround)
 
-/-- Live-accumulator form of the continuation invariant.  Any HE binding
-record congruent to the prefix substitution may replace that substitution in
-the residual state.  This is the seam required by original list matching:
-the tail is interpreted under the actual accumulated matcher output, while
-the right side still denotes the untouched original equation state. -/
-theorem UnifyRoundsPrefixSplit.heContinuation_solution_iff
-    {fuel : Nat} {front suffix : List (Metta.Atom × Metta.Atom)}
-    {subst : Metta.Subst} {remainingFuel : Nat}
-    {suffixWork : List (Metta.Atom × Metta.Atom)}
-    {prefixSubst result : Metta.Subst} {seed : Bindings}
-    (h : UnifyRoundsPrefixSplit fuel front suffix subst
-      remainingFuel suffixWork prefixSubst)
-    (hfrontImage : LeaEquationsInHEImage front)
-    (hsuffixImage : LeaEquationsInHEImage suffix)
-    (hsubstImage : LeaSubstInHEImage subst)
-    (hfresh : UnifyStateFresh (front ++ suffix) subst)
-    (hcontinue : Metta.Unify.unifyRounds remainingFuel suffixWork
-      prefixSubst = some result)
-    (hseed : LeaBindingCongruence seed
-      (Metta.Bindings.ofSubst prefixSubst))
-    (valuation : String → Metta.Atom) :
-    (MettaEquationsSatisfied valuation suffixWork ∧
-        HEBindingSatisfied valuation seed) ↔
-      (MettaEquationsSatisfied valuation (front ++ suffix) ∧
-        MettaConstraintsSatisfied valuation subst) := by
-  calc
-    (MettaEquationsSatisfied valuation suffixWork ∧
-        HEBindingSatisfied valuation seed) ↔
-      (MettaEquationsSatisfied valuation suffixWork ∧
-        LeaBindingSatisfied valuation
-          (Metta.Bindings.ofSubst prefixSubst)) :=
-      and_congr Iff.rfl (hseed.semantic.solutions valuation)
-    _ ↔ (MettaEquationsSatisfied valuation suffixWork ∧
-        MettaConstraintsSatisfied valuation prefixSubst) :=
-      and_congr Iff.rfl (leaOfSubst_solution_iff valuation prefixSubst)
-    _ ↔ (MettaEquationsSatisfied valuation (front ++ suffix) ∧
-        MettaConstraintsSatisfied valuation subst) :=
-      h.continuation_solution_iff hfrontImage hsuffixImage hsubstImage
-        hfresh hcontinue valuation
-
 /-- Solution-theory-only form of the live continuation seam.  Residual
 execution never inspects equality representatives or raw class values, so
 full binding congruence is intentionally not required here. -/
@@ -14944,71 +13777,33 @@ theorem UnifyRoundsPrefixSplit.heContinuation_solution_iff_of_solutions
       h.continuation_solution_iff hfrontImage hsuffixImage hsubstImage
         hfresh hcontinue valuation
 
-/-- Run-independent live-seed suffix theory.  This is the preferred form for
-projected residual suffixes: the prefix split itself, rather than a second
-successful run, justifies the transformation. -/
-theorem UnifyRoundsPrefixSplit.heSuffix_solution_iff_exact
+/-- Live-accumulator form of the continuation invariant.  Any HE binding
+record congruent to the prefix substitution may replace that substitution in
+the residual state.  This is the seam required by original list matching:
+the tail is interpreted under the actual accumulated matcher output, while
+the right side still denotes the untouched original equation state. -/
+theorem UnifyRoundsPrefixSplit.heContinuation_solution_iff
     {fuel : Nat} {front suffix : List (Metta.Atom × Metta.Atom)}
     {subst : Metta.Subst} {remainingFuel : Nat}
     {suffixWork : List (Metta.Atom × Metta.Atom)}
-    {prefixSubst : Metta.Subst} {seed : Bindings}
+    {prefixSubst result : Metta.Subst} {seed : Bindings}
     (h : UnifyRoundsPrefixSplit fuel front suffix subst
       remainingFuel suffixWork prefixSubst)
     (hfrontImage : LeaEquationsInHEImage front)
     (hsuffixImage : LeaEquationsInHEImage suffix)
     (hsubstImage : LeaSubstInHEImage subst)
     (hfresh : UnifyStateFresh (front ++ suffix) subst)
+    (hcontinue : Metta.Unify.unifyRounds remainingFuel suffixWork
+      prefixSubst = some result)
     (hseed : LeaBindingCongruence seed
       (Metta.Bindings.ofSubst prefixSubst))
     (valuation : String → Metta.Atom) :
     (MettaEquationsSatisfied valuation suffixWork ∧
         HEBindingSatisfied valuation seed) ↔
-      (HEBindingSatisfied valuation seed ∧
-        MettaEquationsSatisfied valuation suffix) := by
-  have hbase := h.continuation_solution_iff_exact hfrontImage
-    hsuffixImage hsubstImage hfresh valuation
-  have hfrontFresh : UnifyStateFresh front subst := by
-    intro key hkey hmem
-    exact hfresh key hkey (by
-      simp only [mettaEquationVars, List.flatMap_append,
-        List.mem_append]
-      exact Or.inl hmem)
-  have hseedFront : HEBindingSatisfied valuation seed ↔
-      (MettaEquationsSatisfied valuation front ∧
-        MettaConstraintsSatisfied valuation subst) := by
-    calc
-      HEBindingSatisfied valuation seed ↔
-          LeaBindingSatisfied valuation
-            (Metta.Bindings.ofSubst prefixSubst) :=
-        hseed.semantic.solutions valuation
-      _ ↔ MettaConstraintsSatisfied valuation prefixSubst :=
-        leaOfSubst_solution_iff valuation prefixSubst
-      _ ↔ (MettaEquationsSatisfied valuation front ∧
-          MettaConstraintsSatisfied valuation subst) :=
-        unifyRounds_solution_iff valuation hfrontImage.noFloat
-          hfrontFresh h.front_run
-  constructor
-  · intro hstate
-    have hfull := hbase.mp (by
-      exact ⟨hstate.1,
-        (leaOfSubst_solution_iff valuation prefixSubst).mp
-          ((hseed.semantic.solutions valuation).mp hstate.2)⟩)
-    have hfrontSat : MettaEquationsSatisfied valuation front := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_left suffix hmem)
-    have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_right front hmem)
-    exact ⟨hseedFront.mpr ⟨hfrontSat, hfull.2⟩, hsuffixSat⟩
-  · rintro ⟨hseedSat, hsuffixSat⟩
-    have hfrontState := hseedFront.mp hseedSat
-    have hfull : MettaEquationsSatisfied valuation (front ++ suffix) := by
-      intro equation hmem
-      rcases List.mem_append.mp hmem with hmem | hmem
-      · exact hfrontState.1 equation hmem
-      · exact hsuffixSat equation hmem
-    have hresidual := hbase.mpr ⟨hfull, hfrontState.2⟩
-    exact ⟨hresidual.1, hseedSat⟩
+      (MettaEquationsSatisfied valuation (front ++ suffix) ∧
+        MettaConstraintsSatisfied valuation subst) :=
+  h.heContinuation_solution_iff_of_solutions hfrontImage hsuffixImage hsubstImage
+    hfresh hcontinue hseed.semantic.solutions valuation
 
 /-- Solution-theory-only suffix factorization.  This is the preferred
 interface for the inner matcher/merge kernel: structural trace and equality
@@ -15076,6 +13871,32 @@ theorem UnifyRoundsPrefixSplit.heSuffix_solution_iff_exact_of_solutions
     have hresidual := hbase.mpr ⟨hfull, hfrontState.2⟩
     exact ⟨hresidual.1, hseedSat⟩
 
+/-- Run-independent live-seed suffix theory.  This is the preferred form for
+projected residual suffixes: the prefix split itself, rather than a second
+successful run, justifies the transformation. -/
+theorem UnifyRoundsPrefixSplit.heSuffix_solution_iff_exact
+    {fuel : Nat} {front suffix : List (Metta.Atom × Metta.Atom)}
+    {subst : Metta.Subst} {remainingFuel : Nat}
+    {suffixWork : List (Metta.Atom × Metta.Atom)}
+    {prefixSubst : Metta.Subst} {seed : Bindings}
+    (h : UnifyRoundsPrefixSplit fuel front suffix subst
+      remainingFuel suffixWork prefixSubst)
+    (hfrontImage : LeaEquationsInHEImage front)
+    (hsuffixImage : LeaEquationsInHEImage suffix)
+    (hsubstImage : LeaSubstInHEImage subst)
+    (hfresh : UnifyStateFresh (front ++ suffix) subst)
+    (hseed : LeaBindingCongruence seed
+      (Metta.Bindings.ofSubst prefixSubst))
+    (valuation : String → Metta.Atom) :
+    (MettaEquationsSatisfied valuation suffixWork ∧
+        HEBindingSatisfied valuation seed) ↔
+      (HEBindingSatisfied valuation seed ∧
+        MettaEquationsSatisfied valuation suffix) :=
+  h.heSuffix_solution_iff_exact_of_solutions hfrontImage hsuffixImage hsubstImage
+    hfresh hseed.semantic.solutions valuation
+
+-- This entry point retains its named successful-run premise.
+set_option linter.unusedVariables false in
 /-- Suffix-only live-accumulator form of prefix factorization.  Once the live
 seed represents the exact substitution obtained by solving `front`, the
 transformed suffix has precisely the theory of the untouched original suffix
@@ -15100,47 +13921,8 @@ theorem UnifyRoundsPrefixSplit.heSuffix_solution_iff
     (MettaEquationsSatisfied valuation suffixWork ∧
         HEBindingSatisfied valuation seed) ↔
       (HEBindingSatisfied valuation seed ∧
-        MettaEquationsSatisfied valuation suffix) := by
-  have hbase := h.heContinuation_solution_iff hfrontImage hsuffixImage
-    hsubstImage hfresh hcontinue hseed valuation
-  have hfrontFresh : UnifyStateFresh front subst := by
-    intro key hkey hmem
-    exact hfresh key hkey (by
-      simp only [mettaEquationVars, List.flatMap_append,
-        List.mem_append]
-      exact Or.inl hmem)
-  have hseedFront : HEBindingSatisfied valuation seed ↔
-      (MettaEquationsSatisfied valuation front ∧
-        MettaConstraintsSatisfied valuation subst) := by
-    calc
-      HEBindingSatisfied valuation seed ↔
-          LeaBindingSatisfied valuation
-            (Metta.Bindings.ofSubst prefixSubst) :=
-        hseed.semantic.solutions valuation
-      _ ↔ MettaConstraintsSatisfied valuation prefixSubst :=
-        leaOfSubst_solution_iff valuation prefixSubst
-      _ ↔ (MettaEquationsSatisfied valuation front ∧
-          MettaConstraintsSatisfied valuation subst) :=
-        unifyRounds_solution_iff valuation hfrontImage.noFloat
-          hfrontFresh h.front_run
-  constructor
-  · intro hstate
-    have hfull := hbase.mp hstate
-    have hfrontSat : MettaEquationsSatisfied valuation front := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_left suffix hmem)
-    have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_right front hmem)
-    exact ⟨hseedFront.mpr ⟨hfrontSat, hfull.2⟩, hsuffixSat⟩
-  · rintro ⟨hseedSat, hsuffixSat⟩
-    have hfrontState := hseedFront.mp hseedSat
-    apply hbase.mpr
-    refine ⟨?_, hfrontState.2⟩
-    intro equation hmem
-    rcases List.mem_append.mp hmem with hmem | hmem
-    · exact hfrontState.1 equation hmem
-    · exact hsuffixSat equation hmem
+        MettaEquationsSatisfied valuation suffix) :=
+  h.heSuffix_solution_iff_exact hfrontImage hsuffixImage hsubstImage hfresh hseed valuation
 
 /-- A successful unequal expression-head split exposes the complete smaller
 operational state needed by the original matcher induction.  Besides strict
@@ -15175,10 +13957,10 @@ theorem exists_expression_head_split_strict_state_inHEImage
         LeaSubstInHEImage headSubst := by
   have hleftNoFloat : MettaAtomNoFloat leftHead := by
     obtain ⟨left, rfl⟩ := hleftImage
-    exact toLeaTTaAtom_noFloat left
+    exact encodeModelAtom_noFloat left
   have hrightNoFloat : MettaAtomNoFloat rightHead := by
     obtain ⟨right, rfl⟩ := hrightImage
-    exact toLeaTTaAtom_noFloat right
+    exact encodeModelAtom_noFloat right
   obtain ⟨remainingFuel, tailWork, headSubst,
       hsplit, hcontinue, hlt⟩ :=
     unifyRounds_expression_head_split_strict_of_ne
@@ -15205,37 +13987,37 @@ theorem exists_translated_expression_head_split_strict_state
     (hne : leftHead ≠ rightHead)
     (hlength : leftTail.length = rightTail.length)
     (hrun : Metta.Unify.unifyRounds fuel
-      [(.expr (toLeaTTaAtoms (leftHead :: leftTail)),
-        .expr (toLeaTTaAtoms (rightHead :: rightTail)))]
+      [(.expr (encodeModelAtoms (leftHead :: leftTail)),
+        .expr (encodeModelAtoms (rightHead :: rightTail)))]
       subst = some result) :
     ∃ remainingFuel tailWork headSubst,
       UnifyRoundsPrefixSplit fuel
-          [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)]
-          (List.zip (toLeaTTaAtoms leftTail)
-            (toLeaTTaAtoms rightTail)) subst
+          [(encodeModelAtom leftHead, encodeModelAtom rightHead)]
+          (List.zip (encodeModelAtoms leftTail)
+            (encodeModelAtoms rightTail)) subst
           remainingFuel tailWork headSubst ∧
         Metta.Unify.unifyRounds remainingFuel tailWork headSubst =
           some result ∧
         remainingFuel < fuel ∧
         unificationEliminationTrace fuel
-            ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-              List.zip (toLeaTTaAtoms leftTail)
-                (toLeaTTaAtoms rightTail)) =
+            ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+              List.zip (encodeModelAtoms leftTail)
+                (encodeModelAtoms rightTail)) =
           unificationEliminationTrace fuel
-              [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
+              [(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
             unificationEliminationTrace remainingFuel tailWork ∧
         LeaEquationsInHEImage tailWork ∧
         LeaSubstInHEImage headSubst := by
   have hneTranslation :
-      toLeaTTaAtom leftHead ≠ toLeaTTaAtom rightHead := by
+      encodeModelAtom leftHead ≠ encodeModelAtom rightHead := by
     intro heq
-    exact hne (toLeaTTaAtom_injective heq)
+    exact hne (encodeModelAtom_injective heq)
   have htailLength :
-      (toLeaTTaAtoms leftTail).length =
-        (toLeaTTaAtoms rightTail).length := by
-    rw [length_toLeaTTaAtoms, length_toLeaTTaAtoms]
+      (encodeModelAtoms leftTail).length =
+        (encodeModelAtoms rightTail).length := by
+    rw [length_encodeModelAtoms, length_encodeModelAtoms]
     exact hlength
-  simpa only [toLeaTTaAtoms] using
+  simpa only [encodeModelAtoms] using
     (exists_expression_head_split_strict_state_inHEImage
       (hleftImage := LeaAtomInHEImage.translation leftHead)
       (hrightImage := LeaAtomInHEImage.translation rightHead)
@@ -15254,7 +14036,7 @@ theorem exists_translated_expression_firstDivergence_strict_state
     (hsubstImage : LeaSubstInHEImage subst)
     (hne : left ≠ right)
     (hrun : Metta.Unify.unifyRounds fuel
-      [(.expr (toLeaTTaAtoms left), .expr (toLeaTTaAtoms right))]
+      [(.expr (encodeModelAtoms left), .expr (encodeModelAtoms right))]
       subst = some result) :
     ∃ common leftHead leftTail rightHead rightTail
         remainingFuel tailWork childSubst,
@@ -15263,19 +14045,19 @@ theorem exists_translated_expression_firstDivergence_strict_state
         leftHead ≠ rightHead ∧
         leftTail.length = rightTail.length ∧
         UnifyRoundsPrefixSplit fuel
-            [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)]
-            (List.zip (toLeaTTaAtoms leftTail)
-              (toLeaTTaAtoms rightTail)) subst
+            [(encodeModelAtom leftHead, encodeModelAtom rightHead)]
+            (List.zip (encodeModelAtoms leftTail)
+              (encodeModelAtoms rightTail)) subst
             remainingFuel tailWork childSubst ∧
         Metta.Unify.unifyRounds remainingFuel tailWork childSubst =
           some result ∧
         remainingFuel < fuel ∧
         unificationEliminationTrace fuel
-            ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-              List.zip (toLeaTTaAtoms leftTail)
-                (toLeaTTaAtoms rightTail)) =
+            ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+              List.zip (encodeModelAtoms leftTail)
+                (encodeModelAtoms rightTail)) =
           unificationEliminationTrace fuel
-              [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
+              [(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
             unificationEliminationTrace remainingFuel tailWork ∧
         LeaEquationsInHEImage tailWork ∧
         LeaSubstInHEImage childSubst := by
@@ -15306,7 +14088,7 @@ theorem exists_unifyValues_trace_step_inHEImage_of_classValues
     ∃ (smallerFuel : Nat) (key : String) (term : Metta.Atom)
         (heTerm : Atom) (remaining : List (String × Metta.Atom)),
       smallerFuel < first.size + (rest.map Metta.Atom.size).sum ∧
-        toLeaTTaAtom heTerm = term ∧
+        encodeModelAtom heTerm = term ∧
         unificationEliminationTrace
             (first.size + (rest.map Metta.Atom.size).sum)
             (rest.map fun value => (first, value)) =
@@ -15499,10 +14281,10 @@ theorem exists_unifyValues_nonempty_trace_split_inHEImage_of_classValues
   obtain ⟨heSecond, hheSecond⟩ := hsecondImage
   have hfirstNoFloat : MettaAtomNoFloat first := by
     rw [← hheFirst]
-    exact toLeaTTaAtom_noFloat heFirst
+    exact encodeModelAtom_noFloat heFirst
   have hsecondNoFloat : MettaAtomNoFloat second := by
     rw [← hheSecond]
-    exact toLeaTTaAtom_noFloat heSecond
+    exact encodeModelAtom_noFloat heSecond
   obtain ⟨remainingFuel, tailWork, headSubst, entry, prefixTail,
       hsplit, hcontinue, hlt, htrace⟩ :=
     unifyValues_cons_cons_nonempty_trace_split_of_ne
@@ -15620,7 +14402,7 @@ theorem exists_unifyValues_executablePrefixWitness_of_classValues
         rw [hclass]
         simp)
     rw [← hheFirst]
-    exact toLeaTTaAtom_noFloat heFirst
+    exact encodeModelAtom_noFloat heFirst
   have hsecondNoFloat : MettaAtomNoFloat second := by
     obtain ⟨heSecond, hheSecond⟩ :=
       leaClassValue_inHEImage_of_congruence
@@ -15628,7 +14410,7 @@ theorem exists_unifyValues_executablePrefixWitness_of_classValues
         rw [hclass]
         simp)
     rw [← hheSecond]
-    exact toLeaTTaAtom_noFloat heSecond
+    exact encodeModelAtom_noFloat heSecond
   have hequations : LeaEquationsInHEImage
       ((second :: rest).map fun value => (first, value)) := by
     intro equation hequation
@@ -15795,18 +14577,18 @@ theorem exists_unifyValues_translations_of_commonValue
     {valuation : String → Metta.Atom} {key : String}
     (first : Atom) (rest : List Atom)
     (hfirst : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom first))
+      applyClassSolution valuation (encodeModelAtom first))
     (hrest : ∀ value ∈ rest, valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value)) :
+      applyClassSolution valuation (encodeModelAtom value)) :
     ∃ result, Metta.Bindings.unifyValues
-      (toLeaTTaAtom first :: rest.map toLeaTTaAtom) = some result := by
+      (encodeModelAtom first :: rest.map encodeModelAtom) = some result := by
   apply exists_unifyValues_of_satisfied
     (valuation := valuation)
-    (toLeaTTaAtom first) (rest.map toLeaTTaAtom)
-    (toLeaTTaAtom_noFloat first)
+    (encodeModelAtom first) (rest.map encodeModelAtom)
+    (encodeModelAtom_noFloat first)
   · intro value hmem
     obtain ⟨heValue, _hheValue, rfl⟩ := List.mem_map.mp hmem
-    exact toLeaTTaAtom_noFloat heValue
+    exact encodeModelAtom_noFloat heValue
   · intro value hmem
     obtain ⟨heValue, hheValue, rfl⟩ := List.mem_map.mp hmem
     exact hfirst.symm.trans (hrest heValue hheValue)
@@ -15820,7 +14602,7 @@ theorem exists_unifyValues_translated_HEClassSatisfaction
     (hbinding : HEBindingSatisfied valuation b)
     (hclass : b.classValues key = first :: rest) :
     ∃ result, Metta.Bindings.unifyValues
-      (toLeaTTaAtom first :: rest.map toLeaTTaAtom) = some result := by
+      (encodeModelAtom first :: rest.map encodeModelAtom) = some result := by
   have hfirstMem : first ∈ b.classValues key := by
     rw [hclass]
     simp
@@ -15840,10 +14622,10 @@ theorem exists_unifyValues_translated_HEClass_append_of_satisfaction
     (hbinding : HEBindingSatisfied valuation b)
     (hclass : b.classValues key = first :: rest)
     (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value)) :
+      applyClassSolution valuation (encodeModelAtom value)) :
     ∃ result, Metta.Bindings.unifyValues
-      (toLeaTTaAtom first ::
-        (rest ++ [value]).map toLeaTTaAtom) = some result := by
+      (encodeModelAtom first ::
+        (rest ++ [value]).map encodeModelAtom) = some result := by
   have hfirstMem : first ∈ b.classValues key := by
     rw [hclass]
     simp
@@ -15925,28 +14707,28 @@ theorem exists_unifyValues_executablePrefixWitness_of_HEClassSatisfaction
     (hclass : b.classValues key = first :: second :: rest)
     (hne : first ≠ second) :
     ∃ result, Nonempty (LeaUnifyValuesExecutablePrefixWitness
-      (toLeaTTaAtom first) (toLeaTTaAtom second)
-      (rest.map toLeaTTaAtom) result) := by
-  have hfirstNoFloat : MettaAtomNoFloat (toLeaTTaAtom first) :=
-    toLeaTTaAtom_noFloat first
-  have hsecondNoFloat : MettaAtomNoFloat (toLeaTTaAtom second) :=
-    toLeaTTaAtom_noFloat second
-  have hrestNoFloat : ∀ value ∈ rest.map toLeaTTaAtom,
+      (encodeModelAtom first) (encodeModelAtom second)
+      (rest.map encodeModelAtom) result) := by
+  have hfirstNoFloat : MettaAtomNoFloat (encodeModelAtom first) :=
+    encodeModelAtom_noFloat first
+  have hsecondNoFloat : MettaAtomNoFloat (encodeModelAtom second) :=
+    encodeModelAtom_noFloat second
+  have hrestNoFloat : ∀ value ∈ rest.map encodeModelAtom,
       MettaAtomNoFloat value := by
     intro value hmem
     obtain ⟨heValue, _hheValue, rfl⟩ := List.mem_map.mp hmem
-    exact toLeaTTaAtom_noFloat heValue
+    exact encodeModelAtom_noFloat heValue
   have hfirstMem : first ∈ b.classValues key := by
     rw [hclass]
     simp
   have hfirstValue :=
     hbinding.eq_applyClassSolution_of_mem_classValues hfirstMem
   have hsatisfied : ∀ value ∈
-      toLeaTTaAtom second :: rest.map toLeaTTaAtom,
-      applyClassSolution valuation (toLeaTTaAtom first) =
+      encodeModelAtom second :: rest.map encodeModelAtom,
+      applyClassSolution valuation (encodeModelAtom first) =
         applyClassSolution valuation value := by
     intro value hmem
-    change value ∈ (second :: rest).map toLeaTTaAtom at hmem
+    change value ∈ (second :: rest).map encodeModelAtom at hmem
     obtain ⟨heValue, hheValue, rfl⟩ := List.mem_map.mp hmem
     have hclassValue : heValue ∈ b.classValues key := by
       rw [hclass]
@@ -15957,8 +14739,8 @@ theorem exists_unifyValues_executablePrefixWitness_of_HEClassSatisfaction
   obtain ⟨result, hunify⟩ :=
     exists_unifyValues_of_satisfied
       (valuation := valuation)
-      (toLeaTTaAtom first)
-      (toLeaTTaAtom second :: rest.map toLeaTTaAtom)
+      (encodeModelAtom first)
+      (encodeModelAtom second :: rest.map encodeModelAtom)
       hfirstNoFloat
       (by
         intro value hmem
@@ -15969,8 +14751,8 @@ theorem exists_unifyValues_executablePrefixWitness_of_HEClassSatisfaction
         · exact hrestNoFloat value hmem)
       hsatisfied
   have hequations : LeaEquationsInHEImage
-      ((toLeaTTaAtom second :: rest.map toLeaTTaAtom).map
-        fun value => (toLeaTTaAtom first, value)) := by
+      ((encodeModelAtom second :: rest.map encodeModelAtom).map
+        fun value => (encodeModelAtom first, value)) := by
     intro equation hequation
     obtain ⟨value, hvalue, rfl⟩ := List.mem_map.mp hequation
     have hvalueImage : LeaAtomInHEImage value := by
@@ -15982,9 +14764,9 @@ theorem exists_unifyValues_executablePrefixWitness_of_HEClassSatisfaction
           List.mem_map.mp hvalue
         exact LeaAtomInHEImage.translation heValue
     exact ⟨LeaAtomInHEImage.translation first, hvalueImage⟩
-  have hneTranslation : toLeaTTaAtom first ≠ toLeaTTaAtom second := by
+  have hneTranslation : encodeModelAtom first ≠ encodeModelAtom second := by
     intro hequal
-    exact hne (toLeaTTaAtom_injective hequal)
+    exact hne (encodeModelAtom_injective hequal)
   exact ⟨result,
     exists_unifyValues_executablePrefixWitness_of_success
       hfirstNoFloat hsecondNoFloat hequations hneTranslation hunify⟩
@@ -15999,24 +14781,24 @@ theorem exists_unifyValues_executablePrefixWitness_of_HEClass_append_satisfactio
     (hbinding : HEBindingSatisfied valuation b)
     (hclass : b.classValues key = first :: second :: rest)
     (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value))
+      applyClassSolution valuation (encodeModelAtom value))
     (hne : first ≠ second) :
     ∃ result, Nonempty (LeaUnifyValuesExecutablePrefixWitness
-      (toLeaTTaAtom first) (toLeaTTaAtom second)
-      ((rest ++ [value]).map toLeaTTaAtom) result) := by
+      (encodeModelAtom first) (encodeModelAtom second)
+      ((rest ++ [value]).map encodeModelAtom) result) := by
   obtain ⟨result, hunify⟩ :=
     exists_unifyValues_translated_HEClass_append_of_satisfaction
       hbinding hclass hvalue
   have hunify' : Metta.Bindings.unifyValues
-      (toLeaTTaAtom first :: toLeaTTaAtom second ::
-        (rest ++ [value]).map toLeaTTaAtom) = some result := by
+      (encodeModelAtom first :: encodeModelAtom second ::
+        (rest ++ [value]).map encodeModelAtom) = some result := by
     simpa only [List.map_cons, List.map_append, List.map_singleton,
       List.cons_append] using
       hunify
   have hequations : LeaEquationsInHEImage
-      ((toLeaTTaAtom second ::
-        (rest ++ [value]).map toLeaTTaAtom).map
-          fun tailValue => (toLeaTTaAtom first, tailValue)) := by
+      ((encodeModelAtom second ::
+        (rest ++ [value]).map encodeModelAtom).map
+          fun tailValue => (encodeModelAtom first, tailValue)) := by
     intro equation hequation
     obtain ⟨tailValue, htailValue, rfl⟩ := List.mem_map.mp hequation
     have htailImage : LeaAtomInHEImage tailValue := by
@@ -16028,12 +14810,12 @@ theorem exists_unifyValues_executablePrefixWitness_of_HEClass_append_satisfactio
           List.mem_map.mp htailValue
         exact LeaAtomInHEImage.translation heValue
     exact ⟨LeaAtomInHEImage.translation first, htailImage⟩
-  have hneTranslation : toLeaTTaAtom first ≠ toLeaTTaAtom second := by
+  have hneTranslation : encodeModelAtom first ≠ encodeModelAtom second := by
     intro hequal
-    exact hne (toLeaTTaAtom_injective hequal)
+    exact hne (encodeModelAtom_injective hequal)
   exact ⟨result,
     exists_unifyValues_executablePrefixWitness_of_success
-      (toLeaTTaAtom_noFloat first) (toLeaTTaAtom_noFloat second)
+      (encodeModelAtom_noFloat first) (encodeModelAtom_noFloat second)
       hequations hneTranslation hunify'⟩
 
 /-- The selected first Robinson obligation is literally present in the exact
@@ -16073,44 +14855,44 @@ theorem LeaUnifyValuesExecutablePrefixWitness.exists_originalExpressionHeadSplit
     {leftHead rightHead : Atom} {leftTail rightTail : List Atom}
     {rest : List Metta.Atom} {result : Metta.Subst}
     (h : LeaUnifyValuesExecutablePrefixWitness
-      (toLeaTTaAtom (.expression (leftHead :: leftTail)))
-      (toLeaTTaAtom (.expression (rightHead :: rightTail))) rest result)
+      (encodeModelAtom (.expression (leftHead :: leftTail)))
+      (encodeModelAtom (.expression (rightHead :: rightTail))) rest result)
     (hne : leftHead ≠ rightHead) :
     let localFuel :=
-      (toLeaTTaAtom (.expression (leftHead :: leftTail))).size +
-        (((toLeaTTaAtom (.expression (rightHead :: rightTail))) :: rest).map
+      (encodeModelAtom (.expression (leftHead :: leftTail))).size +
+        (((encodeModelAtom (.expression (rightHead :: rightTail))) :: rest).map
           Metta.Atom.size).sum
     ∃ remainingFuel tailWork childSubst,
       UnifyRoundsPrefixSplit localFuel
-          [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)]
-          (List.zip (toLeaTTaAtoms leftTail)
-            (toLeaTTaAtoms rightTail)) []
+          [(encodeModelAtom leftHead, encodeModelAtom rightHead)]
+          (List.zip (encodeModelAtoms leftTail)
+            (encodeModelAtoms rightTail)) []
           remainingFuel tailWork childSubst ∧
         Metta.Unify.unifyRounds remainingFuel tailWork childSubst =
           some h.headSubst ∧
         remainingFuel < localFuel ∧
         unificationEliminationTrace localFuel
-            ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-              List.zip (toLeaTTaAtoms leftTail)
-                (toLeaTTaAtoms rightTail)) =
+            ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+              List.zip (encodeModelAtoms leftTail)
+                (encodeModelAtoms rightTail)) =
           unificationEliminationTrace localFuel
-              [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
+              [(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
             unificationEliminationTrace remainingFuel tailWork ∧
         LeaEquationsInHEImage tailWork ∧
         LeaSubstInHEImage childSubst := by
   dsimp only
   have hrun : Metta.Unify.unifyRounds
-      ((toLeaTTaAtom (.expression (leftHead :: leftTail))).size +
-        (((toLeaTTaAtom (.expression (rightHead :: rightTail))) :: rest).map
+      ((encodeModelAtom (.expression (leftHead :: leftTail))).size +
+        (((encodeModelAtom (.expression (rightHead :: rightTail))) :: rest).map
           Metta.Atom.size).sum)
-      [(.expr (toLeaTTaAtoms (leftHead :: leftTail)),
-        .expr (toLeaTTaAtoms (rightHead :: rightTail)))] [] =
+      [(.expr (encodeModelAtoms (leftHead :: leftTail)),
+        .expr (encodeModelAtoms (rightHead :: rightTail)))] [] =
         some h.headSubst := by
-    simpa [toLeaTTaAtom] using h.split.front_run
+    simpa [encodeModelAtom] using h.split.front_run
   have hfullLength :=
     length_eq_of_unifyRounds_expression_success hrun
   have htailLength : leftTail.length = rightTail.length := by
-    rw [length_toLeaTTaAtoms, length_toLeaTTaAtoms] at hfullLength
+    rw [length_encodeModelAtoms, length_encodeModelAtoms] at hfullLength
     simpa using hfullLength
   exact exists_translated_expression_head_split_strict_state
     (by intro key term hmem; simp at hmem) hne htailLength hrun
@@ -16124,12 +14906,12 @@ theorem LeaUnifyValuesExecutablePrefixWitness.exists_originalExpressionFirstDive
     {left right : List Atom} {rest : List Metta.Atom}
     {result : Metta.Subst}
     (h : LeaUnifyValuesExecutablePrefixWitness
-      (toLeaTTaAtom (.expression left))
-      (toLeaTTaAtom (.expression right)) rest result)
+      (encodeModelAtom (.expression left))
+      (encodeModelAtom (.expression right)) rest result)
     (hne : left ≠ right) :
     let localFuel :=
-      (toLeaTTaAtom (.expression left)).size +
-        (((toLeaTTaAtom (.expression right)) :: rest).map
+      (encodeModelAtom (.expression left)).size +
+        (((encodeModelAtom (.expression right)) :: rest).map
           Metta.Atom.size).sum
     ∃ common leftHead leftTail rightHead rightTail
         remainingFuel tailWork childSubst,
@@ -16138,30 +14920,30 @@ theorem LeaUnifyValuesExecutablePrefixWitness.exists_originalExpressionFirstDive
         leftHead ≠ rightHead ∧
         leftTail.length = rightTail.length ∧
         UnifyRoundsPrefixSplit localFuel
-            [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)]
-            (List.zip (toLeaTTaAtoms leftTail)
-              (toLeaTTaAtoms rightTail)) []
+            [(encodeModelAtom leftHead, encodeModelAtom rightHead)]
+            (List.zip (encodeModelAtoms leftTail)
+              (encodeModelAtoms rightTail)) []
             remainingFuel tailWork childSubst ∧
         Metta.Unify.unifyRounds remainingFuel tailWork childSubst =
           some h.headSubst ∧
         remainingFuel < localFuel ∧
         unificationEliminationTrace localFuel
-            ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-              List.zip (toLeaTTaAtoms leftTail)
-                (toLeaTTaAtoms rightTail)) =
+            ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+              List.zip (encodeModelAtoms leftTail)
+                (encodeModelAtoms rightTail)) =
           unificationEliminationTrace localFuel
-              [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
+              [(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
             unificationEliminationTrace remainingFuel tailWork ∧
         LeaEquationsInHEImage tailWork ∧
         LeaSubstInHEImage childSubst := by
   dsimp only
   have hrun : Metta.Unify.unifyRounds
-      ((toLeaTTaAtom (.expression left)).size +
-        (((toLeaTTaAtom (.expression right)) :: rest).map
+      ((encodeModelAtom (.expression left)).size +
+        (((encodeModelAtom (.expression right)) :: rest).map
           Metta.Atom.size).sum)
-      [(.expr (toLeaTTaAtoms left), .expr (toLeaTTaAtoms right))] [] =
+      [(.expr (encodeModelAtoms left), .expr (encodeModelAtoms right))] [] =
         some h.headSubst := by
-    simpa [toLeaTTaAtom] using h.split.front_run
+    simpa [encodeModelAtom] using h.split.front_run
   exact exists_translated_expression_firstDivergence_strict_state
     (by intro key term hmem; simp at hmem) hne hrun
 
@@ -16443,7 +15225,7 @@ theorem LeaAliasTraceConsistentReplay.replay
   | cons h _ ih => exact .cons ih
 
 /-- Append one successful equality insertion to a declarative equality fold. -/
-private def mergeEqsRel_snoc
+private theorem mergeEqsRel_snoc
     {base mid out : Bindings} {equalities : List (String × String)}
     {key target : String}
     (hfold : MergeEqsRel base equalities mid)
@@ -16455,7 +15237,7 @@ private def mergeEqsRel_snoc
 
 /-- Equality-upper-bound certificates compose across the same dependent
 snoc boundary as their underlying declarative equality folds. -/
-private def mergeEqsEqualityClosureBoundSound_snoc
+private theorem mergeEqsEqualityClosureBoundSound_snoc
     {allowed : List (String × String)}
     {base mid out : Bindings} {equalities : List (String × String)}
     {key target : String}
@@ -16806,7 +15588,9 @@ theorem LeaAliasTraceReplay.exists_mem_matchAtoms_expression_reverse
   obtain ⟨left, right, hleft, hright, hrel⟩ :=
     h.exists_matchListRel_reverse
   obtain ⟨fuel, hmem⟩ :=
-    DeclMatchSpec.matchAtoms_complete (DeclMatchSpec.MatchRel.expr hrel)
+    DeclMatchSpec.matchAtoms_complete (DeclMatchSpec.MatchRel.expr hrel
+      (Spec.Match.Merge.semanticLoopFree_of_assignments_nil
+        (by simpa [Bindings.empty] using h.assignments)))
   exact ⟨left, right, fuel, hleft, hright, hmem⟩
 
 /-- Matcher-origin form of the nonrecursive alias compiler: the right record
@@ -16871,15 +15655,15 @@ theorem HELeaAtomClassRel.applyClassSolution_eq_of_eqClass
     (hclasses : ∀ {left right : String},
       right ∈ b.eqClass left → valuation left = valuation right)
     (hrel : HELeaAtomClassRel b atom leaAtom) :
-    applyClassSolution valuation (toLeaTTaAtom atom) =
+    applyClassSolution valuation (encodeModelAtom atom) =
       applyClassSolution valuation leaAtom := by
   let AtomGoal := fun (atom : Atom) (leaAtom : Metta.Atom)
       (_ : HELeaAtomClassRel b atom leaAtom) =>
-    applyClassSolution valuation (toLeaTTaAtom atom) =
+    applyClassSolution valuation (encodeModelAtom atom) =
       applyClassSolution valuation leaAtom
   let ListGoal := fun (atoms : List Atom) (leaAtoms : List Metta.Atom)
       (_ : List.Forall₂ (HELeaAtomClassRel b) atoms leaAtoms) =>
-    (toLeaTTaAtoms atoms).map (applyClassSolution valuation) =
+    (encodeModelAtoms atoms).map (applyClassSolution valuation) =
       leaAtoms.map (applyClassSolution valuation)
   have hrec : ∀ {atom leaAtom} (h : HELeaAtomClassRel b atom leaAtom),
       AtomGoal atom leaAtom h := by
@@ -16889,19 +15673,19 @@ theorem HELeaAtomClassRel.applyClassSolution_eq_of_eqClass
       rfl
     · intro left right hclass
       dsimp [AtomGoal]
-      simpa [toLeaTTaAtom, applyClassSolution] using
+      simpa [encodeModelAtom, applyClassSolution] using
         hclasses hclass
     · intro ground
       rfl
     · intro atoms leaAtoms hrels ih
       dsimp [AtomGoal]
-      simpa [toLeaTTaAtom, applyClassSolution] using
+      simpa [encodeModelAtom, applyClassSolution] using
         congrArg Metta.Atom.expr ih
     · rfl
     · intro atom leaAtom atoms leaAtoms hhead htail ihHead ihTail
       change
-        applyClassSolution valuation (toLeaTTaAtom atom) ::
-            (toLeaTTaAtoms atoms).map (applyClassSolution valuation) =
+        applyClassSolution valuation (encodeModelAtom atom) ::
+            (encodeModelAtoms atoms).map (applyClassSolution valuation) =
           applyClassSolution valuation leaAtom ::
             leaAtoms.map (applyClassSolution valuation)
       exact congrArg₂ List.cons ihHead ihTail
@@ -16914,15 +15698,15 @@ theorem HELeaAtomClassRel.applyClassSolution_eq
     {atom : Atom} {leaAtom : Metta.Atom}
     (hsat : HEBindingSatisfied valuation b)
     (hrel : HELeaAtomClassRel b atom leaAtom) :
-    applyClassSolution valuation (toLeaTTaAtom atom) =
+    applyClassSolution valuation (encodeModelAtom atom) =
       applyClassSolution valuation leaAtom := by
   let AtomGoal := fun (atom : Atom) (leaAtom : Metta.Atom)
       (_ : HELeaAtomClassRel b atom leaAtom) =>
-    applyClassSolution valuation (toLeaTTaAtom atom) =
+    applyClassSolution valuation (encodeModelAtom atom) =
       applyClassSolution valuation leaAtom
   let ListGoal := fun (atoms : List Atom) (leaAtoms : List Metta.Atom)
       (_ : List.Forall₂ (HELeaAtomClassRel b) atoms leaAtoms) =>
-    (toLeaTTaAtoms atoms).map (applyClassSolution valuation) =
+    (encodeModelAtoms atoms).map (applyClassSolution valuation) =
       leaAtoms.map (applyClassSolution valuation)
   have hrec : ∀ {atom leaAtom} (h : HELeaAtomClassRel b atom leaAtom),
       AtomGoal atom leaAtom h := by
@@ -16932,23 +15716,81 @@ theorem HELeaAtomClassRel.applyClassSolution_eq
       rfl
     · intro left right hclass
       dsimp [AtomGoal]
-      simpa [toLeaTTaAtom, applyClassSolution] using
+      simpa [encodeModelAtom, applyClassSolution] using
         hsat.eq_of_mem_eqClass hclass
     · intro ground
       rfl
     · intro atoms leaAtoms hrels ih
       dsimp [AtomGoal]
-      simpa [toLeaTTaAtom, applyClassSolution] using
+      simpa [encodeModelAtom, applyClassSolution] using
         congrArg Metta.Atom.expr ih
     · rfl
     · intro atom leaAtom atoms leaAtoms hhead htail ihHead ihTail
       change
-        applyClassSolution valuation (toLeaTTaAtom atom) ::
-            (toLeaTTaAtoms atoms).map (applyClassSolution valuation) =
+        applyClassSolution valuation (encodeModelAtom atom) ::
+            (encodeModelAtoms atoms).map (applyClassSolution valuation) =
           applyClassSolution valuation leaAtom ::
             leaAtoms.map (applyClassSolution valuation)
       exact congrArg₂ List.cons ihHead ihTail
   exact hrec hrel
+
+/-- The canonical replay of a solve trace presents exactly the constraints in
+that trace.  This theorem reads the replay semantically; its list order remains
+irrelevant. -/
+theorem LeaEliminationTraceReplay.satisfaction_iff
+    {trace : List (String × Metta.Atom)} {out : Bindings}
+    (h : LeaEliminationTraceReplay Bindings.empty trace out)
+    (valuation : String → Metta.Atom) :
+    HEBindingSatisfied valuation out ↔
+      MettaConstraintsSatisfied valuation trace := by
+  induction h with
+  | nil =>
+      simp [MettaConstraintsSatisfied]
+  | @aliasStep trace b key target h ih =>
+      rw [heBindingSatisfied_addEquality_iff, ih]
+      constructor
+      · rintro ⟨htail, hedge⟩ constraint hmem
+        simp only [List.mem_cons] at hmem
+        rcases hmem with hhead | htailMem
+        · rcases hhead with ⟨rfl, rfl⟩
+          simpa [applyClassSolution] using hedge
+        · exact htail constraint htailMem
+      · intro hall
+        refine ⟨?_, ?_⟩
+        · intro constraint hmem
+          exact hall constraint (by simp [hmem])
+        · have hhead := hall (key, .var target) (by simp)
+          simpa [applyClassSolution] using hhead
+  | @valueStep trace b key value leaValue h hlookup hatom hnonvar ih =>
+      rw [heBindingSatisfied_assign_fresh_iff valuation hlookup]
+      constructor
+      · rintro ⟨hbase, hvalue⟩ constraint hmem
+        simp only [List.mem_cons] at hmem
+        rcases hmem with hhead | htailMem
+        · rcases hhead with ⟨rfl, rfl⟩
+          exact hvalue.trans
+            (hatom.applyClassSolution_eq hbase)
+        · exact ih.mp hbase constraint htailMem
+      · intro hall
+        have htail : MettaConstraintsSatisfied valuation trace := by
+          intro constraint hmem
+          exact hall constraint (by simp [hmem])
+        have hbase : HEBindingSatisfied valuation b := ih.mpr htail
+        have hhead := hall (key, leaValue) (by simp)
+        exact ⟨hbase,
+          hhead.trans (hatom.applyClassSolution_eq hbase).symm⟩
+
+/-- A finite solution of the replayed constraints earns the independent
+semantic cycle admission for the resulting record. -/
+theorem LeaEliminationTraceReplay.semanticLoopFree_of_satisfied
+    {trace : List (String × Metta.Atom)} {out : Bindings}
+    (h : LeaEliminationTraceReplay Bindings.empty trace out)
+    {valuation : String → Metta.Atom}
+    (htrace : MettaConstraintsSatisfied valuation trace) :
+    SemanticLoopFree out :=
+  heSemanticLoopFree_of_satisfied_nonvariable
+    ((h.satisfaction_iff valuation).mpr htrace)
+    (fun {key target} => h.assignmentsNonVariable key target)
 
 /-- A valuation satisfying a solve trace is constant along every connected
 component of the trace's explicit alias graph. -/
@@ -17240,7 +16082,7 @@ def HELiveMatchMergeLocalProgressCertified.toCertifiedProgressStep
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom left, toLeaTTaAtom right)) :
+        (encodeModelAtom left, encodeModelAtom right)) :
     HECertifiedEliminationTraceProgressStep
       trace allowed before h.live.after :=
   h.live.toCertifiedProgressStep entry hentry hpending
@@ -17263,7 +16105,7 @@ def HELiveMatchMergeSolutionProgressCertified.toCertifiedProgressStep
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom left, toLeaTTaAtom right)) :
+        (encodeModelAtom left, encodeModelAtom right)) :
     HECertifiedEliminationTraceProgressStep
       trace allowed before h.live.after :=
   h.live.toCertifiedProgressStep entry hentry hpending
@@ -17285,7 +16127,7 @@ def HELiveMatchMergeCongruentCertified.toCertifiedProgressStep_of_traceReverse
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom left, toLeaTTaAtom right)) :
+        (encodeModelAtom left, encodeModelAtom right)) :
     HECertifiedEliminationTraceProgressStep trace allowed before h.after :=
   h.toCertifiedProgressStep entry hentry hpending
     (h.congruence.traceEntryRealized_ofSubst_reverse entry hentry)
@@ -17302,8 +16144,9 @@ theorem certifiedValueConflictProgress_of_inner
     {trace : List (String × Metta.Atom)} {before : Bindings}
     {key : String} {value first : Atom} {leaValue : Metta.Atom}
     {rest : List Atom}
-    (hvalue : toLeaTTaAtom value = leaValue)
+    (hvalue : encodeModelAtom value = leaValue)
     (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hclass : before.classValues key = first :: rest)
     (hentry : (key, leaValue) ∈ trace)
     (hpending : ¬ LeaEliminationTraceEntryRealized before
@@ -17319,13 +16162,13 @@ theorem certifiedValueConflictProgress_of_inner
         before trace.reverse)) :
     ∃ after, Nonempty (HECertifiedEliminationTraceProgressStep trace
       (eliminationTraceAliases trace) before after) := by
-  have hentry' : (key, toLeaTTaAtom value) ∈ trace := by
+  have hentry' : (key, encodeModelAtom value) ∈ trace := by
     simpa only [hvalue] using hentry
   have hsolution : ∀ valuation,
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom (.var key), toLeaTTaAtom value) := by
+        (encodeModelAtom (.var key), encodeModelAtom value) := by
     intro valuation _hbefore htrace
     have hconstraint := htrace (key, leaValue) hentry
     simpa [hvalue, MettaEquationSatisfied, applyClassSolution] using
@@ -17335,7 +16178,7 @@ theorem certifiedValueConflictProgress_of_inner
       obtain ⟨hinner⟩ := hlist hconsistent
       obtain ⟨hmerge⟩ :=
         hinner.toAssignmentReconcileMerge hclass hconsistent
-      let houter := hmerge.withVarNonVarMatch hvalueNonvar hentry'
+      let houter := hmerge.withVarNonVarMatch hvalueNonvar hoccurs hentry'
       exact ⟨houter.after, ⟨
         houter.toCertifiedProgressStep_of_traceReverse
           (key, leaValue) hentry hpending hsolution⟩⟩
@@ -17369,7 +16212,7 @@ theorem certifiedValueConflictProgress_of_inner
       obtain ⟨hinner⟩ := hatom hconsistent hdifferent
       obtain ⟨hmerge⟩ :=
         hinner.toAssignmentConflictMerge hclass hconsistent hdifferent
-      let houter := hmerge.withVarNonVarMatch hvalueNonvar hentry'
+      let houter := hmerge.withVarNonVarMatch hvalueNonvar hoccurs hentry'
       exact ⟨houter.after, ⟨
         houter.toCertifiedProgressStep_of_traceReverse
           (key, leaValue) hentry hpending hsolution⟩⟩
@@ -17418,7 +16261,7 @@ theorem certifiedAliasConflictProgress_of_inner
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom (.var left), toLeaTTaAtom (.var right)) := by
+        (encodeModelAtom (.var left), encodeModelAtom (.var right)) := by
     intro valuation _hbefore htrace
     have hconstraint := htrace (left, .var right) hentry
     simpa [MettaEquationSatisfied, applyClassSolution] using hconstraint
@@ -17468,8 +16311,9 @@ theorem certifiedValueConflictProgress_of_local_inner
     {trace : List (String × Metta.Atom)} {before : Bindings}
     {key : String} {value first : Atom} {leaValue : Metta.Atom}
     {rest : List Atom}
-    (hvalue : toLeaTTaAtom value = leaValue)
+    (hvalue : encodeModelAtom value = leaValue)
     (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hclass : before.classValues key = first :: rest)
     (hentry : (key, leaValue) ∈ trace)
     (hpending : ¬ LeaEliminationTraceEntryRealized before
@@ -17486,13 +16330,13 @@ theorem certifiedValueConflictProgress_of_local_inner
         before (key, leaValue))) :
     ∃ after, Nonempty (HECertifiedEliminationTraceProgressStep trace
       (eliminationTraceAliases trace) before after) := by
-  have hentry' : (key, toLeaTTaAtom value) ∈ trace := by
+  have hentry' : (key, encodeModelAtom value) ∈ trace := by
     simpa only [hvalue] using hentry
   have hsolution : ∀ valuation,
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom (.var key), toLeaTTaAtom value) := by
+        (encodeModelAtom (.var key), encodeModelAtom value) := by
     intro valuation _hbefore htrace
     have hconstraint := htrace (key, leaValue) hentry
     simpa [hvalue, MettaEquationSatisfied, applyClassSolution] using
@@ -17502,7 +16346,7 @@ theorem certifiedValueConflictProgress_of_local_inner
       obtain ⟨hinner⟩ := hlist hconsistent
       obtain ⟨hmerge⟩ :=
         hinner.live.toAssignmentReconcileMerge hclass hconsistent
-      let houter := hmerge.withVarNonVarMatch hvalueNonvar hentry'
+      let houter := hmerge.withVarNonVarMatch hvalueNonvar hoccurs hentry'
       let hlocal : HELiveMatchMergeLocalProgressCertified trace
           (eliminationTraceAliases trace) (.var key) value before
           (key, leaValue) := {
@@ -17544,7 +16388,7 @@ theorem certifiedValueConflictProgress_of_local_inner
       obtain ⟨hmerge⟩ :=
         hinner.live.toAssignmentConflictMerge
           hclass hconsistent hdifferent
-      let houter := hmerge.withVarNonVarMatch hvalueNonvar hentry'
+      let houter := hmerge.withVarNonVarMatch hvalueNonvar hoccurs hentry'
       let hlocal : HELiveMatchMergeLocalProgressCertified trace
           (eliminationTraceAliases trace) (.var key) value before
           (key, leaValue) := {
@@ -17563,8 +16407,9 @@ theorem certifiedValueConflictProgress_of_solution_inner
     {trace : List (String × Metta.Atom)} {before : Bindings}
     {key : String} {value first : Atom} {leaValue : Metta.Atom}
     {rest : List Atom}
-    (hvalue : toLeaTTaAtom value = leaValue)
+    (hvalue : encodeModelAtom value = leaValue)
     (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hclass : before.classValues key = first :: rest)
     (hentry : (key, leaValue) ∈ trace)
     (hpending : ¬ LeaEliminationTraceEntryRealized before
@@ -17581,13 +16426,13 @@ theorem certifiedValueConflictProgress_of_solution_inner
         before (key, leaValue))) :
     ∃ after, Nonempty (HECertifiedEliminationTraceProgressStep trace
       (eliminationTraceAliases trace) before after) := by
-  have hentry' : (key, toLeaTTaAtom value) ∈ trace := by
+  have hentry' : (key, encodeModelAtom value) ∈ trace := by
     simpa only [hvalue] using hentry
   have hsolution : ∀ valuation,
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom (.var key), toLeaTTaAtom value) := by
+        (encodeModelAtom (.var key), encodeModelAtom value) := by
     intro valuation _hbefore htrace
     have hconstraint := htrace (key, leaValue) hentry
     simpa [hvalue, MettaEquationSatisfied, applyClassSolution] using
@@ -17597,7 +16442,7 @@ theorem certifiedValueConflictProgress_of_solution_inner
       obtain ⟨hinner⟩ := hlist hconsistent
       obtain ⟨hmerge, hafter⟩ :=
         hinner.live.toAssignmentReconcileMerge hclass hconsistent
-      let houter := hmerge.withVarNonVarMatch hvalueNonvar hentry'
+      let houter := hmerge.withVarNonVarMatch hvalueNonvar hoccurs hentry'
       let hlocal : HELiveMatchMergeSolutionProgressCertified trace
           (eliminationTraceAliases trace) (.var key) value before
           (key, leaValue) := {
@@ -17648,7 +16493,7 @@ theorem certifiedValueConflictProgress_of_solution_inner
       obtain ⟨hmerge, hafter⟩ :=
         hinner.live.toAssignmentConflictMerge
           hclass hconsistent hdifferent
-      let houter := hmerge.withVarNonVarMatch hvalueNonvar hentry'
+      let houter := hmerge.withVarNonVarMatch hvalueNonvar hoccurs hentry'
       let hlocal : HELiveMatchMergeSolutionProgressCertified trace
           (eliminationTraceAliases trace) (.var key) value before
           (key, leaValue) := {
@@ -17711,7 +16556,7 @@ theorem certifiedAliasConflictProgress_of_local_inner
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom (.var left), toLeaTTaAtom (.var right)) := by
+        (encodeModelAtom (.var left), encodeModelAtom (.var right)) := by
     intro valuation _hbefore htrace
     have hconstraint := htrace (left, .var right) hentry
     simpa [MettaEquationSatisfied, applyClassSolution] using hconstraint
@@ -17812,7 +16657,7 @@ theorem certifiedAliasConflictProgress_of_solution_inner
       HEBindingSatisfied valuation before →
       MettaConstraintsSatisfied valuation trace →
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom (.var left), toLeaTTaAtom (.var right)) := by
+        (encodeModelAtom (.var left), encodeModelAtom (.var right)) := by
     intro valuation _hbefore htrace
     have hconstraint := htrace (left, .var right) hentry
     simpa [MettaEquationSatisfied, applyClassSolution] using hconstraint
@@ -17900,7 +16745,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_inner
     {trace : List (String × Metta.Atom)}
     {valuation : String → Metta.Atom}
     (himage : ∀ key term, (key, term) ∈ trace →
-      ∃ atom : Atom, toLeaTTaAtom atom = term)
+      ∃ atom : Atom, encodeModelAtom atom = term)
     (htraceSatisfied : MettaConstraintsSatisfied valuation trace)
     (hvalueInner : ∀
       (before : Bindings) (key : String) (value : Atom)
@@ -17909,7 +16754,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_inner
       LeaEliminationTraceAssignmentsSound before trace →
       HEEqualityClosureBound before (eliminationTraceAliases trace) →
       HEBindingSatisfied valuation before →
-      toLeaTTaAtom value = leaValue →
+      encodeModelAtom value = leaValue →
       DeclMatchSpec.Atom.isVarB value = false →
       before.classValues key = first :: rest →
       (key, leaValue) ∈ trace →
@@ -17972,8 +16817,11 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_inner
     obtain ⟨hatom, hlist⟩ := hvalueInner before key value leaValue first rest
       hnonvar hsound hbound hbefore hvalue hvalueNonvar hclass hentry
       hpending hexpressions hallExpressions
+    have hoccurs : ¬ AtomOccurs value key :=
+      HEEliminationTraceOccursSafe.of_satisfied htraceSatisfied key value
+        (by simpa only [hvalue] using hentry) hvalueNonvar
     exact certifiedValueConflictProgress_of_inner hvalue hvalueNonvar
-      hclass hentry hpending hatom hlist
+      hoccurs hclass hentry hpending hatom hlist
   · intro before left right hnonvar hsound hbound hbefore hinconsistent
       hentry hpending hallExpressions
     obtain ⟨hatom, hlist⟩ := haliasInner before left right hnonvar hsound
@@ -17990,7 +16838,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_local_inner
     {trace : List (String × Metta.Atom)}
     {valuation : String → Metta.Atom}
     (himage : ∀ key term, (key, term) ∈ trace →
-      ∃ atom : Atom, toLeaTTaAtom atom = term)
+      ∃ atom : Atom, encodeModelAtom atom = term)
     (htraceSatisfied : MettaConstraintsSatisfied valuation trace)
     (hvalueInner : ∀
       (before : Bindings) (key : String) (value : Atom)
@@ -17999,7 +16847,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_local_inner
       LeaEliminationTraceAssignmentsSound before trace →
       HEEqualityClosureBound before (eliminationTraceAliases trace) →
       HEBindingSatisfied valuation before →
-      toLeaTTaAtom value = leaValue →
+      encodeModelAtom value = leaValue →
       DeclMatchSpec.Atom.isVarB value = false →
       before.classValues key = first :: rest →
       (key, leaValue) ∈ trace →
@@ -18063,8 +16911,11 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_local_inner
       hvalueInner before key value leaValue first rest
         hnonvar hsound hbound hbefore hvalue hvalueNonvar hclass hentry
         hpending hexpressions hallExpressions
+    have hoccurs : ¬ AtomOccurs value key :=
+      HEEliminationTraceOccursSafe.of_satisfied htraceSatisfied key value
+        (by simpa only [hvalue] using hentry) hvalueNonvar
     exact certifiedValueConflictProgress_of_local_inner hvalue
-      hvalueNonvar hclass hentry hpending hatom hlist
+      hvalueNonvar hoccurs hclass hentry hpending hatom hlist
   · intro before left right hnonvar hsound hbound hbefore hinconsistent
       hentry hpending hallExpressions
     obtain ⟨hatom, hlist⟩ :=
@@ -18080,7 +16931,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_solution_inner
     {trace : List (String × Metta.Atom)}
     {valuation : String → Metta.Atom}
     (himage : ∀ key term, (key, term) ∈ trace →
-      ∃ atom : Atom, toLeaTTaAtom atom = term)
+      ∃ atom : Atom, encodeModelAtom atom = term)
     (htraceSatisfied : MettaConstraintsSatisfied valuation trace)
     (hvalueInner : ∀
       (before : Bindings) (key : String) (value : Atom)
@@ -18089,7 +16940,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_solution_inner
       LeaEliminationTraceAssignmentsSound before trace →
       HEEqualityClosureBound before (eliminationTraceAliases trace) →
       HEBindingSatisfied valuation before →
-      toLeaTTaAtom value = leaValue →
+      encodeModelAtom value = leaValue →
       DeclMatchSpec.Atom.isVarB value = false →
       before.classValues key = first :: rest →
       (key, leaValue) ∈ trace →
@@ -18153,8 +17004,11 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_solution_inner
       hvalueInner before key value leaValue first rest
         hnonvar hsound hbound hbefore hvalue hvalueNonvar hclass hentry
         hpending hexpressions hallExpressions
+    have hoccurs : ¬ AtomOccurs value key :=
+      HEEliminationTraceOccursSafe.of_satisfied htraceSatisfied key value
+        (by simpa only [hvalue] using hentry) hvalueNonvar
     exact certifiedValueConflictProgress_of_solution_inner hvalue
-      hvalueNonvar hclass hentry hpending hatom hlist
+      hvalueNonvar hoccurs hclass hentry hpending hatom hlist
   · intro before left right hnonvar hsound hbound hbefore hinconsistent
       hentry hpending hallExpressions
     obtain ⟨hatom, hlist⟩ :=
@@ -18198,13 +17052,13 @@ theorem oneConflict_cannot_close_independentTrace :
     · intro key value hmem
       simp only [List.mem_singleton, Prod.mk.injEq] at hmem
       rcases hmem with ⟨rfl, rfl⟩
-      simp [valuation, toLeaTTaAtom, applyClassSolution]
+      simp [valuation, encodeModelAtom, applyClassSolution]
     · intro left right hmem
       simp at hmem
   have hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom (.expression [.var "y"]),
-        toLeaTTaAtom (.expression [.symbol "a"])) := by
-    simp [MettaEquationSatisfied, valuation, toLeaTTaAtom,
+      (encodeModelAtom (.expression [.var "y"]),
+        encodeModelAtom (.expression [.symbol "a"])) := by
+    simp [MettaEquationSatisfied, valuation, encodeModelAtom,
       applyClassSolution]
   have hmatched : HEBindingSatisfied valuation h.matched :=
     (matchAtoms_solution_iff h.match_mem valuation).mpr hequation
@@ -18223,118 +17077,6 @@ theorem oneConflict_cannot_close_independentTrace :
   have hz := hconstraints ("z", .sym "b") (by simp)
   simp [valuation, applyClassSolution] at hz
 
-/-- Updating a valuation outside an atom's variable support leaves that
-atom's solution image unchanged. -/
-private theorem applyClassSolution_update_of_not_mem_vars
-    (valuation : String → Metta.Atom) (key : String)
-    (replacement : Metta.Atom) :
-    ∀ atom : Metta.Atom, key ∉ atom.vars →
-      applyClassSolution (Function.update valuation key replacement) atom =
-        applyClassSolution valuation atom := by
-  refine Metta.Atom.recAux ?_ ?_ ?_ ?_
-  · intro name hnot
-    simp [applyClassSolution]
-  · intro name hnot
-    have hne : name ≠ key := by
-      intro heq
-      subst name
-      exact hnot (by simp [Metta.Atom.vars])
-    simp [applyClassSolution, Function.update, hne]
-  · intro ground hnot
-    simp [applyClassSolution]
-  · intro atoms ih hnot
-    simp only [applyClassSolution]
-    apply congrArg Metta.Atom.expr
-    apply List.map_congr_left
-    intro atom hatom
-    apply ih atom hatom
-    intro hkey
-    apply hnot
-    simp only [Metta.Atom.vars, List.mem_flatten]
-    exact ⟨atom.vars,
-      List.mem_map.mpr ⟨atom, hatom, rfl⟩, hkey⟩
-
-/-- A concrete valuation for a triangular elimination trace.  Tail constraints
-are interpreted first; the selected key is then assigned the interpreted head
-term. -/
-def eliminationTraceValuation :
-    List (String × Metta.Atom) → String → Metta.Atom
-  | [] => fun name => .var name
-  | (key, value) :: trace =>
-      let tailValuation := eliminationTraceValuation trace
-      Function.update tailValuation key
-        (applyClassSolution tailValuation value)
-
-private theorem not_mem_constraintVars_of_mem
-    {trace : List (String × Metta.Atom)} {key : String}
-    {constraint : String × Metta.Atom}
-    (hfresh : key ∉ mettaConstraintVars trace)
-    (hmem : constraint ∈ trace) :
-    key ≠ constraint.1 ∧ key ∉ constraint.2.vars := by
-  constructor
-  · intro heq
-    apply hfresh
-    unfold mettaConstraintVars
-    apply List.mem_flatMap.mpr
-    exact ⟨constraint, hmem, by simp [heq]⟩
-  · intro hkey
-    apply hfresh
-    unfold mettaConstraintVars
-    apply List.mem_flatMap.mpr
-    exact ⟨constraint, hmem, by simp [hkey]⟩
-
-/-- The recursively constructed valuation satisfies every triangular,
-occurs-check-clean solve trace. -/
-theorem eliminationTraceValuation_satisfies
-    (trace : List (String × Metta.Atom))
-    (htriangular : EliminationTraceTriangular trace)
-    (hoccurs : ∀ key value, (key, value) ∈ trace → key ∉ value.vars) :
-    MettaConstraintsSatisfied (eliminationTraceValuation trace) trace := by
-  induction trace with
-  | nil =>
-      simp [MettaConstraintsSatisfied]
-  | cons binding trace ih =>
-      rcases binding with ⟨key, value⟩
-      have htriangular' :
-          key ∉ mettaConstraintVars trace ∧
-            EliminationTraceTriangular trace := by
-        simpa [EliminationTraceTriangular] using htriangular
-      have hoccursHead : key ∉ value.vars :=
-        hoccurs key value (by simp)
-      have hoccursTail : ∀ tailKey tailValue,
-          (tailKey, tailValue) ∈ trace → tailKey ∉ tailValue.vars := by
-        intro tailKey tailValue hmem
-        exact hoccurs tailKey tailValue (by simp [hmem])
-      have htail := ih htriangular'.2 hoccursTail
-      intro constraint hmem
-      simp only [List.mem_cons] at hmem
-      rcases hmem with hhead | htailMem
-      · subst constraint
-        change
-          Function.update (eliminationTraceValuation trace) key
-              (applyClassSolution (eliminationTraceValuation trace) value) key =
-            applyClassSolution
-              (Function.update (eliminationTraceValuation trace) key
-                (applyClassSolution (eliminationTraceValuation trace) value))
-              value
-        rw [applyClassSolution_update_of_not_mem_vars
-          _ _ _ value hoccursHead]
-        simp
-      · obtain ⟨hkeyNe, hvalueFresh⟩ :=
-          not_mem_constraintVars_of_mem htriangular'.1 htailMem
-        have hkeyNe' : constraint.1 ≠ key := Ne.symm hkeyNe
-        change
-          Function.update (eliminationTraceValuation trace) key
-              (applyClassSolution (eliminationTraceValuation trace) value)
-              constraint.1 =
-            applyClassSolution
-              (Function.update (eliminationTraceValuation trace) key
-                (applyClassSolution (eliminationTraceValuation trace) value))
-              constraint.2
-        rw [applyClassSolution_update_of_not_mem_vars
-          _ _ _ constraint.2 hvalueFresh]
-        simpa [Function.update, hkeyNe'] using htail constraint htailMem
-
 /-- Every successful repaired-LeaTTa Robinson run from the empty
 substitution has a concrete model of its input equation worklist.  The model
 is built from the selected triangular trace; no MGU uniqueness or external
@@ -18345,30 +17087,8 @@ theorem exists_unifyRounds_equations_satisfied_empty
     (himage : LeaEquationsInHEImage equations)
     (hrun : Metta.Unify.unifyRounds fuel equations [] = some result) :
     ∃ valuation : String → Metta.Atom,
-      MettaEquationsSatisfied valuation equations := by
-  let trace := unificationEliminationTrace fuel equations
-  let valuation := eliminationTraceValuation trace
-  have hfresh : UnifyStateFresh equations [] := by
-    simp [UnifyStateFresh, mettaSubstKeys]
-  have htraceSatisfied : MettaConstraintsSatisfied valuation trace :=
-    eliminationTraceValuation_satisfies trace
-      (by
-        simpa [trace] using
-          unificationEliminationTrace_triangular_of_success hfresh hrun)
-      (by
-        intro key value hmem
-        exact unificationEliminationTrace_key_not_mem_value_vars _ _
-          key value (by simpa [trace] using hmem))
-  have hresultEq : result = trace.reverse := by
-    simpa [trace] using
-      (unifyRounds_result_eq_eliminationTrace_reverse_append hfresh hrun)
-  have hresultSatisfied : MettaConstraintsSatisfied valuation result := by
-    rw [hresultEq]
-    exact (mettaConstraintsSatisfied_reverse valuation trace).mpr
-      htraceSatisfied
-  refine ⟨valuation, ?_⟩
-  exact (unifyRounds_solution_iff valuation himage.noFloat hfresh hrun).mp
-    hresultSatisfied |>.1
+      MettaEquationsSatisfied valuation equations :=
+  exists_unifyRounds_equations_satisfied_of_noFloat himage.noFloat hrun
 
 /-- A successful singleton variable equation records the corresponding alias
 in its Robinson trace.  The conclusion is graph reachability, so the
@@ -18407,17 +17127,17 @@ theorem exists_leafMatchCertified_of_unifyRounds_success
     {fuel : Nat} {left right : Atom} {result : Metta.Subst}
     (hleaf : ¬ BothExpressions left right)
     (hrun : Metta.Unify.unifyRounds fuel
-      [(toLeaTTaAtom left, toLeaTTaAtom right)] [] = some result) :
+      [(encodeModelAtom left, encodeModelAtom right)] [] = some result) :
     Nonempty (HEMatchCertified
       (unificationEliminationTrace fuel
-        [(toLeaTTaAtom left, toLeaTTaAtom right)])
+        [(encodeModelAtom left, encodeModelAtom right)])
       (eliminationTraceAliases
         (unificationEliminationTrace fuel
-          [(toLeaTTaAtom left, toLeaTTaAtom right)]))
+          [(encodeModelAtom left, encodeModelAtom right)]))
       left right) := by
   obtain ⟨valuation, hequation⟩ :=
     exists_unifyRounds_equations_satisfied_empty
-      (equations := [(toLeaTTaAtom left, toLeaTTaAtom right)])
+      (equations := [(encodeModelAtom left, encodeModelAtom right)])
       (by
         intro equation hmem
         simp only [List.mem_singleton] at hmem
@@ -18426,7 +17146,7 @@ theorem exists_leafMatchCertified_of_unifyRounds_success
           LeaAtomInHEImage.translation right⟩)
       hrun
   have hsingle : MettaEquationSatisfied valuation
-      (toLeaTTaAtom left, toLeaTTaAtom right) :=
+      (encodeModelAtom left, encodeModelAtom right) :=
     hequation _ (by simp)
   obtain ⟨out, hmatch⟩ :=
     exists_matchRel_of_solution_leaf ⟨valuation, hsingle⟩ hleaf
@@ -18439,18 +17159,18 @@ theorem exists_leafMatchCertified_of_unifyRounds_success
   · cases hmatch with
     | symSym => exact .symSym
     | varVar => exact .varVar
-    | varNonVar hnonvar => exact .varNonVar (hnonvar := hnonvar)
-    | nonVarVar hnonvar => exact .nonVarVar (hnonvar := hnonvar)
+    | varNonVar hnonvar hoccurs => exact .varNonVar (hnonvar := hnonvar) (hoccurs := hoccurs)
+    | nonVarVar hnonvar hoccurs => exact .nonVarVar (hnonvar := hnonvar) (hoccurs := hoccurs)
     | grounded => exact .grounded
     | expr hlist => exact (hleaf (by simp [BothExpressions])).elim
   · cases hmatch with
     | symSym => exact .symSym
     | varVar left right =>
         apply MatchEqualityClosureBoundSound.varVar
-        simpa [toLeaTTaAtom] using
+        simpa [encodeModelAtom] using
           singletonVarEquation_reachable_in_eliminationTrace hrun
-    | varNonVar hnonvar => exact .varNonVar (hnonvar := hnonvar)
-    | nonVarVar hnonvar => exact .nonVarVar (hnonvar := hnonvar)
+    | varNonVar hnonvar hoccurs => exact .varNonVar (hnonvar := hnonvar) (hoccurs := hoccurs)
+    | nonVarVar hnonvar hoccurs => exact .nonVarVar (hnonvar := hnonvar) (hoccurs := hoccurs)
     | grounded => exact .grounded
     | expr hlist => exact (hleaf (by simp [BothExpressions])).elim
 
@@ -18470,8 +17190,8 @@ theorem MatchEqualityClosureBoundSound.mono_of_leaf
   cases h with
   | symSym => exact .symSym
   | varVar hreachable => exact .varVar (hmono hreachable)
-  | varNonVar => exact .varNonVar (hnonvar := by assumption)
-  | nonVarVar => exact .nonVarVar (hnonvar := by assumption)
+  | varNonVar => exact .varNonVar (hnonvar := by assumption) (hoccurs := by assumption)
+  | nonVarVar => exact .nonVarVar (hnonvar := by assumption) (hoccurs := by assumption)
   | grounded => exact .grounded
   | expr hlist => exact (hleaf (by simp [BothExpressions])).elim
 
@@ -18580,7 +17300,7 @@ theorem exists_leafMatch_mergeRel_assignmentFreeSeed_certified
           MergeEqualityClosureBoundSound.mk .nil
             (.cons (.consistent (hconsistent := hconsistent) hallowed)
               .nil)⟩
-  · intro key value hnonvar _hbound _hleaf
+  · intro key value hnonvar hoccurs _hbound _hleaf
     have hclass : seed.classValues key = [] := by
       unfold Bindings.classValues Bindings.lookup
       simp [hseedAssignments]
@@ -18597,7 +17317,7 @@ theorem exists_leafMatch_mergeRel_assignmentFreeSeed_certified
         (.cons (.fresh (hclass := hclass)) .nil) .nil,
       MergeEqualityClosureBoundSound.mk
         (.cons (.fresh (hclass := hclass)) .nil) .nil⟩
-  · intro value key hnonvar _hbound _hleaf
+  · intro value key hnonvar hoccurs _hbound _hleaf
     have hclass : seed.classValues key = [] := by
       unfold Bindings.classValues Bindings.lookup
       simp [hseedAssignments]
@@ -18620,7 +17340,7 @@ theorem exists_leafMatch_mergeRel_assignmentFreeSeed_certified
     exact ⟨seed, MergeRel.mk hassignments hequalities,
       MergeTraceSound.mk .nil .nil,
       MergeEqualityClosureBoundSound.mk .nil .nil⟩
-  · intro atomLeft atomRight out hlist hlistTrace _ih _hbound hleaf
+  · intro atomLeft atomRight out hlist hloop hlistTrace _ih _hbound hleaf
     exact (hleaf ⟨atomLeft, atomRight, rfl, rfl⟩).elim
   · intro listSeed
     trivial
@@ -18688,13 +17408,16 @@ theorem assignmentFreeLeafMerge_positiveOracle
   let hmatch : DeclMatchSpec.MatchRel (.var "x") (.symbol "a")
       ⟨[("x", .symbol "a")], []⟩ :=
     .varNonVar (by simp [DeclMatchSpec.Atom.isVarB])
+      (by intro occurrence; cases occurrence)
   obtain ⟨out, hmerge, _htrace, _hbound⟩ :=
     exists_leafMatch_mergeRel_assignmentFreeSeed_certified
       (trace := []) (allowed := []) (hmatch := hmatch)
       (.varNonVar (trace := [])
-        (hnonvar := by simp [DeclMatchSpec.Atom.isVarB]))
+        (hnonvar := by simp [DeclMatchSpec.Atom.isVarB])
+        (hoccurs := by intro occurrence; cases occurrence))
       (.varNonVar (allowed := [])
-        (hnonvar := by simp [DeclMatchSpec.Atom.isVarB]))
+        (hnonvar := by simp [DeclMatchSpec.Atom.isVarB])
+        (hoccurs := by intro occurrence; cases occurrence))
       (by simp [BothExpressions]) hseed
   exact ⟨out, hmerge⟩
 
@@ -18740,20 +17463,20 @@ theorem exists_leafMatchCertified_of_prefixSplit
     {suffixWork : List (Metta.Atom × Metta.Atom)}
     {prefixSubst : Metta.Subst}
     (h : UnifyRoundsPrefixSplit fuel
-      [(toLeaTTaAtom left, toLeaTTaAtom right)] suffix []
+      [(encodeModelAtom left, encodeModelAtom right)] suffix []
       remainingFuel suffixWork prefixSubst)
     (hleaf : ¬ BothExpressions left right) :
     Nonempty (HEMatchCertified
       (unificationEliminationTrace fuel
-        ([(toLeaTTaAtom left, toLeaTTaAtom right)] ++ suffix))
+        ([(encodeModelAtom left, encodeModelAtom right)] ++ suffix))
       (eliminationTraceAliases
         (unificationEliminationTrace fuel
-          ([(toLeaTTaAtom left, toLeaTTaAtom right)] ++ suffix)))
+          ([(encodeModelAtom left, encodeModelAtom right)] ++ suffix)))
       left right) := by
   let localTrace := unificationEliminationTrace fuel
-    [(toLeaTTaAtom left, toLeaTTaAtom right)]
+    [(encodeModelAtom left, encodeModelAtom right)]
   let fullTrace := unificationEliminationTrace fuel
-    ([(toLeaTTaAtom left, toLeaTTaAtom right)] ++ suffix)
+    ([(encodeModelAtom left, encodeModelAtom right)] ++ suffix)
   obtain ⟨hlocal⟩ :=
     exists_leafMatchCertified_of_unifyRounds_success hleaf h.front_run
   have htraceEq : fullTrace = localTrace ++
@@ -18796,16 +17519,16 @@ theorem LeaUnifyValuesExecutablePrefixWitness.exists_originalExpressionFirstDive
     {left right : List Atom} {rest : List Metta.Atom}
     {result : Metta.Subst}
     (h : LeaUnifyValuesExecutablePrefixWitness
-      (toLeaTTaAtom (.expression left))
-      (toLeaTTaAtom (.expression right)) rest result)
+      (encodeModelAtom (.expression left))
+      (encodeModelAtom (.expression right)) rest result)
     (hne : left ≠ right) :
     let localFuel :=
-      (toLeaTTaAtom (.expression left)).size +
-        (((toLeaTTaAtom (.expression right)) :: rest).map
+      (encodeModelAtom (.expression left)).size +
+        (((encodeModelAtom (.expression right)) :: rest).map
           Metta.Atom.size).sum
     let fullTrace := unificationEliminationTrace localFuel
-      (((toLeaTTaAtom (.expression right)) :: rest).map
-        fun value => (toLeaTTaAtom (.expression left), value))
+      (((encodeModelAtom (.expression right)) :: rest).map
+        fun value => (encodeModelAtom (.expression left), value))
     ∃ common leftHead leftTail rightHead rightTail
         remainingFuel tailWork childSubst,
       left = common ++ leftHead :: leftTail ∧
@@ -18813,9 +17536,9 @@ theorem LeaUnifyValuesExecutablePrefixWitness.exists_originalExpressionFirstDive
         leftHead ≠ rightHead ∧
         leftTail.length = rightTail.length ∧
         UnifyRoundsPrefixSplit localFuel
-            [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)]
-            (List.zip (toLeaTTaAtoms leftTail)
-              (toLeaTTaAtoms rightTail)) []
+            [(encodeModelAtom leftHead, encodeModelAtom rightHead)]
+            (List.zip (encodeModelAtoms leftTail)
+              (encodeModelAtoms rightTail)) []
             remainingFuel tailWork childSubst ∧
         Metta.Unify.unifyRounds remainingFuel tailWork childSubst =
           some h.headSubst ∧
@@ -18843,65 +17566,65 @@ theorem LeaUnifyValuesExecutablePrefixWitness.exists_originalExpressionFirstDive
     obtain ⟨hlocal⟩ :=
       exists_leafMatchCertified_of_prefixSplit hsplit hexpressions
     let reducedTrace := unificationEliminationTrace
-      ((toLeaTTaAtom (.expression left)).size +
-        (((toLeaTTaAtom (.expression right)) :: rest).map
+      ((encodeModelAtom (.expression left)).size +
+        (((encodeModelAtom (.expression right)) :: rest).map
           Metta.Atom.size).sum)
-      ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-        List.zip (toLeaTTaAtoms leftTail) (toLeaTTaAtoms rightTail))
+      ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+        List.zip (encodeModelAtoms leftTail) (encodeModelAtoms rightTail))
     let outerTrace := unificationEliminationTrace
       h.remainingFuel h.tailWork
     have htranslatedTailLength :
-        (toLeaTTaAtoms leftTail).length =
-          (toLeaTTaAtoms rightTail).length := by
-      simpa only [length_toLeaTTaAtoms] using htailLength
+        (encodeModelAtoms leftTail).length =
+          (encodeModelAtoms rightTail).length := by
+      simpa only [length_encodeModelAtoms] using htailLength
     have hdrop :=
       unificationEliminationTrace_expression_drop_translated_common
         common (leftHead :: leftTail) (rightHead :: rightTail)
-        ((toLeaTTaAtom (.expression left)).size +
-          (((toLeaTTaAtom (.expression right)) :: rest).map
+        ((encodeModelAtom (.expression left)).size +
+          (((encodeModelAtom (.expression right)) :: rest).map
             Metta.Atom.size).sum)
         (by simpa using htailLength)
     rw [← hleft, ← hright] at hdrop
     have hfrontReduced :
         unificationEliminationTrace
-            ((toLeaTTaAtom (.expression left)).size +
-              (((toLeaTTaAtom (.expression right)) :: rest).map
+            ((encodeModelAtom (.expression left)).size +
+              (((encodeModelAtom (.expression right)) :: rest).map
                 Metta.Atom.size).sum)
-            [(toLeaTTaAtom (.expression left),
-              toLeaTTaAtom (.expression right))] = reducedTrace := by
+            [(encodeModelAtom (.expression left),
+              encodeModelAtom (.expression right))] = reducedTrace := by
       calc
         _ = unificationEliminationTrace
-              ((toLeaTTaAtom (.expression left)).size +
-                (((toLeaTTaAtom (.expression right)) :: rest).map
+              ((encodeModelAtom (.expression left)).size +
+                (((encodeModelAtom (.expression right)) :: rest).map
                   Metta.Atom.size).sum)
-              [(.expr (toLeaTTaAtoms left),
-                .expr (toLeaTTaAtoms right))] := by rfl
+              [(.expr (encodeModelAtoms left),
+                .expr (encodeModelAtoms right))] := by rfl
         _ = unificationEliminationTrace
-              ((toLeaTTaAtom (.expression left)).size +
-                (((toLeaTTaAtom (.expression right)) :: rest).map
+              ((encodeModelAtom (.expression left)).size +
+                (((encodeModelAtom (.expression right)) :: rest).map
                   Metta.Atom.size).sum)
-              [(.expr (toLeaTTaAtoms (leftHead :: leftTail)),
-                .expr (toLeaTTaAtoms (rightHead :: rightTail)))] := hdrop
+              [(.expr (encodeModelAtoms (leftHead :: leftTail)),
+                .expr (encodeModelAtoms (rightHead :: rightTail)))] := hdrop
         _ = reducedTrace := by
           rw [unificationEliminationTrace_expression_eq_zip (by
-            simpa only [toLeaTTaAtoms, List.length_cons] using
+            simpa only [encodeModelAtoms, List.length_cons] using
               congrArg Nat.succ htranslatedTailLength)]
           rfl
     have hfullTraceEq :
         unificationEliminationTrace
-            ((toLeaTTaAtom (.expression left)).size +
-              (((toLeaTTaAtom (.expression right)) :: rest).map
+            ((encodeModelAtom (.expression left)).size +
+              (((encodeModelAtom (.expression right)) :: rest).map
                 Metta.Atom.size).sum)
-            (((toLeaTTaAtom (.expression right)) :: rest).map
-              fun value => (toLeaTTaAtom (.expression left), value)) =
+            (((encodeModelAtom (.expression right)) :: rest).map
+              fun value => (encodeModelAtom (.expression left), value)) =
           reducedTrace ++ outerTrace := by
       calc
         _ = unificationEliminationTrace
-              ((toLeaTTaAtom (.expression left)).size +
-                (((toLeaTTaAtom (.expression right)) :: rest).map
+              ((encodeModelAtom (.expression left)).size +
+                (((encodeModelAtom (.expression right)) :: rest).map
                   Metta.Atom.size).sum)
-              [(toLeaTTaAtom (.expression left),
-                toLeaTTaAtom (.expression right))] ++ outerTrace := by
+              [(encodeModelAtom (.expression left),
+                encodeModelAtom (.expression right))] ++ outerTrace := by
               simpa only [List.map_cons, List.singleton_append, outerTrace]
                 using h.split.trace_append
         _ = reducedTrace ++ outerTrace := by rw [hfrontReduced]
@@ -18910,11 +17633,11 @@ theorem LeaUnifyValuesExecutablePrefixWitness.exists_originalExpressionFirstDive
       simpa only [reducedTrace] using hlocal
     have hlifted := hlocal'.appendTrace_of_leaf hexpressions outerTrace
     let fullTrace := unificationEliminationTrace
-      ((toLeaTTaAtom (.expression left)).size +
-        (((toLeaTTaAtom (.expression right)) :: rest).map
+      ((encodeModelAtom (.expression left)).size +
+        (((encodeModelAtom (.expression right)) :: rest).map
           Metta.Atom.size).sum)
-      (((toLeaTTaAtom (.expression right)) :: rest).map
-        fun value => (toLeaTTaAtom (.expression left), value))
+      (((encodeModelAtom (.expression right)) :: rest).map
+        fun value => (encodeModelAtom (.expression left), value))
     have hfullTraceEq' : fullTrace = reducedTrace ++ outerTrace := by
       simpa only [fullTrace] using hfullTraceEq
     rw [← hfullTraceEq'] at hlifted
@@ -19000,12 +17723,12 @@ theorem exists_classValue_equation_satisfied_of_reconciliation
     (hbase : LeaBindingCongruence b source)
     (hsourceNoFloat : LeaBindingsNoFloat source)
     (hreconcile : wholeBindingReconciliation source
-      [(.var key, toLeaTTaAtom proposed)] = some result)
+      [(.var key, encodeModelAtom proposed)] = some result)
     (hstored : stored ∈ b.classValues key) :
     ∃ valuation : String → Metta.Atom,
       HEBindingSatisfied valuation b ∧
         MettaEquationSatisfied valuation
-          (toLeaTTaAtom stored, toLeaTTaAtom proposed) := by
+          (encodeModelAtom stored, encodeModelAtom proposed) := by
   obtain ⟨valuation, hbinding, hextra⟩ :=
     exists_heBinding_and_extra_satisfied_of_reconciliation
       hbase hsourceNoFloat
@@ -19014,15 +17737,15 @@ theorem exists_classValue_equation_satisfied_of_reconciliation
           simp only [List.mem_singleton] at hmem
           subst equation
           exact ⟨by simp [MettaAtomNoFloat],
-            toLeaTTaAtom_noFloat proposed⟩)
+            encodeModelAtom_noFloat proposed⟩)
         hreconcile
   have hproposed : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom proposed) := by
+      applyClassSolution valuation (encodeModelAtom proposed) := by
     have h := hextra
-      (.var key, toLeaTTaAtom proposed) (by simp)
+      (.var key, encodeModelAtom proposed) (by simp)
     simpa [MettaEquationSatisfied, applyClassSolution] using h
   have hstoredValue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom stored) :=
+      applyClassSolution valuation (encodeModelAtom stored) :=
     hbinding.eq_applyClassSolution_of_mem_classValues hstored
   exact ⟨valuation, hbinding, by
     exact hstoredValue.symm.trans hproposed⟩
@@ -19035,7 +17758,7 @@ theorem exists_matchAtoms_classValue_of_reconciliation
     (hbase : LeaBindingCongruence b source)
     (hsourceNoFloat : LeaBindingsNoFloat source)
     (hreconcile : wholeBindingReconciliation source
-      [(.var key, toLeaTTaAtom proposed)] = some result)
+      [(.var key, encodeModelAtom proposed)] = some result)
     (hstored : stored ∈ b.classValues key)
     (hleaf : ¬ BothExpressions stored proposed) :
     ∃ out fuel, out ∈ matchAtoms stored proposed fuel := by
@@ -19055,7 +17778,7 @@ theorem bothExpressions_of_ne_classValue_reconciliation
     (hbase : LeaBindingCongruence b source)
     (hsourceNoFloat : LeaBindingsNoFloat source)
     (hreconcile : wholeBindingReconciliation source
-      [(.var key, toLeaTTaAtom proposed)] = some result)
+      [(.var key, encodeModelAtom proposed)] = some result)
     (hnonvar : HEAssignmentsNonVariable b)
     (hstored : stored ∈ b.classValues key)
     (hproposed : DeclMatchSpec.Atom.isVarB proposed = false)
@@ -19078,7 +17801,7 @@ theorem exists_matchAtoms_classValue_of_reconciliation_of_merge
     (hbase : LeaBindingCongruence b source)
     (hsourceNoFloat : LeaBindingsNoFloat source)
     (hreconcile : wholeBindingReconciliation source
-      [(.var key, toLeaTTaAtom proposed)] = some result)
+      [(.var key, encodeModelAtom proposed)] = some result)
     (hstored : stored ∈ b.classValues key) :
     ∃ out fuel, out ∈ matchAtoms stored proposed fuel := by
   obtain ⟨valuation, _hbinding, hequation⟩ :=
@@ -19100,7 +17823,7 @@ theorem exists_joinedClassValues_equation_satisfied_of_reconciliation
     ∃ valuation : String → Metta.Atom,
       HEBindingSatisfied valuation (b.addEquality left right) ∧
         MettaEquationSatisfied valuation
-          (toLeaTTaAtom first, toLeaTTaAtom second) := by
+          (encodeModelAtom first, encodeModelAtom second) := by
   obtain ⟨valuation, hbinding, hextra⟩ :=
     exists_heBinding_and_extra_satisfied_of_reconciliation
       hbase hsourceNoFloat
@@ -19125,10 +17848,10 @@ theorem exists_joinedClassValues_equation_satisfied_of_reconciliation
       · rcases hnew with ⟨rfl, rfl⟩
         exact hedge
   have hfirstValue : valuation left =
-      applyClassSolution valuation (toLeaTTaAtom first) :=
+      applyClassSolution valuation (encodeModelAtom first) :=
     hcandidate.eq_applyClassSolution_of_mem_classValues hfirst
   have hsecondValue : valuation left =
-      applyClassSolution valuation (toLeaTTaAtom second) :=
+      applyClassSolution valuation (encodeModelAtom second) :=
     hcandidate.eq_applyClassSolution_of_mem_classValues hsecond
   exact ⟨valuation, hcandidate,
     hfirstValue.symm.trans hsecondValue⟩
@@ -19197,52 +17920,6 @@ theorem exists_matchAtoms_joinedClassValues_of_reconciliation_of_merge
     exists_joinedClassValues_equation_satisfied_of_reconciliation
       hbase hsourceNoFloat hreconcile hfirst hsecond
   exact exists_matchAtoms_of_solution_of_merge hmerge hequation
-
-/-- The canonical replay of a solve trace presents exactly the constraints in
-that trace.  This theorem reads the replay semantically; its list order remains
-irrelevant. -/
-theorem LeaEliminationTraceReplay.satisfaction_iff
-    {trace : List (String × Metta.Atom)} {out : Bindings}
-    (h : LeaEliminationTraceReplay Bindings.empty trace out)
-    (valuation : String → Metta.Atom) :
-    HEBindingSatisfied valuation out ↔
-      MettaConstraintsSatisfied valuation trace := by
-  induction h with
-  | nil =>
-      simp [MettaConstraintsSatisfied]
-  | @aliasStep trace b key target h ih =>
-      rw [heBindingSatisfied_addEquality_iff, ih]
-      constructor
-      · rintro ⟨htail, hedge⟩ constraint hmem
-        simp only [List.mem_cons] at hmem
-        rcases hmem with hhead | htailMem
-        · rcases hhead with ⟨rfl, rfl⟩
-          simpa [applyClassSolution] using hedge
-        · exact htail constraint htailMem
-      · intro hall
-        refine ⟨?_, ?_⟩
-        · intro constraint hmem
-          exact hall constraint (by simp [hmem])
-        · have hhead := hall (key, .var target) (by simp)
-          simpa [applyClassSolution] using hhead
-  | @valueStep trace b key value leaValue h hlookup hatom hnonvar ih =>
-      rw [heBindingSatisfied_assign_fresh_iff valuation hlookup]
-      constructor
-      · rintro ⟨hbase, hvalue⟩ constraint hmem
-        simp only [List.mem_cons] at hmem
-        rcases hmem with hhead | htailMem
-        · rcases hhead with ⟨rfl, rfl⟩
-          exact hvalue.trans
-            (hatom.applyClassSolution_eq hbase)
-        · exact ih.mp hbase constraint htailMem
-      · intro hall
-        have htail : MettaConstraintsSatisfied valuation trace := by
-          intro constraint hmem
-          exact hall constraint (by simp [hmem])
-        have hbase : HEBindingSatisfied valuation b := ih.mpr htail
-        have hhead := hall (key, leaValue) (by simp)
-        exact ⟨hbase,
-          hhead.trans (hatom.applyClassSolution_eq hbase).symm⟩
 
 /-- A canonical HE replay and repaired LeaTTa's `ofSubst` view of the reverse
 solve trace carry the same equality closure, solution theory, and
@@ -19380,6 +18057,23 @@ theorem LeaUnifyValuesExecutablePrefixWitness.triangular
   rw [h.front_trace_eq] at htriangular
   exact htriangular
 
+/-- The actual successful prefix has a finite satisfying valuation.  Its
+non-variable stored assignments therefore form an acyclic dependency graph. -/
+theorem LeaUnifyValuesExecutablePrefixWitness.semanticLoopFree
+    {first second : Metta.Atom} {rest : List Metta.Atom}
+    {result : Metta.Subst}
+    (h : LeaUnifyValuesExecutablePrefixWitness
+      first second rest result) :
+    SemanticLoopFree h.heOut := by
+  apply h.replay.replay.semanticLoopFree_of_satisfied
+    (valuation := eliminationTraceValuation (h.entry :: h.prefixTail))
+  apply eliminationTraceValuation_satisfies _ h.triangular
+  intro key value hmem
+  apply unificationEliminationTrace_key_not_mem_value_vars
+    _ [(first, second)] key value
+  rw [h.front_trace_eq]
+  exact hmem
+
 /-- The prefix record is returned by HE's public merge interface from the empty
 seed.  This is an operational existence fact, separate from its quotient
 congruence with `ofSubst`. -/
@@ -19456,6 +18150,7 @@ theorem LeaUnifyValuesExecutablePrefixWitness.exists_mem_matchAtomsList
         h.heOut ∈ matchAtomsList left right [Bindings.empty] fuel := by
   obtain ⟨left, right, fuel, hleft, hright, hmem⟩ :=
     h.replay.exists_mem_matchAtomsList_reverse
+      (fun _ _ hmem => h.semanticLoopFree.not_atomOccurs_of_assignment hmem)
   refine ⟨left, right, fuel, ?_, ?_, hmem⟩
   · rw [h.headSubst_eq]
     exact hleft
@@ -19477,7 +18172,7 @@ theorem LeaUnifyValuesExecutablePrefixWitness.exists_mem_matchAtoms_expression
         h.heOut ∈
           matchAtoms (.expression left) (.expression right) fuel := by
   obtain ⟨left, right, fuel, hleft, hright, hmem⟩ :=
-    h.replay.exists_mem_matchAtoms_expression_reverse
+    h.replay.exists_mem_matchAtoms_expression_reverse h.semanticLoopFree
   refine ⟨left, right, fuel, ?_, ?_, hmem⟩
   · rw [h.headSubst_eq]
     exact hleft
@@ -19510,6 +18205,7 @@ theorem LeaUnifyValuesExecutablePrefixWitness.exists_mem_matchAtoms_expression_f
       (unificationEliminationTrace
         (first.size + ((second :: rest).map Metta.Atom.size).sum)
         ((second :: rest).map fun value => (first, value)))
+      h.semanticLoopFree
   refine ⟨left, right, fuel, hmem, ?_, ?_, hsound⟩
   · rw [h.headSubst_eq]
     exact hleft
@@ -19654,9 +18350,9 @@ private theorem translatedAssignment_mem_decomposeAll
     {constraints : List (String × Metta.Atom)}
     {key : String} {value : Atom}
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hequation : (.var key, toLeaTTaAtom value) ∈ equations)
+    (hequation : (.var key, encodeModelAtom value) ∈ equations)
     (hdecompose : Metta.Unify.decomposeAll equations = some constraints) :
-    (key, toLeaTTaAtom value) ∈ constraints := by
+    (key, encodeModelAtom value) ∈ constraints := by
   induction equations generalizing constraints with
   | nil => simp at hequation
   | cons equation equations ih =>
@@ -19667,7 +18363,7 @@ private theorem translatedAssignment_mem_decomposeAll
         cases hrest : Metta.Unify.decomposeAll equations with
         | none =>
             cases value <;>
-              simp [DeclMatchSpec.Atom.isVarB, toLeaTTaAtom,
+              simp [DeclMatchSpec.Atom.isVarB, encodeModelAtom,
                 Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
                 hrest] at hnonvar hdecompose
         | some restConstraints =>
@@ -19675,27 +18371,27 @@ private theorem translatedAssignment_mem_decomposeAll
             | var target =>
                 simp [DeclMatchSpec.Atom.isVarB] at hnonvar
             | symbol name =>
-                simp [toLeaTTaAtom, Metta.Unify.decomposeAll,
+                simp [encodeModelAtom, Metta.Unify.decomposeAll,
                   Metta.Unify.decomposeEq, hrest] at hdecompose
                 subst constraints
-                simpa only [toLeaTTaAtom] using
+                simpa only [encodeModelAtom] using
                   (show (key, Metta.Atom.sym name) ∈
                     (key, Metta.Atom.sym name) :: restConstraints by simp)
             | grounded ground =>
-                simp [toLeaTTaAtom, Metta.Unify.decomposeAll,
+                simp [encodeModelAtom, Metta.Unify.decomposeAll,
                   Metta.Unify.decomposeEq, hrest] at hdecompose
                 subst constraints
-                simpa only [toLeaTTaAtom] using
-                  (show (key, Metta.Atom.gnd (toLeaTTaGround ground)) ∈
-                    (key, Metta.Atom.gnd (toLeaTTaGround ground)) ::
+                simpa only [encodeModelAtom] using
+                  (show (key, Metta.Atom.gnd (encodeModelGround ground)) ∈
+                    (key, Metta.Atom.gnd (encodeModelGround ground)) ::
                       restConstraints by simp)
             | expression atoms =>
-                simp [toLeaTTaAtom, Metta.Unify.decomposeAll,
+                simp [encodeModelAtom, Metta.Unify.decomposeAll,
                   Metta.Unify.decomposeEq, hrest] at hdecompose
                 subst constraints
-                simpa only [toLeaTTaAtom] using
-                  (show (key, Metta.Atom.expr (toLeaTTaAtoms atoms)) ∈
-                    (key, Metta.Atom.expr (toLeaTTaAtoms atoms)) ::
+                simpa only [encodeModelAtom] using
+                  (show (key, Metta.Atom.expr (encodeModelAtoms atoms)) ∈
+                    (key, Metta.Atom.expr (encodeModelAtoms atoms)) ::
                       restConstraints by simp)
       · cases hfirst : Metta.Unify.decomposeEq left right with
         | none =>
@@ -19726,7 +18422,7 @@ theorem exists_decomposeAll_HEEquations_cons_of_assignment
         some (constraint :: rest) := by
   obtain ⟨constraints, hdecompose⟩ :=
     decomposeAll_some_of_unifyRounds_success hrun
-  have hmem : (key, toLeaTTaAtom value) ∈ constraints :=
+  have hmem : (key, encodeModelAtom value) ∈ constraints :=
     translatedAssignment_mem_decomposeAll hnonvar (by
       simp only [HEEquations, List.mem_append, List.mem_map]
       exact Or.inl ⟨(key, value), hassignment, rfl⟩) hdecompose
@@ -20181,8 +18877,17 @@ theorem exists_reconciliationMatcherListCongruenceWitness_of_congruence
   obtain ⟨mid, out, mergeFuel, htrace, hmerge, haliases, hcongruence⟩ :=
     exists_reconciliationExecutableCongruenceWitness_of_congruence
       hbase hsourceNoFloat hextra hextraNoFloat hreconcile
+  have hloop : SemanticLoopFree mid := by
+    apply htrace.replay.semanticLoopFree_of_satisfied
+      (valuation := eliminationTraceValuation _)
+    apply eliminationTraceValuation_satisfies _
+      (wholeBindingReconciliation_eliminationTrace_triangular hreconcile)
+    intro key value hmem
+    exact unificationEliminationTrace_key_not_mem_value_vars _ _
+      key value hmem
   obtain ⟨left, right, matchFuel, hleft, hright, hmatch⟩ :=
     htrace.exists_mem_matchAtomsList_reverse
+      (fun _ _ hmem => hloop.not_atomOccurs_of_assignment hmem)
   exact ⟨left, right, mid, out, matchFuel, mergeFuel,
     hleft, hright, hmatch, hmerge, haliases, hcongruence⟩
 
@@ -20257,6 +18962,14 @@ theorem exists_reconciliationMatcherCongruenceWitness_of_congruence
   obtain ⟨mid, out, mergeFuel, htrace, hmerge, haliases, hcongruence⟩ :=
     exists_reconciliationExecutableCongruenceWitness_of_congruence
       hbase hsourceNoFloat hextra hextraNoFloat hreconcile
+  have hloop : SemanticLoopFree mid := by
+    apply htrace.replay.semanticLoopFree_of_satisfied
+      (valuation := eliminationTraceValuation _)
+    apply eliminationTraceValuation_satisfies _
+      (wholeBindingReconciliation_eliminationTrace_triangular hreconcile)
+    intro key value hmem
+    exact unificationEliminationTrace_key_not_mem_value_vars _ _
+      key value hmem
   have htriangular :=
     wholeBindingReconciliation_eliminationTrace_triangular hreconcile
   obtain ⟨left, right, matchFuel, hmatch, hleft, hright,
@@ -20266,7 +18979,7 @@ theorem exists_reconciliationMatcherCongruenceWitness_of_congruence
       (unificationEliminationTrace
         (Metta.Bindings.equationFuel
           (Metta.Bindings.equations source ++ extra))
-        (Metta.Bindings.equations source ++ extra))
+        (Metta.Bindings.equations source ++ extra)) hloop
   have hmidResultCongruence : LeaBindingCongruence mid
       (Metta.Bindings.ofSubst result) := by
     rw [wholeBindingReconciliation_result_eq_eliminationTrace_reverse
@@ -20485,18 +19198,18 @@ theorem addVarBinding_reconciliation_congruence_of_structural
     (hsourceNoFloat : LeaBindingsNoFloat source)
     (hHE : heOut ∈ addVarBinding b key value fuel)
     (hreconcile : wholeBindingReconciliation source
-      [(.var key, toLeaTTaAtom value)] = some result)
+      [(.var key, encodeModelAtom value)] = some result)
     (hstruct : HEReconciliationTraceStructuralRel heOut source
-      [(.var key, toLeaTTaAtom value)] result) :
+      [(.var key, encodeModelAtom value)] result) :
     LeaBindingCongruence heOut
       (Metta.Bindings.rebuildFromReconciliation source source
-        [(.var key, toLeaTTaAtom value)] result) := by
+        [(.var key, encodeModelAtom value)] result) := by
   apply hstruct.toCongruence hbase hsourceNoFloat
     (hreconcile := hreconcile)
   · intro equation hmem
     simp only [List.mem_singleton] at hmem
     subst equation
-    exact ⟨by simp [MettaAtomNoFloat], toLeaTTaAtom_noFloat value⟩
+    exact ⟨by simp [MettaAtomNoFloat], encodeModelAtom_noFloat value⟩
   · intro valuation
     rw [addVarBinding_solution_iff hHE valuation]
     simp [MettaEquationsSatisfied, MettaEquationSatisfied,
@@ -20623,7 +19336,7 @@ theorem leafMatch_congruence_of_unifyRounds
     {out : Bindings}
     (hleaf : ¬ BothExpressions left right)
     (hrun : Metta.Unify.unifyRounds fuel
-      [(toLeaTTaAtom left, toLeaTTaAtom right)] [] = some result)
+      [(encodeModelAtom left, encodeModelAtom right)] [] = some result)
     (hmatch : DeclMatchSpec.MatchRel left right out) :
     LeaBindingCongruence out (Metta.Bindings.ofSubst result) := by
   have unifyRounds_nil (n : Nat) (subst : Metta.Subst) :
@@ -20689,11 +19402,11 @@ theorem leafMatch_congruence_of_unifyRounds
           Metta.Bindings.empty
         exact LeaBindingCongruence.reflexiveSingleton leftName
       · have hdecompose : Metta.Unify.decomposeAll
-            [(toLeaTTaAtom (.var leftName),
-              toLeaTTaAtom (.var rightName))] =
+            [(encodeModelAtom (.var leftName),
+              encodeModelAtom (.var rightName))] =
             some [(leftName, .var rightName)] := by
           simp [Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
-            toLeaTTaAtom, heq]
+            encodeModelAtom, heq]
         have hresult : result = [(leftName, .var rightName)] :=
           result_singleton_of_decompose_singleton _ leftName
             (.var rightName) hdecompose hrun
@@ -20704,17 +19417,17 @@ theorem leafMatch_congruence_of_unifyRounds
           simp [Metta.Bindings.ofSubst]
         · intro first second
           simp [Metta.Bindings.ofSubst]
-  | varNonVar hnonvar =>
+  | varNonVar hnonvar hoccurs =>
       rename_i key
       have hdecompose : Metta.Unify.decomposeAll
-          [(toLeaTTaAtom (.var key), toLeaTTaAtom right)] =
-          some [(key, toLeaTTaAtom right)] := by
+          [(encodeModelAtom (.var key), encodeModelAtom right)] =
+          some [(key, encodeModelAtom right)] := by
         cases right <;>
-          simp_all [DeclMatchSpec.Atom.isVarB, toLeaTTaAtom,
+          simp_all [DeclMatchSpec.Atom.isVarB, encodeModelAtom,
             Metta.Unify.decomposeAll, Metta.Unify.decomposeEq]
-      have hresult : result = [(key, toLeaTTaAtom right)] :=
+      have hresult : result = [(key, encodeModelAtom right)] :=
         result_singleton_of_decompose_singleton _ key
-          (toLeaTTaAtom right) hdecompose hrun
+          (encodeModelAtom right) hdecompose hrun
       subst result
       cases right with
       | var target =>
@@ -20722,7 +19435,7 @@ theorem leafMatch_congruence_of_unifyRounds
       | symbol name =>
           simpa [toLeaTTaMatchBindingsFull, toLeaTTaEqualityBindings,
             toLeaTTaMatchBindings, toLeaTTaMatchSubst,
-            Metta.Bindings.ofSubst, toLeaTTaAtom] using
+            Metta.Bindings.ofSubst, encodeModelAtom] using
             (LeaBindingCongruence.of_rel
               (leaBindingRelEquiv_canonical
                 (b := (⟨[(key, .symbol name)], []⟩ : Bindings))
@@ -20730,7 +19443,7 @@ theorem leafMatch_congruence_of_unifyRounds
       | grounded value =>
           simpa [toLeaTTaMatchBindingsFull, toLeaTTaEqualityBindings,
             toLeaTTaMatchBindings, toLeaTTaMatchSubst,
-            Metta.Bindings.ofSubst, toLeaTTaAtom] using
+            Metta.Bindings.ofSubst, encodeModelAtom] using
             (LeaBindingCongruence.of_rel
               (leaBindingRelEquiv_canonical
                 (b := (⟨[(key, .grounded value)], []⟩ : Bindings))
@@ -20738,22 +19451,22 @@ theorem leafMatch_congruence_of_unifyRounds
       | expression atoms =>
           simpa [toLeaTTaMatchBindingsFull, toLeaTTaEqualityBindings,
             toLeaTTaMatchBindings, toLeaTTaMatchSubst,
-            Metta.Bindings.ofSubst, toLeaTTaAtom] using
+            Metta.Bindings.ofSubst, encodeModelAtom] using
             (LeaBindingCongruence.of_rel
               (leaBindingRelEquiv_canonical
                 (b := (⟨[(key, .expression atoms)], []⟩ : Bindings))
                 (by simp [NoBareVarAssignments])))
-  | nonVarVar hnonvar =>
+  | nonVarVar hnonvar hoccurs =>
       rename_i key
       have hdecompose : Metta.Unify.decomposeAll
-          [(toLeaTTaAtom left, toLeaTTaAtom (.var key))] =
-          some [(key, toLeaTTaAtom left)] := by
+          [(encodeModelAtom left, encodeModelAtom (.var key))] =
+          some [(key, encodeModelAtom left)] := by
         cases left <;>
-          simp_all [DeclMatchSpec.Atom.isVarB, toLeaTTaAtom,
+          simp_all [DeclMatchSpec.Atom.isVarB, encodeModelAtom,
             Metta.Unify.decomposeAll, Metta.Unify.decomposeEq]
-      have hresult : result = [(key, toLeaTTaAtom left)] :=
+      have hresult : result = [(key, encodeModelAtom left)] :=
         result_singleton_of_decompose_singleton _ key
-          (toLeaTTaAtom left) hdecompose hrun
+          (encodeModelAtom left) hdecompose hrun
       subst result
       cases left with
       | var target =>
@@ -20761,7 +19474,7 @@ theorem leafMatch_congruence_of_unifyRounds
       | symbol name =>
           simpa [toLeaTTaMatchBindingsFull, toLeaTTaEqualityBindings,
             toLeaTTaMatchBindings, toLeaTTaMatchSubst,
-            Metta.Bindings.ofSubst, toLeaTTaAtom] using
+            Metta.Bindings.ofSubst, encodeModelAtom] using
             (LeaBindingCongruence.of_rel
               (leaBindingRelEquiv_canonical
                 (b := (⟨[(key, .symbol name)], []⟩ : Bindings))
@@ -20769,7 +19482,7 @@ theorem leafMatch_congruence_of_unifyRounds
       | grounded value =>
           simpa [toLeaTTaMatchBindingsFull, toLeaTTaEqualityBindings,
             toLeaTTaMatchBindings, toLeaTTaMatchSubst,
-            Metta.Bindings.ofSubst, toLeaTTaAtom] using
+            Metta.Bindings.ofSubst, encodeModelAtom] using
             (LeaBindingCongruence.of_rel
               (leaBindingRelEquiv_canonical
                 (b := (⟨[(key, .grounded value)], []⟩ : Bindings))
@@ -20777,7 +19490,7 @@ theorem leafMatch_congruence_of_unifyRounds
       | expression atoms =>
           simpa [toLeaTTaMatchBindingsFull, toLeaTTaEqualityBindings,
             toLeaTTaMatchBindings, toLeaTTaMatchSubst,
-            Metta.Bindings.ofSubst, toLeaTTaAtom] using
+            Metta.Bindings.ofSubst, encodeModelAtom] using
             (LeaBindingCongruence.of_rel
               (leaBindingRelEquiv_canonical
                 (b := (⟨[(key, .expression atoms)], []⟩ : Bindings))
@@ -20803,13 +19516,13 @@ theorem exists_leafMatchCongruentCertified_of_unifyRounds_success
     {fuel : Nat} {left right : Atom} {result : Metta.Subst}
     (hleaf : ¬ BothExpressions left right)
     (hrun : Metta.Unify.unifyRounds fuel
-      [(toLeaTTaAtom left, toLeaTTaAtom right)] [] = some result) :
+      [(encodeModelAtom left, encodeModelAtom right)] [] = some result) :
     Nonempty (HEMatchCongruentCertified
       (unificationEliminationTrace fuel
-        [(toLeaTTaAtom left, toLeaTTaAtom right)])
+        [(encodeModelAtom left, encodeModelAtom right)])
       (eliminationTraceAliases
         (unificationEliminationTrace fuel
-          [(toLeaTTaAtom left, toLeaTTaAtom right)]))
+          [(encodeModelAtom left, encodeModelAtom right)]))
       left right result) := by
   obtain ⟨hmatch⟩ :=
     exists_leafMatchCertified_of_unifyRounds_success hleaf hrun
@@ -20836,7 +19549,7 @@ theorem exists_leafMatch_mergeRel_reflexiveSeed_certified_congruent
     (hseedAssignments : seed.assignments = [])
     (hseedReflexive : ∀ edge ∈ seed.equalities, edge.1 = edge.2)
     (hrun : Metta.Unify.unifyRounds fuel
-      [(toLeaTTaAtom left, toLeaTTaAtom right)] [] = some result) :
+      [(encodeModelAtom left, encodeModelAtom right)] [] = some result) :
     ∃ out, ∃ hmerge : MergeRel seed matched out,
       MergeTraceSound trace hmerge ∧
         MergeEqualityClosureBoundSound allowed hmerge ∧
@@ -20850,7 +19563,7 @@ theorem exists_leafMatch_mergeRel_reflexiveSeed_certified_congruent
     MatchEqualityClosureBoundSound allowed matchRel →
       ¬ BothExpressions atomLeft atomRight →
       Metta.Unify.unifyRounds fuel
-          [(toLeaTTaAtom atomLeft, toLeaTTaAtom atomRight)] [] =
+          [(encodeModelAtom atomLeft, encodeModelAtom atomRight)] [] =
         some result →
       ∃ merged, ∃ hmerge : MergeRel seed out merged,
         MergeTraceSound trace hmerge ∧
@@ -20932,11 +19645,11 @@ theorem exists_leafMatch_mergeRel_reflexiveSeed_certified_congruent
           simpa [Metta.Bindings.ofSubst, Metta.Bindings.empty] using
             reflexiveOnly_congruence_empty hnewAssignments hnewReflexive
         · have hdecompose : Metta.Unify.decomposeAll
-              [(toLeaTTaAtom (.var varLeft),
-                toLeaTTaAtom (.var varRight))] =
+              [(encodeModelAtom (.var varLeft),
+                encodeModelAtom (.var varRight))] =
               some [(varLeft, .var varRight)] := by
             simp [Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
-              toLeaTTaAtom, hsame]
+              encodeModelAtom, hsame]
           have hresult : result = [(varLeft, .var varRight)] :=
             unifyRounds_result_singleton_of_decompose_singleton _
               varLeft (.var varRight) hdecompose hrun
@@ -20961,7 +19674,7 @@ theorem exists_leafMatch_mergeRel_reflexiveSeed_certified_congruent
               · rcases hnew with ⟨rfl, rfl⟩
                 exact hLea _ _ (by
                   simp [Metta.Bindings.ofSubst])
-  · intro key value hnonvar _hbound _hleaf hrun
+  · intro key value hnonvar hoccurs _hbound _hleaf hrun
     have hclass : seed.classValues key = [] := by
       unfold Bindings.classValues Bindings.lookup
       simp [hseedAssignments]
@@ -20979,17 +19692,17 @@ theorem exists_leafMatch_mergeRel_reflexiveSeed_certified_congruent
       MergeEqualityClosureBoundSound.mk
         (.cons (.fresh (hclass := hclass)) .nil) .nil, ?_⟩
     have hdecompose : Metta.Unify.decomposeAll
-        [(toLeaTTaAtom (.var key), toLeaTTaAtom value)] =
-        some [(key, toLeaTTaAtom value)] := by
+        [(encodeModelAtom (.var key), encodeModelAtom value)] =
+        some [(key, encodeModelAtom value)] := by
       cases value with
       | var target =>
           simp [DeclMatchSpec.Atom.isVarB] at hnonvar
       | symbol name | grounded name | expression name =>
-          simp [toLeaTTaAtom, Metta.Unify.decomposeAll,
+          simp [encodeModelAtom, Metta.Unify.decomposeAll,
             Metta.Unify.decomposeEq]
-    have hresult : result = [(key, toLeaTTaAtom value)] :=
+    have hresult : result = [(key, encodeModelAtom value)] :=
       unifyRounds_result_singleton_of_decompose_singleton _ key
-        (toLeaTTaAtom value) hdecompose hrun
+        (encodeModelAtom value) hdecompose hrun
     have hseedLookup : seed.lookup key = none := by
       simp [Bindings.lookup, hseedAssignments]
     have hleaLookup :
@@ -21003,20 +19716,20 @@ theorem exists_leafMatch_mergeRel_reflexiveSeed_certified_congruent
     | symbol name =>
         change LeaBindingCongruence (seed.assign key (.symbol name))
           [Metta.BindingRel.val key (.sym name)]
-        simpa [toLeaTTaAtom, Metta.Bindings.empty,
+        simpa [encodeModelAtom, Metta.Bindings.empty,
           Metta.Bindings.addValRaw, Metta.Bindings.removeVal] using hraw
     | grounded ground =>
         change LeaBindingCongruence (seed.assign key (.grounded ground))
-          [Metta.BindingRel.val key (.gnd (toLeaTTaGround ground))]
-        simpa [toLeaTTaAtom, Metta.Bindings.empty,
+          [Metta.BindingRel.val key (.gnd (encodeModelGround ground))]
+        simpa [encodeModelAtom, Metta.Bindings.empty,
           Metta.Bindings.addValRaw, Metta.Bindings.removeVal] using hraw
     | expression atoms =>
         change LeaBindingCongruence (seed.assign key (.expression atoms))
-          [Metta.BindingRel.val key (.expr (toLeaTTaAtoms atoms))]
+          [Metta.BindingRel.val key (.expr (encodeModelAtoms atoms))]
         simpa [Metta.Bindings.ofSubst, Metta.Bindings.empty,
           Metta.Bindings.addValRaw, Metta.Bindings.removeVal,
-          toLeaTTaAtom] using hraw
-  · intro value key hnonvar _hbound _hleaf hrun
+          encodeModelAtom] using hraw
+  · intro value key hnonvar hoccurs _hbound _hleaf hrun
     have hclass : seed.classValues key = [] := by
       unfold Bindings.classValues Bindings.lookup
       simp [hseedAssignments]
@@ -21034,17 +19747,17 @@ theorem exists_leafMatch_mergeRel_reflexiveSeed_certified_congruent
       MergeEqualityClosureBoundSound.mk
         (.cons (.fresh (hclass := hclass)) .nil) .nil, ?_⟩
     have hdecompose : Metta.Unify.decomposeAll
-        [(toLeaTTaAtom value, toLeaTTaAtom (.var key))] =
-        some [(key, toLeaTTaAtom value)] := by
+        [(encodeModelAtom value, encodeModelAtom (.var key))] =
+        some [(key, encodeModelAtom value)] := by
       cases value with
       | var target =>
           simp [DeclMatchSpec.Atom.isVarB] at hnonvar
       | symbol name | grounded name | expression name =>
-          simp [toLeaTTaAtom, Metta.Unify.decomposeAll,
+          simp [encodeModelAtom, Metta.Unify.decomposeAll,
             Metta.Unify.decomposeEq]
-    have hresult : result = [(key, toLeaTTaAtom value)] :=
+    have hresult : result = [(key, encodeModelAtom value)] :=
       unifyRounds_result_singleton_of_decompose_singleton _ key
-        (toLeaTTaAtom value) hdecompose hrun
+        (encodeModelAtom value) hdecompose hrun
     have hseedLookup : seed.lookup key = none := by
       simp [Bindings.lookup, hseedAssignments]
     have hleaLookup :
@@ -21058,19 +19771,19 @@ theorem exists_leafMatch_mergeRel_reflexiveSeed_certified_congruent
     | symbol name =>
         change LeaBindingCongruence (seed.assign key (.symbol name))
           [Metta.BindingRel.val key (.sym name)]
-        simpa [toLeaTTaAtom, Metta.Bindings.empty,
+        simpa [encodeModelAtom, Metta.Bindings.empty,
           Metta.Bindings.addValRaw, Metta.Bindings.removeVal] using hraw
     | grounded ground =>
         change LeaBindingCongruence (seed.assign key (.grounded ground))
-          [Metta.BindingRel.val key (.gnd (toLeaTTaGround ground))]
-        simpa [toLeaTTaAtom, Metta.Bindings.empty,
+          [Metta.BindingRel.val key (.gnd (encodeModelGround ground))]
+        simpa [encodeModelAtom, Metta.Bindings.empty,
           Metta.Bindings.addValRaw, Metta.Bindings.removeVal] using hraw
     | expression atoms =>
         change LeaBindingCongruence (seed.assign key (.expression atoms))
-          [Metta.BindingRel.val key (.expr (toLeaTTaAtoms atoms))]
+          [Metta.BindingRel.val key (.expr (encodeModelAtoms atoms))]
         simpa [Metta.Bindings.ofSubst, Metta.Bindings.empty,
           Metta.Bindings.addValRaw, Metta.Bindings.removeVal,
-          toLeaTTaAtom] using hraw
+          encodeModelAtom] using hraw
   · intro ground _hbound _hleaf hrun
     have hresult : result = [] :=
       unifyRounds_result_nil_of_decompose_nil _
@@ -21087,7 +19800,7 @@ theorem exists_leafMatch_mergeRel_reflexiveSeed_certified_congruent
     subst result
     simpa [Metta.Bindings.ofSubst, Metta.Bindings.empty] using
       hseedCongruence
-  · intro atomLeft atomRight out hlist hlistTrace _ih _hbound hleaf _hrun
+  · intro atomLeft atomRight out hlist hloop hlistTrace _ih _hbound hleaf _hrun
     exact (hleaf ⟨atomLeft, atomRight, rfl, rfl⟩).elim
   · intro listSeed
     trivial
@@ -21111,7 +19824,7 @@ theorem HEMatchCertified.exists_singletonListAcc_of_reflexiveSeed_congruent
     (hseedAssignments : seed.assignments = [])
     (hseedReflexive : ∀ edge ∈ seed.equalities, edge.1 = edge.2)
     (hrun : Metta.Unify.unifyRounds fuel
-      [(toLeaTTaAtom left, toLeaTTaAtom right)] [] = some result) :
+      [(encodeModelAtom left, encodeModelAtom right)] [] = some result) :
     Nonempty (HEMatchListAccCongruentCertified trace allowed
       [left] [right] seed result) := by
   obtain ⟨out, hmerge, hmergeTrace, hmergeBound, hcongruence⟩ :=
@@ -21143,8 +19856,8 @@ theorem HEMatchCertified.exists_singletonListAcc_of_reflexiveSeed_congruent
 equation. -/
 def translatedExpressionEquationFuel (left right : List Atom) : Nat :=
   Metta.Bindings.equationFuel
-    [(toLeaTTaAtom (.expression left),
-      toLeaTTaAtom (.expression right))]
+    [(encodeModelAtom (.expression left),
+      encodeModelAtom (.expression right))]
 
 /-- A length-aligned zipped equation worklist and pointwise list satisfaction
 have exactly the same valuation theory. -/
@@ -21197,8 +19910,8 @@ def HEOriginalListConstraintCoverage
     (trace : List (String × Metta.Atom))
     (left right : List Atom) : Prop :=
   ∀ constraints,
-    Metta.Unify.decomposeList (toLeaTTaAtoms left)
-        (toLeaTTaAtoms right) = some constraints →
+    Metta.Unify.decomposeList (encodeModelAtoms left)
+        (encodeModelAtoms right) = some constraints →
       ∀ entry ∈ constraints, entry ∈ trace
 
 /-- The raw constraint presentation of an HE record has exactly the direct
@@ -21285,7 +19998,7 @@ theorem HEEquationAtoms_originalConstraintCoverage
       cases value with
       | var target => simp [DeclMatchSpec.Atom.isVarB] at hvalueNonvar
       | symbol name | grounded name | expression name =>
-          simp [Metta.Unify.decomposeEq, toLeaTTaAtom] at hdecompose
+          simp [Metta.Unify.decomposeEq, encodeModelAtom] at hdecompose
           subst constraints
           simp only [List.mem_singleton] at hentry
           subst entry
@@ -21305,9 +20018,9 @@ theorem HEEquationAtoms_originalConstraintCoverage
         exact Or.inr ⟨(left, rightKey), hequality, rfl⟩
   intro constraints hdecompose entry hentry
   have hlength :
-      (toLeaTTaAtoms (HEEquationLeftAtoms right)).length =
-        (toLeaTTaAtoms (HEEquationRightAtoms right)).length := by
-    simpa only [length_toLeaTTaAtoms] using
+      (encodeModelAtoms (HEEquationLeftAtoms right)).length =
+        (encodeModelAtoms (HEEquationRightAtoms right)).length := by
+    simpa only [length_encodeModelAtoms] using
       HEEquationAtoms_length_eq right
   have hdecomposeAll :
       Metta.Unify.decomposeAll (HEEquations right) = some constraints := by
@@ -21357,22 +20070,22 @@ structure HEExpressionResidualFrontier
   head_ne : leftHead ≠ rightHead
   tail_length : leftTail.length = rightTail.length
   top_run : Metta.Unify.unifyRounds fuel
-      [(toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right))] [] = some result
+      [(encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right))] [] = some result
   residualSplit : UnifyRoundsPrefixSplit fuel
-      [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)]
-      (List.zip (toLeaTTaAtoms leftTail)
-        (toLeaTTaAtoms rightTail)) []
+      [(encodeModelAtom leftHead, encodeModelAtom rightHead)]
+      (List.zip (encodeModelAtoms leftTail)
+        (encodeModelAtoms rightTail)) []
       remainingFuel tailWork childSubst
   continue_run : Metta.Unify.unifyRounds remainingFuel tailWork childSubst =
     some result
   fuel_lt : remainingFuel < fuel
   trace_eq : unificationEliminationTrace fuel
-      ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-        List.zip (toLeaTTaAtoms leftTail)
-          (toLeaTTaAtoms rightTail)) =
+      ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+        List.zip (encodeModelAtoms leftTail)
+          (encodeModelAtoms rightTail)) =
     unificationEliminationTrace fuel
-        [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
+        [(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
       unificationEliminationTrace remainingFuel tailWork
   tailWork_inHEImage : LeaEquationsInHEImage tailWork
   childSubst_inHEImage : LeaSubstInHEImage childSubst
@@ -21380,14 +20093,14 @@ structure HEExpressionResidualFrontier
     BothExpressions leftHead rightHead ∨
       Nonempty (HEMatchListAccCongruentCertified
         (unificationEliminationTrace fuel
-          ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-            List.zip (toLeaTTaAtoms leftTail)
-              (toLeaTTaAtoms rightTail)))
+          ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+            List.zip (encodeModelAtoms leftTail)
+              (encodeModelAtoms rightTail)))
         (eliminationTraceAliases
           (unificationEliminationTrace fuel
-            ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-              List.zip (toLeaTTaAtoms leftTail)
-                (toLeaTTaAtoms rightTail))))
+            ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+              List.zip (encodeModelAtoms leftTail)
+                (encodeModelAtoms rightTail))))
         (common ++ [leftHead]) (common ++ [rightHead]) Bindings.empty
         childSubst)
 
@@ -21397,9 +20110,9 @@ def HEExpressionResidualFrontier.residualTrace
     (h : HEExpressionResidualFrontier fuel left right result) :
     List (String × Metta.Atom) :=
   unificationEliminationTrace fuel
-    ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-      List.zip (toLeaTTaAtoms h.leftTail)
-        (toLeaTTaAtoms h.rightTail))
+    ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+      List.zip (encodeModelAtoms h.leftTail)
+        (encodeModelAtoms h.rightTail))
 
 /-- The equality-closure upper bound attached to an expression frontier. -/
 def HEExpressionResidualFrontier.residualAllowed
@@ -21415,31 +20128,31 @@ theorem HEExpressionResidualFrontier.topTrace_eq_reducedTrace
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     (h : HEExpressionResidualFrontier fuel left right result) :
     unificationEliminationTrace fuel
-        [(toLeaTTaAtom (.expression left),
-          toLeaTTaAtom (.expression right))] =
+        [(encodeModelAtom (.expression left),
+          encodeModelAtom (.expression right))] =
       unificationEliminationTrace fuel
-        ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-          List.zip (toLeaTTaAtoms h.leftTail)
-            (toLeaTTaAtoms h.rightTail)) := by
+        ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+          List.zip (encodeModelAtoms h.leftTail)
+            (encodeModelAtoms h.rightTail)) := by
   have hpresentation :
-      [(toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right))] =
-      [(toLeaTTaAtom (.expression
+      [(encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right))] =
+      [(encodeModelAtom (.expression
           (h.common ++ h.leftHead :: h.leftTail)),
-        toLeaTTaAtom (.expression
+        encodeModelAtom (.expression
           (h.common ++ h.rightHead :: h.rightTail)))] := by
     rw [← h.left_eq, ← h.right_eq]
   rw [hpresentation]
   change unificationEliminationTrace fuel
-      [(.expr (toLeaTTaAtoms
+      [(.expr (encodeModelAtoms
           (h.common ++ h.leftHead :: h.leftTail)),
-        .expr (toLeaTTaAtoms
+        .expr (encodeModelAtoms
           (h.common ++ h.rightHead :: h.rightTail)))] = _
   rw [unificationEliminationTrace_expression_drop_translated_common
     h.common (h.leftHead :: h.leftTail)
       (h.rightHead :: h.rightTail) fuel (by simp [h.tail_length])]
   rw [unificationEliminationTrace_expression_eq_zip (by
-    simp [length_toLeaTTaAtoms, h.tail_length])]
+    simp [length_encodeModelAtoms, h.tail_length])]
   rfl
 
 /-- The exact substitution accumulated while solving the first divergent
@@ -21449,21 +20162,21 @@ theorem HEExpressionResidualFrontier.childSubst_subset_trace
     (h : HEExpressionResidualFrontier fuel left right result) :
     ∀ entry ∈ h.childSubst,
       entry ∈ unificationEliminationTrace fuel
-        ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-          List.zip (toLeaTTaAtoms h.leftTail)
-            (toLeaTTaAtoms h.rightTail)) := by
+        ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+          List.zip (encodeModelAtoms h.leftTail)
+            (encodeModelAtoms h.rightTail)) := by
   have hresultEq : h.childSubst =
       (unificationEliminationTrace fuel
-        [(toLeaTTaAtom h.leftHead,
-          toLeaTTaAtom h.rightHead)]).reverse := by
+        [(encodeModelAtom h.leftHead,
+          encodeModelAtom h.rightHead)]).reverse := by
     simpa using
       (unifyRounds_result_eq_eliminationTrace_reverse_append
         (by simp [UnifyStateFresh, mettaSubstKeys])
         h.residualSplit.front_run)
   intro entry hentry
   have hfront : entry ∈ unificationEliminationTrace fuel
-      [(toLeaTTaAtom h.leftHead,
-        toLeaTTaAtom h.rightHead)] := by
+      [(encodeModelAtom h.leftHead,
+        encodeModelAtom h.rightHead)] := by
     rw [hresultEq] at hentry
     simpa using hentry
   rw [h.residualSplit.trace_append]
@@ -21484,18 +20197,18 @@ theorem HEExpressionResidualFrontier.heContinuation_solution_iff
     (MettaEquationsSatisfied valuation h.tailWork ∧
         HEBindingSatisfied valuation seed) ↔
       MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms (h.leftHead :: h.leftTail))
-        (toLeaTTaAtoms (h.rightHead :: h.rightTail)) := by
+        (encodeModelAtoms (h.leftHead :: h.leftTail))
+        (encodeModelAtoms (h.rightHead :: h.rightTail)) := by
   have hfrontImage : LeaEquationsInHEImage
-      [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] := by
+      [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] := by
     intro equation hmem
     simp only [List.mem_singleton] at hmem
     subst equation
     exact ⟨LeaAtomInHEImage.translation h.leftHead,
       LeaAtomInHEImage.translation h.rightHead⟩
   have hsuffixImage : LeaEquationsInHEImage
-      (List.zip (toLeaTTaAtoms h.leftTail)
-        (toLeaTTaAtoms h.rightTail)) :=
+      (List.zip (encodeModelAtoms h.leftTail)
+        (encodeModelAtoms h.rightTail)) :=
     leaEquationsInHEImage_zip_translations h.leftTail h.rightTail
   have hbase := h.residualSplit.heContinuation_solution_iff
     hfrontImage hsuffixImage
@@ -21503,14 +20216,52 @@ theorem HEExpressionResidualFrontier.heContinuation_solution_iff
     (by simp [UnifyStateFresh, mettaSubstKeys])
     h.continue_run hseed valuation
   have hlength :
-      (toLeaTTaAtoms (h.leftHead :: h.leftTail)).length =
-        (toLeaTTaAtoms (h.rightHead :: h.rightTail)).length := by
-    simp only [toLeaTTaAtoms, List.length_cons, Nat.succ.injEq,
-      length_toLeaTTaAtoms]
+      (encodeModelAtoms (h.leftHead :: h.leftTail)).length =
+        (encodeModelAtoms (h.rightHead :: h.rightTail)).length := by
+    simp only [encodeModelAtoms, List.length_cons, Nat.succ.injEq,
+      length_encodeModelAtoms]
     exact h.tail_length
   have hzip := mettaEquationsSatisfied_zip_iff valuation hlength
   exact hbase.trans (by
-    simpa [toLeaTTaAtoms, MettaConstraintsSatisfied] using hzip)
+    simpa [encodeModelAtoms, MettaConstraintsSatisfied] using hzip)
+
+/-- Weakest-invariant form of the expression-tail continuation theorem.
+Only equality of valuation theories is used; no class representative or raw
+binding presentation is inspected. -/
+theorem HEExpressionResidualFrontier.tailContinuation_solution_iff_of_solutions
+    {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
+    (h : HEExpressionResidualFrontier fuel left right result)
+    {seed : Bindings}
+    (hseed : LeaBindingSolutionTheoryEquiv seed
+      (Metta.Bindings.ofSubst h.childSubst))
+    (valuation : String → Metta.Atom) :
+    (MettaEquationsSatisfied valuation h.tailWork ∧
+        HEBindingSatisfied valuation seed) ↔
+      (HEBindingSatisfied valuation seed ∧
+        MettaAtomListsSatisfied valuation
+          (encodeModelAtoms h.leftTail)
+          (encodeModelAtoms h.rightTail)) := by
+  let front := [(encodeModelAtom h.leftHead,
+    encodeModelAtom h.rightHead)]
+  let suffix := List.zip (encodeModelAtoms h.leftTail)
+    (encodeModelAtoms h.rightTail)
+  have hfrontImage : LeaEquationsInHEImage front := by
+    intro equation hmem
+    simp only [front, List.mem_singleton] at hmem
+    subst equation
+    exact ⟨LeaAtomInHEImage.translation h.leftHead,
+      LeaAtomInHEImage.translation h.rightHead⟩
+  have hsuffixImage : LeaEquationsInHEImage suffix := by
+    simpa only [suffix] using
+      leaEquationsInHEImage_zip_translations h.leftTail h.rightTail
+  have split := h.residualSplit.heSuffix_solution_iff_exact_of_solutions
+    hfrontImage hsuffixImage (by intro key term member; simp at member)
+    (by simp [UnifyStateFresh, mettaSubstKeys]) hseed valuation
+  have hlength : (encodeModelAtoms h.leftTail).length =
+      (encodeModelAtoms h.rightTail).length := by
+    simpa [length_encodeModelAtoms] using h.tail_length
+  have hzip := mettaEquationsSatisfied_zip_iff valuation hlength
+  exact split.trans (and_congr Iff.rfl hzip)
 
 /-- Tail-facing form of the continuation invariant.  The prefix accumulator
 already embodies the first divergent equation, so the residual worklist is
@@ -21528,142 +20279,9 @@ theorem HEExpressionResidualFrontier.tailContinuation_solution_iff
         HEBindingSatisfied valuation seed) ↔
       (HEBindingSatisfied valuation seed ∧
         MettaAtomListsSatisfied valuation
-          (toLeaTTaAtoms h.leftTail)
-          (toLeaTTaAtoms h.rightTail)) := by
-  let front := [(toLeaTTaAtom h.leftHead,
-    toLeaTTaAtom h.rightHead)]
-  let suffix := List.zip (toLeaTTaAtoms h.leftTail)
-    (toLeaTTaAtoms h.rightTail)
-  have hfrontImage : LeaEquationsInHEImage front := by
-    intro equation hmem
-    simp only [front, List.mem_singleton] at hmem
-    subst equation
-    exact ⟨LeaAtomInHEImage.translation h.leftHead,
-      LeaAtomInHEImage.translation h.rightHead⟩
-  have hsuffixImage : LeaEquationsInHEImage suffix := by
-    simpa only [suffix] using
-      leaEquationsInHEImage_zip_translations h.leftTail h.rightTail
-  have hbase := h.residualSplit.heContinuation_solution_iff
-    hfrontImage hsuffixImage
-    (by intro key term hmem; simp at hmem)
-    (by simp [UnifyStateFresh, mettaSubstKeys])
-    h.continue_run hseed valuation
-  have hseedFront : HEBindingSatisfied valuation seed ↔
-      MettaEquationsSatisfied valuation front := by
-    calc
-      HEBindingSatisfied valuation seed ↔
-          LeaBindingSatisfied valuation
-            (Metta.Bindings.ofSubst h.childSubst) :=
-        hseed.semantic.solutions valuation
-      _ ↔ MettaConstraintsSatisfied valuation h.childSubst :=
-        leaOfSubst_solution_iff valuation h.childSubst
-      _ ↔ MettaEquationsSatisfied valuation front ∧
-          MettaConstraintsSatisfied valuation [] := by
-        simpa only [front] using
-          (unifyRounds_solution_iff valuation hfrontImage.noFloat
-            (by simp [UnifyStateFresh, mettaSubstKeys])
-            h.residualSplit.front_run)
-      _ ↔ MettaEquationsSatisfied valuation front := by
-        simp [MettaConstraintsSatisfied]
-  have hlength : (toLeaTTaAtoms h.leftTail).length =
-      (toLeaTTaAtoms h.rightTail).length := by
-    simpa [length_toLeaTTaAtoms] using h.tail_length
-  have hzip := mettaEquationsSatisfied_zip_iff valuation hlength
-  constructor
-  · intro hstate
-    have hfull := hbase.mp hstate
-    have hfrontSat : MettaEquationsSatisfied valuation front := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_left suffix hmem)
-    have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_right front hmem)
-    exact ⟨hseedFront.mpr hfrontSat,
-      hzip.mp (by simpa only [suffix] using hsuffixSat)⟩
-  · rintro ⟨hseedSat, htailSat⟩
-    apply hbase.mpr
-    refine ⟨?_, by simp [MettaConstraintsSatisfied]⟩
-    intro equation hmem
-    rcases List.mem_append.mp hmem with hmem | hmem
-    · exact (hseedFront.mp hseedSat) equation hmem
-    · have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-        simpa only [suffix] using hzip.mpr htailSat
-      exact hsuffixSat equation hmem
-
-/-- Weakest-invariant form of the expression-tail continuation theorem.
-Only equality of valuation theories is used; no class representative or raw
-binding presentation is inspected. -/
-theorem HEExpressionResidualFrontier.tailContinuation_solution_iff_of_solutions
-    {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
-    (h : HEExpressionResidualFrontier fuel left right result)
-    {seed : Bindings}
-    (hseed : LeaBindingSolutionTheoryEquiv seed
-      (Metta.Bindings.ofSubst h.childSubst))
-    (valuation : String → Metta.Atom) :
-    (MettaEquationsSatisfied valuation h.tailWork ∧
-        HEBindingSatisfied valuation seed) ↔
-      (HEBindingSatisfied valuation seed ∧
-        MettaAtomListsSatisfied valuation
-          (toLeaTTaAtoms h.leftTail)
-          (toLeaTTaAtoms h.rightTail)) := by
-  let front := [(toLeaTTaAtom h.leftHead,
-    toLeaTTaAtom h.rightHead)]
-  let suffix := List.zip (toLeaTTaAtoms h.leftTail)
-    (toLeaTTaAtoms h.rightTail)
-  have hfrontImage : LeaEquationsInHEImage front := by
-    intro equation hmem
-    simp only [front, List.mem_singleton] at hmem
-    subst equation
-    exact ⟨LeaAtomInHEImage.translation h.leftHead,
-      LeaAtomInHEImage.translation h.rightHead⟩
-  have hsuffixImage : LeaEquationsInHEImage suffix := by
-    simpa only [suffix] using
-      leaEquationsInHEImage_zip_translations h.leftTail h.rightTail
-  have hbase := h.residualSplit.heContinuation_solution_iff_of_solutions
-    hfrontImage hsuffixImage
-    (by intro key term hmem; simp at hmem)
-    (by simp [UnifyStateFresh, mettaSubstKeys])
-    h.continue_run hseed valuation
-  have hseedFront : HEBindingSatisfied valuation seed ↔
-      MettaEquationsSatisfied valuation front := by
-    calc
-      HEBindingSatisfied valuation seed ↔
-          LeaBindingSatisfied valuation
-            (Metta.Bindings.ofSubst h.childSubst) := hseed valuation
-      _ ↔ MettaConstraintsSatisfied valuation h.childSubst :=
-        leaOfSubst_solution_iff valuation h.childSubst
-      _ ↔ MettaEquationsSatisfied valuation front ∧
-          MettaConstraintsSatisfied valuation [] := by
-        simpa only [front] using
-          (unifyRounds_solution_iff valuation hfrontImage.noFloat
-            (by simp [UnifyStateFresh, mettaSubstKeys])
-            h.residualSplit.front_run)
-      _ ↔ MettaEquationsSatisfied valuation front := by
-        simp [MettaConstraintsSatisfied]
-  have hlength : (toLeaTTaAtoms h.leftTail).length =
-      (toLeaTTaAtoms h.rightTail).length := by
-    simpa [length_toLeaTTaAtoms] using h.tail_length
-  have hzip := mettaEquationsSatisfied_zip_iff valuation hlength
-  constructor
-  · intro hstate
-    have hfull := hbase.mp hstate
-    have hfrontSat : MettaEquationsSatisfied valuation front := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_left suffix hmem)
-    have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_right front hmem)
-    exact ⟨hseedFront.mpr hfrontSat,
-      hzip.mp (by simpa only [suffix] using hsuffixSat)⟩
-  · rintro ⟨hseedSat, htailSat⟩
-    apply hbase.mpr
-    refine ⟨?_, by simp [MettaConstraintsSatisfied]⟩
-    intro equation hmem
-    rcases List.mem_append.mp hmem with hmem | hmem
-    · exact (hseedFront.mp hseedSat) equation hmem
-    · have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-        simpa only [suffix] using hzip.mpr htailSat
-      exact hsuffixSat equation hmem
+          (encodeModelAtoms h.leftTail)
+          (encodeModelAtoms h.rightTail)) :=
+  h.tailContinuation_solution_iff_of_solutions hseed.semantic.solutions valuation
 
 /-- A prefix split with no suffix equations cannot manufacture residual
 work.  Eliminations transform the empty suffix to itself at every recursive
@@ -21806,13 +20424,13 @@ theorem HEExpressionResidualFrontier.exists_tailHeadResidualSplit
         leftRest.length = rightRest.length ∧
         h.tailWork = headWork ++ untouchedTailWork ∧
         UnifyRoundsPrefixSplit fuel
-          [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)]
-          [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)] []
+          [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)]
+          [(encodeModelAtom nextLeft, encodeModelAtom nextRight)] []
           h.remainingFuel headWork h.childSubst ∧
         UnifyRoundsPrefixSplit fuel
-          [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)]
-          (List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms rightRest)) []
+          [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)]
+          (List.zip (encodeModelAtoms leftRest)
+            (encodeModelAtoms rightRest)) []
           h.remainingFuel untouchedTailWork h.childSubst ∧
         UnifyRoundsPrefixSplit h.remainingFuel
           headWork untouchedTailWork h.childSubst
@@ -21828,8 +20446,8 @@ theorem HEExpressionResidualFrontier.exists_tailHeadResidualSplit
                   HEBindingSatisfied valuation seed) ↔
                 (HEBindingSatisfied valuation seed ∧
                   MettaEquationSatisfied valuation
-                    (toLeaTTaAtom nextLeft,
-                      toLeaTTaAtom nextRight))) := by
+                    (encodeModelAtom nextLeft,
+                      encodeModelAtom nextRight))) := by
   cases hrightTail : h.rightTail with
   | nil =>
       have hlength := h.tail_length
@@ -21843,9 +20461,9 @@ theorem HEExpressionResidualFrontier.exists_tailHeadResidualSplit
       obtain ⟨headWork, untouchedTailWork, hwork,
           hheadProjection, htailProjection⟩ :=
         h.residualSplit.splitSuffixAppend
-          [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)]
-          (List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms rightRest)) (by
+          [(encodeModelAtom nextLeft, encodeModelAtom nextRight)]
+          (List.zip (encodeModelAtoms leftRest)
+            (encodeModelAtoms rightRest)) (by
               rw [hleftTail, hrightTail]
               rfl)
       have hcontinue : Metta.Unify.unifyRounds h.remainingFuel
@@ -21858,16 +20476,16 @@ theorem HEExpressionResidualFrontier.exists_tailHeadResidualSplit
       obtain ⟨headResult, hheadRun⟩ :=
         exists_unifyRounds_prefix_success hcontinue
       have hfrontImage : LeaEquationsInHEImage
-          [(toLeaTTaAtom h.leftHead,
-            toLeaTTaAtom h.rightHead)] := by
+          [(encodeModelAtom h.leftHead,
+            encodeModelAtom h.rightHead)] := by
         intro equation hmem
         simp only [List.mem_singleton] at hmem
         subst equation
         exact ⟨LeaAtomInHEImage.translation h.leftHead,
           LeaAtomInHEImage.translation h.rightHead⟩
       have hheadImage : LeaEquationsInHEImage
-          [(toLeaTTaAtom nextLeft,
-            toLeaTTaAtom nextRight)] := by
+          [(encodeModelAtom nextLeft,
+            encodeModelAtom nextRight)] := by
         intro equation hmem
         simp only [List.mem_singleton] at hmem
         subst equation
@@ -21881,8 +20499,8 @@ theorem HEExpressionResidualFrontier.exists_tailHeadResidualSplit
                   HEBindingSatisfied valuation seed) ↔
                 (HEBindingSatisfied valuation seed ∧
                   MettaEquationSatisfied valuation
-                    (toLeaTTaAtom nextLeft,
-                      toLeaTTaAtom nextRight)) := by
+                    (encodeModelAtom nextLeft,
+                      encodeModelAtom nextRight)) := by
         intro seed hseed valuation
         have hiff := hheadProjection.heSuffix_solution_iff
           hfrontImage hheadImage
@@ -21916,13 +20534,13 @@ structure HEExpressionTailHeadResidualPackage
   rest_length : leftRest.length = rightRest.length
   work_eq : h.tailWork = headWork ++ untouchedTailWork
   headProjection : UnifyRoundsPrefixSplit fuel
-    [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)]
-    [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)] []
+    [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)]
+    [(encodeModelAtom nextLeft, encodeModelAtom nextRight)] []
     h.remainingFuel headWork h.childSubst
   untouchedProjection : UnifyRoundsPrefixSplit fuel
-    [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)]
-    (List.zip (toLeaTTaAtoms leftRest)
-      (toLeaTTaAtoms rightRest)) []
+    [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)]
+    (List.zip (encodeModelAtoms leftRest)
+      (encodeModelAtoms rightRest)) []
     h.remainingFuel untouchedTailWork h.childSubst
   nextSplit : UnifyRoundsPrefixSplit h.remainingFuel
     headWork untouchedTailWork h.childSubst
@@ -21938,7 +20556,7 @@ structure HEExpressionTailHeadResidualPackage
             HEBindingSatisfied valuation seed) ↔
           (HEBindingSatisfied valuation seed ∧
             MettaEquationSatisfied valuation
-              (toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight))
+              (encodeModelAtom nextLeft, encodeModelAtom nextRight))
 
 /-- Package constructor for the exact next-tail split. -/
 theorem HEExpressionResidualFrontier.exists_tailHeadResidualPackage
@@ -21992,14 +20610,14 @@ structure HEListResidualState
         HEBindingSatisfied valuation seed) ↔
       (HEBindingSatisfied valuation seed ∧
         MettaAtomListsSatisfied valuation
-          (toLeaTTaAtoms left) (toLeaTTaAtoms right))
+          (encodeModelAtoms left) (encodeModelAtoms right))
 
 /-- After the exact next original atom match has been merged into the live
 seed, the projected residual package yields the complete recursive state for
 the untouched original tail.  The proof composes two prefix-split invariants:
 the earlier divergent head transformed the tail once, and the current head
 transforms it again.  No detached suffix is rerun. -/
-def HEExpressionTailHeadResidualPackage.toTailResidualState
+theorem HEExpressionTailHeadResidualPackage.toTailResidualState
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     {h : HEExpressionResidualFrontier fuel left right result}
     {nextLeft : Atom} {leftRest : List Atom}
@@ -22083,16 +20701,16 @@ def HEExpressionTailHeadResidualPackage.toTailResidualState
     hheadWorkImage huntouchedImage h.childSubst_inHEImage
       hcurrentFresh hhead.congruence valuation
   have hfrontImage : LeaEquationsInHEImage
-      [(toLeaTTaAtom h.leftHead,
-        toLeaTTaAtom h.rightHead)] := by
+      [(encodeModelAtom h.leftHead,
+        encodeModelAtom h.rightHead)] := by
     intro equation hmem
     simp only [List.mem_singleton] at hmem
     subst equation
     exact ⟨LeaAtomInHEImage.translation h.leftHead,
       LeaAtomInHEImage.translation h.rightHead⟩
   have horiginalTailImage : LeaEquationsInHEImage
-      (List.zip (toLeaTTaAtoms leftRest)
-        (toLeaTTaAtoms p.rightRest)) :=
+      (List.zip (encodeModelAtoms leftRest)
+        (encodeModelAtoms p.rightRest)) :=
     leaEquationsInHEImage_zip_translations leftRest p.rightRest
   have huntouchedTheory :=
     p.untouchedProjection.heSuffix_solution_iff_exact
@@ -22100,9 +20718,9 @@ def HEExpressionTailHeadResidualPackage.toTailResidualState
       (by intro key term hmem; simp at hmem)
       (by simp [UnifyStateFresh, mettaSubstKeys])
       hseed valuation
-  have htranslatedLength : (toLeaTTaAtoms leftRest).length =
-      (toLeaTTaAtoms p.rightRest).length := by
-    simpa [length_toLeaTTaAtoms] using p.rest_length
+  have htranslatedLength : (encodeModelAtoms leftRest).length =
+      (encodeModelAtoms p.rightRest).length := by
+    simpa [length_encodeModelAtoms] using p.rest_length
   have hzip := mettaEquationsSatisfied_zip_iff valuation
     htranslatedLength
   constructor
@@ -22120,7 +20738,7 @@ def HEExpressionTailHeadResidualPackage.toTailResidualState
 /-- The tail of an expression frontier is the recursive list state at the
 strictly smaller residual fuel, with no recomputation of Robinson
 completeness. -/
-def HEExpressionResidualFrontier.toTailResidualState
+theorem HEExpressionResidualFrontier.toTailResidualState
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     (h : HEExpressionResidualFrontier fuel left right result)
     {seed : Bindings}
@@ -22176,13 +20794,13 @@ structure HEProjectedCertifiedListResidualState
     extends HECertifiedListResidualState trace allowed fuel work
       subst result left right seed where
   projection : UnifyRoundsPrefixSplit outerFuel front
-    (List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right)) outerSubst
+    (List.zip (encodeModelAtoms left) (encodeModelAtoms right)) outerSubst
     fuel work subst
   front_inHEImage : LeaEquationsInHEImage front
   outerSubst_inHEImage : LeaSubstInHEImage outerSubst
   outerStateFresh : UnifyStateFresh
-    (front ++ List.zip (toLeaTTaAtoms left)
-      (toLeaTTaAtoms right)) outerSubst
+    (front ++ List.zip (encodeModelAtoms left)
+      (encodeModelAtoms right)) outerSubst
   front_decomposes : ∃ constraint rest,
     Metta.Unify.decomposeAll front = some (constraint :: rest)
 
@@ -22206,7 +20824,7 @@ structure HEListResidualSolutionState
         HEBindingSatisfied valuation seed) ↔
       (HEBindingSatisfied valuation seed ∧
         MettaAtomListsSatisfied valuation
-          (toLeaTTaAtoms left) (toLeaTTaAtoms right))
+          (encodeModelAtoms left) (encodeModelAtoms right))
 
 /-- Certificate-bearing solution-only residual state.  These three
 intensional fields are precisely the data later composed by the outer
@@ -22245,20 +20863,20 @@ structure HEProjectedCertifiedListResidualSolutionState
     extends HECertifiedListResidualSolutionState trace allowed fuel work
       subst result left right seed where
   projection : UnifyRoundsPrefixSplit outerFuel front
-    (List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right)) outerSubst
+    (List.zip (encodeModelAtoms left) (encodeModelAtoms right)) outerSubst
     fuel work subst
   front_inHEImage : LeaEquationsInHEImage front
   outerSubst_inHEImage : LeaSubstInHEImage outerSubst
   outerStateFresh : UnifyStateFresh
-    (front ++ List.zip (toLeaTTaAtoms left)
-      (toLeaTTaAtoms right)) outerSubst
+    (front ++ List.zip (encodeModelAtoms left)
+      (encodeModelAtoms right)) outerSubst
   front_decomposes : ∃ constraint rest,
     Metta.Unify.decomposeAll front = some (constraint :: rest)
 
 /-- Enlarge the ambient provenance trace and equality graph of an exact
 projected solution state without changing its operational prefix split,
 residual work, substitution, or live seed. -/
-def HEProjectedCertifiedListResidualSolutionState.mono
+theorem HEProjectedCertifiedListResidualSolutionState.mono
     {smallTrace largeTrace : List (String × Metta.Atom)}
     {smallAllowed largeAllowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -22300,7 +20918,7 @@ def HEProjectedCertifiedListResidualSolutionState.mono
 /-- Every previously constructed strong residual state projects to the
 solution-only interface without changing any operational or certificate
 field. -/
-def HECertifiedListResidualState.toSolutionState
+theorem HECertifiedListResidualState.toSolutionState
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
@@ -22325,7 +20943,7 @@ def HECertifiedListResidualState.toSolutionState
 }
 
 /-- Projected strong-to-weak residual conversion. -/
-def HEProjectedCertifiedListResidualState.toSolutionState
+theorem HEProjectedCertifiedListResidualState.toSolutionState
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -22344,6 +20962,52 @@ def HEProjectedCertifiedListResidualState.toSolutionState
   outerSubst_inHEImage := h.outerSubst_inHEImage
   outerStateFresh := h.outerStateFresh
   front_decomposes := h.front_decomposes
+}
+
+/-- Restore the stronger view when the caller independently knows the seed's
+congruence to the exact Robinson substitution. All residual and trace fields
+come from the solution certificate. -/
+private theorem certifyCongruentResidual
+    {trace : List (String × Metta.Atom)} {allowed : List (String × String)}
+    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
+    {subst result : Metta.Subst} {left right : List Atom} {seed : Bindings}
+    (state : HECertifiedListResidualSolutionState trace allowed fuel work
+      subst result left right seed)
+    (congruent : LeaBindingCongruence seed (Metta.Bindings.ofSubst subst)) :
+    HECertifiedListResidualState trace allowed fuel work subst result left right seed := {
+  run := state.run
+  work_inHEImage := state.work_inHEImage
+  subst_inHEImage := state.subst_inHEImage
+  seed_congruence := congruent
+  length_eq := state.length_eq
+  work_nil_of_left_nil := state.work_nil_of_left_nil
+  solutionTheory := state.solutionTheory
+  localTrace_subset := state.localTrace_subset
+  localAllowed_mono := state.localAllowed_mono
+  result_subset_trace := state.result_subset_trace
+  seed_assignmentsSound := state.seed_assignmentsSound
+  seed_equalityBound := state.seed_equalityBound
+}
+
+/-- The congruence evidence changes the seed view while retaining the
+original prefix split and its presentation. -/
+private theorem certifyCongruentProjectedResidual
+    {trace : List (String × Metta.Atom)} {allowed : List (String × String)}
+    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)} {outerSubst : Metta.Subst}
+    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
+    {subst result : Metta.Subst} {left right : List Atom} {seed : Bindings}
+    (state : HEProjectedCertifiedListResidualSolutionState trace allowed outerFuel
+      front outerSubst fuel work subst result left right seed)
+    (congruent : LeaBindingCongruence seed (Metta.Bindings.ofSubst subst)) :
+    HEProjectedCertifiedListResidualState trace allowed outerFuel
+      front outerSubst fuel work subst result left right seed := {
+  toHECertifiedListResidualState :=
+    certifyCongruentResidual state.toHECertifiedListResidualSolutionState congruent
+  projection := state.projection
+  front_inHEImage := state.front_inHEImage
+  outerSubst_inHEImage := state.outerSubst_inHEImage
+  outerStateFresh := state.outerStateFresh
+  front_decomposes := state.front_decomposes
 }
 
 /-- Initialize the exact projected residual kernel for merging one literal HE
@@ -22390,9 +21054,9 @@ theorem exists_HEEquationMergeProjectedResidualState
     (by intro key term hmem; simp at hmem)
   have hseedSolutions := hsplit.seedSolutions_of_HEEquations
   have htranslatedLength :
-      (toLeaTTaAtoms (HEEquationLeftAtoms right)).length =
-        (toLeaTTaAtoms (HEEquationRightAtoms right)).length := by
-    simpa [length_toLeaTTaAtoms] using HEEquationAtoms_length_eq right
+      (encodeModelAtoms (HEEquationLeftAtoms right)).length =
+        (encodeModelAtoms (HEEquationRightAtoms right)).length := by
+    simpa [length_encodeModelAtoms] using HEEquationAtoms_length_eq right
   have hresultSubset : ∀ entry ∈ result, entry ∈ trace := by
     have hresultEq :=
       unifyRounds_result_eq_eliminationTrace_reverse_append
@@ -22447,13 +21111,13 @@ theorem exists_HEEquationMergeProjectedResidualState
           MettaEquationsSatisfied valuation (HEEquations right)) := hbase
       _ ↔ (HEBindingSatisfied valuation seed ∧
           MettaEquationsSatisfied valuation
-            (List.zip (toLeaTTaAtoms (HEEquationLeftAtoms right))
-              (toLeaTTaAtoms (HEEquationRightAtoms right)))) := by
+            (List.zip (encodeModelAtoms (HEEquationLeftAtoms right))
+              (encodeModelAtoms (HEEquationRightAtoms right)))) := by
         rw [zip_translated_HEEquationAtoms]
       _ ↔ (HEBindingSatisfied valuation seed ∧
           MettaAtomListsSatisfied valuation
-            (toLeaTTaAtoms (HEEquationLeftAtoms right))
-            (toLeaTTaAtoms (HEEquationRightAtoms right))) :=
+            (encodeModelAtoms (HEEquationLeftAtoms right))
+            (encodeModelAtoms (HEEquationRightAtoms right))) :=
         and_congr Iff.rfl hzip
   · intro entry hentry
     apply htrace entry
@@ -22491,8 +21155,8 @@ def HEExpressionLiveEquations
     (seed : Bindings) (left right : List Atom) :
     List (Metta.Atom × Metta.Atom) :=
   HEEquations seed ++
-    [(toLeaTTaAtom (.expression left),
-      toLeaTTaAtom (.expression right))]
+    [(encodeModelAtom (.expression left),
+      encodeModelAtom (.expression right))]
 
 /-- Ambient certificate carrier for the expression/live joint system.  Raw
 seed relations are retained for class-relative provenance; the normalized
@@ -22546,8 +21210,8 @@ theorem exists_HEExpressionLiveProjectedResidualState_of_satisfied
     (hseed : HEBindingSatisfied valuation seed)
     (hseedNonvar : HEAssignmentsNonVariable seed)
     (hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right)))
+      (encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right)))
     (hfrontDecomposes : ∃ constraint rest,
       Metta.Unify.decomposeAll (HEEquations seed) =
         some (constraint :: rest)) :
@@ -22569,8 +21233,8 @@ theorem exists_HEExpressionLiveProjectedResidualState_of_satisfied
     · exact HEEquations_noFloat seed equation hseedEquation
     · simp only [List.mem_singleton] at hexpression
       subst equation
-      exact ⟨toLeaTTaAtom_noFloat (.expression left),
-        toLeaTTaAtom_noFloat (.expression right)⟩
+      exact ⟨encodeModelAtom_noFloat (.expression left),
+        encodeModelAtom_noFloat (.expression right)⟩
   have hsatisfied : MettaEquationsSatisfied valuation equations := by
     intro equation hmem
     rcases List.mem_append.mp hmem with hseedEquation | hexpression
@@ -22585,36 +21249,36 @@ theorem exists_HEExpressionLiveProjectedResidualState_of_satisfied
     simpa only [outerFuel] using hrun
   have hlength : left.length = right.length := by
     have hlists : MettaAtomListsSatisfied valuation
-        (toLeaTTaAtoms left) (toLeaTTaAtoms right) := by
-      simpa [MettaEquationSatisfied, toLeaTTaAtom,
+        (encodeModelAtoms left) (encodeModelAtoms right) := by
+      simpa [MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution, MettaAtomListsSatisfied] using hequation
     have hmapLength := congrArg List.length hlists
-    simpa [length_toLeaTTaAtoms] using hmapLength
+    simpa [length_encodeModelAtoms] using hmapLength
   obtain ⟨remainingFuel, work, prefixSubst, hsplit, hcontinue⟩ :=
     unifyRounds_prefix_split_of_success
       (front := HEEquations seed)
       (suffix :=
-        [(toLeaTTaAtom (.expression left),
-          toLeaTTaAtom (.expression right))]) hrun'
+        [(encodeModelAtom (.expression left),
+          encodeModelAtom (.expression right))]) hrun'
   obtain ⟨frontConstraint, frontRest, hfront⟩ := hfrontDecomposes
   have hdecompose : Metta.Unify.decomposeAll
-      [(toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right))] =
+      [(encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right))] =
       Metta.Unify.decomposeAll
-        (List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right)) := by
-    simpa [toLeaTTaAtom] using
+        (List.zip (encodeModelAtoms left) (encodeModelAtoms right)) := by
+    simpa [encodeModelAtom] using
       decomposeAll_expression_eq_zip
-        (toLeaTTaAtoms left) (toLeaTTaAtoms right)
-        (by simpa [length_toLeaTTaAtoms] using hlength)
+        (encodeModelAtoms left) (encodeModelAtoms right)
+        (by simpa [length_encodeModelAtoms] using hlength)
   have hprojection : UnifyRoundsPrefixSplit outerFuel
       (HEEquations seed)
-      (List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right)) []
+      (List.zip (encodeModelAtoms left) (encodeModelAtoms right)) []
       remainingFuel work prefixSubst :=
     hsplit.suffix_congr_of_front_cons hfront _ hdecompose.symm
   have hfrontImage : LeaEquationsInHEImage (HEEquations seed) :=
     HEEquations_inHEImage seed
   have hsuffixImage : LeaEquationsInHEImage
-      (List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right)) :=
+      (List.zip (encodeModelAtoms left) (encodeModelAtoms right)) :=
     leaEquationsInHEImage_zip_translations left right
   have hstateImage := hprojection.state_inHEImage
     hfrontImage hsuffixImage
@@ -22640,8 +21304,8 @@ theorem exists_HEExpressionLiveProjectedResidualState_of_satisfied
         unificationEliminationTrace outerFuel equations := by
       change entry ∈ unificationEliminationTrace outerFuel
         (HEEquations seed ++
-          [(toLeaTTaAtom (.expression left),
-            toLeaTTaAtom (.expression right))])
+          [(encodeModelAtom (.expression left),
+            encodeModelAtom (.expression right))])
       rw [hsplit.trace_append]
       exact List.mem_append_right _ hentry
     simpa only [trace, HEExpressionLiveTrace, equations, outerFuel] using
@@ -22679,8 +21343,8 @@ theorem exists_HEExpressionLiveProjectedResidualState_of_satisfied
       (by simp [UnifyStateFresh, mettaSubstKeys])
       hseedSolutions otherValuation
     have htranslatedLength :
-        (toLeaTTaAtoms left).length = (toLeaTTaAtoms right).length := by
-      simpa only [length_toLeaTTaAtoms] using hlength
+        (encodeModelAtoms left).length = (encodeModelAtoms right).length := by
+      simpa only [length_encodeModelAtoms] using hlength
     have hzip := mettaEquationsSatisfied_zip_iff otherValuation
       htranslatedLength
     exact hbase.trans (and_congr Iff.rfl hzip)
@@ -22713,8 +21377,8 @@ theorem exists_HEExpressionLiveProjectedResidualState_of_classValue
     (hseedNonvar : HEAssignmentsNonVariable seed)
     (hclassValue : classValue ∈ seed.classValues key)
     (hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right))) :
+      (encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right))) :
     ∃ result remainingFuel work prefixSubst,
       Nonempty (HEProjectedCertifiedListResidualSolutionState
         (HEExpressionLiveTrace seed left right)
@@ -22840,7 +21504,7 @@ expression's original child lists.  The worklist is not recomputed: it is the
 literal transformed suffix produced while solving the preceding head.  The
 fact that the preceding head genuinely eliminates a constraint guarantees
 that the expression suffix was decomposed at that same operational step. -/
-def HEExpressionTailHeadResidualPackage.toCertifiedNestedListResidualState
+theorem HEExpressionTailHeadResidualPackage.toCertifiedNestedListResidualState
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     {h : HEExpressionResidualFrontier fuel left right result}
     {nextLeft : Atom} {leftRest : List Atom}
@@ -22856,36 +21520,36 @@ def HEExpressionTailHeadResidualPackage.toCertifiedNestedListResidualState
     HECertifiedListResidualState trace allowed
       h.remainingFuel p.headWork h.childSubst p.nextSubst
       leftAtoms rightAtoms seed := by
-  have hfrontNe : toLeaTTaAtom h.leftHead ≠
-      toLeaTTaAtom h.rightHead := by
+  have hfrontNe : encodeModelAtom h.leftHead ≠
+      encodeModelAtom h.rightHead := by
     intro heq
-    exact h.head_ne (toLeaTTaAtom_injective heq)
+    exact h.head_ne (encodeModelAtom_injective heq)
   obtain ⟨frontConstraint, frontRest, hfront⟩ :=
     exists_decomposeAll_singleton_cons_of_success
-      (toLeaTTaAtom_noFloat h.leftHead)
-      (toLeaTTaAtom_noFloat h.rightHead) hfrontNe
+      (encodeModelAtom_noFloat h.leftHead)
+      (encodeModelAtom_noFloat h.rightHead) hfrontNe
       p.headProjection.front_run
   obtain ⟨suffixConstraints, hsuffix⟩ :=
     p.headProjection.exists_decomposeAll_suffix_of_front_cons hfront
   have hdecomposeList : Metta.Unify.decomposeList
-      (toLeaTTaAtoms leftAtoms) (toLeaTTaAtoms rightAtoms) =
+      (encodeModelAtoms leftAtoms) (encodeModelAtoms rightAtoms) =
       some suffixConstraints := by
     cases hdecompose : Metta.Unify.decomposeList
-        (toLeaTTaAtoms leftAtoms) (toLeaTTaAtoms rightAtoms) with
+        (encodeModelAtoms leftAtoms) (encodeModelAtoms rightAtoms) with
     | none =>
-        simp [hleft, hright, toLeaTTaAtom,
+        simp [hleft, hright, encodeModelAtom,
           Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
           hdecompose] at hsuffix
     | some constraints =>
         have hconstraints : constraints = suffixConstraints := by
-          simpa [hleft, hright, toLeaTTaAtom,
+          simpa [hleft, hright, encodeModelAtom,
             Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
             hdecompose] using hsuffix
         subst suffixConstraints
         rfl
   have hlength : leftAtoms.length = rightAtoms.length := by
     have htranslated := length_eq_of_decomposeList_success hdecomposeList
-    simpa [length_toLeaTTaAtoms] using htranslated
+    simpa [length_encodeModelAtoms] using htranslated
   have hworkNil : leftAtoms = [] → p.headWork = [] := by
     intro hleftNil
     have hrightLength : rightAtoms.length = 0 := by
@@ -22893,8 +21557,8 @@ def HEExpressionTailHeadResidualPackage.toCertifiedNestedListResidualState
     have hrightNil : rightAtoms = [] :=
       List.eq_nil_of_length_eq_zero hrightLength
     have hsuffixNil : Metta.Unify.decomposeAll
-        [(toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight)] = some [] := by
-      simp [hleft, hright, hleftNil, hrightNil, toLeaTTaAtom,
+        [(encodeModelAtom nextLeft, encodeModelAtom p.nextRight)] = some [] := by
+      simp [hleft, hright, hleftNil, hrightNil, encodeModelAtom,
         Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
         Metta.Unify.decomposeList]
     exact p.headProjection.suffixWork_eq_nil_of_front_cons_of_suffix_nil
@@ -22976,7 +21640,7 @@ def HEExpressionTailHeadResidualPackage.toCertifiedNestedListResidualState
     work_nil_of_left_nil := hworkNil
     solutionTheory := by
       intro valuation
-      simpa [hleft, hright, MettaEquationSatisfied, toLeaTTaAtom,
+      simpa [hleft, hright, MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution, MettaAtomListsSatisfied] using
           (p.headTheory current.seed_congruence valuation)
     localTrace_subset := hheadTraceSubset
@@ -23003,16 +21667,16 @@ structure HEExpressionTailHeadNestedResidualPackage
     h.remainingFuel p.headWork h.childSubst p.nextSubst
     leftAtoms rightAtoms seed
   childProjection : UnifyRoundsPrefixSplit fuel
-    [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)]
-    (List.zip (toLeaTTaAtoms leftAtoms)
-      (toLeaTTaAtoms rightAtoms)) []
+    [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)]
+    (List.zip (encodeModelAtoms leftAtoms)
+      (encodeModelAtoms rightAtoms)) []
     h.remainingFuel p.headWork h.childSubst
 
 /-- Package the nested child state without rerunning either Robinson
 completeness or prefix factorization.  The expression equation and its zipped
 children have equal decomposition, so the existing eliminating prefix can be
 retargeted to the zipped presentation with exactly the same residual state. -/
-def HEExpressionTailHeadResidualPackage.toCertifiedNestedResidualPackage
+theorem HEExpressionTailHeadResidualPackage.toCertifiedNestedResidualPackage
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     {h : HEExpressionResidualFrontier fuel left right result}
     {nextLeft : Atom} {leftRest : List Atom}
@@ -23029,30 +21693,30 @@ def HEExpressionTailHeadResidualPackage.toCertifiedNestedResidualPackage
       leftAtoms rightAtoms := by
   let nestedState := p.toCertifiedNestedListResidualState
     current hleft hright
-  have hfrontNe : toLeaTTaAtom h.leftHead ≠
-      toLeaTTaAtom h.rightHead := by
+  have hfrontNe : encodeModelAtom h.leftHead ≠
+      encodeModelAtom h.rightHead := by
     intro heq
-    exact h.head_ne (toLeaTTaAtom_injective heq)
+    exact h.head_ne (encodeModelAtom_injective heq)
   obtain ⟨frontConstraint, frontRest, hfront⟩ :=
     exists_decomposeAll_singleton_cons_of_success
-      (toLeaTTaAtom_noFloat h.leftHead)
-      (toLeaTTaAtom_noFloat h.rightHead) hfrontNe
+      (encodeModelAtom_noFloat h.leftHead)
+      (encodeModelAtom_noFloat h.rightHead) hfrontNe
       p.headProjection.front_run
   have htranslatedLength :
-      (toLeaTTaAtoms leftAtoms).length =
-        (toLeaTTaAtoms rightAtoms).length := by
-    simpa [nestedState, length_toLeaTTaAtoms] using
+      (encodeModelAtoms leftAtoms).length =
+        (encodeModelAtoms rightAtoms).length := by
+    simpa [nestedState, length_encodeModelAtoms] using
       nestedState.length_eq
   have hdecompose := decomposeAll_expression_eq_zip
-    (toLeaTTaAtoms leftAtoms) (toLeaTTaAtoms rightAtoms)
+    (encodeModelAtoms leftAtoms) (encodeModelAtoms rightAtoms)
       htranslatedLength
   have hprojection : UnifyRoundsPrefixSplit fuel
-      [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)]
-      (List.zip (toLeaTTaAtoms leftAtoms)
-        (toLeaTTaAtoms rightAtoms)) []
+      [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)]
+      (List.zip (encodeModelAtoms leftAtoms)
+        (encodeModelAtoms rightAtoms)) []
       h.remainingFuel p.headWork h.childSubst := by
     apply p.headProjection.suffix_congr_of_front_cons hfront
-    simpa [hleft, hright, toLeaTTaAtom] using hdecompose.symm
+    simpa [hleft, hright, encodeModelAtom] using hdecompose.symm
   exact {
     state := nestedState
     childProjection := hprojection
@@ -23060,7 +21724,7 @@ def HEExpressionTailHeadResidualPackage.toCertifiedNestedResidualPackage
 
 /-- Forget the specialized nested wrapper into the reusable projected-list
 state consumed by every subsequent child step. -/
-def HEExpressionTailHeadNestedResidualPackage.toProjectedState
+theorem HEExpressionTailHeadNestedResidualPackage.toProjectedState
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     {h : HEExpressionResidualFrontier fuel left right result}
     {nextLeft : Atom} {leftRest : List Atom}
@@ -23071,17 +21735,17 @@ def HEExpressionTailHeadNestedResidualPackage.toProjectedState
     (n : HEExpressionTailHeadNestedResidualPackage p trace allowed seed
       leftAtoms rightAtoms) :
     HEProjectedCertifiedListResidualState trace allowed fuel
-      [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] []
+      [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] []
       h.remainingFuel p.headWork h.childSubst p.nextSubst
       leftAtoms rightAtoms seed := by
-  have hfrontNe : toLeaTTaAtom h.leftHead ≠
-      toLeaTTaAtom h.rightHead := by
+  have hfrontNe : encodeModelAtom h.leftHead ≠
+      encodeModelAtom h.rightHead := by
     intro heq
-    exact h.head_ne (toLeaTTaAtom_injective heq)
+    exact h.head_ne (encodeModelAtom_injective heq)
   obtain ⟨frontConstraint, frontRest, hfront⟩ :=
     exists_decomposeAll_singleton_cons_of_success
-      (toLeaTTaAtom_noFloat h.leftHead)
-      (toLeaTTaAtom_noFloat h.rightHead) hfrontNe
+      (encodeModelAtom_noFloat h.leftHead)
+      (encodeModelAtom_noFloat h.rightHead) hfrontNe
       n.childProjection.front_run
   exact {
     toHECertifiedListResidualState := n.state
@@ -23105,7 +21769,7 @@ original atom has an actual certified match/merge, its output becomes the
 live seed of the smaller tail state.  Trace inclusion follows the literal
 `nextSplit.trace_append` equation; substitution provenance follows the
 fresh-state result/trace theorem. -/
-def HEExpressionTailHeadResidualPackage.toCertifiedTailResidualState
+theorem HEExpressionTailHeadResidualPackage.toCertifiedTailResidualState
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     {h : HEExpressionResidualFrontier fuel left right result}
     {nextLeft : Atom} {leftRest : List Atom}
@@ -23218,42 +21882,42 @@ def HEExpressionTailHeadResidualPackage.toCertifiedTailResidualState
 state at `remainingFuel`.  The selected residual trace is embedded through
 the prefix split's literal append equation; the final substitution is tied to
 the enclosing trace by the successful fresh run. -/
-def HEExpressionResidualFrontier.toCertifiedTailResidualState
+theorem HEExpressionResidualFrontier.toCertifiedTailResidualState
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     (h : HEExpressionResidualFrontier fuel left right result)
     (certified : HEMatchListAccCongruentCertified
       (unificationEliminationTrace fuel
-        ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-          List.zip (toLeaTTaAtoms h.leftTail)
-            (toLeaTTaAtoms h.rightTail)))
+        ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+          List.zip (encodeModelAtoms h.leftTail)
+            (encodeModelAtoms h.rightTail)))
       (eliminationTraceAliases
         (unificationEliminationTrace fuel
-          ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-            List.zip (toLeaTTaAtoms h.leftTail)
-              (toLeaTTaAtoms h.rightTail))))
+          ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+            List.zip (encodeModelAtoms h.leftTail)
+              (encodeModelAtoms h.rightTail))))
       (h.common ++ [h.leftHead]) (h.common ++ [h.rightHead])
       Bindings.empty h.childSubst) :
     HECertifiedListResidualState
       (unificationEliminationTrace fuel
-        ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-          List.zip (toLeaTTaAtoms h.leftTail)
-            (toLeaTTaAtoms h.rightTail)))
+        ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+          List.zip (encodeModelAtoms h.leftTail)
+            (encodeModelAtoms h.rightTail)))
       (eliminationTraceAliases
         (unificationEliminationTrace fuel
-          ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-            List.zip (toLeaTTaAtoms h.leftTail)
-              (toLeaTTaAtoms h.rightTail))))
+          ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+            List.zip (encodeModelAtoms h.leftTail)
+              (encodeModelAtoms h.rightTail))))
       h.remainingFuel h.tailWork h.childSubst result
       h.leftTail h.rightTail certified.out := by
   let trace := unificationEliminationTrace fuel
-    ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-      List.zip (toLeaTTaAtoms h.leftTail)
-        (toLeaTTaAtoms h.rightTail))
+    ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+      List.zip (encodeModelAtoms h.leftTail)
+        (encodeModelAtoms h.rightTail))
   let allowed := eliminationTraceAliases trace
   have hresultEq : result =
       (unificationEliminationTrace fuel
-        [(toLeaTTaAtom (.expression left),
-          toLeaTTaAtom (.expression right))]).reverse := by
+        [(encodeModelAtom (.expression left),
+          encodeModelAtom (.expression right))]).reverse := by
     simpa using
       (unifyRounds_result_eq_eliminationTrace_reverse_append
         (by simp [UnifyStateFresh, mettaSubstKeys]) h.top_run)
@@ -23266,9 +21930,9 @@ def HEExpressionResidualFrontier.toCertifiedTailResidualState
       entry ∈ trace := by
     intro entry hentry
     change entry ∈ unificationEliminationTrace fuel
-      ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-        List.zip (toLeaTTaAtoms h.leftTail)
-          (toLeaTTaAtoms h.rightTail))
+      ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+        List.zip (encodeModelAtoms h.leftTail)
+          (encodeModelAtoms h.rightTail))
     rw [h.residualSplit.trace_append]
     exact List.mem_append_right _ hentry
   have hallowedMono : ∀ {start finish : String},
@@ -23308,42 +21972,42 @@ def HEExpressionResidualFrontier.toCertifiedTailResidualState
 /-- The first-divergence tail state retains the original prefix projection,
 so it is immediately a projected residual state rather than merely a semantic
 one.  This is the entry point of the reusable nested list kernel. -/
-def HEExpressionResidualFrontier.toProjectedCertifiedTailResidualState
+theorem HEExpressionResidualFrontier.toProjectedCertifiedTailResidualState
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     (h : HEExpressionResidualFrontier fuel left right result)
     (certified : HEMatchListAccCongruentCertified
       (unificationEliminationTrace fuel
-        ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-          List.zip (toLeaTTaAtoms h.leftTail)
-            (toLeaTTaAtoms h.rightTail)))
+        ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+          List.zip (encodeModelAtoms h.leftTail)
+            (encodeModelAtoms h.rightTail)))
       (eliminationTraceAliases
         (unificationEliminationTrace fuel
-          ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-            List.zip (toLeaTTaAtoms h.leftTail)
-              (toLeaTTaAtoms h.rightTail))))
+          ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+            List.zip (encodeModelAtoms h.leftTail)
+              (encodeModelAtoms h.rightTail))))
       (h.common ++ [h.leftHead]) (h.common ++ [h.rightHead])
       Bindings.empty h.childSubst) :
     HEProjectedCertifiedListResidualState
       (unificationEliminationTrace fuel
-        ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-          List.zip (toLeaTTaAtoms h.leftTail)
-            (toLeaTTaAtoms h.rightTail)))
+        ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+          List.zip (encodeModelAtoms h.leftTail)
+            (encodeModelAtoms h.rightTail)))
       (eliminationTraceAliases
         (unificationEliminationTrace fuel
-          ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-            List.zip (toLeaTTaAtoms h.leftTail)
-              (toLeaTTaAtoms h.rightTail))))
-      fuel [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] []
+          ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+            List.zip (encodeModelAtoms h.leftTail)
+              (encodeModelAtoms h.rightTail))))
+      fuel [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] []
       h.remainingFuel h.tailWork h.childSubst result
       h.leftTail h.rightTail certified.out := by
-  have hfrontNe : toLeaTTaAtom h.leftHead ≠
-      toLeaTTaAtom h.rightHead := by
+  have hfrontNe : encodeModelAtom h.leftHead ≠
+      encodeModelAtom h.rightHead := by
     intro heq
-    exact h.head_ne (toLeaTTaAtom_injective heq)
+    exact h.head_ne (encodeModelAtom_injective heq)
   obtain ⟨frontConstraint, frontRest, hfront⟩ :=
     exists_decomposeAll_singleton_cons_of_success
-      (toLeaTTaAtom_noFloat h.leftHead)
-      (toLeaTTaAtom_noFloat h.rightHead) hfrontNe
+      (encodeModelAtom_noFloat h.leftHead)
+      (encodeModelAtom_noFloat h.rightHead) hfrontNe
       h.residualSplit.front_run
   exact {
     toHECertifiedListResidualState :=
@@ -23367,7 +22031,7 @@ def HEExpressionResidualFrontier.toProjectedCertifiedTailResidualState
 `MatchListAccRel` and both structural certificates, while solution theory and
 assignment provenance replace the unnecessarily strong intermediate class-
 value correspondence. -/
-def HEExpressionResidualFrontier.toProjectedCertifiedTailResidualSolutionState
+theorem HEExpressionResidualFrontier.toProjectedCertifiedTailResidualSolutionState
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     (h : HEExpressionResidualFrontier fuel left right result)
     (certified : HEMatchListAccSolutionCertified
@@ -23376,13 +22040,13 @@ def HEExpressionResidualFrontier.toProjectedCertifiedTailResidualSolutionState
       Bindings.empty h.childSubst) :
     HEProjectedCertifiedListResidualSolutionState
       h.residualTrace h.residualAllowed
-      fuel [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] []
+      fuel [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] []
       h.remainingFuel h.tailWork h.childSubst result
       h.leftTail h.rightTail certified.out := by
   have hresultEq : result =
       (unificationEliminationTrace fuel
-        [(toLeaTTaAtom (.expression left),
-          toLeaTTaAtom (.expression right))]).reverse := by
+        [(encodeModelAtom (.expression left),
+          encodeModelAtom (.expression right))]).reverse := by
     simpa using
       (unifyRounds_result_eq_eliminationTrace_reverse_append
         (by simp [UnifyStateFresh, mettaSubstKeys]) h.top_run)
@@ -23396,9 +22060,9 @@ def HEExpressionResidualFrontier.toProjectedCertifiedTailResidualSolutionState
       entry ∈ h.residualTrace := by
     intro entry hentry
     change entry ∈ unificationEliminationTrace fuel
-      ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-        List.zip (toLeaTTaAtoms h.leftTail)
-          (toLeaTTaAtoms h.rightTail))
+      ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+        List.zip (encodeModelAtoms h.leftTail)
+          (encodeModelAtoms h.rightTail))
     rw [h.residualSplit.trace_append]
     exact List.mem_append_right _ hentry
   have hallowedMono : ∀ {start finish : String},
@@ -23427,14 +22091,14 @@ def HEExpressionResidualFrontier.toProjectedCertifiedTailResidualSolutionState
       certified.out h.residualAllowed :=
     certified.equalitySound.preserves
       (HEEqualityClosureBound.empty h.residualAllowed)
-  have hfrontNe : toLeaTTaAtom h.leftHead ≠
-      toLeaTTaAtom h.rightHead := by
+  have hfrontNe : encodeModelAtom h.leftHead ≠
+      encodeModelAtom h.rightHead := by
     intro heq
-    exact h.head_ne (toLeaTTaAtom_injective heq)
+    exact h.head_ne (encodeModelAtom_injective heq)
   obtain ⟨frontConstraint, frontRest, hfront⟩ :=
     exists_decomposeAll_singleton_cons_of_success
-      (toLeaTTaAtom_noFloat h.leftHead)
-      (toLeaTTaAtom_noFloat h.rightHead) hfrontNe
+      (encodeModelAtom_noFloat h.leftHead)
+      (encodeModelAtom_noFloat h.rightHead) hfrontNe
       h.residualSplit.front_run
   exact {
     run := h.continue_run
@@ -23492,11 +22156,11 @@ structure HEProjectedTailHeadResidualPackage
   rest_length : leftRest.length = rightRest.length
   work_eq : work = headWork ++ untouchedTailWork
   headProjection : UnifyRoundsPrefixSplit outerFuel front
-    [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)] outerSubst
+    [(encodeModelAtom nextLeft, encodeModelAtom nextRight)] outerSubst
     fuel headWork subst
   untouchedProjection : UnifyRoundsPrefixSplit outerFuel front
-    (List.zip (toLeaTTaAtoms leftRest)
-      (toLeaTTaAtoms rightRest)) outerSubst
+    (List.zip (encodeModelAtoms leftRest)
+      (encodeModelAtoms rightRest)) outerSubst
     fuel untouchedTailWork subst
   nextSplit : UnifyRoundsPrefixSplit fuel
     headWork untouchedTailWork subst
@@ -23509,132 +22173,7 @@ structure HEProjectedTailHeadResidualPackage
         HEBindingSatisfied valuation seed) ↔
       (HEBindingSatisfied valuation seed ∧
         MettaEquationSatisfied valuation
-          (toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight))
-
-/-- Expose one original atom pair from a projected residual state and retain
-both its transformed head work and the untouched original tail.  The proof
-uses only the stored projection and the successful residual run. -/
-theorem HEProjectedCertifiedListResidualState.exists_tailHeadResidualPackage
-    {trace : List (String × Metta.Atom)}
-    {allowed : List (String × String)}
-    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
-    {outerSubst : Metta.Subst}
-    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
-    {subst result : Metta.Subst} {left right : List Atom}
-    {seed : Bindings}
-    (s : HEProjectedCertifiedListResidualState trace allowed outerFuel
-      front outerSubst fuel work subst result left right seed)
-    {nextLeft : Atom} {leftRest : List Atom}
-    (hleft : left = nextLeft :: leftRest) :
-    Nonempty (HEProjectedTailHeadResidualPackage s nextLeft leftRest) := by
-  have hrightNe : right ≠ [] := by
-    intro hrightNil
-    have hlength := s.length_eq
-    rw [hleft, hrightNil] at hlength
-    simp at hlength
-  obtain ⟨nextRight, rightRest, hright⟩ :=
-    List.exists_cons_of_ne_nil hrightNe
-  have hrestLength : leftRest.length = rightRest.length := by
-    have hlength := s.length_eq
-    rw [hleft, hright] at hlength
-    simpa using hlength
-  obtain ⟨headWork, untouchedTailWork, hwork,
-      hheadProjection, htailProjection⟩ :=
-    s.projection.splitSuffixAppend
-      [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)]
-      (List.zip (toLeaTTaAtoms leftRest)
-        (toLeaTTaAtoms rightRest)) (by
-          rw [hleft, hright]
-          rfl)
-  have hcontinue : Metta.Unify.unifyRounds fuel
-      (headWork ++ untouchedTailWork) subst = some result := by
-    rw [← hwork]
-    exact s.run
-  obtain ⟨nextRemainingFuel, nextTailWork, nextSubst,
-      hnextSplit, hnextRun⟩ :=
-    unifyRounds_prefix_split_of_success hcontinue
-  have hheadImage : LeaEquationsInHEImage
-      [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)] := by
-    intro equation hmem
-    simp only [List.mem_singleton] at hmem
-    subst equation
-    exact ⟨LeaAtomInHEImage.translation nextLeft,
-      LeaAtomInHEImage.translation nextRight⟩
-  have hheadFresh : UnifyStateFresh
-      (front ++
-        [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)])
-      outerSubst := by
-    intro key hkey hmem
-    apply s.outerStateFresh key hkey
-    simp only [mettaEquationVars, List.flatMap_append,
-      List.mem_append] at hmem ⊢
-    rcases hmem with hfrontMem | hheadMem
-    · exact Or.inl hfrontMem
-    · right
-      apply List.mem_flatMap.mpr
-      refine ⟨(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight), ?_, ?_⟩
-      · rw [hleft, hright]
-        simp [toLeaTTaAtoms]
-      · simpa [mettaEquationVars] using hheadMem
-  have hheadTheory : ∀ valuation : String → Metta.Atom,
-      (MettaEquationsSatisfied valuation headWork ∧
-          HEBindingSatisfied valuation seed) ↔
-        (HEBindingSatisfied valuation seed ∧
-          MettaEquationSatisfied valuation
-            (toLeaTTaAtom nextLeft,
-              toLeaTTaAtom nextRight)) := by
-    intro valuation
-    have htheory := hheadProjection.heSuffix_solution_iff_exact
-      s.front_inHEImage hheadImage s.outerSubst_inHEImage
-        hheadFresh s.seed_congruence valuation
-    simpa [MettaEquationsSatisfied] using htheory
-  exact ⟨{
-    nextRight := nextRight
-    rightRest := rightRest
-    headWork := headWork
-    untouchedTailWork := untouchedTailWork
-    nextRemainingFuel := nextRemainingFuel
-    nextTailWork := nextTailWork
-    nextSubst := nextSubst
-    left_eq := hleft
-    right_eq := hright
-    rest_length := hrestLength
-    work_eq := hwork
-    headProjection := hheadProjection
-    untouchedProjection := htailProjection
-    nextSplit := hnextSplit
-    next_run := hnextRun
-    fuel_le := hnextSplit.remainingFuel_le
-    headTheory := hheadTheory
-  }⟩
-
-/-- Exact termination dichotomy for one exposed original head.  If its
-transformed worklist has no constraint, the head run returns the incoming
-substitution unchanged.  Otherwise the already-stored prefix split consumes
-at least one Robinson round, so the untouched-tail state is indexed by a
-strictly smaller fuel.  This is the sole numeric descent used by the inner
-matcher/merge kernel. -/
-theorem HEProjectedTailHeadResidualPackage.headSolved_or_strictResidual
-    {trace : List (String × Metta.Atom)}
-    {allowed : List (String × String)}
-    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
-    {outerSubst : Metta.Subst}
-    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
-    {subst result : Metta.Subst} {left right : List Atom}
-    {seed : Bindings}
-    {s : HEProjectedCertifiedListResidualState trace allowed outerFuel
-      front outerSubst fuel work subst result left right seed}
-    {nextLeft : Atom} {leftRest : List Atom}
-    (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest) :
-    (Metta.Unify.decomposeAll p.headWork = some [] ∧
-        p.nextSubst = subst) ∨
-      p.nextRemainingFuel < fuel := by
-  cases unifyRounds_success_view p.nextSplit.front_run with
-  | solved hdecompose hresult =>
-      exact Or.inl ⟨hdecompose, hresult⟩
-  | eliminate hdecompose _hoccurs _hrun =>
-      exact Or.inr
-        (p.nextSplit.remainingFuel_lt_of_decompose_cons hdecompose)
+          (encodeModelAtom nextLeft, encodeModelAtom nextRight))
 
 /-- Exact next-head factorization at the solution-only residual boundary. -/
 structure HEProjectedTailHeadResidualSolutionPackage
@@ -23660,11 +22199,11 @@ structure HEProjectedTailHeadResidualSolutionPackage
   rest_length : leftRest.length = rightRest.length
   work_eq : work = headWork ++ untouchedTailWork
   headProjection : UnifyRoundsPrefixSplit outerFuel front
-    [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)] outerSubst
+    [(encodeModelAtom nextLeft, encodeModelAtom nextRight)] outerSubst
     fuel headWork subst
   untouchedProjection : UnifyRoundsPrefixSplit outerFuel front
-    (List.zip (toLeaTTaAtoms leftRest)
-      (toLeaTTaAtoms rightRest)) outerSubst
+    (List.zip (encodeModelAtoms leftRest)
+      (encodeModelAtoms rightRest)) outerSubst
     fuel untouchedTailWork subst
   nextSplit : UnifyRoundsPrefixSplit fuel
     headWork untouchedTailWork subst
@@ -23677,7 +22216,7 @@ structure HEProjectedTailHeadResidualSolutionPackage
         HEBindingSatisfied valuation seed) ↔
       (HEBindingSatisfied valuation seed ∧
         MettaEquationSatisfied valuation
-          (toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight))
+          (encodeModelAtom nextLeft, encodeModelAtom nextRight))
 
 /-- Forget only the strong seed congruence from an exposed head package.
 Every exact prefix/suffix witness is retained definitionally. -/
@@ -23745,9 +22284,9 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_tailHeadResidualPac
   obtain ⟨headWork, untouchedTailWork, hwork,
       hheadProjection, htailProjection⟩ :=
     s.projection.splitSuffixAppend
-      [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)]
-      (List.zip (toLeaTTaAtoms leftRest)
-        (toLeaTTaAtoms rightRest)) (by
+      [(encodeModelAtom nextLeft, encodeModelAtom nextRight)]
+      (List.zip (encodeModelAtoms leftRest)
+        (encodeModelAtoms rightRest)) (by
           rw [hleft, hright]
           rfl)
   have hcontinue : Metta.Unify.unifyRounds fuel
@@ -23758,7 +22297,7 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_tailHeadResidualPac
       hnextSplit, hnextRun⟩ :=
     unifyRounds_prefix_split_of_success hcontinue
   have hheadImage : LeaEquationsInHEImage
-      [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)] := by
+      [(encodeModelAtom nextLeft, encodeModelAtom nextRight)] := by
     intro equation hmem
     simp only [List.mem_singleton] at hmem
     subst equation
@@ -23766,7 +22305,7 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_tailHeadResidualPac
       LeaAtomInHEImage.translation nextRight⟩
   have hheadFresh : UnifyStateFresh
       (front ++
-        [(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight)])
+        [(encodeModelAtom nextLeft, encodeModelAtom nextRight)])
       outerSubst := by
     intro key hkey hmem
     apply s.outerStateFresh key hkey
@@ -23776,17 +22315,17 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_tailHeadResidualPac
     · exact Or.inl hfrontMem
     · right
       apply List.mem_flatMap.mpr
-      refine ⟨(toLeaTTaAtom nextLeft, toLeaTTaAtom nextRight), ?_, ?_⟩
+      refine ⟨(encodeModelAtom nextLeft, encodeModelAtom nextRight), ?_, ?_⟩
       · rw [hleft, hright]
-        simp [toLeaTTaAtoms]
+        simp [encodeModelAtoms]
       · simpa [mettaEquationVars] using hheadMem
   have hheadTheory : ∀ valuation : String → Metta.Atom,
       (MettaEquationsSatisfied valuation headWork ∧
           HEBindingSatisfied valuation seed) ↔
         (HEBindingSatisfied valuation seed ∧
           MettaEquationSatisfied valuation
-            (toLeaTTaAtom nextLeft,
-              toLeaTTaAtom nextRight)) := by
+            (encodeModelAtom nextLeft,
+              encodeModelAtom nextRight)) := by
     intro valuation
     have htheory :=
       hheadProjection.heSuffix_solution_iff_exact_of_solutions
@@ -23837,6 +22376,66 @@ theorem HEProjectedTailHeadResidualSolutionPackage.headSolved_or_strictResidual
       exact Or.inr
         (p.nextSplit.remainingFuel_lt_of_decompose_cons hdecompose)
 
+/-- Expose one original atom pair from a projected residual state and retain
+both its transformed head work and the untouched original tail.  The proof
+uses only the stored projection and the successful residual run. -/
+theorem HEProjectedCertifiedListResidualState.exists_tailHeadResidualPackage
+    {trace : List (String × Metta.Atom)}
+    {allowed : List (String × String)}
+    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
+    {outerSubst : Metta.Subst}
+    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
+    {subst result : Metta.Subst} {left right : List Atom}
+    {seed : Bindings}
+    (s : HEProjectedCertifiedListResidualState trace allowed outerFuel
+      front outerSubst fuel work subst result left right seed)
+    {nextLeft : Atom} {leftRest : List Atom}
+    (hleft : left = nextLeft :: leftRest) :
+    Nonempty (HEProjectedTailHeadResidualPackage s nextLeft leftRest) := by
+  obtain ⟨head⟩ := s.toSolutionState.exists_tailHeadResidualPackage hleft
+  exact ⟨{
+    nextRight := head.nextRight
+    rightRest := head.rightRest
+    headWork := head.headWork
+    untouchedTailWork := head.untouchedTailWork
+    nextRemainingFuel := head.nextRemainingFuel
+    nextTailWork := head.nextTailWork
+    nextSubst := head.nextSubst
+    left_eq := head.left_eq
+    right_eq := head.right_eq
+    rest_length := head.rest_length
+    work_eq := head.work_eq
+    headProjection := head.headProjection
+    untouchedProjection := head.untouchedProjection
+    nextSplit := head.nextSplit
+    next_run := head.next_run
+    fuel_le := head.fuel_le
+    headTheory := head.headTheory
+  }⟩
+
+/-- Exact termination dichotomy for one exposed original head.  If its
+transformed worklist has no constraint, the head run returns the incoming
+substitution unchanged.  Otherwise the already-stored prefix split consumes
+at least one Robinson round, so the untouched-tail state is indexed by a
+strictly smaller fuel.  This is the sole numeric descent used by the inner
+matcher/merge kernel. -/
+theorem HEProjectedTailHeadResidualPackage.headSolved_or_strictResidual
+    {trace : List (String × Metta.Atom)}
+    {allowed : List (String × String)}
+    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
+    {outerSubst : Metta.Subst}
+    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
+    {subst result : Metta.Subst} {left right : List Atom}
+    {seed : Bindings}
+    {s : HEProjectedCertifiedListResidualState trace allowed outerFuel
+      front outerSubst fuel work subst result left right seed}
+    {nextLeft : Atom} {leftRest : List Atom}
+    (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest) :
+    (Metta.Unify.decomposeAll p.headWork = some [] ∧
+        p.nextSubst = subst) ∨
+      p.nextRemainingFuel < fuel :=
+  p.toSolutionPackage.headSolved_or_strictResidual
+
 /-- Any valuation satisfying the ambient certificate trace satisfies the
 exposed original head equation and its live seed.  The proof follows the
 actual successful residual run backward; it does not infer an operational
@@ -23857,7 +22456,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.headSatisfied_of_trace
     (htrace : MettaConstraintsSatisfied valuation trace) :
     HEBindingSatisfied valuation seed ∧
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight) := by
+        (encodeModelAtom nextLeft, encodeModelAtom p.nextRight) := by
   have hresult : MettaConstraintsSatisfied valuation result := by
     intro constraint hmem
     exact htrace constraint (s.result_subset_trace constraint hmem)
@@ -23909,12 +22508,12 @@ theorem HEProjectedTailHeadResidualSolutionPackage.assignmentConflict_bothExpres
   have hfirstValue :=
     hstate.1.eq_applyClassSolution_of_mem_classValues hfirstMem
   have hhead : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value) := by
+      applyClassSolution valuation (encodeModelAtom value) := by
     rw [hright] at hstate
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution] using hstate.2
   have hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom first, toLeaTTaAtom value) := by
+      (encodeModelAtom first, encodeModelAtom value) := by
     exact hfirstValue.symm.trans hhead
   have hseedNonvar : HEAssignmentsNonVariable seed :=
     s.seed_assignmentsSound.assignmentsNonVariable
@@ -23953,7 +22552,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.equalityPairConflict_bothExpr
   have hstate := p.headSatisfied_of_trace valuation htrace
   have halias : valuation left = valuation right := by
     rw [hright] at hstate
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution] using hstate.2
   have hcandidate : HEBindingSatisfied valuation
       (seed.addEquality left right) :=
@@ -24033,7 +22632,7 @@ def HELiveMatchMergeCertified.withProjectedHeadSolutions
       mergeBindings_solution_iff h.merge_mem valuation
     _ ↔ HEBindingSatisfied valuation seed ∧
           MettaEquationSatisfied valuation
-            (toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight) :=
+            (encodeModelAtom nextLeft, encodeModelAtom p.nextRight) :=
       and_congr Iff.rfl (matchAtoms_solution_iff h.match_mem valuation)
     _ ↔ MettaEquationsSatisfied valuation p.headWork ∧
           HEBindingSatisfied valuation seed :=
@@ -24107,7 +22706,7 @@ noncomputable def HELiveMatchMergeCoreCertified.withProjectedHeadSolutions
       mergeBindings_solution_iff h.liveMerge.merge_mem valuation
     _ ↔ HEBindingSatisfied valuation seed ∧
           MettaEquationSatisfied valuation
-            (toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight) :=
+            (encodeModelAtom nextLeft, encodeModelAtom p.nextRight) :=
       and_congr Iff.rfl (matchAtoms_solution_iff hmatchMem valuation)
     _ ↔ MettaEquationsSatisfied valuation p.headWork ∧
           HEBindingSatisfied valuation seed :=
@@ -24119,6 +22718,43 @@ noncomputable def HELiveMatchMergeCoreCertified.withProjectedHeadSolutions
     _ ↔ LeaBindingSatisfied valuation
           (Metta.Bindings.ofSubst p.nextSubst) :=
       (leaOfSubst_solution_iff valuation p.nextSubst).symm
+
+/-- The right atom presentation can change while the live merge and its
+assignment evidence remain the exact same readouts. -/
+private noncomputable def HELiveMatchMergeCoreCertified.withProjectedResidual
+    {trace : List (String × Metta.Atom)} {allowed : List (String × String)}
+    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)} {outerSubst : Metta.Subst}
+    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
+    {subst result : Metta.Subst} {left right : List OSLFCore.Atom} {seed : Bindings}
+    {s : HEProjectedCertifiedListResidualSolutionState trace allowed
+      outerFuel front outerSubst fuel work subst result left right seed}
+    {nextLeft presented : OSLFCore.Atom} {leftRest : List OSLFCore.Atom} {merged : Bindings}
+    (h : HELiveMatchMergeCoreCertified trace allowed nextLeft presented seed)
+    (p : HEProjectedTailHeadResidualSolutionPackage s nextLeft leftRest)
+    (rightEq : presented = p.nextRight) (afterEq : h.liveMerge.after = merged)
+    (assignments : LeaEliminationTraceAssignmentsSound merged trace) :
+    HELiveMatchMergeCoreResidualCertified trace allowed nextLeft p.nextRight seed p.nextSubst := by
+  let projected := h.reindexRight rightEq
+  refine ⟨projected.withProjectedHeadSolutions p, ?_⟩
+  change LeaEliminationTraceAssignmentsSound (h.reindexRight rightEq).liveMerge.after trace
+  rw [h.reindexRight_liveAfter rightEq, afterEq]
+  exact assignments
+
+theorem not_atomOccurs_of_varNonVar_equation
+    {valuation : String → Metta.Atom} {key : String} {value : Atom}
+    (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hequation : MettaEquationSatisfied valuation
+      (encodeModelAtom (.var key), encodeModelAtom value)) :
+    ¬ AtomOccurs value key :=
+  MatchSizeTheory.not_atomOccurs_of_varNonVar_equation hnonvar hequation
+
+theorem not_atomOccurs_of_nonVarVar_equation
+    {valuation : String → Metta.Atom} {key : String} {value : Atom}
+    (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hequation : MettaEquationSatisfied valuation
+      (encodeModelAtom value, encodeModelAtom (.var key))) :
+    ¬ AtomOccurs value key :=
+  MatchSizeTheory.not_atomOccurs_of_nonVarVar_equation hnonvar hequation
 
 /-- Close a projected variable/non-variable head through the operational
 fresh-assignment branch, then attach the residual solution certificate. -/
@@ -24137,7 +22773,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_liveVarNonVar_fresh
       s (.var key) leftRest)
     {value : Atom} (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace)
+    (hoccurs : ¬ AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace)
     (hclass : seed.classValues key = []) :
     Nonempty (HELiveMatchMergeSolutionCertified trace allowed
       (.var key) p.nextRight seed p.nextSubst) := by
@@ -24145,7 +22782,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_liveVarNonVar_fresh
   obtain ⟨hmerge⟩ :=
     HELiveMergeCertified.exists_freshAssignment
       (trace := trace) (allowed := allowed) hclass
-  exact ⟨(hmerge.withVarNonVarMatch hnonvar hentry)
+  exact ⟨(hmerge.withVarNonVarMatch hnonvar hoccurs hentry)
     |>.withProjectedHeadSolutions p⟩
 
 /-- Close a projected variable/non-variable head through the operational
@@ -24166,7 +22803,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_liveVarNonVar_same
     {value first : Atom} {rest : List Atom}
     (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace)
+    (hoccurs : ¬ AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace)
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
     (hsame : first = value) :
@@ -24177,7 +22815,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_liveVarNonVar_same
     HELiveMergeCertified.exists_sameAssignment
       (trace := trace) (allowed := allowed)
       hclass hconsistent hsame
-  exact ⟨(hmerge.withVarNonVarMatch hnonvar hentry)
+  exact ⟨(hmerge.withVarNonVarMatch hnonvar hoccurs hentry)
     |>.withProjectedHeadSolutions p⟩
 
 /-- Symmetric fresh non-variable/variable head. -/
@@ -24195,7 +22833,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_liveNonVarVar_fresh
     (p : HEProjectedTailHeadResidualSolutionPackage s value leftRest)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace)
+    (hoccurs : ¬ AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace)
     (hclass : seed.classValues key = []) :
     Nonempty (HELiveMatchMergeSolutionCertified trace allowed
       value p.nextRight seed p.nextSubst) := by
@@ -24205,7 +22844,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_liveNonVarVar_fresh
   have hoperational : HELiveMatchMergeCertified trace allowed
       value p.nextRight seed := by
     simpa only [hright] using
-      hmerge.withNonVarVarMatch hnonvar hentry
+      hmerge.withNonVarVarMatch hnonvar hoccurs hentry
   exact ⟨hoperational.withProjectedHeadSolutions p⟩
 
 /-- Symmetric no-change non-variable/variable head. -/
@@ -24223,7 +22862,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_liveNonVarVar_same
     (p : HEProjectedTailHeadResidualSolutionPackage s value leftRest)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace)
+    (hoccurs : ¬ AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace)
     {first : Atom} {rest : List Atom}
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
@@ -24237,7 +22877,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_liveNonVarVar_same
   have hoperational : HELiveMatchMergeCertified trace allowed
       value p.nextRight seed := by
     simpa only [hright] using
-      hmerge.withNonVarVarMatch hnonvar hentry
+      hmerge.withNonVarVarMatch hnonvar hoccurs hentry
   exact ⟨hoperational.withProjectedHeadSolutions p⟩
 
 /-- Identical symbol head: the original matcher emits the empty record and
@@ -24357,6 +22997,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreLiveVarNonVar_fres
       s (.var key) leftRest)
     {value : Atom} (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hclass : seed.classValues key = []) :
     Nonempty (HELiveMatchMergeCoreSolutionCertified trace allowed
       (.var key) p.nextRight seed p.nextSubst) := by
@@ -24364,7 +23005,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreLiveVarNonVar_fres
   obtain ⟨hmerge⟩ :=
     HELiveMergeCertified.exists_freshAssignment
       (trace := trace) (allowed := allowed) hclass
-  let hcore := hmerge.withCoreVarNonVarMatch hnonvar
+  let hcore := hmerge.withCoreVarNonVarMatch hnonvar hoccurs
   exact ⟨hcore.withProjectedHeadSolutions p⟩
 
 /-- Four-certificate no-change variable/non-variable head. -/
@@ -24384,6 +23025,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreLiveVarNonVar_same
     {value first : Atom} {rest : List Atom}
     (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
     (hsame : first = value) :
@@ -24394,7 +23036,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreLiveVarNonVar_same
     HELiveMergeCertified.exists_sameAssignment
       (trace := trace) (allowed := allowed)
       hclass hconsistent hsame
-  let hcore := hmerge.withCoreVarNonVarMatch hnonvar
+  let hcore := hmerge.withCoreVarNonVarMatch hnonvar hoccurs
   exact ⟨hcore.withProjectedHeadSolutions p⟩
 
 /-- Symmetric four-certificate fresh non-variable/variable head. -/
@@ -24412,6 +23054,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreLiveNonVarVar_fres
     (p : HEProjectedTailHeadResidualSolutionPackage s value leftRest)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hclass : seed.classValues key = []) :
     Nonempty (HELiveMatchMergeCoreSolutionCertified trace allowed
       value p.nextRight seed p.nextSubst) := by
@@ -24421,7 +23064,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreLiveNonVarVar_fres
   have hcore : HELiveMatchMergeCoreCertified trace allowed
       value p.nextRight seed := by
     simpa only [hright] using
-      hmerge.withCoreNonVarVarMatch hnonvar
+      hmerge.withCoreNonVarVarMatch hnonvar hoccurs
   exact ⟨hcore.withProjectedHeadSolutions p⟩
 
 /-- Symmetric four-certificate no-change non-variable/variable head. -/
@@ -24439,6 +23082,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreLiveNonVarVar_same
     (p : HEProjectedTailHeadResidualSolutionPackage s value leftRest)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     {first : Atom} {rest : List Atom}
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
@@ -24452,7 +23096,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreLiveNonVarVar_same
   have hcore : HELiveMatchMergeCoreCertified trace allowed
       value p.nextRight seed := by
     simpa only [hright] using
-      hmerge.withCoreNonVarVarMatch hnonvar
+      hmerge.withCoreNonVarVarMatch hnonvar hoccurs
   exact ⟨hcore.withProjectedHeadSolutions p⟩
 
 /-- Four-certificate consistent variable/variable head. -/
@@ -24543,7 +23187,7 @@ private theorem matchRel_varNonVar_inv
   cases h with
   | varVar => simp [DeclMatchSpec.Atom.isVarB] at hnonvar
   | varNonVar => rfl
-  | nonVarVar hleft =>
+  | nonVarVar hleft _ =>
       simp [DeclMatchSpec.Atom.isVarB] at hleft
 
 private theorem matchRel_nonVarVar_inv
@@ -24553,7 +23197,7 @@ private theorem matchRel_nonVarVar_inv
     out = Bindings.empty.assign key value := by
   cases h with
   | varVar => simp [DeclMatchSpec.Atom.isVarB] at hnonvar
-  | varNonVar hright =>
+  | varNonVar hright _ =>
       simp [DeclMatchSpec.Atom.isVarB] at hright
   | nonVarVar => rfl
 
@@ -24687,12 +23331,13 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
       s (.var key) leftRest)
     {value : Atom} (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace)
+    (hoccurs : ¬ AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace)
     (hclass : seed.classValues key = []) :
     Nonempty (HELiveMatchMergeCoreResidualCertified trace allowed
       (.var key) p.nextRight seed p.nextSubst) := by
   obtain ⟨hcore⟩ :=
-    p.exists_coreLiveVarNonVar_fresh hright hnonvar hclass
+    p.exists_coreLiveVarNonVar_fresh hright hnonvar hoccurs hclass
   have hmatch : DeclMatchSpec.MatchRel
       (.var key) value hcore.matcher.out := by
     simpa only [hright] using hcore.matcher.matchRel
@@ -24728,13 +23373,14 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
     {value first : Atom} {rest : List Atom}
     (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
     (hsame : first = value) :
     Nonempty (HELiveMatchMergeCoreResidualCertified trace allowed
       (.var key) p.nextRight seed p.nextSubst) := by
   obtain ⟨hcore⟩ :=
-    p.exists_coreLiveVarNonVar_same hright hnonvar hclass hconsistent hsame
+    p.exists_coreLiveVarNonVar_same hright hnonvar hoccurs hclass hconsistent hsame
   have hmatch : DeclMatchSpec.MatchRel
       (.var key) value hcore.matcher.out := by
     simpa only [hright] using hcore.matcher.matchRel
@@ -24772,12 +23418,13 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
     (p : HEProjectedTailHeadResidualSolutionPackage s value leftRest)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hentry : (key, toLeaTTaAtom value) ∈ trace)
+    (hoccurs : ¬ AtomOccurs value key)
+    (hentry : (key, encodeModelAtom value) ∈ trace)
     (hclass : seed.classValues key = []) :
     Nonempty (HELiveMatchMergeCoreResidualCertified trace allowed
       value p.nextRight seed p.nextSubst) := by
   obtain ⟨hcore⟩ :=
-    p.exists_coreLiveNonVarVar_fresh hright hnonvar hclass
+    p.exists_coreLiveNonVarVar_fresh hright hnonvar hoccurs hclass
   have hmatch : DeclMatchSpec.MatchRel
       value (.var key) hcore.matcher.out := by
     simpa only [hright] using hcore.matcher.matchRel
@@ -24809,6 +23456,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
     (p : HEProjectedTailHeadResidualSolutionPackage s value leftRest)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     {first : Atom} {rest : List Atom}
     (hclass : seed.classValues key = first :: rest)
     (hconsistent : Bindings.valuesConsistent (first :: rest) = true)
@@ -24816,7 +23464,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
     Nonempty (HELiveMatchMergeCoreResidualCertified trace allowed
       value p.nextRight seed p.nextSubst) := by
   obtain ⟨hcore⟩ :=
-    p.exists_coreLiveNonVarVar_same hright hnonvar hclass hconsistent hsame
+    p.exists_coreLiveNonVarVar_same hright hnonvar hoccurs hclass hconsistent hsame
   have hmatch : DeclMatchSpec.MatchRel
       value (.var key) hcore.matcher.out := by
     simpa only [hright] using hcore.matcher.matchRel
@@ -24855,7 +23503,7 @@ theorem HEProjectedTailHeadResidualPackage.nextSubst_eq_of_headDecompose_nil
     {nextLeft : Atom} {leftRest : List Atom}
     (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
     (hdecompose : Metta.Unify.decomposeAll
-      [(toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight)] = some []) :
+      [(encodeModelAtom nextLeft, encodeModelAtom p.nextRight)] = some []) :
     p.nextSubst = subst := by
   obtain ⟨frontConstraint, frontRest, hfront⟩ := s.front_decomposes
   have hheadWork : p.headWork = [] :=
@@ -24903,9 +23551,9 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveSymbol_congruent
     Nonempty (HELiveMatchMergeCoreCongruentCertified trace allowed
       (.symbol name) p.nextRight seed p.nextSubst) := by
   have hdecompose : Metta.Unify.decomposeAll
-      [(toLeaTTaAtom (.symbol name), toLeaTTaAtom p.nextRight)] =
+      [(encodeModelAtom (.symbol name), encodeModelAtom p.nextRight)] =
         some [] := by
-    simp [hright, toLeaTTaAtom, Metta.Unify.decomposeAll,
+    simp [hright, encodeModelAtom, Metta.Unify.decomposeAll,
       Metta.Unify.decomposeEq]
   have hnext := p.nextSubst_eq_of_headDecompose_nil hdecompose
   let hmatch : HEMatchCertified trace allowed
@@ -24944,7 +23592,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveGrounded_congruent
     Nonempty (HELiveMatchMergeCoreCongruentCertified trace allowed
       (.grounded value) p.nextRight seed p.nextSubst) := by
   have hdecompose : Metta.Unify.decomposeAll
-      [(toLeaTTaAtom (.grounded value), toLeaTTaAtom p.nextRight)] =
+      [(encodeModelAtom (.grounded value), encodeModelAtom p.nextRight)] =
         some [] := by
     rw [hright]
     simp only [Metta.Unify.decomposeAll]
@@ -24992,7 +23640,7 @@ theorem HEProjectedTailHeadResidualPackage.exists_coreLiveVarVar_reflexive_congr
     Nonempty (HELiveMatchMergeCoreCongruentCertified trace allowed
       (.var key) p.nextRight seed p.nextSubst) := by
   have hdecompose : Metta.Unify.decomposeAll
-      [(toLeaTTaAtom (.var key), toLeaTTaAtom p.nextRight)] = some [] := by
+      [(encodeModelAtom (.var key), encodeModelAtom p.nextRight)] = some [] := by
     rw [hright]
     simp only [Metta.Unify.decomposeAll]
     rw [decomposeEq_toLeaTTa_self]
@@ -25069,7 +23717,8 @@ def HEProjectedAssignmentHeadSolutionComplete
       {value : Atom},
     p.nextRight = value →
     DeclMatchSpec.Atom.isVarB value = false →
-    (key, toLeaTTaAtom value) ∈ trace →
+    ¬ AtomOccurs value key →
+    (key, encodeModelAtom value) ∈ trace →
     Nonempty (HELiveMatchMergeSolutionCertified trace allowed
       (.var key) p.nextRight seed p.nextSubst)
 
@@ -25112,7 +23761,8 @@ def HEProjectedAssignmentConflictSolutionComplete
       {value first : Atom} {rest : List Atom},
     p.nextRight = value →
     DeclMatchSpec.Atom.isVarB value = false →
-    (key, toLeaTTaAtom value) ∈ trace →
+    ¬ AtomOccurs value key →
+    (key, encodeModelAtom value) ∈ trace →
     seed.classValues key = first :: rest →
     Bindings.valuesConsistent (first :: rest) = true →
     first ≠ value →
@@ -25136,7 +23786,8 @@ def HEProjectedAssignmentReconcileSolutionComplete
       {value first : Atom} {rest : List Atom},
     p.nextRight = value →
     DeclMatchSpec.Atom.isVarB value = false →
-    (key, toLeaTTaAtom value) ∈ trace →
+    ¬ AtomOccurs value key →
+    (key, encodeModelAtom value) ∈ trace →
     seed.classValues key = first :: rest →
     Bindings.valuesConsistent (first :: rest) = false →
     Nonempty (HELiveMatchMergeSolutionCertified trace allowed
@@ -25206,7 +23857,7 @@ def HEProjectedAssignmentConflictInnerComplete
       {value first : Atom} {rest : List Atom},
     p.nextRight = value →
     DeclMatchSpec.Atom.isVarB value = false →
-    (key, toLeaTTaAtom value) ∈ trace →
+    (key, encodeModelAtom value) ∈ trace →
     seed.classValues key = first :: rest →
     Bindings.valuesConsistent (first :: rest) = true →
     first ≠ value →
@@ -25231,7 +23882,7 @@ def HEProjectedAssignmentReconcileInnerComplete
       {value first : Atom} {rest : List Atom},
     p.nextRight = value →
     DeclMatchSpec.Atom.isVarB value = false →
-    (key, toLeaTTaAtom value) ∈ trace →
+    (key, encodeModelAtom value) ∈ trace →
     seed.classValues key = first :: rest →
     Bindings.valuesConsistent (first :: rest) = false →
     Nonempty (HELiveListMatchMergeSolutionCertified trace allowed
@@ -25308,7 +23959,7 @@ def HEProjectedAssignmentConflictOperationalInnerComplete
       {value first : Atom} {rest : List Atom},
     p.nextRight = value →
     DeclMatchSpec.Atom.isVarB value = false →
-    (key, toLeaTTaAtom value) ∈ trace →
+    (key, encodeModelAtom value) ∈ trace →
     seed.classValues key = first :: rest →
     Bindings.valuesConsistent (first :: rest) = true →
     first ≠ value →
@@ -25333,7 +23984,7 @@ def HEProjectedAssignmentReconcileOperationalInnerComplete
       {value first : Atom} {rest : List Atom},
     p.nextRight = value →
     DeclMatchSpec.Atom.isVarB value = false →
-    (key, toLeaTTaAtom value) ∈ trace →
+    (key, encodeModelAtom value) ∈ trace →
     seed.classValues key = first :: rest →
     Bindings.valuesConsistent (first :: rest) = false →
     Nonempty (HELiveListMatchMergeCertified trace allowed
@@ -25407,7 +24058,7 @@ def HEProjectedNonVarVarConflictOperationalInnerComplete
       {key : String} {first : Atom} {rest : List Atom},
     p.nextRight = .var key →
     DeclMatchSpec.Atom.isVarB value = false →
-    (key, toLeaTTaAtom value) ∈ trace →
+    (key, encodeModelAtom value) ∈ trace →
     seed.classValues key = first :: rest →
     Bindings.valuesConsistent (first :: rest) = true →
     first ≠ value →
@@ -25430,7 +24081,7 @@ def HEProjectedNonVarVarReconcileOperationalInnerComplete
       {key : String} {first : Atom} {rest : List Atom},
     p.nextRight = .var key →
     DeclMatchSpec.Atom.isVarB value = false →
-    (key, toLeaTTaAtom value) ∈ trace →
+    (key, encodeModelAtom value) ∈ trace →
     seed.classValues key = first :: rest →
     Bindings.valuesConsistent (first :: rest) = false →
     Nonempty (HELiveListMatchMergeCertified trace allowed
@@ -25562,7 +24213,8 @@ def HEProjectedNonVarVarHeadSolutionComplete
       {key : String},
     p.nextRight = .var key →
     DeclMatchSpec.Atom.isVarB value = false →
-    (key, toLeaTTaAtom value) ∈ trace →
+    ¬ AtomOccurs value key →
+    (key, encodeModelAtom value) ∈ trace →
     Nonempty (HELiveMatchMergeSolutionCertified trace allowed
       value p.nextRight seed p.nextSubst)
 
@@ -25584,6 +24236,7 @@ def HEProjectedAssignmentHeadCoreSolutionComplete
       {value : Atom},
     p.nextRight = value →
     DeclMatchSpec.Atom.isVarB value = false →
+    ¬ AtomOccurs value key →
     Nonempty (HELiveMatchMergeCoreSolutionCertified trace allowed
       (.var key) p.nextRight seed p.nextSubst)
 
@@ -25603,6 +24256,7 @@ def HEProjectedNonVarVarHeadCoreSolutionComplete
       {key : String},
     p.nextRight = .var key →
     DeclMatchSpec.Atom.isVarB value = false →
+    ¬ AtomOccurs value key →
     Nonempty (HELiveMatchMergeCoreSolutionCertified trace allowed
       value p.nextRight seed p.nextSubst)
 
@@ -25695,14 +24349,14 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_originalConstraints
     (s : HEProjectedCertifiedListResidualSolutionState trace allowed
       outerFuel front outerSubst fuel work subst result left right seed) :
     ∃ constraints,
-      Metta.Unify.decomposeList (toLeaTTaAtoms left)
-        (toLeaTTaAtoms right) = some constraints := by
+      Metta.Unify.decomposeList (encodeModelAtoms left)
+        (encodeModelAtoms right) = some constraints := by
   obtain ⟨constraint, rest, hfront⟩ := s.front_decomposes
   obtain ⟨constraints, hsuffix⟩ :=
     s.projection.exists_decomposeAll_suffix_of_front_cons hfront
-  have hlength : (toLeaTTaAtoms left).length =
-      (toLeaTTaAtoms right).length := by
-    simpa only [length_toLeaTTaAtoms] using s.length_eq
+  have hlength : (encodeModelAtoms left).length =
+      (encodeModelAtoms right).length := by
+    simpa only [length_encodeModelAtoms] using s.length_eq
   refine ⟨constraints, ?_⟩
   simpa only [decomposeAll_zip_eq_decomposeList _ _ hlength] using hsuffix
 
@@ -25715,22 +24369,22 @@ theorem HEOriginalListConstraintCoverage.head
       (leftHead :: leftTail) (rightHead :: rightTail))
     (hsuccess : ∃ constraints,
       Metta.Unify.decomposeList
-        (toLeaTTaAtoms (leftHead :: leftTail))
-        (toLeaTTaAtoms (rightHead :: rightTail)) = some constraints) :
+        (encodeModelAtoms (leftHead :: leftTail))
+        (encodeModelAtoms (rightHead :: rightTail)) = some constraints) :
     ∀ headConstraints,
-      Metta.Unify.decomposeEq (toLeaTTaAtom leftHead)
-          (toLeaTTaAtom rightHead) = some headConstraints →
+      Metta.Unify.decomposeEq (encodeModelAtom leftHead)
+          (encodeModelAtom rightHead) = some headConstraints →
         ∀ entry ∈ headConstraints, entry ∈ trace := by
   intro headConstraints hhead entry hentry
   obtain ⟨allConstraints, hall⟩ := hsuccess
   cases htail : Metta.Unify.decomposeList
-      (toLeaTTaAtoms leftTail) (toLeaTTaAtoms rightTail) with
+      (encodeModelAtoms leftTail) (encodeModelAtoms rightTail) with
   | none =>
-      simp [toLeaTTaAtoms, Metta.Unify.decomposeList,
+      simp [encodeModelAtoms, Metta.Unify.decomposeList,
         hhead, htail] at hall
   | some tailConstraints =>
       apply h (headConstraints ++ tailConstraints)
-      · simp [toLeaTTaAtoms, Metta.Unify.decomposeList,
+      · simp [encodeModelAtoms, Metta.Unify.decomposeList,
           hhead, htail]
       · exact List.mem_append_left _ hentry
 
@@ -25743,19 +24397,19 @@ theorem HEOriginalListConstraintCoverage.tail
       (leftHead :: leftTail) (rightHead :: rightTail))
     (hsuccess : ∃ constraints,
       Metta.Unify.decomposeList
-        (toLeaTTaAtoms (leftHead :: leftTail))
-        (toLeaTTaAtoms (rightHead :: rightTail)) = some constraints) :
+        (encodeModelAtoms (leftHead :: leftTail))
+        (encodeModelAtoms (rightHead :: rightTail)) = some constraints) :
     HEOriginalListConstraintCoverage trace leftTail rightTail := by
   intro tailConstraints htail entry hentry
   obtain ⟨allConstraints, hall⟩ := hsuccess
   cases hhead : Metta.Unify.decomposeEq
-      (toLeaTTaAtom leftHead) (toLeaTTaAtom rightHead) with
+      (encodeModelAtom leftHead) (encodeModelAtom rightHead) with
   | none =>
-      simp [toLeaTTaAtoms, Metta.Unify.decomposeList,
+      simp [encodeModelAtoms, Metta.Unify.decomposeList,
         hhead] at hall
   | some headConstraints =>
       apply h (headConstraints ++ tailConstraints)
-      · simp [toLeaTTaAtoms, Metta.Unify.decomposeList,
+      · simp [encodeModelAtoms, Metta.Unify.decomposeList,
           hhead, htail]
       · exact List.mem_append_right _ hentry
 
@@ -25770,13 +24424,13 @@ theorem HEOriginalListConstraintCoverage.expressionHead
       (.expression rightAtoms :: rightTail))
     (hsuccess : ∃ constraints,
       Metta.Unify.decomposeList
-        (toLeaTTaAtoms (.expression leftAtoms :: leftTail))
-        (toLeaTTaAtoms (.expression rightAtoms :: rightTail)) =
+        (encodeModelAtoms (.expression leftAtoms :: leftTail))
+        (encodeModelAtoms (.expression rightAtoms :: rightTail)) =
           some constraints) :
     HEOriginalListConstraintCoverage trace leftAtoms rightAtoms := by
   intro childConstraints hchildren entry hentry
   apply h.head hsuccess childConstraints
-  · simpa [toLeaTTaAtom, Metta.Unify.decomposeEq] using hchildren
+  · simpa [encodeModelAtom, Metta.Unify.decomposeEq] using hchildren
   · exact hentry
 
 /-- The reduced original matcher presentation (divergent head plus untouched
@@ -25786,32 +24440,32 @@ theorem HEExpressionResidualFrontier.exists_originalConstraints
     (h : HEExpressionResidualFrontier fuel left right result) :
     ∃ constraints,
       Metta.Unify.decomposeList
-        (toLeaTTaAtoms (h.leftHead :: h.leftTail))
-        (toLeaTTaAtoms (h.rightHead :: h.rightTail)) =
+        (encodeModelAtoms (h.leftHead :: h.leftTail))
+        (encodeModelAtoms (h.rightHead :: h.rightTail)) =
           some constraints := by
-  have hfrontNe : toLeaTTaAtom h.leftHead ≠
-      toLeaTTaAtom h.rightHead := by
+  have hfrontNe : encodeModelAtom h.leftHead ≠
+      encodeModelAtom h.rightHead := by
     intro heq
-    exact h.head_ne (toLeaTTaAtom_injective heq)
+    exact h.head_ne (encodeModelAtom_injective heq)
   obtain ⟨frontConstraint, frontRest, hfront⟩ :=
     exists_decomposeAll_singleton_cons_of_success
-      (toLeaTTaAtom_noFloat h.leftHead)
-      (toLeaTTaAtom_noFloat h.rightHead) hfrontNe
+      (encodeModelAtom_noFloat h.leftHead)
+      (encodeModelAtom_noFloat h.rightHead) hfrontNe
       h.residualSplit.front_run
   obtain ⟨tailConstraints, htail⟩ :=
     h.residualSplit.exists_decomposeAll_suffix_of_front_cons hfront
   have hlength :
-      (toLeaTTaAtoms (h.leftHead :: h.leftTail)).length =
-        (toLeaTTaAtoms (h.rightHead :: h.rightTail)).length := by
-    simp only [length_toLeaTTaAtoms, List.length_cons, Nat.succ.injEq]
+      (encodeModelAtoms (h.leftHead :: h.leftTail)).length =
+        (encodeModelAtoms (h.rightHead :: h.rightTail)).length := by
+    simp only [length_encodeModelAtoms, List.length_cons, Nat.succ.injEq]
     exact h.tail_length
   let constraints := (frontConstraint :: frontRest) ++ tailConstraints
   refine ⟨constraints, ?_⟩
   rw [← decomposeAll_zip_eq_decomposeList _ _ hlength]
   change Metta.Unify.decomposeAll
-      ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-        List.zip (toLeaTTaAtoms h.leftTail)
-          (toLeaTTaAtoms h.rightTail)) = some constraints
+      ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+        List.zip (encodeModelAtoms h.leftTail)
+          (encodeModelAtoms h.rightTail)) = some constraints
   rw [decomposeAll_append, hfront, htail]
 
 /-- Canonical raw structural constraint carrier for the original reduced HE
@@ -25822,16 +24476,16 @@ def HEExpressionResidualFrontier.originalConstraints
     (h : HEExpressionResidualFrontier fuel left right result) :
     List (String × Metta.Atom) :=
   (Metta.Unify.decomposeList
-    (toLeaTTaAtoms (h.leftHead :: h.leftTail))
-    (toLeaTTaAtoms (h.rightHead :: h.rightTail))).getD []
+    (encodeModelAtoms (h.leftHead :: h.leftTail))
+    (encodeModelAtoms (h.rightHead :: h.rightTail))).getD []
 
 /-- The canonical carrier is the actual successful original decomposition. -/
 theorem HEExpressionResidualFrontier.decomposeList_eq_originalConstraints
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     (h : HEExpressionResidualFrontier fuel left right result) :
     Metta.Unify.decomposeList
-      (toLeaTTaAtoms (h.leftHead :: h.leftTail))
-      (toLeaTTaAtoms (h.rightHead :: h.rightTail)) =
+      (encodeModelAtoms (h.leftHead :: h.leftTail))
+      (encodeModelAtoms (h.rightHead :: h.rightTail)) =
         some h.originalConstraints := by
   obtain ⟨constraints, hconstraints⟩ := h.exists_originalConstraints
   unfold HEExpressionResidualFrontier.originalConstraints
@@ -25843,19 +24497,19 @@ original constraint carrier. -/
 theorem HEExpressionResidualFrontier.decomposeList_top_eq_originalConstraints
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     (h : HEExpressionResidualFrontier fuel left right result) :
-    Metta.Unify.decomposeList (toLeaTTaAtoms left)
-      (toLeaTTaAtoms right) = some h.originalConstraints := by
+    Metta.Unify.decomposeList (encodeModelAtoms left)
+      (encodeModelAtoms right) = some h.originalConstraints := by
   calc
-    Metta.Unify.decomposeList (toLeaTTaAtoms left)
-        (toLeaTTaAtoms right) =
+    Metta.Unify.decomposeList (encodeModelAtoms left)
+        (encodeModelAtoms right) =
       Metta.Unify.decomposeList
-        (toLeaTTaAtoms (h.common ++ h.leftHead :: h.leftTail))
-        (toLeaTTaAtoms (h.common ++ h.rightHead :: h.rightTail)) :=
+        (encodeModelAtoms (h.common ++ h.leftHead :: h.leftTail))
+        (encodeModelAtoms (h.common ++ h.rightHead :: h.rightTail)) :=
       congrArg₂ (fun l r => Metta.Unify.decomposeList
-        (toLeaTTaAtoms l) (toLeaTTaAtoms r)) h.left_eq h.right_eq
+        (encodeModelAtoms l) (encodeModelAtoms r)) h.left_eq h.right_eq
     _ = Metta.Unify.decomposeList
-        (toLeaTTaAtoms (h.leftHead :: h.leftTail))
-        (toLeaTTaAtoms (h.rightHead :: h.rightTail)) :=
+        (encodeModelAtoms (h.leftHead :: h.leftTail))
+        (encodeModelAtoms (h.rightHead :: h.rightTail)) :=
       decomposeList_toLeaTTa_drop_common h.common
         (h.leftHead :: h.leftTail) (h.rightHead :: h.rightTail) (by
           simp only [List.length_cons, Nat.succ.injEq]
@@ -25937,7 +24591,7 @@ theorem HEExpressionResidualFrontier.tailOriginalConstraintCoverage
 /-- Initialize the covered projected tail state by enlarging the previously
 constructed normalized residual certificate with the original structural
 constraint carrier.  No operational witness or substitution is changed. -/
-def HEExpressionResidualFrontier.toCoveredProjectedCertifiedTailResidualSolutionState
+theorem HEExpressionResidualFrontier.toCoveredProjectedCertifiedTailResidualSolutionState
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     (h : HEExpressionResidualFrontier fuel left right result)
     (certified : HEMatchListAccSolutionCertified
@@ -25946,7 +24600,7 @@ def HEExpressionResidualFrontier.toCoveredProjectedCertifiedTailResidualSolution
       Bindings.empty h.childSubst) :
     HEOriginalConstraintCoveredProjectedListState
       h.certificateTrace h.certificateAllowed
-      fuel [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] []
+      fuel [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] []
       h.remainingFuel h.tailWork h.childSubst result
       h.leftTail h.rightTail certified.out := {
   state :=
@@ -25960,7 +24614,7 @@ def HEExpressionResidualFrontier.toCoveredProjectedCertifiedTailResidualSolution
 certified in the full original-plus-normalized carrier.  This is the nested
 return path, where shrinking provenance back to the normalized trace would be
 both unnecessary and generally false. -/
-def HEExpressionResidualFrontier.toCoveredProjectedTailFromCertificate
+theorem HEExpressionResidualFrontier.toCoveredProjectedTailFromCertificate
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     (h : HEExpressionResidualFrontier fuel left right result)
     (certified : HEMatchListAccSolutionCertified
@@ -25969,13 +24623,13 @@ def HEExpressionResidualFrontier.toCoveredProjectedTailFromCertificate
       Bindings.empty h.childSubst) :
     HEOriginalConstraintCoveredProjectedListState
       h.certificateTrace h.certificateAllowed
-      fuel [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] []
+      fuel [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] []
       h.remainingFuel h.tailWork h.childSubst result
       h.leftTail h.rightTail certified.out := by
   have hresultEq : result =
       (unificationEliminationTrace fuel
-        [(toLeaTTaAtom (.expression left),
-          toLeaTTaAtom (.expression right))]).reverse := by
+        [(encodeModelAtom (.expression left),
+          encodeModelAtom (.expression right))]).reverse := by
     simpa using
       (unifyRounds_result_eq_eliminationTrace_reverse_append
         (by simp [UnifyStateFresh, mettaSubstKeys]) h.top_run)
@@ -25992,9 +24646,9 @@ def HEExpressionResidualFrontier.toCoveredProjectedTailFromCertificate
     intro entry hentry
     apply h.residualTrace_subset_certificateTrace entry
     change entry ∈ unificationEliminationTrace fuel
-      ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-        List.zip (toLeaTTaAtoms h.leftTail)
-          (toLeaTTaAtoms h.rightTail))
+      ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+        List.zip (encodeModelAtoms h.leftTail)
+          (encodeModelAtoms h.rightTail))
     rw [h.residualSplit.trace_append]
     exact List.mem_append_right _ hentry
   have hallowedMono : ∀ {start finish : String},
@@ -26023,14 +24677,14 @@ def HEExpressionResidualFrontier.toCoveredProjectedTailFromCertificate
       certified.out h.certificateAllowed :=
     certified.equalitySound.preserves
       (HEEqualityClosureBound.empty h.certificateAllowed)
-  have hfrontNe : toLeaTTaAtom h.leftHead ≠
-      toLeaTTaAtom h.rightHead := by
+  have hfrontNe : encodeModelAtom h.leftHead ≠
+      encodeModelAtom h.rightHead := by
     intro heq
-    exact h.head_ne (toLeaTTaAtom_injective heq)
+    exact h.head_ne (encodeModelAtom_injective heq)
   obtain ⟨frontConstraint, frontRest, hfront⟩ :=
     exists_decomposeAll_singleton_cons_of_success
-      (toLeaTTaAtom_noFloat h.leftHead)
-      (toLeaTTaAtom_noFloat h.rightHead) hfrontNe
+      (encodeModelAtom_noFloat h.leftHead)
+      (encodeModelAtom_noFloat h.rightHead) hfrontNe
       h.residualSplit.front_run
   exact {
     state := {
@@ -26070,14 +24724,14 @@ theorem mem_originalConstraints_varNonVar_head
     {key : String} {value : Atom} {leftRest rightRest : List Atom}
     {constraints : List (String × Metta.Atom)}
     (hdecompose : Metta.Unify.decomposeList
-      (toLeaTTaAtoms (.var key :: leftRest))
-      (toLeaTTaAtoms (value :: rightRest)) = some constraints)
+      (encodeModelAtoms (.var key :: leftRest))
+      (encodeModelAtoms (value :: rightRest)) = some constraints)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
-    (key, toLeaTTaAtom value) ∈ constraints := by
+    (key, encodeModelAtom value) ∈ constraints := by
   cases value <;>
     cases htail : Metta.Unify.decomposeList
-      (toLeaTTaAtoms leftRest) (toLeaTTaAtoms rightRest) <;>
-        simp_all [toLeaTTaAtoms, toLeaTTaAtom,
+      (encodeModelAtoms leftRest) (encodeModelAtoms rightRest) <;>
+        simp_all [encodeModelAtoms, encodeModelAtom,
           Metta.Unify.decomposeList, Metta.Unify.decomposeEq,
           DeclMatchSpec.Atom.isVarB]
   all_goals rw [← hdecompose]; simp
@@ -26088,14 +24742,14 @@ theorem mem_originalConstraints_nonVarVar_head
     {key : String} {value : Atom} {leftRest rightRest : List Atom}
     {constraints : List (String × Metta.Atom)}
     (hdecompose : Metta.Unify.decomposeList
-      (toLeaTTaAtoms (value :: leftRest))
-      (toLeaTTaAtoms (.var key :: rightRest)) = some constraints)
+      (encodeModelAtoms (value :: leftRest))
+      (encodeModelAtoms (.var key :: rightRest)) = some constraints)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
-    (key, toLeaTTaAtom value) ∈ constraints := by
+    (key, encodeModelAtom value) ∈ constraints := by
   cases value <;>
     cases htail : Metta.Unify.decomposeList
-      (toLeaTTaAtoms leftRest) (toLeaTTaAtoms rightRest) <;>
-        simp_all [toLeaTTaAtoms, toLeaTTaAtom,
+      (encodeModelAtoms leftRest) (encodeModelAtoms rightRest) <;>
+        simp_all [encodeModelAtoms, encodeModelAtom,
           Metta.Unify.decomposeList, Metta.Unify.decomposeEq,
           DeclMatchSpec.Atom.isVarB]
   all_goals rw [← hdecompose]; simp
@@ -26106,13 +24760,13 @@ theorem mem_originalConstraints_varVar_head
     {left right : String} {leftRest rightRest : List Atom}
     {constraints : List (String × Metta.Atom)}
     (hdecompose : Metta.Unify.decomposeList
-      (toLeaTTaAtoms (.var left :: leftRest))
-      (toLeaTTaAtoms (.var right :: rightRest)) = some constraints)
+      (encodeModelAtoms (.var left :: leftRest))
+      (encodeModelAtoms (.var right :: rightRest)) = some constraints)
     (hne : left ≠ right) :
     (left, .var right) ∈ constraints := by
   cases htail : Metta.Unify.decomposeList
-    (toLeaTTaAtoms leftRest) (toLeaTTaAtoms rightRest) <;>
-      simp_all [toLeaTTaAtoms, toLeaTTaAtom,
+    (encodeModelAtoms leftRest) (encodeModelAtoms rightRest) <;>
+      simp_all [encodeModelAtoms, encodeModelAtom,
         Metta.Unify.decomposeList, Metta.Unify.decomposeEq]
   rw [← hdecompose]
   simp
@@ -26134,7 +24788,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.freshAssignmentEntry_of_origi
     (hcoverage : HEOriginalListConstraintCoverage trace left right)
     {value : Atom} (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
-    (key, toLeaTTaAtom value) ∈ trace := by
+    (key, encodeModelAtom value) ∈ trace := by
   obtain ⟨constraints, hdecompose⟩ := s.exists_originalConstraints
   apply hcoverage constraints hdecompose
   apply mem_originalConstraints_varNonVar_head
@@ -26158,7 +24812,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.freshNonVarVarEntry_of_origin
     (hcoverage : HEOriginalListConstraintCoverage trace left right)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false) :
-    (key, toLeaTTaAtom value) ∈ trace := by
+    (key, encodeModelAtom value) ∈ trace := by
   obtain ⟨constraints, hdecompose⟩ := s.exists_originalConstraints
   apply hcoverage constraints hdecompose
   apply mem_originalConstraints_nonVarVar_head
@@ -26232,6 +24886,7 @@ def HEProjectedAssignmentHeadCoreResidualComplete
       {value : Atom},
     p.nextRight = value →
     DeclMatchSpec.Atom.isVarB value = false →
+    ¬ AtomOccurs value key →
     Nonempty (HELiveMatchMergeCoreResidualCertified trace allowed
       (.var key) p.nextRight seed p.nextSubst)
 
@@ -26251,6 +24906,7 @@ def HEProjectedNonVarVarHeadCoreResidualComplete
       {key : String},
     p.nextRight = .var key →
     DeclMatchSpec.Atom.isVarB value = false →
+    ¬ AtomOccurs value key →
     Nonempty (HELiveMatchMergeCoreResidualCertified trace allowed
       value p.nextRight seed p.nextSubst)
 
@@ -26313,7 +24969,7 @@ def HEProjectedFreshAssignmentEntry
     p.nextRight = value →
     DeclMatchSpec.Atom.isVarB value = false →
     seed.classValues key = [] →
-    (key, toLeaTTaAtom value) ∈ trace
+    (key, encodeModelAtom value) ∈ trace
 
 /-- Symmetric fresh-assignment trace-entry obligation. -/
 def HEProjectedFreshNonVarVarEntry
@@ -26332,7 +24988,7 @@ def HEProjectedFreshNonVarVarEntry
     p.nextRight = .var key →
     DeclMatchSpec.Atom.isVarB value = false →
     seed.classValues key = [] →
-    (key, toLeaTTaAtom value) ∈ trace
+    (key, encodeModelAtom value) ∈ trace
 
 /-- Direct branches plus the two exact recursive callbacks discharge every
 variable/non-variable head without demanding standalone child provenance. -/
@@ -26345,10 +25001,10 @@ theorem HEProjectedAssignmentHeadCoreSolutionComplete.of_coreConflicts
       HEProjectedAssignmentReconcileCoreInnerComplete trace allowed) :
     HEProjectedAssignmentHeadCoreSolutionComplete trace allowed := by
   intro outerFuel front outerSubst fuel work subst result left right seed s key
-    leftRest p value hright hnonvar
+    leftRest p value hright hnonvar hoccurs
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_coreLiveVarNonVar_fresh hright hnonvar hclass
+      exact p.exists_coreLiveVarNonVar_fresh hright hnonvar hoccurs hclass
   | cons first rest =>
       cases hconsistent : Bindings.valuesConsistent (first :: rest) with
       | false =>
@@ -26359,11 +25015,11 @@ theorem HEProjectedAssignmentHeadCoreSolutionComplete.of_coreConflicts
           let hcore : HELiveMatchMergeCoreCertified trace allowed
               (.var key) p.nextRight seed := by
             simpa only [hright] using
-              hmerge.withCoreVarNonVarMatch hnonvar
+              hmerge.withCoreVarNonVarMatch hnonvar hoccurs
           exact ⟨hcore.withProjectedHeadSolutions p⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_coreLiveVarNonVar_same hright hnonvar
+          · exact p.exists_coreLiveVarNonVar_same hright hnonvar hoccurs
               hclass hconsistent hsame
           · obtain ⟨inner⟩ :=
               hconflict p hright hnonvar hclass hconsistent hsame
@@ -26372,7 +25028,7 @@ theorem HEProjectedAssignmentHeadCoreSolutionComplete.of_coreConflicts
             let hcore : HELiveMatchMergeCoreCertified trace allowed
                 (.var key) p.nextRight seed := by
               simpa only [hright] using
-                hmerge.withCoreVarNonVarMatch hnonvar
+                hmerge.withCoreVarNonVarMatch hnonvar hoccurs
             exact ⟨hcore.withProjectedHeadSolutions p⟩
 
 /-- Symmetric direct branches and recursive callbacks. -/
@@ -26385,10 +25041,10 @@ theorem HEProjectedNonVarVarHeadCoreSolutionComplete.of_coreConflicts
       HEProjectedNonVarVarReconcileCoreInnerComplete trace allowed) :
     HEProjectedNonVarVarHeadCoreSolutionComplete trace allowed := by
   intro outerFuel front outerSubst fuel work subst result left right seed s
-    value leftRest p key hright hnonvar
+    value leftRest p key hright hnonvar hoccurs
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_coreLiveNonVarVar_fresh hright hnonvar hclass
+      exact p.exists_coreLiveNonVarVar_fresh hright hnonvar hoccurs hclass
   | cons first rest =>
       cases hconsistent : Bindings.valuesConsistent (first :: rest) with
       | false =>
@@ -26399,11 +25055,11 @@ theorem HEProjectedNonVarVarHeadCoreSolutionComplete.of_coreConflicts
           let hcore : HELiveMatchMergeCoreCertified trace allowed
               value p.nextRight seed := by
             simpa only [hright] using
-              hmerge.withCoreNonVarVarMatch hnonvar
+              hmerge.withCoreNonVarVarMatch hnonvar hoccurs
           exact ⟨hcore.withProjectedHeadSolutions p⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_coreLiveNonVarVar_same hright hnonvar
+          · exact p.exists_coreLiveNonVarVar_same hright hnonvar hoccurs
               hclass hconsistent hsame
           · obtain ⟨inner⟩ :=
               hconflict p hright hnonvar hclass hconsistent hsame
@@ -26412,7 +25068,7 @@ theorem HEProjectedNonVarVarHeadCoreSolutionComplete.of_coreConflicts
             let hcore : HELiveMatchMergeCoreCertified trace allowed
                 value p.nextRight seed := by
               simpa only [hright] using
-                hmerge.withCoreNonVarVarMatch hnonvar
+                hmerge.withCoreNonVarVarMatch hnonvar hoccurs
             exact ⟨hcore.withProjectedHeadSolutions p⟩
 
 /-- Fresh/no-change branches plus the two genuine recursive conflict
@@ -26430,10 +25086,10 @@ theorem HEProjectedAssignmentHeadCoreResidualComplete.of_coreConflicts
       HEProjectedAssignmentReconcileCoreInnerComplete trace allowed) :
     HEProjectedAssignmentHeadCoreResidualComplete trace allowed := by
   intro outerFuel front outerSubst fuel work subst result left right seed s key
-    leftRest p value hright hnonvar
+    leftRest p value hright hnonvar hoccurs
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_coreResidualVarNonVar_fresh hright hnonvar
+      exact p.exists_coreResidualVarNonVar_fresh hright hnonvar hoccurs
         (hfresh p hright hnonvar hclass) hclass
   | cons first rest =>
       cases hconsistent : Bindings.valuesConsistent (first :: rest) with
@@ -26447,25 +25103,11 @@ theorem HEProjectedAssignmentHeadCoreResidualComplete.of_coreConflicts
                 inner.matchedAssignmentsSound
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMerge hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              (.var key) p.nextRight seed :=
-            (hmerge.withCoreVarNonVarMatch hnonvar).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreVarNonVarMatch hnonvar) hright.symm
-              rw [hcoreAfter]
-              rw [hafter]
-              exact hinnerSound
-          }⟩
+          exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            hinnerSound⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_coreResidualVarNonVar_same hright hnonvar
+          · exact p.exists_coreResidualVarNonVar_same hright hnonvar hoccurs
               hclass hconsistent hsame
           · obtain ⟨inner⟩ :=
               hconflict p hright hnonvar hclass hconsistent hsame
@@ -26476,22 +25118,8 @@ theorem HEProjectedAssignmentHeadCoreResidualComplete.of_coreConflicts
                   inner.matchedAssignmentsSound
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMerge hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                (.var key) p.nextRight seed :=
-              (hmerge.withCoreVarNonVarMatch hnonvar).reindexRight hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreVarNonVarMatch hnonvar) hright.symm
-                rw [hcoreAfter]
-                rw [hafter]
-                exact hinnerSound
-            }⟩
+            exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              hinnerSound⟩
 
 /-- Symmetric residual-head closure with the same two recursive operational
 constructors. -/
@@ -26505,10 +25133,10 @@ theorem HEProjectedNonVarVarHeadCoreResidualComplete.of_coreConflicts
       HEProjectedNonVarVarReconcileCoreInnerComplete trace allowed) :
     HEProjectedNonVarVarHeadCoreResidualComplete trace allowed := by
   intro outerFuel front outerSubst fuel work subst result left right seed s
-    value leftRest p key hright hnonvar
+    value leftRest p key hright hnonvar hoccurs
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_coreResidualNonVarVar_fresh hright hnonvar
+      exact p.exists_coreResidualNonVarVar_fresh hright hnonvar hoccurs
         (hfresh p hright hnonvar hclass) hclass
   | cons first rest =>
       cases hconsistent : Bindings.valuesConsistent (first :: rest) with
@@ -26522,25 +25150,11 @@ theorem HEProjectedNonVarVarHeadCoreResidualComplete.of_coreConflicts
                 inner.matchedAssignmentsSound
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMerge hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              value p.nextRight seed :=
-            (hmerge.withCoreNonVarVarMatch hnonvar).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreNonVarVarMatch hnonvar) hright.symm
-              rw [hcoreAfter]
-              rw [hafter]
-              exact hinnerSound
-          }⟩
+          exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            hinnerSound⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_coreResidualNonVarVar_same hright hnonvar
+          · exact p.exists_coreResidualNonVarVar_same hright hnonvar hoccurs
               hclass hconsistent hsame
           · obtain ⟨inner⟩ :=
               hconflict p hright hnonvar hclass hconsistent hsame
@@ -26551,22 +25165,8 @@ theorem HEProjectedNonVarVarHeadCoreResidualComplete.of_coreConflicts
                   inner.matchedAssignmentsSound
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMerge hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                value p.nextRight seed :=
-              (hmerge.withCoreNonVarVarMatch hnonvar).reindexRight hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreNonVarVarMatch hnonvar) hright.symm
-                rw [hcoreAfter]
-                rw [hafter]
-                exact hinnerSound
-            }⟩
+            exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              hinnerSound⟩
 
 /-- Direct consistent equality plus the two recursive joined-class branches
 discharge every variable/variable head at the four-certificate boundary. -/
@@ -26665,22 +25265,8 @@ theorem HEProjectedEqualityHeadCoreResidualComplete.of_operationalConflicts
                   obtain ⟨hmerge, hafter⟩ :=
                     inner.toEqualityPairConflictMerge
                       hvalues hconsistent hallowed
-                  let hcore : HELiveMatchMergeCoreCertified trace allowed
-                      (.var left) p.nextRight seed :=
-                    (hmerge.withCoreVarVarMatch hallowed).reindexRight
-                      hright.symm
-                  exact ⟨{
-                    toHELiveMatchMergeCoreSolutionCertified :=
-                      hcore.withProjectedHeadSolutions p
-                    afterAssignmentsSound := by
-                      change LeaEliminationTraceAssignmentsSound
-                        hcore.liveMerge.after trace
-                      have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                        HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                          (hmerge.withCoreVarVarMatch hallowed) hright.symm
-                      rw [hcoreAfter, hafter]
-                      exact hinnerSound
-                  }⟩
+                  exact ⟨(hmerge.withCoreVarVarMatch hallowed).withProjectedResidual p hright.symm hafter
+                    hinnerSound⟩
               | cons third rest =>
                   rw [hvalues] at hconsistent
                   obtain ⟨inner⟩ :=
@@ -26694,22 +25280,8 @@ theorem HEProjectedEqualityHeadCoreResidualComplete.of_operationalConflicts
                   obtain ⟨hmerge, hafter⟩ :=
                     inner.toEqualityClassConflictMerge
                       hvalues hconsistent hallowed
-                  let hcore : HELiveMatchMergeCoreCertified trace allowed
-                      (.var left) p.nextRight seed :=
-                    (hmerge.withCoreVarVarMatch hallowed).reindexRight
-                      hright.symm
-                  exact ⟨{
-                    toHELiveMatchMergeCoreSolutionCertified :=
-                      hcore.withProjectedHeadSolutions p
-                    afterAssignmentsSound := by
-                      change LeaEliminationTraceAssignmentsSound
-                        hcore.liveMerge.after trace
-                      have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                        HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                          (hmerge.withCoreVarVarMatch hallowed) hright.symm
-                      rw [hcoreAfter, hafter]
-                      exact hinnerSound
-                  }⟩
+                  exact ⟨(hmerge.withCoreVarVarMatch hallowed).withProjectedResidual p hright.symm hafter
+                    hinnerSound⟩
 
 /-- Exhaustive original-head dispatcher at the exact four-certificate
 boundary.  Leaf mismatches are eliminated only from a concrete satisfying
@@ -26743,66 +25315,23 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreLiveHead_of_cases
         nextLeft p.nextRight seed p.nextSubst) := by
   intro outerFuel front outerSubst fuel work subst result left right seed s
     nextLeft leftRest p
-  have hequation := (p.headSatisfied_of_trace valuation htrace).2
-  cases nextLeft with
-  | symbol leftName =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          rw [hright] at hequation
-          have hname : leftName = rightName := by
-            simpa [MettaEquationSatisfied, toLeaTTaAtom,
-              applyClassSolution] using hequation
-          subst rightName
-          simpa only [hright] using p.exists_coreLiveSymbol hright
-      | var rightName =>
-          simpa only [hright] using hnonvar p hright rfl
-      | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-  | var leftName =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simpa only [hright] using hassignment p hright rfl
-      | var rightName =>
-          simpa only [hright] using
-            hequality p hright (hvarVarAllowed p hright)
-      | grounded rightGround =>
-          simpa only [hright] using hassignment p hright rfl
-      | expression rightAtoms =>
-          simpa only [hright] using hassignment p hright rfl
-  | grounded leftGround =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | var rightName =>
-          simpa only [hright] using hnonvar p hright rfl
-      | grounded rightGround =>
-          rw [hright] at hequation
-          have hground : leftGround = rightGround :=
-            toLeaTTaGround_injective (by
-              simpa [MettaEquationSatisfied, toLeaTTaAtom,
-                applyClassSolution] using hequation)
-          subst rightGround
-          simpa only [hright] using p.exists_coreLiveGrounded hright
-      | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-  | expression leftAtoms =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | var rightName =>
-          simpa only [hright] using hnonvar p hright rfl
-      | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | expression rightAtoms =>
-          simpa only [hright] using hexpression p hright
+  cases modelHeadCase_of_equation (p.headSatisfied_of_trace valuation htrace).2 with
+  | symbols name source target =>
+      subst nextLeft
+      exact p.exists_coreLiveSymbol target
+  | grounds value source target =>
+      subst nextLeft
+      exact p.exists_coreLiveGrounded target
+  | assignLeft key source nonvar occursFree =>
+      subst nextLeft
+      exact hassignment p rfl nonvar occursFree
+  | assignRight key target nonvar occursFree => exact hnonvar p target nonvar occursFree
+  | twoVariables first second source target =>
+      subst nextLeft
+      exact hequality p target (hvarVarAllowed p target)
+  | expressions first second source target =>
+      subst nextLeft
+      exact hexpression p target
 
 /-- Exhaustive original-head dispatcher at the exact residual boundary.
 Unlike the solution-only dispatcher, every successful branch returns the
@@ -26835,66 +25364,23 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_ca
         nextLeft p.nextRight seed p.nextSubst) := by
   intro outerFuel front outerSubst fuel work subst result left right seed s
     nextLeft leftRest p
-  have hequation := (p.headSatisfied_of_trace valuation htrace).2
-  cases nextLeft with
-  | symbol leftName =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          rw [hright] at hequation
-          have hname : leftName = rightName := by
-            simpa [MettaEquationSatisfied, toLeaTTaAtom,
-              applyClassSolution] using hequation
-          subst rightName
-          simpa only [hright] using p.exists_coreResidualSymbol hright
-      | var rightName =>
-          simpa only [hright] using hnonvar p hright rfl
-      | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-  | var leftName =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simpa only [hright] using hassignment p hright rfl
-      | var rightName =>
-          simpa only [hright] using
-            hequality p hright (hvarVarAllowed p hright)
-      | grounded rightGround =>
-          simpa only [hright] using hassignment p hright rfl
-      | expression rightAtoms =>
-          simpa only [hright] using hassignment p hright rfl
-  | grounded leftGround =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | var rightName =>
-          simpa only [hright] using hnonvar p hright rfl
-      | grounded rightGround =>
-          rw [hright] at hequation
-          have hground : leftGround = rightGround :=
-            toLeaTTaGround_injective (by
-              simpa [MettaEquationSatisfied, toLeaTTaAtom,
-                applyClassSolution] using hequation)
-          subst rightGround
-          simpa only [hright] using p.exists_coreResidualGrounded hright
-      | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-  | expression leftAtoms =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | var rightName =>
-          simpa only [hright] using hnonvar p hright rfl
-      | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | expression rightAtoms =>
-          simpa only [hright] using hexpression p hright
+  cases modelHeadCase_of_equation (p.headSatisfied_of_trace valuation htrace).2 with
+  | symbols name source target =>
+      subst nextLeft
+      exact p.exists_coreResidualSymbol target
+  | grounds value source target =>
+      subst nextLeft
+      exact p.exists_coreResidualGrounded target
+  | assignLeft key source nonvar occursFree =>
+      subst nextLeft
+      exact hassignment p rfl nonvar occursFree
+  | assignRight key target nonvar occursFree => exact hnonvar p target nonvar occursFree
+  | twoVariables first second source target =>
+      subst nextLeft
+      exact hequality p target (hvarVarAllowed p target)
+  | expressions first second source target =>
+      subst nextLeft
+      exact hexpression p target
 
 /-- The exact residual head kernel factored into its irreducible operational
 inputs.  Direct branches, all wrapper merges, solution attachment, and final
@@ -26962,6 +25448,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
       covered.state (.var key) leftRest)
     {value : Atom} (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hconflict :
       HEProjectedAssignmentConflictCoreInnerComplete trace allowed)
     (hreconcile :
@@ -26970,7 +25457,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
       (.var key) p.nextRight seed p.nextSubst) := by
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_coreResidualVarNonVar_fresh hright hnonvar
+      exact p.exists_coreResidualVarNonVar_fresh hright hnonvar hoccurs
         (p.freshAssignmentEntry_of_originalCoverage
           covered.originalCoverage hright hnonvar) hclass
   | cons first rest =>
@@ -26985,24 +25472,11 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
                 inner.matchedAssignmentsSound
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMerge hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              (.var key) p.nextRight seed :=
-            (hmerge.withCoreVarNonVarMatch hnonvar).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreVarNonVarMatch hnonvar) hright.symm
-              rw [hcoreAfter, hafter]
-              exact hinnerSound
-          }⟩
+          exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            hinnerSound⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_coreResidualVarNonVar_same hright hnonvar
+          · exact p.exists_coreResidualVarNonVar_same hright hnonvar hoccurs
               hclass hconsistent hsame
           · obtain ⟨inner⟩ :=
               hconflict p hright hnonvar hclass hconsistent hsame
@@ -27013,21 +25487,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
                   inner.matchedAssignmentsSound
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMerge hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                (.var key) p.nextRight seed :=
-              (hmerge.withCoreVarNonVarMatch hnonvar).reindexRight hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreVarNonVarMatch hnonvar) hright.symm
-                rw [hcoreAfter, hafter]
-                exact hinnerSound
-            }⟩
+            exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              hinnerSound⟩
 
 /-- Symmetric covered local non-variable/variable head closure. -/
 theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_of_coveredConflicts
@@ -27045,6 +25506,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
       covered.state value leftRest)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hconflict :
       HEProjectedNonVarVarConflictCoreInnerComplete trace allowed)
     (hreconcile :
@@ -27053,7 +25515,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
       value p.nextRight seed p.nextSubst) := by
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_coreResidualNonVarVar_fresh hright hnonvar
+      exact p.exists_coreResidualNonVarVar_fresh hright hnonvar hoccurs
         (p.freshNonVarVarEntry_of_originalCoverage
           covered.originalCoverage hright hnonvar) hclass
   | cons first rest =>
@@ -27068,24 +25530,11 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
                 inner.matchedAssignmentsSound
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMerge hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              value p.nextRight seed :=
-            (hmerge.withCoreNonVarVarMatch hnonvar).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreNonVarVarMatch hnonvar) hright.symm
-              rw [hcoreAfter, hafter]
-              exact hinnerSound
-          }⟩
+          exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            hinnerSound⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_coreResidualNonVarVar_same hright hnonvar
+          · exact p.exists_coreResidualNonVarVar_same hright hnonvar hoccurs
               hclass hconsistent hsame
           · obtain ⟨inner⟩ :=
               hconflict p hright hnonvar hclass hconsistent hsame
@@ -27096,21 +25545,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
                   inner.matchedAssignmentsSound
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMerge hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                value p.nextRight seed :=
-              (hmerge.withCoreNonVarVarMatch hnonvar).reindexRight hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreNonVarVarMatch hnonvar) hright.symm
-                rw [hcoreAfter, hafter]
-                exact hinnerSound
-            }⟩
+            exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              hinnerSound⟩
 
 /-- Alias-safe covered variable/non-variable closure.  Recursive callbacks
 return the exact live post-merge residual package, avoiding the false
@@ -27130,6 +25566,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
       covered.state (.var key) leftRest)
     {value : Atom} (hright : p.nextRight = value)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hconflict : ∀ {first : Atom} {rest : List Atom},
       seed.classValues key = first :: rest →
       Bindings.valuesConsistent (first :: rest) = true →
@@ -27146,7 +25583,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
       (.var key) p.nextRight seed p.nextSubst) := by
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_coreResidualVarNonVar_fresh hright hnonvar
+      exact p.exists_coreResidualVarNonVar_fresh hright hnonvar hoccurs
         (p.freshAssignmentEntry_of_originalCoverage
           covered.originalCoverage hright hnonvar) hclass
   | cons first rest =>
@@ -27155,45 +25592,18 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
           obtain ⟨inner⟩ := hreconcile hclass hconsistent
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMergeLive hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              (.var key) p.nextRight seed :=
-            (hmerge.withCoreVarNonVarMatch hnonvar).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreVarNonVarMatch hnonvar) hright.symm
-              rw [hcoreAfter, hafter]
-              exact inner.afterAssignmentsSound
-          }⟩
+          exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            inner.afterAssignmentsSound⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_coreResidualVarNonVar_same hright hnonvar
+          · exact p.exists_coreResidualVarNonVar_same hright hnonvar hoccurs
               hclass hconsistent hsame
           · obtain ⟨inner⟩ := hconflict hclass hconsistent hsame
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMergeLive
                 hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                (.var key) p.nextRight seed :=
-              (hmerge.withCoreVarNonVarMatch hnonvar).reindexRight
-                hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreVarNonVarMatch hnonvar) hright.symm
-                rw [hcoreAfter, hafter]
-                exact inner.afterAssignmentsSound
-            }⟩
+            exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              inner.afterAssignmentsSound⟩
 
 /-- Symmetric alias-safe non-variable/variable closure. -/
 theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_of_coveredLiveConflicts
@@ -27211,6 +25621,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
       covered.state value leftRest)
     {key : String} (hright : p.nextRight = .var key)
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
+    (hoccurs : ¬ AtomOccurs value key)
     (hconflict : ∀ {first : Atom} {rest : List Atom},
       seed.classValues key = first :: rest →
       Bindings.valuesConsistent (first :: rest) = true →
@@ -27227,7 +25638,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
       value p.nextRight seed p.nextSubst) := by
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_coreResidualNonVarVar_fresh hright hnonvar
+      exact p.exists_coreResidualNonVarVar_fresh hright hnonvar hoccurs
         (p.freshNonVarVarEntry_of_originalCoverage
           covered.originalCoverage hright hnonvar) hclass
   | cons first rest =>
@@ -27236,45 +25647,18 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
           obtain ⟨inner⟩ := hreconcile hclass hconsistent
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMergeLive hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              value p.nextRight seed :=
-            (hmerge.withCoreNonVarVarMatch hnonvar).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreNonVarVarMatch hnonvar) hright.symm
-              rw [hcoreAfter, hafter]
-              exact inner.afterAssignmentsSound
-          }⟩
+          exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            inner.afterAssignmentsSound⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_coreResidualNonVarVar_same hright hnonvar
+          · exact p.exists_coreResidualNonVarVar_same hright hnonvar hoccurs
               hclass hconsistent hsame
           · obtain ⟨inner⟩ := hconflict hclass hconsistent hsame
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMergeLive
                 hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                value p.nextRight seed :=
-              (hmerge.withCoreNonVarVarMatch hnonvar).reindexRight
-                hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreNonVarVarMatch hnonvar) hright.symm
-                rw [hcoreAfter, hafter]
-                exact inner.afterAssignmentsSound
-            }⟩
+            exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              inner.afterAssignmentsSound⟩
 
 /-- Alias-safe covered variable/variable closure. -/
 theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarVar_of_coveredLiveConflicts
@@ -27333,44 +25717,16 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarVar_of_
                   obtain ⟨hmerge, hafter⟩ :=
                     inner.toEqualityPairConflictMergeLive
                       hvalues hconsistent hallowed
-                  let hcore : HELiveMatchMergeCoreCertified trace allowed
-                      (.var left) p.nextRight seed :=
-                    (hmerge.withCoreVarVarMatch hallowed).reindexRight
-                      hright.symm
-                  exact ⟨{
-                    toHELiveMatchMergeCoreSolutionCertified :=
-                      hcore.withProjectedHeadSolutions p
-                    afterAssignmentsSound := by
-                      change LeaEliminationTraceAssignmentsSound
-                        hcore.liveMerge.after trace
-                      have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                        HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                          (hmerge.withCoreVarVarMatch hallowed) hright.symm
-                      rw [hcoreAfter, hafter]
-                      exact inner.afterAssignmentsSound
-                  }⟩
+                  exact ⟨(hmerge.withCoreVarVarMatch hallowed).withProjectedResidual p hright.symm hafter
+                    inner.afterAssignmentsSound⟩
               | cons third rest =>
                   rw [hvalues] at hconsistent
                   obtain ⟨inner⟩ := hclass hvalues hconsistent
                   obtain ⟨hmerge, hafter⟩ :=
                     inner.toEqualityClassConflictMergeLive
                       hvalues hconsistent hallowed
-                  let hcore : HELiveMatchMergeCoreCertified trace allowed
-                      (.var left) p.nextRight seed :=
-                    (hmerge.withCoreVarVarMatch hallowed).reindexRight
-                      hright.symm
-                  exact ⟨{
-                    toHELiveMatchMergeCoreSolutionCertified :=
-                      hcore.withProjectedHeadSolutions p
-                    afterAssignmentsSound := by
-                      change LeaEliminationTraceAssignmentsSound
-                        hcore.liveMerge.after trace
-                      have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                        HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                          (hmerge.withCoreVarVarMatch hallowed) hright.symm
-                      rw [hcoreAfter, hafter]
-                      exact inner.afterAssignmentsSound
-                  }⟩
+                  exact ⟨(hmerge.withCoreVarVarMatch hallowed).withProjectedResidual p hright.symm hafter
+                    inner.afterAssignmentsSound⟩
 
 /-- Exact alias-safe mutual-kernel interface at one projected Robinson
 state.  Every field is tied to an actual original head package and returns
@@ -27533,123 +25889,33 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_co
       covered.state nextLeft leftRest) :
     Nonempty (HELiveMatchMergeCoreResidualCertified trace allowed
       nextLeft p.nextRight seed p.nextSubst) := by
-  have hequation := (p.headSatisfied_of_trace valuation htrace).2
-  cases nextLeft with
-  | symbol leftName =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          rw [hright] at hequation
-          have hname : leftName = rightName := by
-            simpa [MettaEquationSatisfied, toLeaTTaAtom,
-              applyClassSolution] using hequation
-          subst rightName
-          simpa only [hright] using p.exists_coreResidualSymbol hright
-      | var rightName =>
-          simpa only [hright] using
-            p.exists_coreResidualNonVarVar_of_coveredLiveConflicts
-              covered hright rfl
-              (fun {first rest} hclass hconsistent hdifferent =>
-                kernel.nonVarVarConflict covered p hright rfl
-                  hclass hconsistent hdifferent)
-              (fun {first rest} hclass hinconsistent =>
-                kernel.nonVarVarReconcile covered p hright rfl
-                  hclass hinconsistent)
-      | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-  | var leftName =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simpa only [hright] using
-            p.exists_coreResidualVarNonVar_of_coveredLiveConflicts
-              covered hright rfl
-              (fun {first rest} hclass hconsistent hdifferent =>
-                kernel.assignmentConflict covered p hright rfl
-                  hclass hconsistent hdifferent)
-              (fun {first rest} hclass hinconsistent =>
-                kernel.assignmentReconcile covered p hright rfl
-                  hclass hinconsistent)
-      | var rightName =>
-          have hallowed := p.varVarAllowed_of_originalCoverage
-            covered.originalCoverage haliases hright
-          simpa only [hright] using
-            p.exists_coreResidualVarVar_of_coveredLiveConflicts
-              covered hright hallowed
-              (fun {first second} hvalues hinconsistent =>
-                kernel.equalityPair covered p hright hallowed
-                  hvalues hinconsistent)
-              (fun {first second third rest} hvalues hinconsistent =>
-                kernel.equalityClass covered p hright hallowed
-                  hvalues hinconsistent)
-      | grounded rightGround =>
-          simpa only [hright] using
-            p.exists_coreResidualVarNonVar_of_coveredLiveConflicts
-              covered hright rfl
-              (fun {first rest} hclass hconsistent hdifferent =>
-                kernel.assignmentConflict covered p hright rfl
-                  hclass hconsistent hdifferent)
-              (fun {first rest} hclass hinconsistent =>
-                kernel.assignmentReconcile covered p hright rfl
-                  hclass hinconsistent)
-      | expression rightAtoms =>
-          simpa only [hright] using
-            p.exists_coreResidualVarNonVar_of_coveredLiveConflicts
-              covered hright rfl
-              (fun {first rest} hclass hconsistent hdifferent =>
-                kernel.assignmentConflict covered p hright rfl
-                  hclass hconsistent hdifferent)
-              (fun {first rest} hclass hinconsistent =>
-                kernel.assignmentReconcile covered p hright rfl
-                  hclass hinconsistent)
-  | grounded leftGround =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | var rightName =>
-          simpa only [hright] using
-            p.exists_coreResidualNonVarVar_of_coveredLiveConflicts
-              covered hright rfl
-              (fun {first rest} hclass hconsistent hdifferent =>
-                kernel.nonVarVarConflict covered p hright rfl
-                  hclass hconsistent hdifferent)
-              (fun {first rest} hclass hinconsistent =>
-                kernel.nonVarVarReconcile covered p hright rfl
-                  hclass hinconsistent)
-      | grounded rightGround =>
-          rw [hright] at hequation
-          have hground : leftGround = rightGround :=
-            toLeaTTaGround_injective (by
-              simpa [MettaEquationSatisfied, toLeaTTaAtom,
-                applyClassSolution] using hequation)
-          subst rightGround
-          simpa only [hright] using p.exists_coreResidualGrounded hright
-      | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-  | expression leftAtoms =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | var rightName =>
-          simpa only [hright] using
-            p.exists_coreResidualNonVarVar_of_coveredLiveConflicts
-              covered hright rfl
-              (fun {first rest} hclass hconsistent hdifferent =>
-                kernel.nonVarVarConflict covered p hright rfl
-                  hclass hconsistent hdifferent)
-              (fun {first rest} hclass hinconsistent =>
-                kernel.nonVarVarReconcile covered p hright rfl
-                  hclass hinconsistent)
-      | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | expression rightAtoms =>
-          simpa only [hright] using kernel.expression covered p hright
+  cases modelHeadCase_of_equation (p.headSatisfied_of_trace valuation htrace).2 with
+  | symbols name source target =>
+      subst nextLeft
+      exact p.exists_coreResidualSymbol target
+  | grounds value source target =>
+      subst nextLeft
+      exact p.exists_coreResidualGrounded target
+  | assignLeft key source nonvar occursFree =>
+      subst nextLeft
+      exact p.exists_coreResidualVarNonVar_of_coveredLiveConflicts covered rfl nonvar occursFree
+        (fun hclass consistent different => kernel.assignmentConflict covered p rfl nonvar
+          hclass consistent different)
+        (fun hclass inconsistent => kernel.assignmentReconcile covered p rfl nonvar hclass inconsistent)
+  | assignRight key target nonvar occursFree =>
+      exact p.exists_coreResidualNonVarVar_of_coveredLiveConflicts covered target nonvar occursFree
+        (fun hclass consistent different => kernel.nonVarVarConflict covered p target nonvar
+          hclass consistent different)
+        (fun hclass inconsistent => kernel.nonVarVarReconcile covered p target nonvar hclass inconsistent)
+  | twoVariables first second source target =>
+      subst nextLeft
+      have allowedHead := p.varVarAllowed_of_originalCoverage covered.originalCoverage haliases target
+      exact p.exists_coreResidualVarVar_of_coveredLiveConflicts covered target allowedHead
+        (fun values inconsistent => kernel.equalityPair covered p target allowedHead values inconsistent)
+        (fun values inconsistent => kernel.equalityClass covered p target allowedHead values inconsistent)
+  | expressions first second source target =>
+      subst nextLeft
+      exact kernel.expression covered p target
 
 /-- Exhaustive covered-head dispatcher.  Raw fresh assignments and original
 aliases are discharged from the state-local structural carrier; all leaf
@@ -27687,81 +25953,28 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualHead_of_co
       covered.state nextLeft leftRest) :
     Nonempty (HELiveMatchMergeCoreResidualCertified trace allowed
       nextLeft p.nextRight seed p.nextSubst) := by
-  have hequation := (p.headSatisfied_of_trace valuation htrace).2
-  cases nextLeft with
-  | symbol leftName =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          rw [hright] at hequation
-          have hname : leftName = rightName := by
-            simpa [MettaEquationSatisfied, toLeaTTaAtom,
-              applyClassSolution] using hequation
-          subst rightName
-          simpa only [hright] using p.exists_coreResidualSymbol hright
-      | var rightName =>
-          simpa only [hright] using
-            p.exists_coreResidualNonVarVar_of_coveredConflicts
-              covered hright rfl hnonvarConflict hnonvarReconcile
-      | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-  | var leftName =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simpa only [hright] using
-            p.exists_coreResidualVarNonVar_of_coveredConflicts
-              covered hright rfl hassignmentConflict hassignmentReconcile
-      | var rightName =>
-          have hallowed := p.varVarAllowed_of_originalCoverage
-            covered.originalCoverage haliases hright
-          simpa only [hright] using
-            (HEProjectedEqualityHeadCoreResidualComplete.of_operationalConflicts
-              hequalityPair hequalityClass) p hright hallowed
-      | grounded rightGround =>
-          simpa only [hright] using
-            p.exists_coreResidualVarNonVar_of_coveredConflicts
-              covered hright rfl hassignmentConflict hassignmentReconcile
-      | expression rightAtoms =>
-          simpa only [hright] using
-            p.exists_coreResidualVarNonVar_of_coveredConflicts
-              covered hright rfl hassignmentConflict hassignmentReconcile
-  | grounded leftGround =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | var rightName =>
-          simpa only [hright] using
-            p.exists_coreResidualNonVarVar_of_coveredConflicts
-              covered hright rfl hnonvarConflict hnonvarReconcile
-      | grounded rightGround =>
-          rw [hright] at hequation
-          have hground : leftGround = rightGround :=
-            toLeaTTaGround_injective (by
-              simpa [MettaEquationSatisfied, toLeaTTaAtom,
-                applyClassSolution] using hequation)
-          subst rightGround
-          simpa only [hright] using p.exists_coreResidualGrounded hright
-      | expression rightAtoms =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-  | expression leftAtoms =>
-      cases hright : p.nextRight with
-      | symbol rightName =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | var rightName =>
-          simpa only [hright] using
-            p.exists_coreResidualNonVarVar_of_coveredConflicts
-              covered hright rfl hnonvarConflict hnonvarReconcile
-      | grounded rightGround =>
-          simp [MettaEquationSatisfied, toLeaTTaAtom,
-            applyClassSolution, hright] at hequation
-      | expression rightAtoms =>
-          simpa only [hright] using hexpression p hright
+  cases modelHeadCase_of_equation (p.headSatisfied_of_trace valuation htrace).2 with
+  | symbols name source target =>
+      subst nextLeft
+      exact p.exists_coreResidualSymbol target
+  | grounds value source target =>
+      subst nextLeft
+      exact p.exists_coreResidualGrounded target
+  | assignLeft key source nonvar occursFree =>
+      subst nextLeft
+      exact p.exists_coreResidualVarNonVar_of_coveredConflicts covered rfl nonvar occursFree
+        hassignmentConflict hassignmentReconcile
+  | assignRight key target nonvar occursFree =>
+      exact p.exists_coreResidualNonVarVar_of_coveredConflicts covered target nonvar occursFree
+        hnonvarConflict hnonvarReconcile
+  | twoVariables first second source target =>
+      subst nextLeft
+      have allowedHead := p.varVarAllowed_of_originalCoverage covered.originalCoverage haliases target
+      exact (HEProjectedEqualityHeadCoreResidualComplete.of_operationalConflicts
+        hequalityPair hequalityClass) p target allowedHead
+  | expressions first second source target =>
+      subst nextLeft
+      exact hexpression p target
 
 /-- Fresh and no-change symmetric heads are direct.  The remaining branches
 use the same two operational recursive results as variable/non-variable
@@ -27776,10 +25989,10 @@ theorem HEProjectedNonVarVarHeadSolutionComplete.of_operationalConflicts
       HEProjectedNonVarVarReconcileOperationalInnerComplete trace allowed) :
     HEProjectedNonVarVarHeadSolutionComplete trace allowed := by
   intro outerFuel front outerSubst fuel work subst result left right seed s
-    value leftRest p key hright hnonvar hentry
+    value leftRest p key hright hnonvar hoccurs hentry
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_liveNonVarVar_fresh hright hnonvar hentry hclass
+      exact p.exists_liveNonVarVar_fresh hright hnonvar hoccurs hentry hclass
   | cons first rest =>
       cases hconsistent : Bindings.valuesConsistent (first :: rest) with
       | false =>
@@ -27790,11 +26003,11 @@ theorem HEProjectedNonVarVarHeadSolutionComplete.of_operationalConflicts
           have houter : HELiveMatchMergeCertified trace allowed
               value p.nextRight seed := by
             simpa only [hright] using
-              hop.withNonVarVarMatch hnonvar hentry
+              hop.withNonVarVarMatch hnonvar hoccurs hentry
           exact ⟨houter.withProjectedHeadSolutions p⟩
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_liveNonVarVar_same hright hnonvar hentry
+          · exact p.exists_liveNonVarVar_same hright hnonvar hoccurs hentry
               hclass hconsistent hsame
           · obtain ⟨inner⟩ :=
               hconflict p hright hnonvar hentry hclass hconsistent hsame
@@ -27803,7 +26016,7 @@ theorem HEProjectedNonVarVarHeadSolutionComplete.of_operationalConflicts
             have houter : HELiveMatchMergeCertified trace allowed
                 value p.nextRight seed := by
               simpa only [hright] using
-                hop.withNonVarVarMatch hnonvar hentry
+                hop.withNonVarVarMatch hnonvar hoccurs hentry
             exact ⟨houter.withProjectedHeadSolutions p⟩
 
 /-- Reinsert the direct variable/non-variable head around a purely
@@ -27816,7 +26029,7 @@ theorem HEProjectedAssignmentConflictSolutionComplete.of_operational_inner
       HEProjectedAssignmentConflictOperationalInnerComplete trace allowed) :
     HEProjectedAssignmentConflictSolutionComplete trace allowed := by
   intro outerFuel front outerSubst fuel work subst result left right seed s key
-    leftRest p value first rest hright hnonvar hentry hclass hconsistent
+    leftRest p value first rest hright hnonvar hoccurs hentry hclass hconsistent
       hdifferent
   obtain ⟨inner⟩ := hinner p hright hnonvar hentry hclass hconsistent
     hdifferent
@@ -27824,7 +26037,7 @@ theorem HEProjectedAssignmentConflictSolutionComplete.of_operational_inner
     inner.toAssignmentConflictMerge hclass hconsistent hdifferent
   have houter : HELiveMatchMergeCertified trace allowed
       (.var key) p.nextRight seed := by
-    simpa only [hright] using hop.withVarNonVarMatch hnonvar hentry
+    simpa only [hright] using hop.withVarNonVarMatch hnonvar hoccurs hentry
   exact ⟨houter.withProjectedHeadSolutions p⟩
 
 /-- Operational-to-solution adapter for assignment-class reconciliation. -/
@@ -27835,13 +26048,13 @@ theorem HEProjectedAssignmentReconcileSolutionComplete.of_operational_inner
       HEProjectedAssignmentReconcileOperationalInnerComplete trace allowed) :
     HEProjectedAssignmentReconcileSolutionComplete trace allowed := by
   intro outerFuel front outerSubst fuel work subst result left right seed s key
-    leftRest p value first rest hright hnonvar hentry hclass hinconsistent
+    leftRest p value first rest hright hnonvar hoccurs hentry hclass hinconsistent
   obtain ⟨inner⟩ := hinner p hright hnonvar hentry hclass hinconsistent
   obtain ⟨hop, _hafter⟩ :=
     inner.toAssignmentReconcileMerge hclass hinconsistent
   have houter : HELiveMatchMergeCertified trace allowed
       (.var key) p.nextRight seed := by
-    simpa only [hright] using hop.withVarNonVarMatch hnonvar hentry
+    simpa only [hright] using hop.withVarNonVarMatch hnonvar hoccurs hentry
   exact ⟨houter.withProjectedHeadSolutions p⟩
 
 /-- Operational-to-solution adapter for the pair equality conflict. -/
@@ -27888,13 +26101,13 @@ theorem HEProjectedAssignmentConflictSolutionComplete.of_inner
     (hinner : HEProjectedAssignmentConflictInnerComplete trace allowed) :
     HEProjectedAssignmentConflictSolutionComplete trace allowed := by
   intro outerFuel front outerSubst fuel work subst result left right seed s key
-    leftRest p value first rest hright hnonvar hentry hclass hconsistent
+    leftRest p value first rest hright hnonvar hoccurs hentry hclass hconsistent
       hdifferent
   obtain ⟨inner⟩ := hinner p hright hnonvar hentry hclass hconsistent
     hdifferent
   obtain ⟨hmerge, _hafter⟩ :=
     inner.toAssignmentConflictMerge hclass hconsistent hdifferent
-  have houter := hmerge.withVarNonVarMatch hnonvar hentry
+  have houter := hmerge.withVarNonVarMatch hnonvar hoccurs hentry
   exact ⟨by simpa only [hright] using houter⟩
 
 /-- Reinsert the outer singleton assignment around a completed class-wide
@@ -27905,12 +26118,12 @@ theorem HEProjectedAssignmentReconcileSolutionComplete.of_inner
     (hinner : HEProjectedAssignmentReconcileInnerComplete trace allowed) :
     HEProjectedAssignmentReconcileSolutionComplete trace allowed := by
   intro outerFuel front outerSubst fuel work subst result left right seed s key
-    leftRest p value first rest hright hnonvar hentry hclass hinconsistent
+    leftRest p value first rest hright hnonvar hoccurs hentry hclass hinconsistent
   obtain ⟨inner⟩ :=
     hinner p hright hnonvar hentry hclass hinconsistent
   obtain ⟨hmerge, _hafter⟩ :=
     inner.toAssignmentReconcileMerge hclass hinconsistent
-  have houter := hmerge.withVarNonVarMatch hnonvar hentry
+  have houter := hmerge.withVarNonVarMatch hnonvar hoccurs hentry
   exact ⟨by simpa only [hright] using houter⟩
 
 /-- Reinsert the outer equality around a completed two-value conflict. -/
@@ -27955,19 +26168,19 @@ theorem HEProjectedAssignmentHeadSolutionComplete.of_conflicts
       HEProjectedAssignmentReconcileSolutionComplete trace allowed) :
     HEProjectedAssignmentHeadSolutionComplete trace allowed := by
   intro outerFuel front outerSubst fuel work subst result left right seed s key
-    leftRest p value hright hnonvar hentry
+    leftRest p value hright hnonvar hoccurs hentry
   cases hclass : seed.classValues key with
   | nil =>
-      exact p.exists_liveVarNonVar_fresh hright hnonvar hentry hclass
+      exact p.exists_liveVarNonVar_fresh hright hnonvar hoccurs hentry hclass
   | cons first rest =>
       cases hconsistent : Bindings.valuesConsistent (first :: rest) with
       | false =>
-          exact hreconcile p hright hnonvar hentry hclass hconsistent
+          exact hreconcile p hright hnonvar hoccurs hentry hclass hconsistent
       | true =>
           by_cases hsame : first = value
-          · exact p.exists_liveVarNonVar_same hright hnonvar hentry hclass
+          · exact p.exists_liveVarNonVar_same hright hnonvar hoccurs hentry hclass
               hconsistent hsame
-          · exact hconflict p hright hnonvar hentry hclass hconsistent hsame
+          · exact hconflict p hright hnonvar hoccurs hentry hclass hconsistent hsame
 
 /-- Consistent equality heads are complete directly; the false branch has at
 least two class values and reduces exactly to pair or class conflict. -/
@@ -28004,216 +26217,6 @@ theorem HEProjectedEqualityHeadSolutionComplete.of_conflicts
                   rw [hvalues] at hconsistent
                   exact hclass p hright hallowed hvalues hconsistent
 
-/-- Consume the exposed original head through an actual certified HE
-match/merge and retain the complete certified state for the untouched
-original tail.  This is the generic projected-state form of the first-frontier
-tail handoff: every trace, provenance, solution, and equality-bound field is
-transported through the literal `nextSplit` state. -/
-def HEProjectedTailHeadResidualPackage.toCertifiedTailResidualStateCore
-    {trace : List (String × Metta.Atom)}
-    {allowed : List (String × String)}
-    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
-    {outerSubst : Metta.Subst}
-    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
-    {subst result : Metta.Subst} {left right : List Atom}
-    {seed : Bindings}
-    {s : HEProjectedCertifiedListResidualState trace allowed outerFuel
-      front outerSubst fuel work subst result left right seed}
-    {nextLeft : Atom} {leftRest : List Atom}
-    (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
-    (hhead : HELiveMatchMergeCoreCongruentCertified trace allowed
-      nextLeft p.nextRight seed p.nextSubst) :
-    HECertifiedListResidualState trace allowed
-      p.nextRemainingFuel p.nextTailWork p.nextSubst result
-      leftRest p.rightRest hhead.liveMerge.after := by
-  have hcurrentFresh : UnifyStateFresh
-      (p.headWork ++ p.untouchedTailWork) subst := by
-    have hfresh := s.projection.stateFresh s.outerStateFresh
-    rw [p.work_eq] at hfresh
-    exact hfresh
-  have hheadWorkImage : LeaEquationsInHEImage p.headWork := by
-    intro equation hmem
-    apply s.work_inHEImage equation
-    rw [p.work_eq]
-    exact List.mem_append_left _ hmem
-  have huntouchedImage : LeaEquationsInHEImage p.untouchedTailWork := by
-    intro equation hmem
-    apply s.work_inHEImage equation
-    rw [p.work_eq]
-    exact List.mem_append_right _ hmem
-  have hnextImage := p.nextSplit.state_inHEImage
-    hheadWorkImage huntouchedImage s.subst_inHEImage
-  have hheadFresh : UnifyStateFresh p.headWork subst := by
-    intro key hkey hmem
-    exact hcurrentFresh key hkey (by
-      simp only [mettaEquationVars, List.flatMap_append,
-        List.mem_append]
-      exact Or.inl hmem)
-  have horiginalTailFresh : UnifyStateFresh
-      (front ++ List.zip (toLeaTTaAtoms leftRest)
-        (toLeaTTaAtoms p.rightRest)) outerSubst := by
-    intro key hkey hmem
-    apply s.outerStateFresh key hkey
-    simp only [mettaEquationVars, List.flatMap_append,
-      List.mem_append] at hmem ⊢
-    rcases hmem with hfrontMem | htailMem
-    · exact Or.inl hfrontMem
-    · right
-      rw [p.left_eq, p.right_eq]
-      simp only [toLeaTTaAtoms, List.zip_cons_cons,
-        List.flatMap_cons, List.mem_append]
-      exact Or.inr htailMem
-  have hworkNil : leftRest = [] → p.nextTailWork = [] := by
-    intro hleftNil
-    have hrightLength : p.rightRest.length = 0 := by
-      simpa [hleftNil] using p.rest_length.symm
-    have hrightNil : p.rightRest = [] :=
-      List.eq_nil_of_length_eq_zero hrightLength
-    have huntouchedNil : p.untouchedTailWork = [] :=
-      p.untouchedProjection.suffixWork_eq_nil_of_suffix_eq_nil (by
-        simp [hleftNil, hrightNil])
-    exact p.nextSplit.suffixWork_eq_nil_of_suffix_eq_nil huntouchedNil
-  have hcurrentTraceEq :
-      unificationEliminationTrace fuel work =
-        unificationEliminationTrace fuel p.headWork ++
-          unificationEliminationTrace p.nextRemainingFuel
-            p.nextTailWork := by
-    calc
-      unificationEliminationTrace fuel work =
-          unificationEliminationTrace fuel
-            (p.headWork ++ p.untouchedTailWork) :=
-        congrArg (unificationEliminationTrace fuel) p.work_eq
-      _ = unificationEliminationTrace fuel p.headWork ++
-          unificationEliminationTrace p.nextRemainingFuel
-            p.nextTailWork := p.nextSplit.trace_append
-  have hheadTraceSubset : ∀ entry ∈
-      unificationEliminationTrace fuel p.headWork,
-      entry ∈ trace := by
-    intro entry hentry
-    apply s.localTrace_subset entry
-    rw [hcurrentTraceEq]
-    exact List.mem_append_left _ hentry
-  have hnextTraceSubset : ∀ entry ∈
-      unificationEliminationTrace p.nextRemainingFuel p.nextTailWork,
-      entry ∈ trace := by
-    intro entry hentry
-    apply s.localTrace_subset entry
-    rw [hcurrentTraceEq]
-    exact List.mem_append_right _ hentry
-  have hnextLocalAllowed : ∀ {start finish : String},
-      (EqualityClosure.edgeGraph
-        (eliminationTraceAliases
-          (unificationEliminationTrace p.nextRemainingFuel
-            p.nextTailWork))).Reachable start finish →
-        (EqualityClosure.edgeGraph allowed).Reachable start finish := by
-    intro start finish hreach
-    apply s.localAllowed_mono
-    apply hreach.mono
-    intro first second hadj
-    rw [EqualityClosure.edgeGraph_adj_iff] at hadj ⊢
-    rcases hadj with ⟨hne, hforward | hreverse⟩
-    · exact ⟨hne, Or.inl (by
-        rw [mem_eliminationTraceAliases_iff] at hforward ⊢
-        rw [hcurrentTraceEq]
-        exact List.mem_append_right _ hforward)⟩
-    · exact ⟨hne, Or.inr (by
-        rw [mem_eliminationTraceAliases_iff] at hreverse ⊢
-        rw [hcurrentTraceEq]
-        exact List.mem_append_right _ hreverse)⟩
-  have hsubstSubset : ∀ entry ∈ subst, entry ∈ trace := by
-    have hcurrentRun : Metta.Unify.unifyRounds fuel
-        (p.headWork ++ p.untouchedTailWork) subst = some result := by
-      rw [← p.work_eq]
-      exact s.run
-    have hresultEq :=
-      unifyRounds_result_eq_eliminationTrace_reverse_append
-        hcurrentFresh hcurrentRun
-    intro entry hentry
-    apply s.result_subset_trace entry
-    rw [hresultEq]
-    exact List.mem_append_right _ hentry
-  have hnextSubstSubset : ∀ entry ∈ p.nextSubst,
-      entry ∈ trace := by
-    have hnextEq :=
-      unifyRounds_result_eq_eliminationTrace_reverse_append
-        hheadFresh p.nextSplit.front_run
-    intro entry hentry
-    rw [hnextEq] at hentry
-    rcases List.mem_append.mp hentry with htrace | hsubst
-    · apply hheadTraceSubset entry
-      simpa only [List.mem_reverse] using htrace
-    · exact hsubstSubset entry hsubst
-  refine {
-    run := p.next_run
-    work_inHEImage := hnextImage.1
-    subst_inHEImage := hnextImage.2
-    seed_congruence := hhead.congruence
-    length_eq := p.rest_length
-    work_nil_of_left_nil := hworkNil
-    solutionTheory := ?_
-    localTrace_subset := hnextTraceSubset
-    localAllowed_mono := hnextLocalAllowed
-    result_subset_trace := s.result_subset_trace
-    seed_assignmentsSound :=
-      hhead.congruence.assignmentsSound_of_ofSubst_subset
-        hnextSubstSubset
-    seed_equalityBound :=
-      hhead.liveMerge.equalitySound.preserves
-        s.seed_equalityBound
-  }
-  intro valuation
-  have hafterHead : HEBindingSatisfied valuation hhead.liveMerge.after ↔
-      (MettaEquationsSatisfied valuation p.headWork ∧
-        HEBindingSatisfied valuation seed) := by
-    calc
-      HEBindingSatisfied valuation hhead.liveMerge.after ↔
-          LeaBindingSatisfied valuation
-            (Metta.Bindings.ofSubst p.nextSubst) :=
-        hhead.congruence.semantic.solutions valuation
-      _ ↔ MettaConstraintsSatisfied valuation p.nextSubst :=
-        leaOfSubst_solution_iff valuation p.nextSubst
-      _ ↔ (MettaEquationsSatisfied valuation p.headWork ∧
-          MettaConstraintsSatisfied valuation subst) :=
-        unifyRounds_solution_iff valuation hheadWorkImage.noFloat
-          hheadFresh p.nextSplit.front_run
-      _ ↔ (MettaEquationsSatisfied valuation p.headWork ∧
-          LeaBindingSatisfied valuation
-            (Metta.Bindings.ofSubst subst)) :=
-        and_congr Iff.rfl
-          (leaOfSubst_solution_iff valuation subst).symm
-      _ ↔ (MettaEquationsSatisfied valuation p.headWork ∧
-          HEBindingSatisfied valuation seed) :=
-        and_congr Iff.rfl
-          (s.seed_congruence.semantic.solutions valuation).symm
-  have hnextTheory := p.nextSplit.heSuffix_solution_iff_exact
-    hheadWorkImage huntouchedImage s.subst_inHEImage
-      hcurrentFresh hhead.congruence valuation
-  have horiginalTailImage : LeaEquationsInHEImage
-      (List.zip (toLeaTTaAtoms leftRest)
-        (toLeaTTaAtoms p.rightRest)) :=
-    leaEquationsInHEImage_zip_translations leftRest p.rightRest
-  have huntouchedTheory :=
-    p.untouchedProjection.heSuffix_solution_iff_exact
-      s.front_inHEImage horiginalTailImage
-      s.outerSubst_inHEImage horiginalTailFresh
-      s.seed_congruence valuation
-  have htranslatedLength : (toLeaTTaAtoms leftRest).length =
-      (toLeaTTaAtoms p.rightRest).length := by
-    simpa [length_toLeaTTaAtoms] using p.rest_length
-  have hzip := mettaEquationsSatisfied_zip_iff valuation
-    htranslatedLength
-  constructor
-  · intro hstate
-    have hnext := hnextTheory.mp hstate
-    have hseedSat := (hafterHead.mp hnext.1).2
-    have horiginal := huntouchedTheory.mp ⟨hnext.2, hseedSat⟩
-    exact ⟨hnext.1, hzip.mp horiginal.2⟩
-  · rintro ⟨hafterSat, horiginalTail⟩
-    have hseedSat := (hafterHead.mp hafterSat).2
-    have huntouched := huntouchedTheory.mpr
-      ⟨hseedSat, hzip.mpr horiginalTail⟩
-    exact hnextTheory.mpr ⟨hafterSat, huntouched.1⟩
-
 /-- A post-merge congruent head discharges the weaker residual boundary
 without reviving standalone child provenance.  The exact prefix split proves
 that the reached substitution lies in the ambient trace, so congruence yields
@@ -28239,36 +26242,22 @@ def HEProjectedTailHeadResidualPackage.coreResidualOfCoreCongruent
       hhead.toHELiveMatchMergeCoreCertified
     solutions := hhead.congruence.semantic.solutions
   }
-  afterAssignmentsSound :=
-    (p.toCertifiedTailResidualStateCore hhead).seed_assignmentsSound
+  afterAssignmentsSound := by
+    apply hhead.congruence.assignmentsSound_of_ofSubst_subset
+    have fresh := s.projection.stateFresh s.outerStateFresh
+    rw [p.work_eq] at fresh
+    have resultEq := unifyRounds_result_eq_eliminationTrace_reverse_append
+      (p.nextSplit.stateFresh fresh) p.next_run
+    intro entry member
+    apply s.result_subset_trace entry
+    rw [resultEq]
+    exact List.mem_append_right _ member
 }
-
-/-- Compatibility wrapper for the former stronger head package. -/
-def HEProjectedTailHeadResidualPackage.toCertifiedTailResidualState
-    {trace : List (String × Metta.Atom)}
-    {allowed : List (String × String)}
-    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
-    {outerSubst : Metta.Subst}
-    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
-    {subst result : Metta.Subst} {left right : List Atom}
-    {seed : Bindings}
-    {s : HEProjectedCertifiedListResidualState trace allowed outerFuel
-      front outerSubst fuel work subst result left right seed}
-    {nextLeft : Atom} {leftRest : List Atom}
-    (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
-    (hhead : HELiveMatchMergeCongruentCertified trace allowed
-      nextLeft p.nextRight seed p.nextSubst) :
-    HECertifiedListResidualState trace allowed
-      p.nextRemainingFuel p.nextTailWork p.nextSubst result
-      leftRest p.rightRest hhead.after :=
-  by
-    simpa [HELiveMatchMergeCongruentCertified.toCoreCongruent] using
-      p.toCertifiedTailResidualStateCore hhead.toCoreCongruent
 
 /-- Solution-only tail handoff.  The exact Robinson suffix needs only the
 solution set of the live accumulator.  Assignment provenance and equality
 closure are preserved independently by the concrete merge derivation. -/
-def HEProjectedTailHeadResidualSolutionPackage.toCertifiedTailResidualStateCore
+theorem HEProjectedTailHeadResidualSolutionPackage.toCertifiedTailResidualStateCore
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -28309,8 +26298,8 @@ def HEProjectedTailHeadResidualSolutionPackage.toCertifiedTailResidualStateCore
         List.mem_append]
       exact Or.inl hmem)
   have horiginalTailFresh : UnifyStateFresh
-      (front ++ List.zip (toLeaTTaAtoms leftRest)
-        (toLeaTTaAtoms p.rightRest)) outerSubst := by
+      (front ++ List.zip (encodeModelAtoms leftRest)
+        (encodeModelAtoms p.rightRest)) outerSubst := by
     intro key hkey hmem
     apply s.outerStateFresh key hkey
     simp only [mettaEquationVars, List.flatMap_append,
@@ -28319,7 +26308,7 @@ def HEProjectedTailHeadResidualSolutionPackage.toCertifiedTailResidualStateCore
     · exact Or.inl hfrontMem
     · right
       rw [p.left_eq, p.right_eq]
-      simp only [toLeaTTaAtoms, List.zip_cons_cons,
+      simp only [encodeModelAtoms, List.zip_cons_cons,
         List.flatMap_cons, List.mem_append]
       exact Or.inr htailMem
   have hworkNil : leftRest = [] → p.nextTailWork = [] := by
@@ -28446,17 +26435,17 @@ def HEProjectedTailHeadResidualSolutionPackage.toCertifiedTailResidualStateCore
       hheadWorkImage huntouchedImage s.subst_inHEImage
         hcurrentFresh hhead.solutions valuation
   have horiginalTailImage : LeaEquationsInHEImage
-      (List.zip (toLeaTTaAtoms leftRest)
-        (toLeaTTaAtoms p.rightRest)) :=
+      (List.zip (encodeModelAtoms leftRest)
+        (encodeModelAtoms p.rightRest)) :=
     leaEquationsInHEImage_zip_translations leftRest p.rightRest
   have huntouchedTheory :=
     p.untouchedProjection.heSuffix_solution_iff_exact_of_solutions
       s.front_inHEImage horiginalTailImage
       s.outerSubst_inHEImage horiginalTailFresh
       s.seedSolutions valuation
-  have htranslatedLength : (toLeaTTaAtoms leftRest).length =
-      (toLeaTTaAtoms p.rightRest).length := by
-    simpa [length_toLeaTTaAtoms] using p.rest_length
+  have htranslatedLength : (encodeModelAtoms leftRest).length =
+      (encodeModelAtoms p.rightRest).length := by
+    simpa [length_encodeModelAtoms] using p.rest_length
   have hzip := mettaEquationsSatisfied_zip_iff valuation
     htranslatedLength
   constructor
@@ -28474,7 +26463,7 @@ def HEProjectedTailHeadResidualSolutionPackage.toCertifiedTailResidualStateCore
 /-- Compatibility wrapper for callers that already have standalone child
 assignment provenance.  The residual construction itself consumes only the
 post-merge accumulator provenance. -/
-def HEProjectedTailHeadResidualSolutionPackage.toCertifiedTailResidualState
+theorem HEProjectedTailHeadResidualSolutionPackage.toCertifiedTailResidualState
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -28494,11 +26483,12 @@ def HEProjectedTailHeadResidualSolutionPackage.toCertifiedTailResidualState
   p.toCertifiedTailResidualStateCore
     (hhead.toCoreResidual s.seed_assignmentsSound)
 
-/-- Promote the consumed original head into the exact outer prefix and retain
-a projected state for the untouched original tail.  This is the closure law
-that permits repeated sibling processing without losing source append
-boundaries. -/
-def HEProjectedTailHeadResidualPackage.toProjectedTailStateCore
+/-- Consume the exposed original head through an actual certified HE
+match/merge and retain the complete certified state for the untouched
+original tail.  This is the generic projected-state form of the first-frontier
+tail handoff: every trace, provenance, solution, and equality-bound field is
+transported through the literal `nextSplit` state. -/
+theorem HEProjectedTailHeadResidualPackage.toCertifiedTailResidualStateCore
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -28512,84 +26502,15 @@ def HEProjectedTailHeadResidualPackage.toProjectedTailStateCore
     (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
     (hhead : HELiveMatchMergeCoreCongruentCertified trace allowed
       nextLeft p.nextRight seed p.nextSubst) :
-    HEProjectedCertifiedListResidualState trace allowed outerFuel
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) outerSubst
+    HECertifiedListResidualState trace allowed
       p.nextRemainingFuel p.nextTailWork p.nextSubst result
-      leftRest p.rightRest hhead.liveMerge.after := by
-  have hprojection := p.headProjection.promoteSuffixPrefix
-    p.untouchedProjection p.nextSplit
-  obtain ⟨frontConstraint, frontRest, hfront⟩ :=
-    s.front_decomposes
-  obtain ⟨headConstraints, hheadDecompose⟩ :=
-    p.headProjection.exists_decomposeAll_suffix_of_front_cons hfront
-  have hnewFront : Metta.Unify.decomposeAll
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) =
-        some (frontConstraint :: (frontRest ++ headConstraints)) := by
-    rw [decomposeAll_append, hfront, hheadDecompose]
-    rfl
-  have hleftTranslation := congrArg toLeaTTaAtoms p.left_eq
-  have hrightTranslation := congrArg toLeaTTaAtoms p.right_eq
-  have hzipPresentation :
-      List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right) =
-        [(toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight)] ++
-          List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms p.rightRest) := by
-    calc
-      List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right) =
-          List.zip (toLeaTTaAtoms (nextLeft :: leftRest))
-            (toLeaTTaAtoms (p.nextRight :: p.rightRest)) :=
-        congrArg₂ List.zip hleftTranslation hrightTranslation
-      _ = [(toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight)] ++
-          List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms p.rightRest) := by
-        rfl
-  have hpresentation :
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) ++
-          List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms p.rightRest) =
-        front ++ List.zip (toLeaTTaAtoms left)
-          (toLeaTTaAtoms right) := by
-    calc
-      (front ++ [(toLeaTTaAtom nextLeft,
-          toLeaTTaAtom p.nextRight)]) ++
-            List.zip (toLeaTTaAtoms leftRest)
-              (toLeaTTaAtoms p.rightRest) =
-          front ++
-            ([(toLeaTTaAtom nextLeft,
-              toLeaTTaAtom p.nextRight)] ++
-                List.zip (toLeaTTaAtoms leftRest)
-                  (toLeaTTaAtoms p.rightRest)) := by
-        rw [List.append_assoc]
-      _ = front ++ List.zip (toLeaTTaAtoms left)
-          (toLeaTTaAtoms right) :=
-        congrArg (fun equations => front ++ equations)
-          hzipPresentation.symm
-  exact {
-    toHECertifiedListResidualState :=
-      p.toCertifiedTailResidualStateCore hhead
-    projection := hprojection
-    front_inHEImage := by
-      intro equation hmem
-      rw [List.mem_append] at hmem
-      rcases hmem with hmem | hmem
-      · exact s.front_inHEImage equation hmem
-      · simp only [List.mem_singleton] at hmem
-        subst equation
-        exact ⟨LeaAtomInHEImage.translation nextLeft,
-          LeaAtomInHEImage.translation p.nextRight⟩
-    outerSubst_inHEImage := s.outerSubst_inHEImage
-    outerStateFresh := by
-      rw [hpresentation]
-      exact s.outerStateFresh
-    front_decomposes :=
-      ⟨frontConstraint, frontRest ++ headConstraints, hnewFront⟩
-  }
+      leftRest p.rightRest hhead.liveMerge.after :=
+  certifyCongruentResidual
+    (p.toSolutionPackage.toCertifiedTailResidualStateCore
+      (p.coreResidualOfCoreCongruent hhead)) hhead.congruence
 
-/-- Compatibility wrapper for the former stronger projected-head package. -/
-def HEProjectedTailHeadResidualPackage.toProjectedTailState
+/-- Compatibility wrapper for the former stronger head package. -/
+theorem HEProjectedTailHeadResidualPackage.toCertifiedTailResidualState
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -28603,18 +26524,16 @@ def HEProjectedTailHeadResidualPackage.toProjectedTailState
     (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
     (hhead : HELiveMatchMergeCongruentCertified trace allowed
       nextLeft p.nextRight seed p.nextSubst) :
-    HEProjectedCertifiedListResidualState trace allowed outerFuel
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) outerSubst
+    HECertifiedListResidualState trace allowed
       p.nextRemainingFuel p.nextTailWork p.nextSubst result
       leftRest p.rightRest hhead.after :=
   by
     simpa [HELiveMatchMergeCongruentCertified.toCoreCongruent] using
-      p.toProjectedTailStateCore hhead.toCoreCongruent
+      p.toCertifiedTailResidualStateCore hhead.toCoreCongruent
 
 /-- Promote one solution-certified head into the outer prefix.  This is the
 weak projected closure law used by repeated sibling processing. -/
-def HEProjectedTailHeadResidualSolutionPackage.toProjectedTailStateCore
+theorem HEProjectedTailHeadResidualSolutionPackage.toProjectedTailStateCore
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -28629,8 +26548,8 @@ def HEProjectedTailHeadResidualSolutionPackage.toProjectedTailStateCore
     (hhead : HELiveMatchMergeCoreResidualCertified trace allowed
       nextLeft p.nextRight seed p.nextSubst) :
     HEProjectedCertifiedListResidualSolutionState trace allowed outerFuel
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) outerSubst
+      (front ++ [(encodeModelAtom nextLeft,
+        encodeModelAtom p.nextRight)]) outerSubst
       p.nextRemainingFuel p.nextTailWork p.nextSubst result
       leftRest p.rightRest hhead.liveMerge.after := by
   have hprojection := p.headProjection.promoteSuffixPrefix
@@ -28640,47 +26559,47 @@ def HEProjectedTailHeadResidualSolutionPackage.toProjectedTailStateCore
   obtain ⟨headConstraints, hheadDecompose⟩ :=
     p.headProjection.exists_decomposeAll_suffix_of_front_cons hfront
   have hnewFront : Metta.Unify.decomposeAll
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) =
+      (front ++ [(encodeModelAtom nextLeft,
+        encodeModelAtom p.nextRight)]) =
         some (frontConstraint :: (frontRest ++ headConstraints)) := by
     rw [decomposeAll_append, hfront, hheadDecompose]
     rfl
-  have hleftTranslation := congrArg toLeaTTaAtoms p.left_eq
-  have hrightTranslation := congrArg toLeaTTaAtoms p.right_eq
+  have hleftTranslation := congrArg encodeModelAtoms p.left_eq
+  have hrightTranslation := congrArg encodeModelAtoms p.right_eq
   have hzipPresentation :
-      List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right) =
-        [(toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight)] ++
-          List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms p.rightRest) := by
+      List.zip (encodeModelAtoms left) (encodeModelAtoms right) =
+        [(encodeModelAtom nextLeft, encodeModelAtom p.nextRight)] ++
+          List.zip (encodeModelAtoms leftRest)
+            (encodeModelAtoms p.rightRest) := by
     calc
-      List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right) =
-          List.zip (toLeaTTaAtoms (nextLeft :: leftRest))
-            (toLeaTTaAtoms (p.nextRight :: p.rightRest)) :=
+      List.zip (encodeModelAtoms left) (encodeModelAtoms right) =
+          List.zip (encodeModelAtoms (nextLeft :: leftRest))
+            (encodeModelAtoms (p.nextRight :: p.rightRest)) :=
         congrArg₂ List.zip hleftTranslation hrightTranslation
-      _ = [(toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight)] ++
-          List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms p.rightRest) := by
+      _ = [(encodeModelAtom nextLeft, encodeModelAtom p.nextRight)] ++
+          List.zip (encodeModelAtoms leftRest)
+            (encodeModelAtoms p.rightRest) := by
         rfl
   have hpresentation :
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) ++
-          List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms p.rightRest) =
-        front ++ List.zip (toLeaTTaAtoms left)
-          (toLeaTTaAtoms right) := by
+      (front ++ [(encodeModelAtom nextLeft,
+        encodeModelAtom p.nextRight)]) ++
+          List.zip (encodeModelAtoms leftRest)
+            (encodeModelAtoms p.rightRest) =
+        front ++ List.zip (encodeModelAtoms left)
+          (encodeModelAtoms right) := by
     calc
-      (front ++ [(toLeaTTaAtom nextLeft,
-          toLeaTTaAtom p.nextRight)]) ++
-            List.zip (toLeaTTaAtoms leftRest)
-              (toLeaTTaAtoms p.rightRest) =
+      (front ++ [(encodeModelAtom nextLeft,
+          encodeModelAtom p.nextRight)]) ++
+            List.zip (encodeModelAtoms leftRest)
+              (encodeModelAtoms p.rightRest) =
           front ++
-            ([(toLeaTTaAtom nextLeft,
-              toLeaTTaAtom p.nextRight)] ++
-                List.zip (toLeaTTaAtoms leftRest)
-                  (toLeaTTaAtoms p.rightRest)) := by
+            ([(encodeModelAtom nextLeft,
+              encodeModelAtom p.nextRight)] ++
+                List.zip (encodeModelAtoms leftRest)
+                  (encodeModelAtoms p.rightRest)) := by
         rw [List.append_assoc]
-      _ = front ++ List.zip (toLeaTTaAtoms left)
-          (toLeaTTaAtoms right) :=
+      _ = front ++ List.zip (encodeModelAtoms left)
+          (encodeModelAtoms right) :=
         congrArg (fun equations => front ++ equations)
           hzipPresentation.symm
   exact {
@@ -28705,7 +26624,7 @@ def HEProjectedTailHeadResidualSolutionPackage.toProjectedTailStateCore
   }
 
 /-- Compatibility wrapper for the stronger pointwise-head package. -/
-def HEProjectedTailHeadResidualSolutionPackage.toProjectedTailState
+theorem HEProjectedTailHeadResidualSolutionPackage.toProjectedTailState
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -28720,12 +26639,63 @@ def HEProjectedTailHeadResidualSolutionPackage.toProjectedTailState
     (hhead : HELiveMatchMergeSolutionCertified trace allowed
       nextLeft p.nextRight seed p.nextSubst) :
     HEProjectedCertifiedListResidualSolutionState trace allowed outerFuel
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) outerSubst
+      (front ++ [(encodeModelAtom nextLeft,
+        encodeModelAtom p.nextRight)]) outerSubst
       p.nextRemainingFuel p.nextTailWork p.nextSubst result
       leftRest p.rightRest hhead.after :=
   p.toProjectedTailStateCore
     (hhead.toCoreResidual s.seed_assignmentsSound)
+
+/-- Promote the consumed original head into the exact outer prefix and retain
+a projected state for the untouched original tail.  This is the closure law
+that permits repeated sibling processing without losing source append
+boundaries. -/
+theorem HEProjectedTailHeadResidualPackage.toProjectedTailStateCore
+    {trace : List (String × Metta.Atom)}
+    {allowed : List (String × String)}
+    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
+    {outerSubst : Metta.Subst}
+    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
+    {subst result : Metta.Subst} {left right : List Atom}
+    {seed : Bindings}
+    {s : HEProjectedCertifiedListResidualState trace allowed outerFuel
+      front outerSubst fuel work subst result left right seed}
+    {nextLeft : Atom} {leftRest : List Atom}
+    (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
+    (hhead : HELiveMatchMergeCoreCongruentCertified trace allowed
+      nextLeft p.nextRight seed p.nextSubst) :
+    HEProjectedCertifiedListResidualState trace allowed outerFuel
+      (front ++ [(encodeModelAtom nextLeft,
+        encodeModelAtom p.nextRight)]) outerSubst
+      p.nextRemainingFuel p.nextTailWork p.nextSubst result
+      leftRest p.rightRest hhead.liveMerge.after :=
+  certifyCongruentProjectedResidual
+    (p.toSolutionPackage.toProjectedTailStateCore
+      (p.coreResidualOfCoreCongruent hhead)) hhead.congruence
+
+/-- Compatibility wrapper for the former stronger projected-head package. -/
+theorem HEProjectedTailHeadResidualPackage.toProjectedTailState
+    {trace : List (String × Metta.Atom)}
+    {allowed : List (String × String)}
+    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
+    {outerSubst : Metta.Subst}
+    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
+    {subst result : Metta.Subst} {left right : List Atom}
+    {seed : Bindings}
+    {s : HEProjectedCertifiedListResidualState trace allowed outerFuel
+      front outerSubst fuel work subst result left right seed}
+    {nextLeft : Atom} {leftRest : List Atom}
+    (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
+    (hhead : HELiveMatchMergeCongruentCertified trace allowed
+      nextLeft p.nextRight seed p.nextSubst) :
+    HEProjectedCertifiedListResidualState trace allowed outerFuel
+      (front ++ [(encodeModelAtom nextLeft,
+        encodeModelAtom p.nextRight)]) outerSubst
+      p.nextRemainingFuel p.nextTailWork p.nextSubst result
+      leftRest p.rightRest hhead.after :=
+  by
+    simpa [HELiveMatchMergeCongruentCertified.toCoreCongruent] using
+      p.toProjectedTailStateCore hhead.toCoreCongruent
 
 /-- Every variable occurring in a pointwise child equation occurs in the
 corresponding enclosing expression equation.  The conclusion is stated as
@@ -28758,254 +26728,10 @@ theorem mem_expressionPair_vars_of_mem_mettaEquationVars_zip
             · exact Or.inl (Or.inr hleftTail)
             · exact Or.inr (Or.inr hrightTail)
 
-/-- When the exposed original head is an expression pair, its literal
-transformed head work is already the certified recursive state for the
-original child lists.  The preceding projected prefix remains the operational
-source of that work; only the equal decomposition of the expression equation
-and its zipped children is used. -/
-def HEProjectedTailHeadResidualPackage.toCertifiedNestedListResidualState
-    {trace : List (String × Metta.Atom)}
-    {allowed : List (String × String)}
-    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
-    {outerSubst : Metta.Subst}
-    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
-    {subst result : Metta.Subst} {left right : List Atom}
-    {seed : Bindings}
-    {s : HEProjectedCertifiedListResidualState trace allowed outerFuel
-      front outerSubst fuel work subst result left right seed}
-    {nextLeft : Atom} {leftRest : List Atom}
-    (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
-    {leftAtoms rightAtoms : List Atom}
-    (hleft : nextLeft = .expression leftAtoms)
-    (hright : p.nextRight = .expression rightAtoms) :
-    HECertifiedListResidualState trace allowed fuel p.headWork
-      subst p.nextSubst leftAtoms rightAtoms seed := by
-  obtain ⟨frontConstraint, frontRest, hfront⟩ :=
-    s.front_decomposes
-  obtain ⟨suffixConstraints, hsuffix⟩ :=
-    p.headProjection.exists_decomposeAll_suffix_of_front_cons hfront
-  have hdecomposeList : Metta.Unify.decomposeList
-      (toLeaTTaAtoms leftAtoms) (toLeaTTaAtoms rightAtoms) =
-      some suffixConstraints := by
-    cases hdecompose : Metta.Unify.decomposeList
-        (toLeaTTaAtoms leftAtoms) (toLeaTTaAtoms rightAtoms) with
-    | none =>
-        simp [hleft, hright, toLeaTTaAtom,
-          Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
-          hdecompose] at hsuffix
-    | some constraints =>
-        have hconstraints : constraints = suffixConstraints := by
-          simpa [hleft, hright, toLeaTTaAtom,
-            Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
-            hdecompose] using hsuffix
-        subst suffixConstraints
-        rfl
-  have hlength : leftAtoms.length = rightAtoms.length := by
-    have htranslated := length_eq_of_decomposeList_success hdecomposeList
-    simpa [length_toLeaTTaAtoms] using htranslated
-  have hworkNil : leftAtoms = [] → p.headWork = [] := by
-    intro hleftNil
-    have hrightLength : rightAtoms.length = 0 := by
-      simpa [hleftNil] using hlength.symm
-    have hrightNil : rightAtoms = [] :=
-      List.eq_nil_of_length_eq_zero hrightLength
-    have hsuffixNil : Metta.Unify.decomposeAll
-        [(toLeaTTaAtom nextLeft,
-          toLeaTTaAtom p.nextRight)] = some [] := by
-      simp [hleft, hright, hleftNil, hrightNil, toLeaTTaAtom,
-        Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
-        Metta.Unify.decomposeList]
-    exact p.headProjection.suffixWork_eq_nil_of_front_cons_of_suffix_nil
-      hfront hsuffixNil
-  have hheadWorkImage : LeaEquationsInHEImage p.headWork := by
-    intro equation hmem
-    apply s.work_inHEImage equation
-    rw [p.work_eq]
-    exact List.mem_append_left _ hmem
-  have hcurrentFresh : UnifyStateFresh
-      (p.headWork ++ p.untouchedTailWork) subst := by
-    have hfresh := s.projection.stateFresh s.outerStateFresh
-    rw [p.work_eq] at hfresh
-    exact hfresh
-  have hheadFresh : UnifyStateFresh p.headWork subst := by
-    intro key hkey hmem
-    exact hcurrentFresh key hkey (by
-      simp only [mettaEquationVars, List.flatMap_append,
-        List.mem_append]
-      exact Or.inl hmem)
-  have hcurrentTraceEq :
-      unificationEliminationTrace fuel work =
-        unificationEliminationTrace fuel p.headWork ++
-          unificationEliminationTrace p.nextRemainingFuel
-            p.nextTailWork := by
-    calc
-      unificationEliminationTrace fuel work =
-          unificationEliminationTrace fuel
-            (p.headWork ++ p.untouchedTailWork) :=
-        congrArg (unificationEliminationTrace fuel) p.work_eq
-      _ = unificationEliminationTrace fuel p.headWork ++
-          unificationEliminationTrace p.nextRemainingFuel
-            p.nextTailWork := p.nextSplit.trace_append
-  have hheadTraceSubset : ∀ entry ∈
-      unificationEliminationTrace fuel p.headWork,
-      entry ∈ trace := by
-    intro entry hentry
-    apply s.localTrace_subset entry
-    rw [hcurrentTraceEq]
-    exact List.mem_append_left _ hentry
-  have hheadAllowed : ∀ {start finish : String},
-      (EqualityClosure.edgeGraph
-        (eliminationTraceAliases
-          (unificationEliminationTrace fuel
-            p.headWork))).Reachable start finish →
-        (EqualityClosure.edgeGraph allowed).Reachable start finish := by
-    intro start finish hreach
-    apply s.localAllowed_mono
-    apply hreach.mono
-    intro first second hadj
-    rw [EqualityClosure.edgeGraph_adj_iff] at hadj ⊢
-    rcases hadj with ⟨hne, hforward | hreverse⟩
-    · exact ⟨hne, Or.inl (by
-        rw [mem_eliminationTraceAliases_iff] at hforward ⊢
-        rw [hcurrentTraceEq]
-        exact List.mem_append_left _ hforward)⟩
-    · exact ⟨hne, Or.inr (by
-        rw [mem_eliminationTraceAliases_iff] at hreverse ⊢
-        rw [hcurrentTraceEq]
-        exact List.mem_append_left _ hreverse)⟩
-  have hsubstSubset : ∀ entry ∈ subst, entry ∈ trace := by
-    have hcurrentRun : Metta.Unify.unifyRounds fuel
-        (p.headWork ++ p.untouchedTailWork) subst = some result := by
-      rw [← p.work_eq]
-      exact s.run
-    have hresultEq :=
-      unifyRounds_result_eq_eliminationTrace_reverse_append
-        hcurrentFresh hcurrentRun
-    intro entry hentry
-    apply s.result_subset_trace entry
-    rw [hresultEq]
-    exact List.mem_append_right _ hentry
-  have hnextSubstSubset : ∀ entry ∈ p.nextSubst,
-      entry ∈ trace := by
-    have hnextEq :=
-      unifyRounds_result_eq_eliminationTrace_reverse_append
-        hheadFresh p.nextSplit.front_run
-    intro entry hentry
-    rw [hnextEq] at hentry
-    rcases List.mem_append.mp hentry with htrace | hsubst
-    · apply hheadTraceSubset entry
-      simpa only [List.mem_reverse] using htrace
-    · exact hsubstSubset entry hsubst
-  exact {
-    run := p.nextSplit.front_run
-    work_inHEImage := hheadWorkImage
-    subst_inHEImage := s.subst_inHEImage
-    seed_congruence := s.seed_congruence
-    length_eq := hlength
-    work_nil_of_left_nil := hworkNil
-    solutionTheory := by
-      intro valuation
-      simpa [hleft, hright, MettaEquationSatisfied, toLeaTTaAtom,
-        applyClassSolution, MettaAtomListsSatisfied] using
-          (p.headTheory valuation)
-    localTrace_subset := hheadTraceSubset
-    localAllowed_mono := hheadAllowed
-    result_subset_trace := hnextSubstSubset
-    seed_assignmentsSound := s.seed_assignmentsSound
-    seed_equalityBound := s.seed_equalityBound
-  }
-
-/-- Retarget the exposed expression equation to its original zipped child
-presentation while preserving the same outer prefix, residual fuel, work,
-and substitution.  This supplies the reusable projected input for arbitrary
-nested-expression recursion. -/
-def HEProjectedTailHeadResidualPackage.toProjectedNestedState
-    {trace : List (String × Metta.Atom)}
-    {allowed : List (String × String)}
-    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
-    {outerSubst : Metta.Subst}
-    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
-    {subst result : Metta.Subst} {left right : List Atom}
-    {seed : Bindings}
-    {s : HEProjectedCertifiedListResidualState trace allowed outerFuel
-      front outerSubst fuel work subst result left right seed}
-    {nextLeft : Atom} {leftRest : List Atom}
-    (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
-    {leftAtoms rightAtoms : List Atom}
-    (hleft : nextLeft = .expression leftAtoms)
-    (hright : p.nextRight = .expression rightAtoms) :
-    HEProjectedCertifiedListResidualState trace allowed outerFuel
-      front outerSubst fuel p.headWork subst p.nextSubst
-      leftAtoms rightAtoms seed := by
-  obtain ⟨frontConstraint, frontRest, hfront⟩ :=
-    s.front_decomposes
-  let nestedState := p.toCertifiedNestedListResidualState hleft hright
-  have htranslatedLength :
-      (toLeaTTaAtoms leftAtoms).length =
-        (toLeaTTaAtoms rightAtoms).length := by
-    simpa [nestedState, length_toLeaTTaAtoms] using
-      nestedState.length_eq
-  have hdecompose := decomposeAll_expression_eq_zip
-    (toLeaTTaAtoms leftAtoms) (toLeaTTaAtoms rightAtoms)
-      htranslatedLength
-  have hprojection : UnifyRoundsPrefixSplit outerFuel front
-      (List.zip (toLeaTTaAtoms leftAtoms)
-        (toLeaTTaAtoms rightAtoms)) outerSubst
-      fuel p.headWork subst := by
-    apply p.headProjection.suffix_congr_of_front_cons hfront
-    simpa [hleft, hright, toLeaTTaAtom] using hdecompose.symm
-  have hleftTranslation := congrArg toLeaTTaAtoms p.left_eq
-  have hrightTranslation := congrArg toLeaTTaAtoms p.right_eq
-  have hzipPresentation :
-      List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right) =
-        [(toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight)] ++
-          List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms p.rightRest) := by
-    calc
-      List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right) =
-          List.zip (toLeaTTaAtoms (nextLeft :: leftRest))
-            (toLeaTTaAtoms (p.nextRight :: p.rightRest)) :=
-        congrArg₂ List.zip hleftTranslation hrightTranslation
-      _ = [(toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight)] ++
-          List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms p.rightRest) := by
-        rfl
-  have hheadInOriginal :
-      (toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight) ∈
-        List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right) := by
-    rw [hzipPresentation]
-    simp
-  exact {
-    toHECertifiedListResidualState := nestedState
-    projection := hprojection
-    front_inHEImage := s.front_inHEImage
-    outerSubst_inHEImage := s.outerSubst_inHEImage
-    outerStateFresh := by
-      -- `hprojection.stateFresh` above proves the residual freshness; the
-      -- exact outer presentation is obtained directly from decomposition
-      -- equivalence and the original state's freshness.
-      intro key hkey hmem
-      apply s.outerStateFresh key hkey
-      simp only [mettaEquationVars, List.flatMap_append,
-        List.mem_append] at hmem ⊢
-      rcases hmem with hfrontMem | hchildrenMem
-      · exact Or.inl hfrontMem
-      · right
-        apply List.mem_flatMap.mpr
-        refine ⟨(toLeaTTaAtom nextLeft,
-          toLeaTTaAtom p.nextRight), hheadInOriginal, ?_⟩
-        have hexpressionVars :=
-          mem_expressionPair_vars_of_mem_mettaEquationVars_zip
-            hchildrenMem
-        simpa [hleft, hright, toLeaTTaAtom] using hexpressionVars
-    front_decomposes :=
-      ⟨frontConstraint, frontRest, hfront⟩
-  }
-
 /-- Solution-only nested-expression retargeting.  The transformed head work
 is the certified child-list state, with the same independent trace and
 equality certificates as the enclosing residual state. -/
-def HEProjectedTailHeadResidualSolutionPackage.toCertifiedNestedListResidualState
+theorem HEProjectedTailHeadResidualSolutionPackage.toCertifiedNestedListResidualState
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -29027,24 +26753,24 @@ def HEProjectedTailHeadResidualSolutionPackage.toCertifiedNestedListResidualStat
   obtain ⟨suffixConstraints, hsuffix⟩ :=
     p.headProjection.exists_decomposeAll_suffix_of_front_cons hfront
   have hdecomposeList : Metta.Unify.decomposeList
-      (toLeaTTaAtoms leftAtoms) (toLeaTTaAtoms rightAtoms) =
+      (encodeModelAtoms leftAtoms) (encodeModelAtoms rightAtoms) =
       some suffixConstraints := by
     cases hdecompose : Metta.Unify.decomposeList
-        (toLeaTTaAtoms leftAtoms) (toLeaTTaAtoms rightAtoms) with
+        (encodeModelAtoms leftAtoms) (encodeModelAtoms rightAtoms) with
     | none =>
-        simp [hleft, hright, toLeaTTaAtom,
+        simp [hleft, hright, encodeModelAtom,
           Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
           hdecompose] at hsuffix
     | some constraints =>
         have hconstraints : constraints = suffixConstraints := by
-          simpa [hleft, hright, toLeaTTaAtom,
+          simpa [hleft, hright, encodeModelAtom,
             Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
             hdecompose] using hsuffix
         subst suffixConstraints
         rfl
   have hlength : leftAtoms.length = rightAtoms.length := by
     have htranslated := length_eq_of_decomposeList_success hdecomposeList
-    simpa [length_toLeaTTaAtoms] using htranslated
+    simpa [length_encodeModelAtoms] using htranslated
   have hworkNil : leftAtoms = [] → p.headWork = [] := by
     intro hleftNil
     have hrightLength : rightAtoms.length = 0 := by
@@ -29052,9 +26778,9 @@ def HEProjectedTailHeadResidualSolutionPackage.toCertifiedNestedListResidualStat
     have hrightNil : rightAtoms = [] :=
       List.eq_nil_of_length_eq_zero hrightLength
     have hsuffixNil : Metta.Unify.decomposeAll
-        [(toLeaTTaAtom nextLeft,
-          toLeaTTaAtom p.nextRight)] = some [] := by
-      simp [hleft, hright, hleftNil, hrightNil, toLeaTTaAtom,
+        [(encodeModelAtom nextLeft,
+          encodeModelAtom p.nextRight)] = some [] := by
+      simp [hleft, hright, hleftNil, hrightNil, encodeModelAtom,
         Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
         Metta.Unify.decomposeList]
     exact p.headProjection.suffixWork_eq_nil_of_front_cons_of_suffix_nil
@@ -29147,7 +26873,7 @@ def HEProjectedTailHeadResidualSolutionPackage.toCertifiedNestedListResidualStat
     work_nil_of_left_nil := hworkNil
     solutionTheory := by
       intro valuation
-      simpa [hleft, hright, MettaEquationSatisfied, toLeaTTaAtom,
+      simpa [hleft, hright, MettaEquationSatisfied, encodeModelAtom,
         applyClassSolution, MettaAtomListsSatisfied] using
           (p.headTheory valuation)
     localTrace_subset := hheadTraceSubset
@@ -29158,7 +26884,7 @@ def HEProjectedTailHeadResidualSolutionPackage.toCertifiedNestedListResidualStat
   }
 
 /-- Projected form of the solution-only nested child state. -/
-def HEProjectedTailHeadResidualSolutionPackage.toProjectedNestedState
+theorem HEProjectedTailHeadResidualSolutionPackage.toProjectedNestedState
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -29180,38 +26906,38 @@ def HEProjectedTailHeadResidualSolutionPackage.toProjectedNestedState
     s.front_decomposes
   let nestedState := p.toCertifiedNestedListResidualState hleft hright
   have htranslatedLength :
-      (toLeaTTaAtoms leftAtoms).length =
-        (toLeaTTaAtoms rightAtoms).length := by
-    simpa [nestedState, length_toLeaTTaAtoms] using
+      (encodeModelAtoms leftAtoms).length =
+        (encodeModelAtoms rightAtoms).length := by
+    simpa [nestedState, length_encodeModelAtoms] using
       nestedState.length_eq
   have hdecompose := decomposeAll_expression_eq_zip
-    (toLeaTTaAtoms leftAtoms) (toLeaTTaAtoms rightAtoms)
+    (encodeModelAtoms leftAtoms) (encodeModelAtoms rightAtoms)
       htranslatedLength
   have hprojection : UnifyRoundsPrefixSplit outerFuel front
-      (List.zip (toLeaTTaAtoms leftAtoms)
-        (toLeaTTaAtoms rightAtoms)) outerSubst
+      (List.zip (encodeModelAtoms leftAtoms)
+        (encodeModelAtoms rightAtoms)) outerSubst
       fuel p.headWork subst := by
     apply p.headProjection.suffix_congr_of_front_cons hfront
-    simpa [hleft, hright, toLeaTTaAtom] using hdecompose.symm
-  have hleftTranslation := congrArg toLeaTTaAtoms p.left_eq
-  have hrightTranslation := congrArg toLeaTTaAtoms p.right_eq
+    simpa [hleft, hright, encodeModelAtom] using hdecompose.symm
+  have hleftTranslation := congrArg encodeModelAtoms p.left_eq
+  have hrightTranslation := congrArg encodeModelAtoms p.right_eq
   have hzipPresentation :
-      List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right) =
-        [(toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight)] ++
-          List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms p.rightRest) := by
+      List.zip (encodeModelAtoms left) (encodeModelAtoms right) =
+        [(encodeModelAtom nextLeft, encodeModelAtom p.nextRight)] ++
+          List.zip (encodeModelAtoms leftRest)
+            (encodeModelAtoms p.rightRest) := by
     calc
-      List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right) =
-          List.zip (toLeaTTaAtoms (nextLeft :: leftRest))
-            (toLeaTTaAtoms (p.nextRight :: p.rightRest)) :=
+      List.zip (encodeModelAtoms left) (encodeModelAtoms right) =
+          List.zip (encodeModelAtoms (nextLeft :: leftRest))
+            (encodeModelAtoms (p.nextRight :: p.rightRest)) :=
         congrArg₂ List.zip hleftTranslation hrightTranslation
-      _ = [(toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight)] ++
-          List.zip (toLeaTTaAtoms leftRest)
-            (toLeaTTaAtoms p.rightRest) := by
+      _ = [(encodeModelAtom nextLeft, encodeModelAtom p.nextRight)] ++
+          List.zip (encodeModelAtoms leftRest)
+            (encodeModelAtoms p.rightRest) := by
         rfl
   have hheadInOriginal :
-      (toLeaTTaAtom nextLeft, toLeaTTaAtom p.nextRight) ∈
-        List.zip (toLeaTTaAtoms left) (toLeaTTaAtoms right) := by
+      (encodeModelAtom nextLeft, encodeModelAtom p.nextRight) ∈
+        List.zip (encodeModelAtoms left) (encodeModelAtoms right) := by
     rw [hzipPresentation]
     simp
   exact {
@@ -29228,20 +26954,70 @@ def HEProjectedTailHeadResidualSolutionPackage.toProjectedNestedState
       · exact Or.inl hfrontMem
       · right
         apply List.mem_flatMap.mpr
-        refine ⟨(toLeaTTaAtom nextLeft,
-          toLeaTTaAtom p.nextRight), hheadInOriginal, ?_⟩
+        refine ⟨(encodeModelAtom nextLeft,
+          encodeModelAtom p.nextRight), hheadInOriginal, ?_⟩
         have hexpressionVars :=
           mem_expressionPair_vars_of_mem_mettaEquationVars_zip
             hchildrenMem
-        simpa [hleft, hright, toLeaTTaAtom] using hexpressionVars
+        simpa [hleft, hright, encodeModelAtom] using hexpressionVars
     front_decomposes :=
       ⟨frontConstraint, frontRest, hfront⟩
   }
 
+/-- When the exposed original head is an expression pair, its literal
+transformed head work is already the certified recursive state for the
+original child lists.  The preceding projected prefix remains the operational
+source of that work; only the equal decomposition of the expression equation
+and its zipped children is used. -/
+theorem HEProjectedTailHeadResidualPackage.toCertifiedNestedListResidualState
+    {trace : List (String × Metta.Atom)}
+    {allowed : List (String × String)}
+    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
+    {outerSubst : Metta.Subst}
+    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
+    {subst result : Metta.Subst} {left right : List Atom}
+    {seed : Bindings}
+    {s : HEProjectedCertifiedListResidualState trace allowed outerFuel
+      front outerSubst fuel work subst result left right seed}
+    {nextLeft : Atom} {leftRest : List Atom}
+    (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
+    {leftAtoms rightAtoms : List Atom}
+    (hleft : nextLeft = .expression leftAtoms)
+    (hright : p.nextRight = .expression rightAtoms) :
+    HECertifiedListResidualState trace allowed fuel p.headWork
+      subst p.nextSubst leftAtoms rightAtoms seed :=
+  certifyCongruentResidual (p.toSolutionPackage.toCertifiedNestedListResidualState hleft hright)
+    s.seed_congruence
+
+/-- Retarget the exposed expression equation to its original zipped child
+presentation while preserving the same outer prefix, residual fuel, work,
+and substitution.  This supplies the reusable projected input for arbitrary
+nested-expression recursion. -/
+theorem HEProjectedTailHeadResidualPackage.toProjectedNestedState
+    {trace : List (String × Metta.Atom)}
+    {allowed : List (String × String)}
+    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
+    {outerSubst : Metta.Subst}
+    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
+    {subst result : Metta.Subst} {left right : List Atom}
+    {seed : Bindings}
+    {s : HEProjectedCertifiedListResidualState trace allowed outerFuel
+      front outerSubst fuel work subst result left right seed}
+    {nextLeft : Atom} {leftRest : List Atom}
+    (p : HEProjectedTailHeadResidualPackage s nextLeft leftRest)
+    {leftAtoms rightAtoms : List Atom}
+    (hleft : nextLeft = .expression leftAtoms)
+    (hright : p.nextRight = .expression rightAtoms) :
+    HEProjectedCertifiedListResidualState trace allowed outerFuel
+      front outerSubst fuel p.headWork subst p.nextSubst
+      leftAtoms rightAtoms seed :=
+  certifyCongruentProjectedResidual
+    (p.toSolutionPackage.toProjectedNestedState hleft hright) s.seed_congruence
+
 /-- Consuming one original head transports raw structural-constraint
 coverage to the untouched sibling tail, in parallel with the exact projected
 Robinson state. -/
-def HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedTailState
+theorem HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedTailState
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -29257,8 +27033,8 @@ def HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedTailState
     (hhead : HELiveMatchMergeSolutionCertified trace allowed
       nextLeft p.nextRight seed p.nextSubst) :
     HEOriginalConstraintCoveredProjectedListState trace allowed outerFuel
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) outerSubst
+      (front ++ [(encodeModelAtom nextLeft,
+        encodeModelAtom p.nextRight)]) outerSubst
       p.nextRemainingFuel p.nextTailWork p.nextSubst result
       leftRest p.rightRest hhead.after := by
   have hcoverage : HEOriginalListConstraintCoverage trace
@@ -29266,8 +27042,8 @@ def HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedTailState
     simpa only [p.left_eq, p.right_eq] using covered.originalCoverage
   have hsuccess : ∃ constraints,
       Metta.Unify.decomposeList
-        (toLeaTTaAtoms (nextLeft :: leftRest))
-        (toLeaTTaAtoms (p.nextRight :: p.rightRest)) =
+        (encodeModelAtoms (nextLeft :: leftRest))
+        (encodeModelAtoms (p.nextRight :: p.rightRest)) =
           some constraints := by
     simpa only [p.left_eq, p.right_eq] using
       covered.state.exists_originalConstraints
@@ -29279,7 +27055,7 @@ def HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedTailState
 /-- Core residual variant of covered sibling transport.  Standalone child
 assignment provenance is unnecessary; the post-merge accumulator certificate
 is the one carried to the next sibling. -/
-def HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedTailStateCore
+theorem HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedTailStateCore
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -29295,8 +27071,8 @@ def HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedTailStateCore
     (hhead : HELiveMatchMergeCoreResidualCertified trace allowed
       nextLeft p.nextRight seed p.nextSubst) :
     HEOriginalConstraintCoveredProjectedListState trace allowed outerFuel
-      (front ++ [(toLeaTTaAtom nextLeft,
-        toLeaTTaAtom p.nextRight)]) outerSubst
+      (front ++ [(encodeModelAtom nextLeft,
+        encodeModelAtom p.nextRight)]) outerSubst
       p.nextRemainingFuel p.nextTailWork p.nextSubst result
       leftRest p.rightRest hhead.liveMerge.after := by
   have hcoverage : HEOriginalListConstraintCoverage trace
@@ -29304,8 +27080,8 @@ def HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedTailStateCore
     simpa only [p.left_eq, p.right_eq] using covered.originalCoverage
   have hsuccess : ∃ constraints,
       Metta.Unify.decomposeList
-        (toLeaTTaAtoms (nextLeft :: leftRest))
-        (toLeaTTaAtoms (p.nextRight :: p.rightRest)) =
+        (encodeModelAtoms (nextLeft :: leftRest))
+        (encodeModelAtoms (p.nextRight :: p.rightRest)) =
           some constraints := by
     simpa only [p.left_eq, p.right_eq] using
       covered.state.exists_originalConstraints
@@ -29316,7 +27092,7 @@ def HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedTailStateCore
 
 /-- Retargeting an expression head to its original child lists transports
 the same raw structural-constraint coverage into the nested projected state. -/
-def HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedNestedState
+theorem HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedNestedState
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -29342,8 +27118,8 @@ def HEProjectedTailHeadResidualSolutionPackage.toCoveredProjectedNestedState
       covered.originalCoverage
   have hsuccess : ∃ constraints,
       Metta.Unify.decomposeList
-        (toLeaTTaAtoms (.expression leftAtoms :: leftRest))
-        (toLeaTTaAtoms (.expression rightAtoms :: p.rightRest)) =
+        (encodeModelAtoms (.expression leftAtoms :: leftRest))
+        (encodeModelAtoms (.expression rightAtoms :: p.rightRest)) =
           some constraints := by
     simpa only [p.left_eq, p.right_eq, hleft, hright] using
       covered.state.exists_originalConstraints
@@ -29634,7 +27410,9 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_matchBindingEquatio
       (∀ key value, (key, value) ∈ assignments →
         DeclMatchSpec.Atom.isVarB value = false) →
       (∀ key value, (key, value) ∈ assignments →
-        (key, toLeaTTaAtom value) ∈ trace) →
+        ¬ AtomOccurs value key) →
+      (∀ key value, (key, value) ∈ assignments →
+        (key, encodeModelAtom value) ∈ trace) →
       (∀ left right, (left, right) ∈ equalities →
         (EqualityClosure.edgeGraph allowed).Reachable left right) →
       ∀ {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)}
@@ -29706,13 +27484,13 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_matchBindingEquatio
   intro assignments
   induction assignments with
   | nil =>
-      intro equalities _ _ hreach outerFuel front outerSubst fuel work subst
+      intro equalities _ _ _ hreach outerFuel front outerSubst fuel work subst
         result seed state
       simpa only [List.map_nil, List.nil_append] using
         equalityFold equalities hreach state
   | cons assignment rest ih =>
       rcases assignment with ⟨key, value⟩
-      intro equalities hnonvar htrace hreach outerFuel front outerSubst fuel
+      intro equalities hnonvar hoccurs htrace hreach outerFuel front outerSubst fuel
         work subst result seed state
       have state' : HEProjectedCertifiedListResidualSolutionState
           trace allowed outerFuel front outerSubst fuel work subst result
@@ -29739,6 +27517,7 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_matchBindingEquatio
         (List.cons.inj hcons).2.symm
       obtain ⟨headLive⟩ := hassignment head hright
         (hnonvar key value (by simp))
+        (hoccurs key value (by simp))
         (htrace key value (by simp))
       let tailState := head.toProjectedTailState headLive
       rw [hrightRest] at tailState
@@ -29749,11 +27528,13 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_matchBindingEquatio
         exact hnonvar restKey restValue (by simp [hmem])
       have hrestTrace : ∀ restKey restValue,
           (restKey, restValue) ∈ rest →
-            (restKey, toLeaTTaAtom restValue) ∈ trace := by
+            (restKey, encodeModelAtom restValue) ∈ trace := by
         intro restKey restValue hmem
         exact htrace restKey restValue (by simp [hmem])
       obtain ⟨tailMatch⟩ :=
-        ih equalities hrestNonvar hrestTrace hreach tailState
+        ih equalities hrestNonvar
+          (fun _ _ hmem => hoccurs _ _ (by simp [hmem]))
+          hrestTrace hreach tailState
       exact ⟨by
         simpa only [List.map_cons, List.cons_append, hright] using
           headLive.cons tailMatch⟩
@@ -29777,8 +27558,10 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_mergeRel_of_binding
     (hequality :
       HEProjectedEqualityHeadSolutionComplete trace allowed)
     (hnonvar : HEAssignmentsNonVariable right)
+    (hoccurs : ∀ key value, (key, value) ∈ right.assignments →
+      ¬ AtomOccurs value key)
     (htrace : ∀ key value, (key, value) ∈ right.assignments →
-      (key, toLeaTTaAtom value) ∈ trace)
+      (key, encodeModelAtom value) ∈ trace)
     (hallowed : ∀ leftKey rightKey,
       (leftKey, rightKey) ∈ right.equalities →
         (EqualityClosure.edgeGraph allowed).Reachable leftKey rightKey) :
@@ -29800,7 +27583,7 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_mergeRel_of_binding
     | symbol name | grounded name | expression name => rfl
   obtain ⟨hmatch⟩ := state'.exists_matchBindingEquations
     hassignment hequality right.assignments right.equalities
-      hvalues htrace hallowed
+      hvalues hoccurs htrace hallowed
   have hmerge : MergeRel seed right hmatch.out :=
     matchListAccRel_HEEquationAtoms_to_mergeRel hvalues (by
       simpa [HEEquationLeftAtoms, HEEquationRightAtoms] using
@@ -29829,8 +27612,10 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_mergeRel_of_innerCo
     (hequalityClass :
       HEProjectedEqualityClassConflictInnerComplete trace allowed)
     (hnonvar : HEAssignmentsNonVariable right)
+    (hoccurs : ∀ key value, (key, value) ∈ right.assignments →
+      ¬ AtomOccurs value key)
     (htrace : ∀ key value, (key, value) ∈ right.assignments →
-      (key, toLeaTTaAtom value) ∈ trace)
+      (key, encodeModelAtom value) ∈ trace)
     (hallowed : ∀ leftKey rightKey,
       (leftKey, rightKey) ∈ right.equalities →
         (EqualityClosure.edgeGraph allowed).Reachable leftKey rightKey) :
@@ -29849,6 +27634,7 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_mergeRel_of_innerCo
       (HEProjectedEqualityClassConflictSolutionComplete.of_inner
         hequalityClass)
   · exact hnonvar
+  · exact hoccurs
   · exact htrace
   · exact hallowed
 
@@ -30057,7 +27843,7 @@ theorem matchListTraceSound_bindingEquations_to_mergeRel
             | varVar =>
                 simp [DeclMatchSpec.Atom.isVarB] at hvalueNonvar
             | varNonVar => rfl
-            | nonVarVar hleft =>
+            | nonVarVar hleft _ =>
                 simp [DeclMatchSpec.Atom.isVarB] at hleft
           subst matched
           obtain ⟨hadd, haddTrace⟩ :=
@@ -30124,7 +27910,7 @@ theorem matchListEqualityClosureBound_bindingEquations_to_mergeRel
             | varVar =>
                 simp [DeclMatchSpec.Atom.isVarB] at hvalueNonvar
             | varNonVar => rfl
-            | nonVarVar hleft =>
+            | nonVarVar hleft _ =>
                 simp [DeclMatchSpec.Atom.isVarB] at hleft
           subst matched
           obtain ⟨hadd, haddBound⟩ :=
@@ -30269,8 +28055,10 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_liveMerge_of_bindin
     (hequality :
       HEProjectedEqualityHeadSolutionComplete trace allowed)
     (hnonvar : HEAssignmentsNonVariable right)
+    (hoccurs : ∀ key value, (key, value) ∈ right.assignments →
+      ¬ AtomOccurs value key)
     (htrace : ∀ key value, (key, value) ∈ right.assignments →
-      (key, toLeaTTaAtom value) ∈ trace)
+      (key, encodeModelAtom value) ∈ trace)
     (hallowed : ∀ leftKey rightKey,
       (leftKey, rightKey) ∈ right.equalities →
         (EqualityClosure.edgeGraph allowed).Reachable leftKey rightKey) :
@@ -30291,7 +28079,7 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_liveMerge_of_bindin
     | symbol name | grounded name | expression name => rfl
   obtain ⟨hmatch⟩ := state'.exists_matchBindingEquations
     hassignment hequality right.assignments right.equalities
-      hvalues htrace hallowed
+      hvalues hoccurs htrace hallowed
   have hmatch' : HEMatchListAccSolutionCertified trace allowed
       (HEEquationLeftAtoms right) (HEEquationRightAtoms right)
       seed result := by
@@ -30319,8 +28107,10 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_liveMerge_of_innerC
     (hequalityClass :
       HEProjectedEqualityClassConflictInnerComplete trace allowed)
     (hnonvar : HEAssignmentsNonVariable right)
+    (hoccurs : ∀ key value, (key, value) ∈ right.assignments →
+      ¬ AtomOccurs value key)
     (htrace : ∀ key value, (key, value) ∈ right.assignments →
-      (key, toLeaTTaAtom value) ∈ trace)
+      (key, encodeModelAtom value) ∈ trace)
     (hallowed : ∀ leftKey rightKey,
       (leftKey, rightKey) ∈ right.equalities →
         (EqualityClosure.edgeGraph allowed).Reachable leftKey rightKey) :
@@ -30338,6 +28128,7 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_liveMerge_of_innerC
       (HEProjectedEqualityClassConflictSolutionComplete.of_inner
         hequalityClass)
   · exact hnonvar
+  · exact hoccurs
   · exact htrace
   · exact hallowed
 
@@ -30363,8 +28154,10 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_liveMerge_of_operat
     (hequalityClass :
       HEProjectedEqualityClassConflictOperationalInnerComplete trace allowed)
     (hnonvar : HEAssignmentsNonVariable right)
+    (hoccurs : ∀ key value, (key, value) ∈ right.assignments →
+      ¬ AtomOccurs value key)
     (htrace : ∀ key value, (key, value) ∈ right.assignments →
-      (key, toLeaTTaAtom value) ∈ trace)
+      (key, encodeModelAtom value) ∈ trace)
     (hallowed : ∀ leftKey rightKey,
       (leftKey, rightKey) ∈ right.equalities →
         (EqualityClosure.edgeGraph allowed).Reachable leftKey rightKey) :
@@ -30382,8 +28175,31 @@ theorem HEProjectedCertifiedListResidualSolutionState.exists_liveMerge_of_operat
       (HEProjectedEqualityClassConflictSolutionComplete.of_operational_inner
         hequalityClass)
   · exact hnonvar
+  · exact hoccurs
   · exact htrace
   · exact hallowed
+
+/-- A successful joint equation run supplies the local occurrence guard for
+every assignment in its right input; arbitrary raw inputs need not have it. -/
+theorem not_atomOccurs_rightAssignment_of_jointRun
+    {fuel : Nat} {seed right : Bindings} {result : Metta.Subst}
+    (hrun : Metta.Unify.unifyRounds fuel
+      (HEEquations seed ++ HEEquations right) [] = some result)
+    (hnonvar : HEAssignmentsNonVariable right) :
+    ∀ key value, (key, value) ∈ right.assignments →
+      ¬ AtomOccurs value key := by
+  obtain ⟨valuation, hequations⟩ :=
+    exists_unifyRounds_equations_satisfied_empty (by
+      intro equation hmem
+      rcases List.mem_append.mp hmem with hseed | hright
+      · exact HEEquations_inHEImage seed equation hseed
+      · exact HEEquations_inHEImage right equation hright) hrun
+  have hright : HEBindingSatisfied valuation right :=
+    (HEEquations_satisfied_iff valuation right).mp
+      (fun equation hmem => hequations equation (List.mem_append_right _ hmem))
+  have hloop := heSemanticLoopFree_of_satisfied_nonvariable hright
+    (fun {key target} => hnonvar key target)
+  exact fun _ _ hmem => hloop.not_atomOccurs_of_assignment hmem
 
 /-- Canonical certificate-preserving joint-run bridge for one nonempty live
 merge.  The Robinson run initializes the exact projected residual state; all
@@ -30427,7 +28243,7 @@ theorem exists_HELiveMergeSolutionCertified_jointTrace_of_innerConflicts
       hseedNonvar hassignment hvalueNonvar
   apply state.exists_liveMerge_of_innerConflicts
       hassignmentConflict hassignmentReconcile hequalityPair hequalityClass
-      hnonvar
+      hnonvar (not_atomOccurs_rightAssignment_of_jointRun hrun hnonvar)
   · intro assignmentKey assignmentValue hmem
     apply List.mem_append_left
       (unificationEliminationTrace outerFuel
@@ -30494,7 +28310,7 @@ theorem exists_HELiveMergeSolutionCertified_jointTrace_of_operationalInnerConfli
       hseedNonvar hassignment hvalueNonvar
   apply state.exists_liveMerge_of_operationalInnerConflicts
       hassignmentConflict hassignmentReconcile hequalityPair hequalityClass
-      hnonvar
+      hnonvar (not_atomOccurs_rightAssignment_of_jointRun hrun hnonvar)
   · intro assignmentKey assignmentValue hmem
     apply List.mem_append_left
       (unificationEliminationTrace outerFuel
@@ -30698,28 +28514,51 @@ structure HEExpressionLeafResidualPackage
     (h : HEExpressionResidualFrontier fuel left right result) where
   prefixMatch : HEMatchListAccCongruentCertified
     (unificationEliminationTrace fuel
-      ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-        List.zip (toLeaTTaAtoms h.leftTail)
-          (toLeaTTaAtoms h.rightTail)))
+      ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+        List.zip (encodeModelAtoms h.leftTail)
+          (encodeModelAtoms h.rightTail)))
     (eliminationTraceAliases
       (unificationEliminationTrace fuel
-        ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-          List.zip (toLeaTTaAtoms h.leftTail)
-            (toLeaTTaAtoms h.rightTail))))
+        ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+          List.zip (encodeModelAtoms h.leftTail)
+            (encodeModelAtoms h.rightTail))))
     (h.common ++ [h.leftHead]) (h.common ++ [h.rightHead])
     Bindings.empty h.childSubst
   tailState : HECertifiedListResidualState
     (unificationEliminationTrace fuel
-      ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-        List.zip (toLeaTTaAtoms h.leftTail)
-          (toLeaTTaAtoms h.rightTail)))
+      ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+        List.zip (encodeModelAtoms h.leftTail)
+          (encodeModelAtoms h.rightTail)))
     (eliminationTraceAliases
       (unificationEliminationTrace fuel
-        ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-          List.zip (toLeaTTaAtoms h.leftTail)
-            (toLeaTTaAtoms h.rightTail))))
+        ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+          List.zip (encodeModelAtoms h.leftTail)
+            (encodeModelAtoms h.rightTail))))
     h.remainingFuel h.tailWork h.childSubst result
     h.leftTail h.rightTail prefixMatch.out
+
+/-- The successful enclosing Robinson run supplies a model of its final
+substitution, including every retained elimination constraint. -/
+theorem HEExpressionResidualFrontier.exists_result_satisfied
+    {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
+    (h : HEExpressionResidualFrontier fuel left right result) :
+    ∃ valuation : String → Metta.Atom,
+      MettaConstraintsSatisfied valuation result := by
+  let equations := [(encodeModelAtom (.expression left),
+    encodeModelAtom (.expression right))]
+  let trace := unificationEliminationTrace fuel equations
+  have hfresh : UnifyStateFresh equations [] := by
+    simp [UnifyStateFresh, mettaSubstKeys]
+  have htriangular := unificationEliminationTrace_triangular_of_success
+    hfresh h.top_run
+  have hsat := eliminationTraceValuation_satisfies trace htriangular
+    (fun key value hmem =>
+      unificationEliminationTrace_key_not_mem_value_vars _ _ key value hmem)
+  refine ⟨eliminationTraceValuation trace, ?_⟩
+  have hresult := unifyRounds_result_eq_eliminationTrace_reverse_append
+    hfresh h.top_run
+  rw [hresult]
+  simpa only [List.append_nil, mettaConstraintsSatisfied_reverse] using hsat
 
 /-- Close an expression frontier once its original common-plus-head prefix
 and residual tail have both been constructed.  This is the package-level
@@ -30758,7 +28597,17 @@ noncomputable def HEExpressionResidualFrontier.closePrefixAndTail
       _ = right := h.right_eq.symm
   let hfull' := hfull.reindexLists
     hleftPresentation hrightPresentation
-  exact hfull'.toExpression
+  have hloop : SemanticLoopFree hfull'.out := by
+    obtain ⟨valuation, hresult⟩ := h.exists_result_satisfied
+    have hsat : HEBindingSatisfied valuation hfull'.out :=
+      (hfull'.congruence.semantic.solutions valuation).mpr
+        ((leaOfSubst_solution_iff valuation result).mpr hresult)
+    apply heSemanticLoopFree_of_satisfied_nonvariable hsat
+    intro key target hmem
+    have hnonvar := DeclMatchSpec.matchListRel_assignmentValue_isVarB_false
+      hfull'.matchRel hmem
+    simp [DeclMatchSpec.Atom.isVarB] at hnonvar
+  exact hfull'.toExpression hloop
 
 /-- Close an expression frontier at the weakest invariant needed by the
 recursive kernel: an original certified prefix, final assignment provenance,
@@ -30796,7 +28645,17 @@ noncomputable def HEExpressionResidualFrontier.closeSolutionPrefixAndTail
       _ = right := h.right_eq.symm
   let hfull' := hfull.reindexLists
     hleftPresentation hrightPresentation
-  exact hfull'.toExpression
+  have hloop : SemanticLoopFree hfull'.out := by
+    obtain ⟨valuation, hresult⟩ := h.exists_result_satisfied
+    have hsat : HEBindingSatisfied valuation hfull'.out :=
+      (hfull'.solutions valuation).mpr
+        ((leaOfSubst_solution_iff valuation result).mpr hresult)
+    apply heSemanticLoopFree_of_satisfied_nonvariable hsat
+    intro key target hmem
+    have hnonvar := DeclMatchSpec.matchListRel_assignmentValue_isVarB_false
+      hfull'.matchRel hmem
+    simp [DeclMatchSpec.Atom.isVarB] at hnonvar
+  exact hfull'.toExpression hloop
 
 /-- The leaf package closes immediately after the residual list kernel
 returns its tail. -/
@@ -31113,8 +28972,8 @@ theorem HEExpressionResidualFrontier.exists_residual_satisfied_of_congruentSeed
         HEBindingSatisfied valuation seed := by
   obtain ⟨valuation, htop⟩ :=
     exists_unifyRounds_equations_satisfied_empty
-      (equations := [(toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right))])
+      (equations := [(encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right))])
       (by
         intro equation hmem
         simp only [List.mem_singleton] at hmem
@@ -31123,21 +28982,21 @@ theorem HEExpressionResidualFrontier.exists_residual_satisfied_of_congruentSeed
           LeaAtomInHEImage.translation (.expression right)⟩)
       h.top_run
   have hequation := htop
-    (toLeaTTaAtom (.expression left),
-      toLeaTTaAtom (.expression right)) (by simp)
+    (encodeModelAtom (.expression left),
+      encodeModelAtom (.expression right)) (by simp)
   have hfull : MettaAtomListsSatisfied valuation
-      (toLeaTTaAtoms left) (toLeaTTaAtoms right) := by
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+      (encodeModelAtoms left) (encodeModelAtoms right) := by
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution, MettaAtomListsSatisfied] using hequation
   have hfull' : MettaAtomListsSatisfied valuation
-      (toLeaTTaAtoms (h.common ++ h.leftHead :: h.leftTail))
-      (toLeaTTaAtoms (h.common ++ h.rightHead :: h.rightTail)) := by
+      (encodeModelAtoms (h.common ++ h.leftHead :: h.leftTail))
+      (encodeModelAtoms (h.common ++ h.rightHead :: h.rightTail)) := by
     rw [← h.left_eq, ← h.right_eq]
     exact hfull
   have hsuffix : MettaAtomListsSatisfied valuation
-      (toLeaTTaAtoms (h.leftHead :: h.leftTail))
-      (toLeaTTaAtoms (h.rightHead :: h.rightTail)) := by
-    rw [toLeaTTaAtoms_append, toLeaTTaAtoms_append] at hfull'
+      (encodeModelAtoms (h.leftHead :: h.leftTail))
+      (encodeModelAtoms (h.rightHead :: h.rightTail)) := by
+    rw [encodeModelAtoms_append, encodeModelAtoms_append] at hfull'
     unfold MettaAtomListsSatisfied at hfull' ⊢
     simp only [List.map_append] at hfull'
     exact List.append_cancel_left hfull'
@@ -31153,21 +29012,21 @@ theorem HEExpressionResidualFrontier.exists_leafPrefix_assignmentsSound
     (hleaf : ¬ BothExpressions h.leftHead h.rightHead) :
     ∃ certified : HEMatchListAccCongruentCertified
         (unificationEliminationTrace fuel
-          ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-            List.zip (toLeaTTaAtoms h.leftTail)
-              (toLeaTTaAtoms h.rightTail)))
+          ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+            List.zip (encodeModelAtoms h.leftTail)
+              (encodeModelAtoms h.rightTail)))
         (eliminationTraceAliases
           (unificationEliminationTrace fuel
-            ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-              List.zip (toLeaTTaAtoms h.leftTail)
-                (toLeaTTaAtoms h.rightTail))))
+            ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+              List.zip (encodeModelAtoms h.leftTail)
+                (encodeModelAtoms h.rightTail))))
         (h.common ++ [h.leftHead]) (h.common ++ [h.rightHead])
         Bindings.empty h.childSubst,
       LeaEliminationTraceAssignmentsSound certified.out
         (unificationEliminationTrace fuel
-          ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-            List.zip (toLeaTTaAtoms h.leftTail)
-              (toLeaTTaAtoms h.rightTail))) := by
+          ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+            List.zip (encodeModelAtoms h.leftTail)
+              (encodeModelAtoms h.rightTail))) := by
   rcases h.divergenceFrontier with hexpressions | hcertified
   · exact (hleaf hexpressions).elim
   · obtain ⟨certified⟩ := hcertified
@@ -31199,8 +29058,8 @@ theorem exists_expressionResidualFrontier_of_unifyRounds
     {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
     (hne : left ≠ right)
     (hrun : Metta.Unify.unifyRounds fuel
-      [(toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right))] [] = some result) :
+      [(encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right))] [] = some result) :
     Nonempty (HEExpressionResidualFrontier fuel left right result) := by
   obtain ⟨common, leftHead, leftTail, rightHead, rightTail,
       remainingFuel, tailWork, childSubst,
@@ -31238,9 +29097,9 @@ theorem exists_expressionResidualFrontier_of_unifyRounds
     obtain ⟨hlocal⟩ :=
       exists_leafMatchCertified_of_prefixSplit hsplit hexpressions
     let reducedTrace := unificationEliminationTrace fuel
-      ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-        List.zip (toLeaTTaAtoms leftTail)
-          (toLeaTTaAtoms rightTail))
+      ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+        List.zip (encodeModelAtoms leftTail)
+          (encodeModelAtoms rightTail))
     have hlocal' : HEMatchCertified reducedTrace
         (eliminationTraceAliases reducedTrace) leftHead rightHead := by
       simpa only [reducedTrace] using hlocal
@@ -31275,8 +29134,8 @@ theorem HEExpressionResidualFrontier.exists_nestedHeadFrontier
     apply h.head_ne
     rw [hleft, hright, heq]
   have hrun : Metta.Unify.unifyRounds fuel
-      [(toLeaTTaAtom (.expression leftAtoms),
-        toLeaTTaAtom (.expression rightAtoms))] [] =
+      [(encodeModelAtom (.expression leftAtoms),
+        encodeModelAtom (.expression rightAtoms))] [] =
       some h.childSubst := by
     simpa [hleft, hright] using h.residualSplit.front_run
   obtain ⟨nested⟩ :=
@@ -31299,18 +29158,18 @@ theorem HEExpressionResidualFrontier.nestedResidualTrace_subset
     ∀ entry ∈ nested.residualTrace, entry ∈ h.residualTrace := by
   intro entry hentry
   have hhead : entry ∈ unificationEliminationTrace fuel
-      [(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] := by
+      [(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] := by
     change entry ∈ unificationEliminationTrace fuel
-      ([(toLeaTTaAtom nested.leftHead,
-          toLeaTTaAtom nested.rightHead)] ++
-        List.zip (toLeaTTaAtoms nested.leftTail)
-          (toLeaTTaAtoms nested.rightTail)) at hentry
+      ([(encodeModelAtom nested.leftHead,
+          encodeModelAtom nested.rightHead)] ++
+        List.zip (encodeModelAtoms nested.leftTail)
+          (encodeModelAtoms nested.rightTail)) at hentry
     rw [← nested.topTrace_eq_reducedTrace] at hentry
     simpa only [hleft, hright] using hentry
   change entry ∈ unificationEliminationTrace fuel
-    ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-      List.zip (toLeaTTaAtoms h.leftTail)
-        (toLeaTTaAtoms h.rightTail))
+    ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+      List.zip (encodeModelAtoms h.leftTail)
+        (encodeModelAtoms h.rightTail))
   rw [h.residualSplit.trace_append]
   exact List.mem_append_left _ hhead
 
@@ -31361,11 +29220,11 @@ theorem HEExpressionResidualFrontier.nestedCertificateTrace_subset
   · have hheadCoverage :=
       h.originalConstraintCoverage.head h.exists_originalConstraints
     have hnestedFull : Metta.Unify.decomposeList
-        (toLeaTTaAtoms leftAtoms) (toLeaTTaAtoms rightAtoms) =
+        (encodeModelAtoms leftAtoms) (encodeModelAtoms rightAtoms) =
           some nested.originalConstraints :=
       nested.decomposeList_top_eq_originalConstraints
     apply hheadCoverage nested.originalConstraints
-    · simpa [hleft, hright, toLeaTTaAtom,
+    · simpa [hleft, hright, encodeModelAtom,
         Metta.Unify.decomposeEq] using hnestedFull
     · exact horiginal
   · apply h.residualTrace_subset_certificateTrace entry
@@ -31715,25 +29574,25 @@ structure HESatisfiedExpressionResidualFrontier
   tail_length : leftTail.length = rightTail.length
   top_run : Metta.Unify.unifyRounds
       (translatedExpressionEquationFuel left right)
-      [(toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right))] [] = some result
+      [(encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right))] [] = some result
   residualSplit : UnifyRoundsPrefixSplit
       (translatedExpressionEquationFuel left right)
-      [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)]
-      (List.zip (toLeaTTaAtoms leftTail)
-        (toLeaTTaAtoms rightTail)) []
+      [(encodeModelAtom leftHead, encodeModelAtom rightHead)]
+      (List.zip (encodeModelAtoms leftTail)
+        (encodeModelAtoms rightTail)) []
       remainingFuel tailWork childSubst
   continue_run : Metta.Unify.unifyRounds remainingFuel tailWork childSubst =
     some result
   fuel_lt : remainingFuel < translatedExpressionEquationFuel left right
   trace_eq : unificationEliminationTrace
       (translatedExpressionEquationFuel left right)
-      ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-        List.zip (toLeaTTaAtoms leftTail)
-          (toLeaTTaAtoms rightTail)) =
+      ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+        List.zip (encodeModelAtoms leftTail)
+          (encodeModelAtoms rightTail)) =
     unificationEliminationTrace
         (translatedExpressionEquationFuel left right)
-        [(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
+        [(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
       unificationEliminationTrace remainingFuel tailWork
   tailWork_inHEImage : LeaEquationsInHEImage tailWork
   childSubst_inHEImage : LeaSubstInHEImage childSubst
@@ -31742,15 +29601,15 @@ structure HESatisfiedExpressionResidualFrontier
       Nonempty (HEMatchListAccCongruentCertified
         (unificationEliminationTrace
           (translatedExpressionEquationFuel left right)
-          ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-            List.zip (toLeaTTaAtoms leftTail)
-              (toLeaTTaAtoms rightTail)))
+          ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+            List.zip (encodeModelAtoms leftTail)
+              (encodeModelAtoms rightTail)))
         (eliminationTraceAliases
           (unificationEliminationTrace
             (translatedExpressionEquationFuel left right)
-            ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-              List.zip (toLeaTTaAtoms leftTail)
-                (toLeaTTaAtoms rightTail))))
+            ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+              List.zip (encodeModelAtoms leftTail)
+                (encodeModelAtoms rightTail))))
         (common ++ [leftHead]) (common ++ [rightHead]) Bindings.empty
         childSubst)
 
@@ -31796,27 +29655,27 @@ theorem HESatisfiedExpressionResidualFrontier.result_solution_iff
     (valuation : String → Metta.Atom) :
     LeaBindingSatisfied valuation (Metta.Bindings.ofSubst h.result) ↔
       MettaEquationSatisfied valuation
-        (toLeaTTaAtom (.expression left),
-          toLeaTTaAtom (.expression right)) := by
+        (encodeModelAtom (.expression left),
+          encodeModelAtom (.expression right)) := by
   calc
     LeaBindingSatisfied valuation (Metta.Bindings.ofSubst h.result) ↔
         MettaConstraintsSatisfied valuation h.result :=
       leaOfSubst_solution_iff valuation h.result
     _ ↔ MettaEquationsSatisfied valuation
-          [(toLeaTTaAtom (.expression left),
-            toLeaTTaAtom (.expression right))] ∧
+          [(encodeModelAtom (.expression left),
+            encodeModelAtom (.expression right))] ∧
           MettaConstraintsSatisfied valuation [] :=
       unifyRounds_solution_iff valuation
         (by
           intro equation hmem
           simp only [List.mem_singleton] at hmem
           subst equation
-          exact ⟨toLeaTTaAtom_noFloat (.expression left),
-            toLeaTTaAtom_noFloat (.expression right)⟩)
+          exact ⟨encodeModelAtom_noFloat (.expression left),
+            encodeModelAtom_noFloat (.expression right)⟩)
         (by simp [UnifyStateFresh, mettaSubstKeys]) h.top_run
     _ ↔ MettaEquationSatisfied valuation
-          (toLeaTTaAtom (.expression left),
-            toLeaTTaAtom (.expression right)) := by
+          (encodeModelAtom (.expression left),
+            encodeModelAtom (.expression right)) := by
       simp [MettaEquationsSatisfied, MettaConstraintsSatisfied]
 
 /-- Every entry of the local result occurs in the exact elimination trace of
@@ -31828,13 +29687,13 @@ theorem HESatisfiedExpressionResidualFrontier.result_subset_localTrace
     ∀ entry ∈ h.result,
       entry ∈ unificationEliminationTrace
         (translatedExpressionEquationFuel left right)
-        [(toLeaTTaAtom (.expression left),
-          toLeaTTaAtom (.expression right))] := by
+        [(encodeModelAtom (.expression left),
+          encodeModelAtom (.expression right))] := by
   have hresultEq :=
     unifyRounds_result_eq_eliminationTrace_reverse_append
       (equations :=
-        [(toLeaTTaAtom (.expression left),
-          toLeaTTaAtom (.expression right))])
+        [(encodeModelAtom (.expression left),
+          encodeModelAtom (.expression right))])
       (subst := [])
       (by simp [UnifyStateFresh, mettaSubstKeys]) h.top_run
   intro entry hentry
@@ -31850,8 +29709,8 @@ theorem HESatisfiedExpressionResidualFrontier.result_inHEImage
     LeaSubstInHEImage h.result := by
   apply unifyRounds_result_inHEImage
     (equations :=
-      [(toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right))])
+      [(encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right))])
     (subst := [])
   · intro equation hmem
     simp only [List.mem_singleton] at hmem
@@ -31873,14 +29732,14 @@ theorem HESatisfiedExpressionResidualFrontier.childSubst_subset_trace
     ∀ entry ∈ h.childSubst,
       entry ∈ unificationEliminationTrace
         (translatedExpressionEquationFuel left right)
-        ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-          List.zip (toLeaTTaAtoms h.leftTail)
-            (toLeaTTaAtoms h.rightTail)) := by
+        ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+          List.zip (encodeModelAtoms h.leftTail)
+            (encodeModelAtoms h.rightTail)) := by
   have hresultEq : h.childSubst =
       (unificationEliminationTrace
         (translatedExpressionEquationFuel left right)
-        [(toLeaTTaAtom h.leftHead,
-          toLeaTTaAtom h.rightHead)]).reverse := by
+        [(encodeModelAtom h.leftHead,
+          encodeModelAtom h.rightHead)]).reverse := by
     simpa using
       (unifyRounds_result_eq_eliminationTrace_reverse_append
         (by simp [UnifyStateFresh, mettaSubstKeys])
@@ -31888,8 +29747,8 @@ theorem HESatisfiedExpressionResidualFrontier.childSubst_subset_trace
   intro entry hentry
   have hfront : entry ∈ unificationEliminationTrace
       (translatedExpressionEquationFuel left right)
-      [(toLeaTTaAtom h.leftHead,
-        toLeaTTaAtom h.rightHead)] := by
+      [(encodeModelAtom h.leftHead,
+        encodeModelAtom h.rightHead)] := by
     rw [hresultEq] at hentry
     simpa using hentry
   rw [h.residualSplit.trace_append]
@@ -31906,23 +29765,23 @@ theorem HESatisfiedExpressionResidualFrontier.exists_leafPrefix_assignmentsSound
     ∃ certified : HEMatchListAccCongruentCertified
         (unificationEliminationTrace
           (translatedExpressionEquationFuel left right)
-          ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-            List.zip (toLeaTTaAtoms h.leftTail)
-              (toLeaTTaAtoms h.rightTail)))
+          ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+            List.zip (encodeModelAtoms h.leftTail)
+              (encodeModelAtoms h.rightTail)))
         (eliminationTraceAliases
           (unificationEliminationTrace
             (translatedExpressionEquationFuel left right)
-            ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-              List.zip (toLeaTTaAtoms h.leftTail)
-                (toLeaTTaAtoms h.rightTail))))
+            ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+              List.zip (encodeModelAtoms h.leftTail)
+                (encodeModelAtoms h.rightTail))))
         (h.common ++ [h.leftHead]) (h.common ++ [h.rightHead])
         Bindings.empty h.childSubst,
       LeaEliminationTraceAssignmentsSound certified.out
         (unificationEliminationTrace
           (translatedExpressionEquationFuel left right)
-          ([(toLeaTTaAtom h.leftHead, toLeaTTaAtom h.rightHead)] ++
-            List.zip (toLeaTTaAtoms h.leftTail)
-              (toLeaTTaAtoms h.rightTail))) := by
+          ([(encodeModelAtom h.leftHead, encodeModelAtom h.rightHead)] ++
+            List.zip (encodeModelAtoms h.leftTail)
+              (encodeModelAtoms h.rightTail))) := by
   rcases h.divergenceFrontier with hexpressions | hcertified
   · exact (hleaf hexpressions).elim
   · obtain ⟨certified⟩ := hcertified
@@ -31937,13 +29796,13 @@ while a nested expression head remains the recursive alternative. -/
 theorem exists_satisfiedExpressionResidualFrontier
     {valuation : String → Metta.Atom} {left right : List Atom}
     (hsatisfied : MettaEquationSatisfied valuation
-      (toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right)))
+      (encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right)))
     (hne : left ≠ right) :
     Nonempty (HESatisfiedExpressionResidualFrontier left right) := by
   let equations : List (Metta.Atom × Metta.Atom) :=
-    [(toLeaTTaAtom (.expression left),
-      toLeaTTaAtom (.expression right))]
+    [(encodeModelAtom (.expression left),
+      encodeModelAtom (.expression right))]
   obtain ⟨result, hrun⟩ :=
     exists_unifyRounds_equationFuel_of_satisfied
       (valuation := valuation) equations
@@ -31951,8 +29810,8 @@ theorem exists_satisfiedExpressionResidualFrontier
         intro equation hmem
         simp only [equations, List.mem_singleton] at hmem
         subst equation
-        exact ⟨toLeaTTaAtom_noFloat (.expression left),
-          toLeaTTaAtom_noFloat (.expression right)⟩)
+        exact ⟨encodeModelAtom_noFloat (.expression left),
+          encodeModelAtom_noFloat (.expression right)⟩)
       (by
         intro equation hmem
         simp only [equations, List.mem_singleton] at hmem
@@ -31960,8 +29819,8 @@ theorem exists_satisfiedExpressionResidualFrontier
         exact hsatisfied)
   have hrun' : Metta.Unify.unifyRounds
       (translatedExpressionEquationFuel left right)
-      [(toLeaTTaAtom (.expression left),
-        toLeaTTaAtom (.expression right))] [] = some result := by
+      [(encodeModelAtom (.expression left),
+        encodeModelAtom (.expression right))] [] = some result := by
     simpa [translatedExpressionEquationFuel, equations] using hrun
   obtain ⟨common, leftHead, leftTail, rightHead, rightTail,
       remainingFuel, tailWork, childSubst,
@@ -32001,9 +29860,9 @@ theorem exists_satisfiedExpressionResidualFrontier
       exists_leafMatchCertified_of_prefixSplit hsplit hexpressions
     let reducedTrace := unificationEliminationTrace
       (translatedExpressionEquationFuel left right)
-      ([(toLeaTTaAtom leftHead, toLeaTTaAtom rightHead)] ++
-        List.zip (toLeaTTaAtoms leftTail)
-          (toLeaTTaAtoms rightTail))
+      ([(encodeModelAtom leftHead, encodeModelAtom rightHead)] ++
+        List.zip (encodeModelAtoms leftTail)
+          (encodeModelAtoms rightTail))
     have hlocal' : HEMatchCertified reducedTrace
         (eliminationTraceAliases reducedTrace) leftHead rightHead := by
       simpa only [reducedTrace] using hlocal
@@ -32017,38 +29876,6 @@ theorem exists_satisfiedExpressionResidualFrontier
       hcommon hsingleton
     exact ⟨by simpa only [reducedTrace] using hprefix⟩
 
-/-- An unequal non-variable value already carried by a satisfying HE class
-and any co-satisfied proposed value must form an expression/expression pair.
-This is the representation-free entry condition for the direct conflict
-branch: it uses the common valuation and the original HE leaf matcher only to
-exclude an impossible unequal leaf. -/
-theorem bothExpressions_of_ne_classValue_coSatisfied
-    {valuation : String → Metta.Atom} {before : Bindings}
-    {key : String} {first value : Atom} {rest : List Atom}
-    (hbinding : HEBindingSatisfied valuation before)
-    (hnonvar : HEAssignmentsNonVariable before)
-    (hclass : before.classValues key = first :: rest)
-    (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
-    (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value))
-    (hne : first ≠ value) :
-    BothExpressions first value := by
-  have hfirstMem : first ∈ before.classValues key := by
-    rw [hclass]
-    simp
-  have hfirstNonvar : DeclMatchSpec.Atom.isVarB first = false :=
-    hnonvar.isVarB_eq_false_of_classValue hfirstMem
-  have hfirstValue :=
-    hbinding.eq_applyClassSolution_of_mem_classValues hfirstMem
-  have hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom first, toLeaTTaAtom value) := by
-    exact hfirstValue.symm.trans hvalue
-  by_contra hleaf
-  obtain ⟨matched, fuel, hmatch⟩ :=
-    exists_matchAtoms_of_solution_leaf ⟨valuation, hequation⟩ hleaf
-  exact hne (matchAtoms_eq_of_nonvariable_leaf
-    hfirstNonvar hvalueNonvar hleaf hmatch)
-
 /-- Exact local Robinson frontier for the direct value-conflict pair selected
 by a satisfying live class.  The result retains the original HE atom order;
 it neither chooses a binding representative nor identifies the local
@@ -32061,7 +29888,7 @@ theorem exists_classValueConflict_satisfiedResidualFrontier
     (hclass : before.classValues key = first :: rest)
     (hvalueNonvar : DeclMatchSpec.Atom.isVarB value = false)
     (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value))
+      applyClassSolution valuation (encodeModelAtom value))
     (hne : first ≠ value) :
     ∃ left right,
       first = .expression left ∧
@@ -32122,7 +29949,7 @@ theorem exists_assignmentReconcile_satisfiedResidualFrontier
     (hbinding : HEBindingSatisfied valuation before)
     (hclass : before.classValues key = first :: rest)
     (hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value))
+      applyClassSolution valuation (encodeModelAtom value))
     (hinconsistent :
       Bindings.valuesConsistent (first :: rest) = false) :
     Nonempty (HESatisfiedExpressionResidualFrontier
@@ -32130,10 +29957,10 @@ theorem exists_assignmentReconcile_satisfiedResidualFrontier
   have hlists := classValues_reconcileList_satisfied
     hbinding hclass hvalue
   have hsatisfied : MettaEquationSatisfied valuation
-      (toLeaTTaAtom (.expression
+      (encodeModelAtom (.expression
         (List.replicate (rest.length + 1) first)),
-       toLeaTTaAtom (.expression (rest ++ [value]))) := by
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+       encodeModelAtom (.expression (rest ++ [value]))) := by
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution, MettaAtomListsSatisfied] using hlists
   have hne : List.replicate (rest.length + 1) first ≠
       rest ++ [value] := by
@@ -32161,9 +29988,9 @@ theorem exists_classReconcile_satisfiedResidualFrontier
       (List.replicate rest.length first) rest) := by
   have hlists := classValues_replicateTail_satisfied hbinding hclass
   have hsatisfied : MettaEquationSatisfied valuation
-      (toLeaTTaAtom (.expression (List.replicate rest.length first)),
-       toLeaTTaAtom (.expression rest)) := by
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+      (encodeModelAtom (.expression (List.replicate rest.length first)),
+       encodeModelAtom (.expression rest)) := by
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution, MettaAtomListsSatisfied] using hlists
   have hne : List.replicate rest.length first ≠ rest := by
     intro hequal
@@ -32202,7 +30029,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_assignmentConflict_sat
             leftAtoms rightAtoms) := by
   have hhead := p.headSatisfied_of_trace valuation htrace
   have hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value) := by
+      applyClassSolution valuation (encodeModelAtom value) := by
     have hequation := hhead.2
     rw [hright] at hequation
     simpa [MettaEquationSatisfied, applyClassSolution] using hequation
@@ -32237,7 +30064,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_assignmentReconcile_sa
       (List.replicate (rest.length + 1) first) (rest ++ [value])) := by
   have hhead := p.headSatisfied_of_trace valuation htrace
   have hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value) := by
+      applyClassSolution valuation (encodeModelAtom value) := by
     have hequation := hhead.2
     rw [hright] at hequation
     simpa [MettaEquationSatisfied, applyClassSolution] using hequation
@@ -32292,12 +30119,12 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_assignmentConflict_liv
   have hstored :=
     hhead.1.eq_applyClassSolution_of_mem_classValues hfirstMem
   have hproposed : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value) := by
+      applyClassSolution valuation (encodeModelAtom value) := by
     have hequation := hhead.2
     rw [hright] at hequation
     simpa [MettaEquationSatisfied, applyClassSolution] using hequation
   have hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom first, toLeaTTaAtom value) :=
+      (encodeModelAtom first, encodeModelAtom value) :=
     hstored.symm.trans hproposed
   refine ⟨leftAtoms, rightAtoms, hfirst, hvalue, ?_⟩
   exact exists_HEExpressionLiveProjectedResidualState_of_classValue
@@ -32340,17 +30167,17 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_assignmentReconcile_li
         (List.replicate (rest.length + 1) first) (rest ++ [value]) seed) := by
   have hhead := p.headSatisfied_of_trace valuation htrace
   have hvalue : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value) := by
+      applyClassSolution valuation (encodeModelAtom value) := by
     have hequation := hhead.2
     rw [hright] at hequation
     simpa [MettaEquationSatisfied, applyClassSolution] using hequation
   have hlists := classValues_reconcileList_satisfied
     hhead.1 hclass hvalue
   have hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom (.expression
+      (encodeModelAtom (.expression
         (List.replicate (rest.length + 1) first)),
-       toLeaTTaAtom (.expression (rest ++ [value]))) := by
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+       encodeModelAtom (.expression (rest ++ [value]))) := by
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution, MettaAtomListsSatisfied] using hlists
   have hfirstMem : first ∈ seed.classValues key := by
     rw [hclass]
@@ -32396,7 +30223,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_nonVarVarConflict_live
               localResult firstAtoms valueAtoms seed) := by
   have hhead := p.headSatisfied_of_trace valuation htrace
   have hproposed : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value) := by
+      applyClassSolution valuation (encodeModelAtom value) := by
     have hequation := hhead.2
     rw [hright] at hequation
     simpa [MettaEquationSatisfied, applyClassSolution] using hequation.symm
@@ -32410,7 +30237,7 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_nonVarVarConflict_live
   have hstored :=
     hhead.1.eq_applyClassSolution_of_mem_classValues hfirstMem
   have hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom first, toLeaTTaAtom value) :=
+      (encodeModelAtom first, encodeModelAtom value) :=
     hstored.symm.trans hproposed
   refine ⟨firstAtoms, valueAtoms, hfirstEq, hvalueEq, ?_⟩
   exact exists_HEExpressionLiveProjectedResidualState_of_classValue
@@ -32453,17 +30280,17 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_nonVarVarReconcile_liv
         (List.replicate (rest.length + 1) first) (rest ++ [value]) seed) := by
   have hhead := p.headSatisfied_of_trace valuation htrace
   have hproposed : valuation key =
-      applyClassSolution valuation (toLeaTTaAtom value) := by
+      applyClassSolution valuation (encodeModelAtom value) := by
     have hequation := hhead.2
     rw [hright] at hequation
     simpa [MettaEquationSatisfied, applyClassSolution] using hequation.symm
   have hlists := classValues_reconcileList_satisfied
     hhead.1 hclass hproposed
   have hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom (.expression
+      (encodeModelAtom (.expression
         (List.replicate (rest.length + 1) first)),
-       toLeaTTaAtom (.expression (rest ++ [value]))) := by
-    simpa [MettaEquationSatisfied, toLeaTTaAtom,
+       encodeModelAtom (.expression (rest ++ [value]))) := by
+    simpa [MettaEquationSatisfied, encodeModelAtom,
       applyClassSolution, MettaAtomListsSatisfied] using hlists
   have hfirstMem : first ∈ seed.classValues key := by
     rw [hclass]
@@ -32694,10 +30521,10 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_equalityClass_liveProj
       ⟨hhead.1, hequality⟩
   have hlists := classValues_replicateTail_satisfied hcandidate hvalues
   have hequation : MettaEquationSatisfied valuation
-      (toLeaTTaAtom (.expression
+      (encodeModelAtom (.expression
         (List.replicate (rest.length + 2) first)),
-       toLeaTTaAtom (.expression (second :: third :: rest))) := by
-    simpa [MettaEquationSatisfied, toLeaTTaAtom, applyClassSolution,
+       encodeModelAtom (.expression (second :: third :: rest))) := by
+    simpa [MettaEquationSatisfied, encodeModelAtom, applyClassSolution,
       MettaAtomListsSatisfied, Nat.add_assoc, Nat.add_comm,
       Nat.add_left_comm] using hlists
   have hfirstMem : first ∈
@@ -32722,15 +30549,15 @@ theorem nestedFrontier_residualFuel_not_recursiveMeasure :
       [.expression [.var "x", .var "y"], .var "z"]
       [.expression [.symbol "a", .symbol "b"], .symbol "c"]
     fuel - (unificationEliminationTrace fuel
-      [(toLeaTTaAtom (.expression [.var "x", .var "y"]),
-        toLeaTTaAtom (.expression [.symbol "a", .symbol "b"]))]).length = 8 ∧
+      [(encodeModelAtom (.expression [.var "x", .var "y"]),
+        encodeModelAtom (.expression [.symbol "a", .symbol "b"]))]).length = 8 ∧
     fuel - (unificationEliminationTrace fuel
-      [(toLeaTTaAtom (.var "x"),
-        toLeaTTaAtom (.symbol "a"))]).length = 9 := by
+      [(encodeModelAtom (.var "x"),
+        encodeModelAtom (.symbol "a"))]).length = 9 := by
   have hyx : ("y" : String) ≠ "x" := by decide
   simp [translatedExpressionEquationFuel,
     Metta.Bindings.equationFuel, unificationEliminationTrace,
-    toLeaTTaAtom, toLeaTTaAtoms, Metta.Atom.size,
+    encodeModelAtom, encodeModelAtoms, Metta.Atom.size,
     Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
     Metta.Unify.decomposeList, Metta.Subst.apply,
     Metta.Subst.lookup, hyx]
@@ -32743,15 +30570,15 @@ theorem nestedExpression_satisfiedResidualFrontier :
       [.expression [.symbol "a"], .symbol "z"]) := by
   apply exists_satisfiedExpressionResidualFrontier
     (valuation := fun name => if name = "x" then .sym "a" else .var name)
-  · simp [MettaEquationSatisfied, applyClassSolution, toLeaTTaAtom]
+  · simp [MettaEquationSatisfied, applyClassSolution, encodeModelAtom]
   · decide
 
 /-- NEGATIVE: zero fuel cannot realize even the simplest unequal translated
 expression equation. -/
 theorem translatedExpression_zeroFuel_rejected :
     Metta.Unify.unifyRounds 0
-      [(toLeaTTaAtom (.expression [.var "x"]),
-        toLeaTTaAtom (.expression [.symbol "a"]))] [] = none := by
+      [(encodeModelAtom (.expression [.var "x"]),
+        encodeModelAtom (.expression [.symbol "a"]))] [] = none := by
   rfl
 
 /-! ## Replay oracles -/
@@ -32761,7 +30588,7 @@ structurally unequal raw values.  This is the smallest runtime shape showing
 why the outer joint-system residual is not a strict index for every nested HE
 reconciliation: operational equality insertion must inspect the local class
 again even though the ambient valuation equates `$y` and `$z`. -/
-private def reconciledRawClassCanary : Bindings :=
+def reconciledRawClassCanary : Bindings :=
   { assignments :=
       [("x", .expression [.var "y"]),
        ("w", .expression [.var "z"])]
@@ -33039,7 +30866,7 @@ theorem leaAtomInHEImage_unit_rejected :
   cases atom with
   | symbol name | var name | expression name => cases hatom
   | grounded value =>
-      exact toLeaTTaGround_ne_unit value
+      exact encodeModelGround_ne_unit value
         (Metta.Atom.gnd.inj hatom)
 
 /-- POSITIVE: internal recursive matching accepts the reflexive-variable leaf
@@ -33048,7 +30875,7 @@ between HE's reflexive edge and LeaTTa's empty presentation. -/
 theorem reflexiveVariable_internalLeaf_realization :
     LeaMatcherCongruenceRealization (.var "x") (.var "x") [] := by
   apply leaMatchAtoms_leaf_congruence_realization_internal
-  · simp [Metta.matchAtoms, Metta.matchAtomsWith, toLeaTTaAtom]
+  · simp [Metta.matchAtoms, Metta.matchAtomsWith, encodeModelAtom]
   · simp [BothExpressions]
 
 /-- NEGATIVE: a seed carrying a bare variable assignment is outside the
@@ -33169,7 +30996,7 @@ theorem eliminationTraceAssignmentsExact_single_value :
   simp [Bindings.empty, Bindings.assign, Bindings.isBound,
     Bindings.lookup] at hmem
   rcases hmem with ⟨rfl, rfl⟩
-  simp [DeclMatchSpec.Atom.isVarB, toLeaTTaAtom]
+  simp [DeclMatchSpec.Atom.isVarB, encodeModelAtom]
 
 /-- NEGATIVE: literal trace provenance rejects the bare-variable assignment
 shape that repaired matching represents as an equality edge. -/
@@ -33183,3 +31010,5 @@ theorem eliminationTraceAssignmentsExact_bareVariable_rejected :
   simp [DeclMatchSpec.Atom.isVarB] at hbad
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+end

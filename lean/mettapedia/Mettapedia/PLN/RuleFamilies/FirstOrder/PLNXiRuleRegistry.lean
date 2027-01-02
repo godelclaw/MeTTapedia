@@ -1,7 +1,9 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelCalculus
-import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 
 /-!
 # PLN Xi Rule Registry
@@ -31,11 +33,14 @@ and require explicit bound/conditional theorems — see future `PLNXiHeuristicRu
 All theorems are fully proved (0 sorry).
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiRuleRegistry
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
@@ -57,7 +62,7 @@ variable {Atom State : Type*} [EvidenceType State] [BinaryWorldModel State (Atom
 
 /-! ### Deduction
 
-The deduction rewrite template is already defined in `PLNWorldModelCalculus.lean`.
+The deduction rewrite template is already defined in `WorldModelCalculus.lean`.
 We provide a canonical instantiation with a generic `combine` function and
 explicit screening-off side condition. -/
 

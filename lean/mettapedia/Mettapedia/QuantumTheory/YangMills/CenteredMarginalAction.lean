@@ -41,7 +41,7 @@ theorem subset_lower (hr : 0 < r) (hu : r ≤ 1) (D : Finset ι) (x : ι → SU2
     rw [← prod_subset (subset_univ D) (f := fun i => ∫ v, f i v) (by
       intro i _ h
       simp [f,h])]
-    refine prod_le_prod (fun _ _ => by positivity) (fun i h => ?_)
+    refine prod_le_prod₀ (fun _ _ => by positivity) (fun i h => ?_)
     simpa only [f,h,ite_true] using cap_lower hr hu (x i)
   refine (mul_le_mul_of_nonneg_left hvol ha).trans ?_
   rw [← integral_const_mul]
@@ -232,8 +232,10 @@ theorem Reads.trial (he : Reads k T D) (hs : 0 ≤ s)
     price D ((rectangle k n).output s G) V ≤
     price T G U + s * loss D V U + error k s z r D.card T.card := by
   let R (X : Config (dilate k n)) := restricted k n (fun _ => s) D (V,X)
+  have hR : Continuous R := by unfold R; fun_prop
+  have hmul : Continuous (fun X => X * U) := continuous_id.mul continuous_const
   let F : C(Config (dilate k n),ℝ) :=
-    ⟨fun X => partialMass T G (X*U) * R (X*U), by unfold R; fun_prop⟩
+    ⟨fun X => partialMass T G (X*U) * R (X*U), ((partialMass T G).continuous.mul hR).comp hmul⟩
   have hf (X) : 0 < F X := mul_pos (partial_pos T hg _) (restrict_pos ..)
   have heq : (∫ X, F X) = partialMass D ((rectangle k n).output s G) V := by
     rw [he.integral G s]
@@ -300,10 +302,11 @@ theorem Reads.minimum (he : Reads k T D) (hs : 0 ≤ s)
         Set.Icc (a - D.card * kernelCorrection s) (a + error k s z r D.card T.card) := by
   let f (U : Config (dilate k n)) := price T G U + s * loss D V U
   have hf : Continuous f := by
-    apply Continuous.add
-    · exact continuous_const.sub ((partialMass T G).continuous.log (fun U => (partial_pos T hg U).ne'))
-    · unfold loss pairing
+    have hl : Continuous (fun U : Config (dilate k n) => loss D V U) := by
+      unfold loss pairing
       fun_prop
+    have hm := (partialMass T G).continuous.log (fun U => (partial_pos T hg U).ne')
+    exact (continuous_const.sub hm).add (continuous_const.mul hl)
   obtain ⟨U,_,hm⟩ := isCompact_univ.exists_isMinOn Set.univ_nonempty hf.continuousOn
   have ht (X) : f U ≤ f X := hm (Set.mem_univ _)
   exact ⟨f U,⟨⟨U,rfl⟩,by rintro _ ⟨X,rfl⟩; exact ht X⟩,

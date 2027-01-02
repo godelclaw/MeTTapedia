@@ -313,7 +313,7 @@ theorem labels_chordSideFace_not_rotationSector_eq_innerHole
       (Or.inl hposition) (embedded.RS.edgeOf incident)
     change ambient.getVert position ∈ incident.edge
     rw [← hbasedPosition, ← hincident]
-    simp [SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
   have hprefixTransport :=
     walk_labels_eq_firstDart_alpha_lastDart_of_vertices_avoid_cut
       embedded.cellulation.rotation hrotation labels
@@ -480,7 +480,7 @@ theorem CyclicEdgeCutRealization.side_iff_of_radial_prefix_of_edgeCut_subset_cyc
         (Or.inl hposition) (embedded.RS.edgeOf incident)
       change ambient.getVert position ∈ incident.edge
       rw [← hbasedPosition, ← hincident]
-      simp [SimpleGraph.Dart.edge]
+      simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
     intro hcutEdge
     exact hnotCycle <| hcut _ hcutEdge
   have hside := realization.side_iff_of_walk_darts_avoid_edgeCut

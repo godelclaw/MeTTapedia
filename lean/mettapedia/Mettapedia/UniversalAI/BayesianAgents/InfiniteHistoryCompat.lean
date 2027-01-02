@@ -1,8 +1,10 @@
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mettapedia.UniversalAI.BayesianAgents.Core
-import Mettapedia.UniversalAI.InfiniteHistory
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mettapedia.UniversalAI.BayesianAgents.Core
+public import Mettapedia.UniversalAI.InfiniteHistory
 
 /-!
 # BayesianAgents ↔ InfiniteHistory compatibility
@@ -10,6 +12,8 @@ import Mettapedia.UniversalAI.InfiniteHistory
 This file lifts the Core history-based model to the infinite-history
 measure-theoretic core, keeping the finite action/percept setting.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.BayesianAgents.Core
 
@@ -787,8 +791,8 @@ theorem measurable_discountedRewardSum (γ : DiscountFactor) (t : ℕ) :
       have h_mul :
           Measurable fun traj : Trajectory =>
             γ.val * discountedRewardSum (Action := Action) (Percept := Percept) γ t (trajTail traj) := by
-        simpa using (measurable_const.fun_mul h_tail)
-      simpa [discountedRewardSum] using h_reward.fun_add h_mul
+        exact measurable_const.mul h_tail
+      exact h_reward.add h_mul
 
 omit [Fintype Action] [Fintype Percept] in
 theorem measurable_discountedRewardSumFrom (γ : DiscountFactor) (k t : ℕ) :

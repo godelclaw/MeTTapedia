@@ -1,7 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaGroundedDispatchConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalInstructionConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeServiceConformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaGroundedDispatchConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalInstructionConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeServiceConformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 /-!
 # LeaTTa evaluator configuration boundary
@@ -45,7 +53,7 @@ open Spec.Type.RuntimeRefinement
 /-- The specification and runtime recognize exactly the same syntactic error
 results across the atom carrier.  The extra runtime-only grounded-error
 constructor cannot occur in `AtomRuntimeRel`; ordinary specification grounded
-values translate through `toLeaTTaGround`, while binding payloads use their
+values translate through `encodeModelGround`, while binding payloads use their
 separate opaque constructor. -/
 theorem atomRuntimeRel_isError_iff
     {services : Services} {atom : Atom} {runtimeAtom : Metta.Atom}
@@ -65,7 +73,7 @@ theorem atomRuntimeRel_isError_iff
     · simp [Metta.Atom.isError] at runtimeError
     · rename_i value notPayload
       cases value <;>
-        simp [toLeaTTaGround, Metta.Atom.isError] at runtimeError
+        simp [encodeModelGround, Metta.Atom.isError] at runtimeError
     · simp [Metta.Atom.isError] at runtimeError
     · rename_i atoms runtimeAtoms related
       cases related with
@@ -130,10 +138,10 @@ theorem atomRuntimeRel_metaType
     {runtimeAtom : Metta.Atom}
     (relation : AtomRuntimeRel services atom runtimeAtom)
     (metaTypeRelation : Spec.Eval.MetaTypeRel atom metaType) :
-    toLeaTTaAtom metaType =
+    encodeModelAtom metaType =
       Metta.Atom.typeAtomOfMetaType runtimeAtom.metaType := by
   cases relation <;> cases metaTypeRelation <;>
-    simp [toLeaTTaAtom, Atom.symbolType, Atom.variableType,
+    simp [encodeModelAtom, Atom.symbolType, Atom.variableType,
       Atom.groundedType, Atom.expressionType,
       Metta.Atom.symbolType, Metta.Atom.variableType,
       Metta.Atom.groundedType, Metta.Atom.expressionType,
@@ -182,7 +190,7 @@ theorem atomRuntimeRel_typePass_iff
   cases atomRelation <;> cases metaTypeRelation <;>
     cases expectedRelation <;>
       simp [Atom.atomType, Atom.symbolType, Atom.variableType,
-        Atom.groundedType, Atom.expressionType, toLeaTTaGround,
+        Atom.groundedType, Atom.expressionType, encodeModelGround,
         Metta.Atom.atomType, Metta.Atom.symbolType,
         Metta.Atom.variableType, Metta.Atom.groundedType,
         Metta.Atom.expressionType, Metta.Atom.typeAtomOfMetaType,
@@ -219,7 +227,7 @@ literal while permitting only generated type-variable spellings to differ. -/
 def StructuralAtomObservationRel
     (_presentation : TypeSubst) (_runtimeBindings : Metta.Bindings)
     (atom : Atom) (runtimeAtom : Metta.Atom) : Prop :=
-  ObservedTypeAlphaRel atom (fromLeaTTaAtom runtimeAtom)
+  ObservedTypeAlphaRel atom (decodeModelAtom runtimeAtom)
 
 /-- Context-specific observation of structured evaluator diagnostics.
 Ordinary evaluator atoms keep `AtomRuntimeRel`; only diagnostic fields use
@@ -692,25 +700,26 @@ theorem preparedTypeCastCandidateFamilies_privateAlpha
     {space : Space} {env : Metta.Minimal.MinEnv}
     (index : TypeEnvironmentRel space env)
     {atom expectedType : Atom} {bindings : Bindings}
+    {protectedScope : List String}
     {leftSources rightSources leftCandidates rightCandidates : List Atom}
     (leftPresent : PreparedPackagesPresent
       oracle space atom leftSources)
     (rightPresent : PreparedPackagesPresent
       oracle space atom rightSources)
     (leftVariants : ArgumentAlphaVariantsRel
-      (typeServicePrivateAvoid space atom expectedType bindings)
+      (protectedScope ++ typeServicePrivateAvoid space atom expectedType bindings)
       leftSources leftCandidates)
     (rightVariants : ArgumentAlphaVariantsRel
-      (typeServicePrivateAvoid space atom expectedType bindings)
+      (protectedScope ++ typeServicePrivateAvoid space atom expectedType bindings)
       rightSources rightCandidates) :
     PrivateCandidateFamilyAlphaRel
-      (typeServicePrivateAvoid space atom expectedType bindings)
+      (protectedScope ++ typeServicePrivateAvoid space atom expectedType bindings)
       leftCandidates rightCandidates := by
   have sourcesAlpha : List.Forall₂ ObservedTypeAlphaRel
       leftSources rightSources :=
     leftPresent.alpha_unique functional index rightPresent
   have rightVariantsFromLeft : ArgumentAlphaVariantsRel
-      (typeServicePrivateAvoid space atom expectedType bindings)
+      (protectedScope ++ typeServicePrivateAvoid space atom expectedType bindings)
       leftSources rightCandidates :=
     ArgumentAlphaVariantsRel.transport_left sourcesAlpha rightVariants
   exact privateCandidateFamilyAlpha_of_variants
@@ -910,9 +919,9 @@ theorem structuralAtom
     {runtimeBindings : Metta.Bindings}
     (atom : Atom) :
     StructuralAtomObservationRel presentation runtimeBindings atom
-      (toLeaTTaAtom atom) := by
+      (encodeModelAtom atom) := by
   unfold StructuralAtomObservationRel
-  rw [fromLeaTTaAtom_toLeaTTaAtom]
+  rw [decodeModelAtom_encodeModelAtom]
 
 /-- A private-alpha sibling is observed structurally under every result
 presentation.  Its freshness scope remains explicit in the alpha witness;
@@ -923,9 +932,9 @@ theorem structuralPrivateCandidate
     {left right : Atom}
     (alpha : PrivateCandidateAlphaRel fixedScope left right) :
     StructuralAtomObservationRel presentation runtimeBindings left
-      (toLeaTTaAtom right) := by
+      (encodeModelAtom right) := by
   unfold StructuralAtomObservationRel
-  rw [fromLeaTTaAtom_toLeaTTaAtom]
+  rw [decodeModelAtom_encodeModelAtom]
   exact PrivateCandidateAlphaRel.toObservedTypeAlphaRel alpha
 
 /-- Construct a structured `BadType` result without treating its expected
@@ -1145,10 +1154,10 @@ structure RuntimeConfigurationRel
     (env : Metta.Minimal.MinEnv) (state : Metta.Minimal.St) : Prop where
   serviceLaws : ServiceLaws services
   environment : env = Metta.Minimal.MinEnv.ofAtomsGT
-    (toLeaTTaAtoms space.atoms) groundingTable
+    (encodeModelAtoms space.atoms) groundingTable
   emptyWorld : state.world = Metta.Minimal.World.empty
   contextPayload :
-    toLeaTTaGround (services.contextPayload space) =
+    encodeModelGround (services.contextPayload space) =
       .external "SpaceType" env.contextName
   preparationFunctional : TypePreparationFunctional oracle
   preparationRuntime : TypePreparationRuntimeRealization oracle space state.world
@@ -1179,9 +1188,9 @@ theorem typesOf
     (configuration : RuntimeConfigurationRel services oracle space
       groundingTable env state) (atom : Atom) :
     (preparedPackageTypeService oracle).typesOf space atom
-      (fromLeaTTaAtoms
+      (decodeModelAtoms
         (Metta.Minimal.getTypes env
-          (Metta.Minimal.typePrep state.world (toLeaTTaAtom atom)))) := by
+          (Metta.Minimal.typePrep state.world (encodeModelAtom atom)))) := by
   have lookup := configuration.typeService.typesOf atom
   simpa [configuration.environment] using lookup
 
@@ -1205,18 +1214,18 @@ theorem candidateScanFrom
     (bindingSupport : ∀ name, name ∈ specBindingVars incoming →
       name ∈ runtimeInitial.vars) :
     let expression := Atom.expression (.symbol operator :: arguments)
-    let presented := fromLeaTTaAtoms
+    let presented := decodeModelAtoms
       (Metta.Minimal.getTypes env
         (Metta.Minimal.typePrep state.world (.sym operator)))
     ∃ outcome,
       (preparedPackageTypeService oracle).candidateScan
-        space expression expectedType incoming presented outcome ∧
+        [] space expression expectedType incoming presented outcome ∧
       FunctionCandidateScanOutcomeRuntimeRel
         (typeServiceObservationScope space expression expectedType)
         expression incoming outcome
         (Metta.Minimal.selectFunctionTypeForExpectedFrom env state.world
-          (.sym operator) (toLeaTTaAtoms arguments)
-          (toLeaTTaAtom expectedType) runtimeInitial) := by
+          (.sym operator) (encodeModelAtoms arguments)
+          (encodeModelAtom expectedType) runtimeInitial) := by
   have scan := configuration.typeService.candidateScan operator expectedType
     arguments incoming initial inputState bindingSupport
   simpa [configuration.environment] using scan
@@ -1240,19 +1249,19 @@ theorem candidateScanFrom_aligned
     (bindingSupport : ∀ name, name ∈ specBindingVars incoming →
       name ∈ runtimeInitial.vars) :
     let expression := Atom.expression (.symbol operator :: arguments)
-    let presented := fromLeaTTaAtoms
+    let presented := decodeModelAtoms
       (Metta.Minimal.getTypes env
         (Metta.Minimal.typePrep state.world (.sym operator)))
     ∃ outcome,
       (preparedPackageTypeService oracle).candidateScan
-        space expression expectedType incoming presented outcome ∧
+        [] space expression expectedType incoming presented outcome ∧
       FunctionCandidateScanOutcomeRuntimeRelWith
         SelectedTypePolicyRuntimeExactRel
         (typeServiceObservationScope space expression expectedType)
         expression incoming outcome
         (Metta.Minimal.selectFunctionTypeForExpectedFrom env state.world
-          (.sym operator) (toLeaTTaAtoms arguments)
-          (toLeaTTaAtom expectedType) runtimeInitial) := by
+          (.sym operator) (encodeModelAtoms arguments)
+          (encodeModelAtom expectedType) runtimeInitial) := by
   have scan :=
     preparedPackageTypeService_candidateScan_runtime_ofAtomsGT_aligned
     configuration.preparationFunctional space groundingTable
@@ -1279,18 +1288,18 @@ theorem candidateScanFrom_seedScope
     (bindingSupport : ∀ name, name ∈ specBindingVars incoming →
       name ∈ runtimeInitial.vars) :
     let expression := Atom.expression (.symbol operator :: arguments)
-    let presented := fromLeaTTaAtoms
+    let presented := decodeModelAtoms
       (Metta.Minimal.getTypes env
         (Metta.Minimal.typePrep state.world (.sym operator)))
     ∃ outcome,
       (preparedPackageTypeService oracle).candidateScan
-        space expression expectedType incoming presented outcome ∧
+        [] space expression expectedType incoming presented outcome ∧
       FunctionCandidateScanOutcomeRuntimeRel
         (typeServiceRuntimeSeedScope expression expectedType)
         expression incoming outcome
         (Metta.Minimal.selectFunctionTypeForExpectedFrom env state.world
-          (.sym operator) (toLeaTTaAtoms arguments)
-          (toLeaTTaAtom expectedType) runtimeInitial) := by
+          (.sym operator) (encodeModelAtoms arguments)
+          (encodeModelAtom expectedType) runtimeInitial) := by
   dsimp only
   obtain ⟨outcome, scan, runtime⟩ :=
     configuration.candidateScanFrom operator expectedType arguments incoming
@@ -1315,19 +1324,19 @@ theorem candidateScanFrom_seedScope_aligned
     (bindingSupport : ∀ name, name ∈ specBindingVars incoming →
       name ∈ runtimeInitial.vars) :
     let expression := Atom.expression (.symbol operator :: arguments)
-    let presented := fromLeaTTaAtoms
+    let presented := decodeModelAtoms
       (Metta.Minimal.getTypes env
         (Metta.Minimal.typePrep state.world (.sym operator)))
     ∃ outcome,
       (preparedPackageTypeService oracle).candidateScan
-        space expression expectedType incoming presented outcome ∧
+        [] space expression expectedType incoming presented outcome ∧
       FunctionCandidateScanOutcomeRuntimeRelWith
         SelectedTypePolicyRuntimeExactRel
         (typeServiceRuntimeSeedScope expression expectedType)
         expression incoming outcome
         (Metta.Minimal.selectFunctionTypeForExpectedFrom env state.world
-          (.sym operator) (toLeaTTaAtoms arguments)
-          (toLeaTTaAtom expectedType) runtimeInitial) := by
+          (.sym operator) (encodeModelAtoms arguments)
+          (encodeModelAtom expectedType) runtimeInitial) := by
   dsimp only
   obtain ⟨outcome, scan, runtime⟩ :=
     configuration.candidateScanFrom_aligned operator expectedType arguments
@@ -1352,7 +1361,7 @@ theorem typeCast
     (protectedScope : List String) (atom expectedType : Atom) :
     PreparedTypeCastOutcomeRuntimeRel oracle space atom expectedType incoming
       (Metta.Minimal.mettaTypeCastAvoiding protectedScope env state.world
-        runtimeBindings (toLeaTTaAtom atom) (toLeaTTaAtom expectedType))
+        runtimeBindings (encodeModelAtom atom) (encodeModelAtom expectedType))
       protectedScope := by
   have cast := configuration.typeService.typeCast simulation bindingSupport
     protectedScope atom expectedType
@@ -1417,3 +1426,5 @@ theorem symbol_not_runtime_expression
   · cases diagnostic
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+
+end

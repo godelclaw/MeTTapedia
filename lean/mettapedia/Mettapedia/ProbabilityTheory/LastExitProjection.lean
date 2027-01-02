@@ -94,10 +94,10 @@ private lemma indicator_bound (hp : 1 ≤ p) (ht : p ≠ ∞)
     (hb : ∀ᵐ x ∂μ, x ∈ T → ‖f x‖ ≤ A + |e x|) :
     lpNorm (T.indicator f) p μ ≤ A * (μ.real S) ^ (1 / p.toReal) + lpNorm e p μ := by
   let g := S.indicator (fun _ => A)
-  have hg : MemLp g p μ := (memLp_const A).indicator hs
+  have hg : MemLp g p μ := (memLp_const A).indicator hs.nullMeasurableSet
   have hn : lpNorm g p μ = A * (μ.real S) ^ (1 / p.toReal) := by
-    rw [← toReal_eLpNorm hg.1, eLpNorm_indicator_const hs (by positivity) ht,
-      ENNReal.toReal_mul, ← ENNReal.toReal_rpow, toReal_enorm, Real.norm_of_nonneg hA]
+    rw [← toReal_eLpNorm, eLpNorm_indicator_const hs.nullMeasurableSet (by positivity) ht,
+      ENNReal.toReal_mul, ← ENNReal.toReal_rpow, toReal_eNorm, Real.norm_of_nonneg hA]
     rfl
   have h : ∀ᵐ x ∂μ, ‖T.indicator f x‖ ≤ (g + (fun x => ‖e x‖)) x := by
     filter_upwards [hb] with x hx
@@ -109,11 +109,11 @@ private lemma indicator_bound (hp : 1 ≤ p) (ht : p ≠ ∞)
   have hm := hg.add he.norm
   calc
     _ ≤ lpNorm (g + (fun x => ‖e x‖)) p μ := by
-      rw [← toReal_eLpNorm hf.1, ← toReal_eLpNorm hm.1]
-      exact ENNReal.toReal_mono hm.2.ne (eLpNorm_mono_ae_real h)
+      rw [← toReal_eLpNorm, ← toReal_eLpNorm]
+      exact ENNReal.toReal_mono hm.ne (eLpNorm_mono_ae_real hf.aestronglyMeasurable h)
     _ ≤ _ := by
       refine (lpNorm_add_le hg hp).trans ?_
-      rw [hn, ← toReal_eLpNorm he.norm.1, eLpNorm_norm, toReal_eLpNorm he.1]
+      rw [hn, lpNorm_norm he.aestronglyMeasurable]
 
 /-- Joint exceptional probabilities suffice, with no bound on a reverse
 conditional probability. The approximation errors can have arbitrary
@@ -128,13 +128,12 @@ theorem lpNorm_projection (ha : Antitone F) (hF : ∀ i, F i ≤ mΩ)
     lpNorm μ[f | G] p μ ≤ B * (μ.real (run D 0 n)) ^ (1 / p.toReal) +
         ∑ i ∈ range n, (A i * (μ.real (run D (i+1) n)) ^ (1 / p.toReal) +
           lpNorm (e i) p μ) := by
-  have h0 := hf.indicator (hF 0 _ (measurable_run ha hD 0))
+  have h0 := hf.indicator (hF 0 _ (measurable_run ha hD 0)).nullMeasurableSet
   have hi (i) (h : i ∈ range n) :
       MemLp ((last D i n).indicator μ[f | F i]) p μ :=
-    (hf.condExp hp).indicator (hF i _ (measurable_last ha hD (mem_range.mp h)))
+    (hf.condExp hp).indicator (hF i _ (measurable_last ha hD (mem_range.mp h))).nullMeasurableSet
   have heq := projection ha hF hG hD (hf.integrable hp)
-  rw [← toReal_eLpNorm (hf.condExp (m := G) hp).1, eLpNorm_congr_ae heq,
-    toReal_eLpNorm ((hf.condExp (m := G) hp).1.congr heq)]
+  rw [← toReal_eLpNorm, eLpNorm_congr_ae heq, toReal_eLpNorm]
   refine (lpNorm_add_le (h0.condExp hp) hp).trans (add_le_add ?_ ?_)
   · refine (h0.lpNorm_condExp_le_lpNorm hp).trans ?_
     have h := indicator_bound hp ht hB (hF 0 _ (measurable_run ha hD 0))

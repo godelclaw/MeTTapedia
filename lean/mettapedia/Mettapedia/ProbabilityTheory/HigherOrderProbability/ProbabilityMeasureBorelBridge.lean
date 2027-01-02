@@ -1,10 +1,12 @@
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.Portmanteau
-import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
-import Mathlib.Topology.Defs.Filter
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Portmanteau
+public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+public import Mathlib.Topology.Defs.Filter
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
 /-!
 # ProbabilityMeasure Borel Bridge
@@ -12,6 +14,8 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 Local bridge lemmas to derive `BorelSpace (ProbabilityMeasure Ω)` from
 `BorelSpace (FiniteMeasure Ω)` via `ProbabilityMeasure.toFiniteMeasure`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -98,9 +102,9 @@ private theorem measurable_apply_closed
     @Measurable (FiniteMeasure Ω) ℝ≥0∞ (borel (FiniteMeasure Ω)) _
       (fun μ : FiniteMeasure Ω => (μ : Measure Ω) F) := by
   -- Work with the Borel measurable space on `FiniteMeasure Ω`.
-  letI : MeasurableSpace (FiniteMeasure Ω) := borel (FiniteMeasure Ω)
-  haveI : BorelSpace (FiniteMeasure Ω) := ⟨rfl⟩
-  haveI : OpensMeasurableSpace (FiniteMeasure Ω) := inferInstance
+  let : MeasurableSpace (FiniteMeasure Ω) := borel (FiniteMeasure Ω)
+  have : BorelSpace (FiniteMeasure Ω) := ⟨rfl⟩
+  have : OpensMeasurableSpace (FiniteMeasure Ω) := inferInstance
   exact (UpperSemicontinuous.measurable
     (f := fun μ : FiniteMeasure Ω => (μ : Measure Ω) F)
     (upperSemicontinuous_apply_closed (Ω := Ω) F hF))
@@ -110,9 +114,9 @@ private theorem measurable_coe_finiteMeasure_of_closed
     @Measurable (FiniteMeasure Ω) (Measure Ω) (borel (FiniteMeasure Ω)) _
       (fun μ : FiniteMeasure Ω => (μ : Measure Ω)) := by
   -- Work with the Borel measurable space on `FiniteMeasure Ω`.
-  letI : MeasurableSpace (FiniteMeasure Ω) := borel (FiniteMeasure Ω)
-  haveI : BorelSpace (FiniteMeasure Ω) := ⟨rfl⟩
-  haveI : OpensMeasurableSpace (FiniteMeasure Ω) := inferInstance
+  let : MeasurableSpace (FiniteMeasure Ω) := borel (FiniteMeasure Ω)
+  have : BorelSpace (FiniteMeasure Ω) := ⟨rfl⟩
+  have : OpensMeasurableSpace (FiniteMeasure Ω) := inferInstance
   refine (Measurable.measure_of_isPiSystem
     (μ := fun μ : FiniteMeasure Ω => (μ : Measure Ω))
     (S := {s : Set Ω | IsClosed s})
@@ -180,10 +184,10 @@ theorem borelSpace_probabilityMeasure_of_levyProkhorov_ofMeasure_measurable
         LevyProkhorov.ofMeasure) :
     BorelSpace (ProbabilityMeasure Ω) := by
   let X := LevyProkhorov (ProbabilityMeasure Ω)
-  letI : PseudoMetricSpace X :=
+  let : PseudoMetricSpace X :=
     MeasureTheory.LevyProkhorov.instPseudoMetricSpaceProbabilityMeasure
-  letI : MeasurableSpace X := borel X
-  letI : BorelSpace X := ⟨rfl⟩
+  let : MeasurableSpace X := borel X
+  let : BorelSpace X := ⟨rfl⟩
   let e : ProbabilityMeasure Ω → X := LevyProkhorov.ofMeasure
   have hinst_le_borel :
       (inferInstance : MeasurableSpace (ProbabilityMeasure Ω)) ≤
@@ -268,7 +272,7 @@ theorem standardBorelSpace_probabilityMeasure_of_levyProkhorov_ofMeasure_measura
         (borel (LevyProkhorov (ProbabilityMeasure Ω)))
         LevyProkhorov.ofMeasure) :
     StandardBorelSpace (ProbabilityMeasure Ω) := by
-  letI : BorelSpace (ProbabilityMeasure Ω) :=
+  let : BorelSpace (ProbabilityMeasure Ω) :=
     borelSpace_probabilityMeasure_of_levyProkhorov_ofMeasure_measurable
       (Ω := Ω) hOfMeasure
   infer_instance
@@ -296,7 +300,7 @@ theorem standardBorelSpace_probabilityMeasure_of_borel_le_inst
     (hborel : borel (ProbabilityMeasure Ω) ≤
       (inferInstance : MeasurableSpace (ProbabilityMeasure Ω))) :
     StandardBorelSpace (ProbabilityMeasure Ω) := by
-  letI : BorelSpace (ProbabilityMeasure Ω) :=
+  let : BorelSpace (ProbabilityMeasure Ω) :=
     borelSpace_probabilityMeasure_of_borel_le_inst (Ω := Ω) hborel
   infer_instance
 
@@ -407,7 +411,7 @@ then `ProbabilityMeasure Ω` is standard Borel via the finite→probability Bore
 theorem standardBorelSpace_probabilityMeasure_of_finiteMeasure
     [BorelSpace (FiniteMeasure Ω)] [PolishSpace (ProbabilityMeasure Ω)] :
     StandardBorelSpace (ProbabilityMeasure Ω) := by
-  letI : BorelSpace (ProbabilityMeasure Ω) :=
+  let : BorelSpace (ProbabilityMeasure Ω) :=
     borelSpace_probabilityMeasure_of_finiteMeasure (Ω := Ω)
   infer_instance
 

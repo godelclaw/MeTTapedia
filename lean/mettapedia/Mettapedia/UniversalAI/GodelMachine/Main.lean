@@ -1,9 +1,11 @@
-import Mettapedia.UniversalAI.GodelMachine.Basic
-import Mettapedia.UniversalAI.GodelMachine.FoundationBridge
-import Mettapedia.UniversalAI.GodelMachine.ProofSystem
-import Mettapedia.UniversalAI.GodelMachine.SelfImprovement
-import Mettapedia.UniversalAI.GodelMachine.SolomonoffBridge
-import Mettapedia.UniversalAI.GodelMachine.PLNSpecialCase
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.Basic
+public import Mettapedia.UniversalAI.GodelMachine.FoundationBridge
+public import Mettapedia.UniversalAI.GodelMachine.ProofSystem
+public import Mettapedia.UniversalAI.GodelMachine.SelfImprovement
+public import Mettapedia.UniversalAI.GodelMachine.SolomonoffBridge
+public import Mettapedia.UniversalAI.GodelMachine.PLNSpecialCase
 -- NOTE: The external `Foundation` package is wired in via `lakefile.toml`. The bridge module
 -- above keeps GödelMachine changes minimal while ensuring the dependency stays buildable.
 
@@ -42,14 +44,14 @@ that are proven to improve expected utility.
 
 ### 2. Fixed-Model Policy Optimality (from SolomonoffBridge.lean)
 
-**Theorem (solomonoff_godelMachine_k_optimal)**: A Gödel Machine using the
-Solomonoff bridge is optimal, at the empty history, among policies evaluated
-against the same Solomonoff-model data.
+**Theorem (policyWithinTolerance_of_qreOptimal)**: A Gödel Machine using the
+Solomonoff bridge inherits a utility-tolerance bound from the supplied exact
+policy-optimality hypothesis, under the same model data.
 
 ```
 ∀ G : SolomonoffGodelMachine, ∀ π' : SelfModPolicy,
   policyExpectedUtilityFromStart G G.policy ≥
-    policyExpectedUtilityFromStart G π' - machineComplexity G
+    policyExpectedUtilityFromStart G π' - G.utilityTolerance
 ```
 
 ### 3. Exchangeable Collapse + Efficiency (from PLNSpecialCase.lean)
@@ -100,18 +102,10 @@ This MVP core builds on:
 - Everitt et al. (2016). "Self-Modification of Policy and Utility Function"
 - Wan & Mei (2025). "LLMs as Computable Approximations to Solomonoff Induction"
 
-## The design review Approval
-
-The formalization aims to satisfy:
-- **Knuth/Skilling**: Information-theoretic foundations are rigorous
-- **Kolmogorov/Solomonoff**: Universal prior correctly formalized
-- **Russell**: logical self-reference is handled honestly at the current abstraction layer
-- **Chad Brown/Buzzard**: Lean 4 proofs compile cleanly
-- **Mike Stay**: Category-theoretic structure is clean
-- **Tao**: Mathematical rigor throughout
-- **Goertzel**: PLN connection is precise and useful
-- **Schmidhuber**: the proof-backed self-modification essence is captured in MVP form
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.Main
 

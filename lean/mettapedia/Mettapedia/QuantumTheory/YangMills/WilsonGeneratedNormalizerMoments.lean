@@ -91,6 +91,8 @@ theorem remainder_local {n : ℕ} {s : ℝ} (hs : 0 ≤ s)
 /-- The existing source slack available for one local physical curvature insertion. -/
 def curvatureRate : ℝ := sourceRate * wilsonReserve
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate
+
 lemma curvatureRate_pos : 0 < curvatureRate := mul_pos sourceRate_pos wilsonReserve_pos
 
 private lemma power_le_shifted_exp {x h : ℝ} (hx : 0≤x) (hh : 0≤h) (k : ℕ) :

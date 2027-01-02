@@ -8,8 +8,11 @@ structural elaborability derivation recording the successful bounded match at
 each deterministic spine boundary; semantic soundness is discharged
 separately through the declarative beta typing judgment.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRefinement
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureBetaAtomicRoot
 
@@ -793,13 +796,12 @@ theorem run_of_rawRun :
             (tokens + 1) budget htailBudget hrun hdone
           simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htailRun
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Interface completion is exactly the finite viability predicate. -/
 theorem hasCompletion_iff_viable (goal : Expr) (state : State) :
     (betaAtomicRoot goal).asRefinementInterface.HasCompletion state ↔ viable state := by
   constructor
   · rintro ⟨suffix, finalState, hrun, hterminal⟩
-    rw [interface_run_eq_filteredRun goal] at hrun
+    have hrun := (interface_run_eq_filteredRun goal suffix state).symm.trans hrun
     cases suffix with
     | nil =>
         have hstate : state = finalState := Option.some.inj hrun
@@ -868,7 +870,7 @@ theorem rootDecode_eq_some_iff {goal : Expr} {trace : List AtomicAction}
         subst term
         cases hbool : elaboratesTerm [] decoded goal <;> simp_all
 
-/-- The root decoder returns exactly programs satisfying its executable contract. -/
+/-- The root decoder returns exactly programs satisfying its executable criterion. -/
 theorem rootDecode_sound {goal : Expr} {trace : List AtomicAction} {term : Nf}
     (hdecode : rootDecode goal trace = some term) :
     RootWellFormed goal term := by

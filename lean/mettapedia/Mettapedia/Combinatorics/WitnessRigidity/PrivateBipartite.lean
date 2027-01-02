@@ -53,7 +53,7 @@ theorem pair_bits (E : ℕ) : 800*E ≤ Fintype.card (Bits (Fin (pairWidth E))) 
 theorem pair_patterns (he : 0 < E) :
     2^(200 * pairWidth E) ≤ (3200 * E)^100 := by
   have hh : 1 < 800*E := by omega
-  have hl := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) hh
+  have hl := Nat.pow_pred_clog_lt_self 2 hh
   have hk : 2^(2 * pairWidth E) ≤ 3200*E := by
     have hu : 2 * pairWidth E ≤ (Nat.clog 2 (800*E)).pred + 2 := by
       rw [Nat.pred_eq_sub_one,pairWidth]

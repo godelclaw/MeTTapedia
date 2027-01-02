@@ -1,0 +1,101 @@
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusSortedBoundary
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+
+/-!
+# A checked overlap-aware WM vertex
+
+The overlap correction carrier in the underlying `OverlapLayer` is independent
+of the evidence carrier. The authored overlap-aware vertex therefore declares
+an `Overlap` sort, along with `OverlapMerge`, `OverlapFactor`, and
+`OverlapCorrect`. This module checks the smallest vertex that exercises that
+axis, without asserting that the other WM extension axes are already sorted.
+-/
+
+
+@[expose] public section
+
+set_option autoImplicit false
+set_option maxRecDepth 100000
+
+namespace Mettapedia.OSLF.Framework.WMCalculusOverlapSortedBoundary
+
+open Mettapedia.OSLF.MeTTaIL.Syntax
+open Mettapedia.GSLT.LanguageDef.WellSorted
+open Mettapedia.GSLT.LanguageDef.AuthoredRuleSorting
+open Mettapedia.GSLT.LanguageDef
+open Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+open Mettapedia.OSLF.Framework.RedexPosition
+
+/-- The first vertex whose grammar adds a genuinely new sort and
+three constructors to the four-constructor core. -/
+def overlapOnlyVertex : WMExtVertex :=
+  {wmExtVertexMinimal with overlap := .overlapAware}
+
+theorem overlapOnly_types :
+    (wmExtVertexLanguageDef overlapOnlyVertex).types =
+      ["State", "Query", "BinaryEvidence", "Overlap"] := rfl
+
+theorem overlapOnly_terms :
+    (wmExtVertexLanguageDef overlapOnlyVertex).terms =
+      coreTerms ++ [overlapMergeDecl, overlapFactorDecl,
+        overlapCorrectDecl] := rfl
+
+set_option maxHeartbeats 2000000
+
+theorem overlapOnly_validation :
+    (wmExtVertexLanguageDef overlapOnlyVertex).validate = [] := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+theorem overlapOnly_rewrites_checked :
+    (wmExtVertexLanguageDef overlapOnlyVertex).rewrites.all
+      (checkRewriteWellSorted
+        (wmExtVertexLanguageDef overlapOnlyVertex)) = true := by
+  decide +kernel
+
+/-- The overlap rule's source and target share the authored evidence sort;
+its correction subterm is separately typed as `Overlap`. -/
+theorem overlapExtract_sorted :
+    RewriteWellSorted (wmExtVertexLanguageDef overlapOnlyVertex)
+      ruleOverlapExtract := by
+  apply checkRewriteWellSorted_sound
+  exact (List.all_eq_true.mp overlapOnly_rewrites_checked) _
+    (by simp [wmExtVertexLanguageDef, overlapOnlyVertex,
+      overlapRules])
+
+def overlapFree : FreeTypeContext :=
+  FreeTypeContext.ofList
+    [("w1", .base "State"), ("w2", .base "State"), ("q", .base "Query")]
+
+/-- Treating the correction factor itself as evidence is rejected by the
+declaration-derived checker; the `Ov = Ev` specialization is not forced. -/
+theorem overlapFactor_not_evidence :
+    ¬ HasType (wmExtVertexLanguageDef overlapOnlyVertex)
+      overlapFree
+      []
+      (pOverlapFactor (.fvar "w1") (.fvar "w2") (.fvar "q"))
+      (.base "BinaryEvidence") := by
+  intro typed
+  have accepted := (checkHasType_eq_true_iff (by decide +kernel)).2 typed
+  have rejected :
+      checkHasType (wmExtVertexLanguageDef overlapOnlyVertex)
+        overlapFree
+        [] (pOverlapFactor (.fvar "w1") (.fvar "w2") (.fvar "q"))
+        (.base "BinaryEvidence") = false := by
+    decide +kernel
+  rw [rejected] at accepted
+  cases accepted
+
+/-- The additive vertex does not silently acquire an overlap constructor. -/
+theorem additive_vertex_has_no_overlapFactor :
+    overlapFactorDecl ∉ (wmExtVertexLanguageDef wmExtVertexMinimal).terms := by
+  decide +kernel
+
+#print axioms overlapOnly_validation
+#print axioms overlapOnly_rewrites_checked
+#print axioms overlapExtract_sorted
+#print axioms overlapFactor_not_evidence
+
+end Mettapedia.OSLF.Framework.WMCalculusOverlapSortedBoundary

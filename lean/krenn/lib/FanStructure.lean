@@ -65,7 +65,7 @@ theorem site_system (W : Sym2 (V × Fin 3) → ℂ) (p : V) (k α : Fin 3) :
   refine Finset.sum_congr rfl (fun v hv => ?_)
   have hvp : v ≠ p := (Finset.mem_erase.mp hv).1
   have hedge : W (Sym2.map (paint c) s(p, v)) = W s((p, α), (v, k)) := by
-    simp [Sym2.map_pair_eq, paint, hcp, hcv v hvp]
+    simp [Sym2.map_mk, paint, hcp, hcv v hvp]
   rw [hedge]
   congr 1
   refine pmSum_congr_colour W (fun x hx => ?_)
@@ -149,7 +149,7 @@ theorem pure_of_mu_ne_zero (W : Sym2 (V × Fin 3) → ℂ)
   rw [Finset.sum_eq_single_of_mem x (Finset.mem_erase.mpr ⟨hx, Finset.mem_univ x⟩)
       (fun v hv hvx => hsplit v hv hvx)] at hamp
   have hedge : W (Sym2.map (paint c) s(p, x)) = W s((p, α), (x, β)) := by
-    simp [Sym2.map_pair_eq, paint, hcp, hcx]
+    simp [Sym2.map_mk, paint, hcp, hcx]
   have hrest : pmSum W c ((Finset.univ.erase p).erase x) = mu W p k x := by
     refine pmSum_congr_colour W (fun t ht => ?_)
     exact hcv t (Finset.mem_erase.mp (Finset.mem_of_mem_erase ht)).1

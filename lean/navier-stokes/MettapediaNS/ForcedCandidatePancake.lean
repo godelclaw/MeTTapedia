@@ -57,9 +57,9 @@ theorem continuous_jetLp_of_timeField {s : Type} [TopologicalSpace s] [CompactSp
   have hdist (t t' : s) :
       dist ((F t).jetLp n) ((F t').jetLp n) ≤ dist (A.jet n t) (A.jet n t') * c := by
     rw [dist_eq_norm, jetLp, jetLp, ← MemLp.toLp_sub, Lp.norm_toLp,
-      toReal_eLpNorm (((F t).integrable n).sub ((F t').integrable n)).1]
+      toReal_eLpNorm]
     refine EulerMeanBoundary.lpNorm_le_bound_volume _
-      (((F t).integrable n).sub ((F t').integrable n)).1 K hvol _ dist_nonneg ?_ ?_ 2
+      (((F t).integrable n).sub ((F t').integrable n)).aestronglyMeasurable K hvol _ dist_nonneg ?_ ?_ 2
     · intro x
       rw [Pi.sub_apply, hF, hF, ← A.jet_eq, ← A.jet_eq, ← dist_eq_norm]
       exact BoundedContinuousFunction.dist_coe_le_dist x

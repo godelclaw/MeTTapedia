@@ -754,6 +754,7 @@ private lemma regular_source (hp : Neighborhood P H) (hu : Regular U P)
       Fintype.card_fin,Nat.cast_ofNat,Nat.cast_pow] at hl
     linarith only [hl]
 
+set_option maxRecDepth 2048 in
 theorem large_output (hp : Neighborhood P H) (hu : Regular U P)
     (p : Plaquette 4 n) (h : p ∈ H) (hv : 1/2^65 < ‖plaquetteChord V p‖) :
     ‖plaquetteChord V p‖^2 ≤ 64 * noise U V p := by
@@ -789,6 +790,7 @@ theorem energy_sandwich :
   · linarith only [sq_nonneg ‖plaquetteChord V p‖]
   · exact sub_le_self _ (by positivity)
 
+set_option maxRecDepth 2048 in
 /-- The corrected energy on an arbitrary region, for the actual nonlinear
 block and any retained field. The geometric buffer and all constants are
 independent of volume. -/
@@ -847,6 +849,7 @@ lemma energy_mono {I : Finset (Plaquette 4 n)} (h : I ⊆ H) :
   sum_le_sum_of_subset_of_nonneg h (fun p _ _ =>
     (div_nonneg (sq_nonneg _) (by norm_num : (0:ℝ) ≤ 2)).trans (le_max_left _ _))
 
+set_option maxRecDepth 2048 in
 theorem regular_outside (hc : 0 ≤ c) (hu : c ≤ 1/2^145)
     {S : Finset (Link 4 n)} (h : budget V H c = charge V H c S) :
     Regular V (outside H S) := by

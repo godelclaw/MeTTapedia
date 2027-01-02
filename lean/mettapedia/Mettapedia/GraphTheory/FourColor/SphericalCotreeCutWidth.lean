@@ -51,8 +51,8 @@ theorem exists_root_support (f : OrbitFace data.toRotationSystem) :
         (∀ e ∈ s, T.rank (T.child e) ≤ n) ∧
         ∀ v, boundary (incidence data) s v = mark f v + mark root v := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       intro f hrank
       by_cases hf : f = root
       · subst f

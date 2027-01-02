@@ -417,7 +417,7 @@ lemma gramDefectRootMatrix_hermitian (n j : ℕ) (V : SU2WilsonAveragedBlock.Fie
   apply Matrix.IsHermitian.ext
   rintro ⟨i,a⟩ ⟨k,b⟩
   simp only [gramDefectRootMatrix,Complex.star_def,Complex.conj_ofReal]
-  congr 1
+  refine congrArg Complex.ofReal ?_
   rw [←gramDefectSymBlock_adjoint n j V B k i,ContinuousLinearMap.adjoint_inner_right,real_inner_comm]
 
 lemma gramDefectRootMatrix_norm_le (n j : ℕ) (V : SU2WilsonAveragedBlock.Field n) (B : Tangent n)
@@ -597,7 +597,7 @@ lemma positiveReferenceHamiltonian_second_chart (n j : ℕ) (β α : ℝ) (V : S
   have hcP : ContDiffAt ℝ 2 (fun t : ℝ=>β*pairEnergy n j V univ (B+t • A)) 0 := by fun_prop
   have hcC : ContDiffAt ℝ 2 (fun t : ℝ=>chartCorrection n β α V (B+t • A)) 0 := by
     have hh : ContDiffAt ℝ 2 (chartCorrection n β α V) ((fun t : ℝ=>B+t • A) 0) := by simpa only [zero_smul,add_zero] using hC
-    exact hh.comp (0:ℝ) ((contDiff_const.add (contDiff_id.smul_const A)).contDiffAt)
+    exact hh.comp (f := fun t : ℝ => B + t • A) (0:ℝ) ((contDiff_const.add (contDiff_id.smul_const A)).contDiffAt)
   rw [←deriv2_ray_at (contDiffAt_positiveReferenceHamiltonian n j β α V B hr hrsmall hB) A]
   have he : (fun t : ℝ=>positiveReferenceHamiltonian n j β α V (B+t • A))=
       (fun t=>((β*wilsonReserve)*selectedEnergy n V univ (B+t • A)+β*pairEnergy n j V univ (B+t • A))+

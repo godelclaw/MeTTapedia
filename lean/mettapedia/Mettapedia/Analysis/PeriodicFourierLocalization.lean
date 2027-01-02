@@ -126,7 +126,7 @@ lemma gridCoefficient_eq_multi (n d : ℕ) (f : C(UnitAddTorus (Fin (d+1)),ℂ))
     simp only [one_div]
   rw [hc]
   simp only [Nat.cast_add,Nat.cast_ofNat]
-  congr 1
+  apply congrArg (fun z : ℂ => ((n+3:ℂ)^(d+1))⁻¹ * z)
   refine Finset.sum_congr (by ext x;simp) ?_
   intro p _
   have hp : realLift f (fun μ=>(0 : Fin (d+1)→ℝ) μ+mesh (2*Real.pi) (n+3)*((p μ).val:ℝ))=

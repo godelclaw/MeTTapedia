@@ -1,5 +1,14 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingObservation
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorSuccessPriorityConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingObservation
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorSuccessPriorityConformance
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 /-!
 # Service-aware evaluator result composition
@@ -121,7 +130,7 @@ def ServiceAwareRawEvaluatorResultsRuntimeSound
     (atom expectedType : Atom) (bindings : Bindings)
     (runtimeInput : Metta.Bindings)
     (runtimeResults : List (Metta.Atom × Metta.Bindings))
-    (typing : EvalTypeService := publishedTypeService) : Prop :=
+    (typing : EvalTypeService := storageTypeService) : Prop :=
   ∀ runtimeResult, runtimeResult ∈ runtimeResults →
     ∃ result,
       EvalAtomRawRel space dispatch live (typing := typing)
@@ -137,7 +146,7 @@ def ServiceAwareInterpretExpressionResultsRuntimeSound
     (expression expectedType : Atom) (bindings : Bindings)
     (runtimeInput : Metta.Bindings)
     (runtimeResults : List (Metta.Atom × Metta.Bindings))
-    (typing : EvalTypeService := publishedTypeService) : Prop :=
+    (typing : EvalTypeService := storageTypeService) : Prop :=
   ∀ runtimeResult, runtimeResult ∈ runtimeResults →
     ∃ result,
       InterpretExpressionRel space dispatch live (typing := typing)
@@ -154,11 +163,12 @@ def ServiceAwareSelectedApplicationResultsRuntimeSound
     (expression expectedType : Atom) (policy : SelectedTypePolicy)
     (applicableBindings : Bindings) (runtimeInput : Metta.Bindings)
     (runtimeResults : List (Metta.Atom × Metta.Bindings))
-    (typing : EvalTypeService := publishedTypeService) : Prop :=
+    (typing : EvalTypeService := storageTypeService) : Prop :=
   ∀ runtimeResult, runtimeResult ∈ runtimeResults →
     ∃ interpreted callResult,
-      InterpretFunctionRel space dispatch live (typing := typing)
-          expression policy.functionType expectedType applicableBindings
+      InterpretFunctionRel space dispatch
+          ((if policy.returnType = Atom.expressionType then Atom.undefinedType else policy.returnType) :: live)
+          (typing := typing) expression policy.functionType expectedType applicableBindings
             interpreted ∧
         CallRel space dispatch live (typing := typing)
           interpreted.1
@@ -176,10 +186,10 @@ def ServiceAwareTupleApplicationResultsRuntimeSound
     (expression expectedType : Atom) (bindings : Bindings)
     (runtimeInput : Metta.Bindings)
     (runtimeResults : List (Metta.Atom × Metta.Bindings))
-    (typing : EvalTypeService := publishedTypeService) : Prop :=
+    (typing : EvalTypeService := storageTypeService) : Prop :=
   ∀ runtimeResult, runtimeResult ∈ runtimeResults →
     ∃ tupleResult callResult,
-      InterpretTupleRel space dispatch live (typing := typing)
+      InterpretTupleRel space dispatch (expectedType :: live) (typing := typing)
           expression bindings tupleResult ∧
         CallRel space dispatch live (typing := typing)
           tupleResult.1 expectedType tupleResult.2 callResult ∧
@@ -192,13 +202,19 @@ theorem ServiceAwareInterpretExpressionResultsRuntimeSound.of_functionPath
     {services : Spec.Eval.Minimal.Services} {scope : List String}
     {space : Space} {dispatch : Spec.Eval.GroundedDispatch} {live : List Atom}
     {expression expectedType operator : Atom}
-    {arguments types : List Atom} {bindings applicableBindings : Bindings}
+    {arguments rawTypes types : List Atom}
+    {bindings applicableBindings : Bindings}
     {policy : SelectedTypePolicy} {runtimeInput : Metta.Bindings}
     {runtimeResults : List (Metta.Atom × Metta.Bindings)}
     {typing : EvalTypeService}
     (expressionShape : expression = .expression (operator :: arguments))
-    (typesOf : typing.typesOf space operator types)
-    (scan : typing.candidateScan space expression expectedType bindings
+    (typesOf : typing.typesOf space operator rawTypes)
+    (instantiated : typing.instantiateTypes
+      (invocationTypeScope [] live expression expectedType bindings)
+      rawTypes types)
+    (scan : typing.candidateScan
+      (invocationTypeScope [] live expression expectedType bindings)
+      space expression expectedType bindings
       types (.success policy applicableBindings))
     (worker : ServiceAwareSelectedApplicationResultsRuntimeSound services
       scope space dispatch live expression expectedType policy
@@ -211,11 +227,12 @@ theorem ServiceAwareInterpretExpressionResultsRuntimeSound.of_functionPath
       resultRelation⟩ := worker runtimeResult member
   exact ⟨callResult,
     InterpretExpressionRel.functionPath expression expectedType operator
-      arguments types policy
+      arguments rawTypes types policy
       (if policy.returnType = Atom.expressionType
         then Atom.undefinedType else policy.returnType)
       bindings applicableBindings interpreted callResult expressionShape
-      typesOf scan rfl interpretedDerivation callDerivation,
+      typesOf instantiated scan (.historical _ _) rfl
+      interpretedDerivation callDerivation,
     resultRelation⟩
 
 /-- Assemble the service-aware tuple worker into the expression interpreter
@@ -224,13 +241,18 @@ theorem ServiceAwareInterpretExpressionResultsRuntimeSound.of_tuplePath
     {services : Spec.Eval.Minimal.Services} {scope : List String}
     {space : Space} {dispatch : Spec.Eval.GroundedDispatch} {live : List Atom}
     {expression expectedType operator : Atom}
-    {arguments types errors : List Atom} {bindings : Bindings}
+    {arguments rawTypes types errors : List Atom} {bindings : Bindings}
     {runtimeInput : Metta.Bindings}
     {runtimeResults : List (Metta.Atom × Metta.Bindings)}
     {typing : EvalTypeService}
     (expressionShape : expression = .expression (operator :: arguments))
-    (typesOf : typing.typesOf space operator types)
-    (scan : typing.candidateScan space expression expectedType bindings
+    (typesOf : typing.typesOf space operator rawTypes)
+    (instantiated : typing.instantiateTypes
+      (invocationTypeScope [] live expression expectedType bindings)
+      rawTypes types)
+    (scan : typing.candidateScan
+      (invocationTypeScope [] live expression expectedType bindings)
+      space expression expectedType bindings
       types (.exhausted errors true))
     (worker : ServiceAwareTupleApplicationResultsRuntimeSound services scope
       space dispatch live expression expectedType bindings runtimeInput
@@ -243,8 +265,8 @@ theorem ServiceAwareInterpretExpressionResultsRuntimeSound.of_tuplePath
       resultRelation⟩ := worker runtimeResult member
   exact ⟨callResult,
     InterpretExpressionRel.tuplePath expression expectedType operator
-      arguments types errors bindings tupleResult callResult expressionShape
-      typesOf scan tupleDerivation callDerivation,
+      arguments rawTypes types errors bindings tupleResult callResult
+      expressionShape typesOf instantiated scan tupleDerivation callDerivation,
     resultRelation⟩
 
 /-- Lift an expression-interpreter result through the corresponding outer
@@ -307,11 +329,13 @@ theorem replacement_result_not_extending
     · intro name value member
       simp at member
       rcases member with ⟨rfl, rfl⟩
-      simp [valuation, LeaTTaBridge.applyClassSolution]
+      simp [valuation, Spec.Match.SolutionTheory.applyClassSolution]
     · intro left right member
       simp at member
   have satisfiesA := relation.extension valuation satisfiesB
   have forced := satisfiesA.1 "x" (.sym "A") (by simp)
-  simp [valuation, LeaTTaBridge.applyClassSolution] at forced
+  simp [valuation, Spec.Match.SolutionTheory.applyClassSolution] at forced
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorServiceAwareConformance
+
+end

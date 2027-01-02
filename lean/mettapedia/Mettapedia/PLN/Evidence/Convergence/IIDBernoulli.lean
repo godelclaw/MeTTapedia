@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.Basic
-import Mathlib.Probability.Independence.Basic
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.Basic
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
 /-!
 # IID Bernoulli Observations
@@ -30,9 +32,11 @@ PLN BinaryEvidence (k, n-k) captures exactly this sufficient statistic.
 - de Finetti, "Theory of Probability" (1974) for exchangeability connection
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence.Convergence
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.RuleFamilies.MeasureTheoretic
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal

@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzApplicativeSubstitution
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzApplicativeSubstitution
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -597,7 +601,7 @@ def evalRename :
 
 end ApplicativeTerm
 
-private def applicativeSubstEval
+def applicativeSubstEval
     {Base : Type u} {Const : Ty Base → Type v}
     {X : Type w} [TopologicalSpace X]
     (I : ReindexableApplicativeTopologicalInterpretation Base Const X) :
@@ -972,7 +976,6 @@ noncomputable def reindexableApplicativeInterp :
     (reindexableApplicativeInterp (M := M)).toApplicative = applicativeInterp M :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp] theorem decodeEnv_eval
     {Γ Δ : Ctx Base}
     (σs : ApplicativeSubst Base Const Γ Δ)
@@ -1005,7 +1008,7 @@ set_option backward.isDefEq.respectTransparency.types false in
               (ApplicativeSubst.eval
                 (I := reindexableApplicativeInterp (M := M))
                 (Γ := Γ) (Δ := Δ) σs)).toContinuousMap γ) := by
-              rw [EtaleSpace.BasicTopologicalInterpretation.CtxTerm.reindex_apply]
+              erw [EtaleSpace.BasicTopologicalInterpretation.CtxTerm.reindex_apply]
               symm
               exact var_val_decode (M := M) x _
       _ =

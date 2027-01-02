@@ -144,7 +144,9 @@ python3 -B "$P/guide/controls.py"
 
 The [register](commits.tsv) indexes 142 research commits, including 1,739 new project modules. The first 56 rows develop the representative theory and finite applications. Rows 57–62 cover products, 63–101 shared computation, 102–121 agreement, and 122–142 circuits and observation. Each row has a reading path relative to `tools/witness-rigidity`. [The index check](check.py) with `--history` requires the listed Git commits. Omit that option in a source archive. To print a focused build and replay, for example the final result on observation order, run `python3 -B "$P/guide/check.py" --row 142` in the same directory.
 
-| Check | Coverage at this revision |
+On Lean 4.36 the [combined replay](recheck.py) includes the later selection series. It checks 5,147 witness modules and 142 supporting project modules, for 5,289 in total. The input comprises 5,868 source files with 22,057 axiom requests, plus one generated import file. The counts below record the earlier series on Lean 4.34.
+
+| Check | Coverage of the 142-commit series |
 |---|---|
 | [Combined named audit](../audit.py) | 10,331 distinct declarations across 275 imports, including 2,734 prior results, 7,457 additional core results and 140 interface results |
 | [Witness module audit](../../../AllAxioms.lean) | 3,486 modules, 43,685 constant entries, 31,771 theorem entries |

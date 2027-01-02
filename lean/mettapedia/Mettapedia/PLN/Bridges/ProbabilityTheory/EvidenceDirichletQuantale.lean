@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mathlib.Order.CompleteBooleanAlgebra
-import Mathlib.Data.ENNReal.Basic
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mathlib.Data.ENNReal.Basic
 
 /-!
 # Dirichlet Evidence Quantale & Heyting Extension
@@ -31,10 +33,12 @@ This closes the limitation noted in the book (Ch 5, line 2145):
 0 sorry.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichletQuantale
 
 open scoped ENNReal
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
 
 /-! ## 1. The Dirichlet evidence type
@@ -76,7 +80,7 @@ theorem tensor_one (e : DirichletEv k) : e * 1 = e :=
 /-! ## 4. Hplus = coordinatewise addition
 
 The hplus `e₁ + e₂` gives `(e₁ + e₂) i = e₁ i + e₂ i`.
-This models independent evidence aggregation (parallel composition). -/
+This models aggregation of evidence from disjoint observations (parallel composition). -/
 
 theorem hplus_apply (e₁ e₂ : DirichletEv k) (i : Fin k) :
     (e₁ + e₂) i = e₁ i + e₂ i := rfl

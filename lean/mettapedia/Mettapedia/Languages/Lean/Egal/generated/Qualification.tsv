@@ -1,0 +1,31 @@
+test	status	constants	unresolved	reason
+1	qualified	12		
+2	qualified	12		
+3	qualified	9		
+4	qualified	10		
+5	qualified	9		
+6	qualified	12		
+7	qualified	61		
+8	qualified	15		
+9	qualified	20		
+10	qualified	86		rests on theorems reconstructed in Egal: _private.Init.Data.List.Sort.Basic.0.List.MergeSort.Internal.splitInTwo._proof_3,_private.Init.Data.List.Sort.Basic.0.List.MergeSort.Internal.splitInTwo._proof_4
+11	qualified	50		
+12	qualified	14		
+13	qualified	39		
+14	qualified	7		
+15	qualified	54		
+16	qualified	64		
+17	qualified	35		
+18	qualified	12		
+19	qualified	41		
+20	qualified	42		
+21	qualified	9		
+22	qualified	25		
+23	qualified	12		
+24	qualified	9		
+25	qualified	14		
+26	qualified	85		rests on theorems reconstructed in Egal: Iff.symm,Nat.dvd_iff_mod_eq_zero
+27	qualified	99		rests on theorems reconstructed in Egal: Iff.symm,Nat.decidableLoHi._proof_1,Nat.dvd_iff_mod_eq_zero,Nat.prime_def_lt'
+28	qualified	99		rests on theorems reconstructed in Egal: Iff.symm,Nat.decidableLoHi._proof_1,Nat.dvd_iff_mod_eq_zero,Nat.prime_def_lt'
+29	qualified	91		rests on theorems reconstructed in Egal: List.Perm.foldr_eq,List.Perm.map,Multiset.nodup_range,Multiset.sum._proof_1,Nat.add_assoc,Nat.add_comm,Nat.add_zero,Nat.succ_mul,Nat.zero_add,Nat.zero_mul
+30	qualified	105		rests on theorems reconstructed in Egal: Finset.nodup,List.Perm.filter,List.Perm.length_eq,Multiset.Nodup.filter,Multiset.nodup_range

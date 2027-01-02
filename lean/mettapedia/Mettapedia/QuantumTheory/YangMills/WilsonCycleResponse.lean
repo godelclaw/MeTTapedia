@@ -1088,8 +1088,8 @@ lemma exists_vertex_height (x : V) (k : ℕ) (hk : k≤D.height x) :
     ∃y : V,D.height y=k := by
   suffices ∀h,∀x : V,D.height x=h→∀k≤h,∃y : V,D.height y=k from this _ x rfl k hk
   intro h
-  induction h using Nat.strong_induction_on with
-  | h h ih =>
+  induction h using Nat.strongRecOn with
+  | ind h ih =>
     intro x hx k hk
     by_cases he : k=h
     · exact ⟨x,hx.trans he.symm⟩
@@ -1175,8 +1175,8 @@ theorem gauge_transform {G : Type*} [Group G]
       D.gauge (signedField (gaugeAct D g U)) x=
         g (root D x)*D.gauge (signedField U) x*(g x)⁻¹ from this _ x rfl
   intro h
-  induction h using Nat.strong_induction_on with
-  | h h ih =>
+  induction h using Nat.strongRecOn with
+  | ind h ih =>
     intro x hx
     by_cases hz : D.height x=0
     · rw [D.gauge_root _ x hz,D.gauge_root _ x hz,root_of_height_zero D x hz]
@@ -1394,7 +1394,7 @@ theorem first_response_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     funext y
     have h:=reconstruct D hs ht r hinv (fun i=>expChart (L i y)*U i)
     rw [←h]
-    congr 1
+    refine congrArg (cycleFunction D r) ?_
     funext i
     exact (eval_cycleLetters D a i.val y).symm
   rw [he]

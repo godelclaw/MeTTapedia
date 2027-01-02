@@ -30,7 +30,7 @@ theorem identity (live : minors B c ≠ 0) (i j : Fin a) :
   have eq : (normal B c).submatrix id c = 1 := by
     rw [normal,submatrix_mul _ _ _ id _ Function.bijective_id,submatrix_id_id]
     exact nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr live)
-  exact (congrArg (fun M => M i j) eq).trans one_apply
+  exact (congrArg (fun M => M i j) eq).trans Matrix.one_apply
 
 theorem preserves (live : minors B c ≠ 0) (l : Fin a → J) (h : minors B l ≠ 0) :
     minors (normal B c) l ≠ 0 := by
@@ -47,6 +47,6 @@ theorem Spans.normal (h : Spans B r) (live : minors B c ≠ 0) :
 theorem sum_one (live : minors B c ≠ 0) {h : Fin a} (one : B h = 1) (x : J) :
     ∑ i, normal B c i x = 1 := by
   have eq := congrArg (fun M => M h x) (coordinates live)
-  simpa [mul_apply,one] using eq
+  simpa [Matrix.mul_apply,one] using eq
 
 end Mettapedia.Combinatorics.WitnessRigidity.ArrayWidth

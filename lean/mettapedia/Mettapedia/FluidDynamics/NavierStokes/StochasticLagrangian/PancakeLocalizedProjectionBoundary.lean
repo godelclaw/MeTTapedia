@@ -67,7 +67,7 @@ theorem localized_reconstruction_split (cutoff modes : Finset Wavevector)
   have he := reconstruction_subset_of_zero Q (Q ∪ modes) C Finset.subset_union_left
     (fun q _ hq ↦ convolutionCoeff_eq_zero_outside cutoff modes c w q hq) x
   have hs := reconstruction_sub_of_subset modes (Q ∪ modes) C x Finset.subset_union_right
-  have hdiff : (Q ∪ modes) \ modes = Q \ modes := by ext q; simp; tauto
+  have hdiff : (Q ∪ modes) \ modes = Q \ modes := by ext q; simp
   rw [hdiff, he] at hs
   rw [← finiteFourierReconstruction_convolutionCoeff]
   change finiteFourierReconstruction Q C x = _

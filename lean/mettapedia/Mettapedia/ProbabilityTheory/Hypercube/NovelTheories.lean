@@ -19,15 +19,18 @@ have significant applications in AI, physics, and decision theory.
 - Quantum probability: Parthasarathy, "An Introduction to Quantum Stochastic Calculus"
 - Non-commutative D-S: Shenoy & Shafer, "Axioms for Probability and Belief-Function Propagation"
 -/
+module
 
-import Mathlib.Order.Lattice
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
-import Mettapedia.ProbabilityTheory.Common.LatticeSummation
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
+public import Mettapedia.ProbabilityTheory.Common.LatticeSummation
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
 
@@ -390,6 +393,7 @@ theorem belief_mono (qm : QuantumMassFunction L) {a b : L} (h : a ≤ b) :
     qm.belief a ≤ qm.belief b :=
   sumBelow.mono_of_nonneg qm.m qm.m_nonneg h
 
+omit [DecidableEq L] in
 /-- Belief at ⊥ equals m(⊥) = 0. -/
 @[simp]
 theorem belief_bot (qm : QuantumMassFunction L) : qm.belief ⊥ = 0 := by
@@ -687,7 +691,7 @@ theorem belief_eq_totalMass_of_support_below
     simp only [finsetBelow.mem_iff] at hxa
     -- Show qm.m x = 0
     by_contra hmx
-    push_neg at hmx
+    push Not at hmx
     have hpos : 0 < qm.m x := lt_of_le_of_ne (qm.m_nonneg x) (Ne.symm hmx)
     have hsupp : x ∈ massSupport qm := by simp [massSupport, hpos]
     exact hxa (h x hsupp)

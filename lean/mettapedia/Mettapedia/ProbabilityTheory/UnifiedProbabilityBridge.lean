@@ -1,13 +1,14 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
-import Mettapedia.PLN.Evidence.ConfidenceCompoundingTheorem
-import Mettapedia.PLN.Evidence.EvidenceIntervalBounds
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
+public import Mettapedia.PLN.Evidence.ConfidenceCompoundingTheorem
+public import Mettapedia.PLN.Evidence.EvidenceIntervalBounds
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
 
 /-!
 # The Four Pillars of Unified Probability
@@ -42,10 +43,11 @@ and inference:
 - Walley, "Statistical Reasoning with Imprecise Probabilities" (1991)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.ProbabilityTheory.UnifiedProbabilityBridge
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
 open Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
 open Mettapedia.PLN.Evidence.ConfidenceCompoundingTheorem
@@ -224,7 +226,7 @@ in this project are mathematically compatible:
    - Files: DirectedGraph.lean, BayesianNetwork.lean, DSeparation.lean
 
 2. **PLN BinaryEvidence Quantale**: Commutative quantale, frame, deduction
-   - Files: EvidenceQuantale.lean, EvidenceQuantale.lean, PLNDeduction.lean
+   - Files: BinaryEvidence.lean, BinaryEvidence.lean, PLNDeduction.lean
 
 3. **Heyting K&S**: Interval bounds, excluded middle gap, uncertainty
    - Files: HeytingValuationOnEvidence.lean, EvidenceIntervalBounds.lean

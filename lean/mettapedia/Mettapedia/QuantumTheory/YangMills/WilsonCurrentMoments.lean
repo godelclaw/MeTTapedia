@@ -239,6 +239,8 @@ theorem reference_mean_bound {p r : ℝ} (hp : 0≤p) (hr : 0<r)
   exact WilsonReferenceMomentCost.mean_energy_le n j V T _ hr hr1.le hcont (momentProfile R hn α V)
     (fun i=>coordinate_second_moment hp hr R hn hα4 hα8 V hbase hparam hreg hβ hcutoff hradius hb hrwindow hrsmall i)
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate
+
 /-- A fresh exponential source bound at the unchanged structural rate.
 The actual uncentered source mean remains explicit. -/
 theorem reference_source_from_mean {p r : ℝ} (hp : 0≤p) (hr : 0<r)

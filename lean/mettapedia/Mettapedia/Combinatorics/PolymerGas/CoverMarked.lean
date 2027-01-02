@@ -93,12 +93,12 @@ theorem nonlinear_difference (M : Finset V) (S : Finset (Label supp)) :
 The same factor can appear in more than one packet. -/
 def inflation (l : V → ℝ) (hl : ∀ i, 1 ≤ l i) : UnionWeight (Label supp) where
   toFun S := ∏ p ∈ S, ∏ i ∈ p.val, l i
-  one_le _ := one_le_prod fun _ _ => one_le_prod fun i _ => hl i
+  one_le _ := one_le_prod₀ fun _ _ => one_le_prod₀ fun i _ => hl i
   empty := by simp
   union_le S T := by
     rw [← prod_union_inter]
     have h (U : Finset (Label supp)) : 1 ≤ ∏ p ∈ U, ∏ i ∈ p.val, l i :=
-      one_le_prod fun _ _ => one_le_prod fun i _ => hl i
+      one_le_prod₀ fun _ _ => one_le_prod₀ fun i _ => hl i
     exact le_mul_of_one_le_right (zero_le_one.trans (h _)) (h _)
 
 private lemma scale_exp {t x : ℝ} (ht : 1 ≤ t) :
@@ -115,7 +115,7 @@ variable (l : V → ℝ) (hl : ∀ i, 1 ≤ l i) {m : V → ℝ}
 theorem inflation_budget (hm : ∀ i, 0 ≤ m i) (p : Label supp) :
     inflation supp l hl {p} * budget supp m p ≤ budget supp (l*m) p := by
   simp only [inflation,prod_singleton,budget,← prod_mul_distrib]
-  exact prod_le_prod (fun i _ => mul_nonneg (zero_le_one.trans (hl i))
+  exact prod_le_prod₀ (fun i _ => mul_nonneg (zero_le_one.trans (hl i))
     (sub_nonneg.mpr (Real.one_le_exp (hm i)))) (fun i _ => scale_exp (hl i))
 
 theorem inflation_linear (S : Finset (Label supp)) :
@@ -156,13 +156,13 @@ private theorem factor_le {A : Type*} {S : Finset A} {i : A} (hi : i ∈ S)
     {f : A → ℝ} (hf : ∀ j, 1 ≤ f j) : f i ≤ ∏ j ∈ S, f j := by
   classical
   rw [← mul_prod_erase _ _ hi]
-  exact le_mul_of_one_le_right (zero_le_one.trans (hf _)) (one_le_prod fun j _ => hf j)
+  exact le_mul_of_one_le_right (zero_le_one.trans (hf _)) (one_le_prod₀ fun j _ => hf j)
 
 theorem inflation_ge {S : Finset (Label supp)} {i : V} (hi : i ∈ factors supp S) :
     l i ≤ inflation supp l hl S := by
   obtain ⟨p,hp,hi⟩ := mem_biUnion.mp hi
   exact (factor_le hi hl).trans (factor_le hp
-    (f := fun q => ∏ i ∈ q.val, l i) (fun _ => one_le_prod fun j _ => hl j))
+    (f := fun q => ∏ i ∈ q.val, l i) (fun _ => one_le_prod₀ fun j _ => hl j))
 
 
 variable (W : Finset X → ℝ) (hw : ∀ S, 1 ≤ W S)

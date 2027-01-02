@@ -633,7 +633,9 @@ lemma weightMass_pos : 0<weightMass := by
   have he : Real.exp (-(2*WilsonGaussianSourceLocality.frozenSpatialRate/(4:ℝ)))<1 :=
     Real.exp_lt_one_iff.mpr (by linarith only [WilsonGaussianSourceLocality.frozenSpatialRate_pos])
   have hd : 0<1-Real.exp (-(2*WilsonGaussianSourceLocality.frozenSpatialRate/(4:ℝ))) := sub_pos.mpr he
-  positivity
+  push_cast
+  exact mul_pos (by norm_num)
+    (mul_pos (by norm_num) (pow_pos (mul_pos (by norm_num) (inv_pos.mpr hd)) _))
 lemma weight_pos (n : ℕ) (o i : RootIndex n) : 0<weight n o i := Real.exp_pos _
 lemma weight_le_one (n : ℕ) (o i : RootIndex n) : weight n o i≤1 :=
   Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr WilsonGaussianSourceLocality.frozenSpatialRate_pos.le) dist_nonneg)

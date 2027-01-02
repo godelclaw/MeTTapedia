@@ -1,11 +1,15 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.CanonicalBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermPreModelBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModel
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.CanonicalBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermPreModelBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModel
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
 open Mettapedia.Logic.HOL
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open ClosedTermCanonicalWorldModel
 open scoped ENNReal
 

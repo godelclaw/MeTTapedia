@@ -195,7 +195,10 @@ def centeredPotential {n : ℕ} (T : Finset (RootIndex n)) (c u : RootConfig n) 
 private theorem continuous_centeredPotential {n : ℕ} (T : Finset (RootIndex n)) (c : RootConfig n) :
     Continuous (centeredPotential T c) := by
   unfold centeredPotential
-  fun_prop
+  apply continuous_finsetSum
+  intro i _
+  have hp : Continuous (fun u : RootConfig n => u i * (c i)⁻¹) := (continuous_apply i).mul continuous_const
+  exact potential.continuous.comp hp
 
 /-- Recentring the full-law source costs the chosen centers' local
 potential. This estimate has no regular-chart conditioning. -/
@@ -317,7 +320,10 @@ theorem pinnedHistory_exponential_moment_under_currentTilt (n : ℕ) {α β uV u
   let T' := T.map k
   let c' : NoiseConfig n 1 := Sum.elim c 1
   let Q (i : NoiseIndex n 1) : C(SU2, ℝ) :=
-    if i ∈ T' then ⟨fun v => β*t*potential (v*(c' i)⁻¹), by fun_prop⟩ else 0
+    if i ∈ T' then ⟨fun v => β*t*potential (v*(c' i)⁻¹), by
+      have hp : Continuous (fun v : SU2 => v * (c' i)⁻¹) := continuous_id.mul continuous_const
+      have h := (potential.continuous.comp hp).const_mul (β*t)
+      exact h⟩ else 0
   have hσ := curvedNoiseSourceRate_pos hα 1
   have hc' (i : NoiseIndex n 1) (hi : i ∈ T') : β*potential (c' i) ≤ uC := by
     obtain ⟨o,ho,rfl⟩ := mem_map.mp hi

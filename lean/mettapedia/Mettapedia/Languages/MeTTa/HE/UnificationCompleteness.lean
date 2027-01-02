@@ -1,5 +1,15 @@
--- SPDX-License-Identifier: Apache-2.0
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+module
+
+-- SPDX-License-Identifier: MIT
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+import all MettaHyperonFull.Core.Substitution
+
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
 
 /-!
 # Unification completeness: satisfiable equation systems have Robinson unifiers
@@ -1060,3 +1070,5 @@ example :
   simp [MettaEquationSatisfied, applyClassSolution]
 
 end Mettapedia.Languages.MeTTa.HE
+
+end

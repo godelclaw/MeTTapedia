@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Predictions
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.MetricDictionary
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Predictions
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.MetricDictionary
 
 /-!
 # CAROM as a gated workspace decoder
@@ -25,6 +27,9 @@ Nothing here claims that a trained nonlinear decoder has the linear spectrum,
 finite-depth optimum, or quadratic Hessians used by the formal model.  Whether
 the theorem-predicted diagnostics track OEIS yield remains empirical.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
@@ -685,7 +690,6 @@ theorem positiveInterference_simultaneousAverage_remainsExact
   exact ⟨obliqueQuadraticOperators_interferenceEnergy_eq_two,
     obliqueQuadraticMechanisms.gated_step_eq_carom_recurrentWrite workspace slot⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- At the zero parameter, the centered oblique tasks have zero sequential
 connection remainder despite positive interference energy. -/
 theorem oblique_positiveEnergy_zeroConnectionRemainderAtOrigin :
@@ -701,7 +705,7 @@ theorem oblique_positiveEnergy_zeroConnectionRemainderAtOrigin :
   · funext i
     fin_cases i <;>
       simp [quadraticConnectionRemainder, obliqueFirstTask, obliqueSecondTask,
-        QuadraticTask.gradient]
+        QuadraticTask.gradient, Matrix.mulVec, dotProduct]
 
 /-- Crown correction: InterferenceGram energy and the connection remainder
 are different diagnostics.  Positive energy can coexist with zero remainder

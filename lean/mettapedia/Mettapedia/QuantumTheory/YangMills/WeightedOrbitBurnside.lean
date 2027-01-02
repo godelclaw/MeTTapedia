@@ -157,9 +157,8 @@ theorem transporter_card_on_fixed_orbit
         Fintype.card (MulAction.stabilizer G (twist x.1)) :=
       card_transporter htwistOrbit
     _ = Fintype.card (MulAction.stabilizer G x.1) := by
-      exact Fintype.card_congr (Equiv.setCongr (by
-        simpa using congrArg SetLike.coe
-          (stabilizer_twist twist twist_equivariant x.1)))
+      exact Fintype.card_congr (Equiv.cast (congrArg (fun H : Subgroup G => ↥H)
+        (stabilizer_twist twist twist_equivariant x.1)))
     _ = Fintype.card (MulAction.stabilizer G orbit.out) := by
       have hxrel : MulAction.orbitRel G X x.1 orbit.out := x.2
       exact Fintype.card_congr

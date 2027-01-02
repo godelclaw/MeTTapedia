@@ -142,7 +142,9 @@ theorem charges {V : ℝ → Mat ι} {D : Mat ι} (hd : HasDerivAt V D 0)
     simpa using ((hasDerivAt_id' (0:ℝ)).const_mul a).const_sub r
   have hf' : HasDerivAt f (deriv f r) (r + a*0) := by simpa using hf.hasDerivAt
   have hg' : HasDerivAt g (deriv g r) (r - a*0) := by simpa using hg.hasDerivAt
-  have hsum := ((hf'.comp 0 hp).add (hg'.comp 0 hn)).add he
+  have hf'' := hf'.comp (h := fun t => r + a*t) 0 hp
+  have hg'' := hg'.comp (h := fun t => r - a*t) 0 hn
+  have hsum := (hf''.add hg'').add he
   have heq : D.trace = deriv f r * a + deriv g r * -a + 0 :=
     ht.unique (hsum.congr_of_eventuallyEq htr)
   rw [heq,

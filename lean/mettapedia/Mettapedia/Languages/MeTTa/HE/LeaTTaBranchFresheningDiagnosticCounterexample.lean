@@ -1,4 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationSelectionConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationSelectionConformance
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+@[expose] public section
+
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 /-!
 # Branch-local freshening changes polymorphic failure diagnostics
@@ -29,22 +40,22 @@ open LeaTTaTypeConformance
 open LeaTTaTypePresentationExactConformance
 open LeaTTaTypePresentationSelectionConformance
 
-private def nativeRawCandidate : Atom :=
+def nativeRawCandidate : Atom :=
   .expression [.symbol "P", .var "u"]
 
-private def nativeFormalType : Atom :=
+def nativeFormalType : Atom :=
   .expression [.symbol "Q", .symbol "A"]
 
-private def rawCandidate : Metta.Atom :=
+def rawCandidate : Metta.Atom :=
   .expr [.sym "P", .var "u"]
 
-private def formalType : Metta.Atom :=
+def formalType : Metta.Atom :=
   .expr [.sym "Q", .sym "A"]
 
-private def shortFresh : Metta.Atom :=
+def shortFresh : Metta.Atom :=
   Metta.Minimal.freshenTypeCandidate ["x"] 1 rawCandidate
 
-private def longFresh : Metta.Atom :=
+def longFresh : Metta.Atom :=
   Metta.Minimal.freshenTypeCandidate ["longer"] 1 rawCandidate
 
 /-- A short prior private name yields the corresponding two-hash prefix. -/
@@ -73,7 +84,7 @@ theorem branch_fresh_candidates_not_equal : shortFresh ≠ longFresh := by
 alpha-presentations of the same raw type. -/
 theorem branch_fresh_candidates_alpha_related :
     ObservedTypeAlphaRel
-      (fromLeaTTaAtom shortFresh) (fromLeaTTaAtom longFresh) := by
+      (decodeModelAtom shortFresh) (decodeModelAtom longFresh) := by
   have shortVariant :=
     freshenTypeCandidate_alphaVariant ["x"] 1 nativeRawCandidate
   have longVariant :=
@@ -94,12 +105,12 @@ theorem long_branch_match_fails :
   rw [long_branch_fresh_candidate]
   rfl
 
-private def shortDiagnostic : Metta.Minimal.TypeCheckArgsError :=
+def shortDiagnostic : Metta.Minimal.TypeCheckArgsError :=
   { position := 2
     expected := formalType
     actual := shortFresh }
 
-private def longDiagnostic : Metta.Minimal.TypeCheckArgsError :=
+def longDiagnostic : Metta.Minimal.TypeCheckArgsError :=
   { position := 2
     expected := formalType
     actual := longFresh }
@@ -113,7 +124,7 @@ theorem branch_failure_diagnostics_not_equal :
   exact branch_fresh_candidates_not_equal (by
     simpa [shortDiagnostic, longDiagnostic] using actualEqual)
 
-private def nativeDiagnostic : ArgumentTypeDiagnostic :=
+def nativeDiagnostic : ArgumentTypeDiagnostic :=
   { position := 2
     expected := nativeFormalType
     actual := nativeRawCandidate }
@@ -126,15 +137,15 @@ theorem both_branch_diagnostics_share_alpha_observation :
     ArgumentTypeDiagnosticRuntimeRel nativeDiagnostic shortDiagnostic ∧
       ArgumentTypeDiagnosticRuntimeRel nativeDiagnostic longDiagnostic := by
   have shortAlpha : ObservedTypeAlphaRel nativeRawCandidate
-      (fromLeaTTaAtom shortFresh) := by
+      (decodeModelAtom shortFresh) := by
     refine ⟨nativeRawCandidate, TypeVariableRenamingOf.refl _, ?_⟩
-    simpa [shortFresh, rawCandidate, nativeRawCandidate, toLeaTTaAtom] using
+    simpa [shortFresh, rawCandidate, nativeRawCandidate, encodeModelAtom] using
       (freshenTypeCandidate_alphaVariant ["x"] 1
         nativeRawCandidate).toTypeVariableRenamingOf
   have longAlpha : ObservedTypeAlphaRel nativeRawCandidate
-      (fromLeaTTaAtom longFresh) := by
+      (decodeModelAtom longFresh) := by
     refine ⟨nativeRawCandidate, TypeVariableRenamingOf.refl _, ?_⟩
-    simpa [longFresh, rawCandidate, nativeRawCandidate, toLeaTTaAtom] using
+    simpa [longFresh, rawCandidate, nativeRawCandidate, encodeModelAtom] using
       (freshenTypeCandidate_alphaVariant ["longer"] 1
         nativeRawCandidate).toTypeVariableRenamingOf
   constructor
@@ -142,7 +153,7 @@ theorem both_branch_diagnostics_share_alpha_observation :
       { position := rfl
         expected := by
           simpa [nativeDiagnostic, shortDiagnostic, formalType,
-            nativeFormalType, fromLeaTTaAtom] using
+            nativeFormalType, decodeModelAtom] using
             ObservedTypeAlphaRel.refl nativeFormalType
         actual := by
           simpa [nativeDiagnostic, shortDiagnostic] using shortAlpha }
@@ -150,7 +161,7 @@ theorem both_branch_diagnostics_share_alpha_observation :
       { position := rfl
         expected := by
           simpa [nativeDiagnostic, longDiagnostic, formalType,
-            nativeFormalType, fromLeaTTaAtom] using
+            nativeFormalType, decodeModelAtom] using
             ObservedTypeAlphaRel.refl nativeFormalType
         actual := by
           simpa [nativeDiagnostic, longDiagnostic] using longAlpha }
@@ -175,3 +186,5 @@ theorem private_spelling_changes_global_solution_theory :
   simp [TypeSubstSatisfied, spellingDiscriminator, applyTypeValuation] at this
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBranchFresheningDiagnosticCounterexample
+
+end

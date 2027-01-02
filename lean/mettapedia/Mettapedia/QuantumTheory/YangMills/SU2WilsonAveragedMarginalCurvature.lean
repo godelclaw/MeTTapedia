@@ -408,6 +408,8 @@ lemma jointClassical_tangent_internal {α : ℝ} (hα : 0<α) (n j : ℕ)
   rw [he]
   linarith only [h]
 
+attribute [local irreducible] localHistoryCoercivity
+
 def jointInnerRate (α : ℝ) (j : ℕ) : ℝ:=
   localHistoryCoercivity α*fixedClassicalHessianRate α j/(4*(α+localHistoryCoercivity α))
 
@@ -841,7 +843,7 @@ theorem chartLogMarginal_regular_and_gap {α : ℝ} (hα : 0<α) (j : ℕ)
       fun t=>-Real.log (∫b : S × Fin 3→ℝ in productBalls r,Real.exp (-K (t,b))) := by
     funext t
     unfold chartLogMarginal
-    congr 2
+    refine congrArg (fun y : ℝ => -Real.log y) ?_
     apply setIntegral_congr_fun (productBalls_isCompact hr.le).measurableSet
     intro b hb
     have hh:=(hJeq t (A b) ((hnorm b (productBalls_subset_box hr.le hb)).trans_lt hRhalf)).self_of_nhds

@@ -379,12 +379,12 @@ lemma conditionalGram_symmetric {n : ℕ} (j : ℕ) (U : Link 4 n→SU2) (f g : 
     (∑i,inner ℝ (f i) (conditionalGram j U g i))=
       ∑i,inner ℝ (g i) (conditionalGram j U f i) := by
   rw [conditionalGram_pairing,conditionalGram_pairing,positiveFine_pairing,positiveFine_pairing]
-  congr 1
+  refine congrArg₂ (fun x y : ℝ => x + y) ?_ ?_
   · apply sum_congr rfl
     intro p _
     rw [pairing_comm (curl (referenceLift U) (fun μ x=>extendFree n f (x,μ)) p),
       pairing_comm (integerFilter _ _ (curl (referenceLift U) (fun μ x=>extendFree n f (x,μ)) p))]
-  · congr 1
+  · refine congrArg (fun x : ℝ => 4 * x) ?_
     apply sum_congr rfl
     intro μ _
     exact pairing_comm _ _

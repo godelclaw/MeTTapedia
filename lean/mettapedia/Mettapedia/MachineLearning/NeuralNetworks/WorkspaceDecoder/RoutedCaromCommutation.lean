@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCarom
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCarom
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
 
 /-!
 # Routed CAROM: affine switched phases and commutation
@@ -14,6 +16,9 @@ The degree-two interference energy from `InterferenceGram` therefore detects
 the entire obstruction for linear phases, while affine phases retain a
 separate, explicit bias term.  No nonlinear or empirical claim is made here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
@@ -235,7 +240,6 @@ theorem unitOblique_orderSensitive_negativeExample :
   rw [linearPhases_orderIndependent_iff_interferenceEnergy_zero]
   norm_num [unitOblique_interferenceEnergy_positive_negativeExample]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Linear commutation alone does not settle affine command order: these
 one-dimensional generators commute, but their biases are incompatible. -/
 theorem scalarAffine_biasObstruction_negativeExample :
@@ -248,7 +252,11 @@ theorem scalarAffine_biasObstruction_negativeExample :
     ext i j
     fin_cases i
     fin_cases j
-    norm_num [scalarAffinePhase, Matrix.mul_apply, Fin.sum_univ_succ]
+    refine (Matrix.mul_apply (M := (scalarAffinePhase 1 1).linear)
+      (N := (scalarAffinePhase 2 0).linear) (i := 0) (k := 0)).trans ?_
+    refine Eq.trans ?_ (Matrix.mul_apply (M := (scalarAffinePhase 2 0).linear)
+      (N := (scalarAffinePhase 1 1).linear) (i := 0) (k := 0)).symm
+    norm_num [scalarAffinePhase, Fin.sum_univ_succ]
   · intro h
     have hbias := h.2
     have hcoordinate := congrFun hbias 0

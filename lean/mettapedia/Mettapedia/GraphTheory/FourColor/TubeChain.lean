@@ -126,7 +126,7 @@ theorem sideSet_stable (h : stabilizes k = true) {inner : V → Prop} {n : Nat}
     sideSet (t.side (k + j)) (t.sideEquiv (k + j)) =
       sideSet (t.side (k - 1 + j)) (t.sideEquiv (k - 1 + j)) := by
   rw [sideSet_side t hc _ hn, sideSet_side t hc _ (by omega),
-    stepS_iterate_stable h _ (fun X hX => hX.1) j]
+    stepS_iterate_stable h (sideSet inner t.firstEquiv) (fun X hX => hX.1) j]
 
 end Tube
 

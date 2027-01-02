@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicClauseFactorGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseFactorGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
 
 /-!
 # Clause-Level MLN as a Valuation World Model
@@ -16,6 +18,9 @@ This routes through the real factorized WM instance (VE-backed evidence),
 not the abstract `MassState` wrapper.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovLogicClauseWorldModel
 
 open scoped ENNReal BigOperators
@@ -23,9 +28,9 @@ open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicCountable
 open Mettapedia.Logic.MarkovLogicClauseSemantics
 open Mettapedia.Logic.MarkovLogicClauseFactorGraph
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.ProbabilityTheory.BayesianNetworks
 
 variable {Atom ClauseId : Type*} [DecidableEq Atom] [Fintype Atom]
@@ -50,7 +55,7 @@ noncomputable def clauseWMState
 noncomputable def clauseMassSemantics
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId) :
-    MassSemantics (ConstraintQuery Atom) :=
+    Mettapedia.ProbabilityTheory.MassSemantics (ConstraintQuery Atom) :=
   (M.toCountableMLNSemantics (Query := ConstraintQuery Atom) support constraintQueryHolds).toMassSemantics
 
 /-- The `BinaryWorldModel` instance for clause WM state over constraint queries.
@@ -68,7 +73,7 @@ noncomputable instance clauseWorldModel
       List (Σ v, (compiledClauseFactorGraph M support).stateSpace v) := rfl
   this ▸ inferInstance
 
-private instance compiledClauseFactorGraph_stateSpace_nonempty
+instance compiledClauseFactorGraph_stateSpace_nonempty
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId) :
     ∀ v, Nonempty ((compiledClauseFactorGraph M support).stateSpace v) := by
@@ -89,7 +94,6 @@ theorem clauseWM_weight_eq_queryMass
   simpa [VariableElimination.veQueryWeight, CountableMLNSemantics.toMassSemantics] using
     veQueryWeight_eq_queryMass M support constraints
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The bundled scoped-valuation query lane on the clause WM source also
 recovers the MLN query mass. -/
 theorem clauseWM_scopedWeight_eq_queryMass
@@ -100,10 +104,10 @@ theorem clauseWM_scopedWeight_eq_queryMass
       (W := clauseWMSource M support) constraints =
       (clauseMassSemantics M support).queryMass constraints := by
   classical
-  rw [ValuationWorldModel.scopedWeight_eq_weight]
-  exact clauseWM_weight_eq_queryMass M support constraints
+  exact (ValuationWorldModel.scopedWeight_eq_weight
+    (fg := compiledClauseFactorGraph M support) (W := clauseWMSource M support) constraints).trans
+    (clauseWM_weight_eq_queryMass M support constraints)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The total weight of the clause source equals the MLN total mass. -/
 theorem clauseWM_total_eq_totalMass
     (M : GroundMLN Atom ClauseId)
@@ -113,7 +117,7 @@ theorem clauseWM_total_eq_totalMass
       (clauseMassSemantics M support).totalMass := by
   classical
   unfold ValuationWorldModel.total
-  rw [clauseWM_weight_eq_queryMass]
+  apply (clauseWM_weight_eq_queryMass M support []).trans
   -- queryMass [] = totalMass: empty constraints are trivially satisfied
   unfold clauseMassSemantics
   simp only [CountableMLNSemantics.toMassSemantics]
@@ -121,35 +125,35 @@ theorem clauseWM_total_eq_totalMass
   unfold CountableMLNSemantics.queryMass CountableMLNSemantics.totalMass
   refine tsum_congr ?_
   intro w
-  simp only [toCountableMLNSemantics]
+  change (if constraintQueryHolds [] w then M.worldWeight support w else 0) = M.worldWeight support w
   -- if (∀ c ∈ [], w c.1 = c.2) then worldWeight else 0 = worldWeight
-  rw [if_pos]
+  rw [ite_eq_left]
   intro c hc; exact absurd hc List.not_mem_nil
 
 /-- Source evidence from the clause WM matches the semantic mass evidence. -/
-theorem clauseWM_sourceEvidence_eq_evidenceOfMasses
+theorem clauseWM_sourceEvidence_eq_binaryMass
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId)
     (constraints : ConstraintQuery Atom) :
     ValuationWorldModel.sourceEvidence (fg := compiledClauseFactorGraph M support)
       (W := clauseWMSource M support) constraints =
-      (clauseMassSemantics M support).evidenceOfMasses constraints := by
-  unfold ValuationWorldModel.sourceEvidence MassSemantics.evidenceOfMasses
+      (clauseMassSemantics M support).binaryMass constraints := by
+  unfold ValuationWorldModel.sourceEvidence Mettapedia.ProbabilityTheory.MassSemantics.binaryMass
   rw [clauseWM_weight_eq_queryMass, clauseWM_total_eq_totalMass]
 
 /-- BinaryEvidence from the singleton clause WM state matches the semantic mass evidence. -/
-theorem clauseWM_evidence_eq_evidenceOfMasses
+theorem clauseWM_evidence_eq_binaryMass
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId)
     (constraints : ConstraintQuery Atom) :
     BinaryWorldModel.evidence (clauseWMState M support) constraints =
-      (clauseMassSemantics M support).evidenceOfMasses constraints := by
+      (clauseMassSemantics M support).binaryMass constraints := by
   show ValuationWorldModel.evidence
     (fg := compiledClauseFactorGraph M support)
     (clauseWMState M support) constraints = _
   unfold clauseWMState ValuationWorldModel.evidence
   simp [Multiset.map_singleton, Multiset.sum_singleton]
-  exact clauseWM_sourceEvidence_eq_evidenceOfMasses M support constraints
+  exact clauseWM_sourceEvidence_eq_binaryMass M support constraints
 
 /-- **Main theorem:** `queryStrength` on the clause WM state equals the MLN `queryProb`. -/
 theorem clauseWM_queryStrength_eq_queryProb
@@ -161,7 +165,7 @@ theorem clauseWM_queryStrength_eq_queryProb
   queryStrength_eq_queryProb_of_evidence_eq
     (clauseWMState M support)
     (clauseMassSemantics M support)
-    (clauseWM_evidence_eq_evidenceOfMasses M support)
+    (clauseWM_evidence_eq_binaryMass M support)
     q
 
 end Mettapedia.Logic.MarkovLogicClauseWorldModel

@@ -429,8 +429,9 @@ lemma summable_convolution_at (a b : (Fin 4→ℤ)→ℝ)
     Summable (fun u=>a u*b (r-u)) := by
   apply Summable.of_norm
   simp only [Real.norm_eq_abs,abs_mul]
-  exact (ha.mul_of_nonneg hb (fun _=>abs_nonneg _) (fun _=>abs_nonneg _)).comp_injective
+  have h := (ha.mul_of_nonneg hb (fun _=>abs_nonneg _) (fun _=>abs_nonneg _)).comp_injective
     (show Function.Injective (fun u : Fin 4→ℤ=>(u,r-u)) from fun _ _ h=>congrArg Prod.fst h)
+  exact h
 
 def curvatureCoefficient (j : ℕ) (μ ν : Fin 4) (r : Fin 4→ℤ) : ℝ :=
   (if r=0 then wilsonReserve else 0)+
@@ -500,9 +501,12 @@ lemma summable_combined_abs (j : ℕ) (μ : Fin 4) (p : Plane 4) :
 
 lemma combinedPolynomial_coefficient (j : ℕ) (μ : Fin 4) (p : Plane 4) (r : Fin 4→ℤ) :
     mFourierCoeff (star (curlPolynomial p μ)*torusCurvature j p.1.1 p.1.2) r=
-      (combinedCoefficient j μ p r:ℂ) :=
-  coefficient_mul_real _ _ _ _ (summable_adjoint_abs μ p) (summable_curvature_abs j p.1.1 p.1.2)
+      (combinedCoefficient j μ p r:ℂ) := by
+  have h := coefficient_mul_real (star (curlPolynomial p μ)) (torusCurvature j p.1.1 p.1.2)
+    (adjointCoefficient μ p) (curvatureCoefficient j p.1.1 p.1.2)
+    (summable_adjoint_abs μ p) (summable_curvature_abs j p.1.1 p.1.2)
     (adjointPolynomial_coefficient μ p) (torusCurvature_coefficient j p.1.1 p.1.2) r
+  exact h
 
 def fullCoefficient (j : ℕ) (μ ν : Fin 4) (r : Fin 4→ℤ) : ℝ :=
   ∑p : Plane 4,∑'u,combinedCoefficient j μ p u*curlCoefficient p ν (r-u)
@@ -630,7 +634,9 @@ lemma integerPrincipal_even {n : ℕ} (U : Link 4 n→SU2) (a : (Fin 4→ℤ)→
   unfold integerPrincipal integerProductPrincipal
   calc
     _=(∑'k : (Fin 4→ℤ)×(Fin 4→ℤ),(a (e k).1*a (e k).2) •
-        word U (coordinateWord ((e k).2-(e k).1)) f) := (e.tsum_eq _).symm
+        word U (coordinateWord ((e k).2-(e k).1)) f) := by
+          have h := (e.tsum_eq (fun k => (a k.1*a k.2) • word U (coordinateWord (k.2-k.1)) f)).symm
+          exact h
     _=_ := by
       apply tsum_congr
       intro k

@@ -31,14 +31,14 @@ theorem IsIncidenceCriticalNonColorable.compl_top_isPerfectMatching_of_card_edge
     (hcard : Fintype.card V = 6) (hfree : G.CliqueFree 5)
     (hedge : G.edgeFinset.card = 12) :
     (⊤ : SimpleGraph.Subgraph Gᶜ).IsPerfectMatching := by
-  letI : DecidableRel (⊤ : SimpleGraph.Subgraph Gᶜ).Adj := by
+  let : DecidableRel (⊤ : SimpleGraph.Subgraph Gᶜ).Adj := by
     intro v w
     change Decidable (Gᶜ.Adj v w)
     infer_instance
-  letI : ∀ v : V, Fintype ↑((⊤ : SimpleGraph.Subgraph Gᶜ).neighborSet v) := fun v =>
+  let : ∀ v : V, Fintype ↑((⊤ : SimpleGraph.Subgraph Gᶜ).neighborSet v) := fun v =>
     SimpleGraph.Subgraph.finiteAt
       (G := Gᶜ) (G' := (⊤ : SimpleGraph.Subgraph Gᶜ)) ⟨v, by simp⟩
-  letI : ∀ v : V, Fintype ↑((⊤ : SimpleGraph.Subgraph Gᶜ).spanningCoe.neighborSet v) := fun v =>
+  let : ∀ v : V, Fintype ↑((⊤ : SimpleGraph.Subgraph Gᶜ).spanningCoe.neighborSet v) := fun v =>
     by simpa [SimpleGraph.Subgraph.spanningCoe_top] using
       (inferInstance : Fintype ↑(Gᶜ.neighborSet v))
   refine (SimpleGraph.Subgraph.isPerfectMatching_iff
@@ -51,7 +51,7 @@ theorem IsIncidenceCriticalNonColorable.compl_top_isPerfectMatching_of_card_edge
     rw [← SimpleGraph.Subgraph.degree_spanningCoe
         (G' := (⊤ : SimpleGraph.Subgraph Gᶜ)) (v := v)]
     simpa [SimpleGraph.Subgraph.spanningCoe_top] using hdeg
-  exact (SimpleGraph.Subgraph.degree_eq_one_iff_unique_adj
+  exact (SimpleGraph.Subgraph.degree_eq_one_iff_existsUnique_adj
     (G' := (⊤ : SimpleGraph.Subgraph Gᶜ)) (v := v)).mp hsubdeg
 
 /-- In the six-vertex `K₅`-free `|E| = 13` branch, the complement has two isolated vertices and
@@ -89,16 +89,16 @@ theorem IsIncidenceCriticalNonColorable.compl_induce_support_top_isPerfectMatchi
     exact (SimpleGraph.degree_eq_zero_iff_notMem_support (G := Gᶜ) (v := u)).mp hu0
   have hv_not_mem : v ∉ Gᶜ.support := by
     exact (SimpleGraph.degree_eq_zero_iff_notMem_support (G := Gᶜ) (v := v)).mp hv0
-  letI : DecidableRel (⊤ : SimpleGraph.Subgraph ((Gᶜ).induce (Gᶜ.support))).Adj := by
+  let : DecidableRel (⊤ : SimpleGraph.Subgraph ((Gᶜ).induce (Gᶜ.support))).Adj := by
     intro a b
     change Decidable (((Gᶜ).induce (Gᶜ.support)).Adj a b)
     infer_instance
-  letI : ∀ w : Gᶜ.support,
+  let : ∀ w : Gᶜ.support,
       Fintype ↑((⊤ : SimpleGraph.Subgraph ((Gᶜ).induce (Gᶜ.support))).neighborSet w) := fun w =>
     SimpleGraph.Subgraph.finiteAt
       (G := (Gᶜ).induce (Gᶜ.support))
       (G' := (⊤ : SimpleGraph.Subgraph ((Gᶜ).induce (Gᶜ.support)))) ⟨w, by simp⟩
-  letI : ∀ w : Gᶜ.support,
+  let : ∀ w : Gᶜ.support,
       Fintype ↑((⊤ : SimpleGraph.Subgraph ((Gᶜ).induce (Gᶜ.support))).spanningCoe.neighborSet w) :=
     fun w => by
       simpa [SimpleGraph.Subgraph.spanningCoe_top] using
@@ -120,7 +120,7 @@ theorem IsIncidenceCriticalNonColorable.compl_induce_support_top_isPerfectMatchi
     rw [← SimpleGraph.Subgraph.degree_spanningCoe
         (G' := (⊤ : SimpleGraph.Subgraph ((Gᶜ).induce (Gᶜ.support)))) (v := w)]
     simpa [SimpleGraph.Subgraph.spanningCoe_top] using hdeg
-  exact (SimpleGraph.Subgraph.degree_eq_one_iff_unique_adj
+  exact (SimpleGraph.Subgraph.degree_eq_one_iff_existsUnique_adj
     (G' := (⊤ : SimpleGraph.Subgraph ((Gᶜ).induce (Gᶜ.support)))) (v := w)).mp hsubdeg
 
 /-- Refined six-vertex `K₅`-free complement case split for incidence-critical non-4-colorable

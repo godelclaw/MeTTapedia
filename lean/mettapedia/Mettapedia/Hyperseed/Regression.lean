@@ -1,4 +1,6 @@
-import Mettapedia.Hyperseed.Basic
+module
+
+public import Mettapedia.Hyperseed.Basic
 
 /-!
 # Hyperseed Regression
@@ -16,13 +18,15 @@ Negative example:
 - empty trace => `awareReady` is not in closure.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Hyperseed.Regression
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-open Mettapedia.PLN.WorldModel.PLNWorldModelAdditive
+open Mettapedia.PLN.WorldModel.WorldModelAdditive
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 open Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
 open Mettapedia.PLN.WorldModel
@@ -30,23 +34,32 @@ open Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
 open Mettapedia.Hyperseed
 open scoped ENNReal
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive AgentObservation where
   | pulse
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype AgentObservation where
+  elems := {.pulse}
+  complete x := by cases x; simp
+
 inductive AgentQuery where
   | sensedSignal
   | readyToAct
   | awareReady
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype AgentQuery where
+  elems := {.sensedSignal, .readyToAct, .awareReady}
+  complete x := by cases x <;> simp
+
 inductive AgentSignal where
   | external
   | introspection
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype AgentSignal where
+  elems := {.external, .introspection}
+  complete x := by cases x <;> simp
 
 def unitPositiveEvidence : BinaryEvidence :=
   { pos := 1, neg := 0 }
@@ -62,9 +75,6 @@ theorem agentEncoder_unitObservation :
   intro o q
   change (unitPositiveEvidence : BinaryEvidence).total = 1
   simp [unitPositiveEvidence, BinaryEvidence.total]
-
-noncomputable instance : EvidenceType (Multiset AgentObservation) :=
-  multisetEvidenceType AgentObservation
 
 noncomputable instance : BinaryWorldModel (Multiset AgentObservation) AgentQuery :=
   worldModelOfAtomicEvidence agentEncoder.observe
@@ -459,7 +469,6 @@ theorem selfAware_golden_poc_of_nonempty
 empty observation traces are exactly the count-zero / revision-idempotent case. -/
 theorem selfAware_triviality_iff
     (σ : Multiset AgentObservation) :
-    letI : EvidenceType (Multiset AgentObservation) := multisetEvidenceType AgentObservation
     letI : AdditiveWorldModel (Multiset AgentObservation) AgentQuery BinaryEvidence :=
       agentEncoder.inducedWorldModel
     σ = 0 ↔
@@ -467,8 +476,7 @@ theorem selfAware_triviality_iff
           (State := Multiset AgentObservation) (Query := AgentQuery) (Ev := BinaryEvidence)
           σ AgentQuery.awareReady = 0 ∧
       (σ + σ : Multiset AgentObservation) = σ := by
-  letI : EvidenceType (Multiset AgentObservation) := multisetEvidenceType AgentObservation
-  letI : AdditiveWorldModel (Multiset AgentObservation) AgentQuery BinaryEvidence :=
+  let : AdditiveWorldModel (Multiset AgentObservation) AgentQuery BinaryEvidence :=
     agentEncoder.inducedWorldModel
   constructor
   · intro hσ
@@ -481,5 +489,102 @@ theorem selfAware_triviality_iff
     exact
       (revision_idempotent_inducedWorldModel_iff_empty_of_unit
         (S := agentEncoder) agentEncoder_unitObservation σ AgentQuery.awareReady).1 h.2
+
+/-! ## Observing inference versus restricting its premises -/
+
+namespace VisibleInference
+
+def localRegion : Set AgentQuery := {.sensedSignal, .readyToAct}
+def terminalRegion : Set AgentQuery := {.awareReady}
+
+theorem local_backward_closed (σ : Multiset AgentObservation) :
+    BackwardClosedAt agentRules σ localRegion := by
+  intro r hr _ visible
+  rcases hr with rfl | rfl <;> simp_all [localRegion]
+
+theorem local_rounds (σ : Multiset AgentObservation) (seed : Set AgentQuery) (n : ℕ) :
+    immediateIter agentRules σ seed n ∩ localRegion =
+      immediateIter (visibleRules agentRules localRegion) σ (seed ∩ localRegion) n :=
+  immediateIter_inter_visible _ _ _ (local_backward_closed σ) seed n
+
+theorem local_closure (σ : Multiset AgentObservation) (seed : Set AgentQuery) :
+    leastRuleClosure agentRules σ seed ∩ localRegion =
+      leastRuleClosure (visibleRules agentRules localRegion) σ (seed ∩ localRegion) :=
+  leastRuleClosure_inter_visible _ _ _ (local_backward_closed σ) seed
+
+/-- Forward closure does not prevent a hidden premise from implying a visible fact. -/
+theorem terminal_forward_closed (σ : Multiset AgentObservation) :
+    ∀ r ∈ agentRules, r.side σ → r.premise ∈ terminalRegion → r.conclusion ∈ terminalRegion := by
+  intro r hr _ premise
+  rcases hr with rfl | rfl <;> simp [terminalRegion] at premise
+
+theorem terminal_not_backward_closed {σ : Multiset AgentObservation} (active : σ ≠ 0) :
+    ¬ BackwardClosedAt agentRules σ terminalRegion := by
+  intro closed
+  have impossible := closed readyToAwareRule readyToAwareRule_mem_agentRules active (by simp [terminalRegion])
+  simp [terminalRegion] at impossible
+
+theorem terminal_backward_closed_at_empty : BackwardClosedAt agentRules 0 terminalRegion := by
+  intro r hr active _
+  rcases hr with rfl | rfl <;> simp at active
+
+theorem hidden_premise_loses_visible_conclusion {σ : Multiset AgentObservation} (active : σ ≠ 0) :
+    AgentQuery.awareReady ∈ leastRuleClosure agentRules σ {.readyToAct} ∩ terminalRegion ∧
+      AgentQuery.awareReady ∉ leastRuleClosure (visibleRules agentRules terminalRegion) σ
+        ({.readyToAct} ∩ terminalRegion) := by
+  constructor
+  · exact ⟨leastRuleClosure_rule_closed agentRules σ _ readyToAwareRule_mem_agentRules active
+      (seed_subset_leastRuleClosure _ _ _ (by simp)), by simp [terminalRegion]⟩
+  · have empty : ({AgentQuery.readyToAct} : Set AgentQuery) ∩ terminalRegion = ∅ := by
+      ext q; cases q <;> simp [terminalRegion]
+    rw [empty, leastRuleClosure_empty]
+    exact fun h => h
+
+theorem activation_changes_certificate :
+    BackwardClosedAt agentRules 0 terminalRegion ∧
+      ¬ BackwardClosedAt agentRules {AgentObservation.pulse} terminalRegion :=
+  ⟨terminal_backward_closed_at_empty, terminal_not_backward_closed (by simp)⟩
+
+theorem grounded_backward_closed (σ : Multiset AgentObservation) :
+    BackwardClosedAt agentRules σ (availableRegion groundedQueryPerspective 2 Set.univ) := by
+  intro r hr _ _
+  rcases hr with rfl | rfl <;>
+    simp [availableRegion, observableUniverse, nearEurycosm, sublevelRegion, groundedQueryPerspective]
+
+theorem staged_backward_closed (σ : Multiset AgentObservation) :
+    BackwardClosedAt agentRules σ (agentQueryStageView.region 1) := by
+  intro r hr _ _
+  rcases hr with rfl | rfl <;> simp [agentQueryStageView, groundedQueryPerspective]
+
+theorem regime_backward_closed (σ : Multiset AgentObservation) :
+    BackwardClosedAt agentRules σ (availableRegionAt regimeSensitiveQueryPerspective σ 3 Set.univ) := by
+  intro r hr active _
+  rcases hr with rfl | rfl
+  all_goals
+    change σ ≠ 0 at active
+    simp [availableRegionAt, availableRegion, observableUniverse, nearEurycosm, sublevelRegion,
+      freezePerspective, regimeSensitiveQueryPerspective, groundedQueryPerspective, active]
+
+theorem grounded_execution (σ : Multiset AgentObservation) :
+    availableClosureFromTrace agentEncoder agentFrontier agentRules σ groundedQueryPerspective 2 Set.univ =
+      leastRuleClosure (visibleRules agentRules (availableRegion groundedQueryPerspective 2 Set.univ)) σ
+        (traceSeed agentFrontier σ ∩ availableRegion groundedQueryPerspective 2 Set.univ) :=
+  closureFromTrace_inter_visible _ _ _ _ _ (grounded_backward_closed σ)
+
+theorem staged_execution (σ : Multiset AgentObservation) :
+    stagedClosureFromTrace agentEncoder agentFrontier agentRules σ agentQueryStageView 1 =
+      leastRuleClosure (visibleRules agentRules (agentQueryStageView.region 1)) σ
+        (traceSeed agentFrontier σ ∩ agentQueryStageView.region 1) :=
+  closureFromTrace_inter_visible _ _ _ _ _ (staged_backward_closed σ)
+
+theorem regime_execution (σ : Multiset AgentObservation) :
+    stateAvailableClosureFromTrace agentEncoder agentFrontier agentRules σ
+      regimeSensitiveQueryPerspective 3 Set.univ =
+      leastRuleClosure (visibleRules agentRules
+        (availableRegionAt regimeSensitiveQueryPerspective σ 3 Set.univ)) σ
+        (traceSeed agentFrontier σ ∩ availableRegionAt regimeSensitiveQueryPerspective σ 3 Set.univ) :=
+  closureFromTrace_inter_visible _ _ _ _ _ (regime_backward_closed σ)
+
+end VisibleInference
 
 end Mettapedia.Hyperseed.Regression

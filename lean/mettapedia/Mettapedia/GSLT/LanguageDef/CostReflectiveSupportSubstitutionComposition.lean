@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitution
 
 /-!
 # Structural composition for reflective support substitution
@@ -6,6 +8,8 @@ import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitution
 This module supplies binder weakening, ambient coeffect extension, and the
 structural composition theorem over the proof-relevant alignment algebra.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -28,12 +32,8 @@ private theorem matchesParameterRepresentation_reflectiveSupport_liftBVars
   | simple => exact fun _ => trivial
   | abstractionNamed binderName bodyName type =>
       cases pattern <;> simp [MatchesParameterRepresentation, liftBVars]
-      case lambda binder body =>
-        cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;> simp [MatchesParameterRepresentation, liftBVars]
-      case multiLambda arity binders body =>
-        cases binders <;> simp
 
 /-- Inserting binders and lifting their de Bruijn indices preserves a
 reflective-support certificate without changing its coeffect.  The generated
@@ -113,7 +113,7 @@ theorem HasType.ReflectiveSupportSafeAt.liftBVars_insert
       subst bound
       let liftedTyped : HasType language free ((inner ++ inserted) ++ outer)
           (.fvar name) type := HasType.fvar lookup
-      simpa only [liftBVars] using
+      simpa only [liftBVars, liftBVarsList_eq_map] using
         (⟨liftedTyped, HasType.ReflectiveSupportSafeAt.fvar
           (binderImage := binderImage) lookup available shape⟩))
     (by
@@ -124,7 +124,7 @@ theorem HasType.ReflectiveSupportSafeAt.liftBVars_insert
       obtain ⟨liftedArguments, liftedSafe⟩ :=
         argumentsIH inner outer inserted rfl
       let liftedTyped := HasType.constructor membership notBare liftedArguments
-      simpa only [liftBVars] using
+      simpa only [liftBVars, liftBVarsList_eq_map] using
         (⟨liftedTyped, HasType.ReflectiveSupportSafeAt.constructorQuote
           (membership := membership) (notBare := notBare) quoted liftedSafe⟩))
     (by
@@ -135,7 +135,7 @@ theorem HasType.ReflectiveSupportSafeAt.liftBVars_insert
       obtain ⟨liftedArguments, liftedSafe⟩ :=
         argumentsIH inner outer inserted rfl
       let liftedTyped := HasType.constructor membership notBare liftedArguments
-      simpa only [liftBVars] using
+      simpa only [liftBVars, liftBVarsList_eq_map] using
         (⟨liftedTyped, HasType.ReflectiveSupportSafeAt.constructorOrdinary
           (membership := membership) (notBare := notBare) ordinary liftedSafe⟩))
     (by
@@ -157,7 +157,7 @@ theorem HasType.ReflectiveSupportSafeAt.liftBVars_insert
       let liftedTyped := HasType.lambda (binder := binder) finalBodyTyped
       have liftedSafe : liftedTyped.ReflectiveSupportSafeAt profile support
           available binderImage := .lambda finalBodySafe
-      simpa only [liftBVars] using (⟨liftedTyped, liftedSafe⟩))
+      simpa only [liftBVars, liftBVarsList_eq_map] using (⟨liftedTyped, liftedSafe⟩))
     (by
       intro bound arity binders body domain codomain bodyTyped available
         binderImage bodySafe bodyIH inner outer inserted boundEquality
@@ -180,7 +180,7 @@ theorem HasType.ReflectiveSupportSafeAt.liftBVars_insert
       let liftedTyped := HasType.multiLambda (binders := binders) finalBodyTyped
       have liftedSafe : liftedTyped.ReflectiveSupportSafeAt profile support
           available binderImage := .multiLambda finalBodySafe
-      simpa only [liftBVars] using (⟨liftedTyped, liftedSafe⟩))
+      simpa only [liftBVars, liftBVarsList_eq_map] using (⟨liftedTyped, liftedSafe⟩))
     (by
       intro bound body replacement domain codomain bodyTyped replacementTyped
         available binderImage bodySafe replacementSafe bodyIH replacementIH
@@ -203,7 +203,7 @@ theorem HasType.ReflectiveSupportSafeAt.liftBVars_insert
       let liftedTyped := HasType.subst liftedBody' liftedReplacement
       have liftedSafe : liftedTyped.ReflectiveSupportSafeAt profile support
           available binderImage := .subst liftedBodySafe' liftedReplacementSafe
-      simpa only [liftBVars, List.length_cons, Nat.add_comm] using
+      simpa only [liftBVars, liftBVarsList_eq_map, List.length_cons, Nat.add_comm] using
         (⟨liftedTyped, liftedSafe⟩))
     (by
       intro bound collectionType elements rest elementType elementsTyped
@@ -214,7 +214,7 @@ theorem HasType.ReflectiveSupportSafeAt.liftBVars_insert
         elementsIH inner outer inserted rfl
       let liftedTyped := HasType.collection (collectionType := collectionType)
         (rest := rest) liftedElements
-      simpa only [liftBVars] using
+      simpa only [liftBVars, liftBVarsList_eq_map] using
         (⟨liftedTyped, HasType.ReflectiveSupportSafeAt.collection liftedSafe⟩))
     (by
       intro bound rule parameterName collectionType elements rest elementType
@@ -225,7 +225,7 @@ theorem HasType.ReflectiveSupportSafeAt.liftBVars_insert
         elementsIH inner outer inserted rfl
       let liftedTyped := HasType.collectionConstructor (rest := rest)
         membership parameterShape liftedElements
-      simpa only [liftBVars] using
+      simpa only [liftBVars, liftBVarsList_eq_map] using
         (⟨liftedTyped, HasType.ReflectiveSupportSafeAt.collectionConstructor
           (membership := membership) (parameterShape := parameterShape)
           liftedSafe⟩))
@@ -429,8 +429,8 @@ theorem mem_freeFvarNames_liftBVars_iff
         simp [liftBVars, Pattern.freeFvarNames, shifted]
   | hfvar variableName => simp [liftBVars, Pattern.freeFvarNames]
   | happly constructor arguments inductionHypothesis =>
-      simp only [liftBVars, Pattern.freeFvarNames, List.mem_flatMap,
-        List.mem_map]
+      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.mem_flatMap, List.mem_map]
       constructor
       · rintro ⟨normalized, ⟨argument, membership, rfl⟩, support⟩
         exact ⟨argument, membership,
@@ -449,8 +449,8 @@ theorem mem_freeFvarNames_liftBVars_iff
       simp [liftBVars, Pattern.freeFvarNames,
         bodyInduction (cutoff + 1), replacementInduction cutoff]
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [liftBVars, Pattern.freeFvarNames, List.mem_append,
-        List.mem_flatMap, List.mem_map]
+      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.mem_append, List.mem_flatMap, List.mem_map]
       constructor
       · rintro (⟨normalized, ⟨element, membership, rfl⟩, support⟩ | support)
         · exact Or.inl ⟨element, membership,
@@ -520,7 +520,7 @@ private theorem HasType.ReflectiveSupportSafeAt.insertAvailablePrefixAt
         ordinary (argumentsIH inside root inserted availableShape (by
           intro name nameMembership
           apply suffixes name
-          simpa only [Pattern.freeFvarNames] using nameMembership)))
+          simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using nameMembership)))
     (by
       intro bound binder body domain codomain bodyTyped available binderImage
         bodySafe bodyIH inside root inserted availableShape suffixes
@@ -577,7 +577,7 @@ private theorem HasType.ReflectiveSupportSafeAt.insertAvailablePrefixAt
       exact .collection (elementsIH inside root inserted availableShape (by
         intro name nameMembership
         apply suffixes name
-        simp only [Pattern.freeFvarNames, List.mem_append]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
         exact Or.inl nameMembership)))
     (by
       intro bound rule parameterName collectionType elements rest elementType
@@ -588,7 +588,7 @@ private theorem HasType.ReflectiveSupportSafeAt.insertAvailablePrefixAt
         (elementsIH inside root inserted availableShape (by
           intro name nameMembership
           apply suffixes name
-          simp only [Pattern.freeFvarNames, List.mem_append]
+          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
           exact Or.inl nameMembership)))
     (by
       intro bound available binderImage inside root inserted availableShape

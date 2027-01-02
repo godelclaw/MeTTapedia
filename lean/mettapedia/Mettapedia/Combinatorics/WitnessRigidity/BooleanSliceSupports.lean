@@ -23,7 +23,7 @@ variable [Fintype V] {F : Visible V}
 def point (R : Type*) [CommRing R] (s : Finset V) (i : V) : R := if i ∈ s then 1 else 0
 
 def aggregate (f : MvPolynomial V R) (s : Finset V) :=
-  ∑ d ∈ f.support with d.support = s, coeff d f
+  ∑ d ∈ f.support with d.support = s, f.coeff d
 
 omit [Fintype V] in
 theorem evaluate (d : V →₀ ℕ) (a : R) (s : Finset V) :
@@ -41,7 +41,7 @@ theorem evaluate (d : V →₀ ℕ) (a : R) (s : Finset V) :
 omit [Fintype V] in
 theorem observed (f : MvPolynomial V R) (t : Finset V) :
     eval (point R t) f = ∑ s ∈ t.powerset, aggregate f s := by
-  have he : eval (point R t) f = ∑ d ∈ f.support with d.support ⊆ t, coeff d f := by
+  have he : eval (point R t) f = ∑ d ∈ f.support with d.support ⊆ t, f.coeff d := by
     conv => lhs; rw [as_sum f]
     simp only [map_sum,evaluate,sum_filter]
   rw [he,← sum_fiberwise_of_maps_to (g := fun d : V →₀ ℕ => d.support)

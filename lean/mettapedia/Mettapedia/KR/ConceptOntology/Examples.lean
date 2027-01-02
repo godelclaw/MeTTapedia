@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.WMBridge
+module
+
+public import Mettapedia.KR.ConceptOntology.WMBridge
 
 /-!
 # Small Ontology Examples
@@ -11,35 +13,46 @@ These examples show the intended semantic separation:
   inheritance on their own
 -/
 
+@[expose] public section
+
 namespace Mettapedia.KR.ConceptOntology.Examples
 
 open Mettapedia.PLN.Evidence.EvidenceClass
-open Mettapedia.PLN.Evidence.EvidenceQuantale
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.WorldModel
 open Mettapedia.KR.ConceptOntology
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Tiny object domain for ontology examples. -/
 inductive Creature where
   | tweety
   | pingu
   | plane
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype Creature where
+  elems := {.tweety, .pingu, .plane}
+  complete x := by cases x <;> simp
+
 /-- Tiny concept domain separating extensional inheritance from typicality. -/
 inductive Concept where
   | bird
   | penguin
   | fly
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype Concept where
+  elems := {.bird, .penguin, .fly}
+  complete x := by cases x <;> simp
+
 /-- Separate query sorts for membership and typicality/default evidence. -/
 inductive ToySort where
   | membership
   | typicality
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype ToySort where
+  elems := {.membership, .typicality}
+  complete x := by cases x <;> simp
 
 /-- Typed toy query family. -/
 inductive ToyQueryFamily : ToySort → Type where

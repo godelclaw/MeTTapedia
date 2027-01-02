@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.GSLT
+
+@[expose] public section
 
 set_option linter.dupNamespace false
 
@@ -152,7 +157,7 @@ explicitly named observation and a proof that compilation preserves it.
 The source, artifact, and observation may all vary over an index; a coGSLT
 layer later instantiates the source family with its elaborated fibres. -/
 
-/-- A family of certified realizations sharing one observation contract. -/
+/-- A family of certified realizations sharing one observation rule. -/
 structure Realization {Base : Type uBase}
     (Source : Base → Type uSource)
     (Artifact : Base → Type uArtifact)
@@ -235,7 +240,7 @@ def trans {Base : Type uBase}
     rw [second.adequate, middleAgreement])
 
 /-- Choose between two certified backends source by source.  Selection changes
-the artifact and performance, never the observation contract. -/
+the artifact and performance, never the observation rule. -/
 def select {Base : Type uBase}
     {Source : Base → Type uSource}
     {Left : Base → Type uArtifact}
@@ -480,22 +485,6 @@ end Realization
 
 namespace GSLT
 
-/-! ## Discrete theories -/
-
-/-- Any term grammar has a discrete GSLT: equality is syntactic and there are
-no primitive rewrites.  This is the neutral atom theory for declaration kinds
-that have no authored equations or syntax sugar. -/
-def discrete (Term : Type*) : GSLT where
-  Term := Term
-  equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
-  rewrites := fun _ _ => False
-  rewrites_resp_left := by
-    intro _ _ _ _ impossible
-    exact impossible.elim
-  rewrites_resp_right := by
-    intro _ _ _ impossible _
-    exact impossible.elim
-
 /-! ## Structural embeddings -/
 
 /-- A faithful embedding of one GSLT into another.  Unlike the behavioral
@@ -568,7 +557,7 @@ def Observed.comp {first second third : GSLT} {Observation : Type*}
 /-- Every observation-carrying structural embedding is also a certified
 realization of source terms as target terms.  The embedding still carries the
 stronger equation-and-step reflection laws; the realization exposes its
-staging contract. -/
+staging requirements. -/
 def Observed.toRealization {source target : GSLT} {Observation : Type*}
     (embedding : Observed source target Observation) :
     Mettapedia.GSLT.SimpleRealization source.Term target.Term Observation where
@@ -899,8 +888,8 @@ end InteractionElaboration
 
 /-! ### Interaction canaries -/
 
-private def oneWayCanaryInteraction :
-    Interaction (discrete Bool) (discrete Unit) where
+protected def oneWayCanaryInteraction :
+    Interaction (GSLT.stepFree Bool) (GSLT.stepFree Unit) where
   leftToRight := fun source _ => source = true
   rightToLeft := fun _ _ => False
   leftToRight_resp_left := by
@@ -918,10 +907,12 @@ private def oneWayCanaryInteraction :
     intro source target target' crossing equivalent
     exact crossing.elim
 
+open Mettapedia.GSLT.GSLT (oneWayCanaryInteraction)
+
 /-- A nonconstant interpretation of the one-way canary: the left Boolean is
 retained, and the right-hand unit denotes the only Boolean that can cross to
 it. -/
-private def oneWayCanaryElaboration :
+protected def oneWayCanaryElaboration :
     InteractionElaboration oneWayCanaryInteraction Bool where
   left :=
     { elaborate := some
@@ -938,6 +929,8 @@ private def oneWayCanaryElaboration :
   rightToLeft := by
     intro source target impossible
     exact impossible.elim
+
+open Mettapedia.GSLT.GSLT (oneWayCanaryElaboration)
 
 /-- Positive canary: the explicit left-to-right rewrite preserves the common
 interpretation. -/
@@ -960,13 +953,13 @@ theorem interactingElaboration_rejects_changed_observation :
 /-- Positive canary: an authored crossing is a rewrite of the interacting
 sum. -/
 theorem interactingSum_authored_crossing :
-    (interactingSum (discrete Bool) (discrete Unit)
+    (interactingSum (GSLT.stepFree Bool) (GSLT.stepFree Unit)
       oneWayCanaryInteraction).Step (.inl true) (.inr ()) :=
   InteractingStep.leftToRight rfl
 
 /-- Negative canary: the construction does not invent the reverse crossing. -/
 theorem interactingSum_does_not_invent_reverse :
-    ¬ (interactingSum (discrete Bool) (discrete Unit)
+    ¬ (interactingSum (GSLT.stepFree Bool) (GSLT.stepFree Unit)
       oneWayCanaryInteraction).Step (.inr ()) (.inl true) := by
   intro step
   cases step with
@@ -1375,7 +1368,7 @@ def compositeDocumentsRight (left right : GSLT) :
 
 namespace CompositionalElaboration
 
-private def productInterpret {Left : Type u} {Right : Type v}
+protected def productInterpret {Left : Type u} {Right : Type v}
     (left : CompositionalElaboration Left)
     (right : CompositionalElaboration Right) :
     left.authoring.theory.Term ⊕ right.authoring.theory.Term →
@@ -1386,13 +1379,17 @@ private def productInterpret {Left : Type u} {Right : Type v}
     (fun source => (right.elaboration.elaborate source).map
       fun value => (left.emptyPayload, value))
 
-private def productElaborate {Left : Type u} {Right : Type v}
+open Mettapedia.GSLT.GSLT.CompositionalElaboration (productInterpret)
+
+protected def productElaborate {Left : Type u} {Right : Type v}
     (left : CompositionalElaboration Left)
     (right : CompositionalElaboration Right) :
     List (left.authoring.theory.Term ⊕ right.authoring.theory.Term) →
       Option (Left × Right) :=
   (left.toPartialMonoid.prod right.toPartialMonoid).foldOption
     (productInterpret left right)
+
+open Mettapedia.GSLT.GSLT.CompositionalElaboration (productElaborate)
 
 private theorem foldOption_equation {Carrier : Type u} {system : GSLT}
     (monoid : PartialMonoid Carrier)
@@ -1478,13 +1475,15 @@ def product {Left : Type u} {Right : Type v}
   authoring := compositeDocuments left.authoring.theory right.authoring.theory
   elaboration :=
     { elaborate := productElaborate left right
-      equation := foldOption_equation
-        (system := disjointSum left.authoring.theory right.authoring.theory)
-        _ _ (productInterpret_equation left right)
-      rewrite := foldOption_step
-        (system := disjointSum left.authoring.theory right.authoring.theory)
-        _ _ (productInterpret_equation left right)
-        (productInterpret_step left right)
+      equation := by
+        exact foldOption_equation
+          (system := disjointSum left.authoring.theory right.authoring.theory)
+          _ _ (productInterpret_equation left right)
+      rewrite := by
+        exact foldOption_step
+          (system := disjointSum left.authoring.theory right.authoring.theory)
+          _ _ (productInterpret_equation left right)
+          (productInterpret_step left right)
       quote := fun value =>
         [Sum.inl (left.elaboration.quote value.1),
           Sum.inr (right.elaboration.quote value.2)]
@@ -1640,12 +1639,14 @@ end ContextualAdmission
 
 /-! ## Positive and negative canaries -/
 
-private inductive CanaryLeft where
+protected inductive CanaryLeft where
   | before
   | after
 deriving DecidableEq
 
-private def canaryLeft : GSLT where
+open Mettapedia.GSLT.GSLT (CanaryLeft)
+
+protected def canaryLeft : GSLT where
   Term := CanaryLeft
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun source target => source = .before ∧ target = .after
@@ -1658,12 +1659,10 @@ private def canaryLeft : GSLT where
     subst target'
     exact step
 
-private def canaryRight : GSLT where
-  Term := Bool
-  equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
-  rewrites := fun _ _ => False
-  rewrites_resp_left := by aesop
-  rewrites_resp_right := by aesop
+protected def canaryRight : GSLT :=
+  GSLT.stepFree (Bool)
+
+open Mettapedia.GSLT.GSLT (canaryLeft canaryRight)
 
 /-- A component rewrite remains a rewrite inside a mixed document and under
 both document contexts. -/

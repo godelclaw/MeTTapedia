@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 
 /-!
 # Determinism instances for the generated rho Cost language
@@ -12,12 +14,47 @@ parameter: only the two parallel copies qualify, and their result
 categories separate the base and wrapped fibres.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+
+/-- The actual generated rho profile retains bare collection representation
+in every declaration; Cost colour does not change this representation choice. -/
+theorem rho_costWholeLanguage_representation_bare (rule : GrammarRule)
+    (member : rule ∈ rhoCIGSLT.costWholeLanguage.terms) :
+    rule.collectionRepresentation = .bare := by
+  have sourceRows : rhoCalc.terms.all
+      (fun row => decide (row.collectionRepresentation = .bare)) = true := by decide
+  have memberships := member
+  rw [WrappableIGSLT.costWholeLanguage_terms] at memberships
+  have split : rule ∈ rhoCIGSLT.continuationRetyping.generatedLanguage.terms ∨
+      rule ∈ costCoreConstructors
+        rhoCIGSLT.theory.presentation.interactingSort.1.name := by
+    simpa [WrappableIGSLT.costCoreLanguage_terms, List.mem_append] using memberships
+  rcases split with generated | apparatus
+  · change rule ∈ rhoCalc.terms.map (costBaseConstructor rhoInteractionCut) ++
+      rhoContinuationRetyping.wrappedConstructors.map
+        (fun constructor => costWrappedConstructor (theory := rhoIGSLT) constructor.1)
+      at generated
+    rcases List.mem_append.mp generated with baseSide | wrappedSide
+    · obtain ⟨source, present, rfl⟩ := List.mem_map.mp baseSide
+      exact of_decide_eq_true (List.all_eq_true.mp sourceRows source present)
+    · obtain ⟨source, _, rfl⟩ := List.mem_map.mp wrappedSide
+      exact of_decide_eq_true (List.all_eq_true.mp sourceRows source.1 source.2)
+  · change rule ∈ [costSignatureUnitConstructor,
+      costSignatureProductConstructor, costKeyLeafConstructor, costKeyBranchConstructor,
+      costSignatureCommitConstructor,
+      costSignedConstructor rhoCIGSLT.theory.presentation.interactingSort.1.name,
+      costTokenStackEmptyConstructor, costTokenStackConsConstructor,
+      costFundingConstructor, costContactConstructor] at apparatus
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at apparatus
+    rcases apparatus with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 /-- Distinct generated rho Cost rules never share a wire label. -/
 theorem rho_costWholeLanguage_labelDeterministic :
@@ -30,7 +67,6 @@ theorem rho_collectionChoiceDeterministic :
     CollectionChoiceDeterministic rhoCalc :=
   collectionChoiceDeterministic_of_check (by decide)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Every generated rho Cost rule with one bare-collection parameter is one
 of the two parallel copies, classified by its result category. -/
 theorem rho_collectionRule_cases {rule : GrammarRule}
@@ -45,11 +81,11 @@ theorem rho_collectionRule_cases {rule : GrammarRule}
         rule.category = costWrappedSortName ∧
         elementType = .base costWrappedSortName) := by
   have memberships := membership
-  rw [CIGSLT.costWholeLanguage_terms] at memberships
+  rw [WrappableIGSLT.costWholeLanguage_terms] at memberships
   have split : rule ∈ rhoCIGSLT.continuationRetyping.generatedLanguage.terms ∨
       rule ∈ costCoreConstructors
         rhoCIGSLT.theory.presentation.interactingSort.1.name := by
-    simpa [CIGSLT.costCoreLanguage, List.mem_append] using memberships
+    simpa [WrappableIGSLT.costCoreLanguage_terms, List.mem_append] using memberships
   rcases split with generated | apparatus
   · rw [show rhoCIGSLT.continuationRetyping.generatedLanguage.terms =
         rhoCalc.terms.map (costBaseConstructor rhoInteractionCut) ++
@@ -67,7 +103,7 @@ theorem rho_collectionRule_cases {rule : GrammarRule}
       simp only [List.mem_cons, List.not_mem_nil, or_false]
         at sourceMembership
       rcases sourceMembership with rfl | rfl | rfl | rfl | rfl | rfl
-      · simp [costBaseConstructor, rhoCalc] at shape
+      · simp [costBaseConstructor_def, rhoCalc] at shape
       · rw [rho_costBaseDropConstructor_params] at shape
         simp at shape
       · rw [rho_costBaseQuoteConstructor_params] at shape
@@ -97,12 +133,14 @@ theorem rho_collectionRule_cases {rule : GrammarRule}
           costWrappedTypeExpr, rhoCalc, rhoIGSLT,
           rhoInteractivePresentation, TypeDecl.plain, TypeExpr.name,
           TypeExpr.proc, TypeExpr.baseType] at shape
+        split_ifs at shape <;> cases shape.2
       · rw [rho_costWrappedParallelConstructor_params] at shape
         simp only [List.cons.injEq, TermParam.simple.injEq,
           TypeExpr.collection.injEq, and_true] at shape
         refine Or.inr ⟨shape.2.1.symm, ?_, shape.2.2.symm⟩
         simp [costWrappedConstructor, rhoCalc, rhoIGSLT,
           rhoInteractivePresentation, TypeDecl.plain]
+        rfl
       · simp [costWrappedConstructor, mapParameterType,
           costWrappedTypeExpr, rhoCalc, rhoIGSLT,
           rhoInteractivePresentation, TypeDecl.plain, TypeExpr.name,
@@ -113,14 +151,18 @@ theorem rho_collectionRule_cases {rule : GrammarRule}
           TypeExpr.proc, TypeExpr.funType, TypeExpr.baseType] at shape
   · change rule ∈ [costSignatureUnitConstructor,
       costSignatureProductConstructor,
+      costKeyLeafConstructor, costKeyBranchConstructor, costSignatureCommitConstructor,
       costSignedConstructor
         rhoCIGSLT.theory.presentation.interactingSort.1.name,
       costTokenStackEmptyConstructor, costTokenStackConsConstructor,
       costFundingConstructor, costContactConstructor] at apparatus
     simp only [List.mem_cons, List.not_mem_nil, or_false] at apparatus
-    rcases apparatus with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases apparatus with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · simp [costSignatureUnitConstructor] at shape
     · simp [costSignatureProductConstructor] at shape
+    · simp [costKeyLeafConstructor] at shape
+    · simp [costKeyBranchConstructor] at shape
+    · simp [costSignatureCommitConstructor] at shape
     · simp [costSignedConstructor] at shape
     · simp [costTokenStackEmptyConstructor] at shape
     · simp [costTokenStackConsConstructor] at shape
@@ -134,9 +176,11 @@ theorem rho_costWholeLanguage_collectionChoiceDeterministic :
   intro leftRule rightRule leftName rightName collectionType leftElementType
     rightElementType leftMembership rightMembership leftShape rightShape
     categoriesEq
-  rcases rho_collectionRule_cases leftMembership leftShape with
+  rcases rho_collectionRule_cases leftMembership
+    ((GrammarRule.bareParams_cons_iff _ _ _).mp leftShape).2 with
     ⟨_, leftCategory, leftElement⟩ | ⟨_, leftCategory, leftElement⟩ <;>
-    rcases rho_collectionRule_cases rightMembership rightShape with
+    rcases rho_collectionRule_cases rightMembership
+    ((GrammarRule.bareParams_cons_iff _ _ _).mp rightShape).2 with
       ⟨_, rightCategory, rightElement⟩ | ⟨_, rightCategory, rightElement⟩
   · exact leftElement.trans rightElement.symm
   · exact absurd (leftCategory.symm.trans (categoriesEq.trans rightCategory))

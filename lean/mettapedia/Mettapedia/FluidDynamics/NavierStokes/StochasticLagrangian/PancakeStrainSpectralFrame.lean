@@ -41,6 +41,7 @@ structure OrderedEigenframe (S : R3 →L[ℝ] R3) where
   apply_eigenbasis : ∀ i,
     S (eigenbasis i) = eigenvalue i • eigenbasis i
 
+set_option maxHeartbeats 800000 in
 /-- A symmetric three-dimensional strain operator has an ordered orthonormal
 eigenframe. -/
 def orderedEigenframe (S : R3 →L[ℝ] R3)

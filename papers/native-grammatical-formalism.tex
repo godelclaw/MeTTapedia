@@ -1465,10 +1465,10 @@ layer with evidence-valued inference.
 \begin{quote}
 \small
 \begin{verbatim}
-$ cd lean-projects/mettapedia
+$ cd Mettapedia/lean/mettapedia
 $ lean --version
 Lean (version 4.28.0, ...)
-$ lake build \
+$ export LAKE_JOBS=3 && nice -n 19 lake build \
     Mettapedia.Languages.GF
 Build completed successfully.
 $ rg '^\s*sorry\b' Mettapedia/Languages/GF/ --type lean | wc -l
@@ -1500,7 +1500,7 @@ Mathlib pin:      v4.28.0
 LeanHammer pin:   v4.28.0
 
 Build command:
-  lake build
+  export LAKE_JOBS=3 && nice -n 19 lake build
 
 Build output (final lines):
   Build completed successfully.
@@ -1569,7 +1569,7 @@ where:
   pattern (\code{OSLFBridge.lean}:96);
 \item \code{WorldModel.evidence} extracts binary evidence $(n^+, n^-)
   \in \mathbb{R}_{\ge 0}^{\infty} \times \mathbb{R}_{\ge 0}^{\infty}$
-  from the posterior state (\code{PLNWorldModel.lean}:48);
+  from the posterior state (\code{BinaryWorldModel.lean}:48);
 \item formula-level atom semantics uses the concrete query encoder
   \code{queryOfAtom} rather than a hypothetical generic \code{queryOf}.
 \end{itemize}
@@ -1741,7 +1741,7 @@ further assumptions:
 \code{evidence\_add'}
   & \textbf{Proved}
   & Evidence extraction commutes with revision
-    (\code{PLNWorldModel.lean}) \\
+    (\code{BinaryWorldModel.lean}) \\
 \bottomrule
 \end{tabular}
 \end{table}

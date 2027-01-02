@@ -1,9 +1,8 @@
 # Navier–Stokes upstream integration
 
-This source directory uses Lean 4.34.0-rc2 to import the existing OpenAI and
-Alpöge–Buckmaster fluid-analysis libraries directly. It is a migration and
-integration surface, not another copy of their mathematical developments
-and not a completed regularity proof.
+The shared Lean 4.36 project imports the OpenAI and Alpöge–Buckmaster
+fluid-analysis libraries directly. This target checks the local interfaces
+to those results. It makes no claim of unconditional regularity.
 
 The `MettapediaNS` library is declared in the shared project at
 [`lean/mettapedia`](../mettapedia/lakefile.lean), with
@@ -5290,11 +5289,10 @@ no new Lean declaration or axiom is introduced.
   `f9e8bc5b38b6e212696e8a30e3e91517af887bbd`.
 - tristanbuckmaster/fluid_lean, package `euler-blowup`:
   `d0124689230b58b4f86e7b90ac59de06404b3b6b`.
-- mathlib: `85e3a25e006c35636f0e53b0e9296caca2685bc0`, the upstream
-  Lean 4.34.0-rc2 revision.
+- Mathlib `v4.36.0` at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 
-The explicit mathlib requirement comes last so that its shared transitive
-dependency versions take precedence over the older EulerBlowup manifest.
+The shared project pins the Mathlib revision and transitive dependencies
+in its Lake manifest.
 
 Upstream sources remain in their original package with their original
 attribution and licenses. `MettapediaNS.UpstreamAudit` imports the actual
@@ -9796,8 +9794,31 @@ target checks the broader fluid-dynamics integration. Individual
 arbitrary-data dynamical budget and unconditional continuation theorem remain
 separate mathematical obligations.
 
-The selected target has been checked on Lean 4.34.0-rc2. OpenAI's source
-tree is unchanged. EulerBlowup declares Lean 4.32.2 and mathlib 4.32.0;
+The Lean 4.36 preparation script checks the exact revisions of
+`NavierStokesAndEuler`, `EulerBlowup`, `CKN` and `CIVAxisymmetric`.
+It replays the corresponding `*-lean-4.36.patch` files in
+[`patches/`](patches/) against clean pinned sources. Running it again
+recognizes applied patches. It stops on conflicting changes.
+
+Mathlib 4.36 defines `eLpNorm f p μ` to be infinite when `f` is not
+almost everywhere strongly measurable. Three auxiliary inequalities in
+the EulerBlowup Marcinkiewicz proof now take explicit measurability
+hypotheses for the truncated function or the functions in the norm
+comparison. The existing bounded compact support and operator hypotheses
+supply this evidence in the interpolation argument. The weighted
+interpolation estimate in `NavierStokes.R3.WeightedInterpolation`
+similarly uses the measurability of the function being bounded.
+Its `MemLp` and real norm corollary already assumes this hypothesis.
+
+The shared [Navier–Stokes import](../mettapedia/Mettapedia/FluidDynamics/NavierStokes.lean)
+exposes the equation and continuation modules with reusable estimates.
+The [Live target](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/Live.lean)
+also imports the broader physical-time development. Check each target
+separately when changing compilation environments.
+
+### Previous Lean 4.34 verification
+
+The selected target passed on Lean 4.34.0-rc2 with OpenAI's original source tree. EulerBlowup declares Lean 4.32.2 and mathlib 4.32.0;
 the Cotlar–Stein dependency chain compiles unchanged on the newer toolchain.
 The larger homogeneous-kernel dependency chain needs exactly five order-
 lemma name updates in `Marcinkiewicz.lean` and `Homogeneous.lean`, recorded
@@ -9805,10 +9826,7 @@ in `patches/euler-blowup-lean-4.34.patch`. The potential-theory dependency
 chain additionally needs one scoped elaboration setting around the existing
 `Cm24.L2_6_III_Fc` proof in `Cm24/S2/Master.lean`, recorded in
 `patches/euler-blowup-potential-lean-4.34.patch`. No statement or mathematical
-argument is changed. `scripts/prepare-upstreams.sh` checks the pinned
-revision in `lean/mettapedia/.lake/packages/EulerBlowup` and applies these
-patches idempotently, refusing a conflicting patch.
-Run it after dependency setup; it never resets upstream files. The upstream
+argument was changed in this earlier replay. The upstream
 files and their Apache-2.0 license remain in their original package.
 This does not certify the entire EulerBlowup development.
 Upstream and existing local sources emit deprecation/unused-variable
@@ -9819,8 +9837,7 @@ The selected Armstrong--Vicol imports are pinned at
 and `CKN` revision `381d658ead0f03a18361965cc0427ce3fa5844ab`.
 Their Lean 4.34 compatibility changes are recorded in
 `patches/civ-axisymmetric-lean-4.34.patch` and
-`patches/ckn-lean-4.34.patch`. The same preparation script checks both
-pins and replays these patches without resetting either package.
+`patches/ckn-lean-4.34.patch`. The earlier verification used both pinned packages.
 The selected three-root closure contains 901 modules; 198 source files
 carry compatibility changes. The upstream warning-as-error policy is
 retained. Original copyright and Apache-2.0 notices are preserved, with

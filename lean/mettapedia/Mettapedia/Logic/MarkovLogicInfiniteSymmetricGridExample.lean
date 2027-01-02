@@ -1,7 +1,13 @@
-import Mettapedia.Logic.MarkovLogicInfiniteGridExample
-import Mettapedia.Logic.MarkovLogicInfiniteExistence
-import Mathlib.Order.Hom.PowersetCard
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteInfluenceTransport
+public import Mettapedia.Analysis.ENNRealGeometric
+public import Mettapedia.Logic.MarkovLogicInfiniteGridExample
+public import Mettapedia.Logic.MarkovLogicInfiniteExistence
+public import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolumeTransport
+public import Mathlib.Order.Hom.PowersetCard
+public import Mathlib.Order.SuccPred.Relation
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!
 # Symmetric 2D Grid MLN
@@ -13,6 +19,9 @@ both clauses while unequal spins satisfy exactly one.  The support proof reuses
 the oriented grid support by expanding each oriented edge id into its two
 symmetric clauses.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteSymmetricGridExample
 
@@ -242,7 +251,7 @@ theorem patch_mem_localQueryEvent_gridOriginCornerTripleLocalQuery_iff
         patch Λ x ξ gridOriginEast = bEast ∧
         patch Λ x ξ gridOriginNorth = bNorth := by
   simp only [localQueryEvent, worldRestriction, satisfiesConstraints,
-    gridOriginCornerTripleLocalQuery, gridOriginCornerTripleRegion, Set.mem_setOf_eq]
+    gridOriginCornerTripleLocalQuery, gridOriginCornerTripleRegion, Set.mem_ofPred_eq]
   constructor
   · intro h
     exact ⟨h _ List.mem_cons_self,
@@ -728,14 +737,11 @@ theorem gridClauseDualAdjacent_symm
 
 theorem reflTransGen_symm_of_symmetric
     {α : Type*} {R : α → α → Prop}
-    (hR : Symmetric R) {a b : α}
+    (hR : ∀ ⦃a b⦄, R a b → R b a) {a b : α}
     (hreach : Relation.ReflTransGen R a b) :
     Relation.ReflTransGen R b a := by
-  induction hreach with
-  | refl =>
-      exact Relation.ReflTransGen.refl
-  | @tail b c hreach hstep ih =>
-      exact Relation.ReflTransGen.head (hR hstep) ih
+  let : Std.Symm R := ⟨fun _ _ step => hR step⟩
+  exact (inferInstance : Std.Symm (Relation.ReflTransGen R)).symm a b hreach
 
 theorem reflTransGen_gridClauseDualAdjacent_symm
     {j₁ j₂ : GridClauseId}
@@ -1732,7 +1738,7 @@ def gridClauseStarAdjacentIn
 
 theorem gridClauseStarAdjacentIn_symm
     {s : Finset GridClauseId} :
-    Symmetric (gridClauseStarAdjacentIn s) := by
+    ∀ ⦃a b⦄, gridClauseStarAdjacentIn s a b → gridClauseStarAdjacentIn s b a := by
   intro a b hab
   exact ⟨hab.2.1, hab.1, gridClauseStarAdjacent_symm hab.2.2⟩
 
@@ -2159,10 +2165,10 @@ theorem Connected.exists_closedWalk_cover_length_le
               p.length ≤ 2 * (Fintype.card V - 1) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro V _ _ G hcard hconn root
         by_cases hcardOne : Fintype.card V = 1
-        · haveI : Subsingleton V :=
+        · have : Subsingleton V :=
             Fintype.card_le_one_iff_subsingleton.mp (by omega)
           refine ⟨SimpleGraph.Walk.nil, ?_, ?_⟩
           · intro x
@@ -2170,10 +2176,10 @@ theorem Connected.exists_closedWalk_cover_length_le
             subst x
             simp
           · simp
-        · haveI : Nonempty V := hconn.nonempty
+        · have : Nonempty V := hconn.nonempty
           have hpos : 0 < Fintype.card V := Fintype.card_pos
           have hcardGt : 1 < Fintype.card V := by omega
-          haveI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp hcardGt
+          have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp hcardGt
           rcases hconn.exists_preconnected_induce_compl_singleton_of_finite with
             ⟨v, hpre⟩
           rcases hconn.preconnected.exists_adj_of_nontrivial v with ⟨y, hvy⟩
@@ -2185,7 +2191,7 @@ theorem Connected.exists_closedWalk_cover_length_le
               show y ≠ root
               exact hvy.ne.symm
             let ySub : S := ⟨y, hyS⟩
-            haveI : Nonempty S := ⟨ySub⟩
+            have : Nonempty S := ⟨ySub⟩
             have hconnSub : H.Connected := by
               exact ⟨by simpa [H, S] using hpre⟩
             have hcardS : Fintype.card S = Fintype.card V - 1 := by
@@ -2251,7 +2257,7 @@ theorem Connected.exists_closedWalk_cover_length_le
               show y ≠ v
               exact hvy.ne.symm
             let rootSub : S := ⟨root, hrootS⟩
-            haveI : Nonempty S := ⟨rootSub⟩
+            have : Nonempty S := ⟨rootSub⟩
             have hconnSub : H.Connected := by
               exact ⟨by simpa [H, S] using hpre⟩
             have hcardS : Fintype.card S = Fintype.card V - 1 := by
@@ -2320,7 +2326,7 @@ theorem exists_clauseChain_of_simpleGraph_closedWalk
             (∀ x ∈ s, x = root ∨ x ∈ tail) := by
   let tail := p.support.tail
   have hsupport : p.support = root :: tail := by
-    simpa [tail] using p.support_eq_cons
+    exact p.cons_tail_support.symm
   refine ⟨tail, ?_, ?_, ?_, ?_⟩
   · have hlen := p.length_support
     rw [hsupport] at hlen
@@ -2389,34 +2395,29 @@ theorem finset_eq_pair_of_card_eq_two_of_mem
       (GridClauseId.vertical i (j + 1)) := by
   refine ⟨(i, j + 1), ?_, ?_⟩ <;> simp [gridClauseDualEndpoints]
 
+/-- A retained sequence of consecutive edges supplies an extensional reachability
+proof along the chosen index interval. -/
+private theorem gridClauseStarReachableAlong
+    {clauses : Finset GridClauseId} (edge : ℕ → GridClauseId)
+    {lo hi : ℕ} (ordered : lo ≤ hi)
+    (present : ∀ k, lo ≤ k → k ≤ hi → edge k ∈ clauses)
+    (adjacent : ∀ k, gridClauseStarAdjacent (edge k) (edge (k + 1))) :
+    Relation.ReflTransGen (gridClauseStarAdjacentIn clauses) (edge lo) (edge hi) := by
+  apply Relation.ReflTransGen.lift edge (fun _ _ step => step)
+  refine reflTransGen_of_succ_of_le _ ?_ ordered
+  intro k member
+  exact ⟨present k member.1 member.2.le,
+    present (k + 1) (member.1.trans (Nat.le_succ k)) (Nat.succ_le_of_lt member.2),
+    adjacent k⟩
+
 theorem reflTransGen_gridClauseStarAdjacentIn_horizontal_interval
     {s : Finset GridClauseId} (i lo hi : ℕ)
     (hlohi : lo ≤ hi)
     (hmem : ∀ t, lo ≤ t → t ≤ hi → GridClauseId.horizontal i t ∈ s) :
     Relation.ReflTransGen (gridClauseStarAdjacentIn s)
       (GridClauseId.horizontal i lo) (GridClauseId.horizontal i hi) := by
-  revert lo
-  induction hi with
-  | zero =>
-      intro lo hlohi hmem
-      have hEq : lo = 0 := by omega
-      subst hEq
-      exact Relation.ReflTransGen.refl
-  | succ hi ih =>
-      intro lo hlohi hmem
-      by_cases hEq : lo = hi + 1
-      · subst hEq
-        exact Relation.ReflTransGen.refl
-      · have hlohi' : lo ≤ hi := by omega
-        have ihreach :
-            Relation.ReflTransGen (gridClauseStarAdjacentIn s)
-              (GridClauseId.horizontal i lo) (GridClauseId.horizontal i hi) :=
-          ih lo hlohi' (fun t htlo hthi => hmem t htlo (by omega))
-        exact Relation.ReflTransGen.tail ihreach
-          ⟨hmem hi hlohi' (by omega),
-            hmem (hi + 1) (by omega) le_rfl,
-            gridClauseStarAdjacent_of_dualAdjacent
-              (gridClauseDualAdjacent_horizontal_succ i hi)⟩
+  exact gridClauseStarReachableAlong (fun k => GridClauseId.horizontal i k) hlohi hmem
+    (fun k => gridClauseStarAdjacent_of_dualAdjacent (gridClauseDualAdjacent_horizontal_succ i k))
 
 theorem reflTransGen_gridClauseStarAdjacentIn_vertical_interval
     {s : Finset GridClauseId} (j lo hi : ℕ)
@@ -2424,28 +2425,8 @@ theorem reflTransGen_gridClauseStarAdjacentIn_vertical_interval
     (hmem : ∀ t, lo ≤ t → t ≤ hi → GridClauseId.vertical t j ∈ s) :
     Relation.ReflTransGen (gridClauseStarAdjacentIn s)
       (GridClauseId.vertical lo j) (GridClauseId.vertical hi j) := by
-  revert lo
-  induction hi with
-  | zero =>
-      intro lo hlohi hmem
-      have hEq : lo = 0 := by omega
-      subst hEq
-      exact Relation.ReflTransGen.refl
-  | succ hi ih =>
-      intro lo hlohi hmem
-      by_cases hEq : lo = hi + 1
-      · subst hEq
-        exact Relation.ReflTransGen.refl
-      · have hlohi' : lo ≤ hi := by omega
-        have ihreach :
-            Relation.ReflTransGen (gridClauseStarAdjacentIn s)
-              (GridClauseId.vertical lo j) (GridClauseId.vertical hi j) :=
-          ih lo hlohi' (fun t htlo hthi => hmem t htlo (by omega))
-        exact Relation.ReflTransGen.tail ihreach
-          ⟨hmem hi hlohi' (by omega),
-            hmem (hi + 1) (by omega) le_rfl,
-            gridClauseStarAdjacent_of_dualAdjacent
-              (gridClauseDualAdjacent_vertical_succ hi j)⟩
+  exact gridClauseStarReachableAlong (fun k => GridClauseId.vertical k j) hlohi hmem
+    (fun k => gridClauseStarAdjacent_of_dualAdjacent (gridClauseDualAdjacent_vertical_succ k j))
 
 theorem gridBaseClauseCutsRegion_gridAdjacentClauseId_iff
     {inside : Region GridNode} {a b : GridNode}
@@ -2642,7 +2623,7 @@ theorem gridAdjacentRegionGraph_connected_of_reflTransGen
       ∀ a b : {p // p ∈ inside},
         Relation.ReflTransGen (gridAdjacentRegionRel inside) a b) :
     (gridAdjacentRegionGraph inside).Connected := by
-  haveI : Nonempty {p // p ∈ inside} := hnonempty
+  have : Nonempty {p // p ∈ inside} := hnonempty
   refine ⟨?_⟩
   intro a b
   rw [gridAdjacentRegionGraph_reachable_eq_reflTransGen]
@@ -3047,7 +3028,7 @@ theorem GridConnectedRegion.exists_delete_vertex_gridConnectedRegion_adjacent_re
     Finset.card_pos.1 hcardErase
   have hconnErase : GridConnectedRegion (inside.erase v.1) :=
     ⟨hnonemptyErase, fun a ha b hb => hpre ha hb⟩
-  haveI : Nontrivial {p // p ∈ inside} := by
+  have : Nontrivial {p // p ∈ inside} := by
     rcases (Finset.one_lt_card_iff_nontrivial.1 hcard) with
       ⟨a, ha, b, hb, hab⟩
     exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩⟩
@@ -3067,40 +3048,20 @@ theorem OriginConnectedRegion.exists_gridAdjacent_partition_cross
     (U : GridNode → Prop)
     (hpos : ∃ a ∈ inside, U a)
     (hneg : ∃ b ∈ inside, ¬ U b) :
-    ∃ a ∈ inside, ∃ b ∈ inside, U a ∧ ¬ U b ∧ gridAdjacent a b := by
-  let R : {p // p ∈ inside} → {p // p ∈ inside} → Prop :=
-    fun a b => gridAdjacent a.1 b.1
-  have hconnSub :
-      ∀ a b : {p // p ∈ inside}, Relation.ReflTransGen R a b := by
-    intro a b
-    exact reflTransGen_gridAdjacentInRegion_subtype a.2 b.2
-      (hconn.reachable_between a.2 b.2)
-  rcases hpos with ⟨a, haInside, haU⟩
-  rcases hneg with ⟨b, hbInside, hbU⟩
-  rcases
-    exists_rel_cross_of_reflTransGen_connected
-      (R := R) hconnSub (fun p : {p // p ∈ inside} => U p.1)
-      ⟨⟨a, haInside⟩, haU⟩ ⟨⟨b, hbInside⟩, hbU⟩ with
-    ⟨x, y, hxU, hyU, hxy⟩
-  exact ⟨x.1, x.2, y.1, y.2, hxU, hyU, hxy⟩
+    ∃ a ∈ inside, ∃ b ∈ inside, U a ∧ ¬ U b ∧ gridAdjacent a b :=
+  hconn.gridConnectedRegion.exists_gridAdjacent_partition_cross U hpos hneg
 
 theorem OriginConnectedRegion.gridAdjacentRegionGraph_connected
     {inside : Region GridNode} (hconn : OriginConnectedRegion inside) :
-    (gridAdjacentRegionGraph inside).Connected := by
-  refine gridAdjacentRegionGraph_connected_of_reflTransGen
-    ⟨⟨gridOrigin, hconn.1⟩⟩ ?_
-  intro a b
-  exact reflTransGen_gridAdjacentInRegion_subtype a.2 b.2
-    (hconn.reachable_between a.2 b.2)
+    (gridAdjacentRegionGraph inside).Connected :=
+  hconn.gridConnectedRegion.gridAdjacentRegionGraph_connected
 
 theorem OriginConnectedRegion.exists_preconnected_delete_vertex
     {inside : Region GridNode} (hconn : OriginConnectedRegion inside) :
     ∃ v : {p // p ∈ inside},
       ((gridAdjacentRegionGraph inside).induce
-        ({v}ᶜ : Set {p // p ∈ inside})).Preconnected := by
-  exact
-    hconn.gridAdjacentRegionGraph_connected
-      |>.exists_preconnected_induce_compl_singleton_of_finite
+        ({v}ᶜ : Set {p // p ∈ inside})).Preconnected :=
+  hconn.gridConnectedRegion.exists_preconnected_delete_vertex
 
 theorem OriginConnectedRegion.exists_delete_vertex_gridAdjacentInRegion_preconnected
     {inside : Region GridNode} (hconn : OriginConnectedRegion inside) :
@@ -3109,58 +3070,8 @@ theorem OriginConnectedRegion.exists_delete_vertex_gridAdjacentInRegion_preconne
         a ∈ inside.erase v.1 →
           b ∈ inside.erase v.1 →
             Relation.ReflTransGen
-              (gridAdjacentInRegion (inside.erase v.1)) a b := by
-  rcases hconn.exists_preconnected_delete_vertex with ⟨v, hpre⟩
-  refine ⟨v, ?_⟩
-  intro a b ha hb
-  have haInside : a ∈ inside := (Finset.mem_erase.1 ha).2
-  have hbInside : b ∈ inside := (Finset.mem_erase.1 hb).2
-  have haNe : a ≠ v.1 := (Finset.mem_erase.1 ha).1
-  have hbNe : b ≠ v.1 := (Finset.mem_erase.1 hb).1
-  let av : ({v}ᶜ : Set {p // p ∈ inside}) := by
-    refine ⟨⟨a, haInside⟩, ?_⟩
-    rw [Set.mem_compl_iff, Set.mem_singleton_iff]
-    intro hEq
-    exact haNe (congrArg Subtype.val hEq)
-  let bv : ({v}ᶜ : Set {p // p ∈ inside}) := by
-    refine ⟨⟨b, hbInside⟩, ?_⟩
-    rw [Set.mem_compl_iff, Set.mem_singleton_iff]
-    intro hEq
-    exact hbNe (congrArg Subtype.val hEq)
-  have hreachGraph :
-      ((gridAdjacentRegionGraph inside).induce
-        ({v}ᶜ : Set {p // p ∈ inside})).Reachable av bv :=
-    hpre av bv
-  rw [SimpleGraph.reachable_eq_reflTransGen] at hreachGraph
-  let f : ({v}ᶜ : Set {p // p ∈ inside}) → GridNode := fun x => x.1.1
-  have hf :
-      ∀ x y : ({v}ᶜ : Set {p // p ∈ inside}),
-        ((gridAdjacentRegionGraph inside).induce
-          ({v}ᶜ : Set {p // p ∈ inside})).Adj x y →
-          gridAdjacentInRegion (inside.erase v.1) (f x) (f y) := by
-    intro x y hxy
-    have hxNeSub : x.1 ≠ v := by
-      intro hxEq
-      exact x.2 (by simpa [Set.mem_singleton_iff] using hxEq)
-    have hyNeSub : y.1 ≠ v := by
-      intro hyEq
-      exact y.2 (by simpa [Set.mem_singleton_iff] using hyEq)
-    have hxErase : x.1.1 ∈ inside.erase v.1 := by
-      rw [Finset.mem_erase]
-      exact ⟨fun hxEq => hxNeSub (Subtype.ext hxEq), x.1.2⟩
-    have hyErase : y.1.1 ∈ inside.erase v.1 := by
-      rw [Finset.mem_erase]
-      exact ⟨fun hyEq => hyNeSub (Subtype.ext hyEq), y.1.2⟩
-    have hxyBase : (gridAdjacentRegionGraph inside).Adj x.1 y.1 :=
-      (SimpleGraph.induce_adj).1 hxy
-    have hxyGrid : gridAdjacent x.1.1 y.1.1 := by
-      rw [gridAdjacentRegionGraph, SimpleGraph.fromEdgeSet_adj] at hxyBase
-      simpa [gridAdjacentRegionRel, Sym2.toRel_fromRel] using hxyBase.1
-    exact ⟨hxErase, hyErase, hxyGrid⟩
-  have hreach :=
-    Relation.ReflTransGen.lift
-      (p := gridAdjacentInRegion (inside.erase v.1)) f hf _ _ hreachGraph
-  simpa [f, av, bv] using hreach
+              (gridAdjacentInRegion (inside.erase v.1)) a b :=
+  hconn.gridConnectedRegion.exists_delete_vertex_gridAdjacentInRegion_preconnected
 
 theorem originConnectedSubregion_originConnected
     {inside : Region GridNode} (horigin : gridOrigin ∈ inside) :
@@ -3510,90 +3421,45 @@ theorem mem_gridStageBoundaryRegion_iff
       a ∈ gridExhaustion.region n ∧ (a.1 = n ∨ a.2 = n) := by
   simp [gridStageBoundaryRegion]
 
+private theorem gridExhaustion_mem_iff {n i j : ℕ} :
+    (i, j) ∈ gridExhaustion.region n ↔ i ≤ n ∧ j ≤ n := by
+  simp [gridExhaustion]
+
+/-- Pointwise containment and adjacency along a ray entail reachability in the region. -/
+private theorem gridAdjacentInRegion_reachable_along
+    {region : Region GridNode} (point : ℕ → GridNode) {lo hi : ℕ}
+    (ordered : lo ≤ hi)
+    (present : ∀ k, lo ≤ k → k ≤ hi → point k ∈ region)
+    (adjacent : ∀ k, gridAdjacent (point k) (point (k + 1))) :
+    Relation.ReflTransGen (gridAdjacentInRegion region) (point lo) (point hi) := by
+  apply Relation.ReflTransGen.lift point (fun _ _ step => step)
+  refine reflTransGen_of_succ_of_le _ ?_ ordered
+  intro k member
+  exact ⟨present k member.1 member.2.le,
+    present (k + 1) (member.1.trans (Nat.le_succ k)) (Nat.succ_le_of_lt member.2),
+    adjacent k⟩
+
 theorem gridStageBoundaryRegion_reachable_to_corner
     {n : ℕ} {a : GridNode}
     (ha : a ∈ gridStageBoundaryRegion n) :
     Relation.ReflTransGen
       (gridAdjacentInRegion (gridStageBoundaryRegion n)) a (n, n) := by
   rcases a with ⟨i, j⟩
-  rcases mem_gridStageBoundaryRegion_iff.1 ha with ⟨haStage, hside⟩
-  rcases Finset.mem_product.1 haStage with ⟨hiRange, hjRange⟩
-  have hiLe : i ≤ n :=
-    Nat.le_of_lt_succ (Finset.mem_range.mp hiRange)
-  have hjLe : j ≤ n :=
-    Nat.le_of_lt_succ (Finset.mem_range.mp hjRange)
-  let R := gridAdjacentInRegion (gridStageBoundaryRegion n)
-  have hright :
-      ∀ d j, n - j = d → j ≤ n →
-        Relation.ReflTransGen R (n, j) (n, n) := by
-    intro d
-    induction d with
-    | zero =>
-        intro j hdj hj
-        have hjEq : j = n := by omega
-        subst hjEq
-        exact Relation.ReflTransGen.refl
-    | succ d ih =>
-        intro j hdj hj
-        have hjLt : j < n := by omega
-        have hj1 : j + 1 ≤ n := Nat.succ_le_of_lt hjLt
-        have hstep : R (n, j) (n, j + 1) := by
-          dsimp [R, gridAdjacentInRegion]
-          refine ⟨?_, ?_, gridAdjacent_vertical_forward n j⟩
-          · rw [mem_gridStageBoundaryRegion_iff]
-            constructor
-            · exact Finset.mem_product.mpr
-                ⟨Finset.mem_range.mpr (Nat.lt_succ_self n),
-                 Finset.mem_range.mpr (lt_of_le_of_lt hj (Nat.lt_succ_self n))⟩
-            · exact Or.inl rfl
-          · rw [mem_gridStageBoundaryRegion_iff]
-            constructor
-            · exact Finset.mem_product.mpr
-                ⟨Finset.mem_range.mpr (Nat.lt_succ_self n),
-                 Finset.mem_range.mpr
-                  (lt_of_le_of_lt hj1 (Nat.lt_succ_self n))⟩
-            · exact Or.inl rfl
-        exact Relation.ReflTransGen.head hstep
-          (ih (j + 1) (by omega) hj1)
-  have htop :
-      ∀ d i, n - i = d → i ≤ n →
-        Relation.ReflTransGen R (i, n) (n, n) := by
-    intro d
-    induction d with
-    | zero =>
-        intro i hdi hi
-        have hiEq : i = n := by omega
-        subst hiEq
-        exact Relation.ReflTransGen.refl
-    | succ d ih =>
-        intro i hdi hi
-        have hiLt : i < n := by omega
-        have hi1 : i + 1 ≤ n := Nat.succ_le_of_lt hiLt
-        have hstep : R (i, n) (i + 1, n) := by
-          dsimp [R, gridAdjacentInRegion]
-          refine ⟨?_, ?_, gridAdjacent_horizontal_forward i n⟩
-          · rw [mem_gridStageBoundaryRegion_iff]
-            constructor
-            · exact Finset.mem_product.mpr
-                ⟨Finset.mem_range.mpr (lt_of_le_of_lt hi (Nat.lt_succ_self n)),
-                 Finset.mem_range.mpr (Nat.lt_succ_self n)⟩
-            · exact Or.inr rfl
-          · rw [mem_gridStageBoundaryRegion_iff]
-            constructor
-            · exact Finset.mem_product.mpr
-                ⟨Finset.mem_range.mpr
-                  (lt_of_le_of_lt hi1 (Nat.lt_succ_self n)),
-                 Finset.mem_range.mpr (Nat.lt_succ_self n)⟩
-            · exact Or.inr rfl
-        exact Relation.ReflTransGen.head hstep
-          (ih (i + 1) (by omega) hi1)
-  rcases hside with hiEq | hjEq
-  · have hiEq' : i = n := by simpa using hiEq
+  obtain ⟨inStage, side⟩ := mem_gridStageBoundaryRegion_iff.mp ha
+  obtain ⟨hi, hj⟩ := gridExhaustion_mem_iff.mp inStage
+  rcases side with rightSide | topSide
+  · change i = n at rightSide
     subst i
-    exact hright (n - j) j rfl hjLe
-  · have hjEq' : j = n := by simpa using hjEq
+    exact gridAdjacentInRegion_reachable_along (fun k => (n, k)) hj
+      (fun _ _ last => mem_gridStageBoundaryRegion_iff.mpr
+        ⟨gridExhaustion_mem_iff.mpr ⟨le_rfl, last⟩, Or.inl rfl⟩)
+      (gridAdjacent_vertical_forward n)
+  · change j = n at topSide
     subst j
-    exact htop (n - i) i rfl hiLe
+    exact gridAdjacentInRegion_reachable_along (fun k => (k, n)) hi
+      (fun _ _ last => mem_gridStageBoundaryRegion_iff.mpr
+        ⟨gridExhaustion_mem_iff.mpr ⟨last, le_rfl⟩, Or.inr rfl⟩)
+      (fun k => gridAdjacent_horizontal_forward k n)
 
 theorem gridStageBoundaryRegion_gridAdjacentInRegion_connected
     {n : ℕ} {a b : GridNode}
@@ -4381,7 +4247,7 @@ theorem visibleOuterBoundaryStarGraph_connected_of_reflTransGen_gridAdjacent
           (fun p q : {p // p ∈ visibleOuterBoundary n hull} =>
             gridAdjacent p.1 q.1) a b) :
     (visibleOuterBoundaryStarGraph n hull).Connected := by
-  haveI : Nonempty {p // p ∈ visibleOuterBoundary n hull} := hnonempty
+  have : Nonempty {p // p ∈ visibleOuterBoundary n hull} := hnonempty
   refine ⟨?_⟩
   intro a b
   exact visibleOuterBoundaryStarGraph_reachable_of_reflTransGen_gridAdjacent
@@ -4436,7 +4302,7 @@ theorem visibleOuterBoundaryStarGraph_connected_of_starConnected
   have hnonemptySubtype : Nonempty {p // p ∈ visibleOuterBoundary n hull} := by
     rcases hnonempty with ⟨p, hp⟩
     exact ⟨⟨p, hp⟩⟩
-  haveI : Nonempty {p // p ∈ visibleOuterBoundary n hull} := hnonemptySubtype
+  have : Nonempty {p // p ∈ visibleOuterBoundary n hull} := hnonemptySubtype
   refine ⟨?_⟩
   intro a b
   rw [visibleOuterBoundaryStarGraph_reachable_eq_reflTransGen]
@@ -4541,7 +4407,7 @@ theorem simpleGraph_connected_of_forall_partition_adj
         (∃ a, U a) → (∃ b, ¬ U b) →
           ∃ a b, U a ∧ ¬ U b ∧ G.Adj a b) :
     G.Connected := by
-  haveI : Nonempty α := hnonempty
+  have : Nonempty α := hnonempty
   refine ⟨?_⟩
   intro u v
   by_contra huv
@@ -5318,7 +5184,7 @@ theorem visibleOuterBoundaryStarGraph_connected_of_erase_connected_of_deleted_fa
     x ∈ visibleOuterBoundary n (hull.erase v.1) ∧
       y ∈ visibleOuterBoundary n (hull.erase v.1) ∧ gridNodeStarAdjacent x y
   have hsymm :
-      Symmetric Rorig := by
+      ∀ ⦃x y⦄, Rorig x y → Rorig y x := by
     intro x y hxy
     exact ⟨hxy.2.1, hxy.1, gridNodeStarAdjacent_symm hxy.2.2⟩
   refine visibleOuterBoundaryStarGraph_connected_of_starConnected hnonempty ?_
@@ -5406,7 +5272,7 @@ theorem visibleOuterBoundaryStarGraph_connected_of_erase_connected_of_deleted_re
     x ∈ visibleOuterBoundary n (hull.erase v.1) ∧
       y ∈ visibleOuterBoundary n (hull.erase v.1) ∧ gridNodeStarAdjacent x y
   have hsymm :
-      Symmetric Rorig := by
+      ∀ ⦃x y⦄, Rorig x y → Rorig y x := by
     intro x y hxy
     exact ⟨hxy.2.1, hxy.1, gridNodeStarAdjacent_symm hxy.2.2⟩
   refine visibleOuterBoundaryStarGraph_connected_of_starConnected hnonempty ?_
@@ -6725,31 +6591,24 @@ theorem two_le_originConnectedHullContainingSubregionCutCard
   unfold originContainingSubregionCutCard
   simpa using hcard
 
+private theorem filter_eq_empty_below_rank {ι : Type*} (indices : Finset ι)
+    (rank : ι → ℕ) {lower k : ℕ} (h : ∀ i ∈ indices, lower ≤ rank i) (hk : k < lower) :
+    indices.filter (fun i => rank i = k) = ∅ :=
+  Finset.filter_eq_empty_iff.mpr fun i hi eq => (not_lt_of_ge (eq ▸ h i hi)) hk
+
 theorem originConnectedHullContainingSubregions_filter_cutCard_zero_eq_empty
     (n : ℕ) :
     (originConnectedHullContainingSubregions n).filter
-        (fun hull => originContainingSubregionCutCard n hull = 0) = ∅ := by
-  classical
-  apply Finset.filter_false_of_mem
-  intro hull hhull hcut
-  have hge : 2 ≤ originContainingSubregionCutCard n hull :=
-    two_le_originConnectedHullContainingSubregionCutCard hhull
-  have hpos : 0 < originContainingSubregionCutCard n hull :=
-    lt_of_lt_of_le (by decide : 0 < 2) hge
-  exact Nat.ne_of_gt hpos hcut
+        (fun hull => originContainingSubregionCutCard n hull = 0) = ∅ :=
+  filter_eq_empty_below_rank _ (originContainingSubregionCutCard n)
+    (fun _ => two_le_originConnectedHullContainingSubregionCutCard) (by decide)
 
 theorem originConnectedHullContainingSubregions_filter_cutCard_one_eq_empty
     (n : ℕ) :
     (originConnectedHullContainingSubregions n).filter
-        (fun hull => originContainingSubregionCutCard n hull = 1) = ∅ := by
-  classical
-  apply Finset.filter_false_of_mem
-  intro hull hhull hcut
-  have hge : 2 ≤ originContainingSubregionCutCard n hull :=
-    two_le_originConnectedHullContainingSubregionCutCard hhull
-  have hone : 1 < originContainingSubregionCutCard n hull :=
-    lt_of_lt_of_le (by decide : 1 < 2) hge
-  exact Nat.ne_of_gt hone hcut
+        (fun hull => originContainingSubregionCutCard n hull = 1) = ∅ :=
+  filter_eq_empty_below_rank _ (originContainingSubregionCutCard n)
+    (fun _ => two_le_originConnectedHullContainingSubregionCutCard) (by decide)
 
 theorem originConnectedHullContainingSubregions_cutCard_zero_count
     (n : ℕ) :
@@ -6768,19 +6627,9 @@ theorem originConnectedHullContainingSubregions_cutCard_count_eq_zero_of_lt_two
     (hm : m < 2) :
     (((originConnectedHullContainingSubregions n).filter
         (fun hull => originContainingSubregionCutCard n hull = m)).card : ENNReal) = 0 := by
-  cases m with
-  | zero =>
-      simpa using originConnectedHullContainingSubregions_cutCard_zero_count n
-  | succ m =>
-      cases m with
-      | zero =>
-          simpa using originConnectedHullContainingSubregions_cutCard_one_count n
-      | succ m' =>
-          exfalso
-          have h2 : 2 ≤ Nat.succ (Nat.succ m') :=
-            Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le m'))
-          have hmle : Nat.succ (Nat.succ m') ≤ 1 := Nat.lt_succ_iff.mp hm
-          exact (Nat.not_succ_le_self 1) (le_trans h2 hmle)
+  rw [filter_eq_empty_below_rank _ (originContainingSubregionCutCard n)
+    (fun _ => two_le_originConnectedHullContainingSubregionCutCard) hm]
+  simp
 
 /-- The canonical boundary-connected hull extracted from the origin-connected
 false-spin component of a finite assignment. -/
@@ -6811,256 +6660,43 @@ theorem patchedFalseOriginConnectedHull_mem_originConnectedHullContainingSubregi
   exact Finset.mem_image.mpr
     ⟨inside, hinside, rfl⟩
 
+/-- An outside ray meeting the stage boundary gives a path within the outside region. -/
+private theorem mem_boundaryConnectedOutsideSubregion_of_ray
+    {n lo : ℕ} {inside : Region GridNode} (point : ℕ → GridNode)
+    (loBound : lo ≤ n) (endpoint : point n ∈ gridStageBoundaryRegion n)
+    (inStage : ∀ k, k ≤ n → point k ∈ gridExhaustion.region n)
+    (adjacent : ∀ k, gridAdjacent (point k) (point (k + 1)))
+    (outside : ∀ k, lo ≤ k → k ≤ n → point k ∉ inside) :
+    point lo ∈ boundaryConnectedOutsideSubregion n inside := by
+  have exterior (k : ℕ) (first : lo ≤ k) (last : k ≤ n) :
+      point k ∈ outsideRegionInStage n inside :=
+    mem_outsideRegionInStage_iff.mpr ⟨inStage k last, outside k first last⟩
+  have reachable := gridAdjacentInRegion_reachable_along point loBound exterior adjacent
+  exact mem_boundaryConnectedOutsideSubregion_iff.mpr
+    ⟨exterior lo le_rfl loBound, point n, endpoint, exterior n loBound le_rfl,
+      reflTransGen_gridAdjacentInRegion_symm reachable⟩
+
 theorem mem_boundaryConnectedOutsideSubregion_of_outside_row_to_boundary
     {n i j : ℕ} {inside : Region GridNode}
     (hi : i ≤ n) (hj : j ≤ n)
     (hout : ∀ k, i ≤ k → k ≤ n → (k, j) ∉ inside) :
     (i, j) ∈ boundaryConnectedOutsideSubregion n inside := by
-  have hiStage : (i, j) ∈ gridExhaustion.region n := by
-    exact Finset.mem_product.mpr
-      ⟨Finset.mem_range.mpr (lt_of_le_of_lt hi (Nat.lt_succ_self n)),
-       Finset.mem_range.mpr (lt_of_le_of_lt hj (Nat.lt_succ_self n))⟩
-  have hiOutside : (i, j) ∈ outsideRegionInStage n inside := by
-    rw [mem_outsideRegionInStage_iff]
-    exact ⟨hiStage, hout i le_rfl hi⟩
-  have hreachAux :
-      ∀ d i, n - i = d → i ≤ n →
-        (∀ k, i ≤ k → k ≤ n → (k, j) ∉ inside) →
-          Relation.ReflTransGen
-            (gridAdjacentInRegion (outsideRegionInStage n inside))
-            (n, j) (i, j) := by
-    intro d
-    induction d with
-    | zero =>
-        intro i hdi hi hout
-        have hiEq : i = n := by omega
-        subst hiEq
-        exact Relation.ReflTransGen.refl
-    | succ d ih =>
-        intro i hdi hi hout
-        have hiLt : i < n := by omega
-        have hi1 : i + 1 ≤ n := Nat.succ_le_of_lt hiLt
-        have hdi' : n - (i + 1) = d := by omega
-        have hreach1 :=
-          ih (i + 1) hdi' hi1 (fun k hk1 hk2 => hout k (by omega) hk2)
-        have hRightStage : (i + 1, j) ∈ gridExhaustion.region n := by
-          exact Finset.mem_product.mpr
-            ⟨Finset.mem_range.mpr (lt_of_le_of_lt hi1 (Nat.lt_succ_self n)),
-             Finset.mem_range.mpr (lt_of_le_of_lt hj (Nat.lt_succ_self n))⟩
-        have hRightOutside : (i + 1, j) ∈ outsideRegionInStage n inside := by
-          rw [mem_outsideRegionInStage_iff]
-          exact ⟨hRightStage, hout (i + 1) (Nat.le_succ i) hi1⟩
-        have hLeftStage : (i, j) ∈ gridExhaustion.region n := by
-          exact Finset.mem_product.mpr
-            ⟨Finset.mem_range.mpr (lt_of_le_of_lt hi (Nat.lt_succ_self n)),
-             Finset.mem_range.mpr (lt_of_le_of_lt hj (Nat.lt_succ_self n))⟩
-        have hLeftOutside : (i, j) ∈ outsideRegionInStage n inside := by
-          rw [mem_outsideRegionInStage_iff]
-          exact ⟨hLeftStage, hout i le_rfl hi⟩
-        exact Relation.ReflTransGen.tail hreach1
-          ⟨hRightOutside, hLeftOutside, gridAdjacent_horizontal_backward i j⟩
-  have hreach :
-      Relation.ReflTransGen
-        (gridAdjacentInRegion (outsideRegionInStage n inside))
-        (n, j) (i, j) := by
-    exact hreachAux (n - i) i rfl hi hout
-  have hBoundary : (n, j) ∈ gridStageBoundaryRegion n := by
-    rw [mem_gridStageBoundaryRegion_iff]
-    constructor
-    · exact Finset.mem_product.mpr
-        ⟨Finset.mem_range.mpr (Nat.lt_succ_self n),
-         Finset.mem_range.mpr (lt_of_le_of_lt hj (Nat.lt_succ_self n))⟩
-    · exact Or.inl rfl
-  have hBoundaryOutside : (n, j) ∈ outsideRegionInStage n inside := by
-    rw [mem_outsideRegionInStage_iff]
-    constructor
-    · exact (mem_gridStageBoundaryRegion_iff.1 hBoundary).1
-    · exact hout n hi le_rfl
-  rw [mem_boundaryConnectedOutsideSubregion_iff]
-  exact ⟨hiOutside, ⟨(n, j), hBoundary, hBoundaryOutside, hreach⟩⟩
+  have stage (k : ℕ) (hk : k ≤ n) : (k, j) ∈ gridExhaustion.region n :=
+    gridExhaustion_mem_iff.mpr ⟨hk, hj⟩
+  exact mem_boundaryConnectedOutsideSubregion_of_ray (fun k => (k, j)) hi
+    (mem_gridStageBoundaryRegion_iff.mpr ⟨stage n le_rfl, Or.inl rfl⟩)
+    stage (fun k => gridAdjacent_horizontal_forward k j) hout
 
 theorem mem_boundaryConnectedOutsideSubregion_of_outside_col_to_boundary
     {n i j : ℕ} {inside : Region GridNode}
     (hi : i ≤ n) (hj : j ≤ n)
     (hout : ∀ k, j ≤ k → k ≤ n → (i, k) ∉ inside) :
     (i, j) ∈ boundaryConnectedOutsideSubregion n inside := by
-  have hjStage : (i, j) ∈ gridExhaustion.region n := by
-    exact Finset.mem_product.mpr
-      ⟨Finset.mem_range.mpr (lt_of_le_of_lt hi (Nat.lt_succ_self n)),
-       Finset.mem_range.mpr (lt_of_le_of_lt hj (Nat.lt_succ_self n))⟩
-  have hjOutside : (i, j) ∈ outsideRegionInStage n inside := by
-    rw [mem_outsideRegionInStage_iff]
-    exact ⟨hjStage, hout j le_rfl hj⟩
-  have hreachAux :
-      ∀ d j, n - j = d → j ≤ n →
-        (∀ k, j ≤ k → k ≤ n → (i, k) ∉ inside) →
-          Relation.ReflTransGen
-            (gridAdjacentInRegion (outsideRegionInStage n inside))
-            (i, n) (i, j) := by
-    intro d
-    induction d with
-    | zero =>
-        intro j hdj hj hout
-        have hjEq : j = n := by omega
-        subst hjEq
-        exact Relation.ReflTransGen.refl
-    | succ d ih =>
-        intro j hdj hj hout
-        have hjLt : j < n := by omega
-        have hj1 : j + 1 ≤ n := Nat.succ_le_of_lt hjLt
-        have hdj' : n - (j + 1) = d := by omega
-        have hreach1 :=
-          ih (j + 1) hdj' hj1 (fun k hk1 hk2 => hout k (by omega) hk2)
-        have hUpStage : (i, j + 1) ∈ gridExhaustion.region n := by
-          exact Finset.mem_product.mpr
-            ⟨Finset.mem_range.mpr (lt_of_le_of_lt hi (Nat.lt_succ_self n)),
-             Finset.mem_range.mpr (lt_of_le_of_lt hj1 (Nat.lt_succ_self n))⟩
-        have hUpOutside : (i, j + 1) ∈ outsideRegionInStage n inside := by
-          rw [mem_outsideRegionInStage_iff]
-          exact ⟨hUpStage, hout (j + 1) (Nat.le_succ j) hj1⟩
-        have hDownStage : (i, j) ∈ gridExhaustion.region n := by
-          exact Finset.mem_product.mpr
-            ⟨Finset.mem_range.mpr (lt_of_le_of_lt hi (Nat.lt_succ_self n)),
-             Finset.mem_range.mpr (lt_of_le_of_lt hj (Nat.lt_succ_self n))⟩
-        have hDownOutside : (i, j) ∈ outsideRegionInStage n inside := by
-          rw [mem_outsideRegionInStage_iff]
-          exact ⟨hDownStage, hout j le_rfl hj⟩
-        exact Relation.ReflTransGen.tail hreach1
-          ⟨hUpOutside, hDownOutside, gridAdjacent_vertical_backward i j⟩
-  have hreach :
-      Relation.ReflTransGen
-        (gridAdjacentInRegion (outsideRegionInStage n inside))
-        (i, n) (i, j) := by
-    exact hreachAux (n - j) j rfl hj hout
-  have hBoundary : (i, n) ∈ gridStageBoundaryRegion n := by
-    rw [mem_gridStageBoundaryRegion_iff]
-    constructor
-    · exact Finset.mem_product.mpr
-        ⟨Finset.mem_range.mpr (lt_of_le_of_lt hi (Nat.lt_succ_self n)),
-         Finset.mem_range.mpr (Nat.lt_succ_self n)⟩
-    · exact Or.inr rfl
-  have hBoundaryOutside : (i, n) ∈ outsideRegionInStage n inside := by
-    rw [mem_outsideRegionInStage_iff]
-    constructor
-    · exact (mem_gridStageBoundaryRegion_iff.1 hBoundary).1
-    · exact hout n hj le_rfl
-  rw [mem_boundaryConnectedOutsideSubregion_iff]
-  exact ⟨hjOutside, ⟨(i, n), hBoundary, hBoundaryOutside, hreach⟩⟩
-
-theorem originContainingSubregion_exists_outerHorizontalCut
-    {n : ℕ} {inside : Region GridNode}
-    (hinside : inside ∈ originContainingSubregions n) :
-    ∃ i j,
-      GridClauseId.horizontal i j ∈ originContainingSubregionOuterCutBaseClauses n inside := by
-  rcases (mem_originContainingSubregions_iff.1 hinside) with ⟨hInsideΛ, hOrigin⟩
-  have hne : inside.Nonempty := ⟨gridOrigin, hOrigin⟩
-  obtain ⟨p, hpIn, hpMax⟩ := Finset.exists_max_image inside Prod.fst hne
-  refine ⟨p.1, p.2, ?_⟩
-  unfold originContainingSubregionOuterCutBaseClauses
-  rw [Finset.mem_filter]
-  constructor
-  · apply gridRegionSupport_complete
-    refine ⟨p, ?_, hInsideΛ hpIn⟩
-    simp [gridClause]
-  · refine Or.inl ⟨hpIn, ?_⟩
-    by_cases hpTop : p.1 = n
-    · left
-      intro hmem
-      have : p.1 + 1 < n + 1 := (Finset.mem_product.1 hmem).1 |> Finset.mem_range.mp
-      omega
-    · right
-      have hpStage := hInsideΛ hpIn
-      have hp1Le : p.1 ≤ n := by
-        exact Nat.le_of_lt_succ ((Finset.mem_product.1 hpStage).1 |> Finset.mem_range.mp)
-      have hpLt : p.1 < n := Nat.lt_of_le_of_ne hp1Le hpTop
-      have hp2Le : p.2 ≤ n := by
-        exact Nat.le_of_lt_succ ((Finset.mem_product.1 hpStage).2 |> Finset.mem_range.mp)
-      refine mem_boundaryConnectedOutsideSubregion_of_outside_row_to_boundary
-        (i := p.1 + 1) (j := p.2) (by omega) hp2Le ?_
-      intro k hk1 hk2 hkIn
-      have hkLe : k ≤ p.1 := hpMax (k, p.2) hkIn
-      omega
-
-theorem originContainingSubregion_exists_outerVerticalCut
-    {n : ℕ} {inside : Region GridNode}
-    (hinside : inside ∈ originContainingSubregions n) :
-    ∃ i j,
-      GridClauseId.vertical i j ∈ originContainingSubregionOuterCutBaseClauses n inside := by
-  rcases (mem_originContainingSubregions_iff.1 hinside) with ⟨hInsideΛ, hOrigin⟩
-  have hne : inside.Nonempty := ⟨gridOrigin, hOrigin⟩
-  obtain ⟨p, hpIn, hpMax⟩ := Finset.exists_max_image inside Prod.snd hne
-  refine ⟨p.1, p.2, ?_⟩
-  unfold originContainingSubregionOuterCutBaseClauses
-  rw [Finset.mem_filter]
-  constructor
-  · apply gridRegionSupport_complete
-    refine ⟨p, ?_, hInsideΛ hpIn⟩
-    simp [gridClause]
-  · refine Or.inl ⟨hpIn, ?_⟩
-    by_cases hpTop : p.2 = n
-    · left
-      intro hmem
-      have : p.2 + 1 < n + 1 := (Finset.mem_product.1 hmem).2 |> Finset.mem_range.mp
-      omega
-    · right
-      have hpStage := hInsideΛ hpIn
-      have hp2Le : p.2 ≤ n := by
-        exact Nat.le_of_lt_succ ((Finset.mem_product.1 hpStage).2 |> Finset.mem_range.mp)
-      have hpLt : p.2 < n := Nat.lt_of_le_of_ne hp2Le hpTop
-      have hp1Le : p.1 ≤ n := by
-        exact Nat.le_of_lt_succ ((Finset.mem_product.1 hpStage).1 |> Finset.mem_range.mp)
-      refine mem_boundaryConnectedOutsideSubregion_of_outside_col_to_boundary
-        (i := p.1) (j := p.2 + 1) hp1Le (by omega) ?_
-      intro k hk1 hk2 hkIn
-      have hkLe : k ≤ p.2 := hpMax (p.1, k) hkIn
-      omega
-
-theorem originContainingSubregion_exists_outerHorizontalCut_on_row
-    {n j : ℕ} {inside : Region GridNode}
-    (hinside : inside ∈ originContainingSubregions n)
-    (hrow : ∃ i, (i, j) ∈ inside) :
-    ∃ i,
-      GridClauseId.horizontal i j ∈ originContainingSubregionOuterCutBaseClauses n inside := by
-  rcases (mem_originContainingSubregions_iff.1 hinside) with ⟨hInsideΛ, hOrigin⟩
-  let row : Finset GridNode := inside.filter (fun a => a.2 = j)
-  have hrowNe : row.Nonempty := by
-    rcases hrow with ⟨i, hi⟩
-    exact ⟨(i, j), by simp [row, hi]⟩
-  obtain ⟨p, hpRow, hpMax⟩ := Finset.exists_max_image row Prod.fst hrowNe
-  have hpIn : p ∈ inside := (Finset.mem_filter.1 hpRow).1
-  have hpRowEq : p.2 = j := (Finset.mem_filter.1 hpRow).2
-  refine ⟨p.1, ?_⟩
-  unfold originContainingSubregionOuterCutBaseClauses
-  rw [Finset.mem_filter]
-  constructor
-  · apply gridRegionSupport_complete
-    refine ⟨p, ?_, hInsideΛ hpIn⟩
-    rcases p with ⟨x, y⟩
-    simp at hpRowEq
-    subst hpRowEq
-    simp [gridClause]
-  · rcases p with ⟨x, y⟩
-    simp at hpRowEq
-    subst hpRowEq
-    refine Or.inl ⟨hpIn, ?_⟩
-    by_cases hpTop : x = n
-    · left
-      intro hmem
-      have : x + 1 < n + 1 := (Finset.mem_product.1 hmem).1 |> Finset.mem_range.mp
-      omega
-    · right
-      have hpStage := hInsideΛ hpIn
-      have hp1Le : x ≤ n := by
-        exact Nat.le_of_lt_succ ((Finset.mem_product.1 hpStage).1 |> Finset.mem_range.mp)
-      have hp2Le : y ≤ n := by
-        exact Nat.le_of_lt_succ ((Finset.mem_product.1 hpStage).2 |> Finset.mem_range.mp)
-      refine mem_boundaryConnectedOutsideSubregion_of_outside_row_to_boundary
-        (i := x + 1) (j := y) (by omega) hp2Le ?_
-      intro k hk1 hk2 hkIn
-      have hkRow : (k, y) ∈ row := by
-        simp [row, hkIn]
-      have hkLe : k ≤ x := hpMax (k, y) hkRow
-      omega
+  have stage (k : ℕ) (hk : k ≤ n) : (i, k) ∈ gridExhaustion.region n :=
+    gridExhaustion_mem_iff.mpr ⟨hi, hk⟩
+  exact mem_boundaryConnectedOutsideSubregion_of_ray (fun k => (i, k)) hj
+    (mem_gridStageBoundaryRegion_iff.mpr ⟨stage n le_rfl, Or.inr rfl⟩)
+    stage (fun k => gridAdjacent_vertical_forward i k) hout
 
 theorem originContainingSubregion_exists_outerHorizontalCut_on_row_max
     {n j : ℕ} {inside : Region GridNode}
@@ -7111,52 +6747,14 @@ theorem originContainingSubregion_exists_outerHorizontalCut_on_row_max
     have hkLe : k ≤ x := hpMax (k, j) hkRow
     omega
 
-theorem originContainingSubregion_exists_outerVerticalCut_on_col
-    {n i : ℕ} {inside : Region GridNode}
+theorem originContainingSubregion_exists_outerHorizontalCut_on_row
+    {n j : ℕ} {inside : Region GridNode}
     (hinside : inside ∈ originContainingSubregions n)
-    (hcol : ∃ j, (i, j) ∈ inside) :
-    ∃ j,
-      GridClauseId.vertical i j ∈ originContainingSubregionOuterCutBaseClauses n inside := by
-  rcases (mem_originContainingSubregions_iff.1 hinside) with ⟨hInsideΛ, hOrigin⟩
-  let col : Finset GridNode := inside.filter (fun a => a.1 = i)
-  have hcolNe : col.Nonempty := by
-    rcases hcol with ⟨j, hj⟩
-    exact ⟨(i, j), by simp [col, hj]⟩
-  obtain ⟨p, hpCol, hpMax⟩ := Finset.exists_max_image col Prod.snd hcolNe
-  have hpIn : p ∈ inside := (Finset.mem_filter.1 hpCol).1
-  have hpColEq : p.1 = i := (Finset.mem_filter.1 hpCol).2
-  refine ⟨p.2, ?_⟩
-  unfold originContainingSubregionOuterCutBaseClauses
-  rw [Finset.mem_filter]
-  constructor
-  · apply gridRegionSupport_complete
-    refine ⟨p, ?_, hInsideΛ hpIn⟩
-    rcases p with ⟨x, y⟩
-    simp at hpColEq
-    subst hpColEq
-    simp [gridClause]
-  · rcases p with ⟨x, y⟩
-    simp at hpColEq
-    subst hpColEq
-    refine Or.inl ⟨hpIn, ?_⟩
-    by_cases hpTop : y = n
-    · left
-      intro hmem
-      have : y + 1 < n + 1 := (Finset.mem_product.1 hmem).2 |> Finset.mem_range.mp
-      omega
-    · right
-      have hpStage := hInsideΛ hpIn
-      have hp2Le : y ≤ n := by
-        exact Nat.le_of_lt_succ ((Finset.mem_product.1 hpStage).2 |> Finset.mem_range.mp)
-      have hp1Le : x ≤ n := by
-        exact Nat.le_of_lt_succ ((Finset.mem_product.1 hpStage).1 |> Finset.mem_range.mp)
-      refine mem_boundaryConnectedOutsideSubregion_of_outside_col_to_boundary
-        (i := x) (j := y + 1) hp1Le (by omega) ?_
-      intro k hk1 hk2 hkIn
-      have hkCol : (x, k) ∈ col := by
-        simp [col, hkIn]
-      have hkLe : k ≤ y := hpMax (x, k) hkCol
-      omega
+    (hrow : ∃ i, (i, j) ∈ inside) :
+    ∃ i,
+      GridClauseId.horizontal i j ∈ originContainingSubregionOuterCutBaseClauses n inside := by
+  obtain ⟨coordinate, cut, _, _⟩ := originContainingSubregion_exists_outerHorizontalCut_on_row_max hinside hrow
+  exact ⟨coordinate, cut⟩
 
 theorem originContainingSubregion_exists_outerVerticalCut_on_col_max
     {n i : ℕ} {inside : Region GridNode}
@@ -7206,6 +6804,33 @@ theorem originContainingSubregion_exists_outerVerticalCut_on_col_max
       simp [col, hikIn]
     have hkLe : k ≤ y := hpMax (i, k) hkCol
     omega
+
+theorem originContainingSubregion_exists_outerVerticalCut_on_col
+    {n i : ℕ} {inside : Region GridNode}
+    (hinside : inside ∈ originContainingSubregions n)
+    (hcol : ∃ j, (i, j) ∈ inside) :
+    ∃ j,
+      GridClauseId.vertical i j ∈ originContainingSubregionOuterCutBaseClauses n inside := by
+  obtain ⟨coordinate, cut, _, _⟩ := originContainingSubregion_exists_outerVerticalCut_on_col_max hinside hcol
+  exact ⟨coordinate, cut⟩
+
+theorem originContainingSubregion_exists_outerHorizontalCut
+    {n : ℕ} {inside : Region GridNode}
+    (hinside : inside ∈ originContainingSubregions n) :
+    ∃ i j,
+      GridClauseId.horizontal i j ∈ originContainingSubregionOuterCutBaseClauses n inside := by
+  have origin := (mem_originContainingSubregions_iff.1 hinside).2
+  obtain ⟨coordinate, cut⟩ := originContainingSubregion_exists_outerHorizontalCut_on_row hinside ⟨0, origin⟩
+  exact ⟨coordinate, 0, cut⟩
+
+theorem originContainingSubregion_exists_outerVerticalCut
+    {n : ℕ} {inside : Region GridNode}
+    (hinside : inside ∈ originContainingSubregions n) :
+    ∃ i j,
+      GridClauseId.vertical i j ∈ originContainingSubregionOuterCutBaseClauses n inside := by
+  have origin := (mem_originContainingSubregions_iff.1 hinside).2
+  obtain ⟨coordinate, cut⟩ := originContainingSubregion_exists_outerVerticalCut_on_col hinside ⟨0, origin⟩
+  exact ⟨0, coordinate, cut⟩
 
 theorem mem_boundaryConnectedOutsideSubregion_of_mem_stage_of_not_mem_stage
     {m n : ℕ} {inside : Region GridNode} {a : GridNode}
@@ -8635,7 +8260,7 @@ theorem visibleBoundaryChoiceStarGraph_connected_of_visibleOuterBoundaryStarGrap
     (visibleBoundaryChoiceStarGraph
       (visibleStage := visibleStage) (cutStage := cutStage)
       (hull := hull) (s := s) hsEq hHull).Connected := by
-  haveI : Nonempty {p // p ∈ visibleOuterBoundary visibleStage hull} :=
+  have : Nonempty {p // p ∈ visibleOuterBoundary visibleStage hull} :=
     hvis.nonempty
   refine ⟨?_⟩
   intro p q
@@ -8789,7 +8414,7 @@ theorem visibleOuterBoundaryStarGraph_connected_of_originConnected_stageCoConnec
       (visibleOuterBoundary m hull).Nonempty :=
     visibleOuterBoundary_nonempty_of_originConnected_stageCoConnected
       hm hHull hconn hco
-  haveI : Nonempty {p // p ∈ visibleOuterBoundary m hull} := by
+  have : Nonempty {p // p ∈ visibleOuterBoundary m hull} := by
     rcases hnonempty with ⟨p, hp⟩
     exact ⟨⟨p, hp⟩⟩
   refine ⟨?_⟩
@@ -9098,28 +8723,16 @@ theorem two_le_originConnectedContainingSubregionCutCard
 theorem originConnectedContainingSubregions_filter_cutCard_zero_eq_empty
     (n : ℕ) :
     (originConnectedContainingSubregions n).filter
-        (fun inside => originContainingSubregionCutCard n inside = 0) = ∅ := by
-  classical
-  apply Finset.filter_false_of_mem
-  intro inside hinside hcut
-  have hge : 2 ≤ originContainingSubregionCutCard n inside :=
-    two_le_originConnectedContainingSubregionCutCard hinside
-  have hpos : 0 < originContainingSubregionCutCard n inside :=
-    lt_of_lt_of_le (by decide : 0 < 2) hge
-  exact Nat.ne_of_gt hpos hcut
+        (fun inside => originContainingSubregionCutCard n inside = 0) = ∅ :=
+  filter_eq_empty_below_rank _ (originContainingSubregionCutCard n)
+    (fun _ => two_le_originConnectedContainingSubregionCutCard) (by decide)
 
 theorem originConnectedContainingSubregions_filter_cutCard_one_eq_empty
     (n : ℕ) :
     (originConnectedContainingSubregions n).filter
-        (fun inside => originContainingSubregionCutCard n inside = 1) = ∅ := by
-  classical
-  apply Finset.filter_false_of_mem
-  intro inside hinside hcut
-  have hge : 2 ≤ originContainingSubregionCutCard n inside :=
-    two_le_originConnectedContainingSubregionCutCard hinside
-  have hone : 1 < originContainingSubregionCutCard n inside :=
-    lt_of_lt_of_le (by decide : 1 < 2) hge
-  exact Nat.ne_of_gt hone hcut
+        (fun inside => originContainingSubregionCutCard n inside = 1) = ∅ :=
+  filter_eq_empty_below_rank _ (originContainingSubregionCutCard n)
+    (fun _ => two_le_originConnectedContainingSubregionCutCard) (by decide)
 
 theorem originConnectedContainingSubregions_cutCard_zero_count
     (n : ℕ) :
@@ -9138,45 +8751,23 @@ theorem originConnectedContainingSubregions_cutCard_count_eq_zero_of_lt_two
     (hm : m < 2) :
     (((originConnectedContainingSubregions n).filter
         (fun inside => originContainingSubregionCutCard n inside = m)).card : ENNReal) = 0 := by
-  cases m with
-  | zero =>
-      simpa using originConnectedContainingSubregions_cutCard_zero_count n
-  | succ m =>
-      cases m with
-      | zero =>
-          simpa using originConnectedContainingSubregions_cutCard_one_count n
-      | succ m' =>
-          exfalso
-          have h2 : 2 ≤ Nat.succ (Nat.succ m') :=
-            Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le m'))
-          have hmle : Nat.succ (Nat.succ m') ≤ 1 := Nat.lt_succ_iff.mp hm
-          exact (Nat.not_succ_le_self 1) (le_trans h2 hmle)
+  rw [filter_eq_empty_below_rank _ (originContainingSubregionCutCard n)
+    (fun _ => two_le_originConnectedContainingSubregionCutCard) hm]
+  simp
 
 theorem originConnectedContainingSubregions_filter_outerCutCard_zero_eq_empty
     (n : ℕ) :
     (originConnectedContainingSubregions n).filter
-        (fun inside => originContainingSubregionOuterCutCard n inside = 0) = ∅ := by
-  classical
-  apply Finset.filter_false_of_mem
-  intro inside hinside hcut
-  have hge : 2 ≤ originContainingSubregionOuterCutCard n inside :=
-    two_le_originConnectedContainingSubregionOuterCutCard hinside
-  have hpos : 0 < originContainingSubregionOuterCutCard n inside :=
-    lt_of_lt_of_le (by decide : 0 < 2) hge
-  exact Nat.ne_of_gt hpos hcut
+        (fun inside => originContainingSubregionOuterCutCard n inside = 0) = ∅ :=
+  filter_eq_empty_below_rank _ (originContainingSubregionOuterCutCard n)
+    (fun _ => two_le_originConnectedContainingSubregionOuterCutCard) (by decide)
 
 theorem originConnectedContainingSubregions_filter_outerCutCard_one_eq_empty
     (n : ℕ) :
     (originConnectedContainingSubregions n).filter
-        (fun inside => originContainingSubregionOuterCutCard n inside = 1) = ∅ := by
-  classical
-  apply Finset.filter_false_of_mem
-  intro inside hinside hcut
-  have hge : 2 ≤ originContainingSubregionOuterCutCard n inside :=
-    two_le_originConnectedContainingSubregionOuterCutCard hinside
-  have hone : 1 < originContainingSubregionOuterCutCard n inside :=
-    lt_of_lt_of_le (by decide : 1 < 2) hge
-  exact Nat.ne_of_gt hone hcut
+        (fun inside => originContainingSubregionOuterCutCard n inside = 1) = ∅ :=
+  filter_eq_empty_below_rank _ (originContainingSubregionOuterCutCard n)
+    (fun _ => two_le_originConnectedContainingSubregionOuterCutCard) (by decide)
 
 theorem originConnectedContainingSubregions_outerCutCard_zero_count
     (n : ℕ) :
@@ -9195,19 +8786,9 @@ theorem originConnectedContainingSubregions_outerCutCard_count_eq_zero_of_lt_two
     (hm : m < 2) :
     (((originConnectedContainingSubregions n).filter
         (fun inside => originContainingSubregionOuterCutCard n inside = m)).card : ENNReal) = 0 := by
-  cases m with
-  | zero =>
-      simpa using originConnectedContainingSubregions_outerCutCard_zero_count n
-  | succ m =>
-      cases m with
-      | zero =>
-          simpa using originConnectedContainingSubregions_outerCutCard_one_count n
-      | succ m' =>
-          exfalso
-          have h2 : 2 ≤ Nat.succ (Nat.succ m') :=
-            Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le m'))
-          have hmle : Nat.succ (Nat.succ m') ≤ 1 := Nat.lt_succ_iff.mp hm
-          exact (Nat.not_succ_le_self 1) (le_trans h2 hmle)
+  rw [filter_eq_empty_below_rank _ (originContainingSubregionOuterCutCard n)
+    (fun _ => two_le_originConnectedContainingSubregionOuterCutCard) hm]
+  simp
 
 /-- The assignment event attached to a candidate inside region in the stage box.
 For regions not actually contained in the box we return the empty event, so this
@@ -9337,28 +8918,6 @@ noncomputable def originConnectedHullWorldEvent
     Set (InfiniteWorld GridNode) :=
   MeasureTheory.cylinder (gridExhaustion.region n)
     (originConnectedHullAssignmentEvent n hull)
-
-private theorem measure_iUnion_finset_le_sum
-    {α β : Type*} [MeasurableSpace α] [DecidableEq β]
-    (μ : Measure α) (s : Finset β) (f : β → Set α) :
-    μ (⋃ b, if b ∈ s then f b else ∅) ≤ Finset.sum s (fun b => μ (f b)) := by
-  induction s using Finset.induction_on with
-  | empty =>
-      simp
-  | insert a s ha ih =>
-      have hunion :
-          (⋃ b, if b ∈ insert a s then f b else ∅) =
-            f a ∪ ⋃ b, if b ∈ s then f b else ∅ := by
-        ext x
-        simp
-      rw [hunion]
-      calc
-        μ (f a ∪ ⋃ b, if b ∈ s then f b else ∅) ≤ μ (f a) + μ (⋃ b, if b ∈ s then f b else ∅) :=
-          MeasureTheory.measure_union_le _ _
-        _ ≤ μ (f a) + Finset.sum s (fun b => μ (f b)) := by
-          simpa [add_comm, add_left_comm, add_assoc] using add_le_add_right ih (μ (f a))
-        _ = Finset.sum (insert a s) (fun b => μ (f b)) := by
-          simp [ha]
 
 /-- The stage-box local assignment event that the origin spin is false. -/
 noncomputable def originSpinDownAssignmentEvent (n : ℕ) :
@@ -9528,6 +9087,34 @@ theorem exists_mem_inside_same_col_ge_of_mem_boundaryConnectedHullRegion
     exact hNo ⟨k, hk1, hkIn⟩
   exact (mem_boundaryConnectedHullRegion_iff.1 haHull).2 haExt
 
+/-- The segment from a hull point to the first inside point stays in the hull. -/
+private theorem boundaryConnectedHullRegion_segment_along
+    {n lo : ℕ} {inside : Region GridNode} (point : ℕ → GridNode)
+    (inStage : inside ⊆ gridExhaustion.region n)
+    (start : point lo ∈ boundaryConnectedHullRegion n inside)
+    (hits : ∃ i, lo ≤ i ∧ point i ∈ inside)
+    (monotoneStage : ∀ {i j}, i ≤ j → point j ∈ gridExhaustion.region n →
+      point i ∈ gridExhaustion.region n)
+    (adjacent : ∀ k, gridAdjacent (point k) (point (k + 1))) :
+    ∃ i, lo ≤ i ∧ point i ∈ inside ∧
+      ∀ k, lo ≤ k → k ≤ i → point k ∈ boundaryConnectedHullRegion n inside := by
+  let first := Nat.find hits
+  obtain ⟨startsBefore, insideFirst⟩ := Nat.find_spec hits
+  refine ⟨first, startsBefore, insideFirst, fun k lower => ?_⟩
+  refine Nat.le_induction (fun _ => start) ?_ k lower
+  intro i lower ih upper
+  have prev : point i ∈ boundaryConnectedHullRegion n inside :=
+    ih ((Nat.le_succ i).trans upper)
+  have fresh : point i ∉ inside := by
+    intro member
+    exact (Nat.not_succ_le_self i) (upper.trans (Nat.find_min' hits ⟨lower, member⟩))
+  have stage := monotoneStage upper (inStage insideFirst)
+  by_contra outside
+  have exterior := ((not_mem_boundaryConnectedHullRegion_iff.mp outside).resolve_left
+    (fun offStage => offStage stage))
+  exact fresh (mem_inside_of_mem_boundaryConnectedHullRegion_of_adj_boundaryConnectedOutside
+    prev exterior (adjacent i))
+
 theorem mem_boundaryConnectedHullRegion_row_segment_to_inside
     {n : ℕ} {inside : Region GridNode}
     (hInside : inside ⊆ gridExhaustion.region n)
@@ -9535,52 +9122,12 @@ theorem mem_boundaryConnectedHullRegion_row_segment_to_inside
     (haHull : a ∈ boundaryConnectedHullRegion n inside) :
     ∃ i, a.1 ≤ i ∧ (i, a.2) ∈ inside ∧
       ∀ k, a.1 ≤ k → k ≤ i → (k, a.2) ∈ boundaryConnectedHullRegion n inside := by
-  rcases exists_mem_inside_same_row_ge_of_mem_boundaryConnectedHullRegion haHull with
-    ⟨i0, hi0ge, hi0In⟩
-  let P : ℕ → Prop := fun i => a.1 ≤ i ∧ (i, a.2) ∈ inside
-  have hP : ∃ i, P i := ⟨i0, hi0ge, hi0In⟩
-  let i := Nat.find hP
-  have hai : a.1 ≤ i := (Nat.find_spec hP).1
-  have hiIn : (i, a.2) ∈ inside := (Nat.find_spec hP).2
-  refine ⟨i, hai, hiIn, ?_⟩
-  intro k hk1 hk2
-  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hk1
-  have hwalk :
-      ∀ t, a.1 + t ≤ i →
-        (a.1 + t, a.2) ∈ boundaryConnectedHullRegion n inside := by
-    intro t
-    induction t with
-    | zero =>
-        intro _
-        simpa using haHull
-    | succ t ih =>
-        intro hle
-        have hprevLe : a.1 + t ≤ i := by omega
-        have hprevHull : (a.1 + t, a.2) ∈ boundaryConnectedHullRegion n inside := ih hprevLe
-        have hprevNotIn : (a.1 + t, a.2) ∉ inside := by
-          intro hIn
-          have hfindLe : i ≤ a.1 + t := Nat.find_min' hP ⟨by omega, hIn⟩
-          omega
-        have hiStage : (i, a.2) ∈ gridExhaustion.region n := hInside hiIn
-        rcases Finset.mem_product.1 hiStage with ⟨hiRange, hjRange⟩
-        have hnextStage : (a.1 + t + 1, a.2) ∈ gridExhaustion.region n := by
-          refine Finset.mem_product.mpr ?_
-          constructor
-          · exact Finset.mem_range.mpr (by
-              have hiLt : i < n + 1 := Finset.mem_range.mp hiRange
-              omega)
-          · exact Finset.mem_range.mpr (Finset.mem_range.mp hjRange)
-        by_cases hnextHull : (a.1 + t + 1, a.2) ∈ boundaryConnectedHullRegion n inside
-        · exact hnextHull
-        · have hnextExt : (a.1 + t + 1, a.2) ∈ boundaryConnectedOutsideSubregion n inside := by
-            rcases not_mem_boundaryConnectedHullRegion_iff.1 hnextHull with hNotStage | hExt
-            · exact False.elim (hNotStage hnextStage)
-            · exact hExt
-          have hprevIn : (a.1 + t, a.2) ∈ inside :=
-            mem_inside_of_mem_boundaryConnectedHullRegion_of_adj_boundaryConnectedOutside
-              hprevHull hnextExt (gridAdjacent_horizontal_forward (a.1 + t) a.2)
-          exact False.elim (hprevNotIn hprevIn)
-  simpa using hwalk t hk2
+  refine boundaryConnectedHullRegion_segment_along (fun k => (k, a.2)) hInside haHull
+    (exists_mem_inside_same_row_ge_of_mem_boundaryConnectedHullRegion haHull) ?_
+    (fun k => gridAdjacent_horizontal_forward k a.2)
+  intro i j le inStage
+  obtain ⟨hj, fixed⟩ := gridExhaustion_mem_iff.mp inStage
+  exact gridExhaustion_mem_iff.mpr ⟨le.trans hj, fixed⟩
 
 theorem mem_boundaryConnectedHullRegion_col_segment_to_inside
     {n : ℕ} {inside : Region GridNode}
@@ -9589,52 +9136,12 @@ theorem mem_boundaryConnectedHullRegion_col_segment_to_inside
     (haHull : a ∈ boundaryConnectedHullRegion n inside) :
     ∃ j, a.2 ≤ j ∧ (a.1, j) ∈ inside ∧
       ∀ k, a.2 ≤ k → k ≤ j → (a.1, k) ∈ boundaryConnectedHullRegion n inside := by
-  rcases exists_mem_inside_same_col_ge_of_mem_boundaryConnectedHullRegion haHull with
-    ⟨j0, hj0ge, hj0In⟩
-  let P : ℕ → Prop := fun j => a.2 ≤ j ∧ (a.1, j) ∈ inside
-  have hP : ∃ j, P j := ⟨j0, hj0ge, hj0In⟩
-  let j := Nat.find hP
-  have haj : a.2 ≤ j := (Nat.find_spec hP).1
-  have hjIn : (a.1, j) ∈ inside := (Nat.find_spec hP).2
-  refine ⟨j, haj, hjIn, ?_⟩
-  intro k hk1 hk2
-  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hk1
-  have hwalk :
-      ∀ t, a.2 + t ≤ j →
-        (a.1, a.2 + t) ∈ boundaryConnectedHullRegion n inside := by
-    intro t
-    induction t with
-    | zero =>
-        intro _
-        simpa using haHull
-    | succ t ih =>
-        intro hle
-        have hprevLe : a.2 + t ≤ j := by omega
-        have hprevHull : (a.1, a.2 + t) ∈ boundaryConnectedHullRegion n inside := ih hprevLe
-        have hprevNotIn : (a.1, a.2 + t) ∉ inside := by
-          intro hIn
-          have hfindLe : j ≤ a.2 + t := Nat.find_min' hP ⟨by omega, hIn⟩
-          omega
-        have hjStage : (a.1, j) ∈ gridExhaustion.region n := hInside hjIn
-        rcases Finset.mem_product.1 hjStage with ⟨hiRange, hjRange⟩
-        have hnextStage : (a.1, a.2 + t + 1) ∈ gridExhaustion.region n := by
-          refine Finset.mem_product.mpr ?_
-          constructor
-          · exact Finset.mem_range.mpr (Finset.mem_range.mp hiRange)
-          · exact Finset.mem_range.mpr (by
-              have hjLt : j < n + 1 := Finset.mem_range.mp hjRange
-              omega)
-        by_cases hnextHull : (a.1, a.2 + t + 1) ∈ boundaryConnectedHullRegion n inside
-        · exact hnextHull
-        · have hnextExt : (a.1, a.2 + t + 1) ∈ boundaryConnectedOutsideSubregion n inside := by
-            rcases not_mem_boundaryConnectedHullRegion_iff.1 hnextHull with hNotStage | hExt
-            · exact False.elim (hNotStage hnextStage)
-            · exact hExt
-          have hprevIn : (a.1, a.2 + t) ∈ inside :=
-            mem_inside_of_mem_boundaryConnectedHullRegion_of_adj_boundaryConnectedOutside
-              hprevHull hnextExt (gridAdjacent_vertical_forward a.1 (a.2 + t))
-          exact False.elim (hprevNotIn hprevIn)
-  simpa using hwalk t hk2
+  refine boundaryConnectedHullRegion_segment_along (fun k => (a.1, k)) hInside haHull
+    (exists_mem_inside_same_col_ge_of_mem_boundaryConnectedHullRegion haHull) ?_
+    (gridAdjacent_vertical_forward a.1)
+  intro i j le inStage
+  obtain ⟨fixed, hj⟩ := gridExhaustion_mem_iff.mp inStage
+  exact gridExhaustion_mem_iff.mpr ⟨fixed, le.trans hj⟩
 
 theorem exists_reach_inside_of_mem_boundaryConnectedHullRegion
     {n : ℕ} {inside : Region GridNode}
@@ -10146,207 +9653,61 @@ theorem exists_bottomHorizontalCut_leftVerticalCut_of_mem_originConnectedHullCut
   · rw [hsEq, hcutEq]
     exact hvertOuter
 
-theorem outerCutCard_lower_of_insideEndpoints
-    {n : ℕ} {inside : Region GridNode}
-    (hinside : inside ∈ originConnectedContainingSubregions n)
-    {a b : GridNode}
-    (ha : a ∈ inside) (hb : b ∈ inside) :
-    a.1 + b.2 + 2 ≤ originContainingSubregionOuterCutCard n inside := by
-  classical
-  rcases mem_originConnectedContainingSubregions_iff.1 hinside with ⟨hInside, hconn⟩
-  have hinside' : inside ∈ originContainingSubregions n :=
-    mem_originContainingSubregions_iff.2 ⟨hInside, hconn.1⟩
-  let fV : Fin (a.1 + 1) → GridClauseId := fun k =>
-    GridClauseId.vertical
-      k.1
-      (Classical.choose
-        (originContainingSubregion_exists_outerVerticalCut_on_col
-          (n := n) (i := k.1) (inside := inside) hinside'
-          (exists_mem_col_of_originConnected hconn ha k.1 (Nat.le_of_lt_succ k.2))))
-  let fH : Fin (b.2 + 1) → GridClauseId := fun k =>
-    GridClauseId.horizontal
-      (Classical.choose
-        (originContainingSubregion_exists_outerHorizontalCut_on_row
-          (n := n) (j := k.1) (inside := inside) hinside'
-          (exists_mem_row_of_originConnected hconn hb k.1 (Nat.le_of_lt_succ k.2))))
-      k.1
-  have hsubsetV :
-      (Finset.univ.image fV) ⊆ originContainingSubregionOuterCutBaseClauses n inside := by
-    intro j hj
-    rcases Finset.mem_image.1 hj with ⟨k, _hk, rfl⟩
-    exact Classical.choose_spec
-      (originContainingSubregion_exists_outerVerticalCut_on_col
-        (n := n) (i := k.1) (inside := inside) hinside'
-        (exists_mem_col_of_originConnected hconn ha k.1 (Nat.le_of_lt_succ k.2)))
-  have hsubsetH :
-      (Finset.univ.image fH) ⊆ originContainingSubregionOuterCutBaseClauses n inside := by
-    intro j hj
-    rcases Finset.mem_image.1 hj with ⟨k, _hk, rfl⟩
-    exact Classical.choose_spec
-      (originContainingSubregion_exists_outerHorizontalCut_on_row
-        (n := n) (j := k.1) (inside := inside) hinside'
-        (exists_mem_row_of_originConnected hconn hb k.1 (Nat.le_of_lt_succ k.2)))
-  have hinjV : Function.Injective fV := by
-    intro k₁ k₂ hEq
-    have hfst :
-        (match fV k₁ with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) =
-        (match fV k₂ with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) := by
-      simpa [fV] using congrArg
-        (fun c =>
-          match c with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) hEq
-    exact Fin.ext hfst
-  have hinjH : Function.Injective fH := by
-    intro k₁ k₂ hEq
-    have hsnd :
-        (match fH k₁ with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) =
-        (match fH k₂ with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) := by
-      simpa [fH] using congrArg
-        (fun c =>
-          match c with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) hEq
-    exact Fin.ext hsnd
-  have hdisj :
-      Disjoint (Finset.univ.image fV) (Finset.univ.image fH) := by
-    rw [Finset.disjoint_left]
-    intro j hjV hjH
-    rcases Finset.mem_image.1 hjV with ⟨kV, _hkV, hEqV⟩
-    rcases Finset.mem_image.1 hjH with ⟨kH, _hkH, hEqH⟩
-    have hEq : fV kV = fH kH := hEqV.trans hEqH.symm
-    simp [fV, fH] at hEq
-  have hcard :
-      ((Finset.univ : Finset (Fin (a.1 + 1))).card +
-        (Finset.univ : Finset (Fin (b.2 + 1))).card) ≤
-      (originContainingSubregionOuterCutBaseClauses n inside).card := by
-    calc
-      ((Finset.univ : Finset (Fin (a.1 + 1))).card +
-          (Finset.univ : Finset (Fin (b.2 + 1))).card)
-          = ((Finset.univ.image fV).card + (Finset.univ.image fH).card) := by
-              rw [Finset.card_image_of_injective _ hinjV,
-                Finset.card_image_of_injective _ hinjH]
-      _ = ((Finset.univ.image fV) ∪ (Finset.univ.image fH)).card := by
-              exact (Finset.card_union_of_disjoint hdisj).symm
-      _ ≤ (originContainingSubregionOuterCutBaseClauses n inside).card := by
-              apply Finset.card_le_card
-              intro j hj
-              rcases Finset.mem_union.1 hj with hjV | hjH
-              · exact hsubsetV hjV
-              · exact hsubsetH hjH
-  unfold originContainingSubregionOuterCutCard
-  simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hcard
+/-- The chosen cuts retain their row and column coordinates. The two
+orientations are disjoint even when they start at the same node. -/
+private def selectedRowColumnCuts {i j : ℕ}
+    (columns : Fin (i + 1) → ℕ) (rows : Fin (j + 1) → ℕ) : Finset GridClauseId :=
+  (Finset.univ.image (fun k : Fin (i + 1) => GridClauseId.vertical k.1 (columns k))) ∪
+    (Finset.univ.image (fun k : Fin (j + 1) => GridClauseId.horizontal (rows k) k.1))
 
-theorem exists_outerCutRowColSkeleton_of_insideEndpoints
-    {n : ℕ} {inside : Region GridNode}
+private theorem selectedRowColumnCuts_subset_card {i j : ℕ} {cuts : Finset GridClauseId}
+    {columns : Fin (i + 1) → ℕ} {rows : Fin (j + 1) → ℕ}
+    (colMem : ∀ k, GridClauseId.vertical k.1 (columns k) ∈ cuts)
+    (rowMem : ∀ k, GridClauseId.horizontal (rows k) k.1 ∈ cuts) :
+    selectedRowColumnCuts columns rows ⊆ cuts ∧
+      (selectedRowColumnCuts columns rows).card = i + j + 2 := by
+  let vertical (k : Fin (i + 1)) := GridClauseId.vertical k.1 (columns k)
+  let horizontal (k : Fin (j + 1)) := GridClauseId.horizontal (rows k) k.1
+  have vertical_injective : Function.Injective vertical :=
+    fun _ _ eq => Fin.ext (GridClauseId.vertical.inj eq).1
+  have horizontal_injective : Function.Injective horizontal :=
+    fun _ _ eq => Fin.ext (GridClauseId.horizontal.inj eq).2
+  have disjoint : Disjoint (Finset.univ.image vertical) (Finset.univ.image horizontal) := by
+    refine Finset.disjoint_left.2 ?_
+    intro e heV heH
+    obtain ⟨v, _, rfl⟩ := Finset.mem_image.1 heV
+    obtain ⟨h, _, eq⟩ := Finset.mem_image.1 heH
+    exact GridClauseId.noConfusion (show GridClauseId.horizontal (rows h) h.1 =
+      GridClauseId.vertical v.1 (columns v) from eq)
+  constructor
+  · exact Finset.union_subset
+      (Finset.image_subset_iff.2 fun k _ => colMem k)
+      (Finset.image_subset_iff.2 fun k _ => rowMem k)
+  · change (Finset.univ.image vertical ∪ Finset.univ.image horizontal).card = i + j + 2
+    rw [Finset.card_union_of_disjoint disjoint, Finset.card_image_of_injective _ vertical_injective,
+      Finset.card_image_of_injective _ horizontal_injective]
+    simp only [Finset.card_univ, Fintype.card_fin]
+    omega
+
+private theorem exists_rowColumnCutWitnesses_of_insideEndpoints
+    {n i j : ℕ} {inside : Region GridNode}
     (hinside : inside ∈ originConnectedContainingSubregions n)
-    {a b : GridNode}
-    (ha : a ∈ inside) (hb : b ∈ inside) :
-    ∃ skel : Finset GridClauseId,
-      skel ⊆ originContainingSubregionOuterCutBaseClauses n inside ∧
-        skel.card = a.1 + b.2 + 2 := by
-  classical
-  rcases mem_originConnectedContainingSubregions_iff.1 hinside with ⟨hInside, hconn⟩
-  have hinside' : inside ∈ originContainingSubregions n :=
+    {a b : GridNode} (ha : a ∈ inside) (hb : b ∈ inside)
+    (hia : i ≤ a.1) (hjb : j ≤ b.2) :
+    ∃ columns : Fin (i + 1) → ℕ, ∃ rows : Fin (j + 1) → ℕ,
+      (∀ k, GridClauseId.vertical k.1 (columns k) ∈ originContainingSubregionOuterCutBaseClauses n inside) ∧
+      (∀ k, GridClauseId.horizontal (rows k) k.1 ∈ originContainingSubregionOuterCutBaseClauses n inside) := by
+  obtain ⟨hInside, hconn⟩ := mem_originConnectedContainingSubregions_iff.1 hinside
+  have origin : inside ∈ originContainingSubregions n :=
     mem_originContainingSubregions_iff.2 ⟨hInside, hconn.1⟩
-  let fV : Fin (a.1 + 1) → GridClauseId := fun k =>
-    GridClauseId.vertical
-      k.1
-      (Classical.choose
-        (originContainingSubregion_exists_outerVerticalCut_on_col
-          (n := n) (i := k.1) (inside := inside) hinside'
-          (exists_mem_col_of_originConnected hconn ha k.1 (Nat.le_of_lt_succ k.2))))
-  let fH : Fin (b.2 + 1) → GridClauseId := fun k =>
-    GridClauseId.horizontal
-      (Classical.choose
-        (originContainingSubregion_exists_outerHorizontalCut_on_row
-          (n := n) (j := k.1) (inside := inside) hinside'
-          (exists_mem_row_of_originConnected hconn hb k.1 (Nat.le_of_lt_succ k.2))))
-      k.1
-  let skel : Finset GridClauseId := (Finset.univ.image fV) ∪ (Finset.univ.image fH)
-  have hsubsetV :
-      (Finset.univ.image fV) ⊆ originContainingSubregionOuterCutBaseClauses n inside := by
-    intro j hj
-    rcases Finset.mem_image.1 hj with ⟨k, _hk, rfl⟩
-    exact Classical.choose_spec
-      (originContainingSubregion_exists_outerVerticalCut_on_col
-        (n := n) (i := k.1) (inside := inside) hinside'
-        (exists_mem_col_of_originConnected hconn ha k.1 (Nat.le_of_lt_succ k.2)))
-  have hsubsetH :
-      (Finset.univ.image fH) ⊆ originContainingSubregionOuterCutBaseClauses n inside := by
-    intro j hj
-    rcases Finset.mem_image.1 hj with ⟨k, _hk, rfl⟩
-    exact Classical.choose_spec
-      (originContainingSubregion_exists_outerHorizontalCut_on_row
-        (n := n) (j := k.1) (inside := inside) hinside'
-        (exists_mem_row_of_originConnected hconn hb k.1 (Nat.le_of_lt_succ k.2)))
-  have hinjV : Function.Injective fV := by
-    intro k₁ k₂ hEq
-    have hfst :
-        (match fV k₁ with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) =
-        (match fV k₂ with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) := by
-      simpa [fV] using congrArg
-        (fun c =>
-          match c with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) hEq
-    exact Fin.ext hfst
-  have hinjH : Function.Injective fH := by
-    intro k₁ k₂ hEq
-    have hsnd :
-        (match fH k₁ with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) =
-        (match fH k₂ with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) := by
-      simpa [fH] using congrArg
-        (fun c =>
-          match c with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) hEq
-    exact Fin.ext hsnd
-  have hdisj :
-      Disjoint (Finset.univ.image fV) (Finset.univ.image fH) := by
-    rw [Finset.disjoint_left]
-    intro j hjV hjH
-    rcases Finset.mem_image.1 hjV with ⟨kV, _hkV, hEqV⟩
-    rcases Finset.mem_image.1 hjH with ⟨kH, _hkH, hEqH⟩
-    have hEq : fV kV = fH kH := hEqV.trans hEqH.symm
-    simp [fV, fH] at hEq
-  have hsubset : skel ⊆ originContainingSubregionOuterCutBaseClauses n inside := by
-    intro j hj
-    have hj' : j ∈ (Finset.univ.image fV) ∪ (Finset.univ.image fH) := by
-      simpa [skel] using hj
-    rcases Finset.mem_union.1 hj' with hjV | hjH
-    · exact hsubsetV hjV
-    · exact hsubsetH hjH
-  have hcard :
-      skel.card = a.1 + b.2 + 2 := by
-    calc
-      skel.card = ((Finset.univ.image fV) ∪ (Finset.univ.image fH)).card := by
-        rfl
-      _ = (Finset.univ.image fV).card + (Finset.univ.image fH).card := by
-        exact Finset.card_union_of_disjoint hdisj
-      _ = (Finset.univ : Finset (Fin (a.1 + 1))).card +
-            (Finset.univ : Finset (Fin (b.2 + 1))).card := by
-        rw [Finset.card_image_of_injective _ hinjV, Finset.card_image_of_injective _ hinjH]
-      _ = a.1 + b.2 + 2 := by
-        rw [Finset.card_univ, Fintype.card_fin, Finset.card_univ, Fintype.card_fin]
-        omega
-  exact ⟨skel, hsubset, hcard⟩
+  have cols (k : Fin (i + 1)) := originContainingSubregion_exists_outerVerticalCut_on_col
+    origin (exists_mem_col_of_originConnected hconn ha k.1 ((Nat.le_of_lt_succ k.2).trans hia))
+  have rows (k : Fin (j + 1)) := originContainingSubregion_exists_outerHorizontalCut_on_row
+    origin (exists_mem_row_of_originConnected hconn hb k.1 ((Nat.le_of_lt_succ k.2).trans hjb))
+  choose column hColumn using cols
+  choose row hRow using rows
+  exact ⟨column, row, hColumn, hRow⟩
+
 
 theorem exists_outerCutRowColSkeleton_of_insideEndpoints_bounded
     {n : ℕ} {inside : Region GridNode}
@@ -10358,104 +9719,30 @@ theorem exists_outerCutRowColSkeleton_of_insideEndpoints_bounded
     ∃ skel : Finset GridClauseId,
       skel ⊆ originContainingSubregionOuterCutBaseClauses n inside ∧
         skel.card = i + j + 2 := by
-  classical
-  rcases mem_originConnectedContainingSubregions_iff.1 hinside with ⟨hInside, hconn⟩
-  have hinside' : inside ∈ originContainingSubregions n :=
-    mem_originContainingSubregions_iff.2 ⟨hInside, hconn.1⟩
-  let fV : Fin (i + 1) → GridClauseId := fun k =>
-    GridClauseId.vertical
-      k.1
-      (Classical.choose
-        (originContainingSubregion_exists_outerVerticalCut_on_col
-          (n := n) (i := k.1) (inside := inside) hinside'
-          (exists_mem_col_of_originConnected hconn ha k.1
-            (le_trans (Nat.le_of_lt_succ k.2) hia))))
-  let fH : Fin (j + 1) → GridClauseId := fun k =>
-    GridClauseId.horizontal
-      (Classical.choose
-        (originContainingSubregion_exists_outerHorizontalCut_on_row
-          (n := n) (j := k.1) (inside := inside) hinside'
-          (exists_mem_row_of_originConnected hconn hb k.1
-            (le_trans (Nat.le_of_lt_succ k.2) hjb))))
-      k.1
-  let skel : Finset GridClauseId := (Finset.univ.image fV) ∪ (Finset.univ.image fH)
-  have hsubsetV :
-      (Finset.univ.image fV) ⊆ originContainingSubregionOuterCutBaseClauses n inside := by
-    intro x hx
-    rcases Finset.mem_image.1 hx with ⟨k, _hk, rfl⟩
-    exact Classical.choose_spec
-      (originContainingSubregion_exists_outerVerticalCut_on_col
-        (n := n) (i := k.1) (inside := inside) hinside'
-        (exists_mem_col_of_originConnected hconn ha k.1
-          (le_trans (Nat.le_of_lt_succ k.2) hia)))
-  have hsubsetH :
-      (Finset.univ.image fH) ⊆ originContainingSubregionOuterCutBaseClauses n inside := by
-    intro x hx
-    rcases Finset.mem_image.1 hx with ⟨k, _hk, rfl⟩
-    exact Classical.choose_spec
-      (originContainingSubregion_exists_outerHorizontalCut_on_row
-        (n := n) (j := k.1) (inside := inside) hinside'
-        (exists_mem_row_of_originConnected hconn hb k.1
-          (le_trans (Nat.le_of_lt_succ k.2) hjb)))
-  have hinjV : Function.Injective fV := by
-    intro k₁ k₂ hEq
-    have hfst :
-        (match fV k₁ with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) =
-        (match fV k₂ with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) := by
-      simpa [fV] using congrArg
-        (fun c =>
-          match c with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) hEq
-    exact Fin.ext hfst
-  have hinjH : Function.Injective fH := by
-    intro k₁ k₂ hEq
-    have hsnd :
-        (match fH k₁ with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) =
-        (match fH k₂ with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) := by
-      simpa [fH] using congrArg
-        (fun c =>
-          match c with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) hEq
-    exact Fin.ext hsnd
-  have hdisj :
-      Disjoint (Finset.univ.image fV) (Finset.univ.image fH) := by
-    rw [Finset.disjoint_left]
-    intro x hxV hxH
-    rcases Finset.mem_image.1 hxV with ⟨kV, _hkV, hEqV⟩
-    rcases Finset.mem_image.1 hxH with ⟨kH, _hkH, hEqH⟩
-    have hEq : fV kV = fH kH := hEqV.trans hEqH.symm
-    simp [fV, fH] at hEq
-  have hsubset : skel ⊆ originContainingSubregionOuterCutBaseClauses n inside := by
-    intro x hx
-    have hx' : x ∈ (Finset.univ.image fV) ∪ (Finset.univ.image fH) := by
-      simpa [skel] using hx
-    rcases Finset.mem_union.1 hx' with hxV | hxH
-    · exact hsubsetV hxV
-    · exact hsubsetH hxH
-  have hcard :
-      skel.card = i + j + 2 := by
-    calc
-      skel.card = ((Finset.univ.image fV) ∪ (Finset.univ.image fH)).card := by
-        rfl
-      _ = (Finset.univ.image fV).card + (Finset.univ.image fH).card := by
-        exact Finset.card_union_of_disjoint hdisj
-      _ = (Finset.univ : Finset (Fin (i + 1))).card +
-            (Finset.univ : Finset (Fin (j + 1))).card := by
-        rw [Finset.card_image_of_injective _ hinjV, Finset.card_image_of_injective _ hinjH]
-      _ = i + j + 2 := by
-        rw [Finset.card_univ, Fintype.card_fin, Finset.card_univ, Fintype.card_fin]
-        omega
-  exact ⟨skel, hsubset, hcard⟩
+  obtain ⟨columns, rows, colMem, rowMem⟩ :=
+    exists_rowColumnCutWitnesses_of_insideEndpoints hinside ha hb hia hjb
+  obtain ⟨subset, card⟩ := selectedRowColumnCuts_subset_card colMem rowMem
+  exact ⟨selectedRowColumnCuts columns rows, subset, card⟩
+
+theorem exists_outerCutRowColSkeleton_of_insideEndpoints
+    {n : ℕ} {inside : Region GridNode}
+    (hinside : inside ∈ originConnectedContainingSubregions n)
+    {a b : GridNode}
+    (ha : a ∈ inside) (hb : b ∈ inside) :
+    ∃ skel : Finset GridClauseId,
+      skel ⊆ originContainingSubregionOuterCutBaseClauses n inside ∧
+        skel.card = a.1 + b.2 + 2 := by
+  exact exists_outerCutRowColSkeleton_of_insideEndpoints_bounded hinside ha hb le_rfl le_rfl
+
+theorem outerCutCard_lower_of_insideEndpoints
+    {n : ℕ} {inside : Region GridNode}
+    (hinside : inside ∈ originConnectedContainingSubregions n)
+    {a b : GridNode}
+    (ha : a ∈ inside) (hb : b ∈ inside) :
+    a.1 + b.2 + 2 ≤ originContainingSubregionOuterCutCard n inside := by
+  obtain ⟨skeleton, subset, size⟩ := exists_outerCutRowColSkeleton_of_insideEndpoints hinside ha hb
+  rw [← size]
+  exact Finset.card_le_card subset
 
 theorem exists_extra_outerCut_of_insideEndpoints_of_slack
     {n : ℕ} {inside : Region GridNode}
@@ -10952,7 +10239,6 @@ theorem hookSlackHullCutSet_eq_stage4CutSet :
   simpa using originContainingSubregionCutBaseClauses_eq_of_stage_subsets
     hHullStage4 hHullStageM
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem hookSlackHullCutSet_eq_hookSlackInside_outerCut :
     hookSlackHullCutSet =
       originContainingSubregionOuterCutBaseClauses 4 hookSlackInside := by
@@ -10961,9 +10247,8 @@ theorem hookSlackHullCutSet_eq_hookSlackInside_outerCut :
         (gridRegionSupport (gridExhaustion.region 4)).filter
           (gridBaseClauseCutsRegion hookSlackHull) := hookSlackHullCutSet_eq_stage4CutSet
     _ = originContainingSubregionOuterCutBaseClauses 4 hookSlackInside := by
-      simpa [hookSlackHull] using
-        originContainingSubregionCutBaseClauses_boundaryConnectedHullRegion_eq_outerCutBaseClauses
-          (n := 4) hookSlackInside_subset_stage4
+      exact originContainingSubregionCutBaseClauses_boundaryConnectedHullRegion_eq_outerCutBaseClauses
+        (n := 4) hookSlackInside_subset_stage4
 
 set_option maxRecDepth 10000 in
 theorem hookSlackHullCutSet_mem_originConnectedHullCutSetCandidatesInCutCardBox :
@@ -11128,7 +10413,7 @@ theorem hookSlackRootDualComponent_closed
   simp [hookSlackRootDualComponent] at ha hb ⊢
   rcases ha with rfl | rfl | rfl | rfl | rfl <;>
     rcases hb with rfl | rfl | rfl | rfl | rfl | rfl <;>
-      try simp [gridClauseDualAdjacent, gridClauseDualEndpoints] at hadj <;>
+      simp [gridClauseDualAdjacent, gridClauseDualEndpoints] at hadj <;>
       simp
 
 /- Impossibility witness, NOT a dependency: the hook cut set is not rooted
@@ -11259,6 +10544,27 @@ theorem mem_inside_of_leftVertical_outerCut_of_card_eq
       rw [hcard] at hbase
       omega
 
+theorem originContainingSubregionOuterCutBaseClauses_eq_union_rowColCuts_of_card_eq_of_witnesses
+    {n i j : ℕ} {inside : Region GridNode}
+    (hcard : originContainingSubregionOuterCutCard n inside = i + j + 2)
+    {gV : Fin (i + 1) → ℕ}
+    {gH : Fin (j + 1) → ℕ}
+    (hV :
+      ∀ k,
+        GridClauseId.vertical k.1 (gV k) ∈
+          originContainingSubregionOuterCutBaseClauses n inside)
+    (hH :
+      ∀ k,
+        GridClauseId.horizontal (gH k) k.1 ∈
+          originContainingSubregionOuterCutBaseClauses n inside) :
+    originContainingSubregionOuterCutBaseClauses n inside =
+      (Finset.univ.image (fun k : Fin (i + 1) => GridClauseId.vertical k.1 (gV k))) ∪
+        (Finset.univ.image (fun k : Fin (j + 1) => GridClauseId.horizontal (gH k) k.1)) := by
+  obtain ⟨subset, size⟩ := selectedRowColumnCuts_subset_card hV hH
+  refine (Finset.eq_of_subset_of_card_le subset ?_).symm
+  change originContainingSubregionOuterCutCard n inside ≤ _
+  rw [hcard, size]
+
 theorem originContainingSubregionOuterCutBaseClauses_eq_union_rowColCuts_of_card_eq
     {n i j : ℕ} {inside : Region GridNode}
     (hinside : inside ∈ originConnectedContainingSubregions n)
@@ -11290,193 +10596,17 @@ theorem originContainingSubregionOuterCutBaseClauses_eq_union_rowColCuts_of_card
     originContainingSubregionOuterCutBaseClauses n inside =
       (Finset.univ.image fV) ∪ (Finset.univ.image fH) := by
   classical
-  rcases mem_originConnectedContainingSubregions_iff.1 hinside with ⟨hInside, hconn⟩
-  have hinside' : inside ∈ originContainingSubregions n :=
-    mem_originContainingSubregions_iff.2 ⟨hInside, hconn.1⟩
-  let fV : Fin (i + 1) → GridClauseId := fun k =>
-    GridClauseId.vertical
-      k.1
-      (Classical.choose
-        (originContainingSubregion_exists_outerVerticalCut_on_col
-          (n := n) (i := k.1) (inside := inside) hinside'
-          (exists_mem_col_of_originConnected hconn hi k.1 (Nat.le_of_lt_succ k.2))))
-  let fH : Fin (j + 1) → GridClauseId := fun k =>
-    GridClauseId.horizontal
-      (Classical.choose
-        (originContainingSubregion_exists_outerHorizontalCut_on_row
-          (n := n) (j := k.1) (inside := inside) hinside'
-          (exists_mem_row_of_originConnected hconn hj k.1 (Nat.le_of_lt_succ k.2))))
-      k.1
-  have hsubsetV :
-      (Finset.univ.image fV) ⊆ originContainingSubregionOuterCutBaseClauses n inside := by
-    intro x hx
-    rcases Finset.mem_image.1 hx with ⟨k, _hk, rfl⟩
-    exact Classical.choose_spec
-      (originContainingSubregion_exists_outerVerticalCut_on_col
-        (n := n) (i := k.1) (inside := inside) hinside'
-        (exists_mem_col_of_originConnected hconn hi k.1 (Nat.le_of_lt_succ k.2)))
-  have hsubsetH :
-      (Finset.univ.image fH) ⊆ originContainingSubregionOuterCutBaseClauses n inside := by
-    intro x hx
-    rcases Finset.mem_image.1 hx with ⟨k, _hk, rfl⟩
-    exact Classical.choose_spec
-      (originContainingSubregion_exists_outerHorizontalCut_on_row
-        (n := n) (j := k.1) (inside := inside) hinside'
-        (exists_mem_row_of_originConnected hconn hj k.1 (Nat.le_of_lt_succ k.2)))
-  have hinjV : Function.Injective fV := by
-    intro k₁ k₂ hEq
-    have hfst :
-        (match fV k₁ with
-          | GridClauseId.vertical i' _ => i'
-          | _ => 0) =
-        (match fV k₂ with
-          | GridClauseId.vertical i' _ => i'
-          | _ => 0) := by
-      simpa [fV] using congrArg
-        (fun c =>
-          match c with
-          | GridClauseId.vertical i' _ => i'
-          | _ => 0) hEq
-    exact Fin.ext hfst
-  have hinjH : Function.Injective fH := by
-    intro k₁ k₂ hEq
-    have hsnd :
-        (match fH k₁ with
-          | GridClauseId.horizontal _ j' => j'
-          | _ => 0) =
-        (match fH k₂ with
-          | GridClauseId.horizontal _ j' => j'
-          | _ => 0) := by
-      simpa [fH] using congrArg
-        (fun c =>
-          match c with
-          | GridClauseId.horizontal _ j' => j'
-          | _ => 0) hEq
-    exact Fin.ext hsnd
-  have hdisj :
-      Disjoint (Finset.univ.image fV) (Finset.univ.image fH) := by
-    rw [Finset.disjoint_left]
-    intro x hxV hxH
-    rcases Finset.mem_image.1 hxV with ⟨kV, _hkV, hEqV⟩
-    rcases Finset.mem_image.1 hxH with ⟨kH, _hkH, hEqH⟩
-    have hEq : fV kV = fH kH := hEqV.trans hEqH.symm
-    simp [fV, fH] at hEq
-  have hsubset :
-      (Finset.univ.image fV ∪ Finset.univ.image fH) ⊆
-        originContainingSubregionOuterCutBaseClauses n inside := by
-    intro x hx
-    rcases Finset.mem_union.1 hx with hxV | hxH
-    · exact hsubsetV hxV
-    · exact hsubsetH hxH
-  have hcardUnion :
-      ((Finset.univ.image fV) ∪ (Finset.univ.image fH)).card = i + j + 2 := by
-    calc
-      ((Finset.univ.image fV) ∪ (Finset.univ.image fH)).card
-          = (Finset.univ.image fV).card + (Finset.univ.image fH).card := by
-              exact Finset.card_union_of_disjoint hdisj
-      _ = (Finset.univ : Finset (Fin (i + 1))).card +
-            (Finset.univ : Finset (Fin (j + 1))).card := by
-              rw [Finset.card_image_of_injective _ hinjV,
-                Finset.card_image_of_injective _ hinjH]
-      _ = i + j + 2 := by simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
-  have hcardLe :
-      (originContainingSubregionOuterCutBaseClauses n inside).card ≤
-        ((Finset.univ.image fV) ∪ (Finset.univ.image fH)).card := by
-    unfold originContainingSubregionOuterCutCard at hcard
-    rw [hcard, hcardUnion]
-  have hEq :
-      (Finset.univ.image fV ∪ Finset.univ.image fH) =
-        originContainingSubregionOuterCutBaseClauses n inside :=
-    Finset.eq_of_subset_of_card_le hsubset hcardLe
-  simpa [fV, fH] using hEq.symm
-
-theorem originContainingSubregionOuterCutBaseClauses_eq_union_rowColCuts_of_card_eq_of_witnesses
-    {n i j : ℕ} {inside : Region GridNode}
-    (hcard : originContainingSubregionOuterCutCard n inside = i + j + 2)
-    {gV : Fin (i + 1) → ℕ}
-    {gH : Fin (j + 1) → ℕ}
-    (hV :
-      ∀ k,
-        GridClauseId.vertical k.1 (gV k) ∈
-          originContainingSubregionOuterCutBaseClauses n inside)
-    (hH :
-      ∀ k,
-        GridClauseId.horizontal (gH k) k.1 ∈
-          originContainingSubregionOuterCutBaseClauses n inside) :
-    originContainingSubregionOuterCutBaseClauses n inside =
-      (Finset.univ.image (fun k : Fin (i + 1) => GridClauseId.vertical k.1 (gV k))) ∪
-        (Finset.univ.image (fun k : Fin (j + 1) => GridClauseId.horizontal (gH k) k.1)) := by
-  classical
-  let fV : Fin (i + 1) → GridClauseId := fun k => GridClauseId.vertical k.1 (gV k)
-  let fH : Fin (j + 1) → GridClauseId := fun k => GridClauseId.horizontal (gH k) k.1
-  have hsubset :
-      (Finset.univ.image fV ∪ Finset.univ.image fH) ⊆
-        originContainingSubregionOuterCutBaseClauses n inside := by
-    intro x hx
-    rcases Finset.mem_union.1 hx with hxV | hxH
-    · rcases Finset.mem_image.1 hxV with ⟨k, _hk, rfl⟩
-      exact hV k
-    · rcases Finset.mem_image.1 hxH with ⟨k, _hk, rfl⟩
-      exact hH k
-  have hinjV : Function.Injective fV := by
-    intro k₁ k₂ hEq
-    have hfst :
-        (match fV k₁ with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) =
-        (match fV k₂ with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) := by
-      simpa [fV] using congrArg
-        (fun c =>
-          match c with
-          | GridClauseId.vertical i _ => i
-          | _ => 0) hEq
-    exact Fin.ext hfst
-  have hinjH : Function.Injective fH := by
-    intro k₁ k₂ hEq
-    have hsnd :
-        (match fH k₁ with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) =
-        (match fH k₂ with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) := by
-      simpa [fH] using congrArg
-        (fun c =>
-          match c with
-          | GridClauseId.horizontal _ j => j
-          | _ => 0) hEq
-    exact Fin.ext hsnd
-  have hdisj :
-      Disjoint (Finset.univ.image fV) (Finset.univ.image fH) := by
-    rw [Finset.disjoint_left]
-    intro x hxV hxH
-    rcases Finset.mem_image.1 hxV with ⟨kV, _hkV, hEqV⟩
-    rcases Finset.mem_image.1 hxH with ⟨kH, _hkH, hEqH⟩
-    have hEq : fV kV = fH kH := hEqV.trans hEqH.symm
-    simp [fV, fH] at hEq
-  have hcardUnion :
-      ((Finset.univ.image fV) ∪ (Finset.univ.image fH)).card = i + j + 2 := by
-    calc
-      ((Finset.univ.image fV) ∪ (Finset.univ.image fH)).card
-          = (Finset.univ.image fV).card + (Finset.univ.image fH).card := by
-              exact Finset.card_union_of_disjoint hdisj
-      _ = (Finset.univ : Finset (Fin (i + 1))).card +
-            (Finset.univ : Finset (Fin (j + 1))).card := by
-              rw [Finset.card_image_of_injective _ hinjV,
-                Finset.card_image_of_injective _ hinjH]
-      _ = i + j + 2 := by simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
-  have hcardLe :
-      (originContainingSubregionOuterCutBaseClauses n inside).card ≤
-        ((Finset.univ.image fV) ∪ (Finset.univ.image fH)).card := by
-    unfold originContainingSubregionOuterCutCard at hcard
-    rw [hcard, hcardUnion]
-  have hEq :
-      (Finset.univ.image fV ∪ Finset.univ.image fH) =
-        originContainingSubregionOuterCutBaseClauses n inside :=
-    Finset.eq_of_subset_of_card_le hsubset hcardLe
-  simpa [fV, fH] using hEq.symm
+  dsimp only
+  obtain ⟨hInside, hConn⟩ := mem_originConnectedContainingSubregions_iff.1 hinside
+  have hOrigin : inside ∈ originContainingSubregions n :=
+    mem_originContainingSubregions_iff.2 ⟨hInside, hConn.1⟩
+  apply originContainingSubregionOuterCutBaseClauses_eq_union_rowColCuts_of_card_eq_of_witnesses hcard
+  · intro k
+    exact Classical.choose_spec (originContainingSubregion_exists_outerVerticalCut_on_col
+      hOrigin (exists_mem_col_of_originConnected hConn hi k.1 (Nat.le_of_lt_succ k.2)))
+  · intro k
+    exact Classical.choose_spec (originContainingSubregion_exists_outerHorizontalCut_on_row
+      hOrigin (exists_mem_row_of_originConnected hConn hj k.1 (Nat.le_of_lt_succ k.2)))
 
 /-- The local cut-set candidates for cut-card `m`, rooted by a chosen bottom-row
 horizontal cut and left-column vertical cut. This is the natural next family
@@ -12529,6 +11659,33 @@ theorem exists_non_diag_axisAnchoredCutSetCandidate_from_hookSlackInside :
     hookSlackHullCutCard_gt_axisRootLower,
     hookSlackHullCutSet_mem_originConnectedHullCutSetCandidatesInCutCardBoxAxisAnchored⟩
 
+private theorem exists_axisAnchored_outerCut_of_diagonal
+    {m i j : ℕ} {s : Finset GridClauseId}
+    (hs : s ∈ originConnectedHullCutSetCandidatesInCutCardBoxAxisAnchored m i j)
+    (hdiag : m = i + j + 2) :
+    ∃ inside, inside ∈ originConnectedContainingSubregions (m - 1) ∧
+      s = originContainingSubregionOuterCutBaseClauses (m - 1) inside ∧
+      (i, 0) ∈ inside ∧ (0, j) ∈ inside ∧
+      originContainingSubregionOuterCutCard (m - 1) inside = i + j + 2 := by
+  obtain ⟨hsCut, hRoots⟩ := Finset.mem_filter.1 hs
+  obtain ⟨hull, hHullBox, hCard, hCutSet⟩ := mem_originConnectedHullCutSetCandidatesInCutCardBox_iff.1 hsCut
+  have hHull : hull ∈ originConnectedHullContainingSubregions (m - 1) := by
+    simpa [originConnectedHullContainingSubregionsInCutCardBox] using hHullBox
+  obtain ⟨inside, hConn, hHullEq⟩ := mem_originConnectedHullContainingSubregions_iff.1 hHull
+  have hInside := (mem_originConnectedContainingSubregions_iff.1 hConn).1
+  have hOuter : s = originContainingSubregionOuterCutBaseClauses (m - 1) inside := by
+    rw [hCutSet, ← hHullEq]
+    exact originContainingSubregionCutBaseClauses_boundaryConnectedHullRegion_eq_outerCutBaseClauses hInside
+  have hSize : originContainingSubregionOuterCutCard (m - 1) inside = i + j + 2 := by
+    unfold originContainingSubregionOuterCutCard
+    rw [← hOuter, hCutSet]
+    exact hCard.trans hdiag
+  obtain ⟨hHorizontal, hVertical⟩ := hRoots
+  rw [hOuter] at hHorizontal hVertical
+  exact ⟨inside, hConn, hOuter,
+    mem_inside_of_bottomHorizontal_outerCut_of_card_eq hConn hHorizontal hVertical hSize,
+    mem_inside_of_leftVertical_outerCut_of_card_eq hConn hHorizontal hVertical hSize, hSize⟩
+
 theorem originConnectedHullCutSetCandidatesInCutCardBoxAxisAnchored_exists_rowColCutDecomposition_of_diag
     {m i j : ℕ} {s : Finset GridClauseId}
     (hs : s ∈ originConnectedHullCutSetCandidatesInCutCardBoxAxisAnchored m i j)
@@ -12540,99 +11697,14 @@ theorem originConnectedHullCutSetCandidatesInCutCardBoxAxisAnchored_exists_rowCo
           (∀ k, ∃ t, fV k = GridClauseId.vertical k.1 t) ∧
           (∀ k, ∃ t, fH k = GridClauseId.horizontal t k.1) := by
   classical
-  rcases Finset.mem_filter.1 hs with ⟨hsCut, hroots⟩
-  rcases mem_originConnectedHullCutSetCandidatesInCutCardBox_iff.1 hsCut with
-    ⟨hull, hhullBox, hcutCard, hsEq⟩
-  have hhull :
-      hull ∈ originConnectedHullContainingSubregions (m - 1) := by
-    simpa [originConnectedHullContainingSubregionsInCutCardBox] using hhullBox
-  rcases mem_originConnectedHullContainingSubregions_iff.1 hhull with
-    ⟨inside, hinsideConn, hHullEq⟩
-  rcases mem_originConnectedContainingSubregions_iff.1 hinsideConn with ⟨hInside, _hconn⟩
-  have hcutEq :
-      (gridRegionSupport (gridExhaustion.region (m - 1))).filter
-          (gridBaseClauseCutsRegion hull) =
-        originContainingSubregionOuterCutBaseClauses (m - 1) inside := by
-    simpa [hHullEq] using
-      originContainingSubregionCutBaseClauses_boundaryConnectedHullRegion_eq_outerCutBaseClauses
-        (n := m - 1) hInside
-  rcases hroots with ⟨hhor, hvør⟩
-  have hhorOuter :
-      GridClauseId.horizontal i 0 ∈ originContainingSubregionOuterCutBaseClauses (m - 1) inside := by
-    rw [← hcutEq, ← hsEq]
-    exact hhor
-  have hvertOuter :
-      GridClauseId.vertical 0 j ∈ originContainingSubregionOuterCutBaseClauses (m - 1) inside := by
-    rw [← hcutEq, ← hsEq]
-    exact hvør
-  have houterCard :
-      originContainingSubregionOuterCutCard (m - 1) inside = i + j + 2 := by
-    have hHullCard :
-        originContainingSubregionCutCard (m - 1) hull =
-          originContainingSubregionOuterCutCard (m - 1) inside := by
-      simpa [hHullEq] using
-        originContainingSubregionCutCard_boundaryConnectedHullRegion_eq_outerCutCard
-          (n := m - 1) hInside
-    calc
-      originContainingSubregionOuterCutCard (m - 1) inside
-          = originContainingSubregionCutCard (m - 1) hull := by rw [hHullCard]
-      _ = m := hcutCard
-      _ = i + j + 2 := hdiag
-  have hi : (i, 0) ∈ inside :=
-    mem_inside_of_bottomHorizontal_outerCut_of_card_eq hinsideConn hhorOuter hvertOuter houterCard
-  have hj : (0, j) ∈ inside :=
-    mem_inside_of_leftVertical_outerCut_of_card_eq hinsideConn hhorOuter hvertOuter houterCard
-  let fV : Fin (i + 1) → GridClauseId := fun k =>
-    GridClauseId.vertical
-      k.1
-      (Classical.choose
-        (originContainingSubregion_exists_outerVerticalCut_on_col
-          (n := m - 1) (i := k.1) (inside := inside)
-          (mem_originContainingSubregions_iff.2
-            ⟨(mem_originConnectedContainingSubregions_iff.1 hinsideConn).1,
-              (mem_originConnectedContainingSubregions_iff.1 hinsideConn).2.1⟩)
-          (exists_mem_col_of_originConnected
-            (mem_originConnectedContainingSubregions_iff.1 hinsideConn).2 hi k.1
-            (Nat.le_of_lt_succ k.2))))
-  let fH : Fin (j + 1) → GridClauseId := fun k =>
-    GridClauseId.horizontal
-      (Classical.choose
-        (originContainingSubregion_exists_outerHorizontalCut_on_row
-          (n := m - 1) (j := k.1) (inside := inside)
-          (mem_originContainingSubregions_iff.2
-            ⟨(mem_originConnectedContainingSubregions_iff.1 hinsideConn).1,
-              (mem_originConnectedContainingSubregions_iff.1 hinsideConn).2.1⟩)
-          (exists_mem_row_of_originConnected
-            (mem_originConnectedContainingSubregions_iff.1 hinsideConn).2 hj k.1
-            (Nat.le_of_lt_succ k.2))))
-      k.1
-  have hEq :
-      s = (Finset.univ.image fV) ∪ (Finset.univ.image fH) := by
-    rw [hsEq, hcutEq]
-    simpa [fV, fH] using
-      originContainingSubregionOuterCutBaseClauses_eq_union_rowColCuts_of_card_eq
-        hinsideConn hi hj houterCard
-  refine ⟨inside, hinsideConn, fV, fH, hEq, ?_, ?_⟩
-  · intro k
-    refine ⟨Classical.choose
-      (originContainingSubregion_exists_outerVerticalCut_on_col
-        (n := m - 1) (i := k.1) (inside := inside)
-        (mem_originContainingSubregions_iff.2
-          ⟨(mem_originConnectedContainingSubregions_iff.1 hinsideConn).1,
-            (mem_originConnectedContainingSubregions_iff.1 hinsideConn).2.1⟩)
-        (exists_mem_col_of_originConnected
-          (mem_originConnectedContainingSubregions_iff.1 hinsideConn).2 hi k.1
-          (Nat.le_of_lt_succ k.2))), rfl⟩
-  · intro k
-    refine ⟨Classical.choose
-      (originContainingSubregion_exists_outerHorizontalCut_on_row
-        (n := m - 1) (j := k.1) (inside := inside)
-        (mem_originContainingSubregions_iff.2
-          ⟨(mem_originConnectedContainingSubregions_iff.1 hinsideConn).1,
-            (mem_originConnectedContainingSubregions_iff.1 hinsideConn).2.1⟩)
-        (exists_mem_row_of_originConnected
-          (mem_originConnectedContainingSubregions_iff.1 hinsideConn).2 hj k.1
-          (Nat.le_of_lt_succ k.2))), rfl⟩
+  obtain ⟨inside, hConn, hOuter, hi, hj, hSize⟩ := exists_axisAnchored_outerCut_of_diagonal hs hdiag
+  obtain ⟨columns, rows, colMem, rowMem⟩ :=
+    exists_rowColumnCutWitnesses_of_insideEndpoints hConn hi hj le_rfl le_rfl
+  refine ⟨inside, hConn, (fun k => .vertical k.1 (columns k)), (fun k => .horizontal (rows k) k.1),
+    hOuter.trans (originContainingSubregionOuterCutBaseClauses_eq_union_rowColCuts_of_card_eq_of_witnesses
+      hSize colMem rowMem), ?_, ?_⟩
+  · exact fun k => ⟨columns k, rfl⟩
+  · exact fun k => ⟨rows k, rfl⟩
 
 theorem originConnectedHullCutSetCandidatesInCutCardBoxAxisAnchored_exists_maxRowColCutDecomposition_of_diag
     {m i j : ℕ} {s : Finset GridClauseId}
@@ -12656,54 +11728,11 @@ theorem originConnectedHullCutSetCandidatesInCutCardBoxAxisAnchored_exists_maxRo
               (gH k, k.1) ∈ inside ∧
               ∀ t, gH k < t → (t, k.1) ∉ inside) := by
   classical
-  rcases Finset.mem_filter.1 hs with ⟨hsCut, hroots⟩
-  rcases mem_originConnectedHullCutSetCandidatesInCutCardBox_iff.1 hsCut with
-    ⟨hull, hhullBox, hcutCard, hsEq⟩
-  have hhull :
-      hull ∈ originConnectedHullContainingSubregions (m - 1) := by
-    simpa [originConnectedHullContainingSubregionsInCutCardBox] using hhullBox
-  rcases mem_originConnectedHullContainingSubregions_iff.1 hhull with
-    ⟨inside, hinsideConn, hHullEq⟩
-  rcases mem_originConnectedContainingSubregions_iff.1 hinsideConn with ⟨hInside, hconn⟩
-  have hcutEq :
-      (gridRegionSupport (gridExhaustion.region (m - 1))).filter
-          (gridBaseClauseCutsRegion hull) =
-        originContainingSubregionOuterCutBaseClauses (m - 1) inside := by
-    simpa [hHullEq] using
-      originContainingSubregionCutBaseClauses_boundaryConnectedHullRegion_eq_outerCutBaseClauses
-        (n := m - 1) hInside
-  rcases hroots with ⟨hhor, hvør⟩
-  have hhorOuter :
-      GridClauseId.horizontal i 0 ∈ originContainingSubregionOuterCutBaseClauses (m - 1) inside := by
-    rw [← hcutEq, ← hsEq]
-    exact hhor
-  have hvertOuter :
-      GridClauseId.vertical 0 j ∈ originContainingSubregionOuterCutBaseClauses (m - 1) inside := by
-    rw [← hcutEq, ← hsEq]
-    exact hvør
-  have houterCard :
-      originContainingSubregionOuterCutCard (m - 1) inside = i + j + 2 := by
-    have hHullCard :
-        originContainingSubregionCutCard (m - 1) hull =
-          originContainingSubregionOuterCutCard (m - 1) inside := by
-      simpa [hHullEq] using
-        originContainingSubregionCutCard_boundaryConnectedHullRegion_eq_outerCutCard
-          (n := m - 1) hInside
-    calc
-      originContainingSubregionOuterCutCard (m - 1) inside
-          = originContainingSubregionCutCard (m - 1) hull := by rw [hHullCard]
-      _ = m := hcutCard
-      _ = i + j + 2 := hdiag
-  have hi : (i, 0) ∈ inside :=
-    mem_inside_of_bottomHorizontal_outerCut_of_card_eq hinsideConn hhorOuter hvertOuter houterCard
-  have hj : (0, j) ∈ inside :=
-    mem_inside_of_leftVertical_outerCut_of_card_eq hinsideConn hhorOuter hvertOuter houterCard
-  have hinsideOrigin :
-      inside ∈ originContainingSubregions (m - 1) :=
+  obtain ⟨inside, hinsideConn, hOuterEq, hi, hj, houterCard⟩ :=
+    exists_axisAnchored_outerCut_of_diagonal hs hdiag
+  obtain ⟨hInside, hconn⟩ := mem_originConnectedContainingSubregions_iff.1 hinsideConn
+  have hinsideOrigin : inside ∈ originContainingSubregions (m - 1) :=
     mem_originContainingSubregions_iff.2 ⟨hInside, hconn.1⟩
-  have hOuterEq :
-      s = originContainingSubregionOuterCutBaseClauses (m - 1) inside := by
-    rw [hsEq, hcutEq]
   let gV : Fin (i + 1) → ℕ := fun k =>
     Classical.choose
       (originContainingSubregion_exists_outerVerticalCut_on_col_max
@@ -12740,7 +11769,7 @@ theorem originConnectedHullCutSetCandidatesInCutCardBoxAxisAnchored_exists_maxRo
       s =
         (Finset.univ.image (fun k : Fin (i + 1) => GridClauseId.vertical k.1 (gV k))) ∪
           (Finset.univ.image (fun k : Fin (j + 1) => GridClauseId.horizontal (gH k) k.1)) := by
-    rw [hsEq, hcutEq]
+    rw [hOuterEq]
     exact
       originContainingSubregionOuterCutBaseClauses_eq_union_rowColCuts_of_card_eq_of_witnesses
         houterCard
@@ -14326,7 +13355,6 @@ theorem originConnectedHullCutSetCandidatesInCutCardBoxAxisAnchored_card_le_geom
     originConnectedHullCutSetCandidatesInCutCardBoxAxisAnchored_card_le_two_pow_of_diag
       (m := m) (i := i) (j := j) hdiag
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The four lattice directions used by the crude walk-code carrier for
 connected cut sets. -/
 inductive CutWalkMove where
@@ -14334,9 +13362,12 @@ inductive CutWalkMove where
   | south
   | east
   | west
-deriving DecidableEq, Fintype
+deriving DecidableEq
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype CutWalkMove where
+  elems := {.north, .south, .east, .west}
+  complete value := by cases value <;> simp
+
 /-- A one-bit tag recording whether a walk step discovers a fresh clause or
 revisits an already seen one. This keeps the first contour carrier deliberately
 coarse: exact geometry will come from the injection theorem, not from the
@@ -14344,7 +13375,11 @@ carrier itself. -/
 inductive CutWalkVisitTag where
   | fresh
   | revisit
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype CutWalkVisitTag where
+  elems := {.fresh, .revisit}
+  complete value := by cases value <;> simp
 
 /-- A crude length-`2m` walk code over an 8-symbol alphabet. This is the
 planned carrier for a future DFS-style encoding of connected cut sets; its
@@ -15151,45 +14186,44 @@ theorem CutWalkReplayPrefix.terminal_follow_direct_or_backtrack
   · exact Or.inl ⟨hdirect, cutWalkMoveClause_cutWalkMoveFromClauseEndpoint hdirect⟩
   · exact Or.inr ⟨hback, cutWalkMoveClause_cutWalkMoveFromClauseEndpoint hback⟩
 
+/-- Append an admitted clause crossing with the actual target node. The
+target equation ensures that the supplied node is the endpoint of this crossing. -/
+def CutWalkReplayPrefix.appendCrossing
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) (tag : CutWalkVisitTag) (target : GridNode)
+    (source : pref.node pref.len ∈ gridClauseDualEndpoints c)
+    (crosses : target = cutWalkMoveTarget (pref.node pref.len)
+      (cutWalkMoveFromClauseEndpoint c (pref.node pref.len))) :
+    CutWalkReplayPrefix i where
+  len := pref.len + 1
+  node := fun n => if h : n ≤ pref.len then pref.node n else target
+  step := fun k => if h : k.1 < pref.len then pref.step ⟨k.1, h⟩ else c
+  tag := fun k => if h : k.1 < pref.len then pref.tag ⟨k.1, h⟩ else tag
+  node_zero := by simpa using pref.node_zero
+  source_mem := by
+    intro k
+    by_cases hk : k.1 < pref.len
+    · have hle := Nat.le_of_lt hk
+      simp [hk, hle, pref.source_mem ⟨k.1, hk⟩]
+    · have hkEq : k.1 = pref.len := by omega
+      simp [hkEq, source]
+  node_succ := by
+    intro k
+    by_cases hnext : k.1 + 1 ≤ pref.len
+    · have hk := Nat.lt_of_succ_le hnext
+      have hle := Nat.le_of_lt hk
+      simp [hk, hle, hnext, pref.node_succ ⟨k.1, hk⟩]
+    · have hkEq : k.1 = pref.len := by omega
+      simp [hkEq, crosses]
+
 def CutWalkReplayPrefix.appendDirect
     {i : ℕ} (pref : CutWalkReplayPrefix i)
     (c : GridClauseId)
     (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
-    CutWalkReplayPrefix i where
-  len := pref.len + 1
-  node := fun n =>
-    if h : n ≤ pref.len then
-      pref.node n
-    else
-      cutWalkMoveTarget (pref.node pref.len)
-        (cutWalkMoveFromClauseEndpoint c (pref.node pref.len))
-  step := fun k =>
-    if h : k.1 < pref.len then
-      pref.step ⟨k.1, h⟩
-    else
-      c
-  tag := fun k =>
-    if h : k.1 < pref.len then
-      pref.tag ⟨k.1, h⟩
-    else
-      CutWalkVisitTag.fresh
-  node_zero := by
-    simpa using pref.node_zero
-  source_mem := by
-    intro k
-    by_cases hk : k.1 < pref.len
-    · have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, pref.source_mem ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq, hc]
-  node_succ := by
-    intro k
-    by_cases hnext : k.1 + 1 ≤ pref.len
-    · have hk : k.1 < pref.len := Nat.lt_of_succ_le hnext
-      have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, hnext, pref.node_succ ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq]
+    CutWalkReplayPrefix i :=
+  pref.appendCrossing c .fresh
+    (cutWalkMoveTarget (pref.node pref.len)
+      (cutWalkMoveFromClauseEndpoint c (pref.node pref.len))) hc rfl
 
 @[simp] theorem CutWalkReplayPrefix.appendDirect_len
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15204,7 +14238,7 @@ theorem CutWalkReplayPrefix.appendDirect_lastStep
     (hc : pref.node pref.len ∈ gridClauseDualEndpoints c)
     (hlen : 0 < (pref.appendDirect c hc).len) :
     (pref.appendDirect c hc).lastStep hlen = c := by
-  simp [CutWalkReplayPrefix.lastStep, CutWalkReplayPrefix.appendDirect]
+  simp [CutWalkReplayPrefix.lastStep, CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]
 
 theorem CutWalkReplayPrefix.appendDirect_terminal_node
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15213,7 +14247,7 @@ theorem CutWalkReplayPrefix.appendDirect_terminal_node
     (pref.appendDirect c hc).node (pref.appendDirect c hc).len =
       cutWalkMoveTarget (pref.node pref.len)
         (cutWalkMoveFromClauseEndpoint c (pref.node pref.len)) := by
-  simp [CutWalkReplayPrefix.appendDirect]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]
 
 theorem CutWalkReplayPrefix.appendDirect_step_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15222,7 +14256,7 @@ theorem CutWalkReplayPrefix.appendDirect_step_of_lt
     {k : Fin (pref.appendDirect c hc).len}
     (hk : k.1 < pref.len) :
     (pref.appendDirect c hc).step k = pref.step ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendDirect, hk]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendDirect_tag_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15231,7 +14265,7 @@ theorem CutWalkReplayPrefix.appendDirect_tag_of_lt
     {k : Fin (pref.appendDirect c hc).len}
     (hk : k.1 < pref.len) :
     (pref.appendDirect c hc).tag k = pref.tag ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendDirect, hk]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendDirect_step_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15240,7 +14274,7 @@ theorem CutWalkReplayPrefix.appendDirect_step_of_not_lt
     {k : Fin (pref.appendDirect c hc).len}
     (hk : ¬ k.1 < pref.len) :
     (pref.appendDirect c hc).step k = c := by
-  simp [CutWalkReplayPrefix.appendDirect, hk]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendDirect_tag_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15249,7 +14283,7 @@ theorem CutWalkReplayPrefix.appendDirect_tag_of_not_lt
     {k : Fin (pref.appendDirect c hc).len}
     (hk : ¬ k.1 < pref.len) :
     (pref.appendDirect c hc).tag k = CutWalkVisitTag.fresh := by
-  simp [CutWalkReplayPrefix.appendDirect, hk]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendDirect_step_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15259,7 +14293,7 @@ theorem CutWalkReplayPrefix.appendDirect_step_zero
     {hpos' : 0 < (pref.appendDirect c hc).len} :
     (pref.appendDirect c hc).step ⟨0, hpos'⟩ =
       pref.step ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendDirect, hpos]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendDirect_tag_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15269,7 +14303,7 @@ theorem CutWalkReplayPrefix.appendDirect_tag_zero
     {hpos' : 0 < (pref.appendDirect c hc).len} :
     (pref.appendDirect c hc).tag ⟨0, hpos'⟩ =
       pref.tag ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendDirect, hpos]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendDirect_fresh_step_mem
     {i : ℕ} {s : Finset GridClauseId}
@@ -15287,9 +14321,9 @@ theorem CutWalkReplayPrefix.appendDirect_fresh_step_mem
   intro k htag
   by_cases hk : k.1 < pref.len
   · have htagOld : pref.tag ⟨k.1, hk⟩ = CutWalkVisitTag.fresh := by
-      simpa [CutWalkReplayPrefix.appendDirect, hk] using htag
-    simpa [CutWalkReplayPrefix.appendDirect, hk] using hmem ⟨k.1, hk⟩ htagOld
-  · simpa [CutWalkReplayPrefix.appendDirect, hk] using hc
+      simpa [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk] using htag
+    simpa [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk] using hmem ⟨k.1, hk⟩ htagOld
+  · simpa [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk] using hc
 
 theorem CutWalkReplayPrefix.appendDirect_fresh_cover_insert
     {i : ℕ} {t : Finset GridClauseId}
@@ -15308,53 +14342,22 @@ theorem CutWalkReplayPrefix.appendDirect_fresh_cover_insert
   intro x hx
   rw [Finset.mem_insert] at hx
   rcases hx with rfl | hx
-  · refine ⟨⟨pref.len, by simp [CutWalkReplayPrefix.appendDirect]⟩, ?_, ?_⟩
-    · simp [CutWalkReplayPrefix.appendDirect]
-    · simp [CutWalkReplayPrefix.appendDirect]
+  · refine ⟨⟨pref.len, by simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]⟩, ?_, ?_⟩
+    · simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]
+    · simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]
   · rcases hcover x hx with ⟨k, htag, hstep⟩
-    refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendDirect]⟩, ?_, ?_⟩
-    · simpa [CutWalkReplayPrefix.appendDirect, k.2] using htag
-    · simpa [CutWalkReplayPrefix.appendDirect, k.2] using hstep
+    refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]⟩, ?_, ?_⟩
+    · simpa [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, k.2] using htag
+    · simpa [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, k.2] using hstep
 
 def CutWalkReplayPrefix.appendTagged
     {i : ℕ} (pref : CutWalkReplayPrefix i)
     (c : GridClauseId) (newTag : CutWalkVisitTag)
     (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
-    CutWalkReplayPrefix i where
-  len := pref.len + 1
-  node := fun n =>
-    if h : n ≤ pref.len then
-      pref.node n
-    else
-      cutWalkMoveTarget (pref.node pref.len)
-        (cutWalkMoveFromClauseEndpoint c (pref.node pref.len))
-  step := fun k =>
-    if h : k.1 < pref.len then
-      pref.step ⟨k.1, h⟩
-    else
-      c
-  tag := fun k =>
-    if h : k.1 < pref.len then
-      pref.tag ⟨k.1, h⟩
-    else
-      newTag
-  node_zero := by
-    simpa using pref.node_zero
-  source_mem := by
-    intro k
-    by_cases hk : k.1 < pref.len
-    · have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, pref.source_mem ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq, hc]
-  node_succ := by
-    intro k
-    by_cases hnext : k.1 + 1 ≤ pref.len
-    · have hk : k.1 < pref.len := Nat.lt_of_succ_le hnext
-      have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, hnext, pref.node_succ ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq]
+    CutWalkReplayPrefix i :=
+  pref.appendCrossing c newTag
+    (cutWalkMoveTarget (pref.node pref.len)
+      (cutWalkMoveFromClauseEndpoint c (pref.node pref.len))) hc rfl
 
 @[simp] theorem CutWalkReplayPrefix.appendTagged_len
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15369,7 +14372,7 @@ theorem CutWalkReplayPrefix.appendTagged_lastStep
     (hc : pref.node pref.len ∈ gridClauseDualEndpoints c)
     (hlen : 0 < (pref.appendTagged c newTag hc).len) :
     (pref.appendTagged c newTag hc).lastStep hlen = c := by
-  simp [CutWalkReplayPrefix.lastStep, CutWalkReplayPrefix.appendTagged]
+  simp [CutWalkReplayPrefix.lastStep, CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]
 
 theorem CutWalkReplayPrefix.appendTagged_terminal_node
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15378,7 +14381,7 @@ theorem CutWalkReplayPrefix.appendTagged_terminal_node
     (pref.appendTagged c newTag hc).node (pref.appendTagged c newTag hc).len =
       cutWalkMoveTarget (pref.node pref.len)
         (cutWalkMoveFromClauseEndpoint c (pref.node pref.len)) := by
-  simp [CutWalkReplayPrefix.appendTagged]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]
 
 theorem CutWalkReplayPrefix.appendTagged_step_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15387,7 +14390,7 @@ theorem CutWalkReplayPrefix.appendTagged_step_of_lt
     {k : Fin (pref.appendTagged c newTag hc).len}
     (hk : k.1 < pref.len) :
     (pref.appendTagged c newTag hc).step k = pref.step ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendTagged, hk]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendTagged_tag_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15396,7 +14399,7 @@ theorem CutWalkReplayPrefix.appendTagged_tag_of_lt
     {k : Fin (pref.appendTagged c newTag hc).len}
     (hk : k.1 < pref.len) :
     (pref.appendTagged c newTag hc).tag k = pref.tag ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendTagged, hk]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendTagged_step_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15405,7 +14408,7 @@ theorem CutWalkReplayPrefix.appendTagged_step_of_not_lt
     {k : Fin (pref.appendTagged c newTag hc).len}
     (hk : ¬ k.1 < pref.len) :
     (pref.appendTagged c newTag hc).step k = c := by
-  simp [CutWalkReplayPrefix.appendTagged, hk]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendTagged_tag_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15414,46 +14417,17 @@ theorem CutWalkReplayPrefix.appendTagged_tag_of_not_lt
     {k : Fin (pref.appendTagged c newTag hc).len}
     (hk : ¬ k.1 < pref.len) :
     (pref.appendTagged c newTag hc).tag k = newTag := by
-  simp [CutWalkReplayPrefix.appendTagged, hk]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 def CutWalkReplayPrefix.appendMoveTagged
     {i : ℕ} (pref : CutWalkReplayPrefix i)
     (move : CutWalkMove) (newTag : CutWalkVisitTag)
     (hvalid : cutWalkMoveValidAt (pref.node pref.len) move) :
-    CutWalkReplayPrefix i where
-  len := pref.len + 1
-  node := fun n =>
-    if h : n ≤ pref.len then
-      pref.node n
-    else
-      cutWalkMoveTarget (pref.node pref.len) move
-  step := fun k =>
-    if h : k.1 < pref.len then
-      pref.step ⟨k.1, h⟩
-    else
-      cutWalkMoveClause (pref.node pref.len) move
-  tag := fun k =>
-    if h : k.1 < pref.len then
-      pref.tag ⟨k.1, h⟩
-    else
-      newTag
-  node_zero := by
-    simpa using pref.node_zero
-  source_mem := by
-    intro k
-    by_cases hk : k.1 < pref.len
-    · have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, pref.source_mem ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq, cutWalkMoveClause_source_mem_dualEndpoints]
-  node_succ := by
-    intro k
-    by_cases hnext : k.1 + 1 ≤ pref.len
-    · have hk : k.1 < pref.len := Nat.lt_of_succ_le hnext
-      have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, hnext, pref.node_succ ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq, cutWalkMoveFromClauseEndpoint_cutWalkMoveClause_of_valid hvalid]
+    CutWalkReplayPrefix i :=
+  pref.appendCrossing (cutWalkMoveClause (pref.node pref.len) move) newTag
+    (cutWalkMoveTarget (pref.node pref.len) move)
+    (cutWalkMoveClause_source_mem_dualEndpoints _ _)
+    (by rw [cutWalkMoveFromClauseEndpoint_cutWalkMoveClause_of_valid hvalid])
 
 @[simp] theorem CutWalkReplayPrefix.appendMoveTagged_len
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15469,7 +14443,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_terminal_node
     (pref.appendMoveTagged move newTag hvalid).node
         (pref.appendMoveTagged move newTag hvalid).len =
       cutWalkMoveTarget (pref.node pref.len) move := by
-  simp [CutWalkReplayPrefix.appendMoveTagged]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_step_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15478,7 +14452,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_step_of_lt
     {k : Fin (pref.appendMoveTagged move newTag hvalid).len}
     (hk : k.1 < pref.len) :
     (pref.appendMoveTagged move newTag hvalid).step k = pref.step ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hk]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_tag_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15487,7 +14461,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_tag_of_lt
     {k : Fin (pref.appendMoveTagged move newTag hvalid).len}
     (hk : k.1 < pref.len) :
     (pref.appendMoveTagged move newTag hvalid).tag k = pref.tag ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hk]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_step_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15497,7 +14471,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_step_of_not_lt
     (hk : ¬ k.1 < pref.len) :
     (pref.appendMoveTagged move newTag hvalid).step k =
       cutWalkMoveClause (pref.node pref.len) move := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hk]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_tag_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15506,7 +14480,198 @@ theorem CutWalkReplayPrefix.appendMoveTagged_tag_of_not_lt
     {k : Fin (pref.appendMoveTagged move newTag hvalid).len}
     (hk : ¬ k.1 < pref.len) :
     (pref.appendMoveTagged move newTag hvalid).tag k = newTag := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hk]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk]
+
+/-- The ordered clause occurrences in a prefix, with the visit tag of each occurrence. -/
+def CutWalkReplayPrefix.visits {i : ℕ} (pref : CutWalkReplayPrefix i) :
+    List (GridClauseId × CutWalkVisitTag) :=
+  List.ofFn fun k => (pref.step k, pref.tag k)
+
+/-- The cut clauses witnessed by a fresh visit. The walk retains the occurrences
+and their order separately. -/
+def CutWalkReplayPrefix.freshClauses {i : ℕ} (pref : CutWalkReplayPrefix i) :
+    Set GridClauseId :=
+  {c | (c, .fresh) ∈ pref.visits}
+
+theorem CutWalkReplayPrefix.mem_freshClauses {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) :
+    c ∈ pref.freshClauses ↔
+      ∃ k : Fin pref.len, pref.tag k = .fresh ∧ pref.step k = c := by
+  simp [CutWalkReplayPrefix.freshClauses, CutWalkReplayPrefix.visits, List.mem_ofFn, and_comm]
+
+private theorem freshClauseSet_append_visit (old : List (GridClauseId × CutWalkVisitTag))
+    (c : GridClauseId) (tag : CutWalkVisitTag) :
+    {x : GridClauseId | (x, .fresh) ∈ old ++ [(c, tag)]} =
+      if tag = .fresh then insert c {x : GridClauseId | (x, .fresh) ∈ old}
+      else {x : GridClauseId | (x, .fresh) ∈ old} := by
+  cases tag <;> ext x <;> simp [eq_comm, or_comm]
+
+theorem CutWalkReplayPrefix.visits_appendTagged
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) (tag : CutWalkVisitTag)
+    (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
+    (pref.appendTagged c tag hc).visits = pref.visits ++ [(c, tag)] := by
+  unfold CutWalkReplayPrefix.visits
+  change (List.ofFn fun k : Fin (pref.len + 1) =>
+    ((pref.appendTagged c tag hc).step k, (pref.appendTagged c tag hc).tag k)) = _
+  rw [List.ofFn_succ_last]
+  congr 1
+  · apply congrArg List.ofFn
+    funext k
+    have hk := k.isLt
+    simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk]
+  · simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, Fin.last]
+
+theorem CutWalkReplayPrefix.visits_appendMoveTagged
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (move : CutWalkMove) (tag : CutWalkVisitTag)
+    (hm : cutWalkMoveValidAt (pref.node pref.len) move) :
+    (pref.appendMoveTagged move tag hm).visits =
+      pref.visits ++ [(cutWalkMoveClause (pref.node pref.len) move, tag)] := by
+  unfold CutWalkReplayPrefix.visits
+  change (List.ofFn fun k : Fin (pref.len + 1) =>
+    ((pref.appendMoveTagged move tag hm).step k, (pref.appendMoveTagged move tag hm).tag k)) = _
+  rw [List.ofFn_succ_last]
+  congr 1
+  · apply congrArg List.ofFn
+    funext k
+    have hk := k.isLt
+    simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk]
+  · simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, Fin.last]
+
+theorem CutWalkReplayPrefix.appendDirect_eq_appendTagged_fresh
+    {i : ℕ} (pref : CutWalkReplayPrefix i) (c : GridClauseId)
+    (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
+    pref.appendDirect c hc = pref.appendTagged c .fresh hc :=
+  rfl
+
+theorem CutWalkReplayPrefix.freshClauses_appendTagged
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) (tag : CutWalkVisitTag)
+    (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
+    (pref.appendTagged c tag hc).freshClauses =
+      if tag = .fresh then insert c pref.freshClauses else pref.freshClauses := by
+  unfold CutWalkReplayPrefix.freshClauses
+  rw [pref.visits_appendTagged c tag hc]
+  exact freshClauseSet_append_visit _ _ _
+
+theorem CutWalkReplayPrefix.freshClauses_appendMoveTagged
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (move : CutWalkMove) (tag : CutWalkVisitTag)
+    (hm : cutWalkMoveValidAt (pref.node pref.len) move) :
+    (pref.appendMoveTagged move tag hm).freshClauses =
+      if tag = .fresh then insert (cutWalkMoveClause (pref.node pref.len) move) pref.freshClauses
+      else pref.freshClauses := by
+  unfold CutWalkReplayPrefix.freshClauses
+  rw [pref.visits_appendMoveTagged move tag hm]
+  exact freshClauseSet_append_visit _ _ _
+
+/-- Re-crossing a clause retains the same cut even as it adds a real step. -/
+theorem CutWalkReplayPrefix.revisit_preserves_cut_with_extra_step
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
+    (pref.appendTagged c .revisit hc).freshClauses = pref.freshClauses ∧
+      pref.len < (pref.appendTagged c .revisit hc).len := by
+  simp [pref.freshClauses_appendTagged]
+
+/-- A change from revisit to fresh is observable when this clause has not yet
+received a fresh visit, even though the two walks end at the same node. -/
+theorem CutWalkReplayPrefix.fresh_revisit_distinct_cuts
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) (hc : pref.node pref.len ∈ gridClauseDualEndpoints c)
+    (hnew : c ∉ pref.freshClauses) :
+    (pref.appendTagged c .fresh hc).freshClauses ≠
+      (pref.appendTagged c .revisit hc).freshClauses := by
+  have fresh := pref.freshClauses_appendTagged c .fresh hc
+  have revisit := (pref.revisit_preserves_cut_with_extra_step c hc).1
+  rw [fresh, revisit, ite_eq_left rfl]
+  intro same
+  apply hnew
+  rw [← same]
+  exact Set.mem_insert c pref.freshClauses
+
+/-- Replay a valid route, recording the crossed clauses as revisits in their original order. -/
+def CutWalkReplayPrefix.appendRevisitMoves {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (moves : List CutWalkMove)
+    (hvalid : cutWalkMoveListValidFrom (pref.node pref.len) moves) : CutWalkReplayPrefix i :=
+  match moves with
+  | [] => pref
+  | move :: rest =>
+      let next := pref.appendMoveTagged move .revisit hvalid.1
+      next.appendRevisitMoves rest (by
+        rw [pref.appendMoveTagged_terminal_node move .revisit hvalid.1]
+        exact hvalid.2)
+termination_by structural moves
+
+theorem CutWalkReplayPrefix.appendRevisitMoves_observations
+    {i : ℕ} (pref : CutWalkReplayPrefix i) (moves : List CutWalkMove)
+    (hvalid : cutWalkMoveListValidFrom (pref.node pref.len) moves) :
+    let next := pref.appendRevisitMoves moves hvalid
+    next.len = pref.len + moves.length ∧
+      next.node next.len = cutWalkMoveListTarget (pref.node pref.len) moves ∧
+      ∃ suffix : List (GridClauseId × CutWalkVisitTag),
+        next.visits = pref.visits ++ suffix ∧
+        ∀ visit ∈ suffix, visit.2 = .revisit := by
+  induction moves generalizing pref with
+  | nil =>
+      exact ⟨rfl, rfl, [], by simp [appendRevisitMoves]⟩
+  | cons move rest ih =>
+      let head := pref.appendMoveTagged move .revisit hvalid.1
+      have hhead := pref.appendMoveTagged_terminal_node move .revisit hvalid.1
+      have hrest : cutWalkMoveListValidFrom (head.node head.len) rest := by
+        rw [hhead]
+        exact hvalid.2
+      obtain ⟨hlen, hnode, suffix, hvisits, htags⟩ := ih head hrest
+      dsimp only [appendRevisitMoves]
+      refine ⟨?_, ?_, (cutWalkMoveClause (pref.node pref.len) move, .revisit) :: suffix, ?_, ?_⟩
+      · rw [hlen]
+        simp [head, Nat.add_right_comm, Nat.add_assoc]
+      · rw [hnode, hhead]
+        rfl
+      · rw [hvisits, pref.visits_appendMoveTagged, List.append_assoc]
+        rfl
+      · intro visit hvisit
+        rcases List.mem_cons.mp hvisit with rfl | hvisit
+        · rfl
+        · exact htags _ hvisit
+
+theorem CutWalkReplayPrefix.appendRevisitMoves_freshClauses
+    {i : ℕ} (pref : CutWalkReplayPrefix i) (moves : List CutWalkMove)
+    (hvalid : cutWalkMoveListValidFrom (pref.node pref.len) moves) :
+    (pref.appendRevisitMoves moves hvalid).freshClauses = pref.freshClauses := by
+  obtain ⟨_, _, suffix, hvisits, htags⟩ := pref.appendRevisitMoves_observations moves hvalid
+  ext clause
+  change ((clause, .fresh) ∈ (pref.appendRevisitMoves moves hvalid).visits) ↔
+    (clause, .fresh) ∈ pref.visits
+  rw [hvisits, List.mem_append]
+  constructor
+  · rintro (hold | hnew)
+    · exact hold
+    · cases htags _ hnew
+  · exact Or.inl
+
+private theorem visitAtZero
+    {i : ℕ} (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len) :
+    pref.visits[0]? = some (pref.step ⟨0, positive⟩, pref.tag ⟨0, positive⟩) := by
+  simp [CutWalkReplayPrefix.visits, positive]
+
+theorem CutWalkReplayPrefix.firstVisit_eq_of_visits_append
+    {i : ℕ} (pref next : CutWalkReplayPrefix i)
+    (positive : 0 < pref.len) (nextPositive : 0 < next.len)
+    {suffix : List (GridClauseId × CutWalkVisitTag)}
+    (hvisits : next.visits = pref.visits ++ suffix) :
+    next.step ⟨0, nextPositive⟩ = pref.step ⟨0, positive⟩ ∧
+      next.tag ⟨0, nextPositive⟩ = pref.tag ⟨0, positive⟩ := by
+  have first := congrArg (fun visits : List (GridClauseId × CutWalkVisitTag) => visits[0]?) hvisits
+  change next.visits[0]? = (pref.visits ++ suffix)[0]? at first
+  rw [List.getElem?_append_left (by simpa [CutWalkReplayPrefix.visits] using positive),
+    visitAtZero _ nextPositive, visitAtZero _ positive] at first
+  simpa only [Option.some.injEq, Prod.mk.injEq] using first
+
+/-- A westward move from the left edge fails the route validity check. -/
+theorem west_at_axis_not_valid (row : ℕ) :
+    ¬ cutWalkMoveListValidFrom (0, row) [.west] := by
+  simp [cutWalkMoveListValidFrom, cutWalkMoveValidAt]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_step_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15516,7 +14681,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_step_zero
     {hpos' : 0 < (pref.appendMoveTagged move newTag hvalid).len} :
     (pref.appendMoveTagged move newTag hvalid).step ⟨0, hpos'⟩ =
       pref.step ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hpos]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_tag_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15526,7 +14691,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_tag_zero
     {hpos' : 0 < (pref.appendMoveTagged move newTag hvalid).len} :
     (pref.appendMoveTagged move newTag hvalid).tag ⟨0, hpos'⟩ =
       pref.tag ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hpos]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_fresh_step_mem
     {i : ℕ} {s : Finset GridClauseId}
@@ -15545,11 +14710,11 @@ theorem CutWalkReplayPrefix.appendMoveTagged_fresh_step_mem
   intro k htag
   by_cases hk : k.1 < pref.len
   · have htagOld : pref.tag ⟨k.1, hk⟩ = CutWalkVisitTag.fresh := by
-      simpa [CutWalkReplayPrefix.appendMoveTagged, hk] using htag
-    simpa [CutWalkReplayPrefix.appendMoveTagged, hk] using hmem ⟨k.1, hk⟩ htagOld
+      simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk] using htag
+    simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk] using hmem ⟨k.1, hk⟩ htagOld
   · have hnewTag : newTag = CutWalkVisitTag.fresh := by
-      simpa [CutWalkReplayPrefix.appendMoveTagged, hk] using htag
-    simpa [CutWalkReplayPrefix.appendMoveTagged, hk] using hnew hnewTag
+      simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk] using htag
+    simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk] using hnew hnewTag
 
 theorem CutWalkReplayPrefix.appendMoveTagged_fresh_cover
     {i : ℕ} {t : Finset GridClauseId}
@@ -15567,9 +14732,9 @@ theorem CutWalkReplayPrefix.appendMoveTagged_fresh_cover
           (pref.appendMoveTagged move newTag hvalid).step k = x := by
   intro x hx
   rcases hcover x hx with ⟨k, htag, hstep⟩
-  refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendMoveTagged]⟩, ?_, ?_⟩
-  · simpa [CutWalkReplayPrefix.appendMoveTagged, k.2] using htag
-  · simpa [CutWalkReplayPrefix.appendMoveTagged, k.2] using hstep
+  refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing]⟩, ?_, ?_⟩
+  · simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, k.2] using htag
+  · simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, k.2] using hstep
 
 theorem CutWalkReplayPrefix.exists_appendMoveListRevisit
     {i : ℕ} {s t : Finset GridClauseId}
@@ -15598,54 +14763,21 @@ theorem CutWalkReplayPrefix.exists_appendMoveListRevisit
                 ∃ k : Fin pref'.len,
                   pref'.tag k = CutWalkVisitTag.fresh ∧
                     pref'.step k = x) := by
-  induction moves generalizing pref with
-  | nil =>
-      refine ⟨pref, by simp, by simp [cutWalkMoveListTarget], ?_, hmem, hcover⟩
-      intro hpos'
-      constructor <;> rfl
-  | cons move moves ih =>
-      rcases hvalid with ⟨hmove, hrest⟩
-      let pref₁ := pref.appendMoveTagged move CutWalkVisitTag.revisit hmove
-      have hpos₁ : 0 < pref₁.len := by simp [pref₁]
-      have hvalidRest :
-          cutWalkMoveListValidFrom (pref₁.node pref₁.len) moves := by
-        have hterm₁ :
-            pref₁.node pref₁.len = cutWalkMoveTarget (pref.node pref.len) move := by
-          simpa [pref₁] using
-            pref.appendMoveTagged_terminal_node move CutWalkVisitTag.revisit hmove
-        rw [hterm₁]
-        exact hrest
-      have hmem₁ :
-          ∀ k : Fin pref₁.len,
-            pref₁.tag k = CutWalkVisitTag.fresh →
-              pref₁.step k ∈ s :=
-        pref.appendMoveTagged_fresh_step_mem move CutWalkVisitTag.revisit hmove
-          (by intro h; cases h) hmem
-      have hcover₁ :
-          ∀ x ∈ t,
-            ∃ k : Fin pref₁.len,
-              pref₁.tag k = CutWalkVisitTag.fresh ∧
-                pref₁.step k = x :=
-        pref.appendMoveTagged_fresh_cover move CutWalkVisitTag.revisit hmove hcover
-      rcases ih pref₁ hpos₁ hvalidRest hmem₁ hcover₁ with
-        ⟨pref₂, hlen₂, hnode₂, hfirst₂, hmem₂, hcover₂⟩
-      refine ⟨pref₂, ?_, ?_, ?_, hmem₂, hcover₂⟩
-      · rw [hlen₂]
-        simp [pref₁]
-        omega
-      · have hterm₁ :
-            pref₁.node pref₁.len = cutWalkMoveTarget (pref.node pref.len) move := by
-          simpa [pref₁] using
-            pref.appendMoveTagged_terminal_node move CutWalkVisitTag.revisit hmove
-        rw [hnode₂, hterm₁]
-        rfl
-      · intro hpos₂
-        rcases hfirst₂ hpos₂ with ⟨hstep₂, htag₂⟩
-        have hstep₁ : pref₁.step ⟨0, hpos₁⟩ = pref.step ⟨0, hpos⟩ :=
-          pref.appendMoveTagged_step_zero move CutWalkVisitTag.revisit hmove hpos
-        have htag₁ : pref₁.tag ⟨0, hpos₁⟩ = pref.tag ⟨0, hpos⟩ :=
-          pref.appendMoveTagged_tag_zero move CutWalkVisitTag.revisit hmove hpos
-        exact ⟨hstep₂.trans hstep₁, htag₂.trans htag₁⟩
+  let next := pref.appendRevisitMoves moves hvalid
+  obtain ⟨hsize, hnode, suffix, hseq, _⟩ := pref.appendRevisitMoves_observations moves hvalid
+  have hcut := pref.appendRevisitMoves_freshClauses moves hvalid
+  refine ⟨next, hsize, hnode, fun h => pref.firstVisit_eq_of_visits_append next hpos h hseq, ?_, ?_⟩
+  · intro k ht
+    have observed := (next.mem_freshClauses (next.step k)).2 ⟨k, ht, rfl⟩
+    change next.step k ∈ (pref.appendRevisitMoves moves hvalid).freshClauses at observed
+    rw [hcut] at observed
+    obtain ⟨old, hot, heq⟩ := (pref.mem_freshClauses _).1 observed
+    exact heq ▸ hmem old hot
+  · intro x hx
+    apply (next.mem_freshClauses x).1
+    change x ∈ (pref.appendRevisitMoves moves hvalid).freshClauses
+    rw [hcut]
+    exact (pref.mem_freshClauses x).2 (hcover x hx)
 
 theorem CutWalkReplayPrefix.appendTagged_step_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15655,7 +14787,7 @@ theorem CutWalkReplayPrefix.appendTagged_step_zero
     {hpos' : 0 < (pref.appendTagged c newTag hc).len} :
     (pref.appendTagged c newTag hc).step ⟨0, hpos'⟩ =
       pref.step ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendTagged, hpos]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendTagged_tag_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -15665,7 +14797,7 @@ theorem CutWalkReplayPrefix.appendTagged_tag_zero
     {hpos' : 0 < (pref.appendTagged c newTag hc).len} :
     (pref.appendTagged c newTag hc).tag ⟨0, hpos'⟩ =
       pref.tag ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendTagged, hpos]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendTagged_fresh_step_mem
     {i : ℕ} {s : Finset GridClauseId}
@@ -15683,11 +14815,11 @@ theorem CutWalkReplayPrefix.appendTagged_fresh_step_mem
   intro k htag
   by_cases hk : k.1 < pref.len
   · have htagOld : pref.tag ⟨k.1, hk⟩ = CutWalkVisitTag.fresh := by
-      simpa [CutWalkReplayPrefix.appendTagged, hk] using htag
-    simpa [CutWalkReplayPrefix.appendTagged, hk] using hmem ⟨k.1, hk⟩ htagOld
+      simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk] using htag
+    simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk] using hmem ⟨k.1, hk⟩ htagOld
   · have hnew : newTag = CutWalkVisitTag.fresh := by
-      simpa [CutWalkReplayPrefix.appendTagged, hk] using htag
-    simpa [CutWalkReplayPrefix.appendTagged, hk] using hc hnew
+      simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk] using htag
+    simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk] using hc hnew
 
 theorem CutWalkReplayPrefix.appendTagged_fresh_cover
     {i : ℕ} {t : Finset GridClauseId}
@@ -15705,9 +14837,9 @@ theorem CutWalkReplayPrefix.appendTagged_fresh_cover
           (pref.appendTagged c newTag hcNode).step k = x := by
   intro x hx
   rcases hcover x hx with ⟨k, htag, hstep⟩
-  refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendTagged]⟩, ?_, ?_⟩
-  · simpa [CutWalkReplayPrefix.appendTagged, k.2] using htag
-  · simpa [CutWalkReplayPrefix.appendTagged, k.2] using hstep
+  refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]⟩, ?_, ?_⟩
+  · simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, k.2] using htag
+  · simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, k.2] using hstep
 
 theorem CutWalkReplayPrefix.appendTagged_fresh_cover_insert
     {i : ℕ} {t : Finset GridClauseId}
@@ -15726,9 +14858,9 @@ theorem CutWalkReplayPrefix.appendTagged_fresh_cover_insert
   intro x hx
   rw [Finset.mem_insert] at hx
   rcases hx with rfl | hx
-  · refine ⟨⟨pref.len, by simp [CutWalkReplayPrefix.appendTagged]⟩, ?_, ?_⟩
-    · simp [CutWalkReplayPrefix.appendTagged]
-    · simp [CutWalkReplayPrefix.appendTagged]
+  · refine ⟨⟨pref.len, by simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]⟩, ?_, ?_⟩
+    · simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]
+    · simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]
   · exact pref.appendTagged_fresh_cover c CutWalkVisitTag.fresh hcNode hcover x hx
 
 theorem CutWalkReplayPrefix.appendFresh_fresh_step_mem
@@ -15794,6 +14926,199 @@ theorem CutWalkReplayPrefix.appendFresh_fresh_cover_insert
           (pref.appendTagged c CutWalkVisitTag.fresh hcNode).step k = x :=
   pref.appendTagged_fresh_cover_insert c hcNode hcover
 
+private abbrev RecordsWithin {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (allowed : Finset GridClauseId) : Prop :=
+  ∀ k : Fin pref.len, pref.tag k = .fresh → pref.step k ∈ allowed
+
+private abbrev CoversFresh {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (required : Finset GridClauseId) : Prop :=
+  ∀ x ∈ required, ∃ k : Fin pref.len, pref.tag k = .fresh ∧ pref.step k = x
+
+private abbrev FirstVisitPreserved {i : ℕ} (pref next : CutWalkReplayPrefix i)
+    (hpos : 0 < pref.len) : Prop :=
+  ∀ hnext : 0 < next.len,
+    next.step ⟨0, hnext⟩ = pref.step ⟨0, hpos⟩ ∧
+      next.tag ⟨0, hnext⟩ = pref.tag ⟨0, hpos⟩
+
+private def cutAfterVisit (tag : CutWalkVisitTag) (c : GridClauseId)
+    (required : Finset GridClauseId) : Finset GridClauseId :=
+  if tag = .fresh then insert c required else required
+
+private theorem mem_cutAfterVisit {tag : CutWalkVisitTag}
+    {c x : GridClauseId} {required : Finset GridClauseId} :
+    x ∈ cutAfterVisit tag c required ↔ x ∈ required ∨ (x, .fresh) = (c, tag) := by
+  cases tag <;> simp [cutAfterVisit, or_comm]
+
+/-- A route through already available positions and its final visit compose
+with the original prefix. The route costs every crossed edge. -/
+private theorem CutWalkReplayPrefix.exists_appendRouteVisit
+    {i : ℕ} {allowed required : Finset GridClauseId}
+    (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len)
+    (moves : List CutWalkMove) (valid : cutWalkMoveListValidFrom (pref.node pref.len) moves)
+    (c : GridClauseId) (tag : CutWalkVisitTag)
+    (arrive : cutWalkMoveListTarget (pref.node pref.len) moves ∈ gridClauseDualEndpoints c)
+    (admit : tag = .fresh → c ∈ allowed)
+    (within : RecordsWithin pref allowed) (cover : CoversFresh pref required) :
+    ∃ next : CutWalkReplayPrefix i,
+      next.len = pref.len + moves.length + 1 ∧
+      (∀ hnext, next.lastStep hnext = c) ∧ FirstVisitPreserved pref next positive ∧
+      RecordsWithin next allowed ∧ CoversFresh next (cutAfterVisit tag c required) := by
+  let bridge := pref.appendRevisitMoves moves valid
+  obtain ⟨hlen, hnode, suffix, hseq, _⟩ := pref.appendRevisitMoves_observations moves valid
+  have source : bridge.node bridge.len ∈ gridClauseDualEndpoints c := by
+    change (pref.appendRevisitMoves moves valid).node _ ∈ _
+    rw [hnode]
+    exact arrive
+  have sameCut : bridge.freshClauses = pref.freshClauses :=
+    pref.appendRevisitMoves_freshClauses moves valid
+  have bridgeWithin : RecordsWithin bridge allowed := by
+    intro k htag
+    have hmem := (bridge.mem_freshClauses (bridge.step k)).2 ⟨k, htag, rfl⟩
+    rw [sameCut] at hmem
+    obtain ⟨old, hfresh, heq⟩ := (pref.mem_freshClauses _).1 hmem
+    exact heq ▸ within old hfresh
+  have bridgeCover : CoversFresh bridge required := by
+    intro x hx
+    apply (bridge.mem_freshClauses x).1
+    rw [sameCut]
+    exact (pref.mem_freshClauses x).2 (cover x hx)
+  let next := bridge.appendTagged c tag source
+  refine ⟨next, ?_, bridge.appendTagged_lastStep c tag source, ?_,
+    bridge.appendTagged_fresh_step_mem c tag source admit bridgeWithin, ?_⟩
+  · exact congrArg (· + 1) hlen
+  · intro hnext
+    apply pref.firstVisit_eq_of_visits_append next positive hnext
+    rw [bridge.visits_appendTagged, hseq, List.append_assoc]
+  · cases tag with
+    | fresh =>
+      exact bridge.appendTagged_fresh_cover_insert c source bridgeCover
+    | revisit =>
+      exact bridge.appendTagged_fresh_cover c .revisit source bridgeCover
+
+private theorem cutWalkMoveFromClauseEndpoint_valid
+    {c : GridClauseId} {p : GridNode} (atEndpoint : p ∈ gridClauseDualEndpoints c) :
+    cutWalkMoveValidAt p (cutWalkMoveFromClauseEndpoint c p) := by
+  cases c with
+  | prior i j => simp [gridClauseDualEndpoints] at atEndpoint
+  | horizontal i j =>
+    rcases p with ⟨a, b⟩
+    simp [gridClauseDualEndpoints] at atEndpoint
+    rcases atEndpoint with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      simp [cutWalkMoveFromClauseEndpoint, cutWalkMoveValidAt]
+  | vertical i j =>
+    rcases p with ⟨a, b⟩
+    simp [gridClauseDualEndpoints] at atEndpoint
+    rcases atEndpoint with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      simp [cutWalkMoveFromClauseEndpoint, cutWalkMoveValidAt]
+
+private theorem CutWalkReplayPrefix.exists_appendAdjacentVisit
+    {i : ℕ} {allowed required : Finset GridClauseId}
+    (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len) {c : GridClauseId}
+    (tag : CutWalkVisitTag) (adjacent : gridClauseDualAdjacent (pref.lastStep positive) c)
+    (admit : tag = .fresh → c ∈ allowed)
+    (within : RecordsWithin pref allowed) (cover : CoversFresh pref required) :
+    ∃ next : CutWalkReplayPrefix i,
+      (next.len = pref.len + 1 ∨ next.len = pref.len + 2) ∧
+      (∀ hnext, next.lastStep hnext = c) ∧ FirstVisitPreserved pref next positive ∧
+      RecordsWithin next allowed ∧ CoversFresh next (cutAfterVisit tag c required) := by
+  rcases pref.terminal_source_or_backtrack_mem positive adjacent with direct | backtrack
+  · obtain ⟨next, hlen, last, first, withinNext, covered⟩ :=
+      pref.exists_appendRouteVisit positive [] trivial c tag direct admit within cover
+    exact ⟨next, Or.inl hlen, last, first, withinNext, covered⟩
+  · let turn := cutWalkMoveFromClauseEndpoint (pref.lastStep positive) (pref.node pref.len)
+    have valid : cutWalkMoveListValidFrom (pref.node pref.len) [turn] :=
+      ⟨cutWalkMoveFromClauseEndpoint_valid (pref.terminal_mem positive), trivial⟩
+    obtain ⟨next, hlen, last, first, withinNext, covered⟩ :=
+      pref.exists_appendRouteVisit positive [turn] valid c tag backtrack admit within cover
+    exact ⟨next, Or.inr hlen, last, first, withinNext, covered⟩
+
+private theorem CutWalkReplayPrefix.exists_appendDualVisit
+    {i : ℕ} {allowed required : Finset GridClauseId}
+    (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len) {c : GridClauseId}
+    (tag : CutWalkVisitTag) (adjacent : gridClauseDualAdjacent (pref.lastStep positive) c)
+    (admit : tag = .fresh → c ∈ allowed)
+    (within : RecordsWithin pref allowed) (cover : CoversFresh pref required) :
+    ∃ next : CutWalkReplayPrefix i,
+      0 < next.len ∧ next.len ≤ pref.len + 2 ∧
+      (∀ hnext, next.lastStep hnext = c) ∧ FirstVisitPreserved pref next positive ∧
+      RecordsWithin next allowed ∧ CoversFresh next (cutAfterVisit tag c required) := by
+  obtain ⟨next, hlen, last, first, withinNext, covered⟩ :=
+    pref.exists_appendAdjacentVisit positive tag adjacent admit within cover
+  rcases hlen with hlen | hlen <;>
+    exact ⟨next, by omega, by omega, last, first, withinNext, covered⟩
+
+private theorem CutWalkReplayPrefix.exists_appendStarVisit
+    {i : ℕ} {allowed required : Finset GridClauseId}
+    (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len) {c : GridClauseId}
+    (tag : CutWalkVisitTag) (adjacent : gridClauseStarAdjacent (pref.lastStep positive) c)
+    (admit : tag = .fresh → c ∈ allowed)
+    (within : RecordsWithin pref allowed) (cover : CoversFresh pref required) :
+    ∃ next : CutWalkReplayPrefix i,
+      0 < next.len ∧ next.len ≤ pref.len + 4 ∧
+      (∀ hnext, next.lastStep hnext = c) ∧ FirstVisitPreserved pref next positive ∧
+      RecordsWithin next allowed ∧ CoversFresh next (cutAfterVisit tag c required) := by
+  obtain ⟨q, hq, moves, hsize, valid, arrives⟩ :=
+    exists_valid_cutWalkMoveListTarget_of_gridClauseStarAdjacent_endpoint
+      (pref.terminal_mem positive) adjacent
+  obtain ⟨next, hlen, last, first, withinNext, covered⟩ :=
+    pref.exists_appendRouteVisit positive moves valid c tag (arrives ▸ hq)
+      admit within cover
+  exact ⟨next, by omega, by omega, last, first, withinNext, covered⟩
+
+/-- Each link supplies its actual continuation prefix. Induction composes the
+first visit, evidence coverage and length bound through those continuations. -/
+private theorem CutWalkReplayPrefix.exists_appendVisitChain
+    {i : ℕ} {allowed required : Finset GridClauseId}
+    (link : GridClauseId → GridClauseId → Prop) (stepCost : ℕ)
+    (step :
+      ∀ (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len)
+        {c : GridClauseId} (tag : CutWalkVisitTag) {needed : Finset GridClauseId},
+        link (pref.lastStep positive) c → (tag = .fresh → c ∈ allowed) →
+        RecordsWithin pref allowed → CoversFresh pref needed →
+        ∃ next : CutWalkReplayPrefix i,
+          0 < next.len ∧ next.len ≤ pref.len + stepCost ∧
+          (∀ hnext, next.lastStep hnext = c) ∧ FirstVisitPreserved pref next positive ∧
+          RecordsWithin next allowed ∧ CoversFresh next (cutAfterVisit tag c needed))
+    (tail : List (GridClauseId × CutWalkVisitTag))
+    (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len)
+    (chain : List.IsChain link (pref.lastStep positive :: tail.map Prod.fst))
+    (admit : ∀ c, (c, .fresh) ∈ tail → c ∈ allowed)
+    (within : RecordsWithin pref allowed) (cover : CoversFresh pref required) :
+    ∃ next : CutWalkReplayPrefix i,
+      next.len ≤ pref.len + stepCost * tail.length ∧ FirstVisitPreserved pref next positive ∧
+      RecordsWithin next allowed ∧
+      ∀ x, x ∈ required ∨ (x, .fresh) ∈ tail →
+        ∃ k : Fin next.len, next.tag k = .fresh ∧ next.step k = x := by
+  induction tail generalizing pref required with
+  | nil =>
+    refine ⟨pref, by simp, fun _ => ⟨rfl, rfl⟩, within, ?_⟩
+    intro x hx
+    exact cover x (by simpa using hx)
+  | cons visit rest ih =>
+    rcases visit with ⟨c, tag⟩
+    have links := List.isChain_cons_cons.mp chain
+    obtain ⟨mid, hmid, hlen, last, first, withinNext, covered⟩ :=
+      step pref positive tag links.1
+        (by intro htag; subst tag; exact admit c List.mem_cons_self) within cover
+    have continues : List.IsChain link (mid.lastStep hmid :: rest.map Prod.fst) := by
+      rw [last hmid]
+      exact links.2
+    obtain ⟨next, size, start, scopedNext, coveredNext⟩ :=
+      ih mid hmid continues (fun x hx => admit x (List.mem_cons_of_mem _ hx)) withinNext covered
+    refine ⟨next, ?_, ?_, scopedNext, ?_⟩
+    · have bound := size.trans (Nat.add_le_add_right hlen (stepCost * rest.length))
+      simpa only [List.length_cons, Nat.mul_succ, Nat.add_assoc, Nat.add_comm,
+        Nat.add_left_comm] using bound
+    · intro hnext
+      exact ⟨(start hnext).1.trans (first hmid).1, (start hnext).2.trans (first hmid).2⟩
+    · intro x hx
+      apply coveredNext x
+      rcases hx with hx | hx
+      · exact Or.inl (mem_cutAfterVisit.2 (Or.inl hx))
+      · rcases List.mem_cons.mp hx with hx | hx
+        · exact Or.inl (mem_cutAfterVisit.2 (Or.inr hx))
+        · exact Or.inr hx
+
 theorem CutWalkReplayPrefix.exists_appendStarAdjacentFresh_cover_insert
     {i : ℕ} {s t : Finset GridClauseId}
     (pref : CutWalkReplayPrefix i) (hpos : 0 < pref.len)
@@ -15822,29 +15147,9 @@ theorem CutWalkReplayPrefix.exists_appendStarAdjacentFresh_cover_insert
                 ∃ k : Fin pref'.len,
                   pref'.tag k = CutWalkVisitTag.fresh ∧
                     pref'.step k = x) := by
-  rcases exists_valid_cutWalkMoveListTarget_of_gridClauseStarAdjacent_endpoint
-      (pref.terminal_mem hpos) hstar with
-    ⟨q, hq, moves, hmovesLen, hvalidMoves, htargetMoves⟩
-  rcases pref.exists_appendMoveListRevisit moves hpos hvalidMoves hmem hcover with
-    ⟨bridge, hbridgeLen, hbridgeNode, hfirstBridge, hmemBridge, hcoverBridge⟩
-  have hbridgePos : 0 < bridge.len := by omega
-  have hqBridge : bridge.node bridge.len ∈ gridClauseDualEndpoints c := by
-    simpa [hbridgeNode, htargetMoves] using hq
-  let next := bridge.appendTagged c CutWalkVisitTag.fresh hqBridge
-  refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [next]
-    omega
-  · intro hposNext
-    exact bridge.appendTagged_lastStep c CutWalkVisitTag.fresh hqBridge hposNext
-  · intro hposNext
-    have hstepNext : next.step ⟨0, hposNext⟩ = bridge.step ⟨0, hbridgePos⟩ :=
-      bridge.appendTagged_step_zero c CutWalkVisitTag.fresh hqBridge hbridgePos
-    have htagNext : next.tag ⟨0, hposNext⟩ = bridge.tag ⟨0, hbridgePos⟩ :=
-      bridge.appendTagged_tag_zero c CutWalkVisitTag.fresh hqBridge hbridgePos
-    rcases hfirstBridge hbridgePos with ⟨hstepBridge, htagBridge⟩
-    exact ⟨hstepNext.trans hstepBridge, htagNext.trans htagBridge⟩
-  · exact bridge.appendFresh_fresh_step_mem c hqBridge hc hmemBridge
-  · exact bridge.appendFresh_fresh_cover_insert c hqBridge hcoverBridge
+  obtain ⟨next, _, hsize, hlast, hfirst, within, covered⟩ :=
+    pref.exists_appendStarVisit hpos .fresh hstar (fun _ => hc) hmem hcover
+  exact ⟨next, hsize, hlast, hfirst, within, covered⟩
 
 theorem CutWalkReplayPrefix.exists_appendStarChain_fresh_cover
     {i : ℕ} {s t : Finset GridClauseId}
@@ -15873,59 +15178,18 @@ theorem CutWalkReplayPrefix.exists_appendStarChain_fresh_cover
               ∃ k : Fin pref'.len,
                 pref'.tag k = CutWalkVisitTag.fresh ∧
                   pref'.step k = x) := by
-  induction tail generalizing pref t with
-  | nil =>
-      refine ⟨pref, by simp, ?_, hmem, ?_⟩
-      · intro hpos'
-        constructor <;> rfl
-      · intro x hx
-        rcases hx with hx | hx
-        · exact hcover x hx
-        · simp at hx
-  | cons c rest ih =>
-      have hpair :
-          gridClauseStarAdjacent (pref.lastStep hpos) c ∧
-            List.IsChain gridClauseStarAdjacent (c :: rest) := by
-        simpa using (List.isChain_cons_cons.mp hchain)
-      have hc : c ∈ s := htailMem c (by simp)
-      have hrestMem : ∀ x ∈ rest, x ∈ s := by
-        intro x hx
-        exact htailMem x (by simp [hx])
-      rcases pref.exists_appendStarAdjacentFresh_cover_insert
-          hpos hpair.1 hc hmem hcover with
-        ⟨pref₁, hlen₁, hlast₁, hfirst₁, hmem₁, hcover₁⟩
-      have hpos₁ : 0 < pref₁.len := by
-        rcases hcover₁ c (by simp) with ⟨k, _htag, _hstep⟩
-        exact Nat.pos_iff_ne_zero.2 (by
-          intro hzero
-          exact Fin.elim0 (hzero ▸ k))
-      have hchain₁ :
-          List.IsChain gridClauseStarAdjacent (pref₁.lastStep hpos₁ :: rest) := by
-        simpa [hlast₁ hpos₁] using hpair.2
-      rcases ih (pref := pref₁) (t := insert c t) hpos₁
-          hchain₁ hrestMem hmem₁ hcover₁ with
-        ⟨pref₂, hlen₂, hfirst₂, hmem₂, hcover₂⟩
-      refine ⟨pref₂, ?_, ?_, hmem₂, ?_⟩
-      · calc
-          pref₂.len ≤ pref₁.len + 4 * rest.length := hlen₂
-          _ ≤ pref.len + 4 * (c :: rest).length := by
-            simp
-            omega
-      · intro hpos₂
-        rcases hfirst₂ hpos₂ with ⟨hstep₂, htag₂⟩
-        rcases hfirst₁ hpos₁ with ⟨hstep₁, htag₁⟩
-        exact ⟨hstep₂.trans hstep₁, htag₂.trans htag₁⟩
-      · intro x hx
-        apply hcover₂ x
-        rcases hx with hxT | hxTail
-        · left
-          exact Finset.mem_insert_of_mem hxT
-        · simp at hxTail
-          rcases hxTail with rfl | hxRest
-          · left
-            simp
-          · right
-            exact hxRest
+  let visits : List (GridClauseId × CutWalkVisitTag) := tail.map (fun c => (c, .fresh))
+  have links : List.IsChain gridClauseStarAdjacent (pref.lastStep hpos :: visits.map Prod.fst) := by
+    simpa [visits, List.map_map, Function.comp_def] using hchain
+  have admitted : ∀ c, (c, CutWalkVisitTag.fresh) ∈ visits → c ∈ s := by
+    intro c hc
+    exact htailMem c (by simpa [visits, List.mem_map] using hc)
+  have replay := CutWalkReplayPrefix.exists_appendVisitChain gridClauseStarAdjacent 4
+      (by
+        intro p hp c tag needed edge admit within cover
+        exact p.exists_appendStarVisit hp tag edge admit within cover)
+      visits pref hpos links admitted hmem hcover
+  simpa [visits, List.mem_map] using replay
 
 theorem CutWalkReplayPrefix.exists_appendAdjacent
     {i : ℕ} (pref : CutWalkReplayPrefix i) (hlen : 0 < pref.len)
@@ -15979,66 +15243,8 @@ theorem CutWalkReplayPrefix.exists_appendAdjacentFresh_cover_insert
                 ∃ k : Fin pref'.len,
                   pref'.tag k = CutWalkVisitTag.fresh ∧
                     pref'.step k = x) := by
-  rcases pref.terminal_source_or_backtrack_mem hlen hadj with hdirect | hback
-  · let next := pref.appendTagged c CutWalkVisitTag.fresh hdirect
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · left
-      rfl
-    · intro hpos
-      exact (pref.appendTagged_lastStep c CutWalkVisitTag.fresh hdirect hpos)
-    · intro hpos
-      exact ⟨pref.appendTagged_step_zero c CutWalkVisitTag.fresh hdirect hlen,
-        pref.appendTagged_tag_zero c CutWalkVisitTag.fresh hdirect hlen⟩
-    · exact pref.appendFresh_fresh_step_mem c hdirect hc hmem
-    · exact pref.appendFresh_fresh_cover_insert c hdirect hcover
-  · let back : CutWalkReplayPrefix i :=
-      pref.appendTagged (pref.lastStep hlen) CutWalkVisitTag.revisit
-        (pref.terminal_mem hlen)
-    have hbackNode : back.node back.len ∈ gridClauseDualEndpoints c := by
-      rw [CutWalkReplayPrefix.appendTagged_terminal_node]
-      exact hback
-    have hmemBack :
-        ∀ k : Fin back.len,
-          back.tag k = CutWalkVisitTag.fresh →
-            back.step k ∈ s :=
-      pref.appendRevisit_fresh_step_mem
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hmem
-    have hcoverBack :
-        ∀ x ∈ t,
-          ∃ k : Fin back.len,
-            back.tag k = CutWalkVisitTag.fresh ∧
-              back.step k = x :=
-      pref.appendRevisit_fresh_cover
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hcover
-    let next := back.appendTagged c CutWalkVisitTag.fresh hbackNode
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · right
-      simp [next, back]
-    · intro hpos
-      exact (back.appendTagged_lastStep c CutWalkVisitTag.fresh hbackNode hpos)
-    · intro hpos
-      have hbackPos : 0 < back.len := by simp [back]
-      have hstepBack :
-          back.step ⟨0, hbackPos⟩ = pref.step ⟨0, hlen⟩ :=
-        pref.appendTagged_step_zero
-          (pref.lastStep hlen) CutWalkVisitTag.revisit
-          (pref.terminal_mem hlen) hlen
-      have htagBack :
-          back.tag ⟨0, hbackPos⟩ = pref.tag ⟨0, hlen⟩ :=
-        pref.appendTagged_tag_zero
-          (pref.lastStep hlen) CutWalkVisitTag.revisit
-          (pref.terminal_mem hlen) hlen
-      constructor
-      · calc
-          next.step ⟨0, hpos⟩ = back.step ⟨0, hbackPos⟩ :=
-            back.appendTagged_step_zero c CutWalkVisitTag.fresh hbackNode hbackPos
-          _ = pref.step ⟨0, hlen⟩ := hstepBack
-      · calc
-          next.tag ⟨0, hpos⟩ = back.tag ⟨0, hbackPos⟩ :=
-            back.appendTagged_tag_zero c CutWalkVisitTag.fresh hbackNode hbackPos
-          _ = pref.tag ⟨0, hlen⟩ := htagBack
-    · exact back.appendFresh_fresh_step_mem c hbackNode hc hmemBack
-    · exact back.appendFresh_fresh_cover_insert c hbackNode hcoverBack
+  exact
+    pref.exists_appendAdjacentVisit hlen .fresh hadj (fun _ => hc) hmem hcover
 
 theorem CutWalkReplayPrefix.exists_appendAdjacentRevisit_cover
     {i : ℕ} {s t : Finset GridClauseId}
@@ -16067,248 +15273,8 @@ theorem CutWalkReplayPrefix.exists_appendAdjacentRevisit_cover
                 ∃ k : Fin pref'.len,
                   pref'.tag k = CutWalkVisitTag.fresh ∧
                     pref'.step k = x) := by
-  rcases pref.terminal_source_or_backtrack_mem hlen hadj with hdirect | hback
-  · let next := pref.appendTagged c CutWalkVisitTag.revisit hdirect
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · left
-      rfl
-    · intro hpos
-      exact (pref.appendTagged_lastStep c CutWalkVisitTag.revisit hdirect hpos)
-    · intro hpos
-      exact ⟨pref.appendTagged_step_zero c CutWalkVisitTag.revisit hdirect hlen,
-        pref.appendTagged_tag_zero c CutWalkVisitTag.revisit hdirect hlen⟩
-    · exact pref.appendRevisit_fresh_step_mem c hdirect hmem
-    · exact pref.appendRevisit_fresh_cover c hdirect hcover
-  · let back : CutWalkReplayPrefix i :=
-      pref.appendTagged (pref.lastStep hlen) CutWalkVisitTag.revisit
-        (pref.terminal_mem hlen)
-    have hbackNode : back.node back.len ∈ gridClauseDualEndpoints c := by
-      rw [CutWalkReplayPrefix.appendTagged_terminal_node]
-      exact hback
-    have hmemBack :
-        ∀ k : Fin back.len,
-          back.tag k = CutWalkVisitTag.fresh →
-            back.step k ∈ s :=
-      pref.appendRevisit_fresh_step_mem
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hmem
-    have hcoverBack :
-        ∀ x ∈ t,
-          ∃ k : Fin back.len,
-            back.tag k = CutWalkVisitTag.fresh ∧
-              back.step k = x :=
-      pref.appendRevisit_fresh_cover
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hcover
-    let next := back.appendTagged c CutWalkVisitTag.revisit hbackNode
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · right
-      simp [next, back]
-    · intro hpos
-      exact (back.appendTagged_lastStep c CutWalkVisitTag.revisit hbackNode hpos)
-    · intro hpos
-      have hbackPos : 0 < back.len := by simp [back]
-      have hstepBack :
-          back.step ⟨0, hbackPos⟩ = pref.step ⟨0, hlen⟩ :=
-        pref.appendTagged_step_zero
-          (pref.lastStep hlen) CutWalkVisitTag.revisit
-          (pref.terminal_mem hlen) hlen
-      have htagBack :
-          back.tag ⟨0, hbackPos⟩ = pref.tag ⟨0, hlen⟩ :=
-        pref.appendTagged_tag_zero
-          (pref.lastStep hlen) CutWalkVisitTag.revisit
-          (pref.terminal_mem hlen) hlen
-      constructor
-      · calc
-          next.step ⟨0, hpos⟩ = back.step ⟨0, hbackPos⟩ :=
-            back.appendTagged_step_zero c CutWalkVisitTag.revisit hbackNode hbackPos
-          _ = pref.step ⟨0, hlen⟩ := hstepBack
-      · calc
-          next.tag ⟨0, hpos⟩ = back.tag ⟨0, hbackPos⟩ :=
-            back.appendTagged_tag_zero c CutWalkVisitTag.revisit hbackNode hbackPos
-          _ = pref.tag ⟨0, hlen⟩ := htagBack
-    · exact back.appendRevisit_fresh_step_mem c hbackNode hmemBack
-    · exact back.appendRevisit_fresh_cover c hbackNode hcoverBack
-
-theorem CutWalkReplayPrefix.exists_appendAdjacent_fresh_cover_insert
-    {i : ℕ} {s t : Finset GridClauseId}
-    (pref : CutWalkReplayPrefix i) (hlen : 0 < pref.len)
-    {c : GridClauseId}
-    (hadj : gridClauseDualAdjacent (pref.lastStep hlen) c)
-    (hlast : pref.lastStep hlen ∈ s)
-    (hc : c ∈ s)
-    (hmem :
-      ∀ k : Fin pref.len,
-        pref.tag k = CutWalkVisitTag.fresh →
-          pref.step k ∈ s)
-    (hcover :
-      ∀ x ∈ t,
-        ∃ k : Fin pref.len,
-          pref.tag k = CutWalkVisitTag.fresh ∧
-            pref.step k = x) :
-    ∃ pref' : CutWalkReplayPrefix i,
-      (pref'.len = pref.len + 1 ∨ pref'.len = pref.len + 2) ∧
-        (∀ hpos : 0 < pref'.len, pref'.lastStep hpos = c) ∧
-          (∀ hpos : 0 < pref'.len,
-            pref'.step ⟨0, hpos⟩ = pref.step ⟨0, hlen⟩ ∧
-              pref'.tag ⟨0, hpos⟩ = pref.tag ⟨0, hlen⟩) ∧
-            (∀ k : Fin pref'.len,
-              pref'.tag k = CutWalkVisitTag.fresh →
-                pref'.step k ∈ s) ∧
-              (∀ x ∈ insert c t,
-                ∃ k : Fin pref'.len,
-                  pref'.tag k = CutWalkVisitTag.fresh ∧
-                    pref'.step k = x) := by
-  rcases pref.terminal_source_or_backtrack_mem hlen hadj with hdirect | hback
-  · let next := pref.appendDirect c hdirect
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · left
-      rfl
-    · intro hpos
-      exact (pref.appendDirect_lastStep c hdirect hpos)
-    · intro hpos
-      exact ⟨pref.appendDirect_step_zero c hdirect hlen,
-        pref.appendDirect_tag_zero c hdirect hlen⟩
-    · exact pref.appendDirect_fresh_step_mem c hdirect hc hmem
-    · exact pref.appendDirect_fresh_cover_insert c hdirect hcover
-  · let back : CutWalkReplayPrefix i :=
-      pref.appendDirect (pref.lastStep hlen) (pref.terminal_mem hlen)
-    have hbackNode : back.node back.len ∈ gridClauseDualEndpoints c := by
-      rw [CutWalkReplayPrefix.appendDirect_terminal_node]
-      exact hback
-    have hmemBack :
-        ∀ k : Fin back.len,
-          back.tag k = CutWalkVisitTag.fresh →
-            back.step k ∈ s :=
-      pref.appendDirect_fresh_step_mem
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hlast hmem
-    have hcoverBack :
-        ∀ x ∈ insert (pref.lastStep hlen) t,
-          ∃ k : Fin back.len,
-            back.tag k = CutWalkVisitTag.fresh ∧
-              back.step k = x :=
-      pref.appendDirect_fresh_cover_insert
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hcover
-    let next := back.appendDirect c hbackNode
-    have hcoverNext :
-        ∀ x ∈ insert c (insert (pref.lastStep hlen) t),
-          ∃ k : Fin next.len,
-            next.tag k = CutWalkVisitTag.fresh ∧
-              next.step k = x :=
-      back.appendDirect_fresh_cover_insert c hbackNode hcoverBack
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · right
-      simp [next, back]
-    · intro hpos
-      exact (back.appendDirect_lastStep c hbackNode hpos)
-    · intro hpos
-      have hbackPos : 0 < back.len := by simp [back]
-      have hstepBack :
-          back.step ⟨0, hbackPos⟩ = pref.step ⟨0, hlen⟩ :=
-        pref.appendDirect_step_zero
-          (pref.lastStep hlen) (pref.terminal_mem hlen) hlen
-      have htagBack :
-          back.tag ⟨0, hbackPos⟩ = pref.tag ⟨0, hlen⟩ :=
-        pref.appendDirect_tag_zero
-          (pref.lastStep hlen) (pref.terminal_mem hlen) hlen
-      constructor
-      · calc
-          next.step ⟨0, hpos⟩ = back.step ⟨0, hbackPos⟩ :=
-            back.appendDirect_step_zero c hbackNode hbackPos
-          _ = pref.step ⟨0, hlen⟩ := hstepBack
-      · calc
-          next.tag ⟨0, hpos⟩ = back.tag ⟨0, hbackPos⟩ :=
-            back.appendDirect_tag_zero c hbackNode hbackPos
-          _ = pref.tag ⟨0, hlen⟩ := htagBack
-    · exact back.appendDirect_fresh_step_mem c hbackNode hc hmemBack
-    · intro x hx
-      apply hcoverNext x
-      rw [Finset.mem_insert] at hx ⊢
-      rcases hx with rfl | hx
-      · exact Or.inl rfl
-      · exact Or.inr (Finset.mem_insert_of_mem hx)
-
-theorem CutWalkReplayPrefix.exists_appendChain_fresh_cover
-    {i : ℕ} {s t : Finset GridClauseId}
-    (tail : List GridClauseId)
-    (pref : CutWalkReplayPrefix i) (hlen : 0 < pref.len)
-    (hchain : List.IsChain gridClauseDualAdjacent (pref.lastStep hlen :: tail))
-    (hlast : pref.lastStep hlen ∈ s)
-    (htailMem : ∀ c ∈ tail, c ∈ s)
-    (hmem :
-      ∀ k : Fin pref.len,
-        pref.tag k = CutWalkVisitTag.fresh →
-          pref.step k ∈ s)
-    (hcover :
-      ∀ x ∈ t,
-        ∃ k : Fin pref.len,
-          pref.tag k = CutWalkVisitTag.fresh ∧
-            pref.step k = x) :
-    ∃ pref' : CutWalkReplayPrefix i,
-      pref'.len ≤ pref.len + 2 * tail.length ∧
-        (∀ hpos : 0 < pref'.len,
-          pref'.step ⟨0, hpos⟩ = pref.step ⟨0, hlen⟩ ∧
-            pref'.tag ⟨0, hpos⟩ = pref.tag ⟨0, hlen⟩) ∧
-          (∀ k : Fin pref'.len,
-            pref'.tag k = CutWalkVisitTag.fresh →
-              pref'.step k ∈ s) ∧
-            (∀ x, x ∈ t ∨ x ∈ tail →
-              ∃ k : Fin pref'.len,
-                pref'.tag k = CutWalkVisitTag.fresh ∧
-                  pref'.step k = x) := by
-  induction tail generalizing pref t with
-  | nil =>
-      refine ⟨pref, by simp, ?_, hmem, ?_⟩
-      · intro hpos
-        constructor <;> rfl
-      intro x hx
-      rcases hx with hx | hx
-      · exact hcover x hx
-      · simp at hx
-  | cons c rest ih =>
-      have hpair :
-          gridClauseDualAdjacent (pref.lastStep hlen) c ∧
-            List.IsChain gridClauseDualAdjacent (c :: rest) := by
-        simpa using (List.isChain_cons_cons.mp hchain)
-      have hc : c ∈ s := htailMem c (by simp)
-      have hrestMem : ∀ x ∈ rest, x ∈ s := by
-        intro x hx
-        exact htailMem x (by simp [hx])
-      rcases
-        pref.exists_appendAdjacent_fresh_cover_insert
-          hlen hpair.1 hlast hc hmem hcover with
-        ⟨pref₁, hlen₁eq, hlast₁, hfirst₁, hmem₁, hcover₁⟩
-      have hlen₁pos : 0 < pref₁.len := by
-        rcases hlen₁eq with hlenEq | hlenEq <;> omega
-      have hlast₁mem : pref₁.lastStep hlen₁pos ∈ s := by
-        simpa [hlast₁ hlen₁pos] using hc
-      have hchain₁ :
-          List.IsChain gridClauseDualAdjacent (pref₁.lastStep hlen₁pos :: rest) := by
-        simpa [hlast₁ hlen₁pos] using hpair.2
-      rcases ih (pref := pref₁) (t := insert c t) hlen₁pos
-          hchain₁ hlast₁mem hrestMem hmem₁ hcover₁ with
-        ⟨pref₂, hlen₂, hfirst₂, hmem₂, hcover₂⟩
-      refine ⟨pref₂, ?_, ?_, hmem₂, ?_⟩
-      · have hlen₁le : pref₁.len ≤ pref.len + 2 := by
-          rcases hlen₁eq with hlenEq | hlenEq <;> omega
-        calc
-          pref₂.len ≤ pref₁.len + 2 * rest.length := hlen₂
-          _ ≤ pref.len + 2 * (c :: rest).length := by
-            simp
-            omega
-      · intro hpos
-        rcases hfirst₂ hpos with ⟨hstep₂, htag₂⟩
-        rcases hfirst₁ hlen₁pos with ⟨hstep₁, htag₁⟩
-        exact ⟨hstep₂.trans hstep₁, htag₂.trans htag₁⟩
-      · intro x hx
-        apply hcover₂ x
-        rcases hx with hxT | hxTail
-        · left
-          exact Finset.mem_insert_of_mem hxT
-        · simp at hxTail
-          rcases hxTail with rfl | hxRest
-          · left
-            simp
-          · right
-            exact hxRest
+  simpa [cutAfterVisit] using
+    pref.exists_appendAdjacentVisit hlen .revisit hadj (by intro invalid; cases invalid) hmem hcover
 
 theorem CutWalkReplayPrefix.exists_appendTaggedChain_fresh_cover
     {i : ℕ} {s t : Finset GridClauseId}
@@ -16340,97 +15306,85 @@ theorem CutWalkReplayPrefix.exists_appendTaggedChain_fresh_cover
               ∃ k : Fin pref'.len,
                 pref'.tag k = CutWalkVisitTag.fresh ∧
                   pref'.step k = x) := by
-  induction tail generalizing pref t with
-  | nil =>
-      refine ⟨pref, by simp, ?_, hmem, ?_⟩
-      · intro hpos
-        constructor <;> rfl
-      intro x hx
-      rcases hx with hx | hx
-      · exact hcover x hx
-      · simp at hx
-  | cons head rest ih =>
-      rcases head with ⟨c, tag⟩
-      have hpair :
-          gridClauseDualAdjacent (pref.lastStep hlen) c ∧
-            List.IsChain gridClauseDualAdjacent (c :: rest.map Prod.fst) := by
-        simpa using (List.isChain_cons_cons.mp hchain)
-      have hrestFreshMem :
-          ∀ x, (x, CutWalkVisitTag.fresh) ∈ rest → x ∈ s := by
-        intro x hx
-        exact hfreshMem x (by simp [hx])
-      cases tag with
-      | fresh =>
-          have hc : c ∈ s := hfreshMem c (by simp)
-          rcases
-            pref.exists_appendAdjacentFresh_cover_insert
-              hlen hpair.1 hc hmem hcover with
-            ⟨pref₁, hlen₁eq, hlast₁, hfirst₁, hmem₁, hcover₁⟩
-          have hlen₁pos : 0 < pref₁.len := by
-            rcases hlen₁eq with hlenEq | hlenEq <;> omega
-          have hchain₁ :
-              List.IsChain gridClauseDualAdjacent
-                (pref₁.lastStep hlen₁pos :: rest.map Prod.fst) := by
-            simpa [hlast₁ hlen₁pos] using hpair.2
-          rcases ih (pref := pref₁) (t := insert c t) hlen₁pos
-              hchain₁ hrestFreshMem hmem₁ hcover₁ with
-            ⟨pref₂, hlen₂, hfirst₂, hmem₂, hcover₂⟩
-          refine ⟨pref₂, ?_, ?_, hmem₂, ?_⟩
-          · have hlen₁le : pref₁.len ≤ pref.len + 2 := by
-              rcases hlen₁eq with hlenEq | hlenEq <;> omega
-            calc
-              pref₂.len ≤ pref₁.len + 2 * rest.length := hlen₂
-              _ ≤ pref.len + 2 * ((c, CutWalkVisitTag.fresh) :: rest).length := by
-                simp
-                omega
-          · intro hpos
-            rcases hfirst₂ hpos with ⟨hstep₂, htag₂⟩
-            rcases hfirst₁ hlen₁pos with ⟨hstep₁, htag₁⟩
-            exact ⟨hstep₂.trans hstep₁, htag₂.trans htag₁⟩
-          · intro x hx
-            apply hcover₂ x
-            rcases hx with hxT | hxTail
-            · left
-              exact Finset.mem_insert_of_mem hxT
-            · simp at hxTail
-              rcases hxTail with hxc | hxRest
-              · left
-                simp [hxc]
-              · right
-                exact hxRest
-      | revisit =>
-          rcases
-            pref.exists_appendAdjacentRevisit_cover
-              hlen hpair.1 hmem hcover with
-            ⟨pref₁, hlen₁eq, hlast₁, hfirst₁, hmem₁, hcover₁⟩
-          have hlen₁pos : 0 < pref₁.len := by
-            rcases hlen₁eq with hlenEq | hlenEq <;> omega
-          have hchain₁ :
-              List.IsChain gridClauseDualAdjacent
-                (pref₁.lastStep hlen₁pos :: rest.map Prod.fst) := by
-            simpa [hlast₁ hlen₁pos] using hpair.2
-          rcases ih (pref := pref₁) (t := t) hlen₁pos
-              hchain₁ hrestFreshMem hmem₁ hcover₁ with
-            ⟨pref₂, hlen₂, hfirst₂, hmem₂, hcover₂⟩
-          refine ⟨pref₂, ?_, ?_, hmem₂, ?_⟩
-          · have hlen₁le : pref₁.len ≤ pref.len + 2 := by
-              rcases hlen₁eq with hlenEq | hlenEq <;> omega
-            calc
-              pref₂.len ≤ pref₁.len + 2 * rest.length := hlen₂
-              _ ≤ pref.len + 2 * ((c, CutWalkVisitTag.revisit) :: rest).length := by
-                simp
-                omega
-          · intro hpos
-            rcases hfirst₂ hpos with ⟨hstep₂, htag₂⟩
-            rcases hfirst₁ hlen₁pos with ⟨hstep₁, htag₁⟩
-            exact ⟨hstep₂.trans hstep₁, htag₂.trans htag₁⟩
-          · intro x hx
-            apply hcover₂ x
-            rcases hx with hxT | hxTail
-            · left
-              exact hxT
-            · right
-              simpa using hxTail
+  exact CutWalkReplayPrefix.exists_appendVisitChain gridClauseDualAdjacent 2
+      (by
+        intro p hp c tag needed edge admit within cover
+        exact p.exists_appendDualVisit hp tag edge admit within cover)
+      tail pref hlen hchain hfreshMem hmem hcover
+
+-- Keep the named premise available to existing callers. Revisit steps
+-- preserve the cut with the visit-tag rule.
+set_option linter.unusedVariables false in
+theorem CutWalkReplayPrefix.exists_appendAdjacent_fresh_cover_insert
+    {i : ℕ} {s t : Finset GridClauseId}
+    (pref : CutWalkReplayPrefix i) (hlen : 0 < pref.len)
+    {c : GridClauseId}
+    (hadj : gridClauseDualAdjacent (pref.lastStep hlen) c)
+    (hlast : pref.lastStep hlen ∈ s)
+    (hc : c ∈ s)
+    (hmem :
+      ∀ k : Fin pref.len,
+        pref.tag k = CutWalkVisitTag.fresh →
+          pref.step k ∈ s)
+    (hcover :
+      ∀ x ∈ t,
+        ∃ k : Fin pref.len,
+          pref.tag k = CutWalkVisitTag.fresh ∧
+            pref.step k = x) :
+    ∃ pref' : CutWalkReplayPrefix i,
+      (pref'.len = pref.len + 1 ∨ pref'.len = pref.len + 2) ∧
+        (∀ hpos : 0 < pref'.len, pref'.lastStep hpos = c) ∧
+          (∀ hpos : 0 < pref'.len,
+            pref'.step ⟨0, hpos⟩ = pref.step ⟨0, hlen⟩ ∧
+              pref'.tag ⟨0, hpos⟩ = pref.tag ⟨0, hlen⟩) ∧
+            (∀ k : Fin pref'.len,
+              pref'.tag k = CutWalkVisitTag.fresh →
+                pref'.step k ∈ s) ∧
+              (∀ x ∈ insert c t,
+                ∃ k : Fin pref'.len,
+                  pref'.tag k = CutWalkVisitTag.fresh ∧
+                    pref'.step k = x) := by
+  exact pref.exists_appendAdjacentFresh_cover_insert hlen hadj hc hmem hcover
+
+-- Keep the named premise available to existing callers. Revisit steps
+-- preserve the cut with the visit-tag rule.
+set_option linter.unusedVariables false in
+theorem CutWalkReplayPrefix.exists_appendChain_fresh_cover
+    {i : ℕ} {s t : Finset GridClauseId}
+    (tail : List GridClauseId)
+    (pref : CutWalkReplayPrefix i) (hlen : 0 < pref.len)
+    (hchain : List.IsChain gridClauseDualAdjacent (pref.lastStep hlen :: tail))
+    (hlast : pref.lastStep hlen ∈ s)
+    (htailMem : ∀ c ∈ tail, c ∈ s)
+    (hmem :
+      ∀ k : Fin pref.len,
+        pref.tag k = CutWalkVisitTag.fresh →
+          pref.step k ∈ s)
+    (hcover :
+      ∀ x ∈ t,
+        ∃ k : Fin pref.len,
+          pref.tag k = CutWalkVisitTag.fresh ∧
+            pref.step k = x) :
+    ∃ pref' : CutWalkReplayPrefix i,
+      pref'.len ≤ pref.len + 2 * tail.length ∧
+        (∀ hpos : 0 < pref'.len,
+          pref'.step ⟨0, hpos⟩ = pref.step ⟨0, hlen⟩ ∧
+            pref'.tag ⟨0, hpos⟩ = pref.tag ⟨0, hlen⟩) ∧
+          (∀ k : Fin pref'.len,
+            pref'.tag k = CutWalkVisitTag.fresh →
+              pref'.step k ∈ s) ∧
+            (∀ x, x ∈ t ∨ x ∈ tail →
+              ∃ k : Fin pref'.len,
+                pref'.tag k = CutWalkVisitTag.fresh ∧
+                  pref'.step k = x) := by
+  let visits : List (GridClauseId × CutWalkVisitTag) := tail.map (fun c => (c, .fresh))
+  have links : List.IsChain gridClauseDualAdjacent (pref.lastStep hlen :: visits.map Prod.fst) := by
+    simpa [visits, List.map_map, Function.comp_def] using hchain
+  have admitted : ∀ c, (c, CutWalkVisitTag.fresh) ∈ visits → c ∈ s := by
+    intro c hc
+    exact htailMem c (by simpa [visits, List.mem_map] using hc)
+  simpa [visits, List.mem_map] using
+    pref.exists_appendTaggedChain_fresh_cover visits hlen links admitted hmem hcover
 
 def cutWalkRootPrefix (i : ℕ) : CutWalkReplayPrefix i where
   len := 1
@@ -17039,85 +15993,6 @@ theorem exists_rooted_cutWalkCode_decode_eq_of_prefix
     (m := m) (i := i) (j := j) (s := s) (h0 := h0)
     trace hstep htag hmemTrace hcoverTrace
 
-theorem exists_rootedPrefix_of_clauseChain
-    {m i : ℕ} {s : Finset GridClauseId}
-    (tail : List GridClauseId)
-    (hlen : 1 + 2 * tail.length ≤ 2 * m)
-    (hchain : List.IsChain gridClauseDualAdjacent
-      (GridClauseId.horizontal i 0 :: tail))
-    (hroot : GridClauseId.horizontal i 0 ∈ s)
-    (htailMem : ∀ c ∈ tail, c ∈ s)
-    (hcover :
-      ∀ x ∈ s, x = GridClauseId.horizontal i 0 ∨ x ∈ tail) :
-    ∃ pref : CutWalkReplayPrefix i,
-      ∃ hpos : 0 < pref.len,
-        pref.len ≤ 2 * m ∧
-          pref.step ⟨0, hpos⟩ = GridClauseId.horizontal i 0 ∧
-            pref.tag ⟨0, hpos⟩ = CutWalkVisitTag.fresh ∧
-              (∀ k : Fin pref.len,
-                pref.tag k = CutWalkVisitTag.fresh →
-                  pref.step k ∈ s) ∧
-                (∀ x ∈ s,
-                  ∃ k : Fin pref.len,
-                    pref.tag k = CutWalkVisitTag.fresh ∧
-                      pref.step k = x) := by
-  let pref₀ := cutWalkRootPrefix i
-  have hpos₀ : 0 < pref₀.len := by
-    simp [pref₀]
-  have hchain₀ :
-      List.IsChain gridClauseDualAdjacent (pref₀.lastStep hpos₀ :: tail) := by
-    simpa [pref₀] using hchain
-  have hmem₀ :
-      ∀ k : Fin pref₀.len,
-        pref₀.tag k = CutWalkVisitTag.fresh →
-          pref₀.step k ∈ s := by
-    intro k _htag
-    simpa [pref₀, cutWalkRootPrefix] using hroot
-  have hcover₀ :
-      ∀ x ∈ ({GridClauseId.horizontal i 0} : Finset GridClauseId),
-        ∃ k : Fin pref₀.len,
-          pref₀.tag k = CutWalkVisitTag.fresh ∧
-            pref₀.step k = x := by
-    intro x hx
-    simp at hx
-    subst hx
-    exact ⟨⟨0, hpos₀⟩, by simp [pref₀, cutWalkRootPrefix],
-      by simp [pref₀, cutWalkRootPrefix]⟩
-  rcases
-    CutWalkReplayPrefix.exists_appendChain_fresh_cover
-      (i := i) (s := s)
-      (t := ({GridClauseId.horizontal i 0} : Finset GridClauseId))
-      tail pref₀ hpos₀ hchain₀ (by simpa [pref₀] using hroot)
-      htailMem hmem₀ hcover₀ with
-    ⟨pref, hprefLen, hfirst, hmem, hcoverPrefix⟩
-  have hprefLe : pref.len ≤ 2 * m := by
-    calc
-      pref.len ≤ pref₀.len + 2 * tail.length := hprefLen
-      _ ≤ 2 * m := by
-        simpa [pref₀] using hlen
-  have hrootCovered :
-      ∃ k : Fin pref.len,
-        pref.tag k = CutWalkVisitTag.fresh ∧
-          pref.step k = GridClauseId.horizontal i 0 :=
-    hcoverPrefix (GridClauseId.horizontal i 0) (Or.inl (by simp))
-  rcases hrootCovered with ⟨kroot, _htagRoot, _hstepRoot⟩
-  have hpos : 0 < pref.len := Nat.lt_of_le_of_lt (Nat.zero_le _) kroot.2
-  rcases hfirst hpos with ⟨hstepFirst, htagFirst⟩
-  have hstep0 :
-      pref.step ⟨0, hpos⟩ = GridClauseId.horizontal i 0 := by
-    simpa [pref₀, cutWalkRootPrefix] using hstepFirst
-  have htag0 :
-      pref.tag ⟨0, hpos⟩ = CutWalkVisitTag.fresh := by
-    simpa [pref₀, cutWalkRootPrefix] using htagFirst
-  refine ⟨pref, hpos, hprefLe, hstep0, htag0, hmem, ?_⟩
-  intro x hx
-  apply hcoverPrefix x
-  rcases hcover x hx with rfl | hxTail
-  · left
-    simp
-  · right
-    exact hxTail
-
 theorem exists_rootedPrefix_of_taggedClauseChain
     {m i : ℕ} {s : Finset GridClauseId}
     (tail : List (GridClauseId × CutWalkVisitTag))
@@ -17199,6 +16074,36 @@ theorem exists_rootedPrefix_of_taggedClauseChain
     simp
   · right
     exact hxTail
+
+theorem exists_rootedPrefix_of_clauseChain
+    {m i : ℕ} {s : Finset GridClauseId}
+    (tail : List GridClauseId)
+    (hlen : 1 + 2 * tail.length ≤ 2 * m)
+    (hchain : List.IsChain gridClauseDualAdjacent
+      (GridClauseId.horizontal i 0 :: tail))
+    (hroot : GridClauseId.horizontal i 0 ∈ s)
+    (htailMem : ∀ c ∈ tail, c ∈ s)
+    (hcover :
+      ∀ x ∈ s, x = GridClauseId.horizontal i 0 ∨ x ∈ tail) :
+    ∃ pref : CutWalkReplayPrefix i,
+      ∃ hpos : 0 < pref.len,
+        pref.len ≤ 2 * m ∧
+          pref.step ⟨0, hpos⟩ = GridClauseId.horizontal i 0 ∧
+            pref.tag ⟨0, hpos⟩ = CutWalkVisitTag.fresh ∧
+              (∀ k : Fin pref.len,
+                pref.tag k = CutWalkVisitTag.fresh →
+                  pref.step k ∈ s) ∧
+                (∀ x ∈ s,
+                  ∃ k : Fin pref.len,
+                    pref.tag k = CutWalkVisitTag.fresh ∧
+                      pref.step k = x) := by
+  let visits : List (GridClauseId × CutWalkVisitTag) := tail.map (fun c => (c, .fresh))
+  refine exists_rootedPrefix_of_taggedClauseChain visits (by simpa [visits] using hlen)
+    (by simpa [visits, List.map_map, Function.comp_def] using hchain) hroot ?_ ?_
+  · intro c member
+    exact htailMem c (by simpa [visits, List.mem_map] using member)
+  · intro c member
+    simpa [visits, List.mem_map] using hcover c member
 
 theorem exists_rooted_cutWalkCode_decode_eq_of_clauseChain
     {m i j : ℕ} {s : Finset GridClauseId} {h0 : 0 < 2 * m}
@@ -17631,7 +16536,7 @@ theorem cutWalkDecode_cutWalkEncode_of_exists {m i j : ℕ}
     (h : ∃ code : CutWalkCode m, cutWalkDecode m i j code = s.1) :
     cutWalkDecode m i j (cutWalkEncode (m := m) (i := i) (j := j) s) = s.1 := by
   unfold cutWalkEncode
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact Classical.choose_spec h
 
 theorem cutWalkEncode_injective_of_decode_exists {m i j : ℕ}
@@ -18556,7 +17461,7 @@ theorem RootedStarConnectedCutSet.subtype_starGraph_connected
     (SimpleGraph.fromEdgeSet (Sym2.fromRel hRsymm)).Connected := by
   intro R hRsymm
   let rootSub : {c // c ∈ s} := ⟨root, hstar.root_mem⟩
-  haveI : Nonempty {c // c ∈ s} := ⟨rootSub⟩
+  have : Nonempty {c // c ∈ s} := ⟨rootSub⟩
   have hrootReach :
       ∀ x : {c // c ∈ s},
         (SimpleGraph.fromEdgeSet (Sym2.fromRel hRsymm)).Reachable rootSub x := by
@@ -18803,7 +17708,7 @@ theorem cutSetStarGraph_connected_of_originConnected_stageCoConnected_cut_eq
   rcases visibleBoundarySeparatorEdges_nonempty_of_visibleOuterBoundary_nonempty
       hvisNonempty with
     ⟨rootEdge, hrootEdge⟩
-  haveI : Nonempty {c // c ∈ s} :=
+  have : Nonempty {c // c ∈ s} :=
     ⟨⟨gridAdjacentClauseId rootEdge.1 rootEdge.2,
       gridAdjacentClauseId_mem_cutSet_of_visibleBoundarySeparatorEdge
         hsEq hHull hrootEdge⟩⟩
@@ -19153,9 +18058,9 @@ theorem cutSetStarGraph_connected_of_visibleBoundaryChoiceStarGraph_connected
               (hull := hull) (s := s) hsEq hHull hab)
         _ _ hvisReach
     exact hcollapse hchain
-  haveI : Nonempty {p // p ∈ visibleOuterBoundary visibleStage hull} :=
+  have : Nonempty {p // p ∈ visibleOuterBoundary visibleStage hull} :=
     hvis.nonempty
-  haveI : Nonempty {c // c ∈ s} := Nonempty.map choice inferInstance
+  have : Nonempty {c // c ∈ s} := Nonempty.map choice inferInstance
   refine ⟨?_⟩
   intro a b
   rcases hcover a with ⟨pa, hpa⟩
@@ -19210,9 +18115,9 @@ theorem cutSetStarGraph_connected_of_visibleBoundaryStarGraph_connected_of_edge_
               q.1 ∈ gridClausePrimalEndpoints d.1 ∧
                 gridClauseStarAdjacent c.1 d.1) :
     (cutSetStarGraph s).Connected := by
-  haveI : Nonempty {p // p ∈ visibleOuterBoundary visibleStage hull} :=
+  have : Nonempty {p // p ∈ visibleOuterBoundary visibleStage hull} :=
     hvis.nonempty
-  haveI : Nonempty {c // c ∈ s} := by
+  have : Nonempty {c // c ∈ s} := by
     let p0 : {p // p ∈ visibleOuterBoundary visibleStage hull} :=
       Classical.choice inferInstance
     rcases hedge (p := p0) (q := p0) (gridNodeStarAdjacent_refl p0.1) with
@@ -19342,9 +18247,9 @@ theorem cutSetStarGraph_connected_of_visibleBoundaryStarGraph_connected_of_choic
           exact hstep (by simpa [visibleOuterBoundaryStarRel] using hab))
         _ _ hvisReach
     exact hcollapse hchain
-  haveI : Nonempty {p // p ∈ visibleOuterBoundary visibleStage hull} :=
+  have : Nonempty {p // p ∈ visibleOuterBoundary visibleStage hull} :=
     hvis.nonempty
-  haveI : Nonempty {c // c ∈ s} := Nonempty.map choice inferInstance
+  have : Nonempty {c // c ∈ s} := Nonempty.map choice inferInstance
   refine ⟨?_⟩
   intro a b
   rcases hcover a with ⟨pa, hpa⟩
@@ -19727,7 +18632,7 @@ theorem contourDecode_contourEncode_of_exists {κ m i j : ℕ}
     contourDecode κ m i j (contourEncode (κ := κ) (m := m) (i := i) (j := j) s) =
       s.1 := by
   unfold contourEncode
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact Classical.choose_spec h
 
 theorem contourEncode_injective_of_decode_exists {κ m i j : ℕ}
@@ -20202,17 +19107,26 @@ noncomputable def symmetricGridVerticalEdgePairWeight
   (classicalWeightedClause (gridVerticalClause i j) w).eval W *
     (classicalWeightedClause (gridVerticalReverseClause i j) w).eval W
 
+/-- A pair of opposing implications gives one factor for every pair of
+endpoint spins, with an extra factor exactly in the aligned case. -/
+private theorem opposing_implications_alignmentBonus
+    (w : ℝ) (a b : GridNode) (W : InfiniteWorld GridNode) :
+    (classicalWeightedClause ({Literal.neg a, Literal.pos b} : GroundClause GridNode) w).eval W *
+        (classicalWeightedClause ({Literal.pos a, Literal.neg b} : GroundClause GridNode) w).eval W =
+      ENNReal.ofReal (Real.exp w) *
+        (if W a = W b then ENNReal.ofReal (Real.exp w) else 1) := by
+  cases hA : W a <;> cases hB : W b <;>
+    simp [WeightedGroundClause.eval, classicalWeightedClause, GroundClause.holds, Literal.holds,
+      hA, hB]
+
 /-- Every symmetric horizontal edge contributes a base factor `exp(w)`, with an
 additional factor `exp(w)` exactly when the endpoint spins agree. -/
 theorem symmetricGridHorizontalEdgePairWeight_eq_alignmentBonus
     (w : ℝ) (i j : Nat) (W : InfiniteWorld GridNode) :
     symmetricGridHorizontalEdgePairWeight w i j W =
       ENNReal.ofReal (Real.exp w) *
-        (if W (i, j) = W (i + 1, j) then ENNReal.ofReal (Real.exp w) else 1) := by
-  cases hLeft : W (i, j) <;> cases hRight : W (i + 1, j) <;>
-    simp [symmetricGridHorizontalEdgePairWeight, WeightedGroundClause.eval,
-      classicalWeightedClause, gridHorizontalClause, gridHorizontalReverseClause,
-      GroundClause.holds, Literal.holds, hLeft, hRight]
+        (if W (i, j) = W (i + 1, j) then ENNReal.ofReal (Real.exp w) else 1) :=
+  opposing_implications_alignmentBonus w (i, j) (i + 1, j) W
 
 /-- Every symmetric vertical edge contributes a base factor `exp(w)`, with an
 additional factor `exp(w)` exactly when the endpoint spins agree. -/
@@ -20220,11 +19134,8 @@ theorem symmetricGridVerticalEdgePairWeight_eq_alignmentBonus
     (w : ℝ) (i j : Nat) (W : InfiniteWorld GridNode) :
     symmetricGridVerticalEdgePairWeight w i j W =
       ENNReal.ofReal (Real.exp w) *
-        (if W (i, j) = W (i, j + 1) then ENNReal.ofReal (Real.exp w) else 1) := by
-  cases hDown : W (i, j) <;> cases hUp : W (i, j + 1) <;>
-    simp [symmetricGridVerticalEdgePairWeight, WeightedGroundClause.eval,
-      classicalWeightedClause, gridVerticalClause, gridVerticalReverseClause,
-      GroundClause.holds, Literal.holds, hDown, hUp]
+        (if W (i, j) = W (i, j + 1) then ENNReal.ofReal (Real.exp w) else 1) :=
+  opposing_implications_alignmentBonus w (i, j) (i, j + 1) W
 
 theorem symmetricGridHorizontalEdgePairWeight_eq_of_eq
     (w : ℝ) (i j : Nat) (W : InfiniteWorld GridNode)
@@ -20278,6 +19189,34 @@ theorem symmetricGridVerticalEdgePairWeight_gain_of_eq_over_ne
   simp [symmetricGridVerticalEdgePairWeight_eq_of_eq, hEq,
     symmetricGridVerticalEdgePairWeight_eq_of_ne, hNe]
 
+/-- Membership in the flipped region determines which endpoint spins change.
+The endpoints agree afterward exactly when equal membership and prior agreement coincide. -/
+theorem patch_flipInsideLocalAssignment_aligned_iff
+    {Λ inside : Region GridNode} {hInsideΛ : inside ⊆ Λ}
+    (x : LocalAssignment GridNode Λ) (ξ : BoundaryCondition GridNode) (a b : GridNode) :
+    (patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ a =
+      patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ b) ↔
+      ((a ∈ inside ↔ b ∈ inside) ↔ (patch Λ x ξ a = patch Λ x ξ b)) := by
+  by_cases ha : a ∈ inside <;> by_cases hb : b ∈ inside
+  · rw [patch_flipInsideLocalAssignment_eq_not_of_mem x ξ ha,
+        patch_flipInsideLocalAssignment_eq_not_of_mem x ξ hb]
+    simp [ha, hb]
+  · rw [patch_flipInsideLocalAssignment_eq_not_of_mem x ξ ha,
+        patch_flipInsideLocalAssignment_eq_of_not_mem x ξ hb]
+    cases (patch Λ x ξ a) <;> cases (patch Λ x ξ b) <;> simp [ha, hb]
+  · rw [patch_flipInsideLocalAssignment_eq_of_not_mem x ξ ha,
+        patch_flipInsideLocalAssignment_eq_not_of_mem x ξ hb]
+    cases (patch Λ x ξ a) <;> cases (patch Λ x ξ b) <;> simp [ha, hb]
+  · rw [patch_flipInsideLocalAssignment_eq_of_not_mem x ξ ha,
+        patch_flipInsideLocalAssignment_eq_of_not_mem x ξ hb]
+    simp [ha, hb]
+
+private theorem mem_iff_mem_of_not_separated {inside : Region GridNode} {a b : GridNode}
+    (h : ¬ ((a ∈ inside ∧ b ∉ inside) ∨ (a ∉ inside ∧ b ∈ inside))) :
+    a ∈ inside ↔ b ∈ inside := by
+  exact ⟨fun ha => not_not.mp fun hb => h (Or.inl ⟨ha, hb⟩),
+    fun hb => not_not.mp fun ha => h (Or.inr ⟨ha, hb⟩)⟩
+
 theorem symmetricGridHorizontalEdgePairWeight_flipInside_gain_of_leftCut
     {Λ : Region GridNode} {inside : Region GridNode} {hInsideΛ : inside ⊆ Λ}
     (w : ℝ) (x : LocalAssignment GridNode Λ) (ξ : BoundaryCondition GridNode)
@@ -20290,27 +19229,13 @@ theorem symmetricGridHorizontalEdgePairWeight_flipInside_gain_of_leftCut
         (patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ) =
       ENNReal.ofReal (Real.exp w) *
         symmetricGridHorizontalEdgePairWeight w i j (patch Λ x ξ) := by
-  let W : InfiniteWorld GridNode := patch Λ x ξ
-  let W' : InfiniteWorld GridNode := patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ
-  have hLeftFlip : W' (i, j) = true := by
-    calc
-      W' (i, j) = !(W (i, j)) := by
-        simpa [W, W'] using
-          (patch_flipInsideLocalAssignment_eq_not_of_mem
-            (x := x) (ξ := ξ) (a := (i, j)) hLeftMem)
-      _ = true := by simp [W, hLeftFalse]
-  have hRightFlip : W' (i + 1, j) = true := by
-    calc
-      W' (i + 1, j) = W (i + 1, j) := by
-        simpa [W, W'] using
-          (patch_flipInsideLocalAssignment_eq_of_not_mem
-            (x := x) (ξ := ξ) (a := (i + 1, j)) hRightMem)
-      _ = true := by simp [W, hRightTrue]
-  have hEq : W' (i, j) = W' (i + 1, j) := hLeftFlip.trans hRightFlip.symm
-  have hNe : W (i, j) ≠ W (i + 1, j) := by
-    simp [W, hLeftFalse, hRightTrue]
-  simpa [W, W'] using
-    (symmetricGridHorizontalEdgePairWeight_gain_of_eq_over_ne w i j W W' hEq hNe)
+  have separated : ¬ ((i, j) ∈ inside ↔ (i + 1, j) ∈ inside) :=
+    fun h => hRightMem (h.mp hLeftMem)
+  have different : patch Λ x ξ (i, j) ≠ patch Λ x ξ (i + 1, j) := by
+    simp [hLeftFalse, hRightTrue]
+  have aligned := (patch_flipInsideLocalAssignment_aligned_iff
+      (hInsideΛ := hInsideΛ) x ξ (i, j) (i + 1, j)).mpr (by simp [separated, different])
+  exact symmetricGridHorizontalEdgePairWeight_gain_of_eq_over_ne w i j _ _ aligned different
 
 theorem symmetricGridHorizontalEdgePairWeight_flipInside_gain_of_rightCut
     {Λ : Region GridNode} {inside : Region GridNode} {hInsideΛ : inside ⊆ Λ}
@@ -20324,27 +19249,13 @@ theorem symmetricGridHorizontalEdgePairWeight_flipInside_gain_of_rightCut
         (patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ) =
       ENNReal.ofReal (Real.exp w) *
         symmetricGridHorizontalEdgePairWeight w i j (patch Λ x ξ) := by
-  let W : InfiniteWorld GridNode := patch Λ x ξ
-  let W' : InfiniteWorld GridNode := patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ
-  have hLeftFlip : W' (i, j) = true := by
-    calc
-      W' (i, j) = W (i, j) := by
-        simpa [W, W'] using
-          (patch_flipInsideLocalAssignment_eq_of_not_mem
-            (x := x) (ξ := ξ) (a := (i, j)) hLeftMem)
-      _ = true := by simp [W, hLeftTrue]
-  have hRightFlip : W' (i + 1, j) = true := by
-    calc
-      W' (i + 1, j) = !(W (i + 1, j)) := by
-        simpa [W, W'] using
-          (patch_flipInsideLocalAssignment_eq_not_of_mem
-            (x := x) (ξ := ξ) (a := (i + 1, j)) hRightMem)
-      _ = true := by simp [W, hRightFalse]
-  have hEq : W' (i, j) = W' (i + 1, j) := hLeftFlip.trans hRightFlip.symm
-  have hNe : W (i, j) ≠ W (i + 1, j) := by
-    simp [W, hLeftTrue, hRightFalse]
-  simpa [W, W'] using
-    (symmetricGridHorizontalEdgePairWeight_gain_of_eq_over_ne w i j W W' hEq hNe)
+  have separated : ¬ ((i, j) ∈ inside ↔ (i + 1, j) ∈ inside) :=
+    fun h => hLeftMem (h.mpr hRightMem)
+  have different : patch Λ x ξ (i, j) ≠ patch Λ x ξ (i + 1, j) := by
+    simp [hLeftTrue, hRightFalse]
+  have aligned := (patch_flipInsideLocalAssignment_aligned_iff
+      (hInsideΛ := hInsideΛ) x ξ (i, j) (i + 1, j)).mpr (by simp [separated, different])
+  exact symmetricGridHorizontalEdgePairWeight_gain_of_eq_over_ne w i j _ _ aligned different
 
 theorem symmetricGridVerticalEdgePairWeight_flipInside_gain_of_downCut
     {Λ : Region GridNode} {inside : Region GridNode} {hInsideΛ : inside ⊆ Λ}
@@ -20358,27 +19269,13 @@ theorem symmetricGridVerticalEdgePairWeight_flipInside_gain_of_downCut
         (patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ) =
       ENNReal.ofReal (Real.exp w) *
         symmetricGridVerticalEdgePairWeight w i j (patch Λ x ξ) := by
-  let W : InfiniteWorld GridNode := patch Λ x ξ
-  let W' : InfiniteWorld GridNode := patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ
-  have hDownFlip : W' (i, j) = true := by
-    calc
-      W' (i, j) = !(W (i, j)) := by
-        simpa [W, W'] using
-          (patch_flipInsideLocalAssignment_eq_not_of_mem
-            (x := x) (ξ := ξ) (a := (i, j)) hDownMem)
-      _ = true := by simp [W, hDownFalse]
-  have hUpFlip : W' (i, j + 1) = true := by
-    calc
-      W' (i, j + 1) = W (i, j + 1) := by
-        simpa [W, W'] using
-          (patch_flipInsideLocalAssignment_eq_of_not_mem
-            (x := x) (ξ := ξ) (a := (i, j + 1)) hUpMem)
-      _ = true := by simp [W, hUpTrue]
-  have hEq : W' (i, j) = W' (i, j + 1) := hDownFlip.trans hUpFlip.symm
-  have hNe : W (i, j) ≠ W (i, j + 1) := by
-    simp [W, hDownFalse, hUpTrue]
-  simpa [W, W'] using
-    (symmetricGridVerticalEdgePairWeight_gain_of_eq_over_ne w i j W W' hEq hNe)
+  have separated : ¬ ((i, j) ∈ inside ↔ (i, j + 1) ∈ inside) :=
+    fun h => hUpMem (h.mp hDownMem)
+  have different : patch Λ x ξ (i, j) ≠ patch Λ x ξ (i, j + 1) := by
+    simp [hDownFalse, hUpTrue]
+  have aligned := (patch_flipInsideLocalAssignment_aligned_iff
+      (hInsideΛ := hInsideΛ) x ξ (i, j) (i, j + 1)).mpr (by simp [separated, different])
+  exact symmetricGridVerticalEdgePairWeight_gain_of_eq_over_ne w i j _ _ aligned different
 
 theorem symmetricGridVerticalEdgePairWeight_flipInside_gain_of_upCut
     {Λ : Region GridNode} {inside : Region GridNode} {hInsideΛ : inside ⊆ Λ}
@@ -20392,27 +19289,13 @@ theorem symmetricGridVerticalEdgePairWeight_flipInside_gain_of_upCut
         (patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ) =
       ENNReal.ofReal (Real.exp w) *
         symmetricGridVerticalEdgePairWeight w i j (patch Λ x ξ) := by
-  let W : InfiniteWorld GridNode := patch Λ x ξ
-  let W' : InfiniteWorld GridNode := patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ
-  have hDownFlip : W' (i, j) = true := by
-    calc
-      W' (i, j) = W (i, j) := by
-        simpa [W, W'] using
-          (patch_flipInsideLocalAssignment_eq_of_not_mem
-            (x := x) (ξ := ξ) (a := (i, j)) hDownMem)
-      _ = true := by simp [W, hDownTrue]
-  have hUpFlip : W' (i, j + 1) = true := by
-    calc
-      W' (i, j + 1) = !(W (i, j + 1)) := by
-        simpa [W, W'] using
-          (patch_flipInsideLocalAssignment_eq_not_of_mem
-            (x := x) (ξ := ξ) (a := (i, j + 1)) hUpMem)
-      _ = true := by simp [W, hUpFalse]
-  have hEq : W' (i, j) = W' (i, j + 1) := hDownFlip.trans hUpFlip.symm
-  have hNe : W (i, j) ≠ W (i, j + 1) := by
-    simp [W, hDownTrue, hUpFalse]
-  simpa [W, W'] using
-    (symmetricGridVerticalEdgePairWeight_gain_of_eq_over_ne w i j W W' hEq hNe)
+  have separated : ¬ ((i, j) ∈ inside ↔ (i, j + 1) ∈ inside) :=
+    fun h => hDownMem (h.mpr hUpMem)
+  have different : patch Λ x ξ (i, j) ≠ patch Λ x ξ (i, j + 1) := by
+    simp [hDownTrue, hUpFalse]
+  have aligned := (patch_flipInsideLocalAssignment_aligned_iff
+      (hInsideΛ := hInsideΛ) x ξ (i, j) (i, j + 1)).mpr (by simp [separated, different])
+  exact symmetricGridVerticalEdgePairWeight_gain_of_eq_over_ne w i j _ _ aligned different
 
 theorem symmetricGridHorizontalEdgePairWeight_flipInside_eq_of_not_cut
     {Λ : Region GridNode} {inside : Region GridNode} {hInsideΛ : inside ⊆ Λ}
@@ -20422,61 +19305,14 @@ theorem symmetricGridHorizontalEdgePairWeight_flipInside_eq_of_not_cut
     symmetricGridHorizontalEdgePairWeight w i j
         (patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ) =
       symmetricGridHorizontalEdgePairWeight w i j (patch Λ x ξ) := by
-  let W : InfiniteWorld GridNode := patch Λ x ξ
-  let W' : InfiniteWorld GridNode := patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ
-  by_cases hLeftMem : (i, j) ∈ inside
-  · have hRightMem : (i + 1, j) ∈ inside := by
-      by_contra hRightMem
-      exact hnotcut (Or.inl ⟨hLeftMem, hRightMem⟩)
-    have hLeftFlip : W' (i, j) = !(W (i, j)) := by
-      simpa [W, W'] using
-        (patch_flipInsideLocalAssignment_eq_not_of_mem
-          (x := x) (ξ := ξ) (a := (i, j)) hLeftMem)
-    have hRightFlip : W' (i + 1, j) = !(W (i + 1, j)) := by
-      simpa [W, W'] using
-        (patch_flipInsideLocalAssignment_eq_not_of_mem
-          (x := x) (ξ := ξ) (a := (i + 1, j)) hRightMem)
-    by_cases hEq : W (i, j) = W (i + 1, j)
-    · have hEq' : W' (i, j) = W' (i + 1, j) := by
-        rw [hLeftFlip, hRightFlip]
-        simpa using congrArg Bool.not hEq
-      rw [symmetricGridHorizontalEdgePairWeight_eq_of_eq w i j W' hEq',
-        symmetricGridHorizontalEdgePairWeight_eq_of_eq w i j W hEq]
-    · have hNe' : W' (i, j) ≠ W' (i + 1, j) := by
-        intro hEq'
-        apply hEq
-        have : Bool.not (W (i, j)) = Bool.not (W (i + 1, j)) := by
-          calc
-            Bool.not (W (i, j)) = W' (i, j) := by
-              symm
-              exact hLeftFlip
-            _ = W' (i + 1, j) := hEq'
-            _ = Bool.not (W (i + 1, j)) := hRightFlip
-        simpa using congrArg Bool.not this
-      rw [symmetricGridHorizontalEdgePairWeight_eq_of_ne w i j W' hNe',
-        symmetricGridHorizontalEdgePairWeight_eq_of_ne w i j W hEq]
-  · have hRightMem : (i + 1, j) ∉ inside := by
-      by_contra hRightMem
-      exact hnotcut (Or.inr ⟨hLeftMem, hRightMem⟩)
-    have hLeftSame : W' (i, j) = W (i, j) := by
-      simpa [W, W'] using
-        (patch_flipInsideLocalAssignment_eq_of_not_mem
-          (x := x) (ξ := ξ) (a := (i, j)) hLeftMem)
-    have hRightSame : W' (i + 1, j) = W (i + 1, j) := by
-      simpa [W, W'] using
-        (patch_flipInsideLocalAssignment_eq_of_not_mem
-          (x := x) (ξ := ξ) (a := (i + 1, j)) hRightMem)
-    by_cases hEq : W (i, j) = W (i + 1, j)
-    · have hEq' : W' (i, j) = W' (i + 1, j) := by
-        rw [hLeftSame, hRightSame]
-        exact hEq
-      rw [symmetricGridHorizontalEdgePairWeight_eq_of_eq w i j W' hEq',
-        symmetricGridHorizontalEdgePairWeight_eq_of_eq w i j W hEq]
-    · have hNe' : W' (i, j) ≠ W' (i + 1, j) := by
-        rw [hLeftSame, hRightSame]
-        exact hEq
-      rw [symmetricGridHorizontalEdgePairWeight_eq_of_ne w i j W' hNe',
-        symmetricGridHorizontalEdgePairWeight_eq_of_ne w i j W hEq]
+  have sameSide : (i, j) ∈ inside ↔ (i + 1, j) ∈ inside :=
+    mem_iff_mem_of_not_separated hnotcut
+  have aligned : (patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ (i, j) =
+      patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ (i + 1, j)) ↔
+      (patch Λ x ξ (i, j) = patch Λ x ξ (i + 1, j)) := by
+    simpa [sameSide] using
+      patch_flipInsideLocalAssignment_aligned_iff (hInsideΛ := hInsideΛ) x ξ (i, j) (i + 1, j)
+  simp only [symmetricGridHorizontalEdgePairWeight_eq_alignmentBonus, aligned]
 
 theorem symmetricGridVerticalEdgePairWeight_flipInside_eq_of_not_cut
     {Λ : Region GridNode} {inside : Region GridNode} {hInsideΛ : inside ⊆ Λ}
@@ -20486,61 +19322,14 @@ theorem symmetricGridVerticalEdgePairWeight_flipInside_eq_of_not_cut
     symmetricGridVerticalEdgePairWeight w i j
         (patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ) =
       symmetricGridVerticalEdgePairWeight w i j (patch Λ x ξ) := by
-  let W : InfiniteWorld GridNode := patch Λ x ξ
-  let W' : InfiniteWorld GridNode := patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ
-  by_cases hDownMem : (i, j) ∈ inside
-  · have hUpMem : (i, j + 1) ∈ inside := by
-      by_contra hUpMem
-      exact hnotcut (Or.inl ⟨hDownMem, hUpMem⟩)
-    have hDownFlip : W' (i, j) = !(W (i, j)) := by
-      simpa [W, W'] using
-        (patch_flipInsideLocalAssignment_eq_not_of_mem
-          (x := x) (ξ := ξ) (a := (i, j)) hDownMem)
-    have hUpFlip : W' (i, j + 1) = !(W (i, j + 1)) := by
-      simpa [W, W'] using
-        (patch_flipInsideLocalAssignment_eq_not_of_mem
-          (x := x) (ξ := ξ) (a := (i, j + 1)) hUpMem)
-    by_cases hEq : W (i, j) = W (i, j + 1)
-    · have hEq' : W' (i, j) = W' (i, j + 1) := by
-        rw [hDownFlip, hUpFlip]
-        simpa using congrArg Bool.not hEq
-      rw [symmetricGridVerticalEdgePairWeight_eq_of_eq w i j W' hEq',
-        symmetricGridVerticalEdgePairWeight_eq_of_eq w i j W hEq]
-    · have hNe' : W' (i, j) ≠ W' (i, j + 1) := by
-        intro hEq'
-        apply hEq
-        have : Bool.not (W (i, j)) = Bool.not (W (i, j + 1)) := by
-          calc
-            Bool.not (W (i, j)) = W' (i, j) := by
-              symm
-              exact hDownFlip
-            _ = W' (i, j + 1) := hEq'
-            _ = Bool.not (W (i, j + 1)) := hUpFlip
-        simpa using congrArg Bool.not this
-      rw [symmetricGridVerticalEdgePairWeight_eq_of_ne w i j W' hNe',
-        symmetricGridVerticalEdgePairWeight_eq_of_ne w i j W hEq]
-  · have hUpMem : (i, j + 1) ∉ inside := by
-      by_contra hUpMem
-      exact hnotcut (Or.inr ⟨hDownMem, hUpMem⟩)
-    have hDownSame : W' (i, j) = W (i, j) := by
-      simpa [W, W'] using
-        (patch_flipInsideLocalAssignment_eq_of_not_mem
-          (x := x) (ξ := ξ) (a := (i, j)) hDownMem)
-    have hUpSame : W' (i, j + 1) = W (i, j + 1) := by
-      simpa [W, W'] using
-        (patch_flipInsideLocalAssignment_eq_of_not_mem
-          (x := x) (ξ := ξ) (a := (i, j + 1)) hUpMem)
-    by_cases hEq : W (i, j) = W (i, j + 1)
-    · have hEq' : W' (i, j) = W' (i, j + 1) := by
-        rw [hDownSame, hUpSame]
-        exact hEq
-      rw [symmetricGridVerticalEdgePairWeight_eq_of_eq w i j W' hEq',
-        symmetricGridVerticalEdgePairWeight_eq_of_eq w i j W hEq]
-    · have hNe' : W' (i, j) ≠ W' (i, j + 1) := by
-        rw [hDownSame, hUpSame]
-        exact hEq
-      rw [symmetricGridVerticalEdgePairWeight_eq_of_ne w i j W' hNe',
-        symmetricGridVerticalEdgePairWeight_eq_of_ne w i j W hEq]
+  have sameSide : (i, j) ∈ inside ↔ (i, j + 1) ∈ inside :=
+    mem_iff_mem_of_not_separated hnotcut
+  have aligned : (patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ (i, j) =
+      patch Λ (flipInsideLocalAssignment inside hInsideΛ x) ξ (i, j + 1)) ↔
+      (patch Λ x ξ (i, j) = patch Λ x ξ (i, j + 1)) := by
+    simpa [sameSide] using
+      patch_flipInsideLocalAssignment_aligned_iff (hInsideΛ := hInsideΛ) x ξ (i, j) (i, j + 1)
+  simp only [symmetricGridVerticalEdgePairWeight_eq_alignmentBonus, aligned]
 
 /-- Underlying clause attached to a symmetric grid clause id. -/
 def symmetricGridClause : SymmetricGridClauseId → GroundClause GridNode
@@ -20771,7 +19560,6 @@ theorem symmetricGridBaseClauseWeight_flipInside_gain_of_condition
             (w := w) (x := x) (ξ := ξ) i j
             hDownMem hUpMem hDownTrue hUpFalse)
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem symmetricGridExpansion_prod_clauseEval_eq_baseClauseWeight
     (w : ℝ) (j : GridClauseId) (W : InfiniteWorld GridNode) :
     ∏ k ∈ symmetricGridExpansion j,
@@ -20783,7 +19571,7 @@ theorem symmetricGridExpansion_prod_clauseEval_eq_baseClauseWeight
       ClassicalInfiniteGroundMLNSpec.toStrictlyPositiveInfiniteGroundMLNSpec,
       symmetricGridClause, symmetricGridHorizontalEdgePairWeight,
       symmetricGridVerticalEdgePairWeight, classicalWeightedClause,
-      WeightedGroundClause.eval, Real.exp_zero]
+      WeightedGroundClause.eval, Real.exp_zero] <;> rfl
 
 theorem symmetricGridZeroField_finiteVolumeWeight_eq_prod_baseClauseWeight
     (w : ℝ) (Λ : Region GridNode) (x : LocalAssignment GridNode Λ)
@@ -21309,6 +20097,34 @@ theorem symmetricGridZeroField_flipGainAssignmentFinset_finiteVolumeWorldMeasure
     _ = 1 := by
           exact ENNReal.mul_inv_cancel hZ htop
 
+private theorem mul_cutFactor_le_one_of_subset_gain
+    (w : ℝ) {Λ : Region GridNode} (inside : Region GridNode) (hInside : inside ⊆ Λ)
+    (ξ : BoundaryCondition GridNode) (event : Set (LocalAssignment GridNode Λ))
+    (h : event ⊆ ↑(symmetricGridFlipGainAssignmentFinset inside hInside ξ)) :
+    (ENNReal.ofReal (Real.exp w)) ^
+        ((gridRegionSupport Λ).filter (gridBaseClauseCutsRegion inside)).card *
+      finiteVolumeWorldMeasure
+        (symmetricGridZeroFieldStrictSpec w).toInfiniteGroundMLNSpec Λ ξ
+        (Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumePartition_ne_zero
+          (symmetricGridZeroFieldStrictSpec w) Λ ξ)
+        (MeasureTheory.cylinder Λ event) ≤ 1 := by
+  have hsubset : MeasureTheory.cylinder (α := fun _ => Bool) Λ event ⊆
+      MeasureTheory.cylinder (α := fun _ => Bool) Λ
+        (↑(symmetricGridFlipGainAssignmentFinset inside hInside ξ)) := by
+    intro ω hω
+    exact (MeasureTheory.mem_cylinder _ _ _).2 (h ((MeasureTheory.mem_cylinder _ _ _).1 hω))
+  exact (mul_le_mul_of_nonneg_left (measure_mono hsubset) zero_le).trans
+    (symmetricGridZeroField_flipGainAssignmentFinset_finiteVolumeWorldMeasure_mul_cutFactor_le_one
+      w inside hInside ξ)
+
+private theorem le_inv_exp_pow_of_mul_le_one (w : ℝ) (cut : ℕ) {mass : ENNReal}
+    (h : (ENNReal.ofReal (Real.exp w)) ^ cut * mass ≤ 1) :
+    mass ≤ ((ENNReal.ofReal (Real.exp w)) ^ cut)⁻¹ := by
+  have nonzero : (ENNReal.ofReal (Real.exp w)) ^ cut ≠ 0 := by simp [Real.exp_pos]
+  have finite : (ENNReal.ofReal (Real.exp w)) ^ cut ≠ ⊤ :=
+    ENNReal.pow_ne_top ENNReal.coe_ne_top
+  simpa only [mul_one] using (ENNReal.mul_le_iff_le_inv nonzero finite).1 h
+
 /-- The explicit generic separator event for an inside region also pays the
 reciprocal cut-factor penalty, since it lies inside the already-controlled
 gain class. -/
@@ -21324,72 +20140,10 @@ theorem falseInsideTrueCutBoundaryRegion_finiteVolumeWorldMeasure_mul_cutFactor_
         (MeasureTheory.cylinder Λ
           (((falseInsideTrueCutBoundaryRegionFinset inside hInsideΛ ξ :
               Finset (LocalAssignment GridNode Λ)) :
-            Set (LocalAssignment GridNode Λ)))) ≤ 1 := by
-  classical
-  let M := symmetricGridZeroFieldStrictSpec w
-  let Minf := M.toInfiniteGroundMLNSpec
-  let hZ :
-      Minf.finiteVolumePartition Λ ξ ≠ 0 :=
-    Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumePartition_ne_zero
-      M Λ ξ
-  let A := symmetricGridFlipGainAssignmentFinset inside hInsideΛ ξ
-  let B := falseInsideTrueCutBoundaryRegionFinset inside hInsideΛ ξ
-  have hsubset :
-      (((B : Finset (LocalAssignment GridNode Λ)) :
-          Set (LocalAssignment GridNode Λ))) ⊆
-        (((A : Finset (LocalAssignment GridNode Λ)) :
-          Set (LocalAssignment GridNode Λ))) := by
-    intro x hx
-    exact falseInsideTrueCutBoundaryRegionFinset_subset_flipGainAssignmentFinset
-      inside hInsideΛ ξ hx
-  have hAmeas :
-      MeasurableSet (((A : Finset (LocalAssignment GridNode Λ)) :
-        Set (LocalAssignment GridNode Λ))) :=
-    A.finite_toSet.measurableSet
-  have hBmeas :
-      MeasurableSet (((B : Finset (LocalAssignment GridNode Λ)) :
-        Set (LocalAssignment GridNode Λ))) :=
-    B.finite_toSet.measurableSet
-  have hmono :
-      finiteVolumeWorldMeasure
-          Minf Λ ξ hZ
-          (MeasureTheory.cylinder Λ
-            (((B : Finset (LocalAssignment GridNode Λ)) :
-              Set (LocalAssignment GridNode Λ)))) ≤
-        finiteVolumeWorldMeasure
-          Minf Λ ξ hZ
-          (MeasureTheory.cylinder Λ
-            (((A : Finset (LocalAssignment GridNode Λ)) :
-              Set (LocalAssignment GridNode Λ)))) := by
-    rw [finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := ξ) (hZ := hZ)
-      (S := (((B : Finset (LocalAssignment GridNode Λ)) :
-        Set (LocalAssignment GridNode Λ)))) hBmeas]
-    rw [finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := ξ) (hZ := hZ)
-      (S := (((A : Finset (LocalAssignment GridNode Λ)) :
-        Set (LocalAssignment GridNode Λ)))) hAmeas]
-    exact MeasureTheory.measure_mono hsubset
-  calc
-    (ENNReal.ofReal (Real.exp w)) ^
-        ((gridRegionSupport Λ).filter (gridBaseClauseCutsRegion inside)).card *
-      finiteVolumeWorldMeasure
-        Minf Λ ξ hZ
-        (MeasureTheory.cylinder Λ
-          (((B : Finset (LocalAssignment GridNode Λ)) :
-            Set (LocalAssignment GridNode Λ)))) ≤
-      (ENNReal.ofReal (Real.exp w)) ^
-          ((gridRegionSupport Λ).filter (gridBaseClauseCutsRegion inside)).card *
-        finiteVolumeWorldMeasure
-          Minf Λ ξ hZ
-          (MeasureTheory.cylinder Λ
-            (((A : Finset (LocalAssignment GridNode Λ)) :
-              Set (LocalAssignment GridNode Λ)))) := by
-          exact mul_le_mul_of_nonneg_left hmono (by exact zero_le)
-    _ ≤ 1 := by
-          simpa [A] using
-            (symmetricGridZeroField_flipGainAssignmentFinset_finiteVolumeWorldMeasure_mul_cutFactor_le_one
-              (w := w) (Λ := Λ) inside hInsideΛ ξ)
+            Set (LocalAssignment GridNode Λ)))) ≤ 1 :=
+  mul_cutFactor_le_one_of_subset_gain w inside hInsideΛ ξ _
+    (fun _ h => falseInsideTrueCutBoundaryRegionFinset_subset_flipGainAssignmentFinset
+      inside hInsideΛ ξ h)
 
 /-- The plus-boundary finite-volume world measure on the stage-`n` box. -/
 noncomputable def symmetricGridZeroFieldPlusStageWorldMeasure
@@ -21413,6 +20167,36 @@ noncomputable def symmetricGridZeroFieldPlusStageAssignmentMeasure
       M (gridExhaustion.region n) gridPlusBoundary
   (finiteVolumeAssignmentPMF Minf (gridExhaustion.region n) gridPlusBoundary hZ).toMeasure
 
+private theorem plusStageWorldMeasure_cylinder (w : ℝ) (n : ℕ)
+    (event : Set (LocalAssignment GridNode (gridExhaustion.region n))) :
+    symmetricGridZeroFieldPlusStageWorldMeasure w n
+        (MeasureTheory.cylinder (gridExhaustion.region n) event) =
+      symmetricGridZeroFieldPlusStageAssignmentMeasure w n event := by
+  classical
+  exact finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
+    _ _ _ _ event event.toFinite.measurableSet
+
+private theorem originSpinDownWorldMeasure_le_sum_of_cover {ι : Type*}
+    (w : ℝ) (n : ℕ) (indices : Finset ι)
+    (events : ι → Set (LocalAssignment GridNode (gridExhaustion.region n)))
+    (hcover : originSpinDownAssignmentEvent n ⊆ ⋃ i ∈ indices, events i) :
+    symmetricGridZeroFieldPlusStageWorldMeasure w n (originSpinDownWorldEvent n) ≤
+      ∑ i ∈ indices, symmetricGridZeroFieldPlusStageWorldMeasure w n
+        (MeasureTheory.cylinder (gridExhaustion.region n) (events i)) := by
+  rw [originSpinDownWorldEvent, localQueryEvent_eq_cylinder]
+  have hsubset :
+      MeasureTheory.cylinder (α := fun _ => Bool) (gridExhaustion.region n)
+          (originSpinDownAssignmentEvent n) ⊆
+        ⋃ i ∈ indices, MeasureTheory.cylinder (α := fun _ => Bool)
+          (gridExhaustion.region n) (events i) := by
+    intro ω hω
+    have hx := (MeasureTheory.mem_cylinder _ _ _).1 hω
+    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hcover hx)
+    obtain ⟨member, witnessed⟩ := Set.mem_iUnion.mp hi
+    exact Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨member,
+      (MeasureTheory.mem_cylinder _ _ _).2 witnessed⟩⟩
+  exact (measure_mono hsubset).trans (measure_biUnion_finset_le indices _)
+
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_originContainingSubregions
     (w : ℝ) (n : ℕ) :
     symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -21420,88 +20204,9 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_or
       Finset.sum (originContainingSubregions n) (fun inside =>
         symmetricGridZeroFieldPlusStageWorldMeasure w n
           (originContainingSubregionWorldEvent n gridPlusBoundary inside)) := by
-  classical
-  let M := symmetricGridZeroFieldStrictSpec w
-  let Minf := M.toInfiniteGroundMLNSpec
-  let Λ := gridExhaustion.region n
-  let hZ :
-      InfiniteGroundMLNSpec.finiteVolumePartition Minf Λ gridPlusBoundary ≠ 0 :=
-    Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumePartition_ne_zero
-      M Λ gridPlusBoundary
-  let qFalse := gridOriginSpinLocalQueryInRegion Λ (gridOrigin_mem_gridExhaustion_region n) false
-  let Sfalse : Set (LocalAssignment GridNode Λ) := originSpinDownAssignmentEvent n
-  have hSfalse_meas : MeasurableSet Sfalse := by
-    exact measurableSet_localConstraintSet Λ qFalse
-  have hsubset :
-      Sfalse ⊆ ⋃ inside, if inside ∈ originContainingSubregions n then
-          originContainingSubregionAssignmentEvent n gridPlusBoundary inside else ∅ :=
+  refine originSpinDownWorldMeasure_le_sum_of_cover w n _ (originContainingSubregionAssignmentEvent n gridPlusBoundary) ?_
+  simpa only [Set.iUnion_ite, Set.iUnion_empty, Set.union_empty, originSpinDownAssignmentEvent] using
     originSpinDownAssignmentEvent_subset_iUnion_originContainingSubregions n
-  have hleft :
-      symmetricGridZeroFieldPlusStageWorldMeasure w n (originSpinDownWorldEvent n) =
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n Sfalse := by
-    rw [originSpinDownWorldEvent, localQueryEvent_eq_cylinder]
-    change finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-        (MeasureTheory.cylinder Λ Sfalse) =
-      (finiteVolumeAssignmentPMF Minf Λ gridPlusBoundary hZ).toMeasure Sfalse
-    exact finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ) (S := Sfalse) hSfalse_meas
-  rw [hleft]
-  have hmono :
-      symmetricGridZeroFieldPlusStageAssignmentMeasure w n Sfalse ≤
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-          (⋃ inside, if inside ∈ originContainingSubregions n then
-            originContainingSubregionAssignmentEvent n gridPlusBoundary inside else ∅) := by
-    exact MeasureTheory.measure_mono hsubset
-  have hterm :
-      ∀ inside,
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originContainingSubregionAssignmentEvent n gridPlusBoundary inside) =
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originContainingSubregionWorldEvent n gridPlusBoundary inside) := by
-    intro inside
-    change
-      (finiteVolumeAssignmentPMF Minf Λ gridPlusBoundary hZ).toMeasure
-          (originContainingSubregionAssignmentEvent n gridPlusBoundary inside) =
-        finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-          (MeasureTheory.cylinder Λ
-            (originContainingSubregionAssignmentEvent n gridPlusBoundary inside))
-    have hmeas :
-        MeasurableSet (originContainingSubregionAssignmentEvent n gridPlusBoundary inside) := by
-      by_cases hInside : inside ⊆ gridExhaustion.region n
-      · rw [originContainingSubregionAssignmentEvent]
-        simpa [hInside] using
-          ((((Finset.univ : Finset (LocalAssignment GridNode Λ)).filter
-              (fun x => FalseInsideTrueCutBoundaryRegion inside hInside x gridPlusBoundary))).finite_toSet.measurableSet)
-      · rw [originContainingSubregionAssignmentEvent]
-        simp [hInside]
-    exact (finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ)
-      (S := originContainingSubregionAssignmentEvent n gridPlusBoundary inside) hmeas).symm
-  have hsum :
-      Finset.sum (originContainingSubregions n) (fun inside =>
-          symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originContainingSubregionAssignmentEvent n gridPlusBoundary inside)) =
-        Finset.sum (originContainingSubregions n) (fun inside =>
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originContainingSubregionWorldEvent n gridPlusBoundary inside)) := by
-    refine Finset.sum_congr rfl ?_
-    intro inside hinside
-    exact hterm inside
-  calc
-    symmetricGridZeroFieldPlusStageAssignmentMeasure w n Sfalse ≤
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-          (⋃ inside, if inside ∈ originContainingSubregions n then
-            originContainingSubregionAssignmentEvent n gridPlusBoundary inside else ∅) := hmono
-    _ ≤ Finset.sum (originContainingSubregions n) (fun inside =>
-          symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originContainingSubregionAssignmentEvent n gridPlusBoundary inside)) :=
-        measure_iUnion_finset_le_sum
-          (symmetricGridZeroFieldPlusStageAssignmentMeasure w n)
-          (originContainingSubregions n)
-          (fun inside => originContainingSubregionAssignmentEvent n gridPlusBoundary inside)
-    _ = Finset.sum (originContainingSubregions n) (fun inside =>
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originContainingSubregionWorldEvent n gridPlusBoundary inside)) := hsum
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_originConnectedContainingSubregions
     (w : ℝ) (n : ℕ) :
@@ -21510,88 +20215,9 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_or
       Finset.sum (originConnectedContainingSubregions n) (fun inside =>
         symmetricGridZeroFieldPlusStageWorldMeasure w n
           (originContainingSubregionWorldEvent n gridPlusBoundary inside)) := by
-  classical
-  let M := symmetricGridZeroFieldStrictSpec w
-  let Minf := M.toInfiniteGroundMLNSpec
-  let Λ := gridExhaustion.region n
-  let hZ :
-      InfiniteGroundMLNSpec.finiteVolumePartition Minf Λ gridPlusBoundary ≠ 0 :=
-    Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumePartition_ne_zero
-      M Λ gridPlusBoundary
-  let qFalse := gridOriginSpinLocalQueryInRegion Λ (gridOrigin_mem_gridExhaustion_region n) false
-  let Sfalse : Set (LocalAssignment GridNode Λ) := originSpinDownAssignmentEvent n
-  have hSfalse_meas : MeasurableSet Sfalse := by
-    exact measurableSet_localConstraintSet Λ qFalse
-  have hsubset :
-      Sfalse ⊆ ⋃ inside, if inside ∈ originConnectedContainingSubregions n then
-          originContainingSubregionAssignmentEvent n gridPlusBoundary inside else ∅ :=
+  refine originSpinDownWorldMeasure_le_sum_of_cover w n _ (originContainingSubregionAssignmentEvent n gridPlusBoundary) ?_
+  simpa only [Set.iUnion_ite, Set.iUnion_empty, Set.union_empty, originSpinDownAssignmentEvent] using
     originSpinDownAssignmentEvent_subset_iUnion_originConnectedContainingSubregions n
-  have hleft :
-      symmetricGridZeroFieldPlusStageWorldMeasure w n (originSpinDownWorldEvent n) =
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n Sfalse := by
-    rw [originSpinDownWorldEvent, localQueryEvent_eq_cylinder]
-    change finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-        (MeasureTheory.cylinder Λ Sfalse) =
-      (finiteVolumeAssignmentPMF Minf Λ gridPlusBoundary hZ).toMeasure Sfalse
-    exact finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ) (S := Sfalse) hSfalse_meas
-  rw [hleft]
-  have hmono :
-      symmetricGridZeroFieldPlusStageAssignmentMeasure w n Sfalse ≤
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-          (⋃ inside, if inside ∈ originConnectedContainingSubregions n then
-            originContainingSubregionAssignmentEvent n gridPlusBoundary inside else ∅) := by
-    exact MeasureTheory.measure_mono hsubset
-  have hterm :
-      ∀ inside,
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originContainingSubregionAssignmentEvent n gridPlusBoundary inside) =
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originContainingSubregionWorldEvent n gridPlusBoundary inside) := by
-    intro inside
-    change
-      (finiteVolumeAssignmentPMF Minf Λ gridPlusBoundary hZ).toMeasure
-          (originContainingSubregionAssignmentEvent n gridPlusBoundary inside) =
-        finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-          (MeasureTheory.cylinder Λ
-            (originContainingSubregionAssignmentEvent n gridPlusBoundary inside))
-    have hmeas :
-        MeasurableSet (originContainingSubregionAssignmentEvent n gridPlusBoundary inside) := by
-      by_cases hInside : inside ⊆ gridExhaustion.region n
-      · rw [originContainingSubregionAssignmentEvent]
-        simpa [hInside] using
-          ((((Finset.univ : Finset (LocalAssignment GridNode Λ)).filter
-              (fun x => FalseInsideTrueCutBoundaryRegion inside hInside x gridPlusBoundary))).finite_toSet.measurableSet)
-      · rw [originContainingSubregionAssignmentEvent]
-        simp [hInside]
-    exact (finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ)
-      (S := originContainingSubregionAssignmentEvent n gridPlusBoundary inside) hmeas).symm
-  have hsum :
-      Finset.sum (originConnectedContainingSubregions n) (fun inside =>
-          symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originContainingSubregionAssignmentEvent n gridPlusBoundary inside)) =
-        Finset.sum (originConnectedContainingSubregions n) (fun inside =>
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originContainingSubregionWorldEvent n gridPlusBoundary inside)) := by
-    refine Finset.sum_congr rfl ?_
-    intro inside hinside
-    exact hterm inside
-  calc
-    symmetricGridZeroFieldPlusStageAssignmentMeasure w n Sfalse ≤
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-          (⋃ inside, if inside ∈ originConnectedContainingSubregions n then
-            originContainingSubregionAssignmentEvent n gridPlusBoundary inside else ∅) := hmono
-    _ ≤ Finset.sum (originConnectedContainingSubregions n) (fun inside =>
-          symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originContainingSubregionAssignmentEvent n gridPlusBoundary inside)) :=
-        measure_iUnion_finset_le_sum
-          (symmetricGridZeroFieldPlusStageAssignmentMeasure w n)
-          (originConnectedContainingSubregions n)
-          (fun inside => originContainingSubregionAssignmentEvent n gridPlusBoundary inside)
-    _ = Finset.sum (originConnectedContainingSubregions n) (fun inside =>
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originContainingSubregionWorldEvent n gridPlusBoundary inside)) := hsum
 
 theorem originContainingSubregionWorldEvent_finiteVolumeWorldMeasure_le_cutFactorInv
     (w : ℝ) {n : ℕ} {inside : Region GridNode}
@@ -21601,37 +20227,15 @@ theorem originContainingSubregionWorldEvent_finiteVolumeWorldMeasure_le_cutFacto
       ((ENNReal.ofReal (Real.exp w)) ^
         ((gridRegionSupport (gridExhaustion.region n)).filter
           (gridBaseClauseCutsRegion inside)).card)⁻¹ := by
-  classical
-  rw [mem_originContainingSubregions_iff] at hinside
-  rcases hinside with ⟨hInsideΛ, _⟩
-  let cutFactor : ENNReal :=
-    (ENNReal.ofReal (Real.exp w)) ^
-      ((gridRegionSupport (gridExhaustion.region n)).filter
-        (gridBaseClauseCutsRegion inside)).card
-  have hevent :
-      originContainingSubregionAssignmentEvent n gridPlusBoundary inside =
-        (((falseInsideTrueCutBoundaryRegionFinset inside hInsideΛ gridPlusBoundary :
-            Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-          Set (LocalAssignment GridNode (gridExhaustion.region n)))) := by
-    ext x
-    simp [originContainingSubregionAssignmentEvent, hInsideΛ,
-      falseInsideTrueCutBoundaryRegionFinset]
-  have hmul :
-      cutFactor *
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originContainingSubregionWorldEvent n gridPlusBoundary inside) ≤
-        1 := by
-    rw [originContainingSubregionWorldEvent, hevent]
-    simp_rw [symmetricGridZeroFieldPlusStageWorldMeasure]
-    simpa [cutFactor] using
-      (falseInsideTrueCutBoundaryRegion_finiteVolumeWorldMeasure_mul_cutFactor_le_one
-        (w := w) (Λ := gridExhaustion.region n) inside hInsideΛ gridPlusBoundary)
-  have hcut_ne_zero : cutFactor ≠ 0 := by
-    simp [cutFactor, Real.exp_pos]
-  have hcut_ne_top : cutFactor ≠ ⊤ := by
-    exact ENNReal.pow_ne_top ENNReal.coe_ne_top
-  simpa [cutFactor] using
-    ((ENNReal.mul_le_iff_le_inv hcut_ne_zero hcut_ne_top).1 hmul)
+  have hInside := (mem_originContainingSubregions_iff.mp hinside).1
+  apply le_inv_exp_pow_of_mul_le_one
+  rw [originContainingSubregionWorldEvent]
+  apply mul_cutFactor_le_one_of_subset_gain w inside hInside gridPlusBoundary
+  intro assignment good
+  apply falseInsideTrueCutBoundaryRegionFinset_subset_flipGainAssignmentFinset
+    inside hInside gridPlusBoundary
+  simpa [originContainingSubregionAssignmentEvent, hInside,
+    falseInsideTrueCutBoundaryRegionFinset] using good
 
 theorem originContainingSubregionWorldEvent_finiteVolumeWorldMeasure_le_outerCutFactorInv_of_nonneg
     (w : ℝ) (hw : 0 ≤ w) {n : ℕ} {inside : Region GridNode}
@@ -21651,105 +20255,14 @@ theorem originContainingSubregionWorldEvent_finiteVolumeWorldMeasure_le_outerCut
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originContainingSubregionWorldEvent n gridPlusBoundary inside) ≤
       ((ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionOuterCutCard n inside)⁻¹ := by
-  classical
-  let M := symmetricGridZeroFieldStrictSpec w
-  let Minf := M.toInfiniteGroundMLNSpec
-  let Λ := gridExhaustion.region n
-  let hZ :
-      InfiniteGroundMLNSpec.finiteVolumePartition Minf Λ gridPlusBoundary ≠ 0 :=
-    Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumePartition_ne_zero
-      M Λ gridPlusBoundary
-  rcases (mem_originContainingSubregions_iff.1 hinside) with ⟨hInsideΛ, _⟩
-  let hull := boundaryConnectedHullRegion n inside
-  let hHull : hull ⊆ Λ := boundaryConnectedHullRegion_subset_stage
-  let A := originContainingSubregionAssignmentEvent n gridPlusBoundary inside
-  let B := symmetricGridFlipGainAssignmentFinset hull hHull gridPlusBoundary
-  have hAmeas : MeasurableSet A := by
-    let F : Finset (LocalAssignment GridNode Λ) :=
-      (Finset.univ : Finset (LocalAssignment GridNode Λ)).filter
-        (fun x => FalseInsideTrueCutBoundaryRegion inside hInsideΛ x gridPlusBoundary)
-    have hA :
-        A = (((F : Finset (LocalAssignment GridNode Λ)) :
-          Set (LocalAssignment GridNode Λ))) := by
-      ext x
-      dsimp [A, F]
-      rw [mem_originContainingSubregionAssignmentEvent_of_subset hInsideΛ gridPlusBoundary x]
-      change FalseInsideTrueCutBoundaryRegion inside hInsideΛ x gridPlusBoundary ↔ x ∈ F
-      simp [F]
-    rw [hA]
-    exact F.finite_toSet.measurableSet
-  have hBmeas : MeasurableSet (((B :
-      Finset (LocalAssignment GridNode Λ)) : Set (LocalAssignment GridNode Λ))) :=
-    B.finite_toSet.measurableSet
-  have hsubset :
-      A ⊆ (((B : Finset (LocalAssignment GridNode Λ)) :
-        Set (LocalAssignment GridNode Λ))) :=
-    originContainingSubregionAssignmentEvent_subset_boundaryConnectedHullFlipGainAssignmentFinset
-      (n := n) hInsideΛ gridPlusBoundary
-  have hmono :
-      symmetricGridZeroFieldPlusStageWorldMeasure w n
-          (originContainingSubregionWorldEvent n gridPlusBoundary inside) ≤
-        finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-          (MeasureTheory.cylinder Λ
-            (((B : Finset (LocalAssignment GridNode Λ)) :
-              Set (LocalAssignment GridNode Λ)))) := by
-    rw [originContainingSubregionWorldEvent]
-    change finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-        (MeasureTheory.cylinder Λ A) ≤
-      finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-        (MeasureTheory.cylinder Λ
-          (((B : Finset (LocalAssignment GridNode Λ)) :
-            Set (LocalAssignment GridNode Λ))))
-    rw [finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ)
-      (S := A) hAmeas]
-    rw [finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ)
-      (S := (((B : Finset (LocalAssignment GridNode Λ)) :
-        Set (LocalAssignment GridNode Λ)))) hBmeas]
-    exact MeasureTheory.measure_mono hsubset
-  let cutFactor : ENNReal :=
-    (ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionOuterCutCard n inside
-  have hcard :
-      ((gridRegionSupport Λ).filter (gridBaseClauseCutsRegion hull)).card =
-        originContainingSubregionOuterCutCard n inside := by
-    simpa [Λ, hull, originContainingSubregionCutCard] using
-      (originContainingSubregionCutCard_boundaryConnectedHullRegion_eq_outerCutCard
-        (n := n) (inside := inside) hInsideΛ)
-  have hmul :
-      cutFactor *
-          finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-            (MeasureTheory.cylinder Λ
-              (((B : Finset (LocalAssignment GridNode Λ)) :
-                Set (LocalAssignment GridNode Λ)))) ≤
-        1 := by
-    simp_rw [cutFactor]
-    rw [← hcard]
-    simpa [B, hull, hHull] using
-      (symmetricGridZeroField_flipGainAssignmentFinset_finiteVolumeWorldMeasure_mul_cutFactor_le_one
-        (w := w) (Λ := Λ) hull hHull gridPlusBoundary)
-  have hcut_ne_zero : cutFactor ≠ 0 := by
-    simp [cutFactor, Real.exp_pos]
-  have hcut_ne_top : cutFactor ≠ ⊤ := by
-    exact ENNReal.pow_ne_top ENNReal.coe_ne_top
-  have hB_le :
-      finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-          (MeasureTheory.cylinder Λ
-            (((B : Finset (LocalAssignment GridNode Λ)) :
-              Set (LocalAssignment GridNode Λ)))) ≤
-        cutFactor⁻¹ := by
-    simpa using
-      ((ENNReal.mul_le_iff_le_inv hcut_ne_zero hcut_ne_top).1 hmul)
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originContainingSubregionWorldEvent n gridPlusBoundary inside) ≤
-      finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-        (MeasureTheory.cylinder Λ
-          (((B : Finset (LocalAssignment GridNode Λ)) :
-            Set (LocalAssignment GridNode Λ)))) := hmono
-    _ ≤ cutFactor⁻¹ := hB_le
-    _ = ((ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionOuterCutCard n inside)⁻¹ := by
-      rfl
+  have hInside := (mem_originContainingSubregions_iff.mp hinside).1
+  rw [← originContainingSubregionCutCard_boundaryConnectedHullRegion_eq_outerCutCard hInside]
+  apply le_inv_exp_pow_of_mul_le_one
+  rw [originContainingSubregionWorldEvent]
+  exact mul_cutFactor_le_one_of_subset_gain w (boundaryConnectedHullRegion n inside)
+    boundaryConnectedHullRegion_subset_stage gridPlusBoundary _
+    (originContainingSubregionAssignmentEvent_subset_boundaryConnectedHullFlipGainAssignmentFinset
+      (n := n) hInside gridPlusBoundary)
 
 theorem originConnectedHullWorldEvent_finiteVolumeWorldMeasure_le_cutFactorInv
     (w : ℝ) {n : ℕ} {hull : Region GridNode}
@@ -21757,85 +20270,12 @@ theorem originConnectedHullWorldEvent_finiteVolumeWorldMeasure_le_cutFactorInv
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originConnectedHullWorldEvent n hull) ≤
       ((ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionCutCard n hull)⁻¹ := by
-  classical
-  let M := symmetricGridZeroFieldStrictSpec w
-  let Minf := M.toInfiniteGroundMLNSpec
-  let Λ := gridExhaustion.region n
-  have hHullIn : hull ∈ originContainingSubregions n :=
-    mem_originConnectedHullContainingSubregions_imp_originContaining hhull
-  let hHullSub : hull ⊆ Λ :=
-    (mem_originContainingSubregions_iff.1 hHullIn).1
-  let hZ :
-      InfiniteGroundMLNSpec.finiteVolumePartition Minf Λ gridPlusBoundary ≠ 0 :=
-    Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumePartition_ne_zero
-      M Λ gridPlusBoundary
-  let A := originConnectedHullAssignmentEvent n hull
-  let B := symmetricGridFlipGainAssignmentFinset hull hHullSub gridPlusBoundary
-  have hAmeas : MeasurableSet A := by
-    exact (originConnectedHullAssignmentFinset n hull).finite_toSet.measurableSet
-  have hBmeas :
-      MeasurableSet (((B : Finset (LocalAssignment GridNode Λ)) :
-        Set (LocalAssignment GridNode Λ))) :=
-    B.finite_toSet.measurableSet
-  have hsubset :
-      A ⊆ (((B : Finset (LocalAssignment GridNode Λ)) :
-        Set (LocalAssignment GridNode Λ))) :=
-    originConnectedHullAssignmentEvent_subset_flipGainAssignmentFinset hhull
-  have hmono :
-      symmetricGridZeroFieldPlusStageWorldMeasure w n
-          (originConnectedHullWorldEvent n hull) ≤
-        finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-          (MeasureTheory.cylinder Λ
-            (((B : Finset (LocalAssignment GridNode Λ)) :
-              Set (LocalAssignment GridNode Λ)))) := by
-    rw [originConnectedHullWorldEvent]
-    change finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-        (MeasureTheory.cylinder Λ A) ≤
-      finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-        (MeasureTheory.cylinder Λ
-          (((B : Finset (LocalAssignment GridNode Λ)) :
-            Set (LocalAssignment GridNode Λ))))
-    rw [finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ)
-      (S := A) hAmeas]
-    rw [finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ)
-      (S := (((B : Finset (LocalAssignment GridNode Λ)) :
-        Set (LocalAssignment GridNode Λ)))) hBmeas]
-    exact MeasureTheory.measure_mono hsubset
-  let cutFactor : ENNReal :=
-    (ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionCutCard n hull
-  have hmul :
-      cutFactor *
-          finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-            (MeasureTheory.cylinder Λ
-              (((B : Finset (LocalAssignment GridNode Λ)) :
-                Set (LocalAssignment GridNode Λ)))) ≤
-        1 := by
-    simpa [cutFactor, B, hHullSub, originContainingSubregionCutCard] using
-      (symmetricGridZeroField_flipGainAssignmentFinset_finiteVolumeWorldMeasure_mul_cutFactor_le_one
-        (w := w) (Λ := Λ) hull hHullSub gridPlusBoundary)
-  have hcut_ne_zero : cutFactor ≠ 0 := by
-    simp [cutFactor, Real.exp_pos]
-  have hcut_ne_top : cutFactor ≠ ⊤ := by
-    exact ENNReal.pow_ne_top ENNReal.coe_ne_top
-  have hB_le :
-      finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-          (MeasureTheory.cylinder Λ
-            (((B : Finset (LocalAssignment GridNode Λ)) :
-              Set (LocalAssignment GridNode Λ)))) ≤
-        cutFactor⁻¹ := by
-    simpa using ((ENNReal.mul_le_iff_le_inv hcut_ne_zero hcut_ne_top).1 hmul)
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originConnectedHullWorldEvent n hull) ≤
-      finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-        (MeasureTheory.cylinder Λ
-          (((B : Finset (LocalAssignment GridNode Λ)) :
-            Set (LocalAssignment GridNode Λ)))) := hmono
-    _ ≤ cutFactor⁻¹ := hB_le
-    _ = ((ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionCutCard n hull)⁻¹ := by
-      rfl
+  have hHull := (mem_originContainingSubregions_iff.mp
+    (mem_originConnectedHullContainingSubregions_imp_originContaining hhull)).1
+  apply le_inv_exp_pow_of_mul_le_one
+  rw [originConnectedHullWorldEvent]
+  exact mul_cutFactor_le_one_of_subset_gain w hull hHull gridPlusBoundary _
+    (originConnectedHullAssignmentEvent_subset_flipGainAssignmentFinset hhull)
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_originConnectedHullContainingSubregions
     (w : ℝ) (n : ℕ) :
@@ -21844,82 +20284,9 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_or
       Finset.sum (originConnectedHullContainingSubregions n) (fun hull =>
         symmetricGridZeroFieldPlusStageWorldMeasure w n
           (originConnectedHullWorldEvent n hull)) := by
-  classical
-  let M := symmetricGridZeroFieldStrictSpec w
-  let Minf := M.toInfiniteGroundMLNSpec
-  let Λ := gridExhaustion.region n
-  let hZ :
-      InfiniteGroundMLNSpec.finiteVolumePartition Minf Λ gridPlusBoundary ≠ 0 :=
-    Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumePartition_ne_zero
-      M Λ gridPlusBoundary
-  let Sfalse : Set (LocalAssignment GridNode Λ) := originSpinDownAssignmentEvent n
-  have hSfalse_meas : MeasurableSet Sfalse := by
-    simpa [Sfalse, originSpinDownAssignmentEvent, gridOriginSpinLocalQueryInRegion] using
-      measurableSet_localConstraintSet Λ
-        (gridOriginSpinLocalQueryInRegion Λ (gridOrigin_mem_gridExhaustion_region n) false)
-  have hsubset :
-      Sfalse ⊆ ⋃ hull, if hull ∈ originConnectedHullContainingSubregions n then
-          originConnectedHullAssignmentEvent n hull else ∅ :=
+  refine originSpinDownWorldMeasure_le_sum_of_cover w n _ (originConnectedHullAssignmentEvent n) ?_
+  simpa only [Set.iUnion_ite, Set.iUnion_empty, Set.union_empty, originSpinDownAssignmentEvent] using
     originSpinDownAssignmentEvent_subset_iUnion_originConnectedHullContainingSubregions n
-  have hleft :
-      symmetricGridZeroFieldPlusStageWorldMeasure w n (originSpinDownWorldEvent n) =
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n Sfalse := by
-    rw [originSpinDownWorldEvent, localQueryEvent_eq_cylinder]
-    change finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-        (MeasureTheory.cylinder Λ Sfalse) =
-      (finiteVolumeAssignmentPMF Minf Λ gridPlusBoundary hZ).toMeasure Sfalse
-    exact finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ) (S := Sfalse) hSfalse_meas
-  rw [hleft]
-  have hmono :
-      symmetricGridZeroFieldPlusStageAssignmentMeasure w n Sfalse ≤
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-          (⋃ hull, if hull ∈ originConnectedHullContainingSubregions n then
-            originConnectedHullAssignmentEvent n hull else ∅) := by
-    exact MeasureTheory.measure_mono hsubset
-  have hterm :
-      ∀ hull,
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originConnectedHullAssignmentEvent n hull) =
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originConnectedHullWorldEvent n hull) := by
-    intro hull
-    change
-      (finiteVolumeAssignmentPMF Minf Λ gridPlusBoundary hZ).toMeasure
-          (originConnectedHullAssignmentEvent n hull) =
-        finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-          (MeasureTheory.cylinder Λ (originConnectedHullAssignmentEvent n hull))
-    have hmeas :
-        MeasurableSet (originConnectedHullAssignmentEvent n hull) := by
-      exact (originConnectedHullAssignmentFinset n hull).finite_toSet.measurableSet
-    exact (finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ)
-      (S := originConnectedHullAssignmentEvent n hull) hmeas).symm
-  have hsum :
-      Finset.sum (originConnectedHullContainingSubregions n) (fun hull =>
-          symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originConnectedHullAssignmentEvent n hull)) =
-        Finset.sum (originConnectedHullContainingSubregions n) (fun hull =>
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originConnectedHullWorldEvent n hull)) := by
-    refine Finset.sum_congr rfl ?_
-    intro hull hhull
-    exact hterm hull
-  calc
-    symmetricGridZeroFieldPlusStageAssignmentMeasure w n Sfalse ≤
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-          (⋃ hull, if hull ∈ originConnectedHullContainingSubregions n then
-            originConnectedHullAssignmentEvent n hull else ∅) := hmono
-    _ ≤ Finset.sum (originConnectedHullContainingSubregions n) (fun hull =>
-          symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originConnectedHullAssignmentEvent n hull)) :=
-        measure_iUnion_finset_le_sum
-          (symmetricGridZeroFieldPlusStageAssignmentMeasure w n)
-          (originConnectedHullContainingSubregions n)
-          (fun hull => originConnectedHullAssignmentEvent n hull)
-    _ = Finset.sum (originConnectedHullContainingSubregions n) (fun hull =>
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originConnectedHullWorldEvent n hull)) := hsum
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_originConnectedHullContainingSubregions_cutFactorInv
     (w : ℝ) (n : ℕ) :
@@ -21950,69 +20317,14 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_eq_sum_or
         symmetricGridZeroFieldPlusStageWorldMeasure w n
           (originConnectedHullWorldEvent n hull)) := by
   classical
-  let M := symmetricGridZeroFieldStrictSpec w
-  let Minf := M.toInfiniteGroundMLNSpec
-  let Λ := gridExhaustion.region n
-  let hZ :
-      InfiniteGroundMLNSpec.finiteVolumePartition Minf Λ gridPlusBoundary ≠ 0 :=
-    Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumePartition_ne_zero
-      M Λ gridPlusBoundary
-  let Sfalse : Set (LocalAssignment GridNode Λ) := originSpinDownAssignmentEvent n
-  have hSfalse_meas : MeasurableSet Sfalse := by
-    simpa [Sfalse, originSpinDownAssignmentEvent, gridOriginSpinLocalQueryInRegion] using
-      measurableSet_localConstraintSet Λ
-        (gridOriginSpinLocalQueryInRegion Λ (gridOrigin_mem_gridExhaustion_region n) false)
-  have hleft :
-      symmetricGridZeroFieldPlusStageWorldMeasure w n (originSpinDownWorldEvent n) =
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n Sfalse := by
-    rw [originSpinDownWorldEvent, localQueryEvent_eq_cylinder]
-    change finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-        (MeasureTheory.cylinder Λ Sfalse) =
-      (finiteVolumeAssignmentPMF Minf Λ gridPlusBoundary hZ).toMeasure Sfalse
-    exact finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ) (S := Sfalse) hSfalse_meas
-  have hdecomp :
-      Sfalse = ⋃ hull ∈ originSpinDownExtractedHulls n,
-        originConnectedHullAssignmentEvent n hull := by
-    simpa [Sfalse] using originSpinDownAssignmentEvent_eq_iUnion_originSpinDownExtractedHulls n
-  have hdisjoint :
-      Set.PairwiseDisjoint (↑(originSpinDownExtractedHulls n) : Set (Region GridNode))
-        (originConnectedHullAssignmentEvent n) :=
-    originConnectedHullAssignmentEvent_pairwiseDisjoint_on_originSpinDownExtractedHulls n
-  have hmeas :
-      ∀ hull ∈ originSpinDownExtractedHulls n,
-        MeasurableSet (originConnectedHullAssignmentEvent n hull) := by
-    intro hull _hhull
-    exact (originConnectedHullAssignmentFinset n hull).finite_toSet.measurableSet
-  have hterm :
-      ∀ hull,
-        symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originConnectedHullAssignmentEvent n hull) =
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originConnectedHullWorldEvent n hull) := by
-    intro hull
-    change
-      (finiteVolumeAssignmentPMF Minf Λ gridPlusBoundary hZ).toMeasure
-          (originConnectedHullAssignmentEvent n hull) =
-        finiteVolumeWorldMeasure Minf Λ gridPlusBoundary hZ
-          (MeasureTheory.cylinder Λ (originConnectedHullAssignmentEvent n hull))
-    have hmeasHull :
-        MeasurableSet (originConnectedHullAssignmentEvent n hull) := by
-      exact (originConnectedHullAssignmentFinset n hull).finite_toSet.measurableSet
-    exact (finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := Λ) (ξ := gridPlusBoundary) (hZ := hZ)
-      (S := originConnectedHullAssignmentEvent n hull) hmeasHull).symm
-  have hsum :
-      Finset.sum (originSpinDownExtractedHulls n) (fun hull =>
-          symmetricGridZeroFieldPlusStageAssignmentMeasure w n
-            (originConnectedHullAssignmentEvent n hull)) =
-        Finset.sum (originSpinDownExtractedHulls n) (fun hull =>
-          symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originConnectedHullWorldEvent n hull)) := by
-    refine Finset.sum_congr rfl ?_
-    intro hull hhull
-    exact hterm hull
-  rw [hleft, hdecomp, MeasureTheory.measure_biUnion_finset hdisjoint hmeas, hsum]
+  rw [originSpinDownWorldEvent, localQueryEvent_eq_cylinder]
+  change symmetricGridZeroFieldPlusStageWorldMeasure w n
+      (MeasureTheory.cylinder (gridExhaustion.region n) (originSpinDownAssignmentEvent n)) = _
+  simp only [originConnectedHullWorldEvent, plusStageWorldMeasure_cylinder]
+  rw [originSpinDownAssignmentEvent_eq_iUnion_originSpinDownExtractedHulls]
+  exact measure_biUnion_finset
+    (originConnectedHullAssignmentEvent_pairwiseDisjoint_on_originSpinDownExtractedHulls n)
+    (fun _ _ => Set.Finite.measurableSet (Set.toFinite _))
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_originSpinDownExtractedHulls
     (w : ℝ) (n : ℕ) :
@@ -22045,6 +20357,32 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_or
             (w := w)
             (mem_originSpinDownExtractedHulls_imp_mem_originConnectedHullContainingSubregions hhull)
 
+private theorem sum_weight_by_rank {ι : Type*} (indices : Finset ι) (ranks : Finset ℕ)
+    (rank : ι → ℕ) (weight : ℕ → ENNReal) (h : ∀ i ∈ indices, rank i ∈ ranks) :
+    (∑ i ∈ indices, weight (rank i)) =
+      ∑ k ∈ ranks, ((indices.filter fun i => rank i = k).card : ENNReal) * weight k := by
+  simpa only [Finset.sum_const, nsmul_eq_mul] using
+    (Finset.sum_fiberwise_of_maps_to' h weight).symm
+
+private theorem sum_weight_mono (support : Finset ℕ) {count bound weight : ℕ → ENNReal}
+    (hcount : ∀ k ∈ support, count k ≤ bound k) :
+    (∑ k ∈ support, count k * weight k) ≤ ∑ k ∈ support, bound k * weight k :=
+  Finset.sum_le_sum fun k hk => mul_le_mul_of_nonneg_right (hcount k hk) zero_le
+
+private theorem le_discounted_geometric_tail_of_count (support : Finset ℕ)
+    (scale growth discount : ENNReal) (cutoff : ℕ) {mass : ENNReal} {count : ℕ → ENNReal}
+    (hmass : mass ≤ ∑ k ∈ support, count k * (discount ^ k)⁻¹)
+    (hsmall : ∀ k ∈ support, k < cutoff → count k = 0)
+    (hlarge : ∀ k ∈ support, cutoff ≤ k → count k ≤ scale * growth ^ k) :
+    mass ≤ scale * (growth * discount⁻¹) ^ cutoff * (1 - growth * discount⁻¹)⁻¹ := by
+  refine hmass.trans ((sum_weight_mono (bound := fun k =>
+    if cutoff ≤ k then scale * growth ^ k else 0) support ?_).trans
+      (Mettapedia.Analysis.sum_discounted_geometric_tail_le support scale growth discount cutoff))
+  intro k hk
+  by_cases h : cutoff ≤ k
+  · simpa only [ite_eq_left h] using hlarge k hk h
+  · simp only [ite_eq_right h, hsmall k hk (Nat.lt_of_not_ge h), le_refl]
+
 theorem sum_originSpinDownExtractedHulls_cutFactorInv_eq_sum_cutCardRange
     (w : ℝ) (n : ℕ) :
     (∑ hull ∈ originSpinDownExtractedHulls n,
@@ -22066,23 +20404,10 @@ theorem sum_originSpinDownExtractedHulls_cutFactorInv_eq_sum_cutCardRange_counts
         (((originSpinDownExtractedHulls n).filter
             (fun hull => originContainingSubregionCutCard n hull = m)).card : ENNReal) *
           ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-  rw [sum_originSpinDownExtractedHulls_cutFactorInv_eq_sum_cutCardRange]
-  refine Finset.sum_congr rfl ?_
-  intro m hm
-  have hinner :
-      (∑ hull ∈ originSpinDownExtractedHulls n with
-          originContainingSubregionCutCard n hull = m,
-          ((ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionCutCard n hull)⁻¹) =
-        ∑ hull ∈ originSpinDownExtractedHulls n with
-          originContainingSubregionCutCard n hull = m,
-          ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-    refine Finset.sum_congr rfl ?_
-    intro hull hhull
-    have hEq : originContainingSubregionCutCard n hull = m := by
-      exact (Finset.mem_filter.mp hhull).2
-    simp [hEq]
-  rw [hinner]
-  simp [Finset.sum_const, nsmul_eq_mul]
+  refine sum_weight_by_rank _ _ (originContainingSubregionCutCard n) (fun m => ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹) ?_
+  intro inside _
+  rw [Finset.mem_range, Nat.lt_succ_iff]
+  exact originContainingSubregionCutCard_le n inside
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_extractedHullCutCardRange_of_countBound
     (w : ℝ) (n : ℕ) (countBound : ℕ → ENNReal)
@@ -22095,31 +20420,9 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_ex
         (originSpinDownWorldEvent n) ≤
       ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
         countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (((originSpinDownExtractedHulls n).filter
-            (fun hull => originContainingSubregionCutCard n hull = m)).card : ENNReal) *
-          ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-          calc
-            symmetricGridZeroFieldPlusStageWorldMeasure w n
-                (originSpinDownWorldEvent n) ≤
-              Finset.sum (originSpinDownExtractedHulls n) (fun hull =>
-                ((ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionCutCard n hull)⁻¹) :=
-              symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_originSpinDownExtractedHulls_cutFactorInv
-                w n
-            _ =
-              ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-                (((originSpinDownExtractedHulls n).filter
-                    (fun hull => originContainingSubregionCutCard n hull = m)).card : ENNReal) *
-                  ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-                    exact sum_originSpinDownExtractedHulls_cutFactorInv_eq_sum_cutCardRange_counts w n
-    _ ≤ ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-          refine Finset.sum_le_sum ?_
-          intro m hm
-          exact mul_le_mul_of_nonneg_right (hcount m hm) (by exact zero_le)
+  have h := symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_originSpinDownExtractedHulls_cutFactorInv w n
+  rw [sum_originSpinDownExtractedHulls_cutFactorInv_eq_sum_cutCardRange_counts w n] at h
+  exact h.trans (sum_weight_mono _ hcount)
 
 theorem sum_originConnectedHullContainingSubregions_cutFactorInv_eq_sum_cutCardRange
     (w : ℝ) (n : ℕ) :
@@ -22142,23 +20445,10 @@ theorem sum_originConnectedHullContainingSubregions_cutFactorInv_eq_sum_cutCardR
         (((originConnectedHullContainingSubregions n).filter
             (fun hull => originContainingSubregionCutCard n hull = m)).card : ENNReal) *
           ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-  rw [sum_originConnectedHullContainingSubregions_cutFactorInv_eq_sum_cutCardRange]
-  refine Finset.sum_congr rfl ?_
-  intro m hm
-  have hinner :
-      (∑ hull ∈ originConnectedHullContainingSubregions n with
-          originContainingSubregionCutCard n hull = m,
-          ((ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionCutCard n hull)⁻¹) =
-        ∑ hull ∈ originConnectedHullContainingSubregions n with
-          originContainingSubregionCutCard n hull = m,
-          ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-    refine Finset.sum_congr rfl ?_
-    intro hull hhull
-    have hEq : originContainingSubregionCutCard n hull = m := by
-      exact (Finset.mem_filter.mp hhull).2
-    simp [hEq]
-  rw [hinner]
-  simp [Finset.sum_const, nsmul_eq_mul]
+  refine sum_weight_by_rank _ _ (originContainingSubregionCutCard n) (fun m => ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹) ?_
+  intro inside _
+  rw [Finset.mem_range, Nat.lt_succ_iff]
+  exact originContainingSubregionCutCard_le n inside
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedHullCutCardRange_counts
     (w : ℝ) (n : ℕ) :
@@ -22193,21 +20483,9 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_co
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (((originConnectedHullContainingSubregions n).filter
-            (fun hull => originContainingSubregionCutCard n hull = m)).card : ENNReal) *
-          ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ :=
-      symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedHullCutCardRange_counts
-        w n
-    _ ≤ ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-          refine Finset.sum_le_sum ?_
-          intro m hm
-          exact mul_le_mul_of_nonneg_right (hcount m hm) (by exact zero_le)
+        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ :=
+  (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedHullCutCardRange_counts w n).trans
+    (sum_weight_mono _ hcount)
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_originConnectedContainingSubregions_outerCutFactorInv
     (w : ℝ) (n : ℕ) :
@@ -22333,21 +20611,10 @@ theorem sum_originContainingSubregions_cutFactorInv_eq_sum_cutCardRange_counts
         (((originContainingSubregions n).filter
             (fun inside => originContainingSubregionCutCard n inside = m)).card : ENNReal) *
           ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-  rw [sum_originContainingSubregions_cutFactorInv_eq_sum_cutCardRange]
-  refine Finset.sum_congr rfl ?_
-  intro m hm
-  have hinner :
-      (∑ inside ∈ originContainingSubregions n with originContainingSubregionCutCard n inside = m,
-          ((ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionCutCard n inside)⁻¹) =
-        ∑ inside ∈ originContainingSubregions n with originContainingSubregionCutCard n inside = m,
-          ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-    refine Finset.sum_congr rfl ?_
-    intro inside hinside
-    have hEq : originContainingSubregionCutCard n inside = m := by
-      exact (Finset.mem_filter.mp hinside).2
-    simp [hEq]
-  rw [hinner]
-  simp [Finset.sum_const, nsmul_eq_mul]
+  refine sum_weight_by_rank _ _ (originContainingSubregionCutCard n) (fun m => ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹) ?_
+  intro inside _
+  rw [Finset.mem_range, Nat.lt_succ_iff]
+  exact originContainingSubregionCutCard_le n inside
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_cutCardRange_counts
     (w : ℝ) (n : ℕ) :
@@ -22382,20 +20649,9 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_cu
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (((originContainingSubregions n).filter
-            (fun inside => originContainingSubregionCutCard n inside = m)).card : ENNReal) *
-          ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ :=
-      symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_cutCardRange_counts w n
-    _ ≤ ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-          refine Finset.sum_le_sum ?_
-          intro m hm
-          exact mul_le_mul_of_nonneg_right (hcount m hm) (by exact zero_le)
+        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ :=
+  (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_cutCardRange_counts w n).trans
+    (sum_weight_mono _ hcount)
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_geometricCutCardBound
     (w : ℝ) (n : ℕ) (C q : ENNReal)
@@ -22407,33 +20663,10 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_geomet
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       C * (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-  let e : ENNReal := ENNReal.ofReal (Real.exp w)
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (C * q ^ m) * (e ^ m)⁻¹ := by
-          simpa [e] using
-            symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_cutCardRange_of_countBound
-              (w := w) (n := n) (countBound := fun m => C * q ^ m) hcount
-    _ = ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        C * (q * e⁻¹) ^ m := by
-          refine Finset.sum_congr rfl ?_
-          intro m hm
-          rw [ENNReal.inv_pow]
-          calc
-            (C * q ^ m) * (e⁻¹) ^ m = C * (q ^ m * (e⁻¹) ^ m) := by
-              simp [mul_assoc]
-            _ = C * (q * e⁻¹) ^ m := by
-              rw [← mul_pow]
-    _ ≤ ∑' m : ℕ, C * (q * e⁻¹) ^ m := by
-          exact ENNReal.sum_le_tsum (Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1))
-    _ = C * (∑' m : ℕ, (q * e⁻¹) ^ m) := by
-          rw [ENNReal.tsum_mul_left]
-    _ = C * (1 - q * e⁻¹)⁻¹ := by
-          rw [ENNReal.tsum_geometric]
-    _ = C * (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-          simp [e]
+  simpa only [pow_zero, mul_one] using
+    le_discounted_geometric_tail_of_count _ C q (ENNReal.ofReal (Real.exp w)) 0
+      (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_cutCardRange_counts w n)
+      (fun m _ h => (Nat.not_lt_zero m h).elim) (fun m hm _ => hcount m hm)
 
 theorem sum_originConnectedContainingSubregions_cutFactorInv_eq_sum_cutCardRange
     (w : ℝ) (n : ℕ) :
@@ -22455,21 +20688,10 @@ theorem sum_originConnectedContainingSubregions_cutFactorInv_eq_sum_cutCardRange
         (((originConnectedContainingSubregions n).filter
             (fun inside => originContainingSubregionCutCard n inside = m)).card : ENNReal) *
           ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-  rw [sum_originConnectedContainingSubregions_cutFactorInv_eq_sum_cutCardRange]
-  refine Finset.sum_congr rfl ?_
-  intro m hm
-  have hinner :
-      (∑ inside ∈ originConnectedContainingSubregions n with originContainingSubregionCutCard n inside = m,
-          ((ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionCutCard n inside)⁻¹) =
-        ∑ inside ∈ originConnectedContainingSubregions n with originContainingSubregionCutCard n inside = m,
-          ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-    refine Finset.sum_congr rfl ?_
-    intro inside hinside
-    have hEq : originContainingSubregionCutCard n inside = m := by
-      exact (Finset.mem_filter.mp hinside).2
-    simp [hEq]
-  rw [hinner]
-  simp [Finset.sum_const, nsmul_eq_mul]
+  refine sum_weight_by_rank _ _ (originContainingSubregionCutCard n) (fun m => ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹) ?_
+  intro inside _
+  rw [Finset.mem_range, Nat.lt_succ_iff]
+  exact originContainingSubregionCutCard_le n inside
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedCutCardRange_counts
     (w : ℝ) (n : ℕ) :
@@ -22504,20 +20726,9 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_co
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (((originConnectedContainingSubregions n).filter
-            (fun inside => originContainingSubregionCutCard n inside = m)).card : ENNReal) *
-          ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ :=
-      symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedCutCardRange_counts w n
-    _ ≤ ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-          refine Finset.sum_le_sum ?_
-          intro m hm
-          exact mul_le_mul_of_nonneg_right (hcount m hm) (by exact zero_le)
+        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ :=
+  (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedCutCardRange_counts w n).trans
+    (sum_weight_mono _ hcount)
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connectedGeometricCutCardBound
     (w : ℝ) (n : ℕ) (C q : ENNReal)
@@ -22529,85 +20740,20 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connec
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       C * (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-  let e : ENNReal := ENNReal.ofReal (Real.exp w)
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (C * q ^ m) * (e ^ m)⁻¹ := by
-          simpa [e] using
-            symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedCutCardRange_of_countBound
-              (w := w) (n := n) (countBound := fun m => C * q ^ m) hcount
-    _ = ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        C * (q * e⁻¹) ^ m := by
-          refine Finset.sum_congr rfl ?_
-          intro m hm
-          rw [ENNReal.inv_pow]
-          calc
-            (C * q ^ m) * (e⁻¹) ^ m = C * (q ^ m * (e⁻¹) ^ m) := by
-              simp [mul_assoc]
-            _ = C * (q * e⁻¹) ^ m := by
-              rw [← mul_pow]
-    _ ≤ ∑' m : ℕ, C * (q * e⁻¹) ^ m := by
-          exact ENNReal.sum_le_tsum (Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1))
-    _ = C * (∑' m : ℕ, (q * e⁻¹) ^ m) := by
-          rw [ENNReal.tsum_mul_left]
-    _ = C * (1 - q * e⁻¹)⁻¹ := by
-          rw [ENNReal.tsum_geometric]
-    _ = C * (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-          simp [e]
+  simpa only [pow_zero, mul_one] using
+    le_discounted_geometric_tail_of_count _ C q (ENNReal.ofReal (Real.exp w)) 0
+      (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedCutCardRange_counts w n)
+      (fun m _ h => (Nat.not_lt_zero m h).elim) (fun m hm _ => hcount m hm)
 
-set_option maxHeartbeats 5000000 in
-theorem tsum_if_two_le_geometric
-    (r : ENNReal) :
+theorem tsum_if_two_le_geometric (r : ENNReal) :
     (∑' m : ℕ, if 2 ≤ m then r ^ m else 0) =
       r ^ 2 * (1 - r)⁻¹ := by
-  have hsubtype :
-      (∑' m : ↥((Finset.range 2 : Set ℕ)ᶜ), r ^ (m : ℕ)) =
-        ∑' m : ℕ, if 2 ≤ m then r ^ m else 0 := by
-    rw [tsum_subtype]
-    refine tsum_congr ?_
-    intro m
-    by_cases hm : m ∈ ((Finset.range 2 : Set ℕ)ᶜ)
-    · have hm2 : 2 ≤ m := by
-        simpa [Set.mem_compl_iff, Finset.mem_range] using hm
-      simp [hm2]
-    · have hm2 : ¬ 2 ≤ m := by
-        simpa [Set.mem_compl_iff, Finset.mem_range] using hm
-      simp [hm2]
-  have hshift :
-      (∑' m : ↥((Finset.range 2 : Set ℕ)ᶜ), r ^ (m : ℕ)) =
-        ∑' m : ℕ, r ^ (m + 2) := by
-    exact ((notMemRangeEquiv 2).symm.tsum_eq
-      (f := fun m : {n // n ∉ Finset.range 2} => r ^ (m : ℕ))).symm
-  rw [← hsubtype, hshift]
-  calc
-    (∑' m : ℕ, r ^ (m + 2)) = ∑' m : ℕ, r ^ 2 * r ^ m := by
-          refine tsum_congr ?_
-          intro m
-          rw [pow_add]
-          simp [mul_comm]
-    _ = r ^ 2 * ∑' m : ℕ, r ^ m := by
-          rw [ENNReal.tsum_mul_left]
-    _ = r ^ 2 * (1 - r)⁻¹ := by
-          rw [ENNReal.tsum_geometric]
+  simpa only [one_mul] using Mettapedia.Analysis.tsum_scaled_geometric_tail 1 r 2
 
-theorem tsum_if_two_le_connectedGeometric
-    (C r : ENNReal) :
+theorem tsum_if_two_le_connectedGeometric (C r : ENNReal) :
     (∑' m : ℕ, if 2 ≤ m then C * r ^ m else 0) =
-      C * r ^ 2 * (1 - r)⁻¹ := by
-  calc
-    (∑' m : ℕ, if 2 ≤ m then C * r ^ m else 0) =
-      ∑' m : ℕ, C * (if 2 ≤ m then r ^ m else 0) := by
-        refine tsum_congr ?_
-        intro m
-        by_cases hm : 2 ≤ m <;> simp [hm]
-    _ = C * (∑' m : ℕ, if 2 ≤ m then r ^ m else 0) := by
-        rw [ENNReal.tsum_mul_left]
-    _ = C * (r ^ 2 * (1 - r)⁻¹) := by
-        rw [tsum_if_two_le_geometric]
-    _ = C * r ^ 2 * (1 - r)⁻¹ := by
-        rw [mul_assoc]
+      C * r ^ 2 * (1 - r)⁻¹ :=
+  Mettapedia.Analysis.tsum_scaled_geometric_tail C r 2
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connectedGeometricCutCardBound_from_two
     (w : ℝ) (n : ℕ) (C q : ENNReal)
@@ -22619,47 +20765,11 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connec
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
-        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-  let e : ENNReal := ENNReal.ofReal (Real.exp w)
-  let r : ENNReal := q * e⁻¹
-  have hcount' :
-      ∀ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (((originConnectedContainingSubregions n).filter
-            (fun inside => originContainingSubregionCutCard n inside = m)).card : ENNReal) ≤
-          (if 2 ≤ m then C * q ^ m else 0) := by
-    intro m hm
-    by_cases hge2 : 2 ≤ m
-    · simpa [hge2] using hcount m hm hge2
-    · have hmLt : m < 2 := Nat.lt_of_not_ge hge2
-      simp [hge2, originConnectedContainingSubregions_cutCard_count_eq_zero_of_lt_two n m hmLt]
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (if 2 ≤ m then C * q ^ m else 0) * (e ^ m)⁻¹ := by
-          simpa [e] using
-            symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedCutCardRange_of_countBound
-              (w := w) (n := n) (countBound := fun m => if 2 ≤ m then C * q ^ m else 0) hcount'
-    _ =
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        if 2 ≤ m then C * r ^ m else 0 := by
-          refine Finset.sum_congr rfl ?_
-          intro m hm
-          by_cases hge2 : 2 ≤ m
-          · simp [hge2, r, e, ENNReal.inv_pow]
-            calc
-              (C * q ^ m) * (e⁻¹) ^ m = C * (q ^ m * (e⁻¹) ^ m) := by
-                simp [mul_assoc]
-              _ = C * (q * e⁻¹) ^ m := by
-                rw [← mul_pow]
-          · simp [hge2]
-    _ ≤ ∑' m : ℕ, if 2 ≤ m then C * r ^ m else 0 := by
-          exact ENNReal.sum_le_tsum (Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1))
-    _ = C * r ^ 2 * (1 - r)⁻¹ := by
-          exact tsum_if_two_le_connectedGeometric C r
-    _ = C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
-        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-          simp [r, e, mul_assoc]
+        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ :=
+  le_discounted_geometric_tail_of_count _ C q (ENNReal.ofReal (Real.exp w)) 2
+    (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedCutCardRange_counts w n)
+    (fun m _ => originConnectedContainingSubregions_cutCard_count_eq_zero_of_lt_two n m)
+    hcount
 
 theorem sum_originConnectedContainingSubregions_outerCutFactorInv_eq_sum_outerCutCardRange
     (w : ℝ) (n : ℕ) :
@@ -22684,23 +20794,12 @@ theorem sum_originConnectedContainingSubregions_outerCutFactorInv_eq_sum_outerCu
         (((originConnectedContainingSubregions n).filter
             (fun inside => originContainingSubregionOuterCutCard n inside = m)).card : ENNReal) *
           ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-  rw [sum_originConnectedContainingSubregions_outerCutFactorInv_eq_sum_outerCutCardRange]
-  refine Finset.sum_congr rfl ?_
-  intro m hm
-  have hinner :
-      (∑ inside ∈ originConnectedContainingSubregions n with
-          originContainingSubregionOuterCutCard n inside = m,
-          ((ENNReal.ofReal (Real.exp w)) ^ originContainingSubregionOuterCutCard n inside)⁻¹) =
-        ∑ inside ∈ originConnectedContainingSubregions n with
-          originContainingSubregionOuterCutCard n inside = m,
-          ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-    refine Finset.sum_congr rfl ?_
-    intro inside hinside
-    have hEq : originContainingSubregionOuterCutCard n inside = m := by
-      exact (Finset.mem_filter.mp hinside).2
-    simp [hEq]
-  rw [hinner]
-  simp [Finset.sum_const, nsmul_eq_mul]
+  refine sum_weight_by_rank _ _ (originContainingSubregionOuterCutCard n) (fun m => ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹) ?_
+  intro inside hi
+  rw [Finset.mem_range, Nat.lt_succ_iff]
+  exact (originContainingSubregionOuterCutCard_le_cutCard
+    (mem_originConnectedContainingSubregions_iff.mp hi).1).trans
+    (originContainingSubregionCutCard_le n inside)
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedOuterCutCardRange_counts_of_nonneg
     (w : ℝ) (hw : 0 ≤ w) (n : ℕ) :
@@ -22734,21 +20833,9 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_co
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (((originConnectedContainingSubregions n).filter
-            (fun inside => originContainingSubregionOuterCutCard n inside = m)).card : ENNReal) *
-          ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ :=
-      symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedOuterCutCardRange_counts_of_nonneg
-        w hw n
-    _ ≤ ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ := by
-          refine Finset.sum_le_sum ?_
-          intro m hm
-          exact mul_le_mul_of_nonneg_right (hcount m hm) (by exact zero_le)
+        countBound m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹ :=
+  (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedOuterCutCardRange_counts_of_nonneg w hw n).trans
+    (sum_weight_mono _ hcount)
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connectedOuterGeometricCutCardBound_from_two_of_nonneg
     (w : ℝ) (hw : 0 ≤ w) (n : ℕ) (C q : ENNReal)
@@ -22760,50 +20847,11 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connec
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
-        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-  let e : ENNReal := ENNReal.ofReal (Real.exp w)
-  let r : ENNReal := q * e⁻¹
-  have hcount' :
-      ∀ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (((originConnectedContainingSubregions n).filter
-            (fun inside => originContainingSubregionOuterCutCard n inside = m)).card : ENNReal) ≤
-          (if 2 ≤ m then C * q ^ m else 0) := by
-    intro m hm
-    by_cases hge2 : 2 ≤ m
-    · simpa [hge2] using hcount m hm hge2
-    · have hmLt : m < 2 := Nat.lt_of_not_ge hge2
-      simp [hge2,
-        originConnectedContainingSubregions_outerCutCard_count_eq_zero_of_lt_two n m hmLt]
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (if 2 ≤ m then C * q ^ m else 0) * (e ^ m)⁻¹ := by
-          simpa [e] using
-            symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedOuterCutCardRange_of_countBound_of_nonneg
-              (w := w) (hw := hw) (n := n)
-              (countBound := fun m => if 2 ≤ m then C * q ^ m else 0) hcount'
-    _ =
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        if 2 ≤ m then C * r ^ m else 0 := by
-          refine Finset.sum_congr rfl ?_
-          intro m hm
-          by_cases hge2 : 2 ≤ m
-          · simp [hge2, r, e, ENNReal.inv_pow]
-            calc
-              (C * q ^ m) * (e⁻¹) ^ m = C * (q ^ m * (e⁻¹) ^ m) := by
-                simp [mul_assoc]
-              _ = C * (q * e⁻¹) ^ m := by
-                rw [← mul_pow]
-          · simp [hge2]
-    _ ≤ ∑' m : ℕ, if 2 ≤ m then C * r ^ m else 0 := by
-          exact ENNReal.sum_le_tsum
-            (Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1))
-    _ = C * r ^ 2 * (1 - r)⁻¹ := by
-          exact tsum_if_two_le_connectedGeometric C r
-    _ = C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
-        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-          simp [r, e, mul_assoc]
+        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ :=
+  le_discounted_geometric_tail_of_count _ C q (ENNReal.ofReal (Real.exp w)) 2
+    (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedOuterCutCardRange_counts_of_nonneg w hw n)
+    (fun m _ => originConnectedContainingSubregions_outerCutCard_count_eq_zero_of_lt_two n m)
+    hcount
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedOuterCutCardRange_counts
     (w : ℝ) (n : ℕ) :
@@ -22863,49 +20911,11 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connec
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
-        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-  let e : ENNReal := ENNReal.ofReal (Real.exp w)
-  let r : ENNReal := q * e⁻¹
-  have hcount' :
-      ∀ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (((originConnectedContainingSubregions n).filter
-            (fun inside => originContainingSubregionOuterCutCard n inside = m)).card : ENNReal) ≤
-          (if 2 ≤ m then C * q ^ m else 0) := by
-    intro m hm
-    by_cases hge2 : 2 ≤ m
-    · simpa [hge2] using hcount m hm hge2
-    · have hmLt : m < 2 := Nat.lt_of_not_ge hge2
-      simp [hge2,
-        originConnectedContainingSubregions_outerCutCard_count_eq_zero_of_lt_two n m hmLt]
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (if 2 ≤ m then C * q ^ m else 0) * (e ^ m)⁻¹ := by
-          simpa [e] using
-            symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedOuterCutCardRange_of_countBound
-              (w := w) (n := n) (countBound := fun m => if 2 ≤ m then C * q ^ m else 0) hcount'
-    _ =
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        if 2 ≤ m then C * r ^ m else 0 := by
-          refine Finset.sum_congr rfl ?_
-          intro m hm
-          by_cases hge2 : 2 ≤ m
-          · simp [hge2, r, e, ENNReal.inv_pow]
-            calc
-              (C * q ^ m) * (e⁻¹) ^ m = C * (q ^ m * (e⁻¹) ^ m) := by
-                simp [mul_assoc]
-              _ = C * (q * e⁻¹) ^ m := by
-                rw [← mul_pow]
-          · simp [hge2]
-    _ ≤ ∑' m : ℕ, if 2 ≤ m then C * r ^ m else 0 := by
-          exact ENNReal.sum_le_tsum
-            (Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1))
-    _ = C * r ^ 2 * (1 - r)⁻¹ := by
-          exact tsum_if_two_le_connectedGeometric C r
-    _ = C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
-        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-          simp [r, e, mul_assoc]
+        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ :=
+  le_discounted_geometric_tail_of_count _ C q (ENNReal.ofReal (Real.exp w)) 2
+    (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedOuterCutCardRange_counts w n)
+    (fun m _ => originConnectedContainingSubregions_outerCutCard_count_eq_zero_of_lt_two n m)
+    hcount
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connectedHullGeometricCutCardBound_from_two
     (w : ℝ) (n : ℕ) (C q : ENNReal)
@@ -22917,88 +20927,21 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connec
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
-        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-  let e : ENNReal := ENNReal.ofReal (Real.exp w)
-  let r : ENNReal := q * e⁻¹
-  have hcount' :
-      ∀ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (((originConnectedHullContainingSubregions n).filter
-            (fun hull => originContainingSubregionCutCard n hull = m)).card : ENNReal) ≤
-          (if 2 ≤ m then C * q ^ m else 0) := by
-    intro m hm
-    by_cases hge2 : 2 ≤ m
-    · simpa [hge2] using hcount m hm hge2
-    · have hmLt : m < 2 := Nat.lt_of_not_ge hge2
-      simp [hge2,
-        originConnectedHullContainingSubregions_cutCard_count_eq_zero_of_lt_two n m hmLt]
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (if 2 ≤ m then C * q ^ m else 0) * (e ^ m)⁻¹ := by
-          simpa [e] using
-            symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedHullCutCardRange_of_countBound
-              (w := w) (n := n) (countBound := fun m => if 2 ≤ m then C * q ^ m else 0) hcount'
-    _ =
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        if 2 ≤ m then C * r ^ m else 0 := by
-          refine Finset.sum_congr rfl ?_
-          intro m hm
-          by_cases hge2 : 2 ≤ m
-          · simp [hge2, r, e, ENNReal.inv_pow]
-            calc
-              (C * q ^ m) * (e⁻¹) ^ m = C * (q ^ m * (e⁻¹) ^ m) := by
-                simp [mul_assoc]
-              _ = C * (q * e⁻¹) ^ m := by
-                rw [← mul_pow]
-          · simp [hge2]
-    _ ≤ ∑' m : ℕ, if 2 ≤ m then C * r ^ m else 0 := by
-          exact ENNReal.sum_le_tsum
-            (Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1))
-    _ = C * r ^ 2 * (1 - r)⁻¹ := by
-          exact tsum_if_two_le_connectedGeometric C r
-    _ = C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
-        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-          simp [r, e, mul_assoc]
+        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ :=
+  le_discounted_geometric_tail_of_count _ C q (ENNReal.ofReal (Real.exp w)) 2
+    (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_connectedHullCutCardRange_counts w n)
+    (fun m _ => originConnectedHullContainingSubregions_cutCard_count_eq_zero_of_lt_two n m)
+    hcount
 
 theorem originSpinDownExtractedHulls_cutCard_count_eq_zero_of_lt_two
     (n m : ℕ)
     (hm : m < 2) :
     (((originSpinDownExtractedHulls n).filter
         (fun hull => originContainingSubregionCutCard n hull = m)).card : ENNReal) = 0 := by
-  cases m with
-  | zero =>
-      have hempty :
-          (originSpinDownExtractedHulls n).filter
-              (fun hull => originContainingSubregionCutCard n hull = 0) = ∅ := by
-        apply Finset.filter_eq_empty_iff.2
-        intro hull hhull hEq
-        have hHullFam : hull ∈ originConnectedHullContainingSubregions n :=
-          mem_originSpinDownExtractedHulls_imp_mem_originConnectedHullContainingSubregions hhull
-        have hge : 2 ≤ originContainingSubregionCutCard n hull :=
-          two_le_originConnectedHullContainingSubregionCutCard hHullFam
-        omega
-      simp [hempty]
-  | succ m =>
-      cases m with
-      | zero =>
-          have hempty :
-              (originSpinDownExtractedHulls n).filter
-                  (fun hull => originContainingSubregionCutCard n hull = 1) = ∅ := by
-            apply Finset.filter_eq_empty_iff.2
-            intro hull hhull hEq
-            have hHullFam : hull ∈ originConnectedHullContainingSubregions n :=
-              mem_originSpinDownExtractedHulls_imp_mem_originConnectedHullContainingSubregions hhull
-            have hge : 2 ≤ originContainingSubregionCutCard n hull :=
-              two_le_originConnectedHullContainingSubregionCutCard hHullFam
-            omega
-          simp [hempty]
-      | succ m' =>
-          exfalso
-          have h2 : 2 ≤ Nat.succ (Nat.succ m') :=
-            Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le m'))
-          have hmle : Nat.succ (Nat.succ m') ≤ 1 := Nat.lt_succ_iff.mp hm
-          exact (Nat.not_succ_le_self 1) (le_trans h2 hmle)
+  rw [filter_eq_empty_below_rank _ (originContainingSubregionCutCard n)
+    (fun _ h => two_le_originConnectedHullContainingSubregionCutCard
+      (mem_originSpinDownExtractedHulls_imp_mem_originConnectedHullContainingSubregions h)) hm]
+  simp
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_extractedHullGeometricCutCardBound_from_two
     (w : ℝ) (n : ℕ) (C q : ENNReal)
@@ -23010,48 +20953,14 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_extrac
     symmetricGridZeroFieldPlusStageWorldMeasure w n
         (originSpinDownWorldEvent n) ≤
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
-        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-  let e : ENNReal := ENNReal.ofReal (Real.exp w)
-  let r : ENNReal := q * e⁻¹
-  have hcount' :
-      ∀ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (((originSpinDownExtractedHulls n).filter
-            (fun hull => originContainingSubregionCutCard n hull = m)).card : ENNReal) ≤
-          (if 2 ≤ m then C * q ^ m else 0) := by
-    intro m hm
-    by_cases hge2 : 2 ≤ m
-    · simpa [hge2] using hcount m hm hge2
-    · have hmLt : m < 2 := Nat.lt_of_not_ge hge2
-      simp [hge2, originSpinDownExtractedHulls_cutCard_count_eq_zero_of_lt_two n m hmLt]
-  calc
-    symmetricGridZeroFieldPlusStageWorldMeasure w n
-        (originSpinDownWorldEvent n) ≤
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        (if 2 ≤ m then C * q ^ m else 0) * (e ^ m)⁻¹ := by
-          simpa [e] using
-            symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_extractedHullCutCardRange_of_countBound
-              (w := w) (n := n) (countBound := fun m => if 2 ≤ m then C * q ^ m else 0) hcount'
-    _ =
-      ∑ m ∈ Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1),
-        if 2 ≤ m then C * r ^ m else 0 := by
-          refine Finset.sum_congr rfl ?_
-          intro m hm
-          by_cases hge2 : 2 ≤ m
-          · simp [hge2, r, e, ENNReal.inv_pow]
-            calc
-              (C * q ^ m) * (e⁻¹) ^ m = C * (q ^ m * (e⁻¹) ^ m) := by
-                simp [mul_assoc]
-              _ = C * (q * e⁻¹) ^ m := by
-                rw [← mul_pow]
-          · simp [hge2]
-    _ ≤ ∑' m : ℕ, if 2 ≤ m then C * r ^ m else 0 := by
-          exact ENNReal.sum_le_tsum
-            (Finset.range ((gridRegionSupport (gridExhaustion.region n)).card + 1))
-    _ = C * r ^ 2 * (1 - r)⁻¹ := by
-          exact tsum_if_two_le_connectedGeometric C r
-    _ = C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
-        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ := by
-          simp [r, e, mul_assoc]
+        (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ :=
+  le_discounted_geometric_tail_of_count _ C q (ENNReal.ofReal (Real.exp w)) 2
+    (by
+    have h := symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_sum_originSpinDownExtractedHulls_cutFactorInv w n
+    rw [sum_originSpinDownExtractedHulls_cutFactorInv_eq_sum_cutCardRange_counts w n] at h
+    exact h)
+    (fun m _ => originSpinDownExtractedHulls_cutCard_count_eq_zero_of_lt_two n m)
+    hcount
 
 theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_cutCardBoxCandidateGeometricBound_from_two
     (w : ℝ) (n : ℕ) (C q : ENNReal)
@@ -23184,74 +21093,10 @@ theorem cornerAxisSeparator_zeroField_falseInside_trueCutBoundary_finiteVolumeWo
         (MeasureTheory.cylinder (gridExhaustion.region n)
           (((cornerAxisSeparatorFalseInsideTrueCutBoundaryFinset sep ξ :
               Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-            Set (LocalAssignment GridNode (gridExhaustion.region n))))) ≤ 1 := by
-  classical
-  let M := symmetricGridZeroFieldStrictSpec w
-  let Minf := M.toInfiniteGroundMLNSpec
-  let hZ :
-      Minf.finiteVolumePartition (gridExhaustion.region n) ξ ≠ 0 :=
-    Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumePartition_ne_zero
-      M (gridExhaustion.region n) ξ
-  let A := symmetricGridFlipGainAssignmentFinset sep.inside sep.inside_subset ξ
-  let B := cornerAxisSeparatorFalseInsideTrueCutBoundaryFinset sep ξ
-  have hsubset :
-      (((B : Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-          Set (LocalAssignment GridNode (gridExhaustion.region n)))) ⊆
-        (((A : Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-          Set (LocalAssignment GridNode (gridExhaustion.region n)))) := by
-    intro x hx
-    exact cornerAxisSeparatorFalseInsideTrueCutBoundaryFinset_subset_flipGainAssignmentFinset
-      (sep := sep) (ξ := ξ) hx
-  have hAmeas :
-      MeasurableSet (((A : Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-        Set (LocalAssignment GridNode (gridExhaustion.region n)))) :=
-    A.finite_toSet.measurableSet
-  have hBmeas :
-      MeasurableSet (((B : Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-        Set (LocalAssignment GridNode (gridExhaustion.region n)))) :=
-    B.finite_toSet.measurableSet
-  have hmono :
-      finiteVolumeWorldMeasure
-          Minf
-          (gridExhaustion.region n) ξ hZ
-          (MeasureTheory.cylinder (gridExhaustion.region n)
-            (((B : Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-              Set (LocalAssignment GridNode (gridExhaustion.region n))))) ≤
-        finiteVolumeWorldMeasure
-          Minf
-          (gridExhaustion.region n) ξ hZ
-          (MeasureTheory.cylinder (gridExhaustion.region n)
-            (((A : Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-              Set (LocalAssignment GridNode (gridExhaustion.region n))))) := by
-    rw [finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := gridExhaustion.region n) (ξ := ξ) (hZ := hZ)
-      (S := (((B : Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-        Set (LocalAssignment GridNode (gridExhaustion.region n))))) hBmeas]
-    rw [finiteVolumeWorldMeasure_cylinder_region_eq_assignmentPMF_toMeasure
-      (M := Minf) (Δ := gridExhaustion.region n) (ξ := ξ) (hZ := hZ)
-      (S := (((A : Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-        Set (LocalAssignment GridNode (gridExhaustion.region n))))) hAmeas]
-    exact MeasureTheory.measure_mono hsubset
-  calc
-    (ENNReal.ofReal (Real.exp w)) ^ sep.cutBaseClauses.card *
-        finiteVolumeWorldMeasure
-          Minf
-          (gridExhaustion.region n) ξ hZ
-          (MeasureTheory.cylinder (gridExhaustion.region n)
-            (((B : Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-              Set (LocalAssignment GridNode (gridExhaustion.region n))))) ≤
-      (ENNReal.ofReal (Real.exp w)) ^ sep.cutBaseClauses.card *
-        finiteVolumeWorldMeasure
-          Minf
-          (gridExhaustion.region n) ξ hZ
-          (MeasureTheory.cylinder (gridExhaustion.region n)
-            (((A : Finset (LocalAssignment GridNode (gridExhaustion.region n))) :
-              Set (LocalAssignment GridNode (gridExhaustion.region n))))) := by
-          exact mul_le_mul_of_nonneg_left hmono (by exact zero_le)
-    _ ≤ 1 := by
-          simpa [A] using
-            (cornerAxisSeparator_zeroField_finiteVolumeWorldMeasure_mul_cutFactor_le_one
-              (w := w) (sep := sep) (ξ := ξ))
+            Set (LocalAssignment GridNode (gridExhaustion.region n))))) ≤ 1 :=
+  mul_cutFactor_le_one_of_subset_gain w sep.inside sep.inside_subset ξ _
+    (fun _ h => cornerAxisSeparatorFalseInsideTrueCutBoundaryFinset_subset_flipGainAssignmentFinset
+      (sep := sep) (ξ := ξ) h)
 
 /-- Singleton-corner specialization: the minimal origin-only separator witness
 already pays exactly an `exp(2w)` factor against the finite-volume partition. -/
@@ -23512,7 +21357,6 @@ theorem gridOriginSingletonCornerAxisSeparator_zeroField_finiteVolumeWorldMeasur
     gridOriginSingletonCornerAxisSeparator_zeroField_finiteVolumeWorldMeasure_mul_exp2_le_one
       w n ξ
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem symmetricGridZeroField_clauseData_eval_spinFlip_eq_flip
     (w : ℝ) (k : SymmetricGridClauseId) (W : InfiniteWorld GridNode) :
     ((symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.clauseData k).eval
@@ -23526,7 +21370,37 @@ theorem symmetricGridZeroField_clauseData_eval_spinFlip_eq_flip
       classicalWeightedClause, gridHorizontalClause_holds_spinFlip_iff_reverse,
       gridHorizontalReverseClause_holds_spinFlip_iff_forward,
       gridVerticalClause_holds_spinFlip_iff_reverse,
-      gridVerticalReverseClause_holds_spinFlip_iff_forward]
+      gridVerticalReverseClause_holds_spinFlip_iff_forward] <;> rfl
+
+private noncomputable abbrev zeroField (w : ℝ) :
+    InfiniteGroundMLNSpec GridNode SymmetricGridClauseId :=
+  (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec
+
+private noncomputable def zeroFieldSpinFlip (w : ℝ) (Λ : Region GridNode)
+    (ξ : BoundaryCondition GridNode) :
+    AssignmentTransport (zeroField w) Λ ξ (zeroField w) Λ (spinFlipWorld ξ) := by
+  refine AssignmentTransport.ofClauseReindex
+    (Equiv.ofBijective spinFlipLocalAssignment spinFlipLocalAssignment_bijective)
+    (Equiv.ofBijective symmetricGridClauseFlip symmetricGridClauseFlip_bijective) ?_ ?_
+  · intro k
+    exact (symmetricGridClauseFlip_mem_regionSupport_iff Λ k).symm
+  · intro x k _
+    change ((zeroField w).clauseData k).eval
+      (patch Λ (spinFlipLocalAssignment x) (spinFlipWorld ξ)) = _
+    rw [← spinFlipWorld_patch]
+    exact symmetricGridZeroField_clauseData_eval_spinFlip_eq_flip w k (patch Λ x ξ)
+
+/-- An active unary field prevents spin flip from preserving its potential. -/
+private theorem nonzeroField_changes_priorPotential (w : ℝ) :
+    let M := (symmetricGridClassicalSpecWithField 1 w).toStrictlyPositiveInfiniteGroundMLNSpec
+    let k := SymmetricGridClauseId.prior 0 0
+    (M.clauseData (symmetricGridClauseFlip k)).eval (spinFlipWorld gridPlusBoundary) ≠
+      (M.clauseData k).eval gridPlusBoundary := by
+  simp [ClassicalInfiniteGroundMLNSpec.toStrictlyPositiveInfiniteGroundMLNSpec,
+    symmetricGridClassicalSpecWithField, symmetricGridClauseFlip, symmetricGridClause,
+    gridPriorClause, classicalWeightedClause, WeightedGroundClause.eval, GroundClause.holds,
+    Literal.holds, gridPlusBoundary, spinFlipWorld]
+  exact ne_of_lt (ENNReal.one_lt_ofReal.mpr (Real.one_lt_exp_iff.mpr zero_lt_one))
 
 theorem symmetricGridZeroField_finiteVolumeWeight_spinFlip
     (w : ℝ) (Λ : Region GridNode) (x : LocalAssignment GridNode Λ)
@@ -23535,16 +21409,7 @@ theorem symmetricGridZeroField_finiteVolumeWeight_spinFlip
         Λ (spinFlipLocalAssignment x) (spinFlipWorld ξ) =
       (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec.finiteVolumeWeight
         Λ x ξ := by
-  classical
-  unfold Mettapedia.Logic.MarkovLogicInfiniteSpecification.InfiniteGroundMLNSpec.finiteVolumeWeight
-  rw [← spinFlipWorld_patch]
-  refine Finset.prod_bijective symmetricGridClauseFlip symmetricGridClauseFlip_bijective ?_ ?_
-  · intro k
-    simpa [symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-      ClassicalInfiniteGroundMLNSpec.toStrictlyPositiveInfiniteGroundMLNSpec] using
-      (symmetricGridClauseFlip_mem_regionSupport_iff Λ k).symm
-  · intro k _hk
-    simpa using symmetricGridZeroField_clauseData_eval_spinFlip_eq_flip w k (patch Λ x ξ)
+  exact (zeroFieldSpinFlip w Λ ξ).weight_eq x
 
 theorem symmetricGridZeroField_finiteVolumePartition_spinFlip
     (w : ℝ) (Λ : Region GridNode) (ξ : BoundaryCondition GridNode) :
@@ -23552,14 +21417,7 @@ theorem symmetricGridZeroField_finiteVolumePartition_spinFlip
         Λ (spinFlipWorld ξ) =
       (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec.finiteVolumePartition
         Λ ξ := by
-  classical
-  unfold Mettapedia.Logic.MarkovLogicInfiniteSpecification.InfiniteGroundMLNSpec.finiteVolumePartition
-  refine Finset.sum_bijective spinFlipLocalAssignment spinFlipLocalAssignment_bijective ?_ ?_
-  · intro x
-    simp
-  · intro x _hx
-    simpa [spinFlipLocalAssignment_involutive] using
-      (symmetricGridZeroField_finiteVolumeWeight_spinFlip w Λ (spinFlipLocalAssignment x) ξ)
+  exact (zeroFieldSpinFlip w Λ ξ).partition_eq
 
 theorem symmetricGridZeroField_finiteVolumeAssignmentPMF_spinFlip
     (w : ℝ) (Λ : Region GridNode) (x : LocalAssignment GridNode Λ)
@@ -23578,9 +21436,7 @@ theorem symmetricGridZeroField_finiteVolumeAssignmentPMF_spinFlip
           (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec
           Λ ξ)
         x := by
-  simp [finiteVolumeAssignmentPMF_apply,
-    symmetricGridZeroField_finiteVolumeWeight_spinFlip,
-    symmetricGridZeroField_finiteVolumePartition_spinFlip]
+  exact (zeroFieldSpinFlip w Λ ξ).assignmentPMF_apply _ _ x
 
 theorem symmetricGridZeroField_originSpin_queryMass_spinFlip
     (w : ℝ) (Λ : Region GridNode) (hOrigin : gridOrigin ∈ Λ)
@@ -23593,31 +21449,8 @@ theorem symmetricGridZeroField_originSpin_queryMass_spinFlip
         (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec
         Λ ξ
         (gridOriginSpinLocalQueryInRegion Λ hOrigin (!b)) := by
-  classical
-  unfold finiteVolumeQueryMass
-  refine Finset.sum_bijective spinFlipLocalAssignment spinFlipLocalAssignment_bijective ?_ ?_
-  · intro x
-    simp
-  · intro x _hx
-    have hsat : satisfiesConstraints x
-          (gridOriginSpinLocalQueryInRegion Λ hOrigin b) ↔
-        satisfiesConstraints (spinFlipLocalAssignment x)
-          (gridOriginSpinLocalQueryInRegion Λ hOrigin (!b)) := by
-      simpa using
-        (spinFlipLocalAssignment_satisfies_originSpinInRegion_iff
-          Λ hOrigin (!b) x).symm
-    by_cases hxSat : satisfiesConstraints x
-        (gridOriginSpinLocalQueryInRegion Λ hOrigin b)
-    · have hxFlipSat : satisfiesConstraints (spinFlipLocalAssignment x)
-          (gridOriginSpinLocalQueryInRegion Λ hOrigin (!b)) := hsat.1 hxSat
-      simp [hxSat, hxFlipSat]
-      simpa [spinFlipLocalAssignment_involutive] using
-        (symmetricGridZeroField_finiteVolumeWeight_spinFlip w Λ (spinFlipLocalAssignment x) ξ)
-    · have hxFlipNotSat : ¬ satisfiesConstraints (spinFlipLocalAssignment x)
-          (gridOriginSpinLocalQueryInRegion Λ hOrigin (!b)) := by
-        intro hxFlipSat
-        exact hxSat (hsat.2 hxFlipSat)
-      simp [hxSat, hxFlipNotSat]
+  exact (zeroFieldSpinFlip w Λ ξ).queryMass_eq fun x =>
+    spinFlipLocalAssignment_satisfies_originSpinInRegion_iff Λ hOrigin b x
 
 theorem symmetricGridZeroField_originSpin_queryProb_spinFlip
     (w : ℝ) (Λ : Region GridNode) (hOrigin : gridOrigin ∈ Λ)
@@ -23630,9 +21463,8 @@ theorem symmetricGridZeroField_originSpin_queryProb_spinFlip
         (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec
         Λ ξ).queryProb
         (gridOriginSpinLocalQueryInRegion Λ hOrigin (!b)) := by
-  unfold finiteVolumeMassSemantics MassSemantics.queryProb
-  simp [symmetricGridZeroField_originSpin_queryMass_spinFlip,
-    symmetricGridZeroField_finiteVolumePartition_spinFlip]
+  exact (zeroFieldSpinFlip w Λ ξ).queryProb_eq fun x =>
+    spinFlipLocalAssignment_satisfies_originSpinInRegion_iff Λ hOrigin b x
 
 theorem symmetricGridZeroField_originSpin_queryMass_add_complement
     (w : ℝ) (Λ : Region GridNode) (hOrigin : gridOrigin ∈ Λ)
@@ -23672,7 +21504,7 @@ theorem symmetricGridZeroField_originSpin_queryProb_add_complement
       Msp Λ ξ
   have htop : Msp.finiteVolumePartition Λ ξ ≠ ⊤ := by
     simpa using finiteVolumePartition_ne_top Msp.toInfiniteGroundMLNSpec Λ ξ
-  unfold finiteVolumeMassSemantics MassSemantics.queryProb
+  unfold finiteVolumeMassSemantics Mettapedia.ProbabilityTheory.MassSemantics.queryProb
   simp [Msp, hZ]
   rw [ENNReal.div_add_div_same]
   rw [symmetricGridZeroField_originSpin_queryMass_add_complement]
@@ -23691,31 +21523,9 @@ theorem symmetricGridZeroField_originSpin_queryProb_toReal_spinFlip
           (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec
           Λ ξ).queryProb
           (gridOriginSpinLocalQueryInRegion Λ hOrigin b)) := by
-  let S := finiteVolumeMassSemantics
-    (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec
-    Λ ξ
-  let q := gridOriginSpinLocalQueryInRegion Λ hOrigin b
-  let qC := gridOriginSpinLocalQueryInRegion Λ hOrigin (!b)
-  have htransport :
-      (finiteVolumeMassSemantics
-          (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec
-          Λ (spinFlipWorld ξ)).queryProb q = S.queryProb qC := by
-    simpa [S, q, qC] using
-      symmetricGridZeroField_originSpin_queryProb_spinFlip w Λ hOrigin ξ b
-  have hsum : S.queryProb q + S.queryProb qC = 1 := by
-    simpa [S, q, qC] using
-      symmetricGridZeroField_originSpin_queryProb_add_complement w Λ hOrigin ξ b
-  have hsum_ne_top : S.queryProb q + S.queryProb qC ≠ ⊤ := by
-    rw [hsum]
-    simp
-  have hq_ne_top : S.queryProb q ≠ ⊤ := (ENNReal.add_ne_top.mp hsum_ne_top).1
-  have hqC_ne_top : S.queryProb qC ≠ ⊤ := (ENNReal.add_ne_top.mp hsum_ne_top).2
-  have hreal_sum : ENNReal.toReal (S.queryProb q) + ENNReal.toReal (S.queryProb qC) = 1 := by
-    have hto := congrArg ENNReal.toReal hsum
-    rw [ENNReal.toReal_add hq_ne_top hqC_ne_top, ENNReal.toReal_one] at hto
-    exact hto
-  rw [htransport]
-  linarith
+  rw [symmetricGridZeroField_originSpin_queryProb_spinFlip]
+  exact toReal_eq_one_sub_of_add_eq_one
+    (symmetricGridZeroField_originSpin_queryProb_add_complement w Λ hOrigin ξ b)
 
 theorem symmetricGridZeroField_originSpin_queryProb_toReal_complement
     (w : ℝ) (Λ : Region GridNode) (hOrigin : gridOrigin ∈ Λ)
@@ -23730,24 +21540,8 @@ theorem symmetricGridZeroField_originSpin_queryProb_toReal_complement
           (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec
           Λ ξ).queryProb
           (gridOriginSpinLocalQueryInRegion Λ hOrigin b)) := by
-  let S := finiteVolumeMassSemantics
-    (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec
-    Λ ξ
-  let q := gridOriginSpinLocalQueryInRegion Λ hOrigin b
-  let qC := gridOriginSpinLocalQueryInRegion Λ hOrigin (!b)
-  have hsum : S.queryProb q + S.queryProb qC = 1 := by
-    simpa [S, q, qC] using
-      symmetricGridZeroField_originSpin_queryProb_add_complement w Λ hOrigin ξ b
-  have hsum_ne_top : S.queryProb q + S.queryProb qC ≠ ⊤ := by
-    rw [hsum]
-    simp
-  have hq_ne_top : S.queryProb q ≠ ⊤ := (ENNReal.add_ne_top.mp hsum_ne_top).1
-  have hqC_ne_top : S.queryProb qC ≠ ⊤ := (ENNReal.add_ne_top.mp hsum_ne_top).2
-  have hreal_sum : ENNReal.toReal (S.queryProb q) + ENNReal.toReal (S.queryProb qC) = 1 := by
-    have hto := congrArg ENNReal.toReal hsum
-    rw [ENNReal.toReal_add hq_ne_top hqC_ne_top, ENNReal.toReal_one] at hto
-    exact hto
-  linarith
+  exact toReal_eq_one_sub_of_add_eq_one
+    (symmetricGridZeroField_originSpin_queryProb_add_complement w Λ hOrigin ξ b)
 
 theorem symmetricGridZeroField_finiteVolumeKernel_originSpin_eq_queryProb
     (w : ℝ) (n : ℕ) (ξ : BoundaryCondition GridNode) (b : Bool) :
@@ -23786,16 +21580,7 @@ theorem symmetricGridZeroField_finiteVolumeKernel_originSpinUp_eq_queryProb
           (gridOrigin_mem_gridExhaustion_region n) true) := by
   rw [← localQueryEvent_gridOriginSpinLocalQueryInRegion_eq_originSpinUp
     (gridExhaustion.region n) (gridOrigin_mem_gridExhaustion_region n)]
-  rw [Mettapedia.Logic.MarkovLogicInfiniteExhaustion.RegionExhaustion.finiteVolumeKernelSequence]
-  simpa [Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumeWorldMeasure] using
-    (finiteVolumeWorldMeasure_localQueryEvent
-      (M := (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec.toInfiniteGroundMLNSpec)
-      (Λ := gridExhaustion.region n) (ξ := ξ)
-      (hZ := Mettapedia.Logic.MarkovLogicInfinitePositive.StrictlyPositiveInfiniteGroundMLNSpec.finiteVolumePartition_ne_zero
-        (symmetricGridZeroFieldClassicalSpec w).toStrictlyPositiveInfiniteGroundMLNSpec
-        (gridExhaustion.region n) ξ)
-      (q := gridOriginSpinLocalQueryInRegion (gridExhaustion.region n)
-        (gridOrigin_mem_gridExhaustion_region n) true))
+  exact symmetricGridZeroField_finiteVolumeKernel_originSpin_eq_queryProb w n ξ true
 
 theorem symmetricGridZeroField_originSpinUp_finiteVolumeKernel_spinFlip
     (w : ℝ) (n : ℕ) (ξ : BoundaryCondition GridNode) :
@@ -23860,186 +21645,29 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq
     w (gridExhaustion.region n) (gridOrigin_mem_gridExhaustion_region n)
     gridPlusBoundary true
 
-private theorem symmetricGridZeroField_verticalPairInfluence_sum
-    (w : ℝ) (i j : Nat) :
-    ({SymmetricGridClauseId.verticalForward i j,
-      SymmetricGridClauseId.verticalBackward i j} : Finset SymmetricGridClauseId).sum
-        (fun x => (symmetricGridZeroFieldClassicalSpec w).clauseInfluenceContribution x) =
-      |w| + |w| := by
-  rw [Finset.sum_pair]
-  · simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-      symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-      symmetricGridClause]
-  · intro h
-    cases h
+/-- Each binary clause in the doubled-weight grid supplies two distinct
+opposite implications. The prior has a singleton fibre. -/
+def symmetricGridInfluenceExpansion (field weight : ℝ) :
+    (gridClassicalSpecWithField field (2 * weight)).InfluenceExpansion
+      (symmetricGridClassicalSpecWithField field weight) where
+  fibre := symmetricGridExpansion
+  support := fun _ => rfl
+  disjoint := fun _ => symmetricGridExpansion_pairwiseDisjoint _
+  atoms := fun _ k member => by
+    change (symmetricGridClause k).atoms = (gridClause _).atoms
+    rw [symmetricGridClause_atoms_eq_base, symmetricGridBaseClauseId_eq_of_mem_expansion member]
+  weight := fun j => by
+    cases j <;> simp [symmetricGridExpansion, symmetricGridClassicalSpecWithField, abs_mul] <;> ring
 
-private theorem symmetricGridZeroField_verticalTwoPairInfluence_sum
-    (w : ℝ) {i j : Nat} (hj0 : j ≠ 0) :
-    ({SymmetricGridClauseId.verticalForward i j,
-      SymmetricGridClauseId.verticalBackward i j,
-      SymmetricGridClauseId.verticalForward i (Nat.pred j),
-      SymmetricGridClauseId.verticalBackward i (Nat.pred j)} :
-        Finset SymmetricGridClauseId).sum
-        (fun x => (symmetricGridZeroFieldClassicalSpec w).clauseInfluenceContribution x) =
-      |w| + |w| + |w| + |w| := by
-  rw [Finset.sum_insert]
-  · rw [Finset.sum_insert]
-    · rw [Finset.sum_insert]
-      · rw [Finset.sum_singleton]
-        simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-          symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-          symmetricGridClause]
-        ring_nf
-      · simp
-    · simp
-      omega
-  · simp
-    omega
-
-/-- The symmetric zero-field grid has Dobrushin row sum at most `4 * |w|`.
-Each interior site touches four unoriented neighbours, represented by two
-implication clauses per edge; boundary sites touch fewer clauses. -/
+/-- The symmetric grid has Dobrushin row sum at most `4 * |w|` by exact
+transport from the oriented grid with log-weight `2 * w`. -/
 theorem symmetricGridZeroField_uniformSmallTotalInfluence
     {w : ℝ} (hbudget : 4 * |w| < 1) :
     (symmetricGridZeroFieldClassicalSpec w).PaperUniformSmallTotalInfluence := by
-  refine ⟨4 * |w|, by positivity, hbudget, ?_⟩
-  intro a
-  rcases a with ⟨i, j⟩
-  have hrow :
-      Finset.sum ((symmetricGridZeroFieldClassicalSpec w).atomInteractionNeighborhood (i, j))
-        (fun b => (symmetricGridZeroFieldClassicalSpec w).pairwiseDobrushinCoefficient (i, j) b) =
-        (1 / 2 : ℝ) * (symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence (i, j) := by
-    rw [(symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence_eq_sum_pairwiseInfluence]
-    simp [ClassicalInfiniteGroundMLNSpec.pairwiseDobrushinCoefficient, Finset.mul_sum]
-  rw [hrow]
-  by_cases hi0 : i = 0 <;> by_cases hj0 : j = 0
-  · subst hi0; subst hj0
-    have hsupp00 :
-        (symmetricGridZeroFieldClassicalSpec w).regionSupport ({(0, 0)} : Finset GridNode) =
-          ({SymmetricGridClauseId.prior 0 0,
-            SymmetricGridClauseId.horizontalForward 0 0,
-            SymmetricGridClauseId.horizontalBackward 0 0,
-            SymmetricGridClauseId.verticalForward 0 0,
-            SymmetricGridClauseId.verticalBackward 0 0} : Finset SymmetricGridClauseId) := by
-      ext k
-      cases k <;> simp [symmetricGridZeroFieldClassicalSpec,
-        symmetricGridClassicalSpecWithField, symmetricGridRegionSupport,
-        symmetricGridExpansion, gridRegionSupport]
-    have htot :
-        (symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence (0, 0) = 4 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsupp00]
-      simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-        symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-        symmetricGridClause, gridHorizontalClause_atoms, gridVerticalClause_atoms]
-      ring_nf
-    rw [htot]
-    nlinarith [abs_nonneg w]
-  · subst hi0
-    have hsupp0j :
-        (symmetricGridZeroFieldClassicalSpec w).regionSupport ({(0, j)} : Finset GridNode) =
-          ({SymmetricGridClauseId.prior 0 j,
-            SymmetricGridClauseId.horizontalForward 0 j,
-            SymmetricGridClauseId.horizontalBackward 0 j,
-            SymmetricGridClauseId.verticalForward 0 j,
-            SymmetricGridClauseId.verticalBackward 0 j,
-            SymmetricGridClauseId.verticalForward 0 (Nat.pred j),
-            SymmetricGridClauseId.verticalBackward 0 (Nat.pred j)} :
-              Finset SymmetricGridClauseId) := by
-      ext k
-      cases k <;> simp [symmetricGridZeroFieldClassicalSpec,
-        symmetricGridClassicalSpecWithField, symmetricGridRegionSupport,
-        symmetricGridExpansion, gridRegionSupport, or_comm]
-    have htot :
-        (symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence (0, j) = 6 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsupp0j]
-      rw [Finset.sum_insert]
-      · rw [Finset.sum_insert]
-        · rw [Finset.sum_insert]
-          · rw [symmetricGridZeroField_verticalTwoPairInfluence_sum w hj0]
-            simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-              symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-              symmetricGridClause]
-            ring_nf
-          · simp
-        · simp
-      · simp
-    rw [htot]
-    nlinarith [abs_nonneg w]
-  · subst hj0
-    have hsuppi0 :
-        (symmetricGridZeroFieldClassicalSpec w).regionSupport ({(i, 0)} : Finset GridNode) =
-          ({SymmetricGridClauseId.prior i 0,
-            SymmetricGridClauseId.horizontalForward i 0,
-            SymmetricGridClauseId.horizontalBackward i 0,
-            SymmetricGridClauseId.horizontalForward (Nat.pred i) 0,
-            SymmetricGridClauseId.horizontalBackward (Nat.pred i) 0,
-            SymmetricGridClauseId.verticalForward i 0,
-            SymmetricGridClauseId.verticalBackward i 0} :
-              Finset SymmetricGridClauseId) := by
-      ext k
-      cases k <;> simp [symmetricGridZeroFieldClassicalSpec,
-        symmetricGridClassicalSpecWithField, symmetricGridRegionSupport,
-        symmetricGridExpansion, gridRegionSupport, or_comm]
-    have htot :
-        (symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence (i, 0) = 6 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsuppi0]
-      rw [Finset.sum_insert]
-      · rw [Finset.sum_insert]
-        · rw [Finset.sum_insert]
-          · rw [Finset.sum_insert]
-            · rw [Finset.sum_insert]
-              · rw [symmetricGridZeroField_verticalPairInfluence_sum]
-                simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-                  symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-                  symmetricGridClause]
-                ring_nf
-              · simp
-            · simp
-          · simp
-            omega
-        · simp
-          omega
-      · simp
-    rw [htot]
-    nlinarith [abs_nonneg w]
-  · have hsuppij :
-        (symmetricGridZeroFieldClassicalSpec w).regionSupport ({(i, j)} : Finset GridNode) =
-          ({SymmetricGridClauseId.prior i j,
-            SymmetricGridClauseId.horizontalForward i j,
-            SymmetricGridClauseId.horizontalBackward i j,
-            SymmetricGridClauseId.horizontalForward (Nat.pred i) j,
-            SymmetricGridClauseId.horizontalBackward (Nat.pred i) j,
-            SymmetricGridClauseId.verticalForward i j,
-            SymmetricGridClauseId.verticalBackward i j,
-            SymmetricGridClauseId.verticalForward i (Nat.pred j),
-            SymmetricGridClauseId.verticalBackward i (Nat.pred j)} :
-              Finset SymmetricGridClauseId) := by
-      ext k
-      cases k <;> simp [symmetricGridZeroFieldClassicalSpec,
-        symmetricGridClassicalSpecWithField, symmetricGridRegionSupport,
-        symmetricGridExpansion, gridRegionSupport, or_comm]
-    have htot :
-        (symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence (i, j) = 8 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsuppij]
-      rw [Finset.sum_insert]
-      · rw [Finset.sum_insert]
-        · rw [Finset.sum_insert]
-          · rw [Finset.sum_insert]
-            · rw [Finset.sum_insert]
-              · rw [symmetricGridZeroField_verticalTwoPairInfluence_sum w hj0]
-                simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-                  symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-                  symmetricGridClause]
-                ring_nf
-              · simp
-            · simp
-          · simp
-            omega
-        · simp
-          omega
-      · simp
-    rw [htot]
-    nlinarith [abs_nonneg w]
+  refine (symmetricGridInfluenceExpansion 0 w).paperUniformSmallTotalInfluence_iff.2
+    (gridClassicalSpecWithField_uniformSmallTotalInfluence 0 ?_)
+  rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+  linarith
 
 @[simp] theorem symmetricGridZeroField_regionSupport_origin
     (w : ℝ) :
@@ -24717,7 +22345,7 @@ theorem symmetricGridZeroField_originSpinUp_stage0_plus_gt_minus
 noncomputable def gridNodeNatEquiv : ℕ ≃ GridNode :=
   (Equiv.prodEquivOfEquivNat (Equiv.refl Nat)).symm
 
-private theorem symmetricGridZeroFieldBoundary_exists_stageProbabilityFamily_tendsto_subseq
+theorem symmetricGridZeroFieldBoundary_exists_stageProbabilityFamily_tendsto_subseq
     (w : ℝ) (ξ : BoundaryCondition GridNode) :
     ∃ P :
         Mettapedia.Logic.MarkovLogicInfiniteCompactness.RegionExhaustion.StageProbabilityFamily
@@ -25063,11 +22691,11 @@ theorem symmetricGridZeroField_originSpinUp_plnStrictInterval_of_uniformFiniteVo
     fun I =>
       ((PplusFamily I : ProbabilityMeasure (LocalAssignment GridNode I)) :
         Measure (LocalAssignment GridNode I))
-  haveI hPminusProb : ∀ I : Finset GridNode, IsProbabilityMeasure (Pminus I) := by
+  have hPminusProb : ∀ I : Finset GridNode, IsProbabilityMeasure (Pminus I) := by
     intro I
     dsimp [Pminus]
     infer_instance
-  haveI hPplusProb : ∀ I : Finset GridNode, IsProbabilityMeasure (Pplus I) := by
+  have hPplusProb : ∀ I : Finset GridNode, IsProbabilityMeasure (Pplus I) := by
     intro I
     dsimp [Pplus]
     infer_instance
@@ -25477,7 +23105,7 @@ theorem symmetricGridZeroFieldBoundaryCompletion_originSpinUp_queryProb_le_of_un
           ((symmetricGridZeroFieldBoundaryMarginalFamily w ξ)
             originRegion originEvent)) :=
     symmetricGridZeroFieldBoundaryStageMarginal_tendsto w ξ originRegion originEvent hmeasOrigin
-  letI :
+  let :
       IsProbabilityMeasure
         ((symmetricGridZeroFieldBoundaryMarginalFamily w ξ) originRegion) := by
     dsimp [symmetricGridZeroFieldBoundaryMarginalFamily]
@@ -25552,7 +23180,7 @@ theorem symmetricGridZeroFieldBoundaryCompletion_originSpinUp_queryProb_ge_of_un
           ((symmetricGridZeroFieldBoundaryMarginalFamily w ξ)
             originRegion originEvent)) :=
     symmetricGridZeroFieldBoundaryStageMarginal_tendsto w ξ originRegion originEvent hmeasOrigin
-  letI :
+  let :
       IsProbabilityMeasure
         ((symmetricGridZeroFieldBoundaryMarginalFamily w ξ) originRegion) := by
     dsimp [symmetricGridZeroFieldBoundaryMarginalFamily]
@@ -25614,7 +23242,7 @@ theorem symmetricGridZeroField_queryEnvelope_precise_of_dobrushin
     (q : ConstraintQuery GridNode) :
     infiniteMLNLowerQueryEnvelope (symmetricGridZeroFieldClassicalSpec w) q =
       infiniteMLNUpperQueryEnvelope (symmetricGridZeroFieldClassicalSpec w) q := by
-  letI : Nonempty (DLRCompletion (symmetricGridZeroFieldClassicalSpec w)) :=
+  let : Nonempty (DLRCompletion (symmetricGridZeroFieldClassicalSpec w)) :=
     symmetricGridZeroField_dlrCompletion_nonempty w
   exact infiniteMLN_queryEnvelope_precise_of_uniform
     (symmetricGridZeroFieldClassicalSpec w) hM q
@@ -25811,6 +23439,16 @@ abbrev symmetricGridZeroFieldOriginPeierlsErrorBound
           (localQueryEvent ({gridOrigin} : Region GridNode)
             gridOriginSpinUpLocalQuery)) ≤ ε
 
+private theorem peierlsError_of_spinDownMass {w ε : ℝ}
+    (nonneg : 0 ≤ ε) (small : ε < (1 / 2 : ℝ))
+    (bounded : ∀ n, symmetricGridZeroFieldPlusStageWorldMeasure w n
+      (originSpinDownWorldEvent n) ≤ ENNReal.ofReal ε) :
+    symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
+  refine ⟨nonneg, small, fun n => ?_⟩
+  have realBound := ENNReal.toReal_le_of_le_ofReal nonneg (bounded n)
+  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel (w := w) (n := n)] at realBound
+  exact realBound
+
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardRangeCountBound
     {w ε : ℝ} (countBound : ℕ → ℕ → ENNReal)
     (hε_nonneg : 0 ≤ ε) (hε_lt_half : ε < (1 / 2 : ℝ))
@@ -25825,7 +23463,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardRangeCountBound
             countBound n m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹) ≤
           ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -25840,14 +23478,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardRangeCountBound
               (w := w) (n := n) (countBound := countBound n)
               (hcount := hcount n)
       _ ≤ ENNReal.ofReal ε := htail n
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_geometricCutCardCountBound
     {w ε : ℝ} (C q : ENNReal)
@@ -25860,7 +23491,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_geometricCutCardCountBo
     (hgeom :
       C * (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤ ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -25869,14 +23500,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_geometricCutCardCountBo
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_geometricCutCardBound
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount n)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedCutCardRangeCountBound
     {w ε : ℝ} (countBound : ℕ → ℕ → ENNReal)
@@ -25892,7 +23516,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedCutCardRangeCo
             countBound n m * ((ENNReal.ofReal (Real.exp w)) ^ m)⁻¹) ≤
           ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -25907,14 +23531,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedCutCardRangeCo
               (w := w) (n := n) (countBound := countBound n)
               (hcount := hcount n)
       _ ≤ ENNReal.ofReal ε := htail n
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedGeometricCutCardCountBound
     {w ε : ℝ} (C q : ENNReal)
@@ -25927,7 +23544,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedGeometricCutCa
     (hgeom :
       C * (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤ ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -25936,14 +23553,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedGeometricCutCa
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connectedGeometricCutCardBound
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount n)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedGeometricCutCardCountBound_from_two
     {w ε : ℝ} (C q : ENNReal)
@@ -25957,7 +23567,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedGeometricCutCa
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
           (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤ ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -25966,14 +23576,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedGeometricCutCa
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connectedGeometricCutCardBound_from_two
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount n)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedHullGeometricCutCardCountBound_from_two
     {w ε : ℝ} (C q : ENNReal)
@@ -25987,7 +23590,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedHullGeometricC
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
           (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤ ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -25996,14 +23599,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedHullGeometricC
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connectedHullGeometricCutCardBound_from_two
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount n)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_extractedHullGeometricCutCardCountBound_from_two
     {w ε : ℝ} (C q : ENNReal)
@@ -26017,7 +23613,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_extractedHullGeometricC
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
           (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤ ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -26026,14 +23622,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_extractedHullGeometricC
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_extractedHullGeometricCutCardBound_from_two
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount n)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxCandidateGeometricCountBound_from_two
     {w ε : ℝ} (C q : ENNReal)
@@ -26046,7 +23635,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxCandidateGeom
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
           (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤ ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -26055,14 +23644,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxCandidateGeom
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_cutCardBoxCandidateGeometricBound_from_two
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCandidateGeometricCountBound_from_two
     {w ε : ℝ} (C q : ENNReal)
@@ -26076,7 +23658,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCandidate
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
           (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤ ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -26085,14 +23667,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCandidate
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_cutCardBoxHullCandidateGeometricBound_from_two
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCutSetCandidateGeometricCountBound_from_two
     {w ε : ℝ} (C q : ENNReal)
@@ -26105,7 +23680,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCutSetCan
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
           (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤ ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -26114,14 +23689,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCutSetCan
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_cutCardBoxHullCutSetCandidateGeometricBound_from_two
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCutSetCandidateAxisAnchoredGeometricCountBound_from_two
     {w ε : ℝ} (C q : ENNReal)
@@ -26135,7 +23703,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCutSetCan
           (1 - ((4 : ENNReal) * q) * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤
         ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -26144,14 +23712,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCutSetCan
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_cutCardBoxHullCutSetCandidateAxisAnchoredGeometricBound_from_two
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCutSetCandidateAxisAnchoredSimplexGeometricCountBound_from_two
     {w ε : ℝ} (C q : ENNReal)
@@ -26165,7 +23726,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCutSetCan
           (1 - ((2 : ENNReal) * q) * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤
         ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -26174,14 +23735,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_cutCardBoxHullCutSetCan
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_cutCardBoxHullCutSetCandidateAxisAnchoredSimplexGeometricBound_from_two
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem real_exp_eight_ge_512 : (512 : ℝ) ≤ Real.exp 8 := by
   have h := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ 8 by norm_num) 6
@@ -26388,7 +23942,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedOuterGeometric
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
           (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤ ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -26397,14 +23951,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedOuterGeometric
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connectedOuterGeometricCutCardBound_from_two_of_nonneg
         (w := w) hw (n := n) (C := C) (q := q) (hcount := hcount n)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedOuterGeometricCutCardCountBound_from_two
     {w ε : ℝ} (C q : ENNReal)
@@ -26418,7 +23965,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedOuterGeometric
       C * (q * (ENNReal.ofReal (Real.exp w))⁻¹) ^ 2 *
           (1 - q * (ENNReal.ofReal (Real.exp w))⁻¹)⁻¹ ≤ ENNReal.ofReal ε) :
     symmetricGridZeroFieldOriginPeierlsErrorBound w ε := by
-  refine ⟨hε_nonneg, hε_lt_half, ?_⟩
+  apply peierlsError_of_spinDownMass hε_nonneg hε_lt_half
   intro n
   have hdown_le :
       symmetricGridZeroFieldPlusStageWorldMeasure w n
@@ -26427,14 +23974,7 @@ theorem symmetricGridZeroFieldOriginPeierlsErrorBound_of_connectedOuterGeometric
     exact
       (symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_le_connectedOuterGeometricCutCardBound_from_two
         (w := w) (n := n) (C := C) (q := q) (hcount := hcount n)).trans hgeom
-  have hdown_real_le :
-      ENNReal.toReal
-          (symmetricGridZeroFieldPlusStageWorldMeasure w n
-            (originSpinDownWorldEvent n)) ≤ ε :=
-    ENNReal.toReal_le_of_le_ofReal hε_nonneg hdown_le
-  rw [symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq_one_sub_originSpinUp_finiteVolumeKernel
-      (w := w) (n := n)] at hdown_real_le
-  exact hdown_real_le
+  exact hdown_le
 
 /-- A Peierls error bound gives an explicit finite-volume plus/minus separation
 window at every stage: the minus-boundary origin-up probability is at most

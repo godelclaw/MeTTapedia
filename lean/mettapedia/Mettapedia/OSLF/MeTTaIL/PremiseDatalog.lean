@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Premise Datalog IR
@@ -37,6 +40,8 @@ since they work on arbitrary RelationEnv.
   variable binding order).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.MeTTaIL.PremiseDatalog
 
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern CollType)
@@ -58,7 +63,8 @@ inductive PExpr where
   | call : String → List PExpr → PExpr
   /-- Wildcard — matches anything, binds nothing. -/
   | wild : PExpr
-deriving Repr, Inhabited
+derive_repr_matchers _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.PExpr
+deriving instance Inhabited for _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.PExpr
 
 /-! ## Guards (Rule Body Conditions) -/
 
@@ -97,7 +103,8 @@ inductive PGuard where
   | collIter : PExpr → CollType → String → PGuard
   /-- Guard that always succeeds — used for unconditional facts. -/
   | trueGuard : PGuard
-deriving Repr, Inhabited
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.PGuard
+deriving instance Inhabited for _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.PGuard
 
 /-! ## Rules -/
 
@@ -114,7 +121,8 @@ structure PRule where
   body : List PGuard
   /-- Optional human-readable name for this clause. -/
   clauseName : Option String := none
-deriving Repr, Inhabited
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.PRule
+deriving instance Inhabited for _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.PRule
 
 /-! ## Builtin Functions -/
 
@@ -131,7 +139,8 @@ structure BuiltinFn where
   name : String
   /-- Number of input arguments. -/
   arity : Nat
-deriving Repr, Inhabited, DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.BuiltinFn
+deriving instance Inhabited, DecidableEq for _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.BuiltinFn
 
 /-- Backend-specific implementation hints for a builtin function.
     Kept separate from BuiltinFn so the core IR stays backend-agnostic. -/
@@ -143,7 +152,8 @@ structure BackendHint where
   /-- Implementation template (e.g., Rust expression for Ascent,
       MM2 rule name for MORK). Format is backend-specific. -/
   template : String
-deriving Repr, Inhabited
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.BackendHint
+deriving instance Inhabited for _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.BackendHint
 
 /-! ## Relation Declarations -/
 
@@ -157,7 +167,8 @@ structure RelDecl where
   /-- Whether this relation participates in stratified negation.
       If true, a negative counterpart (e.g., "noEqnLookup") may be generated. -/
   hasNegation : Bool := false
-deriving Repr, Inhabited
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.RelDecl
+deriving instance Inhabited for _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.RelDecl
 
 /-! ## Complete Premise Program -/
 
@@ -184,7 +195,8 @@ structure PremiseProgram where
   /-- State constructor name (e.g., "State" for MeTTa).
       Backends use this to generate domain extraction rules. -/
   stateConstructor : Option String := none
-deriving Repr, Inhabited
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.PremiseProgram
+deriving instance Inhabited for _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.PremiseProgram
 
 /-! ## Utilities -/
 
@@ -246,7 +258,7 @@ def negativeDeps (prog : PremiseProgram) (rel : String) : List String :=
 
 /-- Compute a stratification by iterative fixed-point.
     Returns `none` if the program is not stratifiable (negation cycle). -/
-partial def stratify (prog : PremiseProgram) : Option (List (String × Nat)) :=
+def stratify (prog : PremiseProgram) : Option (List (String × Nat)) :=
   let rels := prog.relationNames
   let init := rels.map (·, 0)
   go rels init (rels.length + 1)
@@ -265,6 +277,7 @@ where
         (r, max posMax negMax)
       if newStrata == strata then some strata
       else go rels newStrata fuel'
+  termination_by fuel
 
 /-- Check that the program has a valid stratification (no negation cycles). -/
 def isStratified (prog : PremiseProgram) : Bool :=

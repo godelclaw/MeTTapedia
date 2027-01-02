@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 
 /-!
 # Exact authored origins of generated rho Cost occurrences
@@ -11,6 +13,9 @@ no third declaration family.  This is declaration classification only.
 Whether an occurrence is selected by, foreign to, or crosses a particular
 region decomposition remains a separate typed theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -71,40 +76,40 @@ theorem nonempty_rhoCostReflectiveDeclarationOrigin_of_mem
 /-- Exact rho declaration selected by a proof-relevant generated equation
 instance.  Orientation and bindings remain in the indexed witness. -/
 def RhoCostEquationInstanceOrigin {redex contractum : Pattern}
-    (witness : EquationSemantics.AuthoredEquationInstanceWitness
+    (witness : EquationSemantics.DeclaredEquationInstanceWitness
       defaultBasePremises rhoCIGSLT.costWholeLanguage redex contractum) :
     Type :=
   match witness with
-  | .forward _ equation _ _ _ _ _ =>
+  | .forward _ equation _ _ _ _ _ _ =>
       RhoCostEquationDeclarationOrigin equation.1
-  | .reverse _ equation _ _ _ _ _ =>
+  | .reverse _ equation _ _ _ _ _ _ =>
       RhoCostEquationDeclarationOrigin equation.1
 
 /-- Static colour retained by the exact declaration origin of a generated
 rho equation instance. -/
 def RhoCostEquationInstanceOrigin.color
     {redex contractum : Pattern}
-    {witness : EquationSemantics.AuthoredEquationInstanceWitness
+    {witness : EquationSemantics.DeclaredEquationInstanceWitness
       defaultBasePremises rhoCIGSLT.costWholeLanguage redex contractum} :
     RhoCostEquationInstanceOrigin witness → CostStaticColor :=
   match witness with
-  | .forward _ _ _ _ _ _ _ => fun origin =>
+  | .forward _ _ _ _ _ _ _ _ => fun origin =>
       RhoCostEquationDeclarationOrigin.color origin
-  | .reverse _ _ _ _ _ _ _ => fun origin =>
+  | .reverse _ _ _ _ _ _ _ _ => fun origin =>
       RhoCostEquationDeclarationOrigin.color origin
 
 /-- Every proof-relevant generated rho equation instance selects exactly one
 of the base or wrapped QuoteDrop declarations. -/
 theorem nonempty_rhoCostEquationInstanceOrigin
     {redex contractum : Pattern}
-    (witness : EquationSemantics.AuthoredEquationInstanceWitness
+    (witness : EquationSemantics.DeclaredEquationInstanceWitness
       defaultBasePremises rhoCIGSLT.costWholeLanguage redex contractum) :
     Nonempty (RhoCostEquationInstanceOrigin witness) := by
   cases witness with
-  | forward fuel equation initialBindings finalBindings matched premises
+  | forward fuel equation _ initialBindings finalBindings matched premises
       target_eq =>
       exact nonempty_rhoCostEquationDeclarationOrigin_of_mem equation.2
-  | reverse fuel equation initialBindings finalBindings matched premises
+  | reverse fuel equation _ initialBindings finalBindings matched premises
       target_eq =>
       exact nonempty_rhoCostEquationDeclarationOrigin_of_mem equation.2
 
@@ -118,6 +123,8 @@ def RhoCostAuthoredGeneratorOrigin {left right : Pattern}
   match witness with
   | .core (.equation _ instanceWitness) =>
       RhoCostEquationInstanceOrigin instanceWitness
+  | .core (.derived _ lawWitness) =>
+      CostDerivedGeneratorOrigin rhoCIGSLT lawWitness.rule
   | .reflective _ declaration _ =>
       RhoCostReflectiveDeclarationOrigin declaration.1
 
@@ -135,6 +142,8 @@ theorem nonempty_rhoCostAuthoredGeneratorOrigin
       cases witness with
       | equation context instanceWitness =>
           exact nonempty_rhoCostEquationInstanceOrigin instanceWitness
+      | derived context lawWitness =>
+          exact ⟨⟨lawWitness.rule_mem⟩⟩
   | reflective context declaration representatives =>
       exact nonempty_rhoCostReflectiveDeclarationOrigin_of_mem declaration.2
 
@@ -145,16 +154,17 @@ def RhoCostAuthoredGeneratorOrigin.color
       ReflectiveEquationSemantics.ReflectiveAuthoredGeneratorWitness
         rhoCIGSLT.costWholeReflectionProfile defaultBasePremises
           rhoCIGSLT.costWholeLanguage left right} :
-    RhoCostAuthoredGeneratorOrigin witness → CostStaticColor :=
+    RhoCostAuthoredGeneratorOrigin witness → Option CostStaticColor :=
   match witness with
   | .core (.equation _ instanceWitness) =>
       match instanceWitness with
-      | .forward _ _ _ _ _ _ _ => fun origin =>
-          RhoCostEquationDeclarationOrigin.color origin
-      | .reverse _ _ _ _ _ _ _ => fun origin =>
-          RhoCostEquationDeclarationOrigin.color origin
+      | .forward _ _ _ _ _ _ _ _ => fun origin =>
+          some (RhoCostEquationDeclarationOrigin.color origin)
+      | .reverse _ _ _ _ _ _ _ _ => fun origin =>
+          some (RhoCostEquationDeclarationOrigin.color origin)
+  | .core (.derived _ _) => fun _ => none
   | .reflective _ _ _ => fun origin =>
-      RhoCostReflectiveDeclarationOrigin.color origin
+      some (RhoCostReflectiveDeclarationOrigin.color origin)
 
 /-- Typed rho Cost occurrence with its exact unique rho declaration origin.
 This strengthens the generic carrier from an arbitrary authored source
@@ -192,7 +202,7 @@ theorem nonempty_rhoCostTypedGeneratorOccurrence
     Nonempty (RhoCostTypedGeneratorOccurrence generator) := by
   obtain ⟨witness, erasesTo⟩ :=
     ReflectiveEquationSemantics.ReflectiveAuthoredGeneratorWitness.exists_erasing_to
-      generator
+      (costWholeLanguage_keepsPlace rhoCIGSLT.toWrappableIGSLT) generator
   obtain ⟨origin⟩ := nonempty_rhoCostAuthoredGeneratorOrigin witness
   exact ⟨⟨witness, erasesTo, origin⟩⟩
 
@@ -211,7 +221,7 @@ def declarationColor
       rhoCIGSLT.costWholeLanguage targetFree targetBound (.base targetSort.1)
       left right}
     (occurrence : RhoCostTypedGeneratorOccurrence generator) :
-    CostStaticColor := occurrence.origin.color
+    Option CostStaticColor := occurrence.origin.color
 
 end RhoCostTypedGeneratorOccurrence
 

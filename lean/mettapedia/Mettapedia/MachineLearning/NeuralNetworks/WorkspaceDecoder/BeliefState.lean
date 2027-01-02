@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.KalmanCorrespondence
-import Mettapedia.PLN.Bridges.PredictiveCoding.WorldModelConnection
-import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.KalmanCorrespondence
+public import Mettapedia.PLN.Bridges.PredictiveCoding.WorldModelConnection
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
 
 /-!
 # Scalar belief-state workspace cell
@@ -16,6 +18,9 @@ observation-count facts are transported from their sealed source modules.
 Nothing here extends the result to nonlinear learned belief updates.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
 open Set
@@ -23,7 +28,7 @@ open scoped ENNReal
 open Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 open Mettapedia.PLN.Bridges.PredictiveCoding
 open Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.TruthValues.PLNTruthTower
 open Mettapedia.PLN.TruthValues.PLNWeightTV
 

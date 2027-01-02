@@ -30,8 +30,8 @@ theorem growth (r : ℕ) (h : 3 ≤ r) : 2*r+2 ≤ 2^r := by
 
 theorem pool (k : ℕ) :
     ∃ m d, 8 ≤ m ∧ 2^k ≤ m ∧ ∃ a : Family m d, Compiled a (17+2*k) := by
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
     by_cases hn : k = 0
     · subst k
       obtain ⟨a,ha⟩ := eight

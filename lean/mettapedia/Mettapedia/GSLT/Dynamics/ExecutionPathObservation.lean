@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Core.OperationalRealization
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.OperationalRealization
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
 
 /-!
 # Observation disciplines on complete execution paths
@@ -12,6 +15,8 @@ The connection is deliberately one way.  Observing a path may forget
 occurrence, order, span, or provenance, but the underlying path remains
 available to other disciplines.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ExecutionPathObservation
 
@@ -92,7 +97,7 @@ theorem collect_events_append {system : GSLT.{uTerm}}
 
 namespace Canary
 
-@[reducible] def system : GSLT := GSLT.discrete Bool
+@[reducible] def system : GSLT := GSLT.stepFree Bool
 
 def provenance : GSLTObservation system where
   collection :=

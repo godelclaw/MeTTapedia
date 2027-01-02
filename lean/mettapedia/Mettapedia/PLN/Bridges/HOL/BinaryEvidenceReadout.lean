@@ -1,7 +1,10 @@
-import Mettapedia.PLN.Bridges.HOL.ProvenanceSemiringReadout
-import Mettapedia.PLN.Evidence.EvidentialLedger
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionITVBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+module
+
+public import Mettapedia.PLN.Bridges.HOL.ProvenanceSemiringReadout
+public import Mettapedia.PLN.Evidence.EvidentialLedger
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionITVBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
 
 /-!
 # BinaryEvidence readout for HOL derivation-tree provenance
@@ -13,11 +16,13 @@ BinaryEvidence envelope.  The evidence carrier is used only as a readout target;
 it is not used as the HOL truth-value algebra.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
 
 open Mettapedia.Logic.HOL
 open Mettapedia.PLN.Evidence
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.EvidentialLedger
 open Mettapedia.PLN.RuleFamilies.FirstOrder
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
@@ -30,11 +35,11 @@ variable {Base : Type u} {Const : Ty Base → Type v}
 variable {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
 variable {φ ψ χ : Formula Const Γ}
 
-/-- Adding independent evidence is coordinatewise nondecreasing on the left. -/
+/-- Adding evidence is coordinatewise nondecreasing on the left. -/
 theorem binaryEvidence_le_hplus_right (x y : BinaryEvidence) : x ≤ x + y := by
   simp [BinaryEvidence.le_def, BinaryEvidence.hplus_def]
 
-/-- Adding independent evidence is coordinatewise nondecreasing on the right. -/
+/-- Adding evidence is coordinatewise nondecreasing on the right. -/
 theorem binaryEvidence_le_hplus_left (x y : BinaryEvidence) : x ≤ y + x := by
   simpa [BinaryEvidence.hplus_comm] using binaryEvidence_le_hplus_right x y
 
@@ -348,7 +353,7 @@ theorem toStrength_positiveEvidence_eq_one {n : Nat} (hn : n ≠ 0) :
   simp only
   have hn0 : (n : ℝ≥0∞) ≠ 0 := by exact_mod_cast hn
   have htotal : (n : ℝ≥0∞) + 0 ≠ 0 := by simpa using hn0
-  rw [if_neg htotal]
+  rw [ite_eq_right htotal]
   simpa using ENNReal.div_self hn0 (by simp : (n : ℝ≥0∞) ≠ ⊤)
 
 @[simp] theorem toStrength_evGrade_eq_one

@@ -38,7 +38,7 @@ theorem packed (w : Fin (b+1) → J → ℝ) (F : I → ℝ) (h : A.card ≤ a) 
 theorem occurs (w : Fin (b+1) → J → ℝ) (F : I → ℝ) (A : Finset I) (a : ℕ)
     (x : J) (hw : w 0 x ≠ 0) :
     joint w F a A x ≠ 0 ↔ ∀ i ∈ A, observe w (F i) x ≠ 0 := by
-  rw [joint,Pi.mul_apply,Pi.pow_apply,prod_apply]
+  rw [joint,Pi.mul_apply,Pi.pow_apply,Finset.prod_apply]
   exact ⟨fun h => prod_ne_zero_iff.mp (left_ne_zero_of_mul h),fun h =>
     mul_ne_zero (prod_ne_zero_iff.mpr h) (pow_ne_zero _ hw)⟩
 

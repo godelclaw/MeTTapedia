@@ -90,9 +90,9 @@ theorem dualNooseSideAt_geometry
           (toDualNooseSideAt cycle anchor).crossingEdges
           (toDualNooseSideAt cycle anchor).component =
         (toDualNooseSideAt cycle anchor).crossingEdges ∧
-      (G.induce (toDualNooseSideAt cycle anchor).side).Connected ∧
+      (G.induce {v | (toDualNooseSideAt cycle anchor).side v}).Connected ∧
       (G.induce
-          (fun vertex => ¬ (toDualNooseSideAt cycle anchor).side vertex)).Connected ∧
+          {vertex | ¬ (toDualNooseSideAt cycle anchor).side vertex}).Connected ∧
       (edgeShoreMiddleVertices G
           (toDualNooseSideAt cycle anchor).shore).card ≤
         (toDualNooseSideAt cycle anchor).walk.length := by
@@ -115,8 +115,8 @@ theorem exists_dualNooseSideAt_of_largeRemotePrimalCutAtDart
       5 ≤ noose.walk.length ∧
         componentCrossingEdges noose.crossingEdges noose.component =
           noose.crossingEdges ∧
-        (G.induce noose.side).Connected ∧
-        (G.induce (fun vertex => ¬ noose.side vertex)).Connected ∧
+        (G.induce {vertex | noose.side vertex}).Connected ∧
+        (G.induce {vertex | ¬ noose.side vertex}).Connected ∧
         (edgeShoreMiddleVertices G noose.shore).card ≤ noose.walk.length := by
   rcases large with
     ⟨baseData, circuit, cycle, _hsource, _hminimal, ⟨profile⟩⟩

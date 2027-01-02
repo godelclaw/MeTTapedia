@@ -165,22 +165,22 @@ theorem patch_comparison (H : Finset (Box n))
 
 
 /-- Only the newest precision enters the rotation comparison. -/
-def patchPrice (β : ℝ) : List ℝ → ℝ
+def precisionPatchPrice (β : ℝ) : List ℝ → ℝ
   | [] => 24*β
   | s :: _ => 4*s
 
-theorem evolved_pair (k : ℕ) (r : List ℝ) (hz : 0 ≤ patchPrice β r) :
-    PairBound (evolve β n (schedule k r)) (patchPrice β r) := by
+theorem evolved_pair (k : ℕ) (r : List ℝ) (hz : 0 ≤ precisionPatchPrice β r) :
+    PairBound (evolve β n (schedule k r)) (precisionPatchPrice β r) := by
   cases r with
   | nil =>
-    have hβ : 0 ≤ β := by simp only [patchPrice] at hz; linarith
+    have hβ : 0 ≤ β := by simp only [precisionPatchPrice] at hz; linarith
     intro X U
     change 2 * log (wilson (unit n) β U) - log (wilson (unit n) β (X*U)) -
       log (wilson (unit n) β (X⁻¹*U)) ≤ 2*(24*β)*_
     simp only [wilson,ContinuousMap.coe_mk,log_exp]
     linarith only [mul_le_mul_of_nonneg_left (opposite_action (unit n) X U) hβ]
   | cons s r =>
-    have hs : 0 ≤ s := by simp only [patchPrice] at hz; linarith
+    have hs : 0 ≤ s := by simp only [precisionPatchPrice] at hz; linarith
     let W := evolve β n (schedule k (s :: r))
     have hh := tilted_pair (evolve_pos β n (schedule k (s :: r))) hs
       (output_variation k hs (evolve_pos β (dilate k n) (schedule k r))) (le_refl 0)
@@ -199,9 +199,9 @@ theorem generated_patch (H : Finset (Box n)) (r : List ℝ)
     let W := evolve β n (schedule k r)
     let t := rate k * γ
     log (partialMass T W U) - log (partialMass T W 1) + t*e ≤
-      (1+4*(patchPrice β r+96*t)*C/t)*(ancestry k r.length * H.card) := by
+      (1+4*(precisionPatchPrice β r+96*t)*C/t)*(ancestry k r.length * H.card) := by
   let W := evolve β n (schedule k r)
-  have hz : 0 ≤ patchPrice β r := by
+  have hz : 0 ≤ precisionPatchPrice β r := by
     cases r with
     | nil => exact mul_nonneg (by norm_num) (hγ.le.trans hβ)
     | cons s r => exact mul_nonneg (by norm_num) (hγ.le.trans (hs s (by simp)))

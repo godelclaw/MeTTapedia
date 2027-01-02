@@ -24,8 +24,8 @@ theorem reaches_ready (cubic : IsCubic E) (noncrossing : OutsideNoncrossing E cu
     ∃ d : Coloring (composite E), History (composite E) c d ∧ IsProper d ∧
       L0RimCoclosure.Ready (L0RimCoclosure.orderedWord nativeOrder d) := by
   generalize hn : height s = n
-  induction n using Nat.strong_induction_on generalizing s g c with
-  | h n ih =>
+  induction n using Nat.strongRecOn generalizing s g c with
+  | ind n ih =>
     by_cases terminal : height s = 0
     · have word_eq : L0RimCoclosure.orderedWord nativeOrder c = gaugedWord s g := by
         funext p

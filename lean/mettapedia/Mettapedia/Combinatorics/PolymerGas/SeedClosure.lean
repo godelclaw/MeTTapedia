@@ -552,11 +552,11 @@ theorem excursionSectorWeight_forced_le (a s : V → ℝ) (F C : Finset V)
     apply mul_le_mul_of_nonneg_right _ hhalo
     calc
       _ ≤ ∏ K ∈ componentFamily G C, ∏ i ∈ K \ F, a i := by
-        apply prod_le_prod
+        apply prod_le_prod₀
         · intro K _
           refine mul_nonneg (prod_nonneg fun i _ => ha i) ?_
           split_ifs
-          · exact sub_nonneg.mpr (prod_le_one (fun i _ => sub_nonneg.mpr (hs' i))
+          · exact sub_nonneg.mpr (prod_le_one₀ (fun i _ => sub_nonneg.mpr (hs' i))
               (fun i _ => sub_le_self _ (hs i)))
           · exact zero_le_one
         · intro K _

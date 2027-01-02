@@ -118,7 +118,7 @@ theorem reflected_face (U : Field (Box n) SU2) (q : Sheet d) (x : Box n) (i j : 
   · rw [two_paths, C.reflect_eq,C.reflect_eq,C.view_move U q x hij,C.view_move U q x hji]
     simp [view,hb,ht,gap]
   rw [ite_eq_left ⟨ha,hb⟩,face_square,← potential_both]
-  congr 2
+  refine congrArg (fun g : SU2 => 2 * potential g) ?_
   simp only [face,CenteredWords.read,delta,Bool.false_eq_true,ite_false,reflect_eq,
     C.view_move U q x hij,C.view_move U q x hji,ite_eq_right ha,ite_eq_right hb]
   simp only [view,hp,ht,ite_eq_right ha,ite_eq_right hb]

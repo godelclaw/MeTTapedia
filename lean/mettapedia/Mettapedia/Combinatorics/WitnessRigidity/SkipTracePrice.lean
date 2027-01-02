@@ -48,7 +48,7 @@ theorem charge_sum (h : Pins G (fixedSide G side t O z) z m) (hx : m x ≠ 0)
     1 ≤ bill (onSide side t x S) (off x S) *
       ∏ i ∈ S, matchProb (rate (fixedSide G side t O z) z) x i := by
   rw [charges,← prod_mul_distrib]
-  exact one_le_prod (fun i _ => charge_point h hx i)
+  exact one_le_prod₀ (fun i _ => charge_point h hx i)
 
 omit [Fintype I] in
 theorem read_overlap (ha : Agrees z x U) (hu : U = outside d a c x) :

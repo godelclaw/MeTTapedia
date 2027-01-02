@@ -13,9 +13,9 @@ slots. Each vertex of the hypercube is a different probability theory!
 
 ## Core Axes
 
-1. **Commutativity**: Does A∧B = B∧A?
-   - Yes: Classical, Cox, K&S, D-S
-   - No: Quantum
+1. **Commutativity**: Does the designated combination operation commute?
+   - Classical event intersection and additive K&S scales do.
+   - Quantum projection multiplication can fail to commute. Lattice meet still commutes.
 
 2. **Distributivity**: Does ∧ distribute over ∨?
    - Yes (Boolean): Classical, Cox
@@ -54,11 +54,15 @@ This framework helps answer whether K&S is "natural":
 - Shafer, "A Mathematical Theory of BinaryEvidence" (1976)
 - von Neumann, "Mathematical Foundations of Quantum Mechanics" (1932)
 -/
+module
 
-import Mathlib.Order.Lattice
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 
@@ -70,11 +74,12 @@ Since several axes have 3–4 values, the total number of vertices is the produc
 the axis cardinalities (not `2^n`).
 -/
 
-/-- The commutativity axis: does the meet operation commute? -/
+/-- The commutativity axis records a requirement on the designated combination operation. -/
 inductive CommutativityAxis where
-  | commutative : CommutativityAxis    -- A ∧ B = B ∧ A
-  | noncommutative : CommutativityAxis -- [A, B] ≠ 0 possible
-  deriving DecidableEq, Repr
+  | commutative : CommutativityAxis    -- commutativity required
+  | noncommutative : CommutativityAxis -- commutativity may fail
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.CommutativityAxis
 
 /-- The distributivity axis: does meet distribute over join? -/
 inductive DistributivityAxis where
@@ -82,19 +87,22 @@ inductive DistributivityAxis where
   | distributive : DistributivityAxis  -- Distributive lattice
   | orthomodular : DistributivityAxis  -- Orthomodular (quantum)
   | general : DistributivityAxis       -- No distributivity
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.DistributivityAxis
 
 /-- The precision axis: is P(A) + P(¬A) = 1 always? -/
 inductive PrecisionAxis where
   | precise : PrecisionAxis    -- Bel = Pl (no epistemic gap)
   | imprecise : PrecisionAxis  -- Bel ≤ Pl (epistemic uncertainty)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.PrecisionAxis
 
 /-- The ordering axis: is the plausibility order total? -/
 inductive OrderAxis where
   | totalOrder : OrderAxis    -- Total order (trichotomy)
   | partialOrder : OrderAxis  -- Partial order (incomparable events allowed)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.OrderAxis
 
 /-- The density axis: do we *assume* the plausibility scale is densely ordered?
 
@@ -106,7 +114,8 @@ This matches the “weakness = fewer required laws” convention used in Goertze
 inductive DensityAxis where
   | nondense : DensityAxis
   | dense : DensityAxis
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.DensityAxis
 
 /-- The completeness axis: do we *assume* conditional completeness for the plausibility scale?
 
@@ -117,7 +126,8 @@ are only conditionally complete in Lean’s order hierarchy (no top element).
 inductive CompletenessAxis where
   | incomplete : CompletenessAxis
   | conditionallyComplete : CompletenessAxis
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.CompletenessAxis
 
 /-- The separation axis: do we *assume* the iterate/power “sandwich” separation property?
 
@@ -129,14 +139,16 @@ inductive SeparationAxis where
   | none : SeparationAxis
   | ksSeparation : SeparationAxis
   | ksSeparationStrict : SeparationAxis
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.SeparationAxis
 
 /-- The additivity axis: how does probability combine for disjoint events? -/
 inductive AdditivityAxis where
   | additive : AdditivityAxis    -- P(A∪B) = P(A) + P(B) for disjoint
   | subadditive : AdditivityAxis -- P(A∪B) ≤ P(A) + P(B) (belief functions)
   | derived : AdditivityAxis     -- Additivity derived from other axioms
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.AdditivityAxis
 
 /-- The invertibility axis: how much algebraic cancellation exists in the plausibility scale?
 
@@ -148,7 +160,8 @@ inductive InvertibilityAxis where
   | semigroup : InvertibilityAxis -- Only associativity is available
   | monoid : InvertibilityAxis    -- Identity element exists
   | group : InvertibilityAxis     -- Inverses exist (group completion)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.InvertibilityAxis
 
 /-- The determinism axis: how "crisp" are truth values?
     This captures the spectrum from classical logic to probabilistic to fuzzy. -/
@@ -156,7 +169,8 @@ inductive DeterminismAxis where
   | deterministic : DeterminismAxis  -- P(A) ∈ {0, 1} (classical logic, ultrafilters)
   | probabilistic : DeterminismAxis  -- P(A) ∈ [0, 1] (standard probability)
   | fuzzy : DeterminismAxis          -- μ(A) ∈ [0, 1] (fuzzy membership, different semantics)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.DeterminismAxis
 
 /-- The support axis: what is the cardinality of the sample space?
     This affects computational tractability and measure-theoretic machinery needed. -/
@@ -164,7 +178,8 @@ inductive SupportAxis where
   | finite : SupportAxis      -- Finitely many outcomes (discrete, simple)
   | countable : SupportAxis   -- Countably many outcomes (discrete distributions)
   | continuous : SupportAxis  -- Uncountable (requires full measure theory)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.SupportAxis
 
 /-- The regularity axis: how well does the measure interact with topology?
     Radon measures are the "nicest" - they concentrate on compact sets. -/
@@ -172,7 +187,8 @@ inductive RegularityAxis where
   | radon : RegularityAxis          -- Inner regular, locally finite (Riesz representation)
   | borel : RegularityAxis          -- σ-additive on Borel σ-algebra
   | finitelyAdditive : RegularityAxis -- Only finite additivity (de Finetti)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.RegularityAxis
 
 /-- The independence axis: what partition structure governs independence?
 
@@ -193,7 +209,8 @@ inductive IndependenceAxis where
   | free : IndependenceAxis      -- Free: noncrossing partitions, X⊞Y (Voiculescu)
   | boolean : IndependenceAxis   -- Boolean: interval partitions
   | monotone : IndependenceAxis  -- Monotone: ordered partitions
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.IndependenceAxis
 
 /-!
 ## §2: The Extended Probability Hypercube
@@ -225,7 +242,8 @@ structure ProbabilityVertex where
   support : SupportAxis
   regularity : RegularityAxis
   independence : IndependenceAxis  -- NEW: tensor vs free vs boolean vs monotone
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.ProbabilityVertex
 
 /-- The classical Kolmogorov probability theory (continuous version). -/
 def kolmogorov : ProbabilityVertex where
@@ -465,7 +483,7 @@ The PLN deduction formula:
   sAC = sAB * sBC + (1 - sAB) * (pC - pB * sBC) / (1 - pB)
 
 is best treated as a **strength-level view** of an underlying evidence semantics:
-- foundational carrier: `Mettapedia.PLN.Evidence.EvidenceQuantale` (evidence counts `(n⁺, n⁻)`)
+- foundational carrier: `Mettapedia.PLN.Evidence.BinaryEvidence` (evidence counts `(n⁺, n⁻)`)
 - scalar order-reflection gate: `Mettapedia.PLN.Evidence.PLN_KS_Bridge`
 - measure-theoretic derivation (with explicit independence assumptions): `Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation`
 
@@ -514,7 +532,7 @@ This extends Walley's imprecise probabilities but with different semantics:
 - Walley: worst-case bounds
 - PLN: expected-case with credibility levels
 
-See: Chapter 4 of PLN book, `Mettapedia.PLN.Evidence.EvidenceQuantale` -/
+See: Chapter 4 of PLN book, `Mettapedia.PLN.Evidence.BinaryEvidence` -/
 def plnIndefinite : ProbabilityVertex where
   commutativity := .commutative   -- Still commutative (tensor)
   distributivity := .boolean
@@ -564,20 +582,19 @@ structure ProbabilityMorphism (V W : ProbabilityVertex) where
     V.precision = .precise → W.precision = .precise
 
 /-- K&S is a specialization of Cox (same vertex, different derivation). -/
-def ks_specializes_cox : ProbabilityMorphism knuthSkilling cox where
-  respects_commutativity := fun _ => rfl
-  respects_precision := fun _ => rfl
+theorem ks_specializes_cox : ProbabilityMorphism knuthSkilling cox :=
+  ⟨fun _ => rfl, fun _ => rfl⟩
 
 /-- Classical probability embeds into D-S (as Bayesian mass functions).
     Note: This morphism goes FROM D-S TO Kolmogorov (specialization).
     Every D-S belief function with Bayesian mass function IS a probability. -/
-def bayesian_ds_is_classical : ProbabilityMorphism dempsterShafer kolmogorov where
-  respects_commutativity := fun _ => rfl
-  respects_precision := fun h => by
+theorem bayesian_ds_is_classical : ProbabilityMorphism dempsterShafer kolmogorov := by
+  refine ⟨fun _ => rfl, ?_⟩
+  intro h
     -- D-S is imprecise, so hypothesis h contradicts dempsterShafer.precision = .imprecise
-    simp only [dempsterShafer] at h
+  simp only [dempsterShafer] at h
     -- h : PrecisionAxis.imprecise = PrecisionAxis.precise (which is False)
-    exact absurd h (by decide)
+  exact absurd h (by decide)
 
 /-!
 ## §4: Operational Semantics as Rewrite Rules
@@ -597,7 +614,8 @@ inductive BaseRewriteKind where
   | ksAssociativity : BaseRewriteKind -- (a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)
   | plnDeduction : BaseRewriteKind   -- PLN: sAC = sAB·sBC + (1-sAB)·(pC-pB·sBC)/(1-pB)
   | plnRevision : BaseRewriteKind    -- PLN: combine independent evidence sources
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.BaseRewriteKind
 
 /-!
 ### PLN Base Rewrites: The Derivation
@@ -618,7 +636,7 @@ The Fréchet bounds (proven in PLNFrechetBounds.lean) ensure this is well-define
 
 **Key insight (consistent story)**:
 - The foundational carrier for PLN-style reasoning is **evidence** `(n⁺, n⁻)`, which has a natural
-  partial order with incomparables; see `Mettapedia.PLN.Evidence.EvidenceQuantale` and
+  partial order with incomparables; see `Mettapedia.PLN.Evidence.BinaryEvidence` and
   `Mettapedia.PLN.Evidence.PLN_KS_Bridge`.
 - The familiar `[0,1]` strength formula is a lossy projection/view (via `toStrength`), not a
   faithful identification of the underlying semantics.
@@ -834,16 +852,16 @@ probability theories.
 Rather than enumerate all vertices, we classify based on logical constraints.
 -/
 
-/-- Classification of vertex validity -/
+/-- Flags for the combinatorial census. The semantic laws and model witnesses
+are stated separately from these labels. -/
 inductive VertexStatus where
   | inhabited : String → VertexStatus  -- Has a known theory with this name
-  | possible : VertexStatus            -- Logically coherent but no known theory
-  | impossible : String → VertexStatus -- Logically inconsistent (reason given)
-  deriving Repr
+  | possible : VertexStatus            -- falls through the named cases and exclusion tests
+  | impossible : String → VertexStatus -- flagged by an exclusion or collapse test
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.VertexStatus
 
-/-- Classify a vertex as inhabited, possible, or impossible.
-    Uses pattern matching on the first 5 axes for known theories,
-    with the remaining axes providing refinements. -/
+/-- Report a label for a tuple of axioms. The exclusion tests include both
+incompatible requirements and identified descriptions of a single case. -/
 def classifyVertex (v : ProbabilityVertex) : VertexStatus :=
   -- First check for impossible combinations
   if v.commutativity = .noncommutative ∧ v.distributivity = .boolean then
@@ -1341,9 +1359,8 @@ theorem morphism_specialization {V W : ProbabilityVertex}
     | inr hWp => exact hWp
 
 /-- The identity morphism exists for any vertex. -/
-def identityMorphism (V : ProbabilityVertex) : ProbabilityMorphism V V where
-  respects_commutativity := id
-  respects_precision := id
+theorem identityMorphism (V : ProbabilityVertex) : ProbabilityMorphism V V :=
+  ⟨id, id⟩
 
 /-- The most general vertex is more general than all named theories. -/
 theorem mostGeneral_dominates :
@@ -1375,7 +1392,7 @@ The hypercube has a deep connection to quantale theory:
 **Key insight (consistent story)**:
 
 - The canonical “PLN” value space in this repo is **evidence** `(n⁺, n⁻)` (see
-  `Mettapedia.PLN.Evidence.EvidenceQuantale`). This carrier has a natural *partial order* with incomparable
+  `Mettapedia.PLN.Evidence.BinaryEvidence`). This carrier has a natural *partial order* with incomparable
   elements, so it does **not** admit an order-reflecting scalar representation
   `Θ : BinaryEvidence → ℝ`
   (see `Mettapedia.PLN.Evidence.PLN_KS_Bridge`).
@@ -1402,7 +1419,7 @@ express deduction in the usual `[0,1]` formulas; see
 - `Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction` - Core deduction formula (numeric)
 - `Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation` - Measure-theoretic derivation (explicit independence)
 - `Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules` - Chapter 5-style rules (similarity, MP, etc.)
-- `Mettapedia.PLN.Evidence.EvidenceQuantale` - BinaryEvidence counts as a (Heyting/Frame) truth-value carrier
+- `Mettapedia.PLN.Evidence.BinaryEvidence` - BinaryEvidence counts as a (Heyting/Frame) truth-value carrier
 - `Mettapedia.PLN.Evidence.PLN_KS_Bridge` - Totality gate: no faithful `Θ : BinaryEvidence → ℝ`
 - `Mettapedia.Implementation.MettaVerification` - MeTTa parity (deduction + consistency helpers)
 - `Mettapedia.Algebra.QuantaleWeakness` - Abstract quantale theory
@@ -1499,7 +1516,7 @@ is the enrichment of that operad over [0,1] or ℝ≥0.
 - `Mettapedia.Algebra.QuantaleWeakness` - Quantale morphisms + weakness transport (`map_weakness`)
 - `Mettapedia.ProbabilityTheory.Hypercube.QuantaleSemantics` - Concrete quantale value spaces + morphisms
 - `Mettapedia.ProbabilityTheory.FreeProbability.Basic` - Noncrossing partitions
-- `Mettapedia.PLN.Evidence.EvidenceQuantale` - BinaryEvidence truth values (partial order + tensor + Heyting ops)
+- `Mettapedia.PLN.Evidence.BinaryEvidence` - BinaryEvidence truth values (partial order + tensor + Heyting ops)
 - `Mettapedia.PLN.Evidence.PLN_KS_Bridge` - Totality gate: no faithful `Θ : BinaryEvidence → ℝ`
 - Future: `Mettapedia.Algebra.IntervalQuantale` - Imprecise probability
 - Future: `Mettapedia.Algebra.FreeQuantale` - Free probability quantale
@@ -1519,7 +1536,8 @@ inductive QuantaleType where
   | boolean : QuantaleType           -- Interval partitions (independence type)
   | monotone : QuantaleType          -- Ordered partitions (independence type)
   | booleanAlgebra : QuantaleType    -- {0,1} Boolean quantale (deterministic)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.QuantaleType
 
 /-- Map a hypercube vertex to its associated quantale type.
 

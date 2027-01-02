@@ -842,8 +842,10 @@ abbrev regulator (n : ℕ) (c β : ℝ) (l : Link 4 n) : C(Field (doubleIndex n)
 
 lemma regulator_apply {n : ℕ} (c β : ℝ) (l : Link 4 n) (U : Field (doubleIndex n)) :
     regulator n c β l U=Real.exp (c*β*neighborhoodAction U l) := by
-  simp only[regulator,WilsonGaugeAverage.wilsonRegulator,ContinuousMap.coe_mk,
-    SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply,neighborhoodAction]
+  have h : (∑ p ∈ meanCurvatureNeighborhood l,
+      SU2WilsonAssembly.ScaleTwo.plaquetteAction p U) = neighborhoodAction U l :=
+    Finset.sum_congr rfl fun p _ => SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply p U
+  exact congrArg (fun y : ℝ => Real.exp (c*β*y)) h
 
 lemma regulator_inverse {n : ℕ} (c β : ℝ) (l : Link 4 n) (U : Field (doubleIndex n)) :
     (regulator n c β l U)⁻¹=Real.exp (-c*β*neighborhoodAction U l) := by

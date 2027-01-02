@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionApplication
-import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionApplication
+public import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
 
 /-!
 # Projection invariants for instantiated Metamath assertions
@@ -10,15 +12,18 @@ authored floating-variable names, in source order, and transfers the
 projector's distinct-name invariant to `SubstitutionKeysUnique`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.Metamath.InferenceProjection.AssertionApplication
 
+open Mettapedia.GSLT.LanguageDef
 open Mettapedia.Languages.Metamath.MMLean4Bridge
 open Mettapedia.Languages.Metamath.InferenceEncoding
 open Mettapedia.Languages.Metamath.InferenceProjection
 open Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The concrete binding-list keys are precisely the floating mandatory
 hypothesis names; essential hypotheses contribute no key.  Both lists retain
 source order. -/
@@ -34,7 +39,8 @@ theorem HypothesisInstances.substitutionKeys_eq
   | floating _ _ ih =>
       simp [floatingVariableNames, HypothesisView.floatingVariable?, ih]
   | essential _ _ ih =>
-      simpa [floatingVariableNames, HypothesisView.floatingVariable?] using ih
+      simpa only [floatingVariableNames, List.filterMap_cons,
+        HypothesisView.floatingVariable?] using ih
 
 /-- Distinct authored floating names transfer exactly to the finite
 substitution constructed from actual hypothesis instances. -/
@@ -84,14 +90,14 @@ theorem HypothesisInstances.substitutionKeysUnique_of_projectedAssertion
 /-- The same invariant is available from exact successful presentation
 generation, before composing with generic node evidence. -/
 theorem HypothesisInstances.substitutionKeysUnique_of_generatedAssertion
-    (projection : PrefixProjection) (presentation : Presentation)
+    (projection : PrefixProjection) (presentation : CalculusLanguageDef)
     {assertion : AssertionView}
     {actuals : List ConstantHeadedFormula}
     {substitution : FiniteSubstitution}
     (instances :
       HypothesisInstances assertion.hypotheses actuals substitution)
     (hprojection :
-      presentationOfProjection? projection = some presentation)
+      calculusLanguageDefOfProjection? projection = some presentation)
     (hmember : assertion ∈ projection.assertions) :
     SubstitutionKeysUnique substitution :=
   instances.substitutionKeysUnique

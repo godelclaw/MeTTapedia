@@ -2,7 +2,7 @@
 # PolicyProcess CNL — Abstract Syntax
 
 Controlled Natural Language for directives, policies, workflow steps,
-and process descriptions. Covers CLAUDE.md-style instructions and
+and process descriptions. Covers project instructions and
 build/verification workflows.
 
 Phase B of the GF-Aligned English plan.
@@ -15,8 +15,11 @@ Two sublanguages sharing common atoms:
 
 Both share `Action` and `Condition` atoms.
 -/
+module
 
-import Mettapedia.Languages.GF.OntologyCNL
+public import Mettapedia.Languages.GF.OntologyCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.PolicyProcessCNL
 

@@ -75,8 +75,7 @@ theorem tiltPair_smul_left (a : ℂ) (e : R3) (k p : Wavevector) (w v : Velocity
 theorem tiltPair_smul_right (a : ℂ) (e : R3) (k p : Wavevector) (w v : VelocityCoefficient) :
     tiltPair e k p w (a • v) = a • tiltPair e k p w v := by
   simp only [tiltPair, tracePair, complexBiotSavartAmp_smul, modeDot_smul, smul_smul]
-  congr 1
-  ring
+  rw [mul_left_comm]
 
 theorem tiltPair_decomposition (e : R3) (k p : Wavevector) (w v : VelocityCoefficient) :
     tiltPair e k p w v =

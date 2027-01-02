@@ -103,7 +103,7 @@ theorem integral_source_exp (H : Matrix ι ι ℂ) (hH : H.PosDef) (v : ι → �
       Real.exp (t^2*quadratic H⁻¹ v/2)*partition H := by
   simp_rw [density_source H hH]
   rw [integral_const_mul]
-  congr 1
+  apply congrArg (fun y : ℝ => Real.exp (t^2*quadratic H⁻¹ v/2) * y)
   exact integral_sub_right_eq_self (density H) _
 
 /-- The unnormalized positive density against product complex Lebesgue measure. -/
@@ -235,7 +235,7 @@ theorem variance_source (H : Matrix ι ι ℂ) (hH : H.PosDef) (v : ι → ℂ) 
     variance (source v) (law H)=quadratic H⁻¹ v := by
   let :=isProbability_law H hH
   rw [variance_eq_sub (source_memLp H hH v 2),integral_source H hH]
-  change (∫z,(source v z)^2 ∂law H)-0^2=_
+  rw [show (source v)^2 = (fun z => (source v z)^2) from rfl]
   rw [integral_source_sq H hH]
   ring
 
@@ -300,8 +300,8 @@ theorem covariance_source_sq (H : Matrix ι ι ℂ) (hH : H.PosDef) (v w : ι �
       2*((star v ⬝ᵥ (H⁻¹ *ᵥ w)).re)^2 := by
   let :=isProbability_law H hH
   rw [covariance_eq_sub (source_sq_memLp H hH v) (source_sq_memLp H hH w)]
-  change (∫z,(source v z)^2*(source w z)^2 ∂law H)-
-    (∫z,(source v z)^2 ∂law H)*(∫z,(source w z)^2 ∂law H)=_
+  rw [show (fun z => (source v z)^2) * (fun z => (source w z)^2) =
+    (fun z => (source v z)^2 * (source w z)^2) from rfl]
   rw [integral_source_sq_mul_sq H hH,integral_source_sq H hH,integral_source_sq H hH]
   ring
 
@@ -332,7 +332,8 @@ theorem covariance_source_sq_right (H : Matrix ι ι ℂ) (hH : H.PosDef) (v w :
     covariance (source v) (fun z=>(source w z)^2) (law H)=0 := by
   let :=isProbability_law H hH
   rw [covariance_eq_sub (source_memLp H hH v 2) (source_sq_memLp H hH w)]
-  change (∫z,source v z*(source w z)^2 ∂law H)-(∫z,source v z ∂law H)*(∫z,(source w z)^2 ∂law H)=0
+  rw [show source v * (fun z => (source w z)^2) =
+    (fun z => source v z * (source w z)^2) from rfl]
   rw [integral_source_mul_sq H hH,integral_source H hH]
   ring
 
@@ -732,7 +733,7 @@ theorem measurePreserving_split_law (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR :
   let : SigmaFinite (realRawMeasure H):=by unfold realRawMeasure;infer_instance
   refine ⟨splitRealEquiv.measurable,?_⟩
   simp only [law,realLaw]
-  rw [Measure.map_smul,(measurePreserving_split_raw H hR).map_eq,
+  rw [Measure.map_smul _ splitRealEquiv.measurable.aemeasurable,(measurePreserving_split_raw H hR).map_eq,
     Measure.prod_smul_left,Measure.prod_smul_right,smul_smul]
   congr 1
   rw [partition_real_split H hR,ENNReal.ofReal_mul (realPartition_pos H hH hR).le,ENNReal.mul_inv] <;> simp
@@ -1009,7 +1010,7 @@ theorem measurePreserving_schur_law (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ
   let : SigmaFinite (rawMeasure (A-B*H⁻¹*B.conjTranspose)):=by unfold rawMeasure;infer_instance
   refine ⟨(schurCoordinates B H).measurable,?_⟩
   simp only [law]
-  rw [Measure.map_smul,(measurePreserving_schur_raw A B H hH).map_eq,
+  rw [Measure.map_smul _ (schurCoordinates B H).measurable.aemeasurable,(measurePreserving_schur_raw A B H hH).map_eq,
     Measure.prod_smul_left,Measure.prod_smul_right,smul_smul]
   congr 1
   rw [partition_fromBlocks A B H hM hH,ENNReal.ofReal_mul (partition_pos H hH).le,ENNReal.mul_inv] <;> simp [mul_comm]

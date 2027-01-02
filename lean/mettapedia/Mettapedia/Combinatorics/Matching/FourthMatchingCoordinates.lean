@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.FourthMatching
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.FourthMatching
 
 /-!
 # Coordinates for a pair of disjoint matchings
@@ -9,6 +11,8 @@ single alternating cycle.  This file builds that cycle explicitly — the orbit 
 product, together with its image under the first involution — and transports the fourth
 matching back from the cycle model.
 -/
+
+@[expose] public section
 
 namespace CycleCoordinates
 
@@ -33,7 +37,7 @@ theorem exists_mixed (σ : Fin 3 → Perm V)
   set R : V → V → Prop := fun a b => b = σ 0 a ∨ b = σ 1 a with hR
   by_cases hconn : ∀ x y : V, Relation.EqvGen R x y
   · -- The union of the first two matchings is a single alternating cycle.
-    haveI : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+    have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
     obtain ⟨x₀⟩ := ‹Nonempty V›
     set ρ : Perm V := σ 0 * σ 1 with hρ
     have h00 : σ 0 * σ 0 = 1 := Equiv.ext fun x => hinv 0 x
@@ -58,7 +62,7 @@ theorem exists_mixed (σ : Fin 3 → Perm V)
     have hmfix : (ρ ^ m) x₀ = x₀ := (Nat.find_spec hord).2
     have hmin : ∀ n, 0 < n → n < m → (ρ ^ n) x₀ ≠ x₀ :=
       fun n hn hlt h => Nat.find_min hord hlt ⟨hn, h⟩
-    haveI : NeZero m := ⟨by omega⟩
+    have : NeZero m := ⟨by omega⟩
     have hcyc : ∀ n : ℕ, (ρ ^ (n + m)) x₀ = (ρ ^ n) x₀ := by
       intro n
       rw [pow_add, Equiv.Perm.mul_apply, hmfix]
@@ -249,13 +253,13 @@ theorem exists_mixed (σ : Fin 3 → Perm V)
     refine ⟨fun x => if Relation.EqvGen R u x then 0 else 1, ⟨u, v, ?_⟩, ?_⟩
     · show (if Relation.EqvGen R u u then (0 : Fin 3) else 1)
         ≠ (if Relation.EqvGen R u v then (0 : Fin 3) else 1)
-      rw [if_pos (Relation.EqvGen.refl u), if_neg huv]
+      rw [ite_eq_left (Relation.EqvGen.refl u), ite_eq_right huv]
       decide
     · intro x
       by_cases hx : Relation.EqvGen R u x
-      · simp only [if_pos hx]
-        exact if_pos ((hstep x 0 (Or.inl rfl)).mpr hx)
-      · simp only [if_neg hx]
-        exact if_neg (fun hc => hx ((hstep x 1 (Or.inr rfl)).mp hc))
+      · simp only [ite_eq_left hx]
+        exact ite_eq_left ((hstep x 0 (Or.inl rfl)).mpr hx)
+      · simp only [ite_eq_right hx]
+        exact ite_eq_right (fun hc => hx ((hstep x 1 (Or.inr rfl)).mp hc))
 
 end CycleCoordinates

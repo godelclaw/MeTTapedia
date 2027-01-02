@@ -85,7 +85,8 @@ theorem exists_uniform_cutoff_pressureFlux_bound (A : SmoothL2Field Space)
           R ^ (-(7 / 4 : ℝ)) *
             cutoffL6 (ComparisonCutoffs.cutoff R) (fun z ↦ A.field z.2) 0 ^ (3 / 4 : ℝ)) := by
   have hg (i j : Fin 3) : Integrable (tensorDiff (fun z ↦ A.field z.2) (fun _ ↦ 0) 0 i j) :=
-    tensorDiff_integrable A.memLp MemLp.zero' i j
+    tensorDiff_integrable (u := fun z ↦ A.field z.2) (v := fun _ ↦ 0) (t := 0)
+      A.memLp MemLp.zero' i j
   have hG (i j : Fin 3) :
       comparisonLpNorm 1 (tensorDiff (fun z ↦ A.field z.2) (fun _ ↦ 0) 0 i j) ≤ l2Sq A.field := by
     rw [LpNormTools.lpNorm_one_eq_integral_norm (hg i j)]

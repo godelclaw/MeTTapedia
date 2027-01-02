@@ -307,7 +307,7 @@ theorem no_two_crossings_at_one_site (W : Sym2 (V × Fin 3) → ℂ)
       refine Finset.sum_congr rfl fun z _ => ?_
       first
         | rfl
-        | (congr 1; simp [Sym2.map_pair_eq, paint])
+        | (congr 1; simp [Sym2.map_mk, paint])
     have hsub : ({y₁, y₂} : Finset V) ⊆ Finset.univ.erase x := by
       intro z hz
       rcases Finset.mem_insert.mp hz with rfl | hz

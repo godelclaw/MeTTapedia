@@ -51,7 +51,7 @@ include complete forward arc short in
 two for a hexagon. A return at the hexagonal intermediate vertex would
 make its next vertex interior, contradicting the final outside endpoint. -/
 theorem consecutive_reachable (i : Fin n) :
-    (G.induce (fun v => ¬ inside v)).Reachable
+    (G.induce {v | ¬ inside v}).Reachable
       (endpoint inside port houtside (i-1)) (endpoint inside port houtside i) := by
   let RS := rotation.toRotationSystem
   let a := RS.phi (port (i-1))
@@ -66,7 +66,7 @@ theorem consecutive_reachable (i : Fin n) :
       change b = RS.alpha (port i) at hp
       exact hp
     have hend : b.fst = (port i).snd := by rw [he]; rfl
-    have hadj : (G.induce (fun v => ¬ inside v)).Adj
+    have hadj : (G.induce {v | ¬ inside v}).Adj
         (endpoint inside port houtside (i-1)) (endpoint inside port houtside i) := by
       change G.Adj (port (i-1)).snd (port i).snd
       rw [← ha, ← hend]
@@ -89,12 +89,12 @@ theorem consecutive_reachable (i : Fin n) :
       apply hcOutside
       rw [hc, hbRot]
       exact forward j
-    have hab : (G.induce (fun v => ¬ inside v)).Adj
+    have hab : (G.induce {v | ¬ inside v}).Adj
         (endpoint inside port houtside (i-1)) ⟨b.fst, hbOutside⟩ := by
       change G.Adj (port (i-1)).snd b.fst
       rw [← ha]
       exact next_adj rotation a
-    have hbc : (G.induce (fun v => ¬ inside v)).Adj
+    have hbc : (G.induce {v | ¬ inside v}).Adj
         ⟨b.fst, hbOutside⟩ (endpoint inside port houtside i) := by
       change G.Adj b.fst (port i).snd
       rw [← hend]
@@ -104,9 +104,9 @@ theorem consecutive_reachable (i : Fin n) :
 include complete forward arc short in
 /-- All boundary endpoints lie in the same actual exterior component. -/
 theorem endpoints_reachable (i : Fin n) :
-    (G.induce (fun v => ¬ inside v)).Reachable
+    (G.induce {v | ¬ inside v}).Reachable
       (endpoint inside port houtside 0) (endpoint inside port houtside i) := by
-  have hn : ∀ k : ℕ, (G.induce (fun v => ¬ inside v)).Reachable
+  have hn : ∀ k : ℕ, (G.induce {v | ¬ inside v}).Reachable
       (endpoint inside port houtside 0) (endpoint inside port houtside (k : Fin n)) := by
     intro k
     induction k with
@@ -122,10 +122,10 @@ include houtside complete forward arc short in
 /-- Connected ambient geometry and the complete cyclic boundary exclude
 an exterior component with no path to the boundary endpoints. -/
 theorem exterior_connected (hconnected : G.Connected) :
-    (G.induce (fun v => ¬ inside v)).Connected := by
+    (G.induce {v | ¬ inside v}).Connected := by
   let root := endpoint inside port houtside 0
   have hall : ∀ v : {v : V // ¬ inside v},
-      (G.induce (fun w => ¬ inside w)).Reachable root v := by
+      (G.induce {w | ¬ inside w}).Reachable root v := by
     intro v
     by_contra hnot
     let other := inducedReachableSide G (fun w => ¬ inside w) v.1 v.2
@@ -146,7 +146,7 @@ theorem exterior_connected (hconnected : G.Connected) :
     have hin : ¬ inside inner := hinnerOther.choose
     have hout : inside outer := by
       by_contra hout
-      have hstep : (G.induce (fun w => ¬ inside w)).Adj ⟨inner,hin⟩ ⟨outer,hout⟩ := hadj
+      have hstep : (G.induce {w | ¬ inside w}).Adj ⟨inner,hin⟩ ⟨outer,hout⟩ := hadj
       exact houterOther ⟨hout,hinnerOther.choose_spec.trans hstep.reachable⟩
     let d : G.Dart := ⟨(outer,inner),hadj.symm⟩
     obtain ⟨i,hi⟩ := complete d hout hin

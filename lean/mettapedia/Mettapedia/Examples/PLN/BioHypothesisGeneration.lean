@@ -5,8 +5,10 @@ LLM Context:
 - countWorld sums E w for worlds where predicate holds
 - totalMass is Finset.univ.sum (worldWeight p)
 -/
-import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
 
 /-!
 # Concrete Biological Instantiation of the ProbLog–WM Bridge
@@ -41,6 +43,8 @@ This connects the ProbLog distribution semantics (Layer 1) to the concrete
 biological model (Layer 2), with the empirical benchmark (Layer 3) consuming
 both via the paper.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.BioHypothesisGeneration
 
@@ -539,7 +543,7 @@ theorem bioGeneRelevance_eq_noisyOr :
 
 /-- The bio model's WM queryStrength (via the ProbLog bridge) equals its noisy-OR probability. -/
 theorem bioQueryStrength_eq_noisyOr :
-    Mettapedia.PLN.Evidence.EvidenceQuantale.BinaryEvidence.toStrength
+    Mettapedia.PLN.Evidence.BinaryEvidence.toStrength
       (propEvidence (n := 3) (E := bioJointEvidence) regulatoryEffect) =
     queryProb bioWeights (fun w => worldToAssignment 3 w regulatoryEffect) := by
   exact queryStrength_prop_eq_queryProb bioWeights regulatoryEffect
@@ -551,7 +555,7 @@ Connect the ℝ≥0∞-valued `queryProb` to the ℝ-valued `noisyOrMulti` from 
 /-- The complement product `Π(1 - p_i)` is at most 1 and hence finite. -/
 private theorem prod_compl_le_one (p : ProbAssignment n) (_ : ∀ i, p i ≤ 1) :
     Finset.univ.prod (fun i => 1 - p i) ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => zero_le) (fun _ _ => tsub_le_self)
+  Finset.prod_le_one₀ (fun _ _ => zero_le) (fun _ _ => tsub_le_self)
 
 private theorem prod_compl_ne_top (p : ProbAssignment n) (hp : ∀ i, p i ≤ 1) :
     Finset.univ.prod (fun i => 1 - p i) ≠ ⊤ :=
@@ -598,7 +602,7 @@ theorem queryProb_anyTrue_toReal_eq_noisyOrMulti
 When ProbLog weights match PLN evidence strengths, the distribution-semantics
 query probability equals the noisy-OR computed directly from evidence counts. -/
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale in
+open Mettapedia.PLN.Evidence in
 /-- When ProbLog weights equal empirical evidence strengths, the distribution-semantics
     noisy-OR probability agrees with the evidence-calculus noisy-OR. -/
 theorem queryProb_from_evidence
@@ -612,7 +616,7 @@ theorem queryProb_from_evidence
   simp only [hp_match] at h
   exact h
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale in
+open Mettapedia.PLN.Evidence in
 /-- Concrete bio instantiation: when the 3 ProbLog weights match evidence strengths,
     the WM noisy-OR score equals the PLN benchmark's noisy-OR. -/
 theorem bio_queryProb_from_evidence

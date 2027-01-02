@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import FourColor.Curriculum.Actual.SupportReduction
 import FourColor.Curriculum.Actual.SevenVertexFifteenEndpointDisconnectedColoring
 import FourColor.Curriculum.Actual.SevenVertexFifteenIsolatedColoring
@@ -29,7 +29,7 @@ variable [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
   · intro h
     have hne : a ≠ b := by
       intro hEq
-      exact G.loopless (a : V) (hEq ▸ h)
+      exact G.loopless.irrefl (a : V) (hEq ▸ h)
     have hnotComp : ¬ ((Gᶜ).induce s).Adj a b := by
       intro hComp
       exact ((SimpleGraph.compl_adj G (a : V) b).1 (by simpa using hComp)).2 h
@@ -505,7 +505,7 @@ theorem colorable_three_of_compl_path_component_card_three_and_cycle_component_c
           · exact hcolor_a2
         have hz2 : color z = 2 := by rw [← hEq, hy2]
         rw [bucket2 hy2, bucket2 hz2] at hyz
-        exact G.loopless a2 hyz
+        exact G.loopless.irrefl a2 hyz
   exact hcolor.colorable
 
 /-- If the complement splits as a `2`-vertex path component and a `4`-vertex cycle component,

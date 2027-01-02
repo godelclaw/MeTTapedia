@@ -98,9 +98,10 @@ def transverseTestSquare (κ : ℝ) (P : Finset Wavevector) (χ : Wavevector →
 
 theorem continuous_transverseTest (κ : ℝ) (P : Finset Wavevector) (χ : Wavevector → ℂ)
     (u : FourierVelocity) (hu : Summable (fourierMoment 1 u)) :
-    Continuous (transverseTest κ P χ u) :=
-  contDiff_cross.continuous.comp ((continuous_fullVorticity u hu).prodMk
+    Continuous (transverseTest κ P χ u) := by
+  have h := contDiff_cross.continuous.comp ((continuous_fullVorticity u hu).prodMk
     (continuous_adjointCurl κ P χ u))
+  exact h
 
 theorem transverseTestSquare_nonneg (κ : ℝ) (P : Finset Wavevector) (χ : Wavevector → ℂ)
     (u : FourierVelocity) : 0 ≤ transverseTestSquare κ P χ u :=

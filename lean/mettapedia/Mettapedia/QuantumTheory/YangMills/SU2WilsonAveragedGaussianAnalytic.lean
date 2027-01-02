@@ -140,7 +140,7 @@ theorem polarizedWeight_sum_norm_le (u : Fin 4 → ℂ) (hu : ∀ν,u ν≠0)
     simpa only [pow_two] using hs
   have hp : (∏ν ∈ univ.erase μ,∑b : Fin 2,‖polarizedFactor (binaryPhase (u ν) b)‖)≤
       ∏ν ∈ univ.erase μ,4*R ν := by
-    apply prod_le_prod
+    apply prod_le_prod₀
     · intro ν _; exact sum_nonneg (fun b _=>norm_nonneg _)
     · intro ν _; exact binary_polarized_sum_le (u ν) (hu ν) (hr ν) (hi ν)
   have hq:=binary_polarized_sum_sq_le (u μ) (hu μ) (hR μ) (hr μ) (hi μ)
@@ -170,7 +170,7 @@ lemma rawPolarizedWeight_binary (n : ℕ) (ζ : Fin 4 → ℂ) (p : Site 4 n) (�
       polarizedWeight (aliasPhase n p ζ) ε μ := by
   unfold rawPolarizedWeight polarizedWeight
   rw [rawSymbol_alias_binary]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   rw [rawSymbol_character_product]
   simp only [AddChar.inv_apply',←mul_inv]
   unfold binaryRaw
@@ -950,7 +950,7 @@ lemma continuedCellFilter_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit :
     (ψ : AddChar (Site 4 n) ℂ) : ‖continuedCellFilter n u t J ψ‖≤(Real.exp δ)^8 := by
   rw [continuedCellFilter,norm_prod]
   calc
-    _≤∏_ : Fin 4,(Real.exp δ)^2:=prod_le_prod (fun _ _=>norm_nonneg _) (fun μ _=>by
+    _≤∏_ : Fin 4,(Real.exp δ)^2:=prod_le_prod₀ (fun _ _=>norm_nonneg _) (fun μ _=>by
       rw [norm_mul,pow_two]
       exact mul_le_mul (continuedMean_norm_le n u hunit t hδ ht J ψ μ).1
         (continuedMean_norm_le n u hunit t hδ ht J ψ μ).2 (norm_nonneg _) (Real.exp_nonneg _))
@@ -970,7 +970,7 @@ lemma continuedCellFilter_norm_lower (n : ℕ) (u : ℕ → Fin 4 → ℂ)
   rw [continuedCellFilter,norm_prod]
   have hb : (∏_ : Fin 4,(1/16:ℝ))≤∏μ : Fin 4,
       ‖continuedMean n u (coordinatePerturb ν z) J ψ μ*continuedPartner n u (coordinatePerturb ν z) J ψ μ‖ := by
-    apply prod_le_prod (fun _ _=>by norm_num)
+    apply prod_le_prod₀ (fun _ _=>by norm_num)
     intro μ _
     rw [norm_mul]
     have h:=continuedMean_norm_lower n u hunit hu J ψ μ ν hz
@@ -1226,7 +1226,12 @@ lemma differentiableOn_continuedGaugeFactor (n : ℕ) (u : ℕ → Fin 4 → ℂ
     (((differentiable_continuedLinkGradient n u (j+1) ψ μ ν).mul
       (differentiable_continuedGradientPartner n u (j+1) ψ μ ν)).differentiableOn.mul
         ((differentiableOn_continuedRegularPart n u hunit hu j ψ μ ν).mono referenceRadius_subset)).div (hden μ) (hdn μ)
-  apply DifferentiableOn.div
+  have hdiv {f g : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 referenceRadius))
+      (hg : DifferentiableOn ℂ g (Metric.ball 0 referenceRadius))
+      (hne : ∀ z ∈ Metric.ball 0 referenceRadius, g z ≠ 0) :
+      DifferentiableOn ℂ (fun z => f z / g z) (Metric.ball 0 referenceRadius) := hf.div hg hne
+  unfold continuedGaugeFactor
+  refine hdiv ?_ ?_ ?_
   · exact (differentiable_const (1:ℂ)).differentiableOn.sub (DifferentiableOn.fun_sum (fun μ _=>hterms μ))
   · exact (differentiable_continuedCellFilter n u (j+1) ψ ν).differentiableOn
   · intro z hz
@@ -1440,7 +1445,8 @@ lemma continuedMean_gradient (n : ℕ) (u : ℕ → Fin 4 → ℂ)
     (hu : ∀k μ,(u (k+1) μ)^2=u k μ) (t : Fin 4 → ℂ) (J : ℕ)
     (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
     continuedMean n u t J ψ μ*continuedLinkGradient n u t J ψ μ=continuedCoarseGradient n u t ψ μ :=
-  continuedFilter_mul_rescaledGradient _ (fun k=>principalPhase_square n u hu k ψ μ) _ J
+  continuedFilter_mul_rescaledGradient (fun k => principalPhase n u k ψ μ)
+    (fun k => principalPhase_square n u hu k ψ μ) (t μ) J
 
 lemma continuedPartner_gradient (n : ℕ) (u : ℕ → Fin 4 → ℂ)
     (hu : ∀k μ,(u (k+1) μ)^2=u k μ) (t : Fin 4 → ℂ) (J : ℕ)
@@ -1737,7 +1743,7 @@ lemma continuedPrecision_modePrecision (n : ℕ) (u : ℕ → Fin 4 → ℂ)
         (continuedCoarsePartner n u t ψ κ/continuedDiagonal n u t j ψ κ)
   rw [hsum]
   simp_rw [hinv,hstar]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x - y) rfl ?_
   calc
     _=(continuedCoarseGradient n u t ψ μ/continuedDiagonal n u t j ψ μ)*
         (r*r*(r^2*a)⁻¹)*(continuedCoarsePartner n u t ψ κ/continuedDiagonal n u t j ψ κ):=by ring
@@ -2052,17 +2058,17 @@ theorem multiplier_cleared_eq_multiCoefficient (n j : ℕ) (u : ℕ → Fin 4 �
   rw [hc,Nat.cast_pow]
   have hs:=Equiv.sum_comp (momentumEquiv n) (fun χ : AddChar (Site 4 n) ℂ=>χ e.1*star (χ f.1)*clearedPrecision n u j χ e.2 f.2)
   rw [←hs]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   apply sum_congr rfl
   intro p _
   change momentumChar n p e.1*star (momentumChar n p f.1)*clearedPrecision n u j (momentumChar n p) e.2 f.2=_
   rw [momentumChar_pair]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x * y) rfl ?_
   apply congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ=>A e.2 f.2)
   apply clearedPrecision_eq_momentumPrecision n j u hunit hu (momentumChar n p)
   intro μ
   rw [hθ,momentumChar_step_exp,Circle.coe_exp,←Complex.exp_add]
-  congr 1
+  refine congrArg Complex.exp ?_
   unfold mesh
   push_cast
   ring

@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PrecisionSemantics
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DepthScalingVector
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Carom
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PrecisionSemantics
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DepthScalingVector
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Carom
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Linear operator classification
@@ -17,6 +19,9 @@ The exact two-dimensional fixtures distinguish gradient, metric-gradient,
 primal-dual, rotational, and unconstrained recurrence behavior without using
 shared fixed points as evidence of shared operator class.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -109,7 +114,7 @@ theorem inverse_metric_recovers_energy
     (M Q A : Matrix Index Index ℝ) (hM : M.PosDef)
     (hA : A = -(M * Q)) :
     -(M⁻¹ * A) = Q := by
-  letI := hM.isUnit.invertible
+  let := hM.isUnit.invertible
   rw [hA]
   simp
 

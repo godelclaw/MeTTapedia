@@ -83,7 +83,10 @@ def meanDifferential {n : ℕ} (U : Field (doubleIndex n)) (D : Link 4 (doubleIn
 
 @[fun_prop] lemma continuous_meanDifferential {n : ℕ} (l : Link 4 n) :
     Continuous (fun p : Field (doubleIndex n)×(Link 4 (doubleIndex n)→ℍ)=>meanDifferential p.1 p.2 l) :=by
-  unfold meanDifferential;fun_prop
+  have h := continuous_finsetSum (univ : Finset (MaxwellAveragedBlock.Cell 4))
+    (fun ε _ => continuous_pathDifferential l ε)
+  have hs := (continuous_const (y := (1/16:ℝ))).smul h
+  exact hs
 
 lemma hasDerivAt_mean {n : ℕ} (U : ℝ→Field (doubleIndex n)) (D : Link 4 (doubleIndex n)→ℍ) (t : ℝ)
     (hU : ∀l,HasDerivAt (fun u=>quaternion (U u l)) (D l) t) (l : Link 4 n) :
@@ -104,10 +107,10 @@ lemma hasDerivAt_rotation {ι : Type} (a : ι→Frame) (c : ι→ℝ) (U : ι→
     simpa only [sub_self,mul_zero] using WilsonOrderedLie.hasDerivAt_quaternion_flow (a l) (flow (a l) (c l*t)*U l)
   have h:=h0.scomp t (((hasDerivAt_id t).sub_const t).const_mul (c l))
   have he (u : ℝ):flow (a l) (c l*(u-t))*(flow (a l) (c l*t)*U l)=flow (a l) (c l*u)*U l:=by
-    rw [←mul_assoc,←flow_add];congr 2;ring
-  convert! h using 1
-  · funext u;exact congrArg quaternion (he u).symm
-  · simp only [tangent,rotation,mul_one]
+    rw [←mul_assoc, ←flow_add]
+    rw [show c l * (u - t) + c l * t = c l * u by ring]
+  simp only [Function.comp_def, id_eq, he, mul_one] at h
+  exact h
 
 def centerScore (s : ℝ) (q d : ℍ) (v : SU2) : ℝ :=
   s*pairing v d-fderiv ℝ (fun q : ℍ=>Real.log (Z s q)) q d

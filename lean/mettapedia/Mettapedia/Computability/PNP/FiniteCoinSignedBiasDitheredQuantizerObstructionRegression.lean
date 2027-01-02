@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstruction
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstruction
 
 /-!
 # Regression checks for dithered signed-bias quantizer obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstruc
 These wrappers pin the finite-coin statement that independent finite dither
 does not rescue one-sided quantization of the signed boundary bias.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstructionRegression
 
@@ -99,8 +103,8 @@ theorem bool_coin_asymmetric_recoding_with_dither_not_tolerance_zero_regression 
   have hcoinTrue : coinTrueFiberCount boolCoinAsymmetricRecoding true = 2 := by
     simp [coinTrueFiberCount, boolCoinAsymmetricRecoding, finiteEventCount]
   have hcoinFalse : coinFalseFiberCount boolCoinAsymmetricRecoding true = 1 := by
-    simpa [coinFalseFiberCount, boolCoinAsymmetricRecoding] using
-      (finiteEventCount_eq_self (α := Bool) true)
+    simp [coinFalseFiberCount, boolCoinAsymmetricRecoding, finiteEventCount]
+    decide
   have hpos : 0 < finiteCoinSignedFiberBias boolCoinAsymmetricRecoding true := by
     rw [finiteCoinSignedFiberBias, hcoinTrue, hcoinFalse]
     norm_num

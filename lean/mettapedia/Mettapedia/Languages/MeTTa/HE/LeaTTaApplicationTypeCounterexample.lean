@@ -1,8 +1,32 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeLoopCounterexample
-import MettaHyperonFull.Minimal.Interpreter
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeLoopCounterexample
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaTypeLoopCounterexample
+public import MettaHyperonFull.Minimal.Interpreter
+public import Std.Data.HashMap.Lemmas
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Std.Data.DHashMap.Internal.Raw
+import all Std.Data.HashMap.Basic
+
+@[expose] public section
 
 /-!
 # Unsound application-result inference counterexample
@@ -31,26 +55,26 @@ open Spec.Type
 open Spec.Type.Conformance
 open Spec.Type.RuntimeRefinement
 
-private def badApplicationSpace : Space :=
+def badApplicationSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "g",
       .expression [.symbol "->", .symbol "A", .symbol "R"]],
     .expression [.symbol ":", .symbol "b", .symbol "B"]]
 
-private def badApplicationEnv : Metta.Minimal.MinEnv :=
+def badApplicationEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "g", .expr [.sym "->", .sym "A", .sym "R"]],
     .expr [.sym ":", .sym "b", .sym "B"]] []
 
-private def badApplication : Atom :=
+def badApplication : Atom :=
   .expression [.symbol "g", .symbol "b"]
 
-private def badLeaApplication : Metta.Atom :=
+def badLeaApplication : Metta.Atom :=
   .expr [.sym "g", .sym "b"]
 
 /-- Pre-repair type lookup retained locally so the failure-swallowing behavior
 remains pinned after the executable is corrected. -/
-private def legacyGetTypes (env : Metta.Minimal.MinEnv) :
+def legacyGetTypes (env : Metta.Minimal.MinEnv) :
     Metta.Atom → List Metta.Atom
   | .gnd (.int _) => [.sym "Number"]
   | .gnd (.float _) => [.sym "Number"]
@@ -99,7 +123,8 @@ theorem legacy_getTypes_infers_return_after_failed_argument_match :
   simp [badApplicationEnv, badLeaApplication, legacyGetTypes,
     Metta.Minimal.MinEnv.ofAtomsGT, Std.HashMap.getD_insert,
     Std.HashMap.getD_emptyWithCapacity, Metta.matchAtoms,
-    Metta.matchAtomsWith, Metta.Bindings.merge, Metta.instantiate]
+    Metta.Bindings.merge, Metta.instantiate,
+    Metta.Bindings.resolveAtom]
 
 /-- Positive repair witness: a failed argument match contributes no inferred
 application result, so the gradual fallback is `%Undefined%`. -/
@@ -122,21 +147,21 @@ theorem repaired_getTypes_rejects_failed_argument_match :
     .expr [.sym ":", .sym "b", .sym "B"]] := rfl
   rw [show badLeaApplication = .expr [.sym "g", .sym "b"] from rfl,
     Metta.Minimal.getTypes.eq_10 _ _ _ (by simp)]
-  simp [hg, hb, hexpr, hatoms, Metta.Minimal.typeInferenceAvoid,
+  simp [Metta.Minimal.cartesian, hg, hb, hexpr, hatoms, Metta.Minimal.typeInferenceAvoid,
     Metta.Atom.vars, Metta.Minimal.freshenArgumentTypes,
     Metta.Minimal.freshenTypeCandidate, Metta.Minimal.renameAllVars,
     Metta.Minimal.matchApplicationTypeArguments, Metta.Minimal.matchType,
     Metta.Minimal.matchReduced, Metta.matchAtoms, Metta.matchAtomsWith,
     BEq.beq, Metta.Atom.beq]
 
-private def cyclicApplicationEnv : Metta.Minimal.MinEnv :=
+def cyclicApplicationEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "cyclic-g",
       .expr [.sym "->", .var "x", .var "y", .sym "R"]],
     .expr [.sym ":", .sym "cyclic-a", .expr [.sym "f", .var "y"]],
     .expr [.sym ":", .sym "cyclic-b", .expr [.sym "f", .var "x"]]] []
 
-private def cyclicLeaApplication : Metta.Atom :=
+def cyclicLeaApplication : Metta.Atom :=
   .expr [.sym "cyclic-g", .sym "cyclic-a", .sym "cyclic-b"]
 
 /-- The same legacy fold also accepted two individually loop-free argument
@@ -146,7 +171,7 @@ theorem legacy_getTypes_infers_return_after_cyclic_argument_matches :
   simp [cyclicApplicationEnv, cyclicLeaApplication, legacyGetTypes,
     Metta.Minimal.MinEnv.ofAtomsGT, Std.HashMap.getD_insert,
     Std.HashMap.getD_emptyWithCapacity, Metta.matchAtoms,
-    Metta.matchAtomsWith, Metta.Bindings.merge, Metta.instantiate,
+    Metta.Bindings.merge, Metta.instantiate,
     Metta.Bindings.resolveAtom]
 
 /-- The raw shared-spelling conjunction is still rejected by the repaired
@@ -186,117 +211,117 @@ well-founded wrappers (`Bindings.vars`, `resolutionFuel`) are rewritten
 away, plain `rfl` evaluates the loop check. -/
 
 private theorem vars_b1 : Metta.Bindings.vars
-    [.val "#############################################x#2"
+    [.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])] =
-    ["#############################################x#2", "#########y#0"] := by
+    ["###########x#2", "#########y#0"] := by
   simp [Metta.Bindings.vars, Metta.Atom.vars]
   rfl
 
 private theorem vars_b2a : Metta.Bindings.vars
-    [.val "#############################################y#2"
+    [.val "###########y#2"
       (.expr [.sym "f", .var "#####################x#1"])] =
-    ["#############################################y#2",
+    ["###########y#2",
      "#####################x#1"] := by
   simp [Metta.Bindings.vars, Metta.Atom.vars]
   rfl
 
 private theorem vars_b2 : Metta.Bindings.vars
-    [.val "#############################################y#2"
+    [.val "###########y#2"
       (.expr [.sym "f", .var "#####################x#1"]),
-     .val "#############################################x#2"
+     .val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])] =
-    ["#############################################y#2",
+    ["###########y#2",
      "#####################x#1",
-     "#############################################x#2",
+     "###########x#2",
      "#########y#0"] := by
   simp [Metta.Bindings.vars, Metta.Atom.vars]
   rfl
 
 private theorem fuel_b1 : ∀ z, Metta.Bindings.resolutionFuel
-    [.val "#############################################x#2"
+    [.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])] (.var z) = 6 := by
   intro z
   simp [Metta.Bindings.resolutionFuel,
     Metta.Bindings.relationResolutionFuel, Metta.Atom.size]
 
 private theorem fuel_b2a : ∀ z, Metta.Bindings.resolutionFuel
-    [.val "#############################################y#2"
+    [.val "###########y#2"
       (.expr [.sym "f", .var "#####################x#1"])] (.var z) = 6 := by
   intro z
   simp [Metta.Bindings.resolutionFuel,
     Metta.Bindings.relationResolutionFuel, Metta.Atom.size]
 
 private theorem fuel_b2 : ∀ z, Metta.Bindings.resolutionFuel
-    [.val "#############################################y#2"
+    [.val "###########y#2"
       (.expr [.sym "f", .var "#####################x#1"]),
-     .val "#############################################x#2"
+     .val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])] (.var z) = 10 := by
   intro z
   simp [Metta.Bindings.resolutionFuel,
     Metta.Bindings.relationResolutionFuel, Metta.Atom.size]
 
 private theorem loop_b1 : Metta.Bindings.hasLoop
-    [.val "#############################################x#2"
+    [.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])] = false := by
   simp only [Metta.Bindings.hasLoop, vars_b1, fuel_b1]
   rfl
 
 private theorem loop_b2a : Metta.Bindings.hasLoop
-    [.val "#############################################y#2"
+    [.val "###########y#2"
       (.expr [.sym "f", .var "#####################x#1"])] = false := by
   simp only [Metta.Bindings.hasLoop, vars_b2a, fuel_b2a]
   rfl
 
 private theorem loop_b2 : Metta.Bindings.hasLoop
-    [.val "#############################################y#2"
+    [.val "###########y#2"
       (.expr [.sym "f", .var "#####################x#1"]),
-     .val "#############################################x#2"
+     .val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])] = false := by
   simp only [Metta.Bindings.hasLoop, vars_b2, fuel_b2]
   rfl
 
 private theorem atoms_arg1 : Metta.matchAtoms
-    (.var "#############################################x#2")
+    (.var "###########x#2")
     (.expr [.sym "f", .var "#########y#0"]) =
-    [[.val "#############################################x#2"
+    [[.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])]] := by
   simp [Metta.matchAtoms, Metta.matchAtomsWith, Metta.Subst.occurs, loop_b1]
 
 private theorem atoms_arg2 : Metta.matchAtoms
-    (.var "#############################################y#2")
+    (.var "###########y#2")
     (.expr [.sym "f", .var "#####################x#1"]) =
-    [[.val "#############################################y#2"
+    [[.val "###########y#2"
       (.expr [.sym "f", .var "#####################x#1"])]] := by
   simp [Metta.matchAtoms, Metta.matchAtomsWith, Metta.Subst.occurs, loop_b2a]
 
 private theorem merge_arg1 : Metta.Bindings.merge []
-    [.val "#############################################x#2"
+    [.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])] =
-    [[.val "#############################################x#2"
+    [[.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])]] := by
   simp [Metta.Bindings.merge, Metta.Bindings.mergeOne,
     Metta.Bindings.addVarBinding, Metta.Bindings.addValRaw,
     Metta.Bindings.removeVal]
 
 private theorem horder_b1 : Metta.Bindings.eqVarsInOrder
-    [.val "#############################################x#2"
+    [.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])] = [] := by
   simp [Metta.Bindings.eqVarsInOrder]
 
 private theorem heqco_b1 : ∀ z, Metta.Bindings.eqClassOrdered
-    [.val "#############################################x#2"
+    [.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])] z = [z] := by
   intro z
   simp [Metta.Bindings.eqClassOrdered, horder_b1]
 
 private theorem merge_arg2 : Metta.Bindings.merge
-    [.val "#############################################x#2"
+    [.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])]
-    [.val "#############################################y#2"
+    [.val "###########y#2"
       (.expr [.sym "f", .var "#####################x#1"])] =
-    [[.val "#############################################y#2"
+    [[.val "###########y#2"
         (.expr [.sym "f", .var "#####################x#1"]),
-      .val "#############################################x#2"
+      .val "###########x#2"
         (.expr [.sym "f", .var "#########y#0"])]] := by
   simp [Metta.Bindings.merge, Metta.Bindings.mergeOne,
     Metta.Bindings.addVarBinding, Metta.Bindings.addValRaw,
@@ -304,9 +329,9 @@ private theorem merge_arg2 : Metta.Bindings.merge
     Metta.Bindings.lookupVal, heqco_b1]
 
 private theorem red_arg1 : Metta.Minimal.matchReduced []
-    (.var "#############################################x#2")
+    (.var "###########x#2")
     (.expr [.sym "f", .var "#########y#0"]) =
-    some [.val "#############################################x#2"
+    some [.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])] := by
   rw [Metta.Minimal.matchReduced] <;>
     simp [atoms_arg1, merge_arg1, loop_b1,
@@ -318,13 +343,13 @@ private theorem red_arg1 : Metta.Minimal.matchReduced []
         fun _ _ => rfl)]
 
 private theorem red_arg2 : Metta.Minimal.matchReduced
-    [.val "#############################################x#2"
+    [.val "###########x#2"
       (.expr [.sym "f", .var "#########y#0"])]
-    (.var "#############################################y#2")
+    (.var "###########y#2")
     (.expr [.sym "f", .var "#####################x#1"]) =
-    some [.val "#############################################y#2"
+    some [.val "###########y#2"
         (.expr [.sym "f", .var "#####################x#1"]),
-      .val "#############################################x#2"
+      .val "###########x#2"
         (.expr [.sym "f", .var "#########y#0"])] := by
   rw [Metta.Minimal.matchReduced] <;>
     simp [atoms_arg2, merge_arg2, loop_b2,
@@ -340,13 +365,13 @@ binding state `b2`: fresh function-type binders map to fresh argument-type
 values, so no spelling participates in a dependency cycle. -/
 private theorem match_freshened_args :
     Metta.Minimal.matchApplicationTypeArguments []
-      [.var "#############################################x#2",
-        .var "#############################################y#2"]
+      [.var "###########x#2",
+        .var "###########y#2"]
       [.expr [.sym "f", .var "#########y#0"],
         .expr [.sym "f", .var "#####################x#1"]] =
-      some [.val "#############################################y#2"
+      some [.val "###########y#2"
           (.expr [.sym "f", .var "#####################x#1"]),
-        .val "#############################################x#2"
+        .val "###########x#2"
           (.expr [.sym "f", .var "#########y#0"])] := by
   simp [Metta.Minimal.matchApplicationTypeArguments,
     Metta.Minimal.matchType, red_arg1, red_arg2,
@@ -358,9 +383,9 @@ private theorem match_freshened_args :
       fun _ _ => rfl)]
 
 private theorem inst_ret : Metta.instantiate
-    [.val "#############################################y#2"
+    [.val "###########y#2"
         (.expr [.sym "f", .var "#####################x#1"]),
-      .val "#############################################x#2"
+      .val "###########x#2"
         (.expr [.sym "f", .var "#########y#0"])] (Metta.Atom.sym "R") =
     Metta.Atom.sym "R" := by
   simp [Metta.instantiate, Metta.Bindings.resolveAtom]
@@ -403,13 +428,11 @@ theorem repaired_freshening_dissolves_cyclic_spelling_capture :
       ["x", "y", "y", "x", "x", "y", "y", "x", "#########y#0"] 1 "x" =
       "#####################x#1" := rfl
   have hn3x : Metta.Minimal.captureAvoidingName
-      ["x", "y", "y", "x", "x", "y", "y", "x", "#########y#0",
-        "#####################x#1"] 2 "x" =
-      "#############################################x#2" := rfl
+      ["x", "y", "y", "x", "x", "y", "y", "x", "y", "x"] 2 "x" =
+      "###########x#2" := rfl
   have hn3y : Metta.Minimal.captureAvoidingName
-      ["x", "y", "y", "x", "x", "y", "y", "x", "#########y#0",
-        "#####################x#1"] 2 "y" =
-      "#############################################y#2" := rfl
+      ["x", "y", "y", "x", "x", "y", "y", "x", "y", "x"] 2 "y" =
+      "###########y#2" := rfl
   have havoid : Metta.Minimal.typeInferenceAvoid cyclicApplicationEnv
       (.expr [.sym "cyclic-g", .sym "cyclic-a", .sym "cyclic-b"])
       [.expr [.sym "->", .var "x", .var "y", .sym "R"],
@@ -425,19 +448,18 @@ theorem repaired_freshening_dissolves_cyclic_spelling_capture :
       Metta.Minimal.freshenTypeCandidate, Metta.Minimal.renameAllVars,
       Metta.Atom.vars, hn1, hn2]
   have hfunT : Metta.Minimal.freshenTypeCandidate
-      ["x", "y", "y", "x", "x", "y", "y", "x", "#########y#0",
-        "#####################x#1"] 2
+      ["x", "y", "y", "x", "x", "y", "y", "x", "y", "x"] 2
       (.expr [.sym "->", .var "x", .var "y", .sym "R"]) =
       .expr [.sym "->",
-        .var "#############################################x#2",
-        .var "#############################################y#2",
+        .var "###########x#2",
+        .var "###########y#2",
         .sym "R"] := by
     simp [Metta.Minimal.freshenTypeCandidate, Metta.Minimal.renameAllVars,
       hn3x, hn3y]
   rw [show cyclicLeaApplication =
       .expr [.sym "cyclic-g", .sym "cyclic-a", .sym "cyclic-b"] from rfl,
     Metta.Minimal.getTypes.eq_10 _ _ _ (by simp)]
-  simp [hcg, hca, hcb, hexpr, havoid, hargTs, hfunT, Metta.Atom.vars,
+  simp [Metta.Minimal.cartesian, hcg, hca, hcb, hexpr, havoid, hargTs, hfunT, Metta.Atom.vars,
     match_freshened_args, inst_ret, List.dropLast, List.getLast?]
 
 private theorem badApplication_g_type
@@ -520,3 +542,5 @@ theorem no_spec_r1_result_after_failed_argument_match :
             Atom.undefinedType, Atom.atomType] at hconsistent
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaApplicationTypeCounterexample
+
+end

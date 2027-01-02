@@ -1,9 +1,11 @@
-import GFCore.Syntax
-import Mettapedia.Languages.GF.SemanticKernelDSL
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.CategoryBridge
+module
+
+public import GFCore.Syntax
+public import Mettapedia.Languages.GF.SemanticKernelDSL
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.CategoryBridge
 
 /-!
 # GF → OSLF Bridge (Real GFCore)
@@ -30,8 +32,9 @@ about the actual GF→IR→Lean pipeline.
 
 A GF grammar is an operational theory in the hypercube sense:
 term formers = FunDecl, base rewrites = identity eliminations,
-reduction = langReduces. The OSLF framework automatically generates
-a modal type system (◇ ⊣ □) from this operational data.
+reduction = the modulo-equations LanguageDef step relation. The OSLF
+framework automatically generates a modal type system (◇ ⊣ □) from this
+operational data.
 
 ## Pipeline
 
@@ -43,12 +46,16 @@ GFCore.GrammarSig ──→ LanguageDef ──→ langOSLF ──→ OSLFTypeSys
 ```
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.GF.GFCoreOSLFBridge
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Formula
 open Mettapedia.OSLF.Framework
 open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.CategoryBridge
 open GFCore
 open Mettapedia.Languages.GF.SemanticKernelDSL
@@ -92,7 +99,7 @@ def gfFunDeclToGrammarRule (d : FunDecl) : GrammarRule :=
   , params := params
   , syntaxPattern := synPat }
 
-private def internalGrammarRule
+def internalGrammarRule
     (label category : String)
     (params : List (String × TypeExpr)) : GrammarRule :=
   { label := label
@@ -105,7 +112,7 @@ private def internalGrammarRule
 -- support constructor, and all support constructors must be self-consistent.
 -- NEVER add constructors for functions that might exist in generated grammars
 -- (duplicate constructors break LanguageDef.validate).
-private def gfSemanticSupportTypes : List TypeDecl :=
+def gfSemanticSupportTypes : List TypeDecl :=
   [ TypeDecl.plain "TimeOffset", TypeDecl.plain "SC"
   , TypeDecl.plain "QS", TypeDecl.plain "AP"
   , TypeDecl.plain "VPSlash", TypeDecl.plain "PN", TypeDecl.plain "Pron"
@@ -119,20 +126,20 @@ private def gfSemanticSupportTypes : List TypeDecl :=
   , TypeDecl.plain "RS", TypeDecl.plain "RCl", TypeDecl.plain "RP"
   , TypeDecl.plain "Det" ]
 
-private def gfPassV2GrammarRule : GrammarRule :=
+def gfPassV2GrammarRule : GrammarRule :=
   internalGrammarRule "PassV2" "VP" [("v", .base "V2")]
 
-private def gfTemporalGrammarRule : GrammarRule :=
+def gfTemporalGrammarRule : GrammarRule :=
   internalGrammarRule "⊛temporal" "S"
     [("cl", .base "Cl"), ("offset", .base "TimeOffset")]
 
-private def gfTimeOffsetGrammarRules : List GrammarRule :=
+def gfTimeOffsetGrammarRules : List GrammarRule :=
   [ internalGrammarRule "0" "TimeOffset" []
   , internalGrammarRule "-1" "TimeOffset" []
   , internalGrammarRule "1" "TimeOffset" []
   ]
 
-private def gfNegationGrammarRule : GrammarRule :=
+def gfNegationGrammarRule : GrammarRule :=
   internalGrammarRule "⊛negation" "S" [("inner", .base "S")]
 
 /-- EmbedS : S → SC — the GF RGL's sentential complement constructor.
@@ -143,25 +150,25 @@ private def gfNegationGrammarRule : GrammarRule :=
 
     Linguistically: "that John sees Anna" embeds the sentence as an SC,
     available to be the subject of "is true" or complement of "believe". -/
-private def gfEmbedSGrammarRule : GrammarRule :=
+def gfEmbedSGrammarRule : GrammarRule :=
   internalGrammarRule "EmbedS" "SC" [("s", .base "S")]
 
 /-- ⊛embedded : Cl → SC — the bare propositional content of an embedded sentence.
     When a sentence UseCl(tense, pol, cl) is embedded, the tense and polarity
     are stripped, leaving the bare clause as the semantic content of the quotation. -/
-private def gfEmbeddedGrammarRule : GrammarRule :=
+def gfEmbeddedGrammarRule : GrammarRule :=
   internalGrammarRule "⊛embedded" "SC" [("cl", .base "Cl")]
 
-private def gfEmbedVPGrammarRule : GrammarRule :=
+def gfEmbedVPGrammarRule : GrammarRule :=
   internalGrammarRule "EmbedVP" "SC" [("vp", .base "VP")]
 
-private def gfEmbedQSGrammarRule : GrammarRule :=
+def gfEmbedQSGrammarRule : GrammarRule :=
   internalGrammarRule "EmbedQS" "SC" [("qs", .base "QS")]
 
-private def gfQuestionGrammarRule : GrammarRule :=
+def gfQuestionGrammarRule : GrammarRule :=
   internalGrammarRule "⊛question" "SC" [("qs", .base "QS")]
 
-private def gfSubordinateGrammarRule : GrammarRule :=
+def gfSubordinateGrammarRule : GrammarRule :=
   internalGrammarRule "⊛subordinate" "Adv"
     [("s", .base "S"), ("subj", .base "Subj")]
 
@@ -197,33 +204,33 @@ private def gfComplVAGrammarRule : GrammarRule :=
   internalGrammarRule "ComplVA" "VP" [("va", .base "VA"), ("ap", .base "AP")]
 
 -- Semantic output constructors for Tier 3 (coordination, relative, aspect).
-private def gfConjunctionGrammarRule : GrammarRule :=
+def gfConjunctionGrammarRule : GrammarRule :=
   internalGrammarRule "⊛conjunction" "S"
     [("conj", .base "Conj"), ("a", .base "S"), ("b", .base "S")]
 
-private def gfRelativeGrammarRule : GrammarRule :=
+def gfRelativeGrammarRule : GrammarRule :=
   internalGrammarRule "⊛relative" "RS" [("vp", .base "VP")]
 
-private def gfModifiedGrammarRule : GrammarRule :=
+def gfModifiedGrammarRule : GrammarRule :=
   internalGrammarRule "⊛modified" "CN"
     [("cn", .base "CN"), ("rs", .base "RS")]
 
-private def gfRelclauseGrammarRule : GrammarRule :=
+def gfRelclauseGrammarRule : GrammarRule :=
   internalGrammarRule "⊛relclause" "RCl" [("cl", .base "Cl")]
 
-private def gfAnteriorGrammarRule : GrammarRule :=
+def gfAnteriorGrammarRule : GrammarRule :=
   internalGrammarRule "⊛anterior" "S" [("s", .base "S")]
 
-private def gfConditionalGrammarRule : GrammarRule :=
+def gfConditionalGrammarRule : GrammarRule :=
   internalGrammarRule "⊛conditional" "S" [("s", .base "S")]
 
-private def gfCondTimeOffsetGrammarRule : GrammarRule :=
+def gfCondTimeOffsetGrammarRule : GrammarRule :=
   internalGrammarRule "?" "TimeOffset" []
 
 -- Only include support constructors that are genuinely NEW (not in any GF grammar).
 -- Constructors like UsePN, UsePron, ConjS, BaseS, etc. are provided by the grammar
 -- itself and must NOT be duplicated here (duplicate constructors break validate).
-private def gfSemanticSupportTerms : List GrammarRule :=
+def gfSemanticSupportTerms : List GrammarRule :=
   [ gfPassV2GrammarRule, gfTemporalGrammarRule, gfNegationGrammarRule
   , gfEmbedSGrammarRule, gfEmbeddedGrammarRule
   , gfEmbedVPGrammarRule, gfEmbedQSGrammarRule, gfQuestionGrammarRule
@@ -403,20 +410,20 @@ def gfSyntaxLanguageDefFromList
 def gfSyntaxLanguageDef (sig : GrammarSig) : LanguageDef :=
   gfSigToLanguageDef sig [] [] [] []
 
-private def gfSemanticValidationSeed (sig : GrammarSig) : LanguageDef :=
+def gfSemanticValidationSeed (sig : GrammarSig) : LanguageDef :=
   gfSigToLanguageDef sig gfSemanticSupportTypes gfSemanticSupportTerms [] []
 
 /-- Kernel-reducible validation seed from a literal function list. -/
-private def gfSemanticValidationSeedFromList
+def gfSemanticValidationSeedFromList
     (grammarName : String) (funs : List (String × FunDecl)) : LanguageDef :=
   gfFunsListToLanguageDef grammarName funs gfSemanticSupportTypes gfSemanticSupportTerms [] []
 
-private def equationSupportedBySig (sig : GrammarSig) (eqn : Equation) : Bool :=
+def equationSupportedBySig (sig : GrammarSig) (eqn : Equation) : Bool :=
   let baseLang := gfSemanticValidationSeed sig
   let testLang := baseLang.addEquation eqn
   LanguageDef.validate testLang = []
 
-private def rewriteSupportedBySig (sig : GrammarSig) (rw : RewriteRule) : Bool :=
+def rewriteSupportedBySig (sig : GrammarSig) (rw : RewriteRule) : Bool :=
   let baseLang := gfSemanticValidationSeed sig
   let testLang := baseLang.addRewrite rw
   LanguageDef.validate testLang = []
@@ -455,13 +462,13 @@ These functions mirror the HashMap-based bridge but work on `List (String × Fun
 enabling `decide`-based proofs without `native_decide`. Use when the generated sig
 provides a `funsList` alongside its `HashMap`. -/
 
-private def equationSupportedByList
+def equationSupportedByList
     (grammarName : String) (funs : List (String × FunDecl)) (eqn : Equation) : Bool :=
   let baseLang := gfSemanticValidationSeedFromList grammarName funs
   let testLang := baseLang.addEquation eqn
   LanguageDef.validate testLang = []
 
-private def rewriteSupportedByList
+def rewriteSupportedByList
     (grammarName : String) (funs : List (String × FunDecl)) (rw : RewriteRule) : Bool :=
   let baseLang := gfSemanticValidationSeedFromList grammarName funs
   let testLang := baseLang.addRewrite rw
@@ -538,23 +545,23 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
     Master bridge: GF parse → OSLF semantics. -/
 theorem gfCheckedExpr_checkSat_sound
     {lang : LanguageDef}
-    {I_check : AtomCheck} {I_sem : AtomSem}
-    (h_atoms : ∀ a p, I_check a p = true → I_sem a p)
+    {I_check : AtomCheck} {I_sem : EquationAtomSem lang}
+    (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {node : CheckedExpr} {φ : OSLFFormula}
     (h : checkLangUsing .empty lang I_check fuel
            (gfCheckedExprToPattern node) φ = .sat) :
-    sem (langReduces lang) I_sem φ (gfCheckedExprToPattern node) :=
+    langFormulaSem lang I_sem φ (gfCheckedExprToPattern node) :=
   checkLangUsing_sat_sound h_atoms h
 
 /-- If a GF parse tree reduces under a language, the ◇ modality witnesses it. -/
 theorem gfCheckedExpr_diamond_of_reduces
     {lang : LanguageDef}
-    {φ : Pattern → Prop} {node : CheckedExpr} {q : Pattern}
+    {φ : EquationPredicate (langGSLT lang)} {node : CheckedExpr} {q : Pattern}
     (hReduce : langReduces lang (gfCheckedExprToPattern node) q)
-    (hφ : φ q) :
+    (hφ : φ.1 q) :
     langDiamond lang φ (gfCheckedExprToPattern node) := by
   rw [langDiamond_spec]
-  exact ⟨q, hReduce, hφ⟩
+  exact ⟨q, langReduces_to_semantic lang hReduce, hφ⟩
 
 /-- Membership in the bounded contextual compiler for a GF tree implies the
 least authored reduction relation. -/
@@ -571,10 +578,10 @@ theorem gfCheckedExpr_mem_rewriteAt_implies_reduces
     on the result, conclude ◇-satisfaction in the OSLF type system. -/
 theorem gfCheckedExpr_diamond_of_rewriteAt
     {lang : LanguageDef} {contextDepth : Nat}
-    {φ : Pattern → Prop} {node : CheckedExpr} {q : Pattern}
+    {φ : EquationPredicate (langGSLT lang)} {node : CheckedExpr} {q : Pattern}
     (hExec : q ∈ rewriteAt (engineBasePremises RelationEnv.empty) lang contextDepth
       (gfCheckedExprToPattern node))
-    (hφ : φ q) :
+    (hφ : φ.1 q) :
     langDiamond lang φ (gfCheckedExprToPattern node) :=
   gfCheckedExpr_diamond_of_reduces
     (gfCheckedExpr_mem_rewriteAt_implies_reduces hExec) hφ

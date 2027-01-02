@@ -68,9 +68,9 @@ theorem cost (x : ℂ) :
 
 theorem cost_small {x : ℂ} (h : ‖x‖ ≤ 1/100) : -score x ≤ ‖x‖^2/7 := by
   refine (cost x).trans ?_
-  rw [div_eq_mul_one_div]
+  rw [show ‖x‖^2 / 7 = ‖x‖^2 * (1/7) by ring]
   apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
-  nlinarith [norm_nonneg x]
+  nlinarith only [norm_nonneg x, h, pow_le_pow_left₀ (norm_nonneg x) h 2]
 
 /-- An indefinite three-moment test. Outside the exceptional set one may
 either certify the sector, or charge a tail to a summable envelope. -/

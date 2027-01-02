@@ -24,8 +24,9 @@ theorem mul {A B : ℕ → ℝ} (h : Moments A) (k : Moments B) :
   obtain ⟨J,Y,hY,sY⟩ := k
   refine ⟨I × J,fun i => X i.1 * Y i.2,fun _ => mul_nonneg (hX _) (hY _),fun q hq => ?_⟩
   simp only [mul_pow]
-  exact (sX q hq).mul (sY q hq) ((sX q hq).summable.mul_of_nonneg (sY q hq).summable
+  have h := (sX q hq).mul (sY q hq) ((sX q hq).summable.mul_of_nonneg (sY q hq).summable
     (fun _ => pow_nonneg (hX _) _) (fun _ => pow_nonneg (hY _) _))
+  exact h
 
 theorem add {A B : ℕ → ℝ} (h : Moments A) (k : Moments B) :
     Moments (fun q => A q + B q) := by

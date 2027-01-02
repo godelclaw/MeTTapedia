@@ -190,7 +190,13 @@ def sourceLocalLayerSerialCellRebasePromotedFaceGraphAt
           corridor hunique offset hnext} :=
   (faceRegionalDartGraph web.annular.RS
     (sourceLocalLayerSerialPreRebaseOutputRegionAt corridor hunique offset)
-    ).induce _
+    ).induce {dart |
+      web.annular.RS.edgeOf dart ∈
+          sourceLocalLayerSerialPreRebaseOutputRegionAt corridor hunique offset ∧
+        dart ∉ sourceLocalLayerSerialFaceTransitionCarrierAt corridor hunique
+          offset ∧
+        dart ∈ sourceLocalLayerSerialCellRebaseFaceInteractionCarrierAt
+          corridor hunique offset hnext}
 
 /-- Interpret a promoted fixed occurrence as a vertex of the ambient promoted
 facial graph. -/

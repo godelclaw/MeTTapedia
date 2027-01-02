@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.ADTranslation
-import Mettapedia.Logic.BDD.FirstOrderProbMeTTaBridge
+module
+
+public import Mettapedia.Logic.BDD.ADTranslation
+public import Mettapedia.Logic.BDD.FirstOrderProbMeTTaBridge
 
 /-!
 # First-Order Annotated Disjunctions via Grounding
@@ -17,6 +19,8 @@ Negative example:
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 
@@ -584,7 +588,7 @@ theorem GroundedFirstOrderWeightedADInstance.expandAD_respectsStratification
     rcases hbody_mem2 with hmap | hsingle
     · obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hmap
       have := hbody a ha idx
-      simpa [GroundedFirstOrderWeightedADInstance.toGroundAD,
+      simpa [List.get_eq_getElem, GroundedFirstOrderWeightedADInstance.toGroundAD,
         GroundedFirstOrderWeightedADInstance.toGroundWeightedAD,
         Grounding.groundFirstOrderWeightedAD,
         WeightedAnnotatedDisjunction.toAnnotatedDisjunction] using this

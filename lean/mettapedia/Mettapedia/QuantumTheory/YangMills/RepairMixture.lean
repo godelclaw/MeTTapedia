@@ -165,6 +165,9 @@ def mixture : C(Field X SU2 × Field (Box n) SU2, ℝ) :=
   ⟨fun p => (Fintype.card (Draw n) : ℝ)⁻¹ * ∑ u, T.branch m R B s u p,
     continuous_const.mul (continuous_finsetSum _ fun u _ => (T.branch m R B s u).continuous)⟩
 
+private lemma mixture_apply (p : Field X SU2 × Field (Box n) SU2) :
+    T.mixture m R B s p = (Fintype.card (Draw n) : ℝ)⁻¹ * ∑ u, T.branch m R B s u p := rfl
+
 theorem mixture_pos (p : Field X SU2 × Field (Box n) SU2) : 0 < T.mixture m R B s p :=
   mul_pos (inv_pos.mpr (by exact_mod_cast Fintype.card_pos))
     (sum_pos (fun u _ => T.branch_pos m R B s u p) univ_nonempty)
@@ -188,14 +191,14 @@ def mixedKernel :
 theorem mixture_regular {U : Field (Box n) SU2} (hU : ∀ x, peak U x ≤ T.θ/2) (V : Field X SU2) :
     T.mixture m R B s (V,U) = B.density s (V,U) := by
   have hc : (Fintype.card (Draw n) : ℝ) ≠ 0 := by positivity
-  simp only [mixture,ContinuousMap.coe_mk,branch_regular T m R B s _ hU,sum_const,card_univ,
+  simp only [mixture_apply,branch_regular T m R B s _ hU,sum_const,card_univ,
     nsmul_eq_mul,← mul_assoc,inv_mul_cancel₀ hc,one_mul]
 
 theorem mixture_gauge (hm : R < m) (hf : B.fine = unit n) (g : Box n → SU2)
     (U : Field (Box n) SU2) (V : Field X SU2) :
     T.mixture m R B s (CenteredWords.gauge B.coarse (g ∘ B.anchor) V,
       CenteredWords.gauge (unit n) g U) = T.mixture m R B s (V,U) := by
-  simp only [mixture,ContinuousMap.coe_mk,branch_gauge T m R B s hm hf]
+  simp only [mixture_apply,branch_gauge T m R B s hm hf]
 
 theorem mixture_pull (hw : 2*m ≤ T.outer) (B' : Block X' (Box n'))
     (hf : B.fine = unit n) (hf' : B'.fine = unit n') (hk : B.k = B'.k)
@@ -204,7 +207,7 @@ theorem mixture_pull (hw : 2*m ≤ T.outer) (B' : Block X' (Box n'))
     (U : Field (Box n') SU2) (V : Field X' SU2) :
     T.mixture m R B s (pull h B'.coarse I V,pull h (unit n') J U) =
       T.mixture m R B' s (V,U) := by
-  simp only [mixture,ContinuousMap.coe_mk,Fintype.card_congr (carry h J)]
+  simp only [mixture_apply,Fintype.card_congr (carry h J)]
   congr 1
   exact sum_equiv (carry h J) (fun _ => by simp)
     (fun u _ => T.branch_pull m R B s hw B' hf hf' hk I hj ha u U V)

@@ -1,5 +1,10 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
-import Mettapedia.Ethics.ChoicePoint
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
+public import Mettapedia.Ethics.ChoicePoint
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -14,7 +19,7 @@ The key idea is processual rather than taxonomic:
 - a set of candidate ethical commitments can arise in the `activeGoal` role,
 - their propositional contents induce a FOET choice point,
 - and dilemma transport theorems then move conflict information across
-  deontic, value, utilitarian, and virtue presentations.
+  deontic, value, utilitarian, and virtue theories.
 
 This is still an adapter layer, but it puts `ChoicePoint` into the live
 deliberation lane instead of leaving it disconnected from the WM bridge work.
@@ -48,7 +53,7 @@ structure EthicalConflictLane (World : Type u) (Agent : Type u) where
 def EthicalConflictLane.choicePoint
     {World : Type u} {Agent : Type u}
     (lane : EthicalConflictLane World Agent) : ChoicePoint World :=
-  fun φ => ∃ claim, claim ∈ lane.options ∧ claim.content = .propositional φ
+  {φ | ∃ claim ∈ lane.options, claim.content = .propositional φ}
 
 @[simp] theorem mem_choicePoint_iff
     {World : Type u} {Agent : Type u}

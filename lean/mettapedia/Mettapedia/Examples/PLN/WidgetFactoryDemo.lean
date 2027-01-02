@@ -28,16 +28,19 @@ unknown per-machine parameters. Normal-Gamma priors per source.
 
 All declarations are closed.
 -/
+module
 
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
-import Mettapedia.PLN.Evidence.EvidenceQuantale
-import Mettapedia.Examples.PLN.BrokenSensorDemo
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.Examples.PLN.BrokenSensorDemo
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.WidgetFactoryDemo
 
 open Mettapedia.PLN.Bridges.ProbabilityTheory
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open Mettapedia.PLN.Evidence.EvidenceClass
 open Mettapedia.Examples.PLN.BrokenSensorDemo (ExceedanceSpec)
 

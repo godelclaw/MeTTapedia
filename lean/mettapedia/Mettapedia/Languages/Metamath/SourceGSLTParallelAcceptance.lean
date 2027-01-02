@@ -1,8 +1,14 @@
-import Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
-import Mettapedia.Languages.Metamath.SourceGSLTRuntimeCoEvolution
-import Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
-import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserComposition
+module
+
+-- String prefix tests unfolded when `rfl` runs the source pipeline on the fixture
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+public import Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
+public import Mettapedia.Languages.Metamath.SourceGSLTRuntimeCoEvolution
+public import Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
+public import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserComposition
 
 /-!
 # Parallel acceptance certificates at the Metamath composition boundary
@@ -33,6 +39,8 @@ proof.  It does not itself execute the proof.  Proof execution belongs to
 `LifecycleRun` and ultimately to the prefix-wise mm-lean4/source
 bisimulation required by the parent goal.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceGSLTParallelAcceptance
 
@@ -330,15 +338,15 @@ theorem parallelAcceptanceCertificate {bytes : ByteArray} {files : FileMap}
       label formula
 
 /-- The parallel certificate at the book include policy. -/
-theorem parallelAcceptanceCertificate_bookSpec
+theorem parallelAcceptanceCertificate_ignoreCyclicReferences
     {bytes : ByteArray} {files : FileMap}
     {root : String} {fuel : Nat} {state : SourceState}
     {obligations : List TheoremObligation}
-    (accepted : runSource files bookSpecPolicy root fuel =
+    (accepted : runSource files ignoreCyclicReferencesPolicy root fuel =
       .ok state obligations)
     (output : CheckedParserOutput bytes)
     (pos : Metamath.Verify.Pos) :
-    ParallelAcceptanceCertificate bytes files bookSpecPolicy root fuel state
+    ParallelAcceptanceCertificate bytes files ignoreCyclicReferencesPolicy root fuel state
       obligations pos :=
   parallelAcceptanceCertificate accepted output pos
 
@@ -399,7 +407,7 @@ theorem FlattenedRunBinding.accepted
       output) :
     runSource files policy root fuel = .ok state obligations := by
   simp only [runSource, binding.expanded, binding.resolved,
-    binding.segmented, binding.folded, binding.complete, if_true]
+    binding.segmented, binding.folded, binding.complete, ite_true]
 
 /-- Minimum token-equivalent final-state evidence still required above the
 parallel certificate: every proof obligation has a source-native lifecycle
@@ -436,7 +444,7 @@ theorem FlattenedFinalStateEvidence.parallelCertificate
 The universal two-policy composition theorem is stronger than
 `FlattenedFinalStateEvidence`.  It must relate `FileMap`, located expansion,
 and each include-policy decision to mm-lean4's shipped
-`processFileSinglePassWithIO` / `checkSinglePass` driver, including file
+`processFileSinglePassWithIO` / `check` driver, including file
 identity, path normalization, cycle/seen state, and exact rejection sites.
 No theorem in this module claims that still-open driver refinement. -/
 
@@ -454,23 +462,26 @@ def declarationFixtureFiles : FileMap := fun n =>
       36, 97, 32, 124, 45, 32, 120, 32, 36, 46])
   else none
 
+set_option maxRecDepth 2048 in
 /-- Positive: the composed pipeline accepts the fixture database at
 the book include policy. -/
-example : (match runSource declarationFixtureFiles bookSpecPolicy "root" 100 with
+example : (match runSource declarationFixtureFiles ignoreCyclicReferencesPolicy "root" 100 with
     | .ok _ _ => true
     | .error _ => false) = true := by rfl
 
+set_option maxRecDepth 2048 in
 /-- Positive: the same acceptance at the mm-lean4-compatible policy. -/
 example : (match runSource declarationFixtureFiles mmLean4CompatPolicy "root" 100
     with
     | .ok _ _ => true
     | .error _ => false) = true := by rfl
 
+set_option maxRecDepth 2048 in
 /-- Positive declaration-state fixture: the accepted source run is
 realized by the shipped declaration operations. -/
 example (pos : Metamath.Verify.Pos) :
     ∃ state obligations,
-      runSource declarationFixtureFiles bookSpecPolicy "root" 100 =
+      runSource declarationFixtureFiles ignoreCyclicReferencesPolicy "root" 100 =
         .ok state obligations ∧
       ∃ payloads : List LocalPayload,
         applyLocalPayloads? payloads initialState = some state ∧
@@ -479,19 +490,19 @@ example (pos : Metamath.Verify.Pos) :
             (fun d payload => runtimeApplyPayload pos payload d)
             (default : RuntimeDB))
           state := by
-  match h : runSource declarationFixtureFiles bookSpecPolicy "root" 100 with
+  match h : runSource declarationFixtureFiles ignoreCyclicReferencesPolicy "root" 100 with
   | .ok state obligations =>
       exact ⟨state, obligations, rfl,
         runSource_declarationState_coevolution h pos⟩
   | .error e =>
       exact absurd h (by
         intro hcontra
-        have : (match runSource declarationFixtureFiles bookSpecPolicy "root" 100
+        have : (match runSource declarationFixtureFiles ignoreCyclicReferencesPolicy "root" 100
             with
             | .ok _ _ => true
             | .error _ => false) = false := by
           rw [hcontra]
-        rw [show (match runSource declarationFixtureFiles bookSpecPolicy "root" 100
+        rw [show (match runSource declarationFixtureFiles ignoreCyclicReferencesPolicy "root" 100
             with
             | .ok _ _ => true
             | .error _ => false) = true from rfl] at this
@@ -527,7 +538,7 @@ example {bytes : ByteArray} (output : CheckedParserOutput bytes)
 
 /-- Negative: a missing include target is rejected with include
 provenance retained. -/
-example : (match runSource (fun _ => none) bookSpecPolicy "root" 100
+example : (match runSource (fun _ => none) ignoreCyclicReferencesPolicy "root" 100
     with
     | .ok _ _ => false
     | .error (.include _) => true
@@ -543,7 +554,7 @@ def missingFloatFiles : FileMap := fun n =>
       102, 102, 32, 120, 32, 36, 46])
   else none
 
-example : (match runSource missingFloatFiles bookSpecPolicy "root" 100
+example : (match runSource missingFloatFiles ignoreCyclicReferencesPolicy "root" 100
     with
     | .ok _ _ => false
     | .error (.fold _) => true

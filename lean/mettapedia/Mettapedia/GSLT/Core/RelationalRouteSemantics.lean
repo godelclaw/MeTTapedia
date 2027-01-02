@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Core.RouteReplacement
-import Mettapedia.GSLT.Core.RouteViability
-import Mettapedia.GSLT.Core.Ultrainfinite
+module
+
+public import Mettapedia.GSLT.Core.RouteReplacement
+public import Mettapedia.GSLT.Core.RouteViability
+public import Mettapedia.GSLT.Core.Ultrainfinite
+
+@[expose] public section
 
 /-!
 # Compatible witnesses along operational routes

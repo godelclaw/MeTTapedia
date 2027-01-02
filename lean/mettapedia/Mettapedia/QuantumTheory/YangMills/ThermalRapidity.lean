@@ -48,8 +48,8 @@ private theorem mul_jet {f g : ℂ → ℂ} (ha : AnalyticAt ℂ f 0) (hb : Anal
     (hg _ (Nat.sub_le n i))
 
 private theorem pole_jet (n : ℕ) : 0 ≤ iteratedDeriv n pole 0 := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     cases n with
     | zero => simp [pole]
     | succ k =>
@@ -93,8 +93,8 @@ theorem term_jet {x e p : ℝ} (hx : 0 < x) (he : 0 ≤ e) (hp : e ≤ p) (n : �
     have hh := ((((hasDerivAt_id' z).const_mul (a : ℂ)).const_add (↑(-x * e) : ℂ)).add
       (((pole_deriv (sub_ne_zero.mpr hz.symm)).sub_const 1).const_mul (b : ℂ))).cexp
     simpa only [mul_one] using! hh.deriv
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     cases n with
     | zero =>
       simp only [iteratedDeriv_zero, term, pole, sub_zero, inv_one, sub_self, mul_zero,

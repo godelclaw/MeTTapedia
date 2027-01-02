@@ -42,7 +42,7 @@ theorem log_ratio : Tendsto (fun m : ℕ => log m / m) atTop (𝓝 0) :=
 
 theorem clog_bound (hm : 1 < m) : (Nat.clog 2 m:ℝ)*log 2 ≤ log m + log 2 := by
   have hh : (2:ℝ)^(Nat.clog 2 m - 1) ≤ m := by
-    exact_mod_cast (Nat.pow_pred_clog_lt_self (by decide : 1 < 2) hm).le
+    exact_mod_cast (Nat.pow_pred_clog_lt_self 2 hm).le
   have h := Real.log_le_log (by positivity) hh
   rw [Real.log_pow,Nat.cast_sub (Nat.clog_pos (by decide) hm),Nat.cast_one] at h
   linarith

@@ -130,7 +130,7 @@ theorem integral_link (f : Gauge → ℝ) :
     (∫ g, f g ∂linkMeasure) = (f 1 + f negative) / 2 := by
   rw [integral_fintype (.of_finite)]
   simp only [Measure.real, linkMeasure, StrongCouplingTransferGap.WilsonFinite.uniformReference,
-    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), PMF.uniformOfFintype_apply,
+    Measure.uniformOfFinset_apply_singleton_of_mem (Finset.mem_univ _),
     ENNReal.toReal_inv, ENNReal.toReal_natCast, smul_eq_mul, ← Finset.mul_sum]
   rw [sum_gauge]
   change (2 : ℝ)⁻¹ * (f 1 + f negative) = _

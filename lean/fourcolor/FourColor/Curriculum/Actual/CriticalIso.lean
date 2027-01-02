@@ -25,9 +25,9 @@ theorem cliqueFree_iff (f : G ≃g H) {n : ℕ} :
     G.CliqueFree n ↔ H.CliqueFree n := by
   constructor
   · intro hG
-    exact SimpleGraph.CliqueFree.comap f.symm.toEmbedding hG
+    exact SimpleGraph.CliqueFree.comap f.symm.isContained hG
   · intro hH
-    exact SimpleGraph.CliqueFree.comap f.toEmbedding hH
+    exact SimpleGraph.CliqueFree.comap f.isContained hH
 
 /-- Delete-incidence-set transport across a graph isomorphism.
 
@@ -37,7 +37,7 @@ def deleteIncidenceSetIso (f : G ≃g H) (v : V) :
   toEquiv := f.toEquiv
   map_rel_iff' := by
     intro a b
-    simpa [SimpleGraph.deleteIncidenceSet_adj, f.map_adj_iff, f.injective.eq_iff]
+    simp [SimpleGraph.deleteIncidenceSet_adj, f.map_adj_iff, f.injective.eq_iff]
 
 /-- Delete-one-vertex induced-subgraph transport across a graph isomorphism.
 

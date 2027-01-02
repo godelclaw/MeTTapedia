@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Extension
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.Extension
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Typed logic programs as a coGSLT-authored extension
@@ -14,6 +16,9 @@ Admission checks both sides of the seam: declarations must be well typed and
 safe, and every relation called by either the logic program or the base
 language must have one unambiguous declaration at the requested arity.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LogicExtension
 
@@ -83,24 +88,24 @@ def relationDeclared (program : LogicProgram) (relation : String)
   program.relationDeclarations.countP (fun signature =>
     signature.name == relation && signature.argTypes.length == arity) == 1
 
-private def typeDeclaredBy (language : LanguageDef) (type : TypeExpr) : Bool :=
+def typeDeclaredBy (language : LanguageDef) (type : TypeExpr) : Bool :=
   type.baseNames.all fun name => name ∈ language.typeNames
 
-private def signatureAdmissible (language : LanguageDef)
+def signatureAdmissible (language : LanguageDef)
     (signature : LogicRelationDecl) : Bool :=
   !signature.name.isEmpty &&
     signature.argTypes.all (typeDeclaredBy language)
 
-private def atomAdmissible (program : LogicProgram)
+def atomAdmissible (program : LogicProgram)
     (atom : DatalogAtom) : Bool :=
   program.relationDeclared atom.rel atom.args.length
 
-private def clauseAdmissible (program : LogicProgram)
+def clauseAdmissible (program : LogicProgram)
     (clause : DatalogClause) : Bool :=
   clause.isSafe && program.atomAdmissible clause.head &&
     clause.body.all (program.atomAdmissible)
 
-private def premiseRelationsAdmitted (program : LogicProgram)
+def premiseRelationsAdmitted (program : LogicProgram)
     (premises : List Premise) : Bool :=
   premises.all fun premise =>
     premise.relationCalls.all fun call =>
@@ -116,6 +121,31 @@ def AdmissibleFor (program : LogicProgram) (language : LanguageDef) : Bool :=
     (language.rewrites.all fun rewrite =>
       program.premiseRelationsAdmitted rewrite.premises)
 
+/-- **Admission reads a language's sort names and the premises of its rows only.** -/
+theorem admissibleFor_congr (program : LogicProgram) {first second : LanguageDef}
+    (types : first.typeNames = second.typeNames)
+    (equations : first.equations.map (·.premises) = second.equations.map (·.premises))
+    (rewrites : first.rewrites.map (·.premises) = second.rewrites.map (·.premises)) :
+    program.AdmissibleFor first = program.AdmissibleFor second := by
+  have equationsAdmitted : (first.equations.all fun equation =>
+        program.premiseRelationsAdmitted equation.premises) =
+      second.equations.all fun equation => program.premiseRelationsAdmitted equation.premises := by
+    have mapped := congrArg (List.all · program.premiseRelationsAdmitted) equations
+    simpa only [List.all_map, Function.comp_def] using mapped
+  have rewritesAdmitted : (first.rewrites.all fun rewrite =>
+        program.premiseRelationsAdmitted rewrite.premises) =
+      second.rewrites.all fun rewrite => program.premiseRelationsAdmitted rewrite.premises := by
+    have mapped := congrArg (List.all · program.premiseRelationsAdmitted) rewrites
+    simpa only [List.all_map, Function.comp_def] using mapped
+  have declared : typeDeclaredBy first = typeDeclaredBy second := by
+    funext type
+    simp only [typeDeclaredBy, types]
+  have signatures : signatureAdmissible first = signatureAdmissible second := by
+    funext signature
+    simp only [signatureAdmissible, declared]
+  unfold AdmissibleFor
+  rw [equationsAdmitted, rewritesAdmitted, signatures]
+
 end LogicProgram
 
 abbrev AdmittedProgram (language : LanguageDef) :=
@@ -129,7 +159,7 @@ def logicAuthoringGSLT : DeclarationAuthoringGSLT LogicDeclaration :=
 def logicDocumentGSLT : GSLT :=
   logicAuthoringGSLT.authoring.theory
 
-private def elaborateProgram? (language : LanguageDef)
+def elaborateProgram? (language : LanguageDef)
     (source : DeclarationDocument LogicSyntax) :
     Option (AdmittedProgram language) :=
   let program := logicCodec.elaborate source
@@ -138,7 +168,7 @@ private def elaborateProgram? (language : LanguageDef)
   else
     none
 
-private def quoteProgram (language : LanguageDef)
+def quoteProgram (language : LanguageDef)
     (program : AdmittedProgram language) : DeclarationDocument LogicSyntax :=
   logicCodec.quote program.1
 
@@ -168,20 +198,20 @@ def layer : CoGSLTLayer LanguageDef where
 
 /-! ## Positive and negative canaries -/
 
-private def exampleLanguage : LanguageDef :=
+def exampleLanguage : LanguageDef :=
   { LanguageDef.empty "logic-example" with
     types := [TypeDecl.plain "Obj"] }
 
-private def edgeSignature : LogicDeclaration :=
+def edgeSignature : LogicDeclaration :=
   .relation { name := "edge", argTypes := [.base "Obj", .base "Obj"] }
 
-private def edgeFact : LogicDeclaration :=
+def edgeFact : LogicDeclaration :=
   .clause
     { name := "edge-a-b"
       head := { rel := "edge", args := [.const "a", .const "b"] }
       body := [] }
 
-private def edgeProgram : AdmittedProgram exampleLanguage :=
+def edgeProgram : AdmittedProgram exampleLanguage :=
   ⟨[edgeSignature, edgeFact], by decide⟩
 
 /-- Positive: a typed safe program round-trips through its authored GSLT. -/
@@ -215,10 +245,10 @@ example :
       [edgeSignature, edgeSignature] exampleLanguage = false := by
   decide
 
-private def noLogic : AdmittedProgram exampleLanguage := ⟨[], by decide⟩
-private def noLogicAttached : layer.Total :=
+def noLogic : AdmittedProgram exampleLanguage := ⟨[], by decide⟩
+def noLogicAttached : layer.Total :=
   layer.attach exampleLanguage noLogic
-private def edgeProgramAttached : layer.Total :=
+def edgeProgramAttached : layer.Total :=
   layer.attach exampleLanguage edgeProgram
 
 def logicProgramNonTrivialFiber :

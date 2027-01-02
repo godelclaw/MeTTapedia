@@ -522,7 +522,7 @@ private theorem shellFactor_depends (a : W) (b : E) :
       exteriorFields_orient_eqOn P B _ (fun _ h => (mem_exteriorBall.mp h).1) b hστ i
         (shellSupport_le_ball P B u.1 u.2.val hi)
     simp only [shellFactor, extendShell_apply]
-    congr 2
+    refine congrArg Real.exp (congrArg₂ (fun x y : ℝ => x + y) ?_ ?_)
     · exact shellIncrement_depends _ _ _ _ _ (fun i hi => congrArg Prod.fst (h i hi))
     · exact shellIncrement_depends _ _ _ _ _ (fun i hi => congrArg Prod.snd (h i hi))
   · simp only [shellFactor, extendShell_of_notMem_range _ _ _ _ _ ha]
@@ -1022,7 +1022,7 @@ private theorem integral_fill_regionLaw (β α : ℝ) (V : Field n) (F : NoiseCo
   let f := F ∘ Function.updateFinset ξ I
   let g (x : NoiseConfig n j) := f (fun i : I => x i.val)
   have hf : Measurable f := hF.comp (WilsonPinnedIntegral.continuous_updateFinset ξ I).measurable
-  have hg : Measurable g := hf.comp (measurable_pi_lambda _ (fun i => measurable_pi_apply i.val))
+  have hg : Measurable g := hf.comp (Measurable.of_eval (fun i => measurable_pi_apply i.val))
   change (∫ u, f u ∂regionLaw n j β α volume V I ξ) = _
   rw [WilsonCollarNormalization.integral_regionLaw_eq_pinnedLaw n j β α V I ξ f hf, compl_compl]
   change (∫ x, g x ∂pinnedLaw n j β α V P ξ) = _
@@ -1165,7 +1165,9 @@ theorem measurable_pairActivation (hr : 0 < r) (hrπ : r ≤ Real.pi) (rate uV :
     (measurableSet_badMask hrπ).preimage (measurable_filledPair P ξ)
   have h (x : Ω) : pairActivation β α V P ξ r rate uV a x = ∑ M, (S M).indicator (g M) x := by
     let M := badMask P r (filledPair P ξ x)
-    rw [sum_eq_single M (fun N _ hN => Set.indicator_of_notMem (fun h => hN h.symm) _) (by simp)]
+    have ho (N) (_ : N ∈ univ) (hN : N ≠ M) : (S N).indicator (g N) x = 0 :=
+      Set.indicator_of_notMem (show x ∉ S N from fun h => hN (Eq.symm h)) _
+    rw [sum_eq_single M ho (by simp)]
     rw [Set.indicator_of_mem (show x ∈ S M from rfl)]
     rfl
   simp_rw [show pairActivation β α V P ξ r rate uV a = _ from funext h]

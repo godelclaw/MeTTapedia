@@ -190,7 +190,7 @@ theorem measurable_test (hL : Measurable (fun p : Ω × (ι → ℍ) => L p.1 p.
     Measurable (fun p : (ι → ℍ) × Ω => test (L p.2) (fun i => ‖p.1 i‖)) := by
   let v (p : ((ι → ℍ) × Ω) × Directions ι) := scales (fun i => ‖p.1.1 i‖) (point p.2)
   have hv : Measurable v := by
-    refine measurable_pi_lambda _ fun i => ?_
+    refine Measurable.of_eval fun i => ?_
     exact ((measurable_pi_apply i).comp measurable_fst.fst).norm.smul
       ((measurable_pi_apply i).comp (continuous_point.measurable.comp measurable_snd))
   exact (hL.comp (measurable_fst.snd.prodMk hv)).exp.stronglyMeasurable.integral_prod_right.measurable

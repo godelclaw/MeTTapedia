@@ -26,7 +26,7 @@ theorem cells {t : ℕ} (ht : 0 < t) :
   rw [letters]
   have hv : 1 < 2*t := by omega
   have hp := Nat.clog_pos (by decide : 1 < 2) hv
-  have hu := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) hv
+  have hu := Nat.pow_pred_clog_lt_self 2 hv
   refine ⟨Nat.le_pow_clog (by decide) _,?_⟩
   rw [show indexBits t = (Nat.clog 2 (2*t)).pred + 1 from
     (Nat.succ_pred_eq_of_pos hp).symm,pow_succ]

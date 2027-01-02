@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Streaming LDA covariance and shrinkage
@@ -26,6 +28,8 @@ The development does not prove feature quality, statistical consistency of
 the covariance estimate, calibration, classification accuracy, or any
 source-reported speed or memory comparison.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -132,7 +136,6 @@ theorem shrinkCovariance_isUnit
   (shrinkCovariance_posDef shrinkage covariance covariance_posSemidef
     shrinkage_pos shrinkage_le_one).isUnit
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A concrete one-dimensional update: count one, covariance two, mean zero,
 and sample two leave the covariance equal to two. -/
 theorem scalar_covarianceUpdate :
@@ -143,6 +146,8 @@ theorem scalar_covarianceUpdate :
   fin_cases i
   fin_cases j
   norm_num [covarianceUpdate, scatterIncrement, Matrix.vecMulVec]
+  erw [one_smul]
+  norm_num
 
 /-- Negative boundary: zero shrinkage cannot make the zero covariance
 invertible. -/

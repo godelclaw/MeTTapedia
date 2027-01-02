@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
+module
+
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
 
 /-!
-# Validated HE↔PeTTa Roundtrip Theorems
+# Validated HE↔PeTTa Roundtrip Helpers
 
-Late validated-fragment and stable-common roundtrip proofs extracted from
+Late validated-fragment and stable-common helper lemmas extracted from
 `HEPeTTaTranslate.lean` so they can be checked separately under tighter
 resource limits.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Translation
 
@@ -62,8 +67,68 @@ theorem translateHE_id_var (v : String) (s : Nat) :
 theorem translateHE_id_symbol (nm : String) (s : Nat) :
     translateHE (.symbol nm) s = (.symbol nm, s) := rfl
 
-set_option maxHeartbeats 800000
+theorem translateHE_of_heBinderAtom (v : Atom) (s : Nat) (h : isHEBinderAtom v = true) :
+    translateHE v s = (v, s) := by
+  cases v with
+  | var _ | symbol _ => rfl
+  | grounded _ | expression _ => cases h
 
+theorem translatePeTTa_of_heBinderAtom (v : Atom) (s : Nat) (h : isHEBinderAtom v = true) :
+    translatePeTTa v s = (v, s) := by
+  cases v with
+  | var _ | symbol _ => rfl
+  | grounded _ | expression _ => cases h
+
+/-- Any expression whose head is not a forbidden special symbol falls directly
+    through to recursive subterm translation under `translateHE`. -/
+theorem translateHE_expression_of_notForbiddenHead
+    (hd : Atom) (args : List Atom) (s : Nat)
+    (h : isForbiddenHeadSymbol hd = false) :
+    translateHE (.expression (hd :: args)) s =
+      let (thd, s1) := translateHE hd s
+      let (targs, s2) := translateHE.translateHEList args s1
+      (.expression (thd :: targs), s2) := by
+  cases hd with
+  | var _ | grounded _ | expression _ => rfl
+  | symbol c =>
+      have hchain : c ≠ "chain" := ne_of_isForbiddenHeadSymbol_false h
+      have hcollapse : c ≠ "collapse-bind" := ne_of_isForbiddenHeadSymbol_false h
+      have hsuperpose : c ≠ "superpose-bind" := ne_of_isForbiddenHeadSymbol_false h
+      have hswitch : c ≠ "switch" := ne_of_isForbiddenHeadSymbol_false h
+      have hswitchm : c ≠ "switch-minimal" := ne_of_isForbiddenHeadSymbol_false h
+      have hatomsubst : c ≠ "atom-subst" := ne_of_isForbiddenHeadSymbol_false h
+      have hnop : c ≠ "nop" := ne_of_isForbiddenHeadSymbol_false h
+      have hfunction : c ≠ "function" := ne_of_isForbiddenHeadSymbol_false h
+      have hunique : c ≠ "unique" := ne_of_isForbiddenHeadSymbol_false h
+      simp [translateHE, translateHE.translateHEList, hchain, hcollapse, hsuperpose,
+        hswitch, hswitchm, hatomsubst, hnop, hfunction, hunique]
+
+/-- Any expression whose head is not a forbidden special symbol falls directly
+    through to recursive subterm translation under `translatePeTTa`. -/
+theorem translatePeTTa_expression_of_notForbiddenHead
+    (hd : Atom) (args : List Atom) (s : Nat)
+    (h : isForbiddenHeadSymbol hd = false) :
+    translatePeTTa (.expression (hd :: args)) s =
+      let (thd, s1) := translatePeTTa hd s
+      let (targs, s2) := translatePeTTa.translatePeTTaList args s1
+      (.expression (thd :: targs), s2) := by
+  cases hd with
+  | var _ | grounded _ | expression _ => rfl
+  | symbol c =>
+      have hprogn : c ≠ "progn" := ne_of_isForbiddenHeadSymbol_false h
+      have hprog1 : c ≠ "prog1" := ne_of_isForbiddenHeadSymbol_false h
+      have hfoldall : c ≠ "foldall" := ne_of_isForbiddenHeadSymbol_false h
+      have hfoldl : c ≠ "foldl-atom" := ne_of_isForbiddenHeadSymbol_false h
+      have hreduce : c ≠ "reduce" := ne_of_isForbiddenHeadSymbol_false h
+      have hbind : c ≠ "bind!" := ne_of_isForbiddenHeadSymbol_false h
+      have hget : c ≠ "get-state" := ne_of_isForbiddenHeadSymbol_false h
+      have hchange : c ≠ "change-state!" := ne_of_isForbiddenHeadSymbol_false h
+      have hnew : c ≠ "new-state" := ne_of_isForbiddenHeadSymbol_false h
+      have huniqueatom : c ≠ "unique-atom" := ne_of_isForbiddenHeadSymbol_false h
+      have hlt : c ≠ "@<" := ne_of_isForbiddenHeadSymbol_false h
+      have hgt : c ≠ "@>" := ne_of_isForbiddenHeadSymbol_false h
+      simp [translatePeTTa, translatePeTTa.translatePeTTaList, hprogn, hprog1, hfoldall,
+        hfoldl, hreduce, hbind, hget, hchange, hnew, huniqueatom, hlt, hgt]
 
 mutual
 
@@ -71,226 +136,59 @@ theorem validatedPeTTaSource_of_headSource_aux
     (a : Atom) (h : isValidatedPeTTaHeadSource a = true) :
     isValidatedPeTTaSource a = true := by
   cases a with
-  | var _ => simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource]
-  | symbol c =>
-      by_cases hchain : c = "chain"
-      · subst hchain
-        simp [isValidatedPeTTaHeadSource] at h
-      · by_cases hcollapse : c = "collapse-bind"
-        · subst hcollapse
-          simp [isValidatedPeTTaHeadSource] at h
-        · by_cases hsuperpose : c = "superpose-bind"
-          · subst hsuperpose
-            simp [isValidatedPeTTaHeadSource] at h
-          · by_cases hswitch : c = "switch"
-            · subst hswitch
-              simp [isValidatedPeTTaHeadSource] at h
-            · by_cases hswitchm : c = "switch-minimal"
-              · subst hswitchm
-                simp [isValidatedPeTTaHeadSource] at h
-              · by_cases hatomsubst : c = "atom-subst"
-                · subst hatomsubst
-                  simp [isValidatedPeTTaHeadSource] at h
-                · by_cases hnop : c = "nop"
-                  · subst hnop
-                    simp [isValidatedPeTTaHeadSource] at h
-                  · by_cases hfunction : c = "function"
-                    · subst hfunction
-                      simp [isValidatedPeTTaHeadSource] at h
-                    · by_cases hunique : c = "unique"
-                      · subst hunique
-                        simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource] at h
-                      · by_cases hprogn : c = "progn"
-                        · subst hprogn
-                          simp [isValidatedPeTTaHeadSource] at h
-                        · by_cases hprog1 : c = "prog1"
-                          · subst hprog1
-                            simp [isValidatedPeTTaHeadSource] at h
-                          · by_cases hfoldall : c = "foldall"
-                            · subst hfoldall
-                              simp [isValidatedPeTTaHeadSource] at h
-                            · by_cases hlt : c = "@<"
-                              · subst hlt
-                                simp [isValidatedPeTTaHeadSource] at h
-                              · by_cases hgt : c = "@>"
-                                · subst hgt
-                                  simp [isValidatedPeTTaHeadSource] at h
-                                · simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                                    hchain, hcollapse, hsuperpose, hswitch, hswitchm,
-                                    hatomsubst, hnop, hfunction, hunique, hprogn, hprog1,
-                                    hfoldall, hlt, hgt] at h ⊢
-  | grounded _ => simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource]
+  | var _ | symbol _ | grounded _ => rfl
   | expression es =>
-      cases es with
-      | nil => simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource]
-      | cons hd args =>
-          cases hd with
-          | symbol c =>
-              by_cases hprogn : c = "progn"
-              · subst hprogn
-                have hargs : isValidatedPeTTaPrognHeadArgs args = true := by
-                  simpa [isValidatedPeTTaHeadSource] using h
-                simpa [isValidatedPeTTaSource] using
-                  validatedPeTTaList_of_prognHeadArgs_aux args hargs
-              · by_cases hunique : c = "unique"
-                · subst hunique
-                  simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource] at h
-                · by_cases hprog1 : c = "prog1"
-                  · subst hprog1
-                    have hargs : isValidatedPeTTaProg1HeadArgs args = true := by
-                      simpa [isValidatedPeTTaHeadSource, hprogn, hunique] using h
-                    simpa [isValidatedPeTTaSource] using
-                      validatedPeTTaList_of_prog1HeadArgs_aux args hargs
-                  · by_cases hfoldall : c = "foldall"
-                    · subst hfoldall
-                      cases args with
-                      | nil =>
-                          simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource, hprogn, hunique, hprog1] at h
-                      | cons agg rest =>
-                          cases rest with
-                          | nil =>
-                              simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource, hprogn, hunique, hprog1] at h
-                          | cons goal rest =>
-                              cases rest with
-                              | nil =>
-                                  simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource, hprogn, hunique, hprog1] at h
-                              | cons init rest =>
-                                  cases rest with
-                                  | nil =>
-                                      simpa [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                                        hprogn, hunique, hprog1]
-                                        using h
-                                  | cons _ _ =>
-                                      simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                                        hprogn, hunique, hprog1] at h
-                    · by_cases hlt : c = "@<"
-                      · subst hlt
-                        cases args with
-                        | nil =>
-                            simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                              hprogn, hunique, hprog1, hfoldall] at h
-                        | cons a rest =>
-                            cases rest with
-                            | nil =>
-                                simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                                  hprogn, hunique, hprog1, hfoldall] at h
-                            | cons b rest =>
-                                cases rest with
-                                | nil =>
-                                    simpa [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                                      hprogn, hunique, hprog1, hfoldall] using h
-                                | cons _ _ =>
-                                    simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                                      hprogn, hunique, hprog1, hfoldall] at h
-                      · by_cases hgt : c = "@>"
-                        · subst hgt
-                          cases args with
-                          | nil =>
-                              simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                                hprogn, hunique, hprog1, hfoldall, hlt] at h
-                          | cons a rest =>
-                              cases rest with
-                              | nil =>
-                                  simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                                    hprogn, hunique, hprog1, hfoldall, hlt] at h
-                              | cons b rest =>
-                                  cases rest with
-                                  | nil =>
-                                      simpa [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                                        hprogn, hunique, hprog1, hfoldall, hlt] using h
-                                  | cons _ _ =>
-                                      simp [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                                        hprogn, hunique, hprog1, hfoldall, hlt] at h
-                        · simpa [isValidatedPeTTaHeadSource, isValidatedPeTTaSource,
-                            hprogn, hunique, hprog1, hfoldall, hlt, hgt] using h
-          | var _ => simpa [isValidatedPeTTaHeadSource] using h
-          | grounded _ => simpa [isValidatedPeTTaHeadSource] using h
-          | expression _ => simpa [isValidatedPeTTaHeadSource] using h
+      rw [isValidatedPeTTaSource]
+      unfold isValidatedPeTTaHeadSource at h
+      split at h
+      · rename_i heq; cases heq
+      · rename_i args heq
+        cases heq
+        simpa [isValidatedPeTTaExpr] using validatedPeTTaList_of_prognHeadArgs_aux args h
+      · rename_i args heq
+        cases heq
+        simpa [isValidatedPeTTaExpr] using validatedPeTTaList_of_prog1HeadArgs_aux args h
+      · rename_i es' heq
+        cases heq
+        exact h
+      · rename_i hne
+        exact absurd rfl (hne es)
 
 private theorem validatedPeTTaList_of_prognHeadArgs_aux
     (args : List Atom) (h : isValidatedPeTTaPrognHeadArgs args = true) :
     isValidatedPeTTaList args = true := by
   cases args with
-  | nil => simp [isValidatedPeTTaPrognHeadArgs, isValidatedPeTTaList]
+  | nil => rfl
   | cons x xs =>
       cases xs with
       | nil =>
-          have hx : isValidatedPeTTaSource x = true := by
-            exact validatedPeTTaSource_of_headSource_aux x (by simpa [isValidatedPeTTaPrognHeadArgs] using h)
+          have hx := validatedPeTTaSource_of_headSource_aux x
+            (by simpa [isValidatedPeTTaPrognHeadArgs] using h)
           simp [isValidatedPeTTaList, hx]
       | cons y ys =>
           simp [isValidatedPeTTaPrognHeadArgs, Bool.and_eq_true] at h
-          have htail : isValidatedPeTTaList (y :: ys) = true :=
-            validatedPeTTaList_of_prognHeadArgs_aux (y :: ys) h.2
+          have htail := validatedPeTTaList_of_prognHeadArgs_aux (y :: ys) h.2
           simpa [isValidatedPeTTaList, h.1] using htail
 
 private theorem validatedPeTTaList_of_prog1HeadArgs_aux
     (args : List Atom) (h : isValidatedPeTTaProg1HeadArgs args = true) :
     isValidatedPeTTaList args = true := by
   cases args with
-  | nil => simp [isValidatedPeTTaProg1HeadArgs, isValidatedPeTTaList]
+  | nil => rfl
   | cons x xs =>
       cases xs with
       | nil =>
-          have hx : isValidatedPeTTaSource x = true := by
-            exact validatedPeTTaSource_of_headSource_aux x (by simpa [isValidatedPeTTaProg1HeadArgs] using h)
+          have hx := validatedPeTTaSource_of_headSource_aux x
+            (by simpa [isValidatedPeTTaProg1HeadArgs] using h)
           simp [isValidatedPeTTaList, hx]
       | cons y ys =>
           simp [isValidatedPeTTaProg1HeadArgs, isValidatedPeTTaList, Bool.and_eq_true] at h ⊢
-          have hx : isValidatedPeTTaSource x = true :=
-            validatedPeTTaSource_of_headSource_aux x h.1
-          exact ⟨hx, h.2⟩
+          exact ⟨validatedPeTTaSource_of_headSource_aux x h.1, h.2⟩
 end
 
 theorem headSourcePeTTaSymbol_notForbidden_aux
     (c : String) (h : isValidatedPeTTaHeadSource (.symbol c) = true) :
-    isForbiddenHeadSymbol (.symbol c) = false := by
-  by_cases hchain : c = "chain"
-  · subst hchain
-    simp [isValidatedPeTTaHeadSource] at h
-  · by_cases hcollapse : c = "collapse-bind"
-    · subst hcollapse
-      simp [isValidatedPeTTaHeadSource] at h
-    · by_cases hsuperpose : c = "superpose-bind"
-      · subst hsuperpose
-        simp [isValidatedPeTTaHeadSource] at h
-      · by_cases hswitch : c = "switch"
-        · subst hswitch
-          simp [isValidatedPeTTaHeadSource] at h
-        · by_cases hswitchm : c = "switch-minimal"
-          · subst hswitchm
-            simp [isValidatedPeTTaHeadSource] at h
-          · by_cases hatomsubst : c = "atom-subst"
-            · subst hatomsubst
-              simp [isValidatedPeTTaHeadSource] at h
-            · by_cases hnop : c = "nop"
-              · subst hnop
-                simp [isValidatedPeTTaHeadSource] at h
-              · by_cases hfunction : c = "function"
-                · subst hfunction
-                  simp [isValidatedPeTTaHeadSource] at h
-                · by_cases hunique : c = "unique"
-                  · subst hunique
-                    simp [isValidatedPeTTaHeadSource] at h
-                  · by_cases hprogn : c = "progn"
-                    · subst hprogn
-                      simp [isValidatedPeTTaHeadSource] at h
-                    · by_cases hprog1 : c = "prog1"
-                      · subst hprog1
-                        simp [isValidatedPeTTaHeadSource] at h
-                      · by_cases hfoldall : c = "foldall"
-                        · subst hfoldall
-                          simp [isValidatedPeTTaHeadSource] at h
-                        · by_cases hlt : c = "@<"
-                          · subst hlt
-                            simp [isValidatedPeTTaHeadSource] at h
-                          · by_cases hgt : c = "@>"
-                            · subst hgt
-                              simp [isValidatedPeTTaHeadSource] at h
-                            · simp [isForbiddenHeadSymbol, hchain, hcollapse, hsuperpose,
-                                hswitch, hswitchm, hatomsubst, hnop, hfunction, hunique, hprogn,
-                                hprog1, hfoldall, hlt, hgt]
-
-
+    isForbiddenHeadSymbol (.symbol c) = false :=
+  isForbiddenHeadSymbol_of_validatedPeTTaHeadSource h
 
 end Mettapedia.Languages.MeTTa.Translation

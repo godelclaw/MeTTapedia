@@ -103,9 +103,10 @@ variable (H : History ι)
 def factor (i : ι) (x : ι → SU2) := rho (H.precision i x) (H.mean i x) (x i)
 
 omit [Fintype ι] in
-@[fun_prop] theorem continuous_factor (i : ι) : Continuous (H.factor i) :=
-  continuous_rho.comp (((H.precision i).continuous.prodMk (H.mean i).continuous).prodMk
+@[fun_prop] theorem continuous_factor (i : ι) : Continuous (H.factor i) := by
+  have h := continuous_rho.comp (((H.precision i).continuous.prodMk (H.mean i).continuous).prodMk
     (continuous_apply i))
+  exact h
 
 def density : C(ι → SU2, ℝ) :=
   ⟨fun x => ∏ i, H.factor i x, by fun_prop⟩
@@ -134,7 +135,7 @@ private lemma last (i : ι) (S : Finset ι) (hS : ∀ j ∈ S, H.rank j ≤ H.ra
         F (pin R x w) = rho (H.precision i x) (H.mean i x) (w i) * ∏ j ∈ S, H.factor j x := by
       change ∏ j ∈ insert i S, H.factor j (pin R x w) = _
       rw [prod_insert hi]
-      congr 1
+      refine congrArg₂ (fun u v : ℝ => u * v) ?_ ?_
       · rw [factor, (hu w i le_rfl).1, (hu w i le_rfl).2]
         simp [pin, R]
       · apply prod_congr rfl
@@ -145,8 +146,11 @@ private lemma last (i : ι) (S : Finset ι) (hS : ∀ j ∈ S, H.rank j ≤ H.ra
     rw [WilsonPinnedIntegral.average_apply]
     simp_rw [hf]
     rw [integral_mul_const]
-    have hc : Continuous (rho (H.precision i x) (H.mean i x)) :=
-      continuous_rho.comp ((continuous_const.prodMk continuous_const).prodMk continuous_id)
+    have hc : Continuous (rho (H.precision i x) (H.mean i x)) := by
+      have hp : Continuous (fun v : SU2 => ((H.precision i x, H.mean i x), v)) :=
+        (continuous_const.prodMk continuous_const).prodMk continuous_id
+      have h := continuous_rho.comp hp
+      exact h
     rw [integral_comp_eval (μ := fun _ : ι => (volume : Measure SU2)) (i := i)
       hc.aestronglyMeasurable, integral_rho, one_mul]
   change (∫ x, F x ∂Measure.pi (fun _ : ι => (volume : Measure SU2))) = _
@@ -206,11 +210,16 @@ theorem Scale.domination (x : ι → SU2) :
 theorem Scale.exponential_moment :
     (∫ x, Real.exp (b.score x) * H.density x ∂haar ι) ≤ 1 := by
   have hc : Continuous b.score := by
-    unfold score square pairing
+    unfold score
     apply continuous_finsetSum
     intro i _
-    exact Continuous.add (by fun_prop)
-      (continuous_const.mul ((b.a i).continuous.log (fun x => (b.pos i x).ne')))
+    have hp := continuous_pairing.comp ((continuous_apply i).prodMk (H.mean i).continuous)
+    have h₁ : Continuous (fun _ : ι → SU2 => (1 : ℝ)) := continuous_const
+    have h₂ : Continuous (fun _ : ι → SU2 => (2 : ℝ)) := continuous_const
+    have h₃ : Continuous (fun _ : ι → SU2 => (3/2 : ℝ)) := continuous_const
+    have hs := h₂.mul ((H.mean i).continuous.norm.sub hp)
+    have ha := ((h₁.sub (b.a i).continuous).mul (H.precision i).continuous).div_const 2
+    exact (ha.mul hs).add (h₃.mul ((b.a i).continuous.log (fun x => (b.pos i x).ne')))
   refine le_trans ?_ b.reduced.normalized.le
   exact integral_mono (integrable_continuous_fun _ (hc.rexp.mul H.density.continuous))
     (integrable_continuous_fun _ b.reduced.density.continuous) b.domination
@@ -321,8 +330,9 @@ def draw : Draw X Y (haar ι) where
     change Measurable (fun p : X × (ι → SU2) => ∏ i, (G p.1).factor i p.2)
     apply Finset.measurable_prod
     intro i _
-    exact continuous_rho.measurable.comp
+    have h := continuous_rho.measurable.comp
       (((hs i).prodMk (hq i)).prodMk ((measurable_pi_apply i).comp measurable_snd))
+    exact h
   endpoint := ho
   nonneg p := ((G p.1).density_pos p.2).le
   one x := (G x).normalized

@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.PathMap.CandidateArchitecture
-import Mettapedia.OSLF.PathMap.PathMapMatcherInstance
-import Mettapedia.OSLF.PathMap.Trie.SubtreeSorted
-import Mettapedia.OSLF.PathMap.Trie.EntriesKeys
-import Mettapedia.OSLF.PathMap.Trie.SortedPreservation
-import Mettapedia.OSLF.PathMap.Trie.UnitBridge
+module
+
+public import Mettapedia.OSLF.PathMap.CandidateArchitecture
+public import Mettapedia.OSLF.PathMap.PathMapMatcherInstance
+public import Mettapedia.OSLF.PathMap.Trie.SubtreeSorted
+public import Mettapedia.OSLF.PathMap.Trie.EntriesKeys
+public import Mettapedia.OSLF.PathMap.Trie.SortedPreservation
+public import Mettapedia.OSLF.PathMap.Trie.UnitBridge
 
 /-!
 # Worked Example: 5 Atoms, Encode, Trie, Query, Two-Phase = Direct
@@ -36,6 +38,9 @@ This example models the simplest case in CeTTa:
 - PathMap returns all 5 as candidates (correct, no false negatives)
 - Native match confirms all 5 (no false positives)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.WorkedExample
 
@@ -127,18 +132,23 @@ private theorem symbol_not_var (s : String) : ∀ w, Atom.symbol s ≠ Atom.var 
 /-- All five atoms pass the HE variable-query match. -/
 theorem alpha_matches : heIsMatch 10 varQuery atom_alpha = true :=
   heIsMatch_var_any "x" atom_alpha 9 (symbol_not_var "alpha")
+    (by simp [atom_alpha, Mettapedia.Languages.MeTTa.SubstitutionAlgebra.vars])
 
 theorem beta_matches : heIsMatch 10 varQuery atom_beta = true :=
   heIsMatch_var_any "x" atom_beta 9 (symbol_not_var "beta")
+    (by simp [atom_beta, Mettapedia.Languages.MeTTa.SubstitutionAlgebra.vars])
 
 theorem gamma_matches : heIsMatch 10 varQuery atom_gamma = true :=
   heIsMatch_var_any "x" atom_gamma 9 (symbol_not_var "gamma")
+    (by simp [atom_gamma, Mettapedia.Languages.MeTTa.SubstitutionAlgebra.vars])
 
 theorem delta_matches : heIsMatch 10 varQuery atom_delta = true :=
   heIsMatch_var_any "x" atom_delta 9 (symbol_not_var "delta")
+    (by simp [atom_delta, Mettapedia.Languages.MeTTa.SubstitutionAlgebra.vars])
 
 theorem epsilon_matches : heIsMatch 10 varQuery atom_epsilon = true :=
   heIsMatch_var_any "x" atom_epsilon 9 (symbol_not_var "epsilon")
+    (by simp [atom_epsilon, Mettapedia.Languages.MeTTa.SubstitutionAlgebra.vars])
 
 /-! ## §6: The direct query result IS the full support
 

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CertifiedDampedDescent
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGScheduleExactness
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CertifiedDampedDescent
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGScheduleExactness
 
 /-!
 # Energy-derived transport on finite ranked tensor DAGs
@@ -18,6 +20,8 @@ Thus any different credit requires state displacement or incomplete reverse
 force (which can arise from finite settling, precision, or curvature), not a
 renamed reverse sweep.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 
@@ -553,7 +557,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_neg (by decide : (1 : Fin 4) ≠ Fin.succ (2 : Fin 3))]
   ring
 
 @[simp] theorem rankedTensorChain4_error_two (state : Fin 4 → ℝ) :
@@ -563,7 +566,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_neg (by decide : (2 : Fin 4) ≠ Fin.succ (2 : Fin 3))]
   ring
 
 @[simp] theorem rankedTensorChain4_error_three (state : Fin 4 → ℝ) :
@@ -573,8 +575,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_pos (by decide : (3 : Fin 4) = Fin.succ (2 : Fin 3))]
-  rw [show Fin.succ (2 : Fin 3) = (3 : Fin 4) by decide]
   ring
 
 @[simp] theorem rankedTensorChain4_gradient_zero (state : Fin 4 → ℝ) :
@@ -599,7 +599,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_neg (by decide : Fin.succ (2 : Fin 3) ≠ (1 : Fin 4))]
   ring
 
 @[simp] theorem rankedTensorChain4_gradient_two (state : Fin 4 → ℝ) :
@@ -612,8 +611,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_neg (by decide : Fin.succ (2 : Fin 3) ≠ (2 : Fin 4))]
-  rw [show Fin.succ (2 : Fin 3) = (3 : Fin 4) by decide]
   ring
 
 @[simp] theorem rankedTensorChain4_gradient_three (state : Fin 4 → ℝ) :
@@ -625,8 +622,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_pos (by decide : Fin.succ (2 : Fin 3) = (3 : Fin 4))]
-  rw [show Fin.succ (2 : Fin 3) = (3 : Fin 4) by decide]
 
 theorem rankedTensorChain4_task_eq_forward_add_terminalImpulse :
     rankedTensorChain4TaskState =
@@ -701,7 +696,7 @@ theorem rankedTensorChain4_sync_two_upstream_credit_nonzero :
           (1 / 2) 2 rankedTensorChain4TaskState)
         0 1 0 = -(1 / 4) := by
   rw [rankedTensorChain4_sync_two_state_exact]
-  rw [rankedDAGStateDetachedCredit, if_pos]
+  rw [rankedDAGStateDetachedCredit, ite_eq_left]
   · rw [rankedTensorChain4_error_one]
     norm_num [rankedTensorChain4, rankedTensorChain4SyncTwoState]
   · exact ⟨rfl, rfl⟩
@@ -771,7 +766,7 @@ theorem rankedTensorChain4_reverseSweep_upstream_credit_nonzero :
           rankedTensorChain4Movable (1 / 2) rankedTensorChain4TaskState)
         0 1 0 = -(1 / 4) := by
   rw [rankedTensorChain4_reverseSweep_state_exact]
-  rw [rankedDAGStateDetachedCredit, if_pos]
+  rw [rankedDAGStateDetachedCredit, ite_eq_left]
   · rw [rankedTensorChain4_error_one]
     norm_num [rankedTensorChain4, rankedTensorChain4SyncTwoState]
   · exact ⟨rfl, rfl⟩
@@ -788,7 +783,7 @@ theorem rankedTensorChain4_zero_terminal_innovation_negative :
   · rw [rankedDAGReverseRankSweep,
       rankedTensorChain4_maxCoordinateRank_eq_three]
     simp [rankedDAGReverseRankSweepAux]
-  · rw [rankedDAGStateDetachedCredit, if_pos]
+  · rw [rankedDAGStateDetachedCredit, ite_eq_left]
     · rw [rankedTensorChain4_error_one]
       norm_num [rankedTensorChain4, rankedTensorChain4ForwardState]
     · exact ⟨rfl, rfl⟩
@@ -796,7 +791,6 @@ theorem rankedTensorChain4_zero_terminal_innovation_negative :
 noncomputable def rankedTensorChain4TerminalForce : Fin 4 → ℝ :=
   fun coordinate => if coordinate = 3 then 1 else 0
 
-set_option backward.isDefEq.respectTransparency false in
 theorem rankedTensorChain4_completeReverseForce_all_one :
     rankedDAGCompleteReverseForce rankedTensorChain4
       rankedTensorChain4TerminalForce = fun _coordinate => 1 := by
@@ -810,6 +804,8 @@ theorem rankedTensorChain4_completeReverseForce_all_one :
     norm_num [rankedTensorChain4FeedforwardMatrix,
       rankedTensorChain4TerminalForce, Matrix.one_apply, Matrix.mulVec,
       dotProduct, Fin.sum_univ_succ]
+  intro coordinate
+  exact Nat.ne_of_lt coordinate.isLt
 
 /-- Boundary fixture: frozen-state complete reverse transport equals BP. -/
 theorem rankedTensorChain4_frozen_completeReverse_eq_bp :
@@ -912,7 +908,6 @@ theorem rankedTensorRepeated3_error_one_eq_zero :
   norm_num [rankedTensorRepeated3Matrix, rankedTensorRepeated3,
     sharedLatentDAGTensor, dagMultiParentGraph, rankedTensorRepeated3State,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  simp [show (1 : Fin 3) ≠ 2 by decide]
 
 theorem rankedTensorRepeated3Omitted_error_one_eq_one :
     rankedDAGStateToError rankedTensorRepeated3Omitted
@@ -922,8 +917,6 @@ theorem rankedTensorRepeated3Omitted_error_one_eq_one :
   norm_num [rankedTensorRepeated3OmittedMatrix,
     rankedTensorRepeated3Omitted, rankedTensorRepeated3State,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  simp [show (1 : Fin 3) ≠ 2 by decide]
-  norm_num
 
 /-- Dropping one repeated occurrence changes an actual detached local credit:
 the correct multiplicity gives zero while the omitted graph gives `-1`. -/
@@ -937,17 +930,17 @@ theorem rankedTensorRepeated3_omitted_occurrence_incorrect_credit :
         rankedDAGStateDetachedCredit rankedTensorRepeated3Omitted
           rankedTensorRepeated3State 0 1 0 := by
   constructor
-  · rw [rankedDAGStateDetachedCredit, if_pos]
+  · rw [rankedDAGStateDetachedCredit, ite_eq_left]
     · rw [rankedTensorRepeated3_error_one_eq_zero]
       norm_num
     · exact ⟨rfl, rfl⟩
   constructor
-  · rw [rankedDAGStateDetachedCredit, if_pos]
+  · rw [rankedDAGStateDetachedCredit, ite_eq_left]
     · rw [rankedTensorRepeated3Omitted_error_one_eq_one]
       norm_num [rankedTensorRepeated3Omitted, rankedTensorRepeated3State]
     · exact ⟨rfl, rfl⟩
-  · rw [rankedDAGStateDetachedCredit, if_pos,
-      rankedDAGStateDetachedCredit, if_pos]
+  · rw [rankedDAGStateDetachedCredit, ite_eq_left,
+      rankedDAGStateDetachedCredit, ite_eq_left]
     · rw [rankedTensorRepeated3_error_one_eq_zero,
         rankedTensorRepeated3Omitted_error_one_eq_one]
       norm_num [rankedTensorRepeated3Omitted, rankedTensorRepeated3State]

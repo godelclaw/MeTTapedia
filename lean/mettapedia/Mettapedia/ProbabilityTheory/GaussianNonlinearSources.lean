@@ -98,7 +98,7 @@ lemma law_comp_equiv (H : Matrix ι ι ℂ) (e : κ ≃ ι) :
     (fun z=>(density_comp_equiv H e z).symm)
   change MeasurePreserving _ ( _ • rawMeasure H) (_ • rawMeasure (H.submatrix e e))
   refine ⟨hm.measurable,?_⟩
-  rw [Measure.map_smul]
+  rw [Measure.map_smul (hf := hm.measurable.aemeasurable)]
   change _ • Measure.map _ (volume.withDensity _) = _
   rw [hm.map_eq,partition_comp_equiv]
   rfl

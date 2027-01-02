@@ -248,9 +248,12 @@ theorem pathAlternatingGraph_reachable_iff_boundaryClosure
       Relation.ReflTransGen
         (pathBoundaryStep rotation minimal family pathSection minimizer index)
         ⟨left, hleft⟩ ⟨right, hright⟩ := by
-  exact SimpleGraph.reachable_iff_edgeBoundaryClosure
-    (pathAlternatingGraph rotation minimal family pathSection minimizer index)
-    (pathFootprintValues family) hleft hright
+  unfold pathBoundaryVertices at hleft hright
+  unfold pathBoundaryStep
+  with_reducible_and_instances
+    exact @SimpleGraph.reachable_iff_edgeBoundaryClosure V _
+      (pathAlternatingGraph rotation minimal family pathSection minimizer index)
+      (pathFootprintValues family) left right hleft hright
 
 set_option maxHeartbeats 800000 in
 /-- Component equality between any two selected central roots is read
@@ -276,8 +279,11 @@ theorem selectedFirstVertices_component_eq_iff_boundaryClosure
           firstVertex_mem_pathBoundaryVertices family second⟩ := by
   dsimp only
   rw [SimpleGraph.ConnectedComponent.eq]
-  exact pathAlternatingGraph_reachable_iff_boundaryClosure
-    rotation minimal family pathSection minimizer coordinate
+  with_reducible_and_instances
+    exact pathAlternatingGraph_reachable_iff_boundaryClosure
+      rotation minimal family pathSection minimizer coordinate
+      (left := (family.data first).firstVertex)
+      (right := (family.data second).firstVertex)
       (firstVertex_mem_pathBoundaryVertices family first)
       (firstVertex_mem_pathBoundaryVertices family second)
 

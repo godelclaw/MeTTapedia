@@ -527,7 +527,7 @@ theorem norm_bridgeTerm_le_lattice (S₁ S₂ : Finset X) (F₁ : (S₁ → E) �
       have h2 : (∏ γ ∈ Γ', k γ) * ∏ γ ∈ Γ', Real.exp γ.card ≤
           ∏ γ ∈ Γ', (k γ * Real.exp (κ * polymerDiam γ + 1 * γ.card)) := by
         rw [← prod_mul_distrib]
-        exact Finset.prod_le_prod (fun γ _ => mul_nonneg (hkn γ) (Real.exp_pos _).le)
+        exact Finset.prod_le_prod₀ (fun γ _ => mul_nonneg (hkn γ) (Real.exp_pos _).le)
           fun γ _ => mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by
             have := mul_nonneg hκ (polymerDiam_nonneg γ)
             linarith)) (hkn γ)
@@ -576,7 +576,7 @@ theorem norm_bridgeTerm_le_lattice (S₁ S₂ : Finset X) (F₁ : (S₁ → E) �
             have h2 : (∏ γ ∈ Γ₂, k γ) * ∏ γ ∈ Γ₂, Real.exp γ.card ≤
                 ∏ γ ∈ Γ₂, (k γ * Real.exp (κ * polymerDiam γ + 1 * γ.card)) := by
               rw [← prod_mul_distrib]
-              exact Finset.prod_le_prod (fun γ _ => mul_nonneg (hkn γ) (Real.exp_pos _).le)
+              exact Finset.prod_le_prod₀ (fun γ _ => mul_nonneg (hkn γ) (Real.exp_pos _).le)
                 fun γ _ => mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by
                   have := mul_nonneg hκ (polymerDiam_nonneg γ)
                   linarith)) (hkn γ)
@@ -616,7 +616,7 @@ theorem norm_bridgeTerm_le_lattice (S₁ S₂ : Finset X) (F₁ : (S₁ → E) �
           apply mul_le_mul_of_nonneg_right _ (mul_nonneg hC₂ (Real.exp_pos _).le)
           apply mul_le_mul (Real.exp_le_exp.mpr (by
             have : (0 : ℝ) ≤ S₁.card := Nat.cast_nonneg _
-            linarith)) (Finset.prod_le_prod (fun γ _ => (Real.exp_pos _).le) fun γ _ =>
+            linarith)) (Finset.prod_le_prod₀ (fun γ _ => (Real.exp_pos _).le) fun γ _ =>
               Real.exp_le_exp.mpr (by
                 have : (0 : ℝ) ≤ γ.card := Nat.cast_nonneg _
                 linarith)) (Finset.prod_nonneg fun γ _ => (Real.exp_pos _).le)

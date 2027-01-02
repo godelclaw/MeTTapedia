@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
-import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameMachinePhysicalRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
+public import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameMachinePhysicalRefinement
 
 /-!
 # Repetition-admitted caching of immutable generated declarations
@@ -20,6 +22,8 @@ protocol: a cached entry cannot outlive the immutable environment that
 licensed it.  Metamath assertion frames, Horn-clause schemas, and typed rewrite
 rules are independent instances of this same property.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RepeatedImmutableLookupCacheCompilation
 
@@ -234,7 +238,7 @@ theorem run_refines_preserved_source
 
 The C store exposes a finite ordered inventory of declaration tables.  A live
 snapshot records the store identity, table-presence mask, and exact row length
-of every table in that inventory.  The store contract says that rows are only
+of every table in that inventory.  The store invariant says that rows are only
 appended during a proof call.  Therefore equal snapshots imply equal table
 contents: an append-only prefix with the same length is the same list.
 

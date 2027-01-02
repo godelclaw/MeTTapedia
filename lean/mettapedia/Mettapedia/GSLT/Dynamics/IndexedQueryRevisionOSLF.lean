@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.IndexedQueryRevision
-import Mettapedia.OSLF.Framework.IndexedModalFunctor
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedQueryRevision
+public import Mettapedia.OSLF.Framework.IndexedModalFunctor
 
 /-!
 # Indexed OSLF for growing query/revision theories
@@ -15,9 +17,12 @@ continues to be carried by the original stage translation; it is not erased
 into the proposition-valued step relation.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Dynamics.IndexedQueryRevision
 
-open CategoryTheory
+open _root_.CategoryTheory
 open Mettapedia.GSLT
 open Mettapedia.GSLT.IndexedOperational
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
@@ -48,11 +53,11 @@ theorem Diagram.revision_diamond_lax
     (diagram : Diagram Index)
     {sourceStage targetStage : Index} (route : sourceStage ⟶ targetStage)
     (predicate : Set (diagram.obj targetStage).theory.World) :
-    gsltDiamond (revisionGSLT (diagram.obj sourceStage).theory)
-        (Set.preimage (diagram.map route).mapWorld predicate) <=
+    Set.ofPred (gsltDiamond (revisionGSLT (diagram.obj sourceStage).theory)
+        (· ∈ Set.preimage (diagram.map route).mapWorld predicate)) <=
       Set.preimage (diagram.map route).mapWorld
-        (gsltDiamond (revisionGSLT (diagram.obj targetStage).theory)
-          predicate) :=
+        (Set.ofPred (gsltDiamond (revisionGSLT (diagram.obj targetStage).theory)
+          (· ∈ predicate))) :=
   OperationalTranslation.preimage_diamond_le
     (diagram.map route).toOperational predicate
 
@@ -65,9 +70,9 @@ theorem Diagram.revision_box_lax
     {sourceStage targetStage : Index} (route : sourceStage ⟶ targetStage)
     (predicate : Set (diagram.obj targetStage).theory.World) :
     Set.preimage (diagram.map route).mapWorld
-        (gsltBox (revisionGSLT (diagram.obj targetStage).theory) predicate) <=
-      gsltBox (revisionGSLT (diagram.obj sourceStage).theory)
-        (Set.preimage (diagram.map route).mapWorld predicate) :=
+        (Set.ofPred (gsltBox (revisionGSLT (diagram.obj targetStage).theory) (· ∈ predicate))) <=
+      Set.ofPred (gsltBox (revisionGSLT (diagram.obj sourceStage).theory)
+        (· ∈ Set.preimage (diagram.map route).mapWorld predicate)) :=
   OperationalTranslation.preimage_box_le
     (diagram.map route).toOperational predicate
 

@@ -34,9 +34,11 @@ theorem halfDisk_isCompact {R : ℝ} (hR : 0 ≤ R) : IsCompact (halfDisk R) := 
   change 0 ≤ x.1 ∧ x.1 ^ 2 + x.2 ^ 2 ≤ R ^ 2 at hx
   constructor <;> constructor <;> nlinarith [sq_nonneg x.1, sq_nonneg x.2]
 
-theorem innerHalfDisk_isOpen (R : ℝ) : IsOpen (innerHalfDisk R) :=
-  (isOpen_lt continuous_const continuous_fst).inter
-    (isOpen_lt ((continuous_fst.pow 2).add (continuous_snd.pow 2)) continuous_const)
+theorem innerHalfDisk_isOpen (R : ℝ) : IsOpen (innerHalfDisk R) := by
+  have ha : IsOpen {x : Plane | 0 < x.1} := isOpen_lt continuous_const continuous_fst
+  have hb : IsOpen {x : Plane | x.1 ^ 2 + x.2 ^ 2 < R ^ 2} :=
+    isOpen_lt ((continuous_fst.pow 2).add (continuous_snd.pow 2)) continuous_const
+  exact ha.inter hb
 
 theorem innerHalfDisk_subset (R : ℝ) : innerHalfDisk R ⊆ halfDisk R :=
   fun _ hx => ⟨hx.1.le, hx.2.le⟩

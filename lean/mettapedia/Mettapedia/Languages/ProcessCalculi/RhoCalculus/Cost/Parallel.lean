@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
+public import Mathlib.Tactic
 
 /-!
 # Parallel waves for concrete cost-accounted rho
@@ -15,6 +17,8 @@ Every wave is serializable by ordinary `CostStep`s.  The observable wave
 receipt is the occurrence-preserving bag of its event receipts, so permuting a
 serialization cannot change the account or deduplicate repeated work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 
@@ -117,7 +121,7 @@ namespace CostedEvent
 
 variable {Ground : Type u}
 
-private theorem runtimeValid_add_left {left right : CostSig Ground}
+theorem runtimeValid_add_left {left right : CostSig Ground}
     (left_valid : left.RuntimeValid) : (left + right).RuntimeValid := by
   intro sum_zero
   apply left_valid
@@ -202,7 +206,7 @@ theorem toSpendEvent_rawSpend (event : CostedEvent Ground) :
 
 /-- A local event fires in any disjoint multiset frame using the original
 interleaving semantics. -/
-def toCostStepIn (event : CostedEvent Ground) (frame : CostConfig Ground) :
+theorem toCostStepIn (event : CostedEvent Ground) (frame : CostConfig Ground) :
     CostStep (frame + event.consumed) event.location event.spend
       (frame + event.produced) := by
   cases event with
@@ -460,29 +464,6 @@ theorem compatible_costed_diamond {Ground : Type u}
     simpa [costWaveSource, costAfterRight, add_assoc, add_comm, add_left_comm] using step
   · have step := left.toCostStepIn (right.produced + frame)
     simpa [costAfterRight, costPairTarget, add_assoc, add_comm, add_left_comm] using step
-
-/-- A source containing only one occurrence of a purse term cannot support two
-events that both select that occurrence in the same matching. -/
-theorem shared_single_purse_conflicts {Ground : Type u}
-    [DecidableEq Ground]
-    {source : CostConfig Ground} {left right : CostedEvent Ground}
-    (purse : CostTerm Ground)
-    (source_count : source.count purse = 1)
-    (left_uses : purse ∈ left.fundingBefore)
-    (right_uses : purse ∈ right.fundingBefore) :
-    ¬CostCompatibleAt source left right := by
-  intro compatible
-  have left_positive : 0 < left.consumed.count purse := by
-    have funding_positive := Multiset.count_pos.mpr left_uses
-    simp only [CostedEvent.consumed, Multiset.count_add]
-    omega
-  have right_positive : 0 < right.consumed.count purse := by
-    have funding_positive := Multiset.count_pos.mpr right_uses
-    simp only [CostedEvent.consumed, Multiset.count_add]
-    omega
-  have enough := compatible.consumed_count_le purse
-  rw [source_count] at enough
-  omega
 
 /-! ## The causal receipt of one wave -/
 

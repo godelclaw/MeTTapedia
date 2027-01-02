@@ -59,8 +59,16 @@ def connectorDirections (n : ℕ) (Y : Site 4 n → Cell 4 → ℍ) :
   ⟨fun U => connectorDirection U Y, by
     apply continuous_pi
     intro l
-    unfold connectorDirection endpointVariation
-    fun_prop⟩
+    have hs : Continuous (fun U : Field (doubleIndex n) =>
+        ∑ ε, endpointVariation (quaternion (path U l ε) - mean U l)
+          (Y l.1 ε) (Y (l.1 + step l.2) ε)) := by
+      apply continuous_finsetSum
+      intro ε _
+      have hp := (continuous_quaternion.comp (continuous_path l ε)).sub (continuous_mean l)
+      have h := (hp.const_mul (Y l.1 ε)).sub (hp.mul_const (Y (l.1 + step l.2) ε))
+      exact h
+    have h := hs.const_smul (1/16 : ℝ)
+    exact h⟩
 
 /-- The connector direction contains one full factor of the path dispersion. -/
 theorem connector_direction_sq_le {n : ℕ} (U : Field (doubleIndex n))
@@ -119,7 +127,8 @@ def inputScoreMark (n : ℕ) (s : ℝ) (D : C(Field (doubleIndex n), Link 4 n �
       (continuous_apply l).comp (D.continuous.comp continuous_snd)
     have hv : Continuous (fun x : Field n × Field (doubleIndex n) => x.1 l) :=
       (continuous_apply l).comp continuous_fst
-    exact (continuous_centerScore_all s).comp ((hq.prodMk hd).prodMk hv)⟩
+    have h := (continuous_centerScore_all s).comp ((hq.prodMk hd).prodMk hv)
+    exact h⟩
 
 /-- The original retained marginal measure is used to average its full
 reverse conditional variance. The fine prior can be any positive law

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.EvidenceQuantale
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # PLN vs Quantale Operations: Divergence Analysis
@@ -39,11 +41,13 @@ This is the **right relationship**: quantale provides algebraic skeleton,
 PLN fills in probabilistic flesh.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNQuantaleDivergence
 
-open Mettapedia.PLN.Evidence.EvidenceQuantale
+open Mettapedia.PLN.Evidence
 open scoped ENNReal
 
 /-! ## Counterexample 1: Revision ≠ Supremum

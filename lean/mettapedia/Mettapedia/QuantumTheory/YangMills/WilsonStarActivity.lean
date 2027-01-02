@@ -444,6 +444,34 @@ def activityFirst (β δ : ℝ) (q : ι → SU2) (a : ι → Frame) (c : ι → 
 def activitySecond (β δ : ℝ) (q : ι → SU2) (a : ι → Frame) (c : ι → ℝ) : ℝ :=
   (∫v : SU2,secondNumerator β δ q a c v)/flatPartition (Fintype.card ι) β
 
+omit [Fintype ι] in
+private lemma continuous_rotation (q : ι → SU2) (a : ι → Frame) (c : ι → ℝ) (i : ι) :
+    Continuous (fun x : ℝ × SU2 => rotate q a c x.1 i) :=
+  ((continuous_flow (a i)).comp (continuous_const.mul continuous_fst)).mul continuous_const
+
+omit [Fintype ι] in
+private lemma continuous_rotated_pairing (q : ι → SU2) (a : ι → Frame) (c : ι → ℝ) (i : ι) :
+    Continuous (fun x : ℝ × SU2 => pairing (rotate q a c x.1 i) (quaternion x.2)) := by
+  have h := continuous_pairing.comp
+    ((continuous_rotation q a c i).prodMk (continuous_quaternion.comp continuous_snd))
+  exact h
+
+private lemma continuous_rotated_energy (q : ι → SU2) (a : ι → Frame) (c : ι → ℝ) :
+    Continuous (fun x : ℝ × SU2 => energy (rotate q a c x.1) x.2) :=
+  continuous_finsetSum _ (fun i _ => continuous_const.sub (continuous_rotated_pairing q a c i))
+
+private lemma continuous_rotated_energyFirst (q : ι → SU2) (a : ι → Frame) (c : ι → ℝ) :
+    Continuous (fun x : ℝ × SU2 => energyFirst (rotate q a c x.1) a c x.2) := by
+  unfold energyFirst
+  apply Continuous.neg
+  apply continuous_finsetSum
+  intro i _
+  have ha : Continuous (fun _ : ℝ × SU2 => generator (a i)) := continuous_const
+  have hc : Continuous (fun _ : ℝ × SU2 => c i) := continuous_const
+  have h := (ha.mul (continuous_quaternion.comp (continuous_rotation q a c i))).inner
+    (𝕜 := ℝ) (continuous_quaternion.comp continuous_snd)
+  exact hc.mul h
+
 lemma activity_derivative (β δ : ℝ) (q : ι → SU2) (a : ι → Frame) (c : ι → ℝ) (t : ℝ) :
     HasDerivAt (fun r=>activity β δ (rotate q a c r))
       (activityFirst β δ (rotate q a c t) a c) t := by
@@ -451,12 +479,14 @@ lemma activity_derivative (β δ : ℝ) (q : ι → SU2) (a : ι → Frame) (c :
     (fun r v=>scalarWeight β δ (energy (rotate q a c r) v))
     (fun r v=>scalarFirst β δ (energy (rotate q a c r) v)*energyFirst (rotate q a c r) a c v)
     ?_ ?_ ?_ t).div_const (flatPartition (Fintype.card ι) β)
-  · unfold Function.uncurry scalarWeight energy rotate pairing
-    fun_prop
-  · unfold Function.uncurry energyFirst energy rotate pairing tangentPair
-    fun_prop
+  · have hs : Continuous (scalarWeight β δ) :=
+      continuous_iff_continuousAt.mpr fun x => (scalar_derivative β δ x).continuousAt
+    exact hs.comp (continuous_rotated_energy q a c)
+  · exact ((continuous_scalarFirst β δ).comp (continuous_rotated_energy q a c)).mul
+      (continuous_rotated_energyFirst q a c)
   · intro r v
-    exact (scalar_derivative β δ _).comp r (hasDerivAt_energy q a c r v)
+    exact (scalar_derivative β δ _).comp r (h := fun t => energy (rotate q a c t) v)
+      (hasDerivAt_energy q a c r v)
 
 lemma activity_second_derivative (β δ : ℝ) (q : ι → SU2) (a : ι → Frame) (c : ι → ℝ) (t : ℝ) :
     HasDerivAt (fun r=>activityFirst β δ (rotate q a c r) a c)
@@ -465,12 +495,17 @@ lemma activity_second_derivative (β δ : ℝ) (q : ι → SU2) (a : ι → Fram
     (fun r v=>scalarFirst β δ (energy (rotate q a c r) v)*energyFirst (rotate q a c r) a c v)
     (fun r v=>secondNumerator β δ (rotate q a c r) a c v) ?_ ?_ ?_ t).div_const
       (flatPartition (Fintype.card ι) β)
-  · unfold Function.uncurry energyFirst energy rotate pairing tangentPair
-    fun_prop
-  · unfold Function.uncurry secondNumerator energyFirst energySecond energy rotate pairing tangentPair
-    fun_prop
+  · exact ((continuous_scalarFirst β δ).comp (continuous_rotated_energy q a c)).mul
+      (continuous_rotated_energyFirst q a c)
+  · have he := continuous_rotated_energy q a c
+    have h2 : Continuous (fun x : ℝ × SU2 => energySecond (rotate q a c x.1) c x.2) :=
+      continuous_finsetSum _ (fun i _ => continuous_const.mul (continuous_rotated_pairing q a c i))
+    exact (((continuous_scalarSecond β δ).comp he).mul
+      ((continuous_rotated_energyFirst q a c).pow 2)).add
+        (((continuous_scalarFirst β δ).comp he).mul h2)
   · intro r v
-    convert! ((scalar_second_derivative β δ _).comp r (hasDerivAt_energy q a c r v)).mul
+    convert! ((scalar_second_derivative β δ _).comp r (h := fun t => energy (rotate q a c t) v)
+      (hasDerivAt_energy q a c r v)).mul
       (hasDerivAt_energyFirst q a c r v) using 1
     dsimp only [secondNumerator,Function.comp_def]
     ring

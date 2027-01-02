@@ -29,7 +29,7 @@ theorem feature_bounds {x : I → ℝ} (hx : ∀ i, |x i| ≤ 1) (a : Tag I) :
     1/2 ≤ feature x a ∧ feature x a ≤ 3/2 := by
   have hh : |∏ i, x (a.2.1 i)| ≤ 1 := by
     rw [abs_prod]
-    exact prod_le_one (fun _ _ ↦ abs_nonneg _) (fun _ _ ↦ hx _)
+    exact prod_le_one₀ (fun _ _ ↦ abs_nonneg _) (fun _ _ ↦ hx _)
   obtain ⟨hl,hu⟩ := abs_le.mp hh
   unfold feature
   split_ifs <;> constructor <;> linarith

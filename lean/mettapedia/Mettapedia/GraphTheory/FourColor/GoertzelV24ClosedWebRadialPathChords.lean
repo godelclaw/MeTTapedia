@@ -104,7 +104,7 @@ theorem ambientRadialPath_firstDart_edgeOf_eq_innerBoundaryEdge
     simp only [incidentEdgeFinset, Finset.mem_filter, Finset.mem_univ,
       true_and]
     rw [← radial.start_eq_innerStub]
-    simp [SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
   rw [data.innerStub_incidentEdgeFinset_eq_singleton hdata] at hmem
   simpa using congrArg Subtype.val (Finset.mem_singleton.mp hmem)
 
@@ -125,7 +125,7 @@ theorem ambientRadialPath_lastDart_edgeOf_eq_outerBoundaryEdge
     simp only [incidentEdgeFinset, Finset.mem_filter, Finset.mem_univ,
       true_and]
     rw [← radial.finish_eq_outerStub]
-    simp [SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
   rw [data.outerStub_incidentEdgeFinset_eq_singleton hdata] at hmem
   simpa using congrArg Subtype.val (Finset.mem_singleton.mp hmem)
 
@@ -1270,7 +1270,7 @@ theorem toRotationSystem_edge_not_mem_cycleWalk_of_vertex_not_mem_support
   have hvertexEdge : graphData.toRotationSystem.vertOf dart ∈
       ((graphData.toRotationSystem.edgeOf dart).1 : Sym2 V) := by
     change dart.fst ∈ dart.edge
-    simp [SimpleGraph.Dart.edge]
+    simp [-SimpleGraph.Dart.sym2Mk_fst_snd, SimpleGraph.Dart.edge]
   have hsupport : graphData.toRotationSystem.vertOf dart ∈
       chord.cycleWalk.support := by
     exact chord.cycleWalk.mem_support_of_mem_edges hcycle hvertexEdge

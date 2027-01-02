@@ -471,12 +471,12 @@ def logMeasurableEquiv : Metric.ball (0 : Vector) Real.pi ≃ᵐ
     {U : SU2 | -1 < SU2WilsonBlockIntegration.Thermal.scalar U} where
   toFun a := ⟨expChart a, scalar_expChart_gt_neg_one (by simpa only [Metric.mem_ball, dist_zero_right] using a.property)⟩
   invFun U := ⟨logChart U, by
-    simpa [norm_logChart U U.property] using Real.arccos_lt_pi.mpr U.property⟩
+    simpa only [Metric.mem_ball, dist_zero_right] using norm_logChart_lt_pi U⟩
   left_inv a := Subtype.ext (logChart_expChart (by simpa only [Metric.mem_ball, dist_zero_right] using a.property))
   right_inv U := Subtype.ext (expChart_logChart U U.property)
   measurable_toFun := (continuous_expChart.measurable.comp measurable_subtype_coe).subtype_mk
   measurable_invFun := (measurable_logChart.comp measurable_subtype_coe).subtype_mk
-    (h := fun U => by simpa [norm_logChart U U.property] using Real.arccos_lt_pi.mpr U.property)
+    (h := fun U => by simpa only [Function.comp_apply, Metric.mem_ball, dist_zero_right] using norm_logChart_lt_pi U)
 
 
 /-- The differential of the matrix chart at zero retains the Pauli normalization. -/
@@ -1037,7 +1037,6 @@ theorem map_expChart_logHaar : logHaar.map expChart=su2Haar := by
   have hμ : su2Haar (expChart '' s)=su2Haar t := by
     apply measure_congr
     filter_upwards [ae_mem_log_chart] with U hU
-    apply propext
     constructor
     · rintro ⟨a,ha,rfl⟩
       exact ha.1
@@ -1230,7 +1229,7 @@ theorem norm_iteratedFDeriv_exp_comp_le {E : Type*} [NormedAddCommGroup E] [Norm
       ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
     _ ≤ Real.exp ‖L x‖*1 := by
       apply mul_le_mul (norm_iteratedFDeriv_exp_le (L x) n)
-      · exact Finset.prod_le_one (fun _ _ => norm_nonneg L) (fun _ _ => hL)
+      · exact Finset.prod_le_one₀ (fun _ _ => norm_nonneg L) (fun _ _ => hL)
       · exact Finset.prod_nonneg (fun _ _ => norm_nonneg L)
       · exact (Real.exp_pos _).le
     _ = _ := mul_one _
@@ -1672,7 +1671,6 @@ lemma expChart_mem_chartBall_iff {r : ℝ} (hrπ : r≤Real.pi) {a : Vector}
 lemma chartBall_preimage_ae {r : ℝ} (hrπ : r≤Real.pi) :
     expChart ⁻¹' chartBall r=ᵐ[logHaar] Metric.ball (0 : Vector) r := by
   filter_upwards [logHaar_ae_chart] with a ha
-  apply propext
   change expChart a∈chartBall r ↔ a∈Metric.ball 0 r
   simpa only [Metric.mem_ball,dist_zero_right] using expChart_mem_chartBall_iff hrπ ha
 
@@ -1729,7 +1727,7 @@ lemma chartBall_compl_pos {r : ℝ} (hr : 0≤r) (hrπ : r<Real.pi) :
   rw [←measurePreserving_expChart.measure_preimage (measurableSet_chartBall hrπ.le).compl.nullMeasurableSet]
   have he : expChart ⁻¹' (chartBall r)ᶜ=ᵐ[logHaar] (Metric.ball (0:Vector) r)ᶜ := by
     filter_upwards [chartBall_preimage_ae hrπ.le] with a ha
-    exact propext (not_congr (propext_iff.mp ha))
+    exact not_congr ha
   rw [measure_congr he]
   exact logHaar_ball_compl_pos hr hrπ
 
@@ -1772,7 +1770,7 @@ lemma pi_cond_logHaar_ball_eq {ι : Type*} [Fintype ι] {r : ℝ}
       have hv := Metric.measure_ball_pos (volume : Measure (ι→Vector)) 0 hr
       have he : Function.support (productJacobian (ι := ι))=ᵐ[volume.restrict (Metric.ball (0:ι→Vector) r)] Set.univ := by
         filter_upwards [hp] with A hA
-        exact propext ⟨fun _ => Set.mem_univ A,fun _ => hA.ne'⟩
+        exact ⟨fun _ => Set.mem_univ A,fun _ => hA.ne'⟩
       rw [measure_congr he,Measure.restrict_apply_univ]
       exact hv)
   rw [←cond_pi_rectangle (fun _ : ι => logHaar) (fun _ => Metric.ball (0:Vector) r) (fun _ => measurableSet_ball)]
@@ -1836,7 +1834,7 @@ lemma integral_productJacobian_ball_pos {ι : Type*} [Fintype ι] {r : ℝ}
   exact integral_pos_iff_support_of_nonneg_ae (hp.mono (fun _ h => h.le)) hi |>.mpr (by
     have he : Function.support (productJacobian (ι := ι))=ᵐ[volume.restrict (Metric.ball (0 : ι → Vector) r)] Set.univ := by
       filter_upwards [hp] with A hA
-      exact propext ⟨fun _ => Set.mem_univ A,fun _ => hA.ne'⟩
+      exact ⟨fun _ => Set.mem_univ A,fun _ => hA.ne'⟩
     rw [measure_congr he,Measure.restrict_apply_univ]
     exact Metric.measure_ball_pos volume 0 hr)
 

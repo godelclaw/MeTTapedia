@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.Substitution
+
+@[expose] public section
 
 /-!
 # Expected-return selection counterexample
@@ -29,22 +33,22 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def arrowA : Metta.Atom :=
+def arrowA : Metta.Atom :=
   .expr [.sym "->", .sym "A", .sym "RA"]
 
-private def arrowB : Metta.Atom :=
+def arrowB : Metta.Atom :=
   .expr [.sym "->", .sym "A", .sym "RB"]
 
-private def application : Metta.Atom :=
+def application : Metta.Atom :=
   .expr [.sym "f", .sym "a"]
 
-private def env : Metta.Minimal.MinEnv :=
+def env : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "f", arrowA],
     .expr [.sym ":", .sym "f", arrowB],
     .expr [.sym ":", .sym "a", .sym "A"]] []
 
-private def selectedFunctionType : Option Metta.Atom :=
+def selectedFunctionType : Option Metta.Atom :=
   match Metta.Minimal.selectFunctionType env Metta.Minimal.World.empty
       (.sym "f") [.sym "a"] with
   | .selected selected => some selected.functionType
@@ -67,15 +71,19 @@ theorem application_types :
       .expr [.sym ":", .sym "f", arrowA],
       .expr [.sym ":", .sym "f", arrowB],
       .expr [.sym ":", .sym "a", .sym "A"]] := rfl
+  have emptyMerge : Metta.Bindings.merge [] [] = [[]] := by
+    rfl
+  have emptyLoop : Metta.Bindings.hasLoop ([] : Metta.Bindings) = false := by
+    rfl
   rw [show application = .expr [.sym "f", .sym "a"] from rfl,
     Metta.Minimal.getTypes.eq_10 _ _ _ (by simp)]
-  simp [hf, ha, hexpr, hatoms, arrowA, arrowB,
-    Metta.Minimal.typeInferenceAvoid, Metta.Atom.vars,
+  simp [hf, ha, hexpr, hatoms, arrowA, arrowB, emptyMerge, emptyLoop,
+    Metta.Minimal.typeInferenceAvoid, Metta.Atom.vars, Metta.Minimal.cartesian,
     Metta.Minimal.freshenArgumentTypes,
     Metta.Minimal.freshenTypeCandidate, Metta.Minimal.renameAllVars,
     Metta.Minimal.matchApplicationTypeArguments, Metta.Minimal.matchType,
     Metta.Minimal.matchReduced, Metta.matchAtoms, Metta.matchAtomsWith,
-    Metta.instantiate_nil, BEq.beq, Metta.Atom.beq]
+    Metta.instantiate_nil, BEq.beq, Metta.Atom.beq, List.filterMap_cons, List.filterMap_nil]
 
 private theorem application_type_prep :
     Metta.Minimal.typePrep Metta.Minimal.World.empty application = application := by
@@ -86,7 +94,10 @@ private theorem application_type_prep :
 theorem outer_cast_accepts_later_return :
     Metta.Minimal.mettaTypeCast env Metta.Minimal.World.empty []
       application (.sym "RB") = .inr [] := by
-  rw [Metta.Minimal.mettaTypeCast, application_type_prep, application_types]
+  rw [Metta.Minimal.mettaTypeCast, Metta.Minimal.mettaTypeCastAvoiding]
+  simp only [application_type_prep, application_types]
+  simp [Metta.Minimal.freshenArgumentTypes, Metta.Minimal.freshenTypeCandidate,
+    Metta.Minimal.renameAllVars, Metta.Atom.vars]
   rfl
 
 /-- The independent inner policy scan nevertheless selects the earlier `RA`
@@ -111,30 +122,32 @@ theorem inner_selector_keeps_earlier_return :
       Metta.Minimal.wrapStates.eq_3, Metta.Minimal.World.empty]
   have hmatch : Metta.Minimal.matchType [] (.sym "A") (.sym "A") = some [] := by
     rfl
-  have hcheck : Metta.Minimal.typeCheckArgsOutcome env
-      Metta.Minimal.World.empty [.sym "A"] 0 [] [.sym "a"] = .success [] := by
-    simp [Metta.Minimal.typeCheckArgsOutcome, hprepA, ha,
+  have hcheck : Metta.Minimal.typeCheckArgsDetailedOutcome env
+      Metta.Minimal.World.empty [.sym "A"] 0 [] [.sym "a"] = .success [] [] := by
+    simp [Metta.Minimal.typeCheckArgsDetailedOutcome,
+      Metta.Minimal.typeCheckArgsDetailedOutcomeScoped, Metta.Minimal.scanActualTypes,
+      hprepA, ha,
       Metta.Minimal.freshenTypeCandidate, Metta.Minimal.renameAllVars,
       Metta.instantiate, hmatch]
   rw [selectedFunctionType, Metta.Minimal.selectFunctionType, hprepF, hf]
   simp [Metta.Minimal.scanFunctionTypeCandidates, arrowA, hcheck]
 
-private def specArrowA : Atom :=
+def specArrowA : Atom :=
   .expression [.symbol "->", .symbol "A", .symbol "RA"]
 
-private def specArrowB : Atom :=
+def specArrowB : Atom :=
   .expression [.symbol "->", .symbol "A", .symbol "RB"]
 
-private def specPolicyA : SelectedTypePolicy :=
+def specPolicyA : SelectedTypePolicy :=
   ⟨specArrowA, [.symbol "A"], .symbol "RA", rfl⟩
 
-private def specPolicyB : SelectedTypePolicy :=
+def specPolicyB : SelectedTypePolicy :=
   ⟨specArrowB, [.symbol "A"], .symbol "RB", rfl⟩
 
-private def specApplication : Atom :=
+def specApplication : Atom :=
   .expression [.symbol "f", .symbol "a"]
 
-private def specSpace : Space :=
+def specSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "f", specArrowA],
     .expression [.symbol ":", .symbol "f", specArrowB],
@@ -199,7 +212,7 @@ private theorem RBDoesNotMatchArrowAReturn
 private theorem aType :
     TypeOfRel specSpace (.symbol "a") (.symbol "A") := by
   refine ⟨[.symbol "A"], ?_, by simp⟩
-  apply TypesOfRel.symbolKnown
+  apply StorageTypesRel.symbolKnown
   · exact AnnotationTypesRel.skip (by simp)
       (AnnotationTypesRel.skip (by simp)
         (AnnotationTypesRel.hit AnnotationTypesRel.nil))
@@ -208,8 +221,9 @@ private theorem aType :
 private theorem argumentsApplicable :
     ArgumentsApplicableRel specSpace [.symbol "a"] [.symbol "A"]
       Bindings.empty Bindings.empty :=
-  ArgumentsApplicableRel.cons aType ATypeMatch
-    (ArgumentsApplicableRel.nil Bindings.empty)
+  ArgumentsApplicableRel.cons
+    (ArgumentKindCut.not_of_ne (by simp [Atom.atomType]) (by simp [getMetaType, Atom.symbolType]))
+    aType ATypeMatch (ArgumentsApplicableRel.nil Bindings.empty)
 
 private theorem firstCandidateCannotSucceed (output : Bindings) :
     ¬ApplicationSuccessRel specSpace specApplication specArrowA
@@ -287,10 +301,11 @@ theorem published_scan_rejects_earlier_return_policy
       specSpace specApplication (.symbol "RB") Bindings.empty
       [specArrowA, specArrowB] (.success specPolicyA output) := by
   intro scan
-  have selected := published_scan_success_selected scan
-  cases selected.2 with
-  | success applicable =>
-      exact firstCandidateCannotSucceed output applicable
+  obtain ⟨_, _, selected⟩ := scan.success_candidate
+  cases selected with
+  | success _ applicable =>
+      cases applicable with
+      | success complete => exact firstCandidateCannotSucceed output complete
 
 /-- Kernel-checked pre-repair selection divergence: the unconstrained selector
 chooses the first argument-applicable `RA` declaration, while the published
@@ -306,7 +321,7 @@ theorem expected_return_policy_selection_diverges :
   ⟨inner_selector_keeps_earlier_return,
     published_scan_selects_later_expected_return⟩
 
-private def selectedExpectedFunctionType : Option Metta.Atom :=
+def selectedExpectedFunctionType : Option Metta.Atom :=
   match Metta.Minimal.selectFunctionTypeForExpected env Metta.Minimal.World.empty
       (.sym "f") [.sym "a"] (.sym "RB") with
   | .selected selected => some selected.functionType
@@ -338,16 +353,30 @@ theorem repaired_selector_selects_later_expected_return :
     rfl
   have hreturnB : Metta.Minimal.matchType [] (.sym "RB") (.sym "RB") = some [] := by
     rfl
-  have hcheck : Metta.Minimal.typeCheckArgsOutcome env
-      Metta.Minimal.World.empty [.sym "A"] 0 [] [.sym "a"] = .success [] := by
-    simp [Metta.Minimal.typeCheckArgsOutcome, hprepA, ha,
+  have hbranches : Metta.Minimal.typeCheckArgsBranchesScoped env
+      Metta.Minimal.World.empty [.sym "A"]
+      (Metta.Minimal.applicationTypeInferenceScope (.sym "RB") [.sym "a"]) 0 []
+      [.sym "a"] = ⟨[[]], []⟩ := by
+    simp [Metta.Minimal.typeCheckArgsBranchesScoped,
+      Metta.Minimal.scanActualTypeBranches, hprepA, ha,
       Metta.Minimal.freshenTypeCandidate, Metta.Minimal.renameAllVars,
       Metta.instantiate, hmatchA]
+  have hfresh : Metta.Minimal.freshenFunctionTypeCandidatesAvoiding env
+      (.expr [.sym "f", .sym "a"]) [.sym "a"] (.sym "RB") [] [arrowA, arrowB] =
+        [arrowA, arrowB] := by
+    simp [Metta.Minimal.freshenFunctionTypeCandidatesAvoiding,
+      Metta.Minimal.functionTypeSelectionAvoiding,
+      Metta.Minimal.functionTypeSelectionAvoid,
+      Metta.Minimal.applicationTypeInferenceScope,
+      Metta.Minimal.typeInferenceAvoid, Metta.Minimal.freshenTypeCandidate,
+      Metta.Minimal.renameAllVars, env, arrowA, arrowB,
+      Metta.Minimal.MinEnv.ofAtomsGT, Metta.Atom.vars]
   rw [selectedExpectedFunctionType, Metta.Minimal.selectFunctionTypeForExpected,
-    hprepF, hf]
+    Metta.Minimal.selectFunctionTypeForExpectedAvoiding, hprepF, hf]
+  simp only [hfresh]
   simp [Metta.Minimal.scanFunctionTypeCandidatesForExpected, arrowA, arrowB,
-    hcheck, hreturnA, hreturnB,
-    Metta.Minimal.ExpectedFunctionTypeScanOutcome.prependError]
+    hbranches, Metta.Minimal.scanExpectedReturnBranches, hreturnA, hreturnB,
+    Metta.Minimal.ExpectedFunctionTypeScanOutcome.prependErrors]
 
 /-! ## Pre-instantiated-return wildcard counterexample
 
@@ -357,18 +386,18 @@ return syntax under the threaded theory, so only the former is a wildcard.
 The first repair-#11 implementation instead instantiated the return before
 the wildcard test and therefore accepted the latter incorrectly. -/
 
-private def dependentArrow : Metta.Atom :=
+def dependentArrow : Metta.Atom :=
   .expr [.sym "->", .expr [.sym "P", .var "t"], .var "t"]
 
-private def dependentArgumentType : Metta.Atom :=
+def dependentArgumentType : Metta.Atom :=
   .expr [.sym "P", .sym "Atom"]
 
-private def dependentEnv : Metta.Minimal.MinEnv :=
+def dependentEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "dependent-f", dependentArrow],
     .expr [.sym ":", .sym "dependent-a", dependentArgumentType]] []
 
-private def preinstantiatedReturnGate
+def preinstantiatedReturnGate
     (bindings : Metta.Bindings) (expected returnType : Metta.Atom) :
     Option Metta.Bindings :=
   Metta.Minimal.matchType bindings expected
@@ -387,19 +416,26 @@ theorem preinstantiated_return_exposes_bound_atom_wildcard :
       "t" (.sym "Atom") (by simp [Metta.Atom.vars])]
   rfl
 
-private theorem dependentArgument_match : Metta.Minimal.matchType []
-    (.expr [.sym "P", .var "t"])
+private theorem dependentArgument_match (name : String) : Metta.Minimal.matchType []
+    (.expr [.sym "P", .var name])
     (.expr [.sym "P", .sym "Atom"]) =
-      some [.val "t" (.sym "Atom")] := by
+      some [.val name (.sym "Atom")] := by
   have hloop : Metta.Bindings.hasLoop
-      ([.val "t" (.sym "Atom")] : Metta.Bindings) = false := by
+      ([.val name (.sym "Atom")] : Metta.Bindings) = false := by
     simpa using Metta.Bindings.hasLoop_singleton_val_of_not_mem
-      "t" (.sym "Atom") (by simp [Metta.Atom.vars])
+      name (.sym "Atom") (by simp [Metta.Atom.vars])
+  have hocc : Metta.Subst.occurs name (Metta.Atom.sym "Atom") = false := by
+    simp [Metta.Subst.occurs]
+  have hclass : Metta.Bindings.eqClassOrdered [] name = [name] := by
+    rfl
+  have hfold : List.foldl Metta.Bindings.mergeOne [[]]
+      [Metta.BindingRel.val name (Metta.Atom.sym "Atom")] =
+        [[Metta.BindingRel.val name (Metta.Atom.sym "Atom")]] := by
+    simp [Metta.Bindings.mergeOne, Metta.Bindings.addVarBinding, Metta.Bindings.classValues,
+      hclass, Metta.Bindings.lookupVal, Metta.Bindings.addValRaw, Metta.Bindings.removeVal]
   simp [Metta.Minimal.matchType, Metta.Minimal.matchReduced,
     Metta.Minimal.matchReducedList, Metta.matchAtoms,
-    Metta.matchAtomsWith, Metta.Bindings.merge,
-    Metta.Bindings.mergeOne, Metta.Bindings.addVarBinding,
-    Metta.Bindings.addValRaw, Metta.Bindings.removeVal,
+    Metta.matchAtomsWith, Metta.Bindings.merge, hocc, hfold,
     Metta.Atom.beq, BEq.beq, hloop]
 
 /-- The repaired raw-return gate rejects the candidate and retains the
@@ -428,16 +464,35 @@ theorem repaired_selector_rejects_bound_atom_wildcard :
       (.sym "dependent-a") = .sym "dependent-a" := by
     simp [Metta.Minimal.typePrep, Metta.Minimal.subTokens.eq_1,
       Metta.Minimal.wrapStates.eq_3, Metta.Minimal.World.empty]
-  have hcheck : Metta.Minimal.typeCheckArgsOutcome dependentEnv
-      Metta.Minimal.World.empty [.expr [.sym "P", .var "t"]] 0 []
-        [.sym "dependent-a"] =
-          .success [.val "t" (.sym "Atom")] := by
-    simp [Metta.Minimal.typeCheckArgsOutcome, hprepA, ha,
+  have hfresh : Metta.Minimal.freshenFunctionTypeCandidatesAvoiding dependentEnv
+      (.expr [.sym "dependent-f", .sym "dependent-a"]) [.sym "dependent-a"]
+      (.sym "B") [] [dependentArrow] =
+        [.expr [.sym "->",
+          .expr [.sym "P",
+            .var (Metta.Minimal.captureAvoidingName ["t", "t", "t", "t"] 1 "t")],
+          .var (Metta.Minimal.captureAvoidingName ["t", "t", "t", "t"] 1 "t")]] := by
+    simp [Metta.Minimal.freshenFunctionTypeCandidatesAvoiding,
+      Metta.Minimal.functionTypeSelectionAvoiding,
+      Metta.Minimal.functionTypeSelectionAvoid,
+      Metta.Minimal.applicationTypeInferenceScope,
+      Metta.Minimal.typeInferenceAvoid, Metta.Minimal.freshenTypeCandidate,
+      Metta.Minimal.renameAllVars, dependentEnv, dependentArrow,
+      dependentArgumentType, Metta.Minimal.MinEnv.ofAtomsGT, Metta.Atom.vars]
+  rw [Metta.Minimal.selectFunctionTypeForExpected,
+    Metta.Minimal.selectFunctionTypeForExpectedAvoiding, hprepF, hf]
+  simp only [hfresh]
+  generalize Metta.Minimal.captureAvoidingName ["t", "t", "t", "t"] 1 "t" = name
+  have hbranches : Metta.Minimal.typeCheckArgsBranchesScoped dependentEnv
+      Metta.Minimal.World.empty [.expr [.sym "P", .var name]]
+      (Metta.Minimal.applicationTypeInferenceScope (.sym "B") [.sym "dependent-a"]) 0 []
+      [.sym "dependent-a"] = ⟨[[.val name (.sym "Atom")]], []⟩ := by
+    simp [Metta.Minimal.typeCheckArgsBranchesScoped,
+      Metta.Minimal.scanActualTypeBranches, hprepA, ha,
       dependentArgumentType, Metta.Minimal.freshenTypeCandidate,
       Metta.Minimal.renameAllVars, Metta.instantiate,
       dependentArgument_match]
-  have hreturn : Metta.Minimal.matchType [.val "t" (.sym "Atom")]
-      (.sym "B") (.var "t") = none := by
+  have hreturn : Metta.Minimal.matchType [.val name (.sym "Atom")]
+      (.sym "B") (.var name) = none := by
     simp [Metta.Minimal.matchType, Metta.Minimal.matchReduced,
       Metta.matchAtoms, Metta.matchAtomsWith, Metta.Bindings.merge,
       Metta.Bindings.mergeOne, Metta.Bindings.addVarBinding,
@@ -445,14 +500,13 @@ theorem repaired_selector_rejects_bound_atom_wildcard :
       Metta.Bindings.unifyValues, Metta.Unify.unifyRounds,
       Metta.Unify.decomposeAll, Metta.Unify.decomposeEq,
       Metta.Atom.size, Metta.Atom.beq, BEq.beq]
-  have hinstantiate : Metta.instantiate [.val "t" (.sym "Atom")]
-      (.var "t") = .sym "Atom" := by
+  have hinstantiate : Metta.instantiate [.val name (.sym "Atom")]
+      (.var name) = .sym "Atom" := by
     exact Metta.instantiate_singleton_val_var_of_not_mem
-      "t" (.sym "Atom") (by simp [Metta.Atom.vars])
-  rw [Metta.Minimal.selectFunctionTypeForExpected, hprepF, hf]
-  simp [Metta.Minimal.scanFunctionTypeCandidatesForExpected,
-    dependentArrow, hcheck, hinstantiate, hreturn,
-    Metta.Minimal.ExpectedFunctionTypeScanOutcome.prependError]
+      name (.sym "Atom") (by simp [Metta.Atom.vars])
+  simp [Metta.Minimal.scanFunctionTypeCandidatesForExpected, hbranches,
+    Metta.Minimal.scanExpectedReturnBranches, hinstantiate, hreturn,
+    Metta.Minimal.ExpectedFunctionTypeScanOutcome.prependErrors]
 
 /-- The raw-return specification rejects the same candidate: the argument
 constraint forces `t = Atom`, while the return constraint forces `t = B`.

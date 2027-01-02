@@ -474,7 +474,8 @@ lemma nextCost_curve_derivative (n : ℕ) (s : ℝ) (V : Field n) (u w : RootCon
         (pairMean n (fun e=>quaternion (W e)) l) (pairLinear n W H l)) 0 := by
     have hc := (((kernelCost_smooth s (V l)).differentiable (by simp))
       (pairMean n (fun e=>quaternion (rootedSection n V (rootCurve u w 0) e)) l)).hasFDerivAt
-    have hh := hc.comp_hasDerivAt 0 (hm l)
+    have hh := hc.comp_hasDerivAt
+      (f := fun t => pairMean n (fun e => quaternion (rootedSection n V (rootCurve u w t) e)) l) 0 (hm l)
     simp only [rootCurve_zero] at hh
     convert! hh using 1
   exact HasDerivAt.fun_sum (u:=univ) (fun l _=>hd l)

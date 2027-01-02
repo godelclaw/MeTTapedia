@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.LanguageMorphism
+module
+
+public import Mettapedia.OSLF.Framework.LanguageMorphism
 
 /-!
 # PLN/WM Hypercube Basis (GSLT-Oriented Prototype)
@@ -10,6 +12,9 @@ This module provides:
 3. Path-level transport theorems for multi-step reductions.
 4. A concrete PLN/WM axis prototype for OSLF/GSLT integration.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
 
@@ -108,38 +113,53 @@ theorem transport_path_backward
 
 /-! ## PLN/WM Axis Prototype -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 inductive WMLogic where
   | boolean
   | heyting
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype WMLogic where
+  elems := {.boolean, .heyting}
+  complete value := by cases value <;> simp
+
 inductive WMTruthValue where
   | point
   | bounds
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype WMTruthValue where
+  elems := {.point, .bounds}
+  complete value := by cases value <;> simp
+
 inductive WMIntervalSemantics where
   | bayesNormal
   | bayesExact
   | walleyIDM
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype WMIntervalSemantics where
+  elems := {.bayesNormal, .bayesExact, .walleyIDM}
+  complete value := by cases value <;> simp
+
 inductive WMQueryTyping where
   | untyped
   | typedSigma
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
-set_option backward.isDefEq.respectTransparency.types false in
+instance : Fintype WMQueryTyping where
+  elems := {.untyped, .typedSigma}
+  complete value := by cases value <;> simp
+
 inductive WMAxis where
   | logic
   | truthValue
   | interval
   | typing
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+instance : Fintype WMAxis where
+  elems := {.logic, .truthValue, .interval, .typing}
+  complete value := by cases value <;> simp
 
 def wmAxisTy : WMAxis → Type
   | .logic => WMLogic
@@ -281,6 +301,7 @@ theorem transport_canonical_forward
 /-- Identity language morphism (`Eq`-up-to) for a fixed language. -/
 def idLanguageMorphism (lang : LanguageDef) : LanguageMorphism lang lang Eq where
   mapTerm := id
+  map_equiv := fun equivalent => equivalent
   forward_sim := by
     intro p q h
     exact ⟨q, LangReducesStar.single h, rfl⟩

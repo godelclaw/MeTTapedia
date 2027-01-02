@@ -259,21 +259,51 @@ lemma phaseWeight_eq_historyWeight (n j : ℕ) (β α : ℝ) (a : Link 4 n → �
 
 lemma continuous_phaseSource (n j : ℕ) (β α : ℝ) (a : Link 4 n → ℝ) :
     Continuous (fun p : ℝ × History n j=>phaseSource n j β α a p.1 p.2) := by
-  unfold phaseSource
-  dsimp only [ContinuousMap.coe_mk]
-  fun_prop
+  have hc : Continuous (fun p : ℝ × History n j => coarsestField n j p.2) :=
+    (continuous_coarsestField n j).comp continuous_snd
+  have hL (l : Link 4 n) : Continuous (fun p : ℝ × History n j =>
+      (Real.cos (p.1 * a l) - 1) * (mean (coarsestField n j p.2) l).re +
+      Real.sin (p.1 * a l) * (mean (coarsestField n j p.2) l).imI) := by
+    have ht : Continuous (fun p : ℝ × History n j => p.1 * a l) :=
+      continuous_fst.mul continuous_const
+    have hm := (SU2WilsonAveragedPaths.continuous_mean l).comp hc
+    have hr := Quaternion.continuous_re.comp hm
+    have hi := Quaternion.continuous_imI.comp hm
+    exact (((Real.continuous_cos.comp ht).sub continuous_const).mul hr).add ((Real.continuous_sin.comp ht).mul hi)
+  have hsum := continuous_finsetSum Finset.univ (fun l _ => hL l)
+  exact continuous_const.mul hsum
 
 lemma continuous_phaseScore (n j : ℕ) (a : Link 4 n → ℝ) :
     Continuous (fun p : ℝ × History n j=>phaseScore n j a p.1 p.2) := by
-  unfold phaseScore
-  dsimp only [ContinuousMap.coe_mk]
-  fun_prop
+  have hc : Continuous (fun p : ℝ × History n j => coarsestField n j p.2) :=
+    (continuous_coarsestField n j).comp continuous_snd
+  have hL (l : Link 4 n) : Continuous (fun p : ℝ × History n j =>
+      a l * (Real.sin (p.1 * a l) * (mean (coarsestField n j p.2) l).re -
+      Real.cos (p.1 * a l) * (mean (coarsestField n j p.2) l).imI)) := by
+    have ht : Continuous (fun p : ℝ × History n j => p.1 * a l) :=
+      continuous_fst.mul continuous_const
+    have hm := (SU2WilsonAveragedPaths.continuous_mean l).comp hc
+    have hr := Quaternion.continuous_re.comp hm
+    have hi := Quaternion.continuous_imI.comp hm
+    exact continuous_const.mul (((Real.continuous_sin.comp ht).mul hr).sub ((Real.continuous_cos.comp ht).mul hi))
+  have hsum := continuous_finsetSum Finset.univ (fun l _ => hL l)
+  exact hsum
 
 lemma continuous_phaseContact (n j : ℕ) (a : Link 4 n → ℝ) :
     Continuous (fun p : ℝ × History n j=>phaseContact n j a p.1 p.2) := by
-  unfold phaseContact
-  dsimp only [ContinuousMap.coe_mk]
-  fun_prop
+  have hc : Continuous (fun p : ℝ × History n j => coarsestField n j p.2) :=
+    (continuous_coarsestField n j).comp continuous_snd
+  have hL (l : Link 4 n) : Continuous (fun p : ℝ × History n j =>
+      (a l) ^ 2 * (Real.cos (p.1 * a l) * (mean (coarsestField n j p.2) l).re +
+      Real.sin (p.1 * a l) * (mean (coarsestField n j p.2) l).imI)) := by
+    have ht : Continuous (fun p : ℝ × History n j => p.1 * a l) :=
+      continuous_fst.mul continuous_const
+    have hm := (SU2WilsonAveragedPaths.continuous_mean l).comp hc
+    have hr := Quaternion.continuous_re.comp hm
+    have hi := Quaternion.continuous_imI.comp hm
+    exact continuous_const.mul (((Real.continuous_cos.comp ht).mul hr).add ((Real.continuous_sin.comp ht).mul hi))
+  have hsum := continuous_finsetSum Finset.univ (fun l _ => hL l)
+  exact hsum
 
 lemma continuous_phaseWeight (n j : ℕ) (β α : ℝ) (a : Link 4 n → ℝ) :
     Continuous (fun p : ℝ × History n j=>phaseWeight n j β α a p.1 p.2) := by
@@ -748,7 +778,7 @@ lemma contDiff_freeCoordinateCost (n j : ℕ) (β α : ℝ) (V : Field n)
   intro i
   have hr : ContDiff ℝ ω (fun A : HistoryTangent n j=>rotateTangent n (matchingFrames n B) j A i):=
     ((adjointEquiv ((noiseFrames n (matchingFrames n B) j i)⁻¹)).toContinuousLinearEquiv.contDiff).comp
-      (contDiff_apply ℝ Vector i)
+      (contDiff_apply ℝ (fun _ => Vector) i)
   simpa only [quaternion_expChart,Function.comp_def,imaginaryL_apply] using (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp hr
 
 
@@ -798,7 +828,7 @@ lemma contDiff_productJacobian {ι : Type*} [Fintype ι] :
     ContDiff ℝ ω (productJacobian (ι:=ι)) := by
   apply contDiff_prod
   intro i _
-  exact ((contDiff_sinc_norm.pow 2).div_const _).comp (contDiff_apply ℝ Vector i)
+  exact ((contDiff_sinc_norm.pow 2).div_const _).comp (contDiff_apply ℝ (fun _ => Vector) i)
 
 lemma contDiff_freeCoordinateWeight (n j : ℕ) (β α : ℝ) (V : Field n)
     (B : ∀k,Field (scaleIndex n k))
@@ -910,10 +940,10 @@ lemma freeMarginalFactor_eq_group (n j : ℕ) (β α : ℝ) (V : Field n)
   apply integral_congr_ae
   filter_upwards [] with b
   rw [mul_comm]
-  congr 1
+  refine congrArg (fun z : ℝ => productJacobian b * z) ?_
   unfold freeCoordinateFactor freeSplitGroupWeight
-  congr 3
-  apply congrArg (fun u=> (V,freeHistory n B j u))
+  refine congrArg (fun u : NoiseConfig n j =>
+    Real.exp (-historyCost n j β α (V, freeHistory n B j u))) ?_
   funext i
   change expChart (if h : i∈S then a ⟨i,h⟩ else b ⟨i,h⟩)=
     (if h : i∈S then expChart (a ⟨i,h⟩) else expChart (b ⟨i,h⟩))
@@ -942,6 +972,18 @@ lemma contDiff_freeMarginalFactor (n j : ℕ) (β α : ℝ) (V : Field n)
     hf (isCompact_closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi)
 
 
+private theorem volume_preserving_join {ι : Type} [Fintype ι] [DecidableEq ι]
+    {X : Type} [MeasureSpace X] [SigmaFinite (volume : Measure X)] (S : Finset ι) :
+    MeasurePreserving
+      (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι => X) (fun i => i ∈ S)).symm
+      ((volume : Measure (S → X)).prod (volume : Measure ({i : ι // i ∉ S} → X)))
+      (volume : Measure (ι → X)) := by
+  have h := (volume_preserving_piEquivPiSubtypeProd
+    (fun _ : ι => X) (fun i => i ∈ S)).symm
+  rw [Measure.volume_eq_prod] at h
+  rw [Subsingleton.elim (Subtype.fintype (fun i => i ∈ S)) (Finset.Subtype.fintype S)] at h
+  with_reducible_and_instances exact h
+
 /-- The selected marginal keeps the exact original generated partition. -/
 theorem integral_freeMarginalGroupWeight (n j : ℕ) (β α : ℝ) (V : Field n)
     (B : ∀k,Field (scaleIndex n k))
@@ -954,10 +996,7 @@ theorem integral_freeMarginalGroupWeight (n j : ℕ) (β α : ℝ) (V : Field n)
       (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : NoiseIndex n j=>SU2) (fun i=>i∈S)).symm
       ((volume : Measure (S → SU2)).prod (volume : Measure ({i : NoiseIndex n j // i∉S} → SU2)))
       (volume : Measure (NoiseConfig n j)) :=by
-    have hh:=(volume_preserving_piEquivPiSubtypeProd (fun _ : NoiseIndex n j=>SU2) (fun i=>i∈S)).symm
-    rw [Measure.volume_eq_prod] at hh
-    convert! hh using 1
-    congr!
+    exact volume_preserving_join (X := SU2) S
   have hi:=hm.integral_comp' (fun u : NoiseConfig n j=>Real.exp (-historyCost n j β α (V,freeHistory n B j u)))
   exact hi.trans (relativeDensity_eq_freeReferenceIntegral n j B hflat hblock β α V).symm
 
@@ -1169,6 +1208,28 @@ lemma freeMarginalFiber_memLp (n j : ℕ) (β α : ℝ) (V : Field n)
   filter_upwards [hs] with b hb
   exact hC b hb
 
+private theorem hessian_log_integral_supported {E T : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup T] [NormedSpace ℝ T] [MeasurableSpace T] [BorelSpace T]
+    [SecondCountableTopology T] (ν : Measure T) [IsFiniteMeasure ν]
+    (H : E × T → ℝ) (hH : ContDiff ℝ 2 H) {s : Set T}
+    (hs : IsCompact s) (hre : ν.restrict s = ν) (Z : E → ℝ)
+    (hZ : ∀ x, Z x = ∫ t, Real.exp (-H (x,t)) ∂ν) (hp : ∀ x, 0 < Z x) (x u v : E) :
+    fderiv ℝ (fderiv ℝ (fun y => -Real.log (Z y))) x u v =
+      (∫ t, fderiv ℝ H (x,t) (u,0) * Real.exp (-H (x,t)) ∂ν) *
+        (∫ t, fderiv ℝ H (x,t) (v,0) * Real.exp (-H (x,t)) ∂ν) / (Z x)^2 -
+        (∫ t, (fderiv ℝ H (x,t) (u,0) * fderiv ℝ H (x,t) (v,0) -
+          fderiv ℝ (fderiv ℝ H) (x,t) (u,0) (v,0)) * Real.exp (-H (x,t)) ∂ν) / Z x := by
+  letI : MeasureSpace T := {toMeasurableSpace := inferInstance, volume := ν}
+  letI : IsFiniteMeasure (volume : Measure T) := (inferInstance : IsFiniteMeasure ν)
+  have he : (volume : Measure T) = ν := rfl
+  have hpos (y : E) : 0 < ∫ t in s, Real.exp (-H (y,t)) := by
+    rw [he, hre, ← hZ]
+    exact hp y
+  have ht := Mettapedia.ProbabilityTheory.LogConcave.hessian_log_integral_compact
+    H hH hs hpos x u v
+  simpa only [he, hre, ← hZ] using ht
+
 /-- Exact Hessian of the generated current action. Complementary fields are
 integrated before its signed covariance is formed. The selected Haar Jacobian
 stays in `freeMarginalWeight`, separately from this action. -/
@@ -1208,29 +1269,10 @@ theorem freeMarginalCost_hessian (n j : ℕ) (β α : ℝ) (V : Field n)
       (∫b,(fderiv ℝ H (a,b) (u,0)*fderiv ℝ H (a,b) (v,0)-
         fderiv ℝ (fderiv ℝ H) (a,b) (u,0) (v,0))*Real.exp (-H (a,b)) ∂ν0)/
         freeMarginalFactor n j β α V B S a :=by
-    let : MeasureSpace ({i : NoiseIndex n j // i∉S} → Vector):=
-      {toMeasurableSpace:=inferInstance,volume:=ν0}
-    let : IsFiniteMeasure (volume : Measure ({i : NoiseIndex n j // i∉S} → Vector)):=by
-      change IsFiniteMeasure ν0
-      infer_instance
-    have he : freeMarginalCost n j β α V B S=
-        fun x=>-Real.log (∫b in Metric.closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi,
-          Real.exp (-H (x,b))) :=by
-      funext x
-      change -Real.log (freeMarginalFactor n j β α V B S x)=_
-      change _=-Real.log (∫b,Real.exp (-H (x,b)) ∂ν0.restrict _)
-      rw [hre,←hratio]
-    rw [he]
-    have hpos (x : S → Vector) :
-        0<∫b in Metric.closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi,Real.exp (-H (x,b)) :=by
-      change 0<∫b,Real.exp (-H (x,b)) ∂ν0.restrict _
-      rw [hre,←hratio]
-      exact freeMarginalFactor_pos n j β α V B S x
-    have ht:=Mettapedia.ProbabilityTheory.LogConcave.hessian_log_integral_compact H hH
-      (isCompact_closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi) hpos a u v
-    change _=(_*_)/_ - _/_ at ht
-    simp only [show (volume : Measure ({i : NoiseIndex n j // i∉S} → Vector))=ν0 from rfl,hre,←hratio] at ht ⊢
-    exact ht
+    exact hessian_log_integral_supported ν0 H hH
+      (isCompact_closedBall (0 : {i : NoiseIndex n j // i ∉ S} → Vector) Real.pi) hre
+      (freeMarginalFactor n j β α V B S) hratio
+      (freeMarginalFactor_pos n j β α V B S) a u v
   rw [hh,_root_.ProbabilityTheory.covariance_eq_sub
     (freeMarginalFiber_memLp n j β α V B hflat hblock S a _ hc1)
     (freeMarginalFiber_memLp n j β α V B hflat hblock S a _ hc2)]
@@ -1559,9 +1601,10 @@ theorem historyPlaquette_signed_remainder_L2 (n j : ℕ) {β : ℝ} (hβ : 0<β)
   have hD (i : Fin 4) : Continuous (fun h=>(β*‖quaternion (v h i)-quaternion (R h i)‖^2)^4):=
     (continuous_const.mul (((continuous_quaternion.comp ((continuous_apply i).comp hv)).sub
       (continuous_quaternion.comp ((continuous_apply i).comp R.continuous))).norm.pow 2)).pow 4
+  have hsum := continuous_finsetSum Finset.univ (fun i _ => hD i)
   have hJ : Integrable (fun h=>(5184/β^2)*∑i,(β*‖quaternion (v h i)-quaternion (R h i)‖^2)^4) μ:=
     CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
-      (continuous_const.mul (continuous_finsetSum _ (fun i _=>hD i)))
+      (continuous_const.mul hsum)
   have ht:=integral_mono hI hJ (fun h=>scaled_signed_remainder_sq_le_eighth (v h) (R h) (hR h) hβ)
   simpa only [integral_const_mul] using ht
 

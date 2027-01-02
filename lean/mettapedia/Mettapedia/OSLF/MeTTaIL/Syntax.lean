@@ -1,16 +1,31 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.String.Basic
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+public import Mettapedia.OSLF.MeTTaIL.Syntax.OperatorHeads
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.String.Basic
+public import Mettapedia.Util.LinearHash
+meta import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+meta import Mettapedia.OSLF.MeTTaIL.Syntax.OperatorHeads
+meta import Mettapedia.Util.LinearHash
+public meta import Mettapedia.Tools.ExposedRepr
+meta import Mettapedia.Tools.ConstructorMatcher
+
+@[expose] public section
 
 /-!
 # MeTTaIL Language Definition Syntax (Locally Nameless)
 
-Formalization of the MeTTaIL `language!` macro structure from the
-`mettail-rust` source tree.
+The authored language-definition format used by Mettapedia's GSLT and OSLF
+constructions. Its notation is based on MeTTaIL's `language!` macro in
+`mettail-rust`; its Lean semantics, dependent extensions and execution
+contracts are defined in this development. This is not an assertion that
+the evolving Rust implementation realizes every Lean construction.
 
 Uses **locally nameless** representation: bound variables are de Bruijn indices
-(`.bvar n`), free variables / metavariables are named (`.fvar x`). Binders
-carry no names — α-equivalent patterns are syntactically identical.
+(`.bvar n`), free variables / metavariables are named (`.fvar x`). Patterns
+retain optional binder display names for source diagnostics. The existing
+alpha-canonicalization boundary erases those names for semantic admission.
 
 ## References
 
@@ -21,366 +36,6 @@ carry no names — α-equivalent patterns are syntactically identical.
 -/
 
 namespace Mettapedia.OSLF.MeTTaIL.Syntax
-
-/-! ## Collection Types -/
-
-/-- Collection types supported by MeTTaIL -/
-inductive CollType where
-  | vec      : CollType  -- Vec(T): ordered list
-  | hashBag  : CollType  -- HashBag(T): multiset (with counts)
-  | hashSet  : CollType  -- HashSet(T): set (no duplicates)
-deriving DecidableEq, Repr
-
-/-! ## Type Declarations and Carriers -/
-
-/-- Carrier class for declared language types. -/
-inductive CarrierKind where
-  | ast
-  | tokenLabel
-  | tokenRaw
-  | tokenProof
-  | tokenPath
-  | builtinInt
-  | builtinString
-  | builtinBool
-deriving DecidableEq, Repr
-
-/-- Named type declaration in the authored language definition. -/
-structure TypeDecl where
-  name : String
-  carrier : CarrierKind := .ast
-deriving DecidableEq, Repr
-
-namespace TypeDecl
-
-def plain (typeName : String) : TypeDecl := { name := typeName }
-
-end TypeDecl
-
-instance : Coe String TypeDecl := ⟨TypeDecl.plain⟩
-instance : ToString TypeDecl := ⟨TypeDecl.name⟩
-
-instance : Membership String (List TypeDecl) where
-  mem decls typeName := typeName ∈ decls.map (·.name)
-
-/-! ## Type Expressions -/
-
-/-- Type expressions in MeTTaIL -/
-inductive TypeExpr where
-  | base : String → TypeExpr
-  | arrow : TypeExpr → TypeExpr → TypeExpr
-  | multiBinder : TypeExpr → TypeExpr
-  | collection : CollType → TypeExpr → TypeExpr
-deriving Repr, DecidableEq
-
-namespace TypeExpr
-
-def baseType (name : String) : TypeExpr := .base name
-def proc : TypeExpr := baseType "Proc"
-def name : TypeExpr := baseType "Name"
-def term : TypeExpr := baseType "Term"
-def funType (dom cod : TypeExpr) : TypeExpr := .arrow dom cod
-def bag (elem : TypeExpr) : TypeExpr := .collection .hashBag elem
-def vec (elem : TypeExpr) : TypeExpr := .collection .vec elem
-def set (elem : TypeExpr) : TypeExpr := .collection .hashSet elem
-
-end TypeExpr
-
-/-! ## Term Parameters -/
-
-/-- Term parameters for constructor arguments.
-    The single authoritative `LanguageDef` preserves authored binder names when
-    available, while locally nameless patterns still erase them operationally.
-    This keeps the Lean authoring notation close to Rust `language!` without
-    introducing a second syntax tree. -/
-inductive TermParam where
-  | simple : String → TypeExpr → TermParam
-  | abstractionNamed : Option String → String → TypeExpr → TermParam
-  | multiAbstractionNamed : List String → String → TypeExpr → TermParam
-deriving Repr, DecidableEq
-
-namespace TermParam
-
-/-- Backward-compatible abstraction constructor. Binder name is absent. -/
-@[match_pattern] abbrev abstraction (bodyName : String) (ty : TypeExpr) : TermParam :=
-  .abstractionNamed none bodyName ty
-
-/-- Backward-compatible multi-abstraction constructor. Binder names are absent. -/
-@[match_pattern] abbrev multiAbstraction (bodyName : String) (ty : TypeExpr) : TermParam :=
-  .multiAbstractionNamed [] bodyName ty
-
-/-- Preserve a single authored binder name on the term parameter. -/
-def abstractionWithBinder (binderName bodyName : String) (ty : TypeExpr) : TermParam :=
-  .abstractionNamed (some binderName) bodyName ty
-
-/-- Preserve multiple authored binder names on the term parameter. -/
-def multiAbstractionWithBinders (binderNames : List String) (bodyName : String) (ty : TypeExpr) :
-    TermParam :=
-  .multiAbstractionNamed binderNames bodyName ty
-
-/-- Body metavariable name carried by the parameter. -/
-def bodyName : TermParam → String
-  | .simple name _ => name
-  | .abstractionNamed _ name _ => name
-  | .multiAbstractionNamed _ name _ => name
-
-/-- Authored binder names, if present. -/
-def binderNames : TermParam → List String
-  | .simple _ _ => []
-  | .abstractionNamed binder? _ _ => binder?.toList
-  | .multiAbstractionNamed binders _ _ => binders
-
-/-- Parameter type expression. -/
-def typeExpr : TermParam → TypeExpr
-  | .simple _ ty => ty
-  | .abstractionNamed _ _ ty => ty
-  | .multiAbstractionNamed _ _ ty => ty
-
-end TermParam
-
-/-! ## Syntax Items -/
-
-mutual
-
-/-- Syntax items for grammar rules.
-    The `.op` branch carries Rust-style metasyntax like `*zip`, `*map`,
-    `*opt`, and chained `.*sep`. -/
-inductive SyntaxItem where
-  | terminal : String → SyntaxItem
-  | nonTerminal : String → SyntaxItem
-  | separator : String → SyntaxItem
-  | delimiter : String → String → SyntaxItem
-  | op : SyntaxPatternOp → SyntaxItem
-deriving Repr
-
-/-- Rust-style compile-time syntax operators authored inside `terms { ... }`
-    syntax patterns. These stay in the single Lean `LanguageDef` rather than
-    being hidden in backend text. -/
-inductive SyntaxPatternOp where
-  | var : String → SyntaxPatternOp
-  | sep : String → String → Option SyntaxPatternOp → SyntaxPatternOp
-  | zip : String → String → SyntaxPatternOp
-  | map : SyntaxPatternOp → List String → List SyntaxItem → SyntaxPatternOp
-  | opt : List SyntaxItem → SyntaxPatternOp
-deriving Repr
-
-end
-
-/-! ## DecidableEq for SyntaxItem / SyntaxPatternOp
-
-These are mutual because syntax operators can contain nested `List SyntaxItem`
-payloads (`map` / `opt`), and syntax items can contain operators via `.op`.
--/
-
-mutual
-  private def decEqSyntaxItem : (a b : SyntaxItem) → Decidable (a = b)
-    | .terminal s₁, .terminal s₂ =>
-        if h : s₁ = s₂ then isTrue (by subst h; rfl)
-        else isFalse (by intro h'; cases h'; exact h rfl)
-    | .nonTerminal s₁, .nonTerminal s₂ =>
-        if h : s₁ = s₂ then isTrue (by subst h; rfl)
-        else isFalse (by intro h'; cases h'; exact h rfl)
-    | .separator s₁, .separator s₂ =>
-        if h : s₁ = s₂ then isTrue (by subst h; rfl)
-        else isFalse (by intro h'; cases h'; exact h rfl)
-    | .delimiter l₁ r₁, .delimiter l₂ r₂ =>
-        if hl : l₁ = l₂ then
-          if hr : r₁ = r₂ then
-            isTrue (by subst hl; subst hr; rfl)
-          else
-            isFalse (by intro h'; cases h'; exact hr rfl)
-        else
-          isFalse (by intro h'; cases h'; exact hl rfl)
-    | .op op₁, .op op₂ =>
-        match decEqSyntaxPatternOp op₁ op₂ with
-        | isTrue h => isTrue (by subst h; rfl)
-        | isFalse h => isFalse (by intro h'; cases h'; exact h rfl)
-    | .terminal _, .nonTerminal _ => isFalse SyntaxItem.noConfusion
-    | .terminal _, .separator _ => isFalse SyntaxItem.noConfusion
-    | .terminal _, .delimiter _ _ => isFalse SyntaxItem.noConfusion
-    | .terminal _, .op _ => isFalse SyntaxItem.noConfusion
-    | .nonTerminal _, .terminal _ => isFalse SyntaxItem.noConfusion
-    | .nonTerminal _, .separator _ => isFalse SyntaxItem.noConfusion
-    | .nonTerminal _, .delimiter _ _ => isFalse SyntaxItem.noConfusion
-    | .nonTerminal _, .op _ => isFalse SyntaxItem.noConfusion
-    | .separator _, .terminal _ => isFalse SyntaxItem.noConfusion
-    | .separator _, .nonTerminal _ => isFalse SyntaxItem.noConfusion
-    | .separator _, .delimiter _ _ => isFalse SyntaxItem.noConfusion
-    | .separator _, .op _ => isFalse SyntaxItem.noConfusion
-    | .delimiter _ _, .terminal _ => isFalse SyntaxItem.noConfusion
-    | .delimiter _ _, .nonTerminal _ => isFalse SyntaxItem.noConfusion
-    | .delimiter _ _, .separator _ => isFalse SyntaxItem.noConfusion
-    | .delimiter _ _, .op _ => isFalse SyntaxItem.noConfusion
-    | .op _, .terminal _ => isFalse SyntaxItem.noConfusion
-    | .op _, .nonTerminal _ => isFalse SyntaxItem.noConfusion
-    | .op _, .separator _ => isFalse SyntaxItem.noConfusion
-    | .op _, .delimiter _ _ => isFalse SyntaxItem.noConfusion
-
-  private def decEqSyntaxPatternOp : (a b : SyntaxPatternOp) → Decidable (a = b)
-    | .var s₁, .var s₂ =>
-        if h : s₁ = s₂ then isTrue (by subst h; rfl)
-        else isFalse (by intro h'; cases h'; exact h rfl)
-    | .sep c₁ s₁ src₁, .sep c₂ s₂ src₂ =>
-        if hc : c₁ = c₂ then
-          if hs : s₁ = s₂ then
-            match decEqSyntaxPatternOpOption src₁ src₂ with
-            | isTrue hsrc => isTrue (by subst hc; subst hs; subst hsrc; rfl)
-            | isFalse hsrc => isFalse (by intro h'; cases h'; exact hsrc rfl)
-          else
-            isFalse (by intro h'; cases h'; exact hs rfl)
-        else
-          isFalse (by intro h'; cases h'; exact hc rfl)
-    | .zip l₁ r₁, .zip l₂ r₂ =>
-        if hl : l₁ = l₂ then
-          if hr : r₁ = r₂ then
-            isTrue (by subst hl; subst hr; rfl)
-          else
-            isFalse (by intro h'; cases h'; exact hr rfl)
-        else
-          isFalse (by intro h'; cases h'; exact hl rfl)
-    | .map src₁ params₁ body₁, .map src₂ params₂ body₂ =>
-        match decEqSyntaxPatternOp src₁ src₂ with
-        | isTrue hsrc =>
-            if hparams : params₁ = params₂ then
-              match decEqSyntaxItemList body₁ body₂ with
-              | isTrue hbody => isTrue (by subst hsrc; subst hparams; subst hbody; rfl)
-              | isFalse hbody => isFalse (by intro h'; cases h'; exact hbody rfl)
-            else
-              isFalse (by intro h'; cases h'; exact hparams rfl)
-        | isFalse hsrc =>
-            isFalse (by intro h'; cases h'; exact hsrc rfl)
-    | .opt inner₁, .opt inner₂ =>
-        match decEqSyntaxItemList inner₁ inner₂ with
-        | isTrue h => isTrue (by subst h; rfl)
-        | isFalse h => isFalse (by intro h'; cases h'; exact h rfl)
-    | .var _, .sep _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .var _, .zip _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .var _, .map _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .var _, .opt _ => isFalse SyntaxPatternOp.noConfusion
-    | .sep _ _ _, .var _ => isFalse SyntaxPatternOp.noConfusion
-    | .sep _ _ _, .zip _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .sep _ _ _, .map _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .sep _ _ _, .opt _ => isFalse SyntaxPatternOp.noConfusion
-    | .zip _ _, .var _ => isFalse SyntaxPatternOp.noConfusion
-    | .zip _ _, .sep _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .zip _ _, .map _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .zip _ _, .opt _ => isFalse SyntaxPatternOp.noConfusion
-    | .map _ _ _, .var _ => isFalse SyntaxPatternOp.noConfusion
-    | .map _ _ _, .sep _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .map _ _ _, .zip _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .map _ _ _, .opt _ => isFalse SyntaxPatternOp.noConfusion
-    | .opt _, .var _ => isFalse SyntaxPatternOp.noConfusion
-    | .opt _, .sep _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .opt _, .zip _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .opt _, .map _ _ _ => isFalse SyntaxPatternOp.noConfusion
-
-  private def decEqSyntaxPatternOpOption :
-      (a b : Option SyntaxPatternOp) → Decidable (a = b)
-    | none, none => isTrue rfl
-    | some a, some b =>
-        match decEqSyntaxPatternOp a b with
-        | isTrue h => isTrue (by subst h; rfl)
-        | isFalse h => isFalse (by intro h'; cases h'; exact h rfl)
-    | none, some _ => isFalse (by intro h; cases h)
-    | some _, none => isFalse (by intro h; cases h)
-
-  private def decEqSyntaxItemList :
-      (a b : List SyntaxItem) → Decidable (a = b)
-    | [], [] => isTrue rfl
-    | x :: xs, y :: ys =>
-        match decEqSyntaxItem x y, decEqSyntaxItemList xs ys with
-        | isTrue hx, isTrue hxs => isTrue (by subst hx; subst hxs; rfl)
-        | isFalse hx, _ => isFalse (by intro h'; cases h'; exact hx rfl)
-        | _, isFalse hxs => isFalse (by intro h'; cases h'; exact hxs rfl)
-    | [], _ :: _ => isFalse (by intro h; cases h)
-    | _ :: _, [] => isFalse (by intro h; cases h)
-end
-
-instance : DecidableEq SyntaxItem := decEqSyntaxItem
-instance : DecidableEq SyntaxPatternOp := decEqSyntaxPatternOp
-
-namespace SyntaxPatternOp
-
-mutual
-  private def freeRefsOp : SyntaxPatternOp → List String
-    | .var name => [name]
-    | .sep collection _ none => [collection]
-    | .sep _ _ (some source) => freeRefsOp source
-    | .zip left right => [left, right]
-    | .map source binders body =>
-        freeRefsOp source ++ freeRefsItems binders body
-    | .opt inner => freeRefsItems [] inner
-
-  private def freeRefsItems (bound : List String) : List SyntaxItem → List String
-    | [] => []
-    | item :: rest =>
-        freeRefsItem bound item ++ freeRefsItems bound rest
-
-  private def freeRefsItem (bound : List String) : SyntaxItem → List String
-    | .terminal _ => []
-    | .nonTerminal name =>
-        if name ∈ bound then [] else [name]
-    | .separator _ => []
-    | .delimiter _ _ => []
-    | .op op => freeRefsOpWithBound bound op
-
-  private def freeRefsOpWithBound (bound : List String) : SyntaxPatternOp → List String
-    | .var name =>
-        if name ∈ bound then [] else [name]
-    | .sep collection _ none =>
-        if collection ∈ bound then [] else [collection]
-    | .sep _ _ (some source) => freeRefsOpWithBound bound source
-    | .zip left right =>
-        let leftRefs := if left ∈ bound then [] else [left]
-        let rightRefs := if right ∈ bound then [] else [right]
-        leftRefs ++ rightRefs
-    | .map source binders body =>
-        freeRefsOpWithBound bound source ++ freeRefsItems (binders ++ bound) body
-    | .opt inner =>
-        freeRefsItems bound inner
-end
-
-/-- Free syntax-variable references used by an operator after accounting for
-    variables bound by nested `*map` closures. -/
-def freeRefs (op : SyntaxPatternOp) : List String :=
-  freeRefsOp op
-
-end SyntaxPatternOp
-
-namespace SyntaxItem
-
-/-- Free syntax-variable references used by an authored syntax item. -/
-def freeRefs : SyntaxItem → List String
-  | .terminal _ => []
-  | .nonTerminal name => [name]
-  | .separator _ => []
-  | .delimiter _ _ => []
-  | .op patOp => patOp.freeRefs
-
-end SyntaxItem
-
-/-! ## Grammar Rules (Constructors) -/
-
-/-- Evaluation policy for authored grammar rules.
-    - `.rewrite`: pure rewrite-driven term
-    - `.fold`: host-native fold implementation (typed contract in LanguageDef)
-    - `.oracle`: external/host effectful implementation boundary -/
-inductive TermEvalPolicy where
-  | rewrite
-  | fold
-  | oracle
-deriving Repr, DecidableEq
-
-/-- A grammar rule defines a constructor. `syntaxPattern` is the single
-    authored syntax authority and may contain both plain tokens/nonterminals and
-    Rust-style metasyntax operators. -/
-structure GrammarRule where
-  label : String
-  category : String
-  params : List TermParam
-  syntaxPattern : List SyntaxItem
-  evalPolicy? : Option TermEvalPolicy := none
-deriving Repr, DecidableEq
 
 /-! ## Patterns (Locally Nameless) -/
 
@@ -402,7 +57,8 @@ inductive Pattern where
   | multiLambda : Nat → List String → Pattern → Pattern
   | subst : Pattern → Pattern → Pattern
   | collection : CollType → List Pattern → Option String → Pattern
-deriving Repr
+expose_constructor_matcher Pattern "instReprPattern.repr.match_1"
+deriving instance Repr for Pattern
 
 /-! ## DecidableEq for Pattern
 
@@ -411,7 +67,7 @@ fails. We define it manually via mutual recursion on Pattern and List Pattern.
 -/
 
 mutual
-  private def decEqPattern : (a b : Pattern) → Decidable (a = b)
+  def decEqPattern : (a b : Pattern) → Decidable (a = b)
     | .bvar n₁, .bvar n₂ =>
       if h : n₁ = n₂ then isTrue (by subst h; rfl)
       else isFalse (by intro h'; cases h'; exact h rfl)
@@ -495,7 +151,7 @@ mutual
     | .collection _ _ _, .multiLambda _ _ _ => isFalse Pattern.noConfusion
     | .collection _ _ _, .subst _ _ => isFalse Pattern.noConfusion
 
-  private def decEqPatternList : (a b : List Pattern) → Decidable (a = b)
+  def decEqPatternList : (a b : List Pattern) → Decidable (a = b)
     | [], [] => isTrue rfl
     | [], _ :: _ => isFalse (fun h => by cases h)
     | _ :: _, [] => isFalse (fun h => by cases h)
@@ -509,14 +165,28 @@ end
 instance : DecidableEq Pattern := decEqPattern
 instance : BEq Pattern := ⟨fun a b => decide (a = b)⟩
 
+/-- Proves a decreasing goal `sizeOf a < sizeOf b` of a recursion over `Pattern`
+or `List Pattern` measured by `sizeOf`.  It substitutes pending equations,
+rewrites with the constructors' size equations only, uses
+`List.sizeOf_lt_of_mem` when the recursive argument is a list member, and
+closes the arithmetic with `omega`.  The default `decreasing_tactic` runs the
+full simplifier instead, whose ordered-monoid lemmas make the termination
+proof depend on `Classical.choice`. -/
+macro "sizeOf_pattern_dec" : tactic =>
+  `(tactic| (
+    subst_vars
+    (try simp only [Pattern.bvar.sizeOf_spec, Pattern.fvar.sizeOf_spec,
+      Pattern.apply.sizeOf_spec, Pattern.lambda.sizeOf_spec,
+      Pattern.multiLambda.sizeOf_spec, Pattern.subst.sizeOf_spec,
+      Pattern.collection.sizeOf_spec, List.cons.sizeOf_spec]) <;>
+      first
+      | omega
+      | (have := List.sizeOf_lt_of_mem ‹_›; omega)))
+
 namespace Pattern
 
 /-- Backward-compatible alias used by legacy process-calculus files. -/
 @[match_pattern] abbrev var (name : String) : Pattern := .fvar name
-
-def zipHead : String := "$zip"
-def mapHead : String := "$map"
-def evalHead : String := "$eval"
 
 def mkFVar (name : String) : Pattern := .fvar name
 def mkBVar (n : Nat) : Pattern := .bvar n
@@ -572,7 +242,7 @@ These produce JSON matching the Rust `PatternNode` / `PremiseNode` enums
 which use `#[serde(tag = "kind", rename_all = "snake_case")]`.
 The format is language-agnostic — any `LanguageDef` can use it. -/
 
-private def jsonEscapeSyntax (s : String) : String :=
+def jsonEscapeSyntax (s : String) : String :=
   s.foldl
     (fun acc c =>
       acc ++
@@ -585,11 +255,25 @@ private def jsonEscapeSyntax (s : String) : String :=
       | _ => String.singleton c)
     ""
 
-private def jsonStrSyntax (s : String) : String :=
+def jsonStrSyntax (s : String) : String :=
   "\"" ++ jsonEscapeSyntax s ++ "\""
 
-private def jsonNatSyntax (n : Nat) : String :=
+def jsonNatSyntax (n : Nat) : String :=
   toString n
+
+/-- JSON encoding of the complete sort expression used by scoped premises. -/
+def TypeExpr.renderJson : TypeExpr → String
+  | .base name => "{\"kind\":\"base\",\"name\":" ++ jsonStrSyntax name ++ "}"
+  | .arrow domain codomain =>
+      "{\"kind\":\"arrow\",\"domain\":" ++ domain.renderJson
+        ++ ",\"codomain\":" ++ codomain.renderJson ++ "}"
+  | .multiBinder body =>
+      "{\"kind\":\"multi_binder\",\"body\":" ++ body.renderJson ++ "}"
+  | .collection kind element =>
+      "{\"kind\":\"collection\",\"collection_kind\":"
+        ++ jsonStrSyntax (match kind with
+          | .vec => "vec" | .hashBag => "hash_bag" | .hashSet => "hash_set")
+        ++ ",\"element\":" ++ element.renderJson ++ "}"
 
 mutual
   partial def Pattern.renderJson : Pattern → String
@@ -613,7 +297,7 @@ mutual
                     "{\"kind\":\"eval\",\"scope\":" ++ scope.renderJson
                       ++ ",\"repl\":" ++ repl.renderJson ++ "}"
                 | none =>
-                    "{\"kind\":\"apply\",\"ctor\":" ++ jsonStrSyntax ctor
+                    "{\"kind\":\"apply\",\"ctor\":" ++ jsonStrSyntax (Pattern.displayHead ctor)
                       ++ ",\"args\":[" ++ String.intercalate "," (renderJsonPatternList args) ++ "]}"
     | .lambda binderName? body =>
         let nmJson := match binderName? with
@@ -654,7 +338,7 @@ both Pattern and List Pattern simultaneously.
 -/
 
 /-- Custom induction principle for Pattern that handles nested List Pattern. -/
-def Pattern.inductionOn {motive : Pattern → Prop}
+theorem Pattern.inductionOn {motive : Pattern → Prop}
     (p : Pattern)
     (hbvar : ∀ n, motive (.bvar n))
     (hfvar : ∀ x, motive (.fvar x))
@@ -686,11 +370,7 @@ def Pattern.inductionOn {motive : Pattern → Prop}
     hcollection ct elems rest (fun q _hq =>
       inductionOn q hbvar hfvar happly hlambda hmultiLambda hsubst hcollection)
 termination_by sizeOf p
-decreasing_by
-  all_goals simp_wf
-  all_goals first
-    | (have h := List.sizeOf_lt_of_mem _hq; omega)
-    | omega
+decreasing_by all_goals sizeOf_pattern_dec
 
 /-! ## Premises -/
 
@@ -698,15 +378,45 @@ decreasing_by
 structure FreshnessCondition where
   varName : String
   term : Pattern
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr FreshnessCondition
+
+/-- A step premise with its own local binders and a common endpoint sort.
+The endpoints live in the local binders followed by the ambient rule context.
+Typing and well-scopedness are checked when the premise is admitted. -/
+structure ScopedStepPremise where
+  binders : List TypeExpr
+  resultType : TypeExpr
+  source : Pattern
+  target : Pattern
+deriving DecidableEq
+derive_exposed_repr ScopedStepPremise
+
+/-- A root premise is the case with no premise-local binders. -/
+def ScopedStepPremise.root (resultType : TypeExpr)
+    (source target : Pattern) : ScopedStepPremise where
+  binders := []
+  resultType := resultType
+  source := source
+  target := target
+
+def ScopedStepPremise.renderJson (premise : ScopedStepPremise) : String :=
+  "{\"kind\":\"scoped_step\",\"binders\":["
+    ++ String.intercalate "," (premise.binders.map TypeExpr.renderJson)
+    ++ "],\"result_type\":" ++ premise.resultType.renderJson
+    ++ ",\"source\":" ++ premise.source.renderJson
+    ++ ",\"target\":" ++ premise.target.renderJson ++ "}"
 
 /-- Premises for rules -/
 inductive Premise where
   | freshness : FreshnessCondition → Premise
   | congruence : Pattern → Pattern → Premise
+  | scopedStep : ScopedStepPremise → Premise
   | relationQuery : String → List Pattern → Premise
   | forAll : String → String → Premise → Premise
-deriving Repr, DecidableEq
+expose_constructor_matcher Premise "instReprPremise.repr.match_1"
+derive_exposed_repr Premise
+deriving instance DecidableEq for Premise
 
 def Premise.renderJson : Premise → String
   | .freshness fc =>
@@ -715,6 +425,7 @@ def Premise.renderJson : Premise → String
   | .congruence lhs rhs =>
       "{\"kind\":\"congruence\",\"lhs\":" ++ lhs.renderJson
         ++ ",\"rhs\":" ++ rhs.renderJson ++ "}"
+  | .scopedStep premise => premise.renderJson
   | .relationQuery rel args =>
       "{\"kind\":\"relation_query\",\"relation\":" ++ jsonStrSyntax rel
         ++ ",\"args\":[" ++ String.intercalate "," (args.map Pattern.renderJson) ++ "]}"
@@ -725,6 +436,41 @@ def Premise.renderJson : Premise → String
 
 /-! ## Equations -/
 
+/-- A pattern within an authored conditional rule. A quantified premise has
+one body; `quantifiers` selects that many enclosing `forAll` bodies. The
+argument is the relation argument, the freshness subject (zero), or the
+source/target of a congruence (zero/one). -/
+inductive RulePatternSite where
+  | left
+  | right
+  | premise (index quantifiers argument : Nat)
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.RulePatternSite
+
+/-- An explicit occurrence substitution for a rule metavariable. Child paths
+use ordered constructor/collection indices, zero for a binder body, and
+zero/one for an explicit substitution's body/replacement. A collection rest
+has the child index immediately after its explicit elements. Arguments are
+object terms in the occurrence's context, in declared dependency order. -/
+structure MetavariableOccurrence where
+  name : String
+  site : RulePatternSite
+  path : List Nat
+  arguments : List Pattern
+deriving DecidableEq
+derive_exposed_repr MetavariableOccurrence
+
+/-- Rule-local dependency contexts. The result types remain in the rule's
+existing `typeContext`; these entries add only the sorts of permitted bound
+dependencies. Ambient object variables are separate from these dependencies.
+An omitted occurrence substitution is inferable only for an empty dependency
+context. Constructor binders still come from the original grammar. -/
+structure RuleBindingSpec where
+  dependencies : List (String × List TypeExpr)
+  occurrences : List MetavariableOccurrence := []
+deriving DecidableEq
+derive_exposed_repr RuleBindingSpec
+
 /-- An equation defines bidirectional equality -/
 structure Equation where
   name : String
@@ -732,7 +478,9 @@ structure Equation where
   premises : List Premise
   left : Pattern
   right : Pattern
-deriving Repr
+  bindings : Option RuleBindingSpec := none
+deriving DecidableEq
+derive_exposed_repr Equation
 
 /-! ## Rewrite Rules -/
 
@@ -743,83 +491,10 @@ structure RewriteRule where
   premises : List Premise
   left : Pattern
   right : Pattern
-deriving Repr
+  bindings : Option RuleBindingSpec := none
+deriving DecidableEq
+derive_exposed_repr RewriteRule
 
-/-! ## Declarative reflective substitution -/
-
-/-- Serializable data for the canonical core of a reflective presentation.
-
-The declaration identifies exactly the sorts and constructors needed to
-compile paper-style name equality and reflective substitution.  Input and
-output constructors are deliberately absent: they belong to a particular
-process syntax, while canonical matching and substitution also apply to
-derived presentations whose interaction constructors have been retyped.
-The `quoteDropEquation` field links the compiler to an equation already
-authored in the same `LanguageDef`; it does not silently add an equation. -/
-structure ReflectivePresentationDecl where
-  name : String
-  processSort : String
-  nameSort : String
-  quoteConstructor : String
-  dropConstructor : String
-  parallelCollection : CollType
-  parallelUnitConstructor : String
-  quoteDropEquation : String
-deriving Repr, DecidableEq
-
-/-- The additional constructor roles needed for the mutually derived
-name/process sorting judgments of a communication calculus.  This is a
-proof-oriented enrichment of the canonical reflective presentation, not a
-second language definition. -/
-structure ReflectiveProcessSignature extends ReflectivePresentationDecl where
-  inputConstructor : String
-  outputConstructor : String
-deriving Repr, DecidableEq
-
-instance : Coe ReflectiveProcessSignature ReflectivePresentationDecl :=
-  ⟨ReflectiveProcessSignature.toReflectivePresentationDecl⟩
-
-/-- A rewrite selects one presentation for equivalence-aware matching and
-one for interpreting explicit substitution in its contractum.  They coincide
-for ordinary rho COMM and may differ after a typed theory transformation. -/
-structure ReflectiveRuleDecl where
-  name : String
-  rewriteRule : String
-  matchingPresentation : String
-  substitutionPresentation : String
-deriving Repr, DecidableEq
-
-namespace ReflectivePresentationDecl
-
-/-- Stable data rendering for the authored reflective-semantics declaration. -/
-def renderJson (declaration : ReflectivePresentationDecl) : String :=
-  "{\"name\":" ++ jsonStrSyntax declaration.name ++
-    ",\"process_sort\":" ++ jsonStrSyntax declaration.processSort ++
-    ",\"name_sort\":" ++ jsonStrSyntax declaration.nameSort ++
-    ",\"quote_constructor\":" ++ jsonStrSyntax declaration.quoteConstructor ++
-    ",\"drop_constructor\":" ++ jsonStrSyntax declaration.dropConstructor ++
-    ",\"parallel_collection\":" ++
-      jsonStrSyntax (match declaration.parallelCollection with
-        | .vec => "vec" | .hashBag => "hash_bag" | .hashSet => "hash_set") ++
-    ",\"parallel_unit_constructor\":" ++
-      jsonStrSyntax declaration.parallelUnitConstructor ++
-    ",\"quote_drop_equation\":" ++
-      jsonStrSyntax declaration.quoteDropEquation ++ "}"
-
-end ReflectivePresentationDecl
-
-namespace ReflectiveRuleDecl
-
-/-- Stable data rendering for rule-to-presentation selection. -/
-def renderJson (declaration : ReflectiveRuleDecl) : String :=
-  "{\"name\":" ++ jsonStrSyntax declaration.name ++
-    ",\"rewrite_rule\":" ++ jsonStrSyntax declaration.rewriteRule ++
-    ",\"matching_presentation\":" ++
-      jsonStrSyntax declaration.matchingPresentation ++
-    ",\"substitution_presentation\":" ++
-      jsonStrSyntax declaration.substitutionPresentation ++ "}"
-
-end ReflectiveRuleDecl
 
 /-! ## Proof-calculus declaration vocabulary
 
@@ -832,13 +507,23 @@ through a separate validated presentation rather than stored in
 /-- Stable external identifier for one inference rule. -/
 structure RuleId where
   value : String
-deriving Repr, DecidableEq, Hashable
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.RuleId
+
+/-- Hash a rule identifier with the constructor tag and its name. -/
+def instHashableRuleId.hash : (_ : RuleId) → UInt64 :=
+  fun x => match x with
+  | ⟨a⟩ => mixHash 0 (Hashable.hash a)
+
+instance instHashableRuleId : Hashable RuleId where
+  hash := instHashableRuleId.hash
 
 /-- Structural declaration of one proof-judgment form. -/
 structure JudgmentDecl where
   head : String
   arity : Nat
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr JudgmentDecl
 
 /-- Generic, decidable obligations attached to an inference-rule instance.
 Argument positions refer to the rule's ordered metavariable/argument vectors;
@@ -854,7 +539,8 @@ inductive RuleSideCondition where
   the result at `d`; an occurrence of the removed variable fails closed. -/
   | unusedBinderElimination
       (ambientDepth bodyArgument resultArgument : Nat)
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.RuleSideCondition
 
 /-- One ordered inference-rule schema.  Each metavariable records its exact
 occurrence depth; premise order is proof-child order. -/
@@ -864,14 +550,16 @@ structure RuleSchema where
   premises : List Pattern
   conclusion : Pattern
   sideConditions : List RuleSideCondition := []
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr RuleSchema
 
 /-- Rooted declaration of the binary judgment used for explicit conversion
 certificates.  Conversion steps themselves remain ordinary inference rules. -/
 structure ConversionDecl where
   judgmentHead : String
   version : String
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr ConversionDecl
 
 /-! ## Complete Language Definition -/
 
@@ -879,7 +567,8 @@ deriving Repr, DecidableEq
 structure LogicRelationDecl where
   name : String
   argTypes : List TypeExpr
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr LogicRelationDecl
 
 /-! ### Typed Datalog rules (function-free LP)
 
@@ -895,13 +584,15 @@ LP.Core converts List→Fin and String→abstract types. -/
 inductive DatalogTerm where
   | var : String → DatalogTerm
   | const : String → DatalogTerm
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.DatalogTerm
 
 /-- A Datalog atom: relation name applied to argument terms. -/
 structure DatalogAtom where
   rel : String
   args : List DatalogTerm
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr DatalogAtom
 
 namespace DatalogAtom
 
@@ -918,7 +609,8 @@ structure DatalogClause where
   body : List DatalogAtom
   /-- Optional clause name for traceability. -/
   name : String := ""
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr DatalogClause
 
 namespace DatalogClause
 
@@ -938,7 +630,8 @@ structure OracleDecl where
   name : String
   argTypes : List TypeExpr
   resultType : TypeExpr
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr OracleDecl
 
 /-! ### Language Options
 
@@ -958,16 +651,16 @@ structure LanguageDef where
   terms : List GrammarRule
   equations : List Equation
   rewrites : List RewriteRule
-deriving Repr
+deriving DecidableEq
+derive_exposed_repr LanguageDef
 
 namespace LanguageDef
 
 def empty (name : String) : LanguageDef :=
   { name, types := [], terms := [], equations := [], rewrites := [] }
 
-/-- Construct the original operational core while leaving every optional
-    extension at its declared default.  Keeping this wrapper stable prevents
-    additions to `LanguageDef` from shifting generated positional arguments. -/
+/-- Construct the five-field language definition. Dependent capability
+    extensions are separate values, not optional fields of this core. -/
 def ofCore
     (name : String)
     (types : List TypeDecl)
@@ -979,6 +672,28 @@ def ofCore
     terms
     equations
     rewrites }
+
+/-- Whether some authored constructor parameter mentions a collection of the
+    given kind.  A presentation that never declares a bag or set carries none
+    of the tag-derived laws. -/
+def usesCollection (lang : LanguageDef) (kind : CollType) : Bool :=
+  lang.terms.any fun rule => rule.params.any fun parameter =>
+    (TermParam.typeExpr parameter).mentionsCollection kind
+
+/-- Whether any authored constructor carries a collection-algebra
+    declaration. -/
+def hasAlgebraDeclarations (lang : LanguageDef) : Bool :=
+  lang.terms.any fun rule => rule.algebra?.isSome
+
+/-- A presentation generates no static equations: no authored equations, no
+    bag or set collections, and no collection-algebra declarations.  Binder
+    alpha-equivalence is already canonicalized at the semantic carrier
+    boundary and therefore is not an additional generated equation.  This is
+    the exact condition under which the generated equation theory is
+    syntactic equality. -/
+def isEquationFree (lang : LanguageDef) : Bool :=
+  lang.equations.isEmpty && !lang.usesCollection .hashBag &&
+    !lang.usesCollection .hashSet && !lang.hasAlgebraDeclarations
 
 def addType (lang : LanguageDef) (typeName : String) : LanguageDef :=
   { lang with types := lang.types ++ [TypeDecl.plain typeName] }
@@ -1020,7 +735,8 @@ end LanguageDef
 structure ValidationError where
   context : String
   message : String
-deriving Repr, BEq, DecidableEq
+deriving BEq, DecidableEq
+derive_exposed_repr ValidationError
 
 namespace ValidationError
 
@@ -1036,12 +752,14 @@ modes belong in the common presentation schema. -/
 inductive RelationArgMode where
   | input
   | output
-deriving Repr, DecidableEq, BEq
+deriving DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.RelationArgMode
 
 structure RelationModeDecl where
   relation : String
   args : List RelationArgMode
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr RelationModeDecl
 
 abbrev RelationModeTable := List RelationModeDecl
 
@@ -1057,17 +775,6 @@ def lookup? (table : RelationModeTable) (relation : String) (arity : Nat) :
 
 end RelationModeTable
 
-namespace TypeExpr
-
-/-- Base type names referenced by a type expression. -/
-def baseNames : TypeExpr → List String
-  | .base name => [name]
-  | .arrow dom cod => baseNames dom ++ baseNames cod
-  | .multiBinder inner => baseNames inner
-  | .collection _ inner => baseNames inner
-
-end TypeExpr
-
 namespace Pattern
 
 mutual
@@ -1080,9 +787,9 @@ mutual
     | .apply ctor args =>
         let nested := constructorRefsList args
         match ctor, args with
-        | "$zip", [_, _] => nested
-        | "$map", [_, .multiLambda _ _ _] => nested
-        | "$eval", [_, _] => nested
+        | zipHead, [_, _] => nested
+        | mapHead, [_, .multiLambda _ _ _] => nested
+        | evalHead, [_, _] => nested
         | _, _ => (ctor, args.length) :: nested
     | .lambda _ body => constructorRefs body
     | .multiLambda _ _ body => constructorRefs body
@@ -1095,19 +802,38 @@ mutual
         constructorRefs pattern ++ constructorRefsList patterns
 end
 
+mutual
+
 /-- Named metavariable positions in a pattern. Lambda binder names are only
 export/diagnostic metadata in the locally nameless representation; actual
 bound occurrences are `.bvar` and therefore do not appear here. Collection
-rest names are metavariable positions and do appear. -/
+rest names are metavariable positions and do appear.  The recursion is
+structural, through `freeFvarNamesList`, so the kernel evaluates it on a
+concrete pattern. -/
 def freeFvarNames : Pattern → List String
   | .bvar _ => []
   | .fvar name => [name]
-  | .apply _ args => args.flatMap freeFvarNames
+  | .apply _ args => freeFvarNamesList args
   | .lambda _ body => freeFvarNames body
   | .multiLambda _ _ body => freeFvarNames body
   | .subst body replacement => freeFvarNames body ++ freeFvarNames replacement
-  | .collection _ elems rest =>
-      elems.flatMap freeFvarNames ++ rest.toList
+  | .collection _ elems rest => freeFvarNamesList elems ++ rest.toList
+termination_by structural pattern => pattern
+
+/-- Named metavariable positions of a list of patterns, in order. -/
+def freeFvarNamesList : List Pattern → List String
+  | [] => []
+  | pattern :: patterns => freeFvarNames pattern ++ freeFvarNamesList patterns
+termination_by structural patterns => patterns
+
+end
+
+/-- The list form is the concatenation of the element forms. -/
+@[simp] theorem freeFvarNamesList_eq_flatMap :
+    ∀ patterns : List Pattern, freeFvarNamesList patterns = patterns.flatMap freeFvarNames
+  | [] => rfl
+  | pattern :: patterns =>
+      congrArg (freeFvarNames pattern ++ ·) (freeFvarNamesList_eq_flatMap patterns)
 
 mutual
 
@@ -1163,6 +889,86 @@ def isWellScoped (pattern : Pattern) : Bool := pattern.isWellScopedAt 0
 
 mutual
 
+/-- **The binders a pattern's loose bound variables reach**: one more than the largest index a bound variable has
+past the binders above it inside the pattern, zero when the pattern has no loose bound variable. A pattern is well
+scoped exactly at the depths that cover it (`isWellScopedAt_iff_looseBVarRange_le`). -/
+def looseBVarRange : Pattern → Nat
+  | .bvar index => index + 1
+  | .fvar _ => 0
+  | .apply _ args => looseBVarRangeList args
+  | .lambda _ body => looseBVarRange body - 1
+  | .multiLambda arity _ body => looseBVarRange body - arity
+  | .subst body replacement => max (looseBVarRange body - 1) (looseBVarRange replacement)
+  | .collection _ elems _ => looseBVarRangeList elems
+
+/-- The binders the loose bound variables of a list of patterns reach. -/
+def looseBVarRangeList : List Pattern → Nat
+  | [] => 0
+  | pattern :: rest => max (looseBVarRange pattern) (looseBVarRangeList rest)
+
+end
+
+mutual
+
+theorem isWellScopedAt_iff_looseBVarRange_le : ∀ (depth : Nat) (pattern : Pattern),
+    pattern.isWellScopedAt depth = true ↔ pattern.looseBVarRange ≤ depth
+  | depth, .bvar index => by simp only [isWellScopedAt, looseBVarRange, decide_eq_true_eq]; omega
+  | _, .fvar _ => by simp [isWellScopedAt, looseBVarRange]
+  | depth, .apply _ args => by
+      simp only [isWellScopedAt, looseBVarRange]; exact isWellScopedListAt_iff_looseBVarRangeList_le depth args
+  | depth, .lambda _ body => by
+      simp only [isWellScopedAt, looseBVarRange, isWellScopedAt_iff_looseBVarRange_le (depth + 1) body]; omega
+  | depth, .multiLambda arity _ body => by
+      simp only [isWellScopedAt, looseBVarRange, isWellScopedAt_iff_looseBVarRange_le (depth + arity) body]; omega
+  | depth, .subst body replacement => by
+      simp only [isWellScopedAt, looseBVarRange, Bool.and_eq_true,
+        isWellScopedAt_iff_looseBVarRange_le (depth + 1) body, isWellScopedAt_iff_looseBVarRange_le depth replacement]
+      omega
+  | depth, .collection _ elems _ => by
+      simp only [isWellScopedAt, looseBVarRange]; exact isWellScopedListAt_iff_looseBVarRangeList_le depth elems
+
+theorem isWellScopedListAt_iff_looseBVarRangeList_le : ∀ (depth : Nat) (patterns : List Pattern),
+    isWellScopedListAt depth patterns = true ↔ looseBVarRangeList patterns ≤ depth
+  | _, [] => by simp [isWellScopedListAt, looseBVarRangeList]
+  | depth, pattern :: rest => by
+      simp only [isWellScopedListAt, looseBVarRangeList, Bool.and_eq_true,
+        isWellScopedAt_iff_looseBVarRange_le depth pattern, isWellScopedListAt_iff_looseBVarRangeList_le depth rest]
+      omega
+
+end
+
+/-- A pattern is well scoped at the binders its loose bound variables reach. -/
+theorem isWellScopedAt_looseBVarRange (pattern : Pattern) : pattern.isWellScopedAt pattern.looseBVarRange = true :=
+  (isWellScopedAt_iff_looseBVarRange_le _ pattern).mpr (Nat.le_refl _)
+
+mutual
+/-- **A term whose collections carry no rest.** -/
+def restFree : Pattern → Bool
+  | .bvar _ => true
+  | .fvar _ => true
+  | .apply _ arguments => restFreeList arguments
+  | .lambda _ body => restFree body
+  | .multiLambda _ _ body => restFree body
+  | .subst body replacement => restFree body && restFree replacement
+  | .collection _ elements rest => rest.isNone && restFreeList elements
+termination_by structural pattern => pattern
+
+/-- Every term of a list carries no collection rest. -/
+def restFreeList : List Pattern → Bool
+  | [] => true
+  | pattern :: patterns => restFree pattern && restFreeList patterns
+termination_by structural patterns => patterns
+end
+
+/-- A list carries no collection rest exactly when none of its terms does. -/
+theorem restFreeList_iff : ∀ {patterns : List Pattern},
+    restFreeList patterns = true ↔ ∀ pattern ∈ patterns, pattern.restFree = true
+  | [] => by simp [restFreeList]
+  | pattern :: patterns => by simp [restFreeList, restFreeList_iff]
+
+
+mutual
+
 /-- Canonical locally nameless metadata profile.  Verified matching can require
 this form so structural equality and α-equivalence coincide; display names may
 be retained outside that boundary for diagnostics/export. -/
@@ -1183,7 +989,348 @@ def hasCanonicalBinderMetadataList : List Pattern → Bool
 
 end
 
+/-! ## Generic alpha quotient
+
+`Pattern` retains binder display names for source-preserving diagnostics, but
+those names are not part of object-language binding.  The generic semantic
+boundary erases them once; de Bruijn indices continue to carry all binding
+information.  Thus alpha-equivalence is equality after this erasure, and the
+canonical locally nameless carrier is a section of the resulting quotient.
+-/
+
+mutual
+
+/-- Erase source-only binder display names while preserving the complete term
+shape and every de Bruijn index. The recursion is structural, through
+`eraseBinderMetadataList`, so the kernel evaluates it on a concrete pattern. -/
+def eraseBinderMetadata : Pattern → Pattern
+  | .bvar index => .bvar index
+  | .fvar name => .fvar name
+  | .apply constructor arguments =>
+      .apply constructor (eraseBinderMetadataList arguments)
+  | .lambda _ body => .lambda none body.eraseBinderMetadata
+  | .multiLambda arity _ body =>
+      .multiLambda arity [] body.eraseBinderMetadata
+  | .subst body replacement =>
+      .subst body.eraseBinderMetadata replacement.eraseBinderMetadata
+  | .collection kind elements rest =>
+      .collection kind (eraseBinderMetadataList elements) rest
+termination_by structural pattern => pattern
+
+/-- Binder-metadata erasure of each pattern of a list, in order. -/
+def eraseBinderMetadataList : List Pattern → List Pattern
+  | [] => []
+  | pattern :: patterns => pattern.eraseBinderMetadata :: eraseBinderMetadataList patterns
+termination_by structural patterns => patterns
+
+end
+
+/-- The list form is the pointwise erasure. -/
+@[simp] theorem eraseBinderMetadataList_eq_map :
+    ∀ patterns : List Pattern, eraseBinderMetadataList patterns = patterns.map eraseBinderMetadata
+  | [] => rfl
+  | pattern :: patterns =>
+      congrArg (pattern.eraseBinderMetadata :: ·) (eraseBinderMetadataList_eq_map patterns)
+
+/-- The Boolean canonical-metadata predicate is pointwise on lists. -/
+theorem hasCanonicalBinderMetadataList_eq_true_iff (patterns : List Pattern) :
+    hasCanonicalBinderMetadataList patterns = true ↔
+      ∀ pattern ∈ patterns, pattern.hasCanonicalBinderMetadata = true := by
+  induction patterns with
+  | nil => simp [hasCanonicalBinderMetadataList]
+  | cons pattern patterns inductionHypothesis =>
+      simp [hasCanonicalBinderMetadataList, inductionHypothesis,
+        or_imp, forall_and]
+
+/-- Erasure always lands in the canonical locally nameless representation. -/
+theorem eraseBinderMetadata_hasCanonicalBinderMetadata (pattern : Pattern) :
+    pattern.eraseBinderMetadata.hasCanonicalBinderMetadata = true := by
+  induction pattern using Pattern.inductionOn with
+  | hbvar index => simp [eraseBinderMetadata, hasCanonicalBinderMetadata]
+  | hfvar name => simp [eraseBinderMetadata, hasCanonicalBinderMetadata]
+  | happly constructor arguments inductionHypothesis =>
+      simp only [eraseBinderMetadata, eraseBinderMetadataList_eq_map, hasCanonicalBinderMetadata]
+      rw [hasCanonicalBinderMetadataList_eq_true_iff]
+      intro normalized membership
+      rw [List.mem_map] at membership
+      obtain ⟨argument, argumentMember, rfl⟩ := membership
+      exact inductionHypothesis argument argumentMember
+  | hlambda binder body inductionHypothesis =>
+      simpa [eraseBinderMetadata, hasCanonicalBinderMetadata] using
+        inductionHypothesis
+  | hmultiLambda arity binders body inductionHypothesis =>
+      simpa [eraseBinderMetadata, hasCanonicalBinderMetadata] using
+        inductionHypothesis
+  | hsubst body replacement bodyHypothesis replacementHypothesis =>
+      simp [eraseBinderMetadata, hasCanonicalBinderMetadata,
+        bodyHypothesis, replacementHypothesis]
+  | hcollection kind elements rest inductionHypothesis =>
+      simp only [eraseBinderMetadata, eraseBinderMetadataList_eq_map, hasCanonicalBinderMetadata]
+      rw [hasCanonicalBinderMetadataList_eq_true_iff]
+      intro normalized membership
+      rw [List.mem_map] at membership
+      obtain ⟨element, elementMember, rfl⟩ := membership
+      exact inductionHypothesis element elementMember
+
+/-- Erasing an already canonical pattern changes nothing. -/
+theorem eraseBinderMetadata_eq_self_of_canonical {pattern : Pattern}
+    (canonical : pattern.hasCanonicalBinderMetadata = true) :
+    pattern.eraseBinderMetadata = pattern := by
+  induction pattern using Pattern.inductionOn with
+  | hbvar index => simp [eraseBinderMetadata]
+  | hfvar name => simp [eraseBinderMetadata]
+  | happly constructor arguments inductionHypothesis =>
+      simp only [hasCanonicalBinderMetadata] at canonical
+      simp only [eraseBinderMetadata, eraseBinderMetadataList_eq_map]
+      apply congrArg (Pattern.apply constructor)
+      simpa only [List.map_id, id_eq] using
+        (List.map_congr_left (l := arguments)
+          (f := eraseBinderMetadata) (g := id) (fun argument membership =>
+            inductionHypothesis argument membership
+              ((hasCanonicalBinderMetadataList_eq_true_iff arguments).mp
+                canonical argument membership)))
+  | hlambda binder body inductionHypothesis =>
+      simp only [hasCanonicalBinderMetadata, Bool.and_eq_true,
+        Option.isNone_iff_eq_none] at canonical
+      obtain ⟨rfl, bodyCanonical⟩ := canonical
+      simp [eraseBinderMetadata, inductionHypothesis bodyCanonical]
+  | hmultiLambda arity binders body inductionHypothesis =>
+      simp only [hasCanonicalBinderMetadata, Bool.and_eq_true,
+        List.isEmpty_iff] at canonical
+      obtain ⟨rfl, bodyCanonical⟩ := canonical
+      simp [eraseBinderMetadata, inductionHypothesis bodyCanonical]
+  | hsubst body replacement bodyHypothesis replacementHypothesis =>
+      simp only [hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical
+      simp [eraseBinderMetadata, bodyHypothesis canonical.1,
+        replacementHypothesis canonical.2]
+  | hcollection kind elements rest inductionHypothesis =>
+      simp only [hasCanonicalBinderMetadata] at canonical
+      simp only [eraseBinderMetadata, eraseBinderMetadataList_eq_map]
+      apply congrArg (fun normalized => Pattern.collection kind normalized rest)
+      simpa only [List.map_id, id_eq] using
+        (List.map_congr_left (l := elements)
+          (f := eraseBinderMetadata) (g := id) (fun element membership =>
+            inductionHypothesis element membership
+              ((hasCanonicalBinderMetadataList_eq_true_iff elements).mp
+                canonical element membership)))
+
+/-- Binder-metadata erasure is a genuine normalization. -/
+@[simp]
+theorem eraseBinderMetadata_idempotent (pattern : Pattern) :
+    pattern.eraseBinderMetadata.eraseBinderMetadata =
+      pattern.eraseBinderMetadata :=
+  eraseBinderMetadata_eq_self_of_canonical
+    (eraseBinderMetadata_hasCanonicalBinderMetadata pattern)
+
+/-- Generic alpha-equivalence on source-preserving patterns. -/
+def AlphaEquiv (left right : Pattern) : Prop :=
+  left.eraseBinderMetadata = right.eraseBinderMetadata
+
+/-- Alpha-equivalence is the setoid presented by binder-metadata erasure. -/
+def alphaSetoid : Setoid Pattern where
+  r := AlphaEquiv
+  iseqv :=
+    { refl := fun _ => rfl
+      symm := fun equality => equality.symm
+      trans := fun first second => first.trans second }
+
+/-- Canonical patterns have no residual alpha quotient: alpha-equivalence is
+literal equality there. -/
+theorem alphaEquiv_iff_eq_of_canonical {left right : Pattern}
+    (leftCanonical : left.hasCanonicalBinderMetadata = true)
+    (rightCanonical : right.hasCanonicalBinderMetadata = true) :
+    AlphaEquiv left right ↔ left = right := by
+  rw [AlphaEquiv,
+    eraseBinderMetadata_eq_self_of_canonical leftCanonical,
+    eraseBinderMetadata_eq_self_of_canonical rightCanonical]
+
+/-- Select the canonical locally nameless representative of an alpha class. -/
+def alphaRepresentative : Quotient alphaSetoid → Pattern :=
+  Quotient.lift eraseBinderMetadata (fun _ _ equivalent => equivalent)
+
+@[simp]
+theorem alphaRepresentative_mk (pattern : Pattern) :
+    alphaRepresentative (Quotient.mk alphaSetoid pattern) =
+      pattern.eraseBinderMetadata :=
+  rfl
+
+/-- The selected representative belongs to the original alpha class. -/
+theorem alphaRepresentative_spec (equivalenceClass : Quotient alphaSetoid) :
+    Quotient.mk alphaSetoid (alphaRepresentative equivalenceClass) =
+      equivalenceClass := by
+  refine Quotient.inductionOn equivalenceClass ?_
+  intro pattern
+  apply Quotient.sound
+  exact eraseBinderMetadata_idempotent pattern
+
+/-- Positive canary: changing a display name does not change binding. -/
+example (body : Pattern) :
+    AlphaEquiv (.lambda (some "x") body) (.lambda (some "y") body) := by
+  simp [AlphaEquiv, eraseBinderMetadata]
+
+/-- Negative canary: erasure does not confuse binder arity. -/
+example :
+    ¬ AlphaEquiv (.lambda (some "x") (.bvar 0))
+        (.multiLambda 1 ["x"] (.bvar 0)) := by
+  simp [AlphaEquiv, eraseBinderMetadata]
+
 end Pattern
+
+/-! ## Declarative reflective substitution -/
+
+/-- The spelling of a frozen binder: a global name, with no free metavariable and
+no dangling index. -/
+structure FrozenSpelling where
+  spelling : Pattern
+  ground : spelling.freeFvarNames = [] ∧ spelling.isWellScopedAt 0 = true
+
+instance : DecidableEq FrozenSpelling := fun left right =>
+  decidable_of_iff (left.spelling = right.spelling)
+    ⟨fun same => by cases left; cases right; cases same; rfl, fun same => same ▸ rfl⟩
+
+instance : Repr FrozenSpelling := ⟨fun frozen precedence => reprPrec frozen.spelling precedence⟩
+
+/-- What substitution does with an eliminated binder inside a genuine quotation,
+when a presentation's binders reach into quotations. -/
+inductive QuoteView where
+  /-- Substitution enters quotations like any other constructor, as in the
+  Rholang interpreter and in MetaML. -/
+  | apply
+  /-- Inside a quotation the eliminated binder becomes the declared spelling, a
+  global name. -/
+  | freeze (spelling : FrozenSpelling)
+  /-- Inside a quotation the eliminated binder keeps its value as explicit
+  context `κ(v)`. The context constructor `κ` lies outside the signature, as
+  CMTT's closure `clo(u, σ)` lies outside its object language. -/
+  | closure (context : String)
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.QuoteView
+
+/-- Whether a presentation's binders reach into quotations. -/
+inductive QuoteScope where
+  /-- Quoted code is closed with respect to object binders: names inside a
+  quotation are global and are never substituted or renamed. This is the reading
+  of the reflective higher-order calculus of Meredith and Radestock (2005), and
+  the closedness of code under CMTT's `box`. -/
+  | closed
+  /-- Binders reach into quotations, and substitution acts there through the
+  view. -/
+  | reaching (view : QuoteView)
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.QuoteScope
+
+/-- The context constructor a quote scope introduces, if any. -/
+def QuoteScope.contextConstructor? : QuoteScope → Option String
+  | .reaching (.closure context) => some context
+  | _ => none
+
+@[simp] theorem QuoteScope.contextConstructor?_closed : QuoteScope.closed.contextConstructor? = none := rfl
+
+@[simp] theorem QuoteScope.contextConstructor?_apply :
+    (QuoteScope.reaching .apply).contextConstructor? = none := rfl
+
+@[simp] theorem QuoteScope.contextConstructor?_freeze (spelling : FrozenSpelling) :
+    (QuoteScope.reaching (.freeze spelling)).contextConstructor? = none := rfl
+
+@[simp] theorem QuoteScope.contextConstructor?_closure (context : String) :
+    (QuoteScope.reaching (.closure context)).contextConstructor? = some context := rfl
+
+
+/-- Serializable data for the canonical core of a reflective presentation.
+
+The declaration identifies exactly the sorts and constructors needed to
+compile paper-style name equality and reflective substitution.  Input and
+output constructors are deliberately absent: they belong to a particular
+process syntax, while canonical matching and substitution also apply to
+derived presentations whose interaction constructors have been retyped.
+The pair `parallelCollection`/`parallelUnitConstructor` is also why a bare
+`CollType` is insufficient to infer monoidal equations: the collection tag
+supplies the immediate payload discipline, while this declaration selects the
+operator whose nested occurrences flatten and the term acting as its unit.
+The `quoteDropEquation` field links the compiler to an equation already
+authored in the same `LanguageDef`; it does not silently add an equation.
+The `quoteScope` field states whether the presentation's binders reach into
+quotations. It has no default: every presentation says what its semantics is. -/
+structure ReflectivePresentationDecl where
+  name : String
+  processSort : String
+  nameSort : String
+  quoteConstructor : String
+  dropConstructor : String
+  parallelCollection : CollType
+  parallelUnitConstructor : String
+  quoteDropEquation : String
+  /-- Whether binders reach into quotations. Every presentation declares it;
+  there is no default. -/
+  quoteScope : QuoteScope
+deriving DecidableEq
+derive_exposed_repr ReflectivePresentationDecl
+
+/-- The additional constructor roles needed for the mutually derived
+name/process sorting judgments of a communication calculus.  This is a
+proof-oriented enrichment of the canonical reflective presentation, not a
+second language definition. -/
+structure ReflectiveProcessSignature extends ReflectivePresentationDecl where
+  inputConstructor : String
+  outputConstructor : String
+deriving DecidableEq
+derive_exposed_repr ReflectiveProcessSignature
+
+instance : Coe ReflectiveProcessSignature ReflectivePresentationDecl :=
+  ⟨ReflectiveProcessSignature.toReflectivePresentationDecl⟩
+
+/-- A rewrite selects one presentation for equivalence-aware matching and
+one for interpreting explicit substitution in its contractum.  They coincide
+for ordinary rho COMM and may differ after a typed theory transformation. -/
+structure ReflectiveRuleDecl where
+  name : String
+  rewriteRule : String
+  matchingPresentation : String
+  substitutionPresentation : String
+deriving DecidableEq
+derive_exposed_repr ReflectiveRuleDecl
+
+namespace ReflectivePresentationDecl
+
+/-- Stable data rendering for the authored reflective-semantics declaration. -/
+def renderJson (declaration : ReflectivePresentationDecl) : String :=
+  "{\"name\":" ++ jsonStrSyntax declaration.name ++
+    ",\"process_sort\":" ++ jsonStrSyntax declaration.processSort ++
+    ",\"name_sort\":" ++ jsonStrSyntax declaration.nameSort ++
+    ",\"quote_constructor\":" ++ jsonStrSyntax declaration.quoteConstructor ++
+    ",\"drop_constructor\":" ++ jsonStrSyntax declaration.dropConstructor ++
+    ",\"parallel_collection\":" ++
+      jsonStrSyntax (match declaration.parallelCollection with
+        | .vec => "vec" | .hashBag => "hash_bag" | .hashSet => "hash_set") ++
+    ",\"parallel_unit_constructor\":" ++
+      jsonStrSyntax declaration.parallelUnitConstructor ++
+    ",\"quote_drop_equation\":" ++
+      jsonStrSyntax declaration.quoteDropEquation ++
+    ",\"quote_scope\":" ++
+      (match declaration.quoteScope with
+        | .closed => "{\"kind\":\"closed\"}"
+        | .reaching .apply => "{\"kind\":\"reaching\",\"view\":{\"kind\":\"apply\"}}"
+        | .reaching (.freeze spelling) =>
+            "{\"kind\":\"reaching\",\"view\":{\"kind\":\"freeze\",\"spelling\":" ++
+              spelling.spelling.renderJson ++ "}}"
+        | .reaching (.closure context) =>
+            "{\"kind\":\"reaching\",\"view\":{\"kind\":\"closure\",\"context\":" ++
+              jsonStrSyntax context ++ "}}") ++ "}"
+
+end ReflectivePresentationDecl
+
+namespace ReflectiveRuleDecl
+
+/-- Stable data rendering for rule-to-presentation selection. -/
+def renderJson (declaration : ReflectiveRuleDecl) : String :=
+  "{\"name\":" ++ jsonStrSyntax declaration.name ++
+    ",\"rewrite_rule\":" ++ jsonStrSyntax declaration.rewriteRule ++
+    ",\"matching_presentation\":" ++
+      jsonStrSyntax declaration.matchingPresentation ++
+    ",\"substitution_presentation\":" ++
+      jsonStrSyntax declaration.substitutionPresentation ++ "}"
+
+end ReflectiveRuleDecl
 
 namespace Premise
 
@@ -1191,6 +1338,7 @@ namespace Premise
 def relationRefs : Premise → List String
   | .freshness _ => []
   | .congruence _ _ => []
+  | .scopedStep _ => []
   | .relationQuery rel _ => [rel]
   | .forAll _ _ body => relationRefs body
 
@@ -1199,6 +1347,7 @@ bodies. -/
 def relationCalls : Premise → List (String × Nat)
   | .freshness _ => []
   | .congruence _ _ => []
+  | .scopedStep _ => []
   | .relationQuery relation args => [(relation, args.length)]
   | .forAll _ _ body => relationCalls body
 
@@ -1206,7 +1355,7 @@ end Premise
 
 namespace LanguageDef
 
-private def mkValidationError (context message : String) : ValidationError :=
+def mkValidationError (context message : String) : ValidationError :=
   { context, message }
 
 def duplicateErrorsAux
@@ -1219,9 +1368,9 @@ def duplicateErrorsAux
         mkValidationError context s!"duplicate {what} `{name}`" :: tailErrors
       else
         tailErrors
-termination_by remaining.length
+termination_by structural remaining
 
-private def duplicateErrorsFastAux
+def duplicateErrorsFast.loop
     (context what : String) (seen : Std.HashSet String) :
     List String -> List ValidationError -> List ValidationError
   | [], reversedErrors => reversedErrors.reverse
@@ -1232,23 +1381,23 @@ private def duplicateErrorsFastAux
             reversedErrors
         else
           reversedErrors
-      duplicateErrorsFastAux context what (seen.insert name) rest nextErrors
+      duplicateErrorsFast.loop context what (seen.insert name) rest nextErrors
 
 /-- Hash-indexed executable duplicate scan retaining the exact diagnostic
 order and payloads of `duplicateErrorsAux`. -/
 def duplicateErrorsFast
     (context what : String) (names : List String) : List ValidationError :=
-  duplicateErrorsFastAux context what {} names []
+  duplicateErrorsFast.loop context what {} names []
 
-private theorem duplicateErrorsFastAux_eq
+private theorem duplicateErrorsFastLoop_eq
     (context what : String) (seenSet : Std.HashSet String)
     (seenList remaining : List String) (reversedErrors : List ValidationError)
     (sameMembers : forall name, name ∈ seenSet <-> name ∈ seenList) :
-    duplicateErrorsFastAux context what seenSet remaining reversedErrors =
+    duplicateErrorsFast.loop context what seenSet remaining reversedErrors =
       reversedErrors.reverse ++
         duplicateErrorsAux context what seenList remaining := by
   induction remaining generalizing seenSet seenList reversedErrors with
-  | nil => simp [duplicateErrorsFastAux, duplicateErrorsAux]
+  | nil => simp [duplicateErrorsFast.loop, duplicateErrorsAux]
   | cons name rest inductionHypothesis =>
       have nextMembers : forall candidate,
           candidate ∈ seenSet.insert name <-> candidate ∈ name :: seenList := by
@@ -1269,7 +1418,7 @@ private theorem duplicateErrorsFastAux_eq
       by_cases repeated : name ∈ seenList
       · have observed : seenSet.contains name = true :=
           Std.HashSet.mem_iff_contains.mp ((sameMembers name).mpr repeated)
-        simp only [duplicateErrorsFastAux, observed, ↓reduceIte,
+        simp only [duplicateErrorsFast.loop, observed, ↓reduceIte,
           duplicateErrorsAux, repeated]
         rw [inductionHypothesis (seenSet := seenSet.insert name)
           (seenList := name :: seenList)
@@ -1283,7 +1432,7 @@ private theorem duplicateErrorsFastAux_eq
           | true =>
               exact (repeated ((sameMembers name).mp
                 (Std.HashSet.mem_iff_contains.mpr equality))).elim
-        simp only [duplicateErrorsFastAux, unobserved, Bool.false_eq_true,
+        simp only [duplicateErrorsFast.loop, unobserved, Bool.false_eq_true,
           ↓reduceIte, duplicateErrorsAux, repeated]
         exact inductionHypothesis (seenSet := seenSet.insert name)
           (seenList := name :: seenList) (reversedErrors := reversedErrors)
@@ -1294,7 +1443,7 @@ theorem duplicateErrorsFast_eq
     duplicateErrorsFast context what names =
       duplicateErrorsAux context what [] names := by
   simpa [duplicateErrorsFast] using
-    duplicateErrorsFastAux_eq context what {} [] names [] (by simp)
+    duplicateErrorsFastLoop_eq context what {} [] names [] (by simp)
 
 @[implemented_by duplicateErrorsFast]
 def duplicateErrors (context what : String) (names : List String) : List ValidationError :=
@@ -1360,7 +1509,7 @@ theorem duplicateErrors_eq_nil_iff_nodup
       context what [] names clean).1
   · exact duplicateErrors_eq_nil_of_nodup context what names
 
-private def validateTypeExpr (knownTypes : List String) (context : String) (ty : TypeExpr) :
+def validateTypeExpr (knownTypes : List String) (context : String) (ty : TypeExpr) :
     List ValidationError :=
   (TypeExpr.baseNames ty).flatMap fun name =>
     if name ∈ knownTypes then
@@ -1391,9 +1540,21 @@ theorem baseName_mem_of_validateTypeExpr_eq_nil
   by_contra missing
   simp [missing] at component
 
+/-- Type-expression validation succeeds exactly when every referenced base
+sort is declared. This interface also applies beneath compound types. -/
+theorem validateTypeExpr_eq_nil_iff
+    (knownTypes : List String) (context : String) (ty : TypeExpr) :
+    validateTypeExpr knownTypes context ty = [] ↔
+      ∀ name ∈ ty.baseNames, name ∈ knownTypes := by
+  constructor
+  · intro clean name membership
+    exact baseName_mem_of_validateTypeExpr_eq_nil
+      knownTypes context ty clean membership
+  · exact validateTypeExpr_eq_nil_of_baseNames knownTypes context ty
+
 mutual
 
-private def validateSyntaxPatternOp
+def validateSyntaxPatternOp
     (ctx : String)
     (bound : List String)
     (op : SyntaxPatternOp) : List ValidationError :=
@@ -1412,12 +1573,9 @@ private def validateSyntaxPatternOp
       validateSyntaxPatternItems ctx (params ++ bound) body
   | .opt inner =>
       validateSyntaxPatternItems ctx bound inner
-termination_by sizeOf op
-decreasing_by
-  all_goals simp_wf
-  all_goals omega
+termination_by structural op
 
-private def validateSyntaxPatternItem
+def validateSyntaxPatternItem
     (ctx : String)
     (bound : List String)
     (item : SyntaxItem) : List ValidationError :=
@@ -1428,11 +1586,9 @@ private def validateSyntaxPatternItem
   | .separator _ => []
   | .delimiter _ _ => []
   | .op op => validateSyntaxPatternOp ctx bound op
-termination_by sizeOf item
-decreasing_by
-  all_goals simp_wf
+termination_by structural item
 
-private def validateSyntaxPatternItems
+def validateSyntaxPatternItems
     (ctx : String)
     (bound : List String)
     (items : List SyntaxItem) : List ValidationError :=
@@ -1441,14 +1597,11 @@ private def validateSyntaxPatternItems
   | item :: rest =>
       validateSyntaxPatternItem ctx bound item ++
         validateSyntaxPatternItems ctx bound rest
-termination_by sizeOf items
-decreasing_by
-  all_goals simp_wf
-  all_goals omega
+termination_by structural items
 
 end
 
-private def validateSyntaxPattern
+def validateSyntaxPattern
     (ctx : String)
     (boundNames : List String)
     (items : List SyntaxItem) : List ValidationError :=
@@ -1608,29 +1761,70 @@ def validatePremises
 def patternFvarNames (bound : List String) (pattern : Pattern) : List String :=
   pattern.freeFvarNames.filter fun name => !(bound.contains name)
 
-/-- Binder names introduced anywhere in a pattern. -/
+mutual
+
+/-- Binder names introduced anywhere in a pattern. The recursion is structural,
+through `patternBinderNamesList`, so the kernel evaluates it on a concrete
+pattern. -/
 def patternBinderNames : Pattern → List String
   | .bvar _ => []
   | .fvar _ => []
-  | .apply _ args => args.attach.flatMap (fun ⟨q, _⟩ => patternBinderNames q)
+  | .apply _ args => patternBinderNamesList args
   | .lambda b body =>
       (match b with | some n => [n] | none => []) ++ patternBinderNames body
   | .multiLambda _ bs body => bs ++ patternBinderNames body
   | .subst a b => patternBinderNames a ++ patternBinderNames b
-  | .collection _ elems _ =>
-      elems.attach.flatMap (fun ⟨q, _⟩ => patternBinderNames q)
+  | .collection _ elems _ => patternBinderNamesList elems
+termination_by structural pattern => pattern
+
+/-- Binder names introduced anywhere in a list of patterns, in order. -/
+def patternBinderNamesList : List Pattern → List String
+  | [] => []
+  | pattern :: patterns => patternBinderNames pattern ++ patternBinderNamesList patterns
+termination_by structural patterns => patterns
+
+end
+
+/-- The list form is the concatenation of the element forms. -/
+@[simp] theorem patternBinderNamesList_eq_flatMap :
+    ∀ patterns : List Pattern, patternBinderNamesList patterns = patterns.flatMap patternBinderNames
+  | [] => rfl
+  | pattern :: patterns =>
+      congrArg (patternBinderNames pattern ++ ·) (patternBinderNamesList_eq_flatMap patterns)
 
 def premisePatterns : Premise → List Pattern
   | .freshness fc => [fc.term]
   | .congruence l r => [l, r]
+  | .scopedStep step => [step.source, step.target]
   | .relationQuery _ args => args
   | .forAll _ _ p => premisePatterns p
+
+/-- Check each premise in its own local binder context. Quantified collection
+parameters are named schema variables and do not add de Bruijn binders. -/
+def premiseLocallyScoped : Premise → Bool
+  | .freshness fc => fc.term.isWellScoped
+  | .congruence source target =>
+      source.isWellScoped && target.isWellScoped
+  | .scopedStep step =>
+      step.source.isWellScopedAt step.binders.length &&
+        step.target.isWellScopedAt step.binders.length
+  | .relationQuery _ args => args.all Pattern.isWellScoped
+  | .forAll _ _ body => premiseLocallyScoped body
+
+/-- All explicit sorts contributed by scoped step premises, including those
+inside collection quantification. -/
+def premiseStepTypeExprs : Premise → List TypeExpr
+  | .freshness _ | .congruence _ _ | .relationQuery _ _ => []
+  | .scopedStep step => step.resultType :: step.binders
+  | .forAll _ _ body => premiseStepTypeExprs body
 
 /-- Free fvars in a premise, respecting the local parameter of `forAll`. -/
 def premiseFvarNames (bound : List String) : Premise → List String
   | .freshness fc => patternFvarNames bound fc.term
   | .congruence left right =>
       patternFvarNames bound left ++ patternFvarNames bound right
+  | .scopedStep step =>
+      patternFvarNames bound step.source ++ patternFvarNames bound step.target
   | .relationQuery _ args => args.flatMap (patternFvarNames bound)
   | .forAll _ param body => premiseFvarNames (param :: bound) body
 
@@ -1641,6 +1835,7 @@ target, and relation queries match their argument patterns against rows. -/
 def premiseProducedFvarNames (bound : List String) : Premise → List String
   | .freshness _ => []
   | .congruence _ target => patternFvarNames bound target
+  | .scopedStep step => patternFvarNames bound step.target
   | .relationQuery _ args => args.flatMap (patternFvarNames bound)
   | .forAll _ _ _ => []
 
@@ -1648,28 +1843,28 @@ def premiseForAllParams : Premise → List String
   | .forAll _ param p => param :: premiseForAllParams p
   | _ => []
 
-/-- Anti-wildcard checks on one rule-shaped item (rewrite or equation):
-(f) a free pattern variable sharing a name with ANY declared constructor label
-    is a silent wildcard / arity misuse / typo — error;
-(b) a binder or forAll-param named like a declared label is ambiguous
-    authorship — error;
-(d) a typeContext name colliding with a declared label — error;
-(dangling) a right-hand-side variable bound neither on the left nor by an
-    output-capable premise position leaks into outputs as a free atom — error. -/
+/-- A rule variable and a constructor may share a spelling when the
+variable is declared in the telescope and used as a variable. An
+unresolved wildcard and an unused shadowing declaration remain errors.
+A declaration supplies a sort. Only matching the left side or a premise
+can supply a value to the right side. -/
 def validateRulePatterns
     (ctx : String) (knownConstructors : List String)
     (typeContext : List (String × TypeExpr)) (premises : List Premise)
     (left right : Pattern) : List ValidationError :=
   let premPats := premises.flatMap premisePatterns
   let scopeErrors :=
-    if ([left, right] ++ premPats).all Pattern.isWellScoped then
+    if left.isWellScoped && right.isWellScoped &&
+        premises.all premiseLocallyScoped then
       []
     else
       [mkValidationError ctx "rule contains an out-of-scope de Bruijn index"]
+  let usedNames := (patternFvarNames [] left ++ patternFvarNames [] right ++
+    premises.flatMap (premiseFvarNames [])).eraseDups
+  let declared := typeContext.map Prod.fst
   let labelCollisions :=
-    ((patternFvarNames [] left ++ patternFvarNames [] right ++
-        premises.flatMap (premiseFvarNames [])).eraseDups).flatMap fun n =>
-      if knownConstructors.contains n then
+    usedNames.flatMap fun n =>
+      if knownConstructors.contains n && !declared.contains n then
         [mkValidationError ctx
           s!"pattern variable `{n}` collides with declared constructor label `{n}` (silent wildcard)"]
       else []
@@ -1683,19 +1878,55 @@ def validateRulePatterns
       else []
   let ctxCollisions :=
     typeContext.filterMap fun (n, _) =>
-      if knownConstructors.contains n then
+      if knownConstructors.contains n && !usedNames.contains n then
         some (mkValidationError ctx
-          s!"typeContext declares `{n}` which is also a constructor label")
+          s!"unused variable `{n}` shadows a constructor label")
       else none
   let boundByLeftOrPremises :=
     patternFvarNames [] left ++ premises.flatMap (premiseProducedFvarNames [])
   let dangling :=
     ((patternFvarNames [] right).eraseDups).flatMap fun n =>
-      if boundByLeftOrPremises.contains n || knownConstructors.contains n then []
+      if boundByLeftOrPremises.contains n then []
       else
         [mkValidationError ctx
           s!"right-hand side variable `{n}` is bound neither on the left nor by a premise"]
   scopeErrors ++ labelCollisions ++ binderCollisions ++ ctxCollisions ++ dangling
+
+/-- Where a constructor and a variable share a spelling, successful
+validation pairs a variable use with a declaration in either direction. -/
+theorem variable_iff_declared {ctx : String} {labels : List String}
+    {types : List (String × TypeExpr)} {premises : List Premise} {left right : Pattern}
+    (valid : validateRulePatterns ctx labels types premises left right = [])
+    {x : String} (label : x ∈ labels) :
+    x ∈ (patternFvarNames [] left ++ patternFvarNames [] right ++
+      premises.flatMap (premiseFvarNames [])).eraseDups ↔ x ∈ types.map Prod.fst := by
+  simp only [validateRulePatterns, List.append_eq_nil_iff] at valid
+  constructor
+  · intro used
+    by_contra undeclared
+    have issue := List.flatMap_eq_nil_iff.mp valid.1.1.1.2 x used
+    rw [List.contains_iff_mem.mpr label,
+      Bool.eq_false_iff.mpr (mt List.contains_iff_mem.mp undeclared)] at issue
+    contradiction
+  · intro declared
+    obtain ⟨entry,member,rfl⟩ := List.mem_map.mp declared
+    by_contra unused
+    have issue := List.filterMap_eq_nil_iff.mp valid.1.2 entry member
+    rw [List.contains_iff_mem.mpr label,
+      Bool.eq_false_iff.mpr (mt List.contains_iff_mem.mp unused)] at issue
+    contradiction
+
+/-- A type annotation cannot supply a missing result. -/
+theorem right_supplied {ctx : String} {labels : List String}
+    {types : List (String × TypeExpr)} {premises : List Premise} {left right : Pattern}
+    (valid : validateRulePatterns ctx labels types premises left right = [])
+    {x : String} (used : x ∈ patternFvarNames [] right) :
+    x ∈ patternFvarNames [] left ++ premises.flatMap (premiseProducedFvarNames []) := by
+  simp only [validateRulePatterns, List.append_eq_nil_iff] at valid
+  have check := List.flatMap_eq_nil_iff.mp valid.2 x (List.mem_eraseDups.mpr used)
+  by_contra absent
+  rw [Bool.eq_false_iff.mpr (mt List.contains_iff_mem.mp absent)] at check
+  contradiction
 
 /-- Validation errors contributed by one bidirectional equation schema.
 
@@ -1710,6 +1941,8 @@ def validateEquation (lang : LanguageDef) (equation : Equation) :
   let ctx := s!"equation {equation.name}"
   let ctxTypeErrs := equation.typeContext.flatMap fun (_, type) =>
     validateTypeExpr knownTypes ctx type
+  let premiseTypeErrs := (equation.premises.flatMap premiseStepTypeExprs).flatMap
+    (validateTypeExpr knownTypes (ctx ++ " premise"))
   let lhsCtorErrs :=
     validatePatternConstructors (ctx ++ " lhs") lang.terms equation.left
   let rhsCtorErrs :=
@@ -1719,7 +1952,7 @@ def validateEquation (lang : LanguageDef) (equation : Equation) :
   let wildcardErrs :=
     validateRulePatterns ctx knownConstructors equation.typeContext
       equation.premises equation.left equation.right
-  ctxTypeErrs ++ lhsCtorErrs ++ rhsCtorErrs ++
+  ctxTypeErrs ++ premiseTypeErrs ++ lhsCtorErrs ++ rhsCtorErrs ++
     premiseCtorErrs ++ wildcardErrs
 
 /-- Validation errors contributed by one rewrite rule in a language.  This is
@@ -1732,6 +1965,8 @@ def validateRewrite (lang : LanguageDef) (rewrite : RewriteRule) :
   let ctx := s!"rewrite {rewrite.name}"
   let ctxTypeErrs := rewrite.typeContext.flatMap fun (_, type) =>
     validateTypeExpr knownTypes ctx type
+  let premiseTypeErrs := (rewrite.premises.flatMap premiseStepTypeExprs).flatMap
+    (validateTypeExpr knownTypes (ctx ++ " premise"))
   let lhsCtorErrs :=
     validatePatternConstructors (ctx ++ " lhs") lang.terms rewrite.left
   let rhsCtorErrs :=
@@ -1741,10 +1976,10 @@ def validateRewrite (lang : LanguageDef) (rewrite : RewriteRule) :
   let wildcardErrs :=
     validateRulePatterns ctx knownConstructors rewrite.typeContext
       rewrite.premises rewrite.left rewrite.right
-  ctxTypeErrs ++ lhsCtorErrs ++ rhsCtorErrs ++
+  ctxTypeErrs ++ premiseTypeErrs ++ lhsCtorErrs ++ rhsCtorErrs ++
     premiseCtorErrs ++ wildcardErrs
 
-private def reflectiveConstructorErrors
+def reflectiveConstructorErrors
     (lang : LanguageDef) (context role constructor resultSort argumentSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
@@ -1762,7 +1997,7 @@ private def reflectiveConstructorErrors
           s!"{role} constructor `{constructor}` must have one simple `{argumentSort}` parameter"]
   | _ => [mkValidationError context s!"ambiguous {role} constructor `{constructor}`"]
 
-private def reflectiveUnitErrors
+def reflectiveUnitErrors
     (lang : LanguageDef) (context constructor processSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
@@ -1776,7 +2011,7 @@ private def reflectiveUnitErrors
           s!"parallel unit constructor `{constructor}` returns `{term.category}`, expected `{processSort}`"])
   | _ => [mkValidationError context s!"ambiguous parallel unit constructor `{constructor}`"]
 
-private def reflectiveOutputErrors
+def reflectiveOutputErrors
     (lang : LanguageDef) (context constructor processSort nameSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
@@ -1797,7 +2032,7 @@ private def reflectiveOutputErrors
           s!"output constructor `{constructor}` must have simple `{nameSort}`, `{processSort}` parameters"])
   | _ => [mkValidationError context s!"ambiguous output constructor `{constructor}`"]
 
-private def reflectiveInputErrors
+def reflectiveInputErrors
     (lang : LanguageDef) (context constructor processSort nameSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
@@ -1822,7 +2057,7 @@ private def reflectiveInputErrors
           s!"input constructor `{constructor}` must have a simple `{nameSort}` channel and `{nameSort} -> {processSort}` abstraction"])
   | _ => [mkValidationError context s!"ambiguous input constructor `{constructor}`"]
 
-private def isQuoteDropEquation
+def isQuoteDropEquation
     (declaration : ReflectivePresentationDecl) (equation : Equation) : Bool :=
   let forward :=
     match equation.left, equation.right with
@@ -1838,6 +2073,19 @@ private def isQuoteDropEquation
     | _, _ => false
   forward || reverse
 
+/-- A closure view's context constructor must lie outside the signature: a body
+that already contains `κ(v)` would otherwise share its closure with a body that
+mentions the eliminated binder, while their apply views differ. -/
+def reflectiveScopeErrors (lang : LanguageDef) (context : String) (scope : QuoteScope) :
+    List ValidationError :=
+  match scope.contextConstructor? with
+  | some constructor =>
+      if lang.terms.any (fun term => term.label == constructor) then
+        [mkValidationError context
+          s!"closure context constructor `{constructor}` must lie outside the signature"]
+      else []
+  | none => []
+
 /-- Cross-reference and signature checks for one authored reflective
 presentation.  These checks make the declaration data fail closed before an
 engine may interpret it. -/
@@ -1850,8 +2098,8 @@ def validateReflectivePresentation
       [mkValidationError context s!"unknown process sort `{declaration.processSort}`"]) ++
     (if declaration.nameSort ∈ lang.typeNames then [] else
       [mkValidationError context s!"unknown name sort `{declaration.nameSort}`"]) ++
-    (if declaration.processSort == declaration.nameSort then
-      [mkValidationError context "process and name sorts must be distinct"] else [])
+    (if declaration.quoteConstructor == declaration.dropConstructor then
+      [mkValidationError context "quote and drop constructors must be distinct"] else [])
   let quoteErrors := reflectiveConstructorErrors lang context "quote"
     declaration.quoteConstructor declaration.nameSort declaration.processSort
   let dropErrors := reflectiveConstructorErrors lang context "drop"
@@ -1869,12 +2117,14 @@ def validateReflectivePresentation
             s!"equation `{declaration.quoteDropEquation}` does not have the declared quote-drop shape"]
     | _ => [mkValidationError context
         s!"ambiguous quote-drop equation `{declaration.quoteDropEquation}`"]
-  sortErrors ++ quoteErrors ++ dropErrors ++ unitErrors ++ equationErrors
+  let scopeErrors := reflectiveScopeErrors lang context declaration.quoteScope
+  sortErrors ++ quoteErrors ++ dropErrors ++ unitErrors ++ equationErrors ++ scopeErrors
 
-/-- A reflective presentation passes the exact validator when its two sorts
-are distinct and present, its quote/drop/unit constructors are uniquely
-resolved with the declared profiles, and its named equation is uniquely
-resolved with the declared quote-drop shape.  This exposes the mathematical
+/-- A reflective presentation passes the exact validator when its sorts are
+present, its quote and drop labels differ, its quote/drop/unit constructors are uniquely
+resolved with the declared profiles, its named equation is uniquely
+resolved with the declared quote-drop shape, and a closure view's context
+constructor lies outside the signature.  This exposes the mathematical
 validation obligations without exposing the validator's private scan helpers. -/
 theorem validateReflectivePresentation_eq_nil_of_unique
     (lang : LanguageDef) (declaration : ReflectivePresentationDecl)
@@ -1882,7 +2132,7 @@ theorem validateReflectivePresentation_eq_nil_of_unique
     (quoteParameter dropParameter equationVariable : String)
     (processSort : declaration.processSort ∈ lang.typeNames)
     (nameSort : declaration.nameSort ∈ lang.typeNames)
-    (sortsDistinct : declaration.processSort ≠ declaration.nameSort)
+    (quoteDropDistinct : declaration.quoteConstructor ≠ declaration.dropConstructor)
     (quoteUnique :
       lang.terms.filter (fun term => term.label == declaration.quoteConstructor) =
         [quote])
@@ -1911,17 +2161,25 @@ theorem validateReflectivePresentation_eq_nil_of_unique
         equation.right = .fvar equationVariable) ∨
       (equation.right = .apply declaration.quoteConstructor
           [.apply declaration.dropConstructor [.fvar equationVariable]] ∧
-        equation.left = .fvar equationVariable)) :
+        equation.left = .fvar equationVariable))
+    (contextFresh : ∀ constructor, declaration.quoteScope.contextConstructor? = some constructor →
+      lang.terms.any (fun term => term.label == constructor) = false) :
     lang.validateReflectivePresentation declaration = [] := by
+  have scopeErrors : reflectiveScopeErrors lang s!"reflective presentation {declaration.name}"
+      declaration.quoteScope = [] := by
+    unfold reflectiveScopeErrors
+    cases found : declaration.quoteScope.contextConstructor? with
+    | none => rfl
+    | some constructor => simp [contextFresh constructor found]
   rcases equationShape with forward | reverse
-  · simp [validateReflectivePresentation, reflectiveConstructorErrors,
+  · simp [validateReflectivePresentation, reflectiveConstructorErrors, scopeErrors,
       reflectiveUnitErrors, isQuoteDropEquation, processSort, nameSort,
-      sortsDistinct, quoteUnique, quoteCategory, quoteParameters, dropUnique,
+      quoteDropDistinct, quoteUnique, quoteCategory, quoteParameters, dropUnique,
       dropCategory, dropParameters, unitUnique, unitCategory, unitParameters,
       equationUnique, forward.1, forward.2]
-  · simp [validateReflectivePresentation, reflectiveConstructorErrors,
+  · simp [validateReflectivePresentation, reflectiveConstructorErrors, scopeErrors,
       reflectiveUnitErrors, isQuoteDropEquation, processSort, nameSort,
-      sortsDistinct, quoteUnique, quoteCategory, quoteParameters, dropUnique,
+      quoteDropDistinct, quoteUnique, quoteCategory, quoteParameters, dropUnique,
       dropCategory, dropParameters, unitUnique, unitCategory, unitParameters,
       equationUnique, reverse.1, reverse.2]
 
@@ -1939,7 +2197,7 @@ theorem filter_terms_by_label_eq_singleton
       rcases labelsNodup with ⟨headFresh, tailNodup⟩
       rcases List.mem_cons.mp membership with equality | tailMembership
       · subst head
-        simp only [List.filter_cons, beq_self_eq_true, if_true]
+        simp only [List.filter_cons, beq_self_eq_true, ite_true]
         have tailFilter :
             tail.filter (fun candidate => candidate.label == term.label) = [] := by
           apply List.filter_eq_nil_iff.mpr
@@ -1974,7 +2232,7 @@ theorem filter_equations_by_name_eq_singleton
       rcases namesNodup with ⟨headFresh, tailNodup⟩
       rcases List.mem_cons.mp membership with equality | tailMembership
       · subst head
-        simp only [List.filter_cons, beq_self_eq_true, if_true]
+        simp only [List.filter_cons, beq_self_eq_true, ite_true]
         have tailFilter :
             tail.filter (fun candidate => candidate.name == equation.name) =
               [] := by
@@ -2012,7 +2270,7 @@ theorem filter_by_string_key_eq_singleton
       rcases keysNodup with ⟨headFresh, tailNodup⟩
       rcases List.mem_cons.mp membership with equality | tailMembership
       · subst head
-        simp only [List.filter_cons, beq_self_eq_true, if_true]
+        simp only [List.filter_cons, beq_self_eq_true, ite_true]
         have tailFilter :
             tail.filter (fun candidate => key candidate == key declaration) =
               [] := by
@@ -2075,7 +2333,7 @@ structure ReflectivePresentationWitness (lang : LanguageDef)
   dropParameter : String
   processSort : declaration.processSort ∈ lang.typeNames
   nameSort : declaration.nameSort ∈ lang.typeNames
-  sortsDistinct : declaration.processSort ≠ declaration.nameSort
+  quoteDropDistinct : declaration.quoteConstructor ≠ declaration.dropConstructor
   quoteUnique :
     lang.terms.filter (fun term => term.label == declaration.quoteConstructor) =
       [quote]
@@ -2099,6 +2357,26 @@ structure ReflectivePresentationWitness (lang : LanguageDef)
         (fun candidate => candidate.name == declaration.quoteDropEquation) =
       [equation]
   equationShape : QuoteDropShape declaration equation
+  contextFresh : ∀ constructor, declaration.quoteScope.contextConstructor? = some constructor →
+    lang.terms.any (fun term => term.label == constructor) = false
+
+private theorem reflectiveScopeErrors_eq_nil_iff (lang : LanguageDef) (context : String)
+    (scope : QuoteScope) :
+    reflectiveScopeErrors lang context scope = [] ↔
+      ∀ constructor, scope.contextConstructor? = some constructor →
+        lang.terms.any (fun term => term.label == constructor) = false := by
+  unfold reflectiveScopeErrors
+  cases found : scope.contextConstructor? with
+  | none => simp
+  | some constructor =>
+      cases present : lang.terms.any (fun term => term.label == constructor) with
+      | true =>
+          exact ⟨fun clean => by simp [present] at clean, fun fresh => by
+            have absent := fresh constructor rfl
+            rw [present] at absent
+            cases absent⟩
+      | false =>
+          exact ⟨fun _ other same => by cases same; exact present, fun _ => by simp [present]⟩
 
 /-- The explicit witness is sufficient for the exact existing validator. -/
 theorem ReflectivePresentationWitness.validate
@@ -2107,9 +2385,11 @@ theorem ReflectivePresentationWitness.validate
     lang.validateReflectivePresentation declaration = [] := by
   have equationShape := witness.equationShape
   unfold QuoteDropShape at equationShape
-  simp [validateReflectivePresentation, reflectiveConstructorErrors,
+  have scopeErrors := (reflectiveScopeErrors_eq_nil_iff lang
+    s!"reflective presentation {declaration.name}" declaration.quoteScope).mpr witness.contextFresh
+  simp [validateReflectivePresentation, reflectiveConstructorErrors, scopeErrors,
     reflectiveUnitErrors, witness.processSort, witness.nameSort,
-    witness.sortsDistinct, witness.quoteUnique, witness.quoteCategory,
+    witness.quoteDropDistinct, witness.quoteUnique, witness.quoteCategory,
     witness.quoteParameters, witness.dropUnique, witness.dropCategory,
     witness.dropParameters, witness.unitUnique, witness.unitCategory,
     witness.unitParameters, witness.equationUnique, equationShape]
@@ -2245,21 +2525,22 @@ theorem reflectivePresentationWitness_of_validate_eq_nil
         (if declaration.nameSort ∈ lang.typeNames then [] else
           [mkValidationError s!"reflective presentation {declaration.name}"
             s!"unknown name sort `{declaration.nameSort}`"]) ++
-        (if declaration.processSort == declaration.nameSort then
+        (if declaration.quoteConstructor == declaration.dropConstructor then
           [mkValidationError s!"reflective presentation {declaration.name}"
-            "process and name sorts must be distinct"] else [])) = [] := by
+            "quote and drop constructors must be distinct"] else [])) = [] := by
     aesop
-  have quoteClean := clean.1.1.1.2
-  have dropClean := clean.1.1.2
-  have unitClean := clean.1.2
-  have equationClean := clean.2
+  have quoteClean := clean.1.1.1.1.2
+  have dropClean := clean.1.1.1.2
+  have unitClean := clean.1.1.2
+  have equationClean := clean.1.2
+  have contextFresh := (reflectiveScopeErrors_eq_nil_iff _ _ _).mp clean.2
   have processSort : declaration.processSort ∈ lang.typeNames := by
     by_contra absent
     simp [absent] at sortClean
   have nameSort : declaration.nameSort ∈ lang.typeNames := by
     by_contra absent
     simp [absent] at sortClean
-  have sortsDistinct : declaration.processSort ≠ declaration.nameSort := by
+  have quoteDropDistinct : declaration.quoteConstructor ≠ declaration.dropConstructor := by
     intro equality
     simp [equality] at sortClean
   rcases reflectiveConstructorWitness_of_errors_eq_nil _ _ "quote" _ _ _
@@ -2282,7 +2563,7 @@ theorem reflectivePresentationWitness_of_validate_eq_nil
     dropParameter := dropParameter
     processSort := processSort
     nameSort := nameSort
-    sortsDistinct := sortsDistinct
+    quoteDropDistinct := quoteDropDistinct
     quoteUnique := quoteUnique
     quoteCategory := quoteCategory
     quoteParameters := quoteParameters
@@ -2293,9 +2574,10 @@ theorem reflectivePresentationWitness_of_validate_eq_nil
     unitCategory := unitCategory
     unitParameters := unitParameters
     equationUnique := equationUnique
-    equationShape := equationShape }⟩
+    equationShape := equationShape
+    contextFresh := contextFresh }⟩
 
-private def reflectivePresentationReferenceErrors
+def reflectivePresentationReferenceErrors
     (presentations : List ReflectivePresentationDecl)
     (context role presentationName : String) :
     List ValidationError :=
@@ -2716,14 +2998,6 @@ theorem validate_eq_nil_of_constructorAndRewrites
         exact validateSyntaxPattern_termParameters _ _
   · exact hrewriteValid
 
-/-- Decide whether a first-order concrete-syntax item uses only literal
-presentation data or a declared constructor parameter. -/
-def concreteSyntaxItemAllowed (boundNames : List String) : SyntaxItem → Bool
-  | .terminal _ => true
-  | .nonTerminal name => boundNames.contains name
-  | .separator _ | .delimiter _ _ => true
-  | .op _ => false
-
 /-- Executable certificate that every constructor's first-order concrete
 syntax refers only to its own declared parameters. -/
 def concreteSyntaxRowsValid (lang : LanguageDef) : Bool :=
@@ -2810,17 +3084,17 @@ second gate checks whether premise execution can obtain every binding before
 it is consumed. Relation argument modes are supplied by the execution
 profile; they are not guessed from relation names. -/
 
-private structure FlowState where
+structure FlowState where
   termAvail : List String
 
-private def FlowState.addBindings (state : FlowState) (names : List String) : FlowState :=
+def FlowState.addBindings (state : FlowState) (names : List String) : FlowState :=
   let names := names.eraseDups
   { termAvail := (names ++ state.termAvail).eraseDups }
 
-private def missingNames (available required : List String) : List String :=
+def missingNames (available required : List String) : List String :=
   required.eraseDups.filter fun name => !(available.contains name)
 
-private def availabilityErrors
+def availabilityErrors
     (ctx role : String) (available required : List String) : List ValidationError :=
   (missingNames available required).map fun name =>
     mkValidationError ctx s!"{role} uses `{name}` before it is bound"
@@ -2829,7 +3103,7 @@ private def availabilityErrors
 Unused declared relations need no mode, but every supplied mode must name one
 unambiguous signature at the exact arity, and duplicate mode declarations fail
 closed. -/
-private def relationModeErrors
+def relationModeErrors
     (lang : LanguageDef) (modes : RelationModeTable)
     (signatures : List LogicRelationDecl := []) : List ValidationError :=
   let duplicateModeErrors :=
@@ -2848,7 +3122,7 @@ private def relationModeErrors
           s!"relation mode `{mode.relation}/{mode.args.length}` has an ambiguous signature"]
   duplicateModeErrors ++ signatureErrors
 
-private def checkPremiseFlow
+def checkPremiseFlow
     (modes : RelationModeTable) (ruleCtx : String) :
     List Premise → Nat → FlowState → FlowState × List ValidationError
   | [], _, state => (state, [])
@@ -2866,6 +3140,10 @@ private def checkPremiseFlow
             let sourceErrors := availabilityErrors ctx "congruence source"
               state.termAvail source.freeFvarNames
             (state.addBindings target.freeFvarNames, sourceErrors)
+        | .scopedStep step =>
+            let sourceErrors := availabilityErrors ctx "step source"
+              state.termAvail step.source.freeFvarNames
+            (state.addBindings step.target.freeFvarNames, sourceErrors)
         | .relationQuery relation args =>
             match modes.lookup? relation args.length with
             | none =>
@@ -2891,7 +3169,7 @@ private def checkPremiseFlow
         checkPremiseFlow modes ruleCtx rest (index + 1) nextState
       (finalState, hereErrors ++ laterErrors)
 
-private def directedRuleFlowErrors
+def directedRuleFlowErrors
     (modes : RelationModeTable) (ctx : String)
     (premises : List Premise) (left right : Pattern) : List ValidationError :=
   let leftFvars := left.freeFvarNames.eraseDups
@@ -2900,6 +3178,54 @@ private def directedRuleFlowErrors
   let (finalState, premiseErrors) := checkPremiseFlow modes ctx premises 0 initial
   premiseErrors ++ availabilityErrors ctx "right-hand side"
     finalState.termAvail right.freeFvarNames
+
+private theorem availabilityErrors_eq_nil_of_subset
+    (ctx role : String) (available required : List String)
+    (subset : ∀ name, name ∈ required → name ∈ available) :
+    availabilityErrors ctx role available required = [] := by
+  unfold availabilityErrors missingNames
+  apply List.map_eq_nil_iff.mpr
+  apply List.filter_eq_nil_iff.mpr
+  intro name member
+  have requiredMember := List.mem_eraseDups.mp member
+  simp [subset name requiredMember]
+
+/-- An input-only binary relation premise needs only the variables already
+present in the redex. It adds no output bindings, so the contractum must also
+use only redex variables. This is the local flow law for a declared guard. -/
+private theorem directedRuleFlowErrors_binaryInputGuard
+    (modes : RelationModeTable) (ctx relation : String)
+    (first second left right : Pattern)
+    (mode : modes.lookup? relation 2 = some [.input, .input])
+    (firstBound : ∀ name, name ∈ first.freeFvarNames →
+      name ∈ left.freeFvarNames)
+    (secondBound : ∀ name, name ∈ second.freeFvarNames →
+      name ∈ left.freeFvarNames)
+    (rightBound : ∀ name, name ∈ right.freeFvarNames →
+      name ∈ left.freeFvarNames) :
+    directedRuleFlowErrors modes ctx
+      [.relationQuery relation [first, second]] left right = [] := by
+  have firstAvailable : ∀ name, name ∈ first.freeFvarNames →
+      name ∈ left.freeFvarNames.eraseDups := by
+    intro name member
+    exact List.mem_eraseDups.mpr (firstBound name member)
+  have secondAvailable : ∀ name, name ∈ second.freeFvarNames →
+      name ∈ left.freeFvarNames.eraseDups := by
+    intro name member
+    exact List.mem_eraseDups.mpr (secondBound name member)
+  have rightAvailable : ∀ name, name ∈ right.freeFvarNames →
+      name ∈ left.freeFvarNames.eraseDups := by
+    intro name member
+    exact List.mem_eraseDups.mpr (rightBound name member)
+  simp [directedRuleFlowErrors, checkPremiseFlow, mode,
+    FlowState.addBindings]
+  constructor
+  · exact availabilityErrors_eq_nil_of_subset _ _ _ _ firstAvailable
+  constructor
+  · exact availabilityErrors_eq_nil_of_subset _ _ _ _ secondAvailable
+  · apply availabilityErrors_eq_nil_of_subset
+    intro name member
+    exact List.mem_eraseDups.mpr (rightAvailable name member)
 
 /-- Ordered binding-flow errors for a selected execution profile. Rewrites
 are checked left-to-right; equations are checked in both orientations. -/
@@ -2913,6 +3239,33 @@ def executionFlowErrors (lang : LanguageDef) (modes : RelationModeTable) :
       equation.premises equation.left equation.right ++
     directedRuleFlowErrors modes s!"equation {equation.name} (reverse)"
       equation.premises equation.right equation.left)
+
+/-- Adding a binary input-only guard preserves execution-flow admission when
+its arguments and contractum use only variables bound by the redex. The old
+equations and rules retain exactly their previous flow checks. -/
+theorem executionFlowErrors_append_binaryInputGuard
+    (lang : LanguageDef) (modes : RelationModeTable)
+    (rule : RewriteRule) (relation : String) (first second : Pattern)
+    (oldFlow : lang.executionFlowErrors modes = [])
+    (premises : rule.premises = [.relationQuery relation [first, second]])
+    (mode : modes.lookup? relation 2 = some [.input, .input])
+    (firstBound : ∀ name, name ∈ first.freeFvarNames →
+      name ∈ rule.left.freeFvarNames)
+    (secondBound : ∀ name, name ∈ second.freeFvarNames →
+      name ∈ rule.left.freeFvarNames)
+    (rightBound : ∀ name, name ∈ rule.right.freeFvarNames →
+      name ∈ rule.left.freeFvarNames) :
+    ({ lang with rewrites := lang.rewrites ++ [rule] }).executionFlowErrors
+      modes = [] := by
+  have guardFlow := directedRuleFlowErrors_binaryInputGuard modes
+    s!"rewrite {rule.name}" relation first second rule.left rule.right
+    mode firstBound secondBound rightBound
+  rw [← premises] at guardFlow
+  unfold executionFlowErrors at oldFlow ⊢
+  simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
+    List.append_nil]
+  rw [guardFlow]
+  simpa only [List.append_nil, List.append_assoc] using oldFlow
 
 /-- A premise-free rewrite presentation passes ordered-flow admission when
 every contractum variable already occurs in its redex.  This exposes the
@@ -3034,6 +3387,22 @@ def executionAdmissionErrors (lang : LanguageDef) (modes : RelationModeTable)
   lang.validate ++ relationModeErrors lang modes signatures ++
     lang.executionFlowErrors modes
 
+/-- A single declared execution mode is admitted when its name and arity
+agree with its unique declared relation signature and the structural and
+ordered-flow gates pass. -/
+theorem executionAdmissionErrors_eq_nil_of_single_mode
+    (lang : LanguageDef) (mode : RelationModeDecl)
+    (signature : LogicRelationDecl)
+    (name : mode.relation = signature.name)
+    (arity : mode.args.length = signature.argTypes.length)
+    (valid : lang.validate = [])
+    (flow : lang.executionFlowErrors [mode] = []) :
+    lang.executionAdmissionErrors [mode] [signature] = [] := by
+  unfold executionAdmissionErrors
+  rw [valid, flow]
+  simp [relationModeErrors, duplicateErrors, duplicateErrorsAux,
+    name, arity]
+
 /-- With no external relation modes, structural validity and ordered-flow
 validity are the complete admission obligations. -/
 theorem executionAdmissionErrors_eq_nil_of_emptyModes
@@ -3080,6 +3449,13 @@ def rhoReflectivePresentation : ReflectiveProcessSignature where
   parallelCollection := .hashBag
   parallelUnitConstructor := "PZero"
   quoteDropEquation := "QuoteDrop"
+  -- Closed: rho's binders do not reach into quotations; names inside a
+  -- quotation are global, as in the 2005 reflective higher-order calculus.
+  quoteScope := .closed
+
+/-- Rho's binders do not reach into quotations. -/
+@[simp] theorem rhoReflectivePresentation_quoteScope :
+    rhoReflectivePresentation.quoteScope = .closed := rfl
 
 /-- COMM's authored selection of rho's reflective matching and substitution
 presentation.  The two selections are explicit even when they coincide. -/
@@ -3135,7 +3511,11 @@ def rhoCalc : LanguageDef := {
     -- PPar . ps:HashBag(Proc) |- "{" ps.*sep("|") "}" : Proc
     { label := "PPar", category := "Proc",
       params := [.simple "ps" (TypeExpr.bag TypeExpr.proc)],
-      syntaxPattern := [.terminal "{", .nonTerminal "ps", .separator "|", .terminal "}"] },
+      syntaxPattern := [.terminal "{", .nonTerminal "ps", .separator "|", .terminal "}"],
+      -- Parallel composition is associative (nested bags flatten, a
+      -- singleton bag is its element) with unit `PZero`; commutativity and
+      -- multiplicity already follow from the bag tag.
+      algebra? := some { flatten := true, unit := some "PZero" } },
 
     -- POutput . n:Name, q:Proc |- n "!" "(" q ")" : Proc
     { label := "POutput", category := "Proc",
@@ -3187,6 +3567,7 @@ theorem rhoCalc_validate_eq_nil : rhoCalc.validate = [] := by
     LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
     LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
     LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
+    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
@@ -3224,6 +3605,18 @@ theorem rhoCalc_executionAdmissionErrors_eq_nil :
     LanguageDef.FlowState.addBindings, rhoCalc, rhoCommRewrite,
     rhoParCongRewrite, LanguageDef.duplicateErrors,
     LanguageDef.duplicateErrorsAux, Pattern.freeFvarNames]
+
+/-- The strict rho core has no relation-query premises, so its ordered-flow
+check passes under every supplied mode table. This lets independently
+declared guarded rules extend the same authored core. -/
+theorem rhoCalc_executionFlowErrors_any_modes
+    (modes : RelationModeTable) :
+    rhoCalc.executionFlowErrors modes = [] := by
+  simp [LanguageDef.executionFlowErrors,
+    LanguageDef.directedRuleFlowErrors, LanguageDef.checkPremiseFlow,
+    LanguageDef.availabilityErrors, LanguageDef.missingNames,
+    LanguageDef.FlowState.addBindings, rhoCalc, rhoCommRewrite,
+    rhoParCongRewrite, Pattern.freeFvarNames]
 
 /-! ## Nullary-constructor resolution in authored patterns
 
@@ -3271,6 +3664,10 @@ def Premise.resolveNullary (ls bound : List String) : Premise → Premise
       .freshness { fc with term := fc.term.resolveNullary ls bound }
   | .congruence l r =>
       .congruence (l.resolveNullary ls bound) (r.resolveNullary ls bound)
+  | .scopedStep step =>
+      .scopedStep { step with
+        source := step.source.resolveNullary ls bound
+        target := step.target.resolveNullary ls bound }
   | .relationQuery rel args =>
       .relationQuery rel (Pattern.resolveNullaryList ls bound args)
   | .forAll collection param p =>
@@ -3304,34 +3701,43 @@ def Premise.nullaryClean (ls bound : List String) : Premise → Bool
   | .freshness fc => fc.term.nullaryClean ls bound
   | .congruence left right =>
       left.nullaryClean ls bound && right.nullaryClean ls bound
+  | .scopedStep step =>
+      step.source.nullaryClean ls bound && step.target.nullaryClean ls bound
   | .relationQuery _ args => Pattern.nullaryCleanList ls bound args
   | .forAll _ param body => Premise.nullaryClean ls (param :: bound) body
 
+/-- Resolve nullary names outside the rule's declared metavariable scope. -/
 def RewriteRule.resolveNullary (ls : List String) (r : RewriteRule) : RewriteRule :=
+  let formals := r.typeContext.map Prod.fst
   { r with
-      premises := r.premises.map (Premise.resolveNullary ls [])
-      left := r.left.resolveNullary ls []
-      right := r.right.resolveNullary ls [] }
+      premises := r.premises.map (Premise.resolveNullary ls formals)
+      left := r.left.resolveNullary ls formals
+      right := r.right.resolveNullary ls formals }
 
 def RewriteRule.nullaryClean (ls : List String) (r : RewriteRule) : Bool :=
-  r.premises.all (Premise.nullaryClean ls []) &&
-    r.left.nullaryClean ls [] && r.right.nullaryClean ls []
+  let formals := r.typeContext.map Prod.fst
+  r.premises.all (Premise.nullaryClean ls formals) &&
+    r.left.nullaryClean ls formals && r.right.nullaryClean ls formals
 
 def Equation.resolveNullary (ls : List String) (e : Equation) : Equation :=
+  let formals := e.typeContext.map Prod.fst
   { e with
-      premises := e.premises.map (Premise.resolveNullary ls [])
-      left := e.left.resolveNullary ls []
-      right := e.right.resolveNullary ls [] }
+      premises := e.premises.map (Premise.resolveNullary ls formals)
+      left := e.left.resolveNullary ls formals
+      right := e.right.resolveNullary ls formals }
 
 def Equation.nullaryClean (ls : List String) (e : Equation) : Bool :=
-  e.premises.all (Premise.nullaryClean ls []) &&
-    e.left.nullaryClean ls [] && e.right.nullaryClean ls []
+  let formals := e.typeContext.map Prod.fst
+  e.premises.all (Premise.nullaryClean ls formals) &&
+    e.left.nullaryClean ls formals && e.right.nullaryClean ls formals
 
 namespace LanguageDef
 
-/-- Labels of declared zero-parameter constructors. -/
+/-- Zero-parameter labels available to bare identifiers. A quoted label
+in the operator namespace is always read as a constructor at its quoted
+site and cannot capture a variable spelled like its internal code. -/
 def nullaryLabels (lang : LanguageDef) : List String :=
-  lang.terms.filterMap (fun r => if r.params.isEmpty then some r.label else none)
+  lang.terms.filterMap (fun r => if r.params.isEmpty && Pattern.literalHead r.label == r.label then some r.label else none)
 
 /-- Worker with an explicit label set — indexed families sharing `terms`
 resolve with a FIXED set, so monotonicity lemmas survive resolution verbatim. -/
@@ -3381,15 +3787,98 @@ def LanguageDef.nullaryFvarCollisions (lang : LanguageDef) : List String :=
     | .multiLambda _ _ body => patNames bound body
     | .subst a b => patNames bound a ++ patNames bound b
     | .collection _ elems _ => elems.attach.flatMap (fun ⟨p, _⟩ => patNames bound p)
+    decreasing_by all_goals sizeOf_pattern_dec
   let rec premiseNames (bound : List String) : Premise → List String
     | .freshness fc => patNames bound fc.term
     | .congruence left right => patNames bound left ++ patNames bound right
+    | .scopedStep step => patNames bound step.source ++ patNames bound step.target
     | .relationQuery _ args => args.flatMap (patNames bound)
     | .forAll _ param body => premiseNames (param :: bound) body
   ((lang.rewrites.flatMap (fun r =>
-      r.premises.flatMap (premiseNames []) ++ patNames [] r.left ++ patNames [] r.right)) ++
+      let formals := r.typeContext.map Prod.fst
+      r.premises.flatMap (premiseNames formals) ++ patNames formals r.left ++ patNames formals r.right)) ++
     (lang.equations.flatMap (fun e =>
-      e.premises.flatMap (premiseNames []) ++ patNames [] e.left ++ patNames [] e.right))).eraseDups
+      let formals := e.typeContext.map Prod.fst
+      e.premises.flatMap (premiseNames formals) ++ patNames formals e.left ++ patNames formals e.right))).eraseDups
+
+mutual
+
+/-- Nullary resolution consults the scope only at known nullary names. -/
+theorem Pattern.resolveNullary_congr_scope (labels before after : List String)
+    (agree : ∀ n, labels.contains n = true → before.contains n = after.contains n) :
+    ∀ p : Pattern, p.resolveNullary labels before = p.resolveNullary labels after
+  | .bvar _ => rfl
+  | .fvar n => by
+    simp only [Pattern.resolveNullary]
+    cases h : labels.contains n
+    · rfl
+    · rw [agree n h]
+  | .apply op args => by
+    simp only [Pattern.resolveNullary, Pattern.resolveNullaryList_congr_scope labels before after agree args]
+  | .lambda name body => by
+    simp only [Pattern.resolveNullary, Pattern.resolveNullary_congr_scope labels before after agree body]
+  | .multiLambda arity names body => by
+    simp only [Pattern.resolveNullary, Pattern.resolveNullary_congr_scope labels before after agree body]
+  | .subst body replacement => by
+    simp only [Pattern.resolveNullary, Pattern.resolveNullary_congr_scope labels before after agree body,
+      Pattern.resolveNullary_congr_scope labels before after agree replacement]
+  | .collection kind elements rest => by
+    simp only [Pattern.resolveNullary, Pattern.resolveNullaryList_congr_scope labels before after agree elements]
+termination_by p => sizeOf p
+decreasing_by all_goals sizeOf_pattern_dec
+
+theorem Pattern.resolveNullaryList_congr_scope (labels before after : List String)
+    (agree : ∀ n, labels.contains n = true → before.contains n = after.contains n) :
+    ∀ ps : List Pattern, Pattern.resolveNullaryList labels before ps = Pattern.resolveNullaryList labels after ps
+  | [] => rfl
+  | p :: ps => by
+    simp only [Pattern.resolveNullaryList, Pattern.resolveNullary_congr_scope labels before after agree p,
+      Pattern.resolveNullaryList_congr_scope labels before after agree ps]
+termination_by ps => sizeOf ps
+decreasing_by all_goals sizeOf_pattern_dec
+
+end
+
+theorem Premise.resolveNullary_congr_scope (labels : List String) (p : Premise) :
+    ∀ before after : List String,
+      (∀ n, labels.contains n = true → before.contains n = after.contains n) →
+        p.resolveNullary labels before = p.resolveNullary labels after := by
+  induction p with
+  | freshness fc =>
+    intro before after agree
+    simp only [Premise.resolveNullary, Pattern.resolveNullary_congr_scope _ _ _ agree]
+  | congruence left right =>
+    intro before after agree
+    simp only [Premise.resolveNullary, Pattern.resolveNullary_congr_scope _ _ _ agree]
+  | scopedStep step =>
+    intro before after agree
+    simp only [Premise.resolveNullary, Pattern.resolveNullary_congr_scope _ _ _ agree]
+  | relationQuery relation arguments =>
+    intro before after agree
+    simp only [Premise.resolveNullary, Pattern.resolveNullaryList_congr_scope _ _ _ agree]
+  | forAll collection parameter body ih =>
+    intro before after agree
+    simp only [Premise.resolveNullary]
+    rw [ih (parameter :: before) (parameter :: after)]
+    intro n declared
+    simp only [List.contains_cons, agree n declared]
+
+private theorem agrees_of_outside_nullary_labels {labels scope : List String} {x : String}
+    (outside : x ∉ labels) : ∀ n, labels.contains n = true →
+    (scope ++ [x]).contains n = scope.contains n := by
+  intro n declared
+  have different : n ≠ x := fun same => outside (same ▸ List.contains_iff_mem.mp declared)
+  simp [different]
+
+theorem Pattern.resolveNullary_append_of_fresh (labels scope : List String) (x : String)
+    (outside : x ∉ labels) (p : Pattern) :
+    p.resolveNullary labels (scope ++ [x]) = p.resolveNullary labels scope :=
+  p.resolveNullary_congr_scope labels _ _ (agrees_of_outside_nullary_labels outside)
+
+theorem Premise.resolveNullary_append_of_fresh (labels scope : List String) (x : String)
+    (outside : x ∉ labels) (p : Premise) :
+    p.resolveNullary labels (scope ++ [x]) = p.resolveNullary labels scope :=
+  p.resolveNullary_congr_scope labels _ _ (agrees_of_outside_nullary_labels outside)
 
 mutual
 
@@ -3400,8 +3889,8 @@ theorem Pattern.resolveNullary_idem (ls bound : List String) (p : Pattern) :
   | bvar k => rfl
   | fvar n =>
       by_cases h : ls.contains n && !(bound.contains n)
-      · simp only [Pattern.resolveNullary, if_pos h, Pattern.resolveNullaryList]
-      · simp only [Pattern.resolveNullary, if_neg h]
+      · simp only [Pattern.resolveNullary, ite_eq_left h, Pattern.resolveNullaryList]
+      · simp only [Pattern.resolveNullary, ite_eq_right h]
   | apply c args =>
       simp [Pattern.resolveNullary, Pattern.resolveNullaryList_idem ls bound args]
   | lambda b body =>
@@ -3491,6 +3980,13 @@ theorem Premise.resolveNullary_eq_self_of_clean
       simp [Premise.resolveNullary,
         Pattern.resolveNullary_eq_self_of_clean ls bound left hclean.1,
         Pattern.resolveNullary_eq_self_of_clean ls bound right hclean.2]
+  | scopedStep step =>
+      simp only [Premise.nullaryClean, Bool.and_eq_true] at hclean
+      cases step with
+      | mk binders resultType source target =>
+          simp [Premise.resolveNullary,
+            Pattern.resolveNullary_eq_self_of_clean ls bound source hclean.1,
+            Pattern.resolveNullary_eq_self_of_clean ls bound target hclean.2]
   | relationQuery relation args =>
       simp only [Premise.nullaryClean] at hclean
       simp [Premise.resolveNullary,
@@ -3518,10 +4014,10 @@ theorem RewriteRule.resolveNullary_eq_self_of_clean
   | mk name typeContext premises left right =>
       simp only [RewriteRule.nullaryClean, Bool.and_eq_true] at hclean
       have hpremises := Premise.resolveNullary_map_eq_self_of_all_clean
-        ls [] premises hclean.1.1
+        ls (typeContext.map Prod.fst) premises hclean.1.1
       simp [RewriteRule.resolveNullary, hpremises,
-        Pattern.resolveNullary_eq_self_of_clean ls [] left hclean.1.2,
-        Pattern.resolveNullary_eq_self_of_clean ls [] right hclean.2]
+        Pattern.resolveNullary_eq_self_of_clean ls (typeContext.map Prod.fst) left hclean.1.2,
+        Pattern.resolveNullary_eq_self_of_clean ls (typeContext.map Prod.fst) right hclean.2]
 
 theorem Equation.resolveNullary_eq_self_of_clean
     (ls : List String) (equation : Equation)
@@ -3531,10 +4027,10 @@ theorem Equation.resolveNullary_eq_self_of_clean
   | mk name typeContext premises left right =>
       simp only [Equation.nullaryClean, Bool.and_eq_true] at hclean
       have hpremises := Premise.resolveNullary_map_eq_self_of_all_clean
-        ls [] premises hclean.1.1
+        ls (typeContext.map Prod.fst) premises hclean.1.1
       simp [Equation.resolveNullary, hpremises,
-        Pattern.resolveNullary_eq_self_of_clean ls [] left hclean.1.2,
-        Pattern.resolveNullary_eq_self_of_clean ls [] right hclean.2]
+        Pattern.resolveNullary_eq_self_of_clean ls (typeContext.map Prod.fst) left hclean.1.2,
+        Pattern.resolveNullary_eq_self_of_clean ls (typeContext.map Prod.fst) right hclean.2]
 
 private theorem RewriteRule.resolveNullary_map_eq_self_of_all_clean
     (ls : List String) (rules : List RewriteRule)
@@ -3574,6 +4070,10 @@ theorem Premise.resolveNullary_idem (ls bound : List String) (premise : Premise)
       simp [Premise.resolveNullary, Pattern.resolveNullary_idem]
   | congruence left right =>
       simp [Premise.resolveNullary, Pattern.resolveNullary_idem]
+  | scopedStep step =>
+      cases step with
+      | mk binders resultType source target =>
+          simp [Premise.resolveNullary, Pattern.resolveNullary_idem]
   | relationQuery relation args =>
       simp [Premise.resolveNullary, Pattern.resolveNullaryList_idem]
   | forAll collection param body ih =>
@@ -3689,58 +4189,76 @@ private def wildToy (rw : RewriteRule) : LanguageDef :=
     rewrites := [rw] }
 
 -- (f) free pattern variable colliding with an arity-1 label F = silent wildcard
-#guard decide ((wildToy (RewriteRule.mk "r" [] []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" [] []
     (.apply "K" []) (.fvar "F"))).validate ≠ [])
 -- unknown nullary applications are not implicitly accepted as data
-#guard decide ((wildToy (RewriteRule.mk "r" [] []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" [] []
     (.apply "Ghost" []) (.apply "K" []))).validate ≠ [])
 -- declared constructors must be used at their exact grammar arity
-#guard decide ((wildToy (RewriteRule.mk "r" [] []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" [] []
     (.apply "F" []) (.apply "K" []))).validate ≠ [])
 -- locally nameless schemas cannot contain an out-of-scope de Bruijn index
-#guard decide ((wildToy (RewriteRule.mk "r" [] []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" [] []
     (.bvar 0) (.apply "K" []))).validate ≠ [])
 -- constructor validation traverses premise patterns as well as endpoints
-#guard decide ((wildToy (RewriteRule.mk "r" []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" []
     [.freshness { varName := "x", term := .apply "Ghost" [] }]
     (.apply "F" [.fvar "x"]) (.fvar "x"))).validate ≠ [])
-#guard decide ((wildToy (RewriteRule.mk "r" []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" []
     [.congruence (.apply "F" []) (.fvar "x")]
     (.apply "K" []) (.fvar "x"))).validate ≠ [])
 -- (b) binder shadowing a declared label
-#guard decide ((wildToy (RewriteRule.mk "r" [] []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" [] []
     (.lambda (some "K") (.bvar 0)) (.apply "K" []))).validate ≠ [])
 -- (b-forAll) the second field is the scoped parameter and must be checked
-#guard decide ((wildToy (RewriteRule.mk "r" []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" []
     [.forAll "items" "K" (.congruence (.fvar "K") (.fvar "K"))]
     (.apply "K" []) (.apply "K" []))).validate ≠ [])
--- (d) typeContext colliding with a declared label
-#guard decide ((wildToy (RewriteRule.mk "r" [("K", .base "T")] []
+-- A typed occurrence of K is a variable, even beside the constructor K.
+private def namedArgument (x : String) : RewriteRule :=
+  ⟨"arg", [(x,.base "T")], [], .apply "F" [.fvar x], .apply "K" [], none⟩
+
+#guard (wildToy (namedArgument "K")).validate.isEmpty
+#guard (wildToy (namedArgument "K")).validate == (wildToy (namedArgument "x")).validate
+#guard (namedArgument "K").resolveNullary ["K"] == namedArgument "K"
+#guard !(wildToy {namedArgument "K" with typeContext := []}).validate.isEmpty
+-- A type declaration alone cannot bind a value on the right.
+#guard !(wildToy (RewriteRule.mk (bindings := none) "r" [("K",.base "T")] []
+    (.apply "K" []) (.fvar "K"))).validate.isEmpty
+private def shadowedBool (x : String) :=
+  LanguageDef.validateRulePatterns "arg" ["b1"] [(x,.base "Bool")] []
+    (.fvar x) (.apply "b1" [])
+
+#guard (shadowedBool "b1").isEmpty
+#guard shadowedBool "b1" == shadowedBool "b2"
+
+-- The declaration shadows a label without any variable occurrence.
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" [("K", .base "T")] []
     (.apply "K" []) (.apply "K" []))).validate ≠ [])
 -- (dangling) RHS variable bound nowhere
-#guard decide ((wildToy (RewriteRule.mk "r" [] []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" [] []
     (.apply "K" []) (.fvar "ghost"))).validate ≠ [])
 -- freshness checks do not manufacture bindings for variables in their terms
-#guard decide ((wildToy (RewriteRule.mk "r" []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" []
     [.freshness { varName := "v", term := .fvar "ghost" }]
     (.apply "K" []) (.fvar "ghost"))).validate ≠ [])
 -- a `forAll` parameter is local to its body and cannot escape to the RHS
-#guard decide ((wildToy (RewriteRule.mk "r" []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" []
     [.forAll "items" "x" (.congruence (.fvar "x") (.fvar "x"))]
     (.apply "K" []) (.fvar "x"))).validate ≠ [])
 -- congruence target matching may introduce a binding used by the RHS
-#guard decide ((wildToy (RewriteRule.mk "r" []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" []
     [.congruence (.fvar "x") (.fvar "y")]
     (.apply "F" [.fvar "x"]) (.fvar "y"))).validate = [])
 -- and a fully-clean rule validates
-#guard decide ((wildToy (RewriteRule.mk "r" [] []
+#guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" [] []
     (.apply "F" [.fvar "x"]) (.fvar "x"))).validate = [])
 
 private def ioRelationModes : RelationModeTable :=
   [{ relation := "rel", args := [.input, .output] }]
 
 private def modeCheckedFlowToy : LanguageDef :=
-  wildToy (RewriteRule.mk "flow" []
+  wildToy (RewriteRule.mk (bindings := none) "flow" []
       [.relationQuery "rel" [.fvar "source", .fvar "target"]]
       (.apply "F" [.fvar "source"]) (.fvar "target"))
 
@@ -3749,7 +4267,7 @@ private def ioRelationSignatures : List LogicRelationDecl :=
 
 private def wrongRelationArityToy : LanguageDef :=
   { modeCheckedFlowToy with
-    rewrites := [RewriteRule.mk "flow" []
+    rewrites := [RewriteRule.mk (bindings := none) "flow" []
       [.relationQuery "rel" [.fvar "source"]]
       (.apply "F" [.fvar "source"]) (.fvar "source")] }
 
@@ -3768,14 +4286,14 @@ private def wrongRelationArityToy : LanguageDef :=
       ioRelationSignatures).isEmpty
 
 private def duplicateRuleNameToy : LanguageDef :=
-  let rule := RewriteRule.mk "duplicate" [] []
+  let rule := RewriteRule.mk (bindings := none) "duplicate" [] []
     (.apply "F" [.fvar "x"]) (.fvar "x")
   { wildToy rule with rewrites := [rule, rule] }
 
 #guard !duplicateRuleNameToy.validate.isEmpty
 
 -- Freshness subjects and collection rests must be actual matcher bindings.
-#guard (wildToy (RewriteRule.mk "flow" []
+#guard (wildToy (RewriteRule.mk (bindings := none) "flow" []
     [.freshness
       { varName := "x"
         term := .collection .hashBag [] (some "rest") }]
@@ -3784,7 +4302,7 @@ private def duplicateRuleNameToy : LanguageDef :=
     (.collection .hashBag [] (some "rest")))).executionFlowErrors [] |>.isEmpty
 
 -- Lambda display names are metadata ignored by matching, not binding evidence.
-#guard !((wildToy (RewriteRule.mk "flow" []
+#guard !((wildToy (RewriteRule.mk (bindings := none) "flow" []
     [.freshness
       { varName := "x"
         term := .collection .hashBag [] (some "rest") }]
@@ -3793,38 +4311,38 @@ private def duplicateRuleNameToy : LanguageDef :=
     (.collection .hashBag [] (some "rest")))).executionFlowErrors []).isEmpty
 
 -- Congruence consumes its source and produces bindings from its target.
-#guard (wildToy (RewriteRule.mk "flow" []
+#guard (wildToy (RewriteRule.mk (bindings := none) "flow" []
     [.congruence (.fvar "source") (.fvar "target")]
     (.apply "F" [.fvar "source"]) (.fvar "target"))).executionFlowErrors [] |>.isEmpty
 
 -- A mode-declared relation can produce a value that a later freshness check
 -- and the RHS consume.
-#guard (wildToy (RewriteRule.mk "flow" []
+#guard (wildToy (RewriteRule.mk (bindings := none) "flow" []
     [.relationQuery "rel" [.fvar "source", .fvar "target"],
      .freshness { varName := "target", term := .fvar "source" }]
     (.apply "F" [.fvar "source"]) (.fvar "target"))).executionFlowErrors
       ioRelationModes |>.isEmpty
 
 -- Freshness consumes no bindings and cannot use names that are wholly absent.
-#guard !((wildToy (RewriteRule.mk "flow" []
+#guard !((wildToy (RewriteRule.mk (bindings := none) "flow" []
     [.freshness { varName := "ghost", term := .fvar "missing" }]
     (.apply "K" []) (.apply "K" []))).executionFlowErrors []).isEmpty
 
 -- Premise order matters: a later relation output cannot justify an earlier
 -- freshness check.
-#guard !((wildToy (RewriteRule.mk "flow" []
+#guard !((wildToy (RewriteRule.mk (bindings := none) "flow" []
     [.freshness { varName := "target", term := .fvar "source" },
      .relationQuery "rel" [.fvar "source", .fvar "target"]]
     (.apply "F" [.fvar "source"]) (.fvar "target"))).executionFlowErrors
       ioRelationModes).isEmpty
 
 -- A congruence source must already be available.
-#guard !((wildToy (RewriteRule.mk "flow" []
+#guard !((wildToy (RewriteRule.mk (bindings := none) "flow" []
     [.congruence (.fvar "source") (.fvar "target")]
     (.apply "K" []) (.fvar "target"))).executionFlowErrors []).isEmpty
 
 -- `forAll` remains an explicit unsupported capability in this flow profile.
-#guard !((wildToy (RewriteRule.mk "flow" []
+#guard !((wildToy (RewriteRule.mk (bindings := none) "flow" []
     [.forAll "items" "x" (.congruence (.fvar "x") (.fvar "x"))]
     (.apply "K" []) (.apply "K" []))).executionFlowErrors []).isEmpty
 
@@ -3837,7 +4355,7 @@ private def asymmetricFlowEquation : Equation :=
 
 -- Equation admission checks both orientations; this mode assignment supports
 -- the forward direction but not the reverse one.
-#guard !(({ wildToy (RewriteRule.mk "noop" [] []
+#guard !(({ wildToy (RewriteRule.mk (bindings := none) "noop" [] []
       (.apply "K" []) (.apply "K" [])) with
     rewrites := []
     equations := [asymmetricFlowEquation] }).executionFlowErrors
@@ -3845,9 +4363,9 @@ private def asymmetricFlowEquation : Equation :=
 
 -- The wrapper is fail-closed but intentionally claims only structural and
 -- ordered-flow admission, not source adequacy.
-#guard ((wildToy (RewriteRule.mk "r" [] []
+#guard ((wildToy (RewriteRule.mk (bindings := none) "r" [] []
     (.apply "F" [.fvar "x"]) (.fvar "x"))).admitExecutionFlow? []).isSome
-#guard ((wildToy (RewriteRule.mk "r" [] []
+#guard ((wildToy (RewriteRule.mk (bindings := none) "r" [] []
     (.apply "K" []) (.fvar "ghost"))).admitExecutionFlow? []).isNone
 
 example : binderToy.resolveNullaryPatterns.resolveNullaryPatterns =

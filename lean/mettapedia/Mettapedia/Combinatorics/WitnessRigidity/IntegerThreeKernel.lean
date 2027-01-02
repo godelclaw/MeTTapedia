@@ -34,7 +34,7 @@ theorem flatten (h : Represents d X Y Z) (nz : d ≠ 0) : 3 ≤ (mat X).rank := 
   have e : mat X * R = diagonal (fun _ => (d : ℚ)) := by
     ext i j
     have same : ∀ i j : F, (i ≠ j+1 ∧ i ≠ j+2 ∧ j+1 ≠ j+2) ↔ i = j := by decide
-    simp only [mul_apply,mat,R,of_apply,← Int.cast_mul,← Int.cast_sum,h i,entry,same,
+    simp only [Matrix.mul_apply,mat,R,of_apply,← Int.cast_mul,← Int.cast_sum,h i,entry,same,
       diagonal_apply,Int.cast_ite,Int.cast_zero]
   have a := rank_mul_le_left (mat X) R
   rw [e,rank_diagonal] at a

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestTerminalValidation
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestTerminalValidation
 
 /-!
 # Finite witnesses for native binary forest families
@@ -9,6 +11,9 @@ below records only the physical choice occurrences selected by such an
 unfolding.  Its verifier recovers ownership, geometry, terminal semantics,
 and identities from the separately supplied checked inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -91,7 +96,7 @@ theorem list_member_of_getElem?_eq_some
 
 /-- Structural input turns an exact node-array lookup into semantic `NodeAt`
 evidence. -/
-def nodeAtOfLookup
+theorem nodeAtOfLookup
     {view : ForestView} {inventory : Inventory}
     {profile : ParserProfileLayer} {plan : CompiledParserPackPlan}
     (inputs : FamilyDecodingInputs view inventory profile plan)
@@ -102,7 +107,7 @@ def nodeAtOfLookup
 
 /-- Structural input turns an exact choice-array lookup into the
 parent-indexed ownership used by semantic derivations. -/
-def ownedChoiceOfLookup
+theorem ownedChoiceOfLookup
     {view : ForestView} {inventory : Inventory}
     {profile : ParserProfileLayer} {plan : CompiledParserPackPlan}
     (inputs : FamilyDecodingInputs view inventory profile plan)
@@ -797,7 +802,7 @@ def validateRootedFamilyDecodingInputs_sound
     roots := validateRootKeys_sound accepted.2
   }
 
-/-! ## From finite decoded occurrences to the representation contract -/
+/-! ## From finite decoded occurrences to the representation relation -/
 
 /-- Semantic families produced by the finite submitted occurrence list.
 Literal duplicates are shared only after their occurrence-bearing proofs have
@@ -859,8 +864,8 @@ theorem mem_decodedFamilies_sound
 
 /-- Root checking, finite occurrence decoding, explicit completeness, and
 the pre-existing structural checks assemble the exact native representation
-contract. -/
-def RootedFamilyDecodingInputs.represents
+proof. -/
+theorem RootedFamilyDecodingInputs.represents
     {view : ForestView} {inventory : Inventory}
     {profile : ParserProfileLayer} {plan : CompiledParserPackPlan}
     (inputs : RootedFamilyDecodingInputs view inventory profile plan)
@@ -887,28 +892,46 @@ def RootedFamilyDecodingInputs.represents
 
 /-! ## Finite exhaustive-witness candidate generation -/
 
-/-- A simple well-founded physical profile: every present prefix points to a
-strictly earlier node occurrence.  This is stronger than mere graph
-acyclicity, but it is executable and makes the initial completeness proof use
-the public array order as its decreasing measure. -/
-def prefixIndexDecreases (choice : Choice) : Bool :=
+/-- Recursive intermediate prefixes decrease in physical index. Symbol nodes
+can acquire later alternatives, so their first prefix only needs to be a
+valid array index; they are not recursive prefix witnesses. -/
+def prefixIndexDecreases (view : ForestView) (choice : Choice) : Bool :=
   match choice.prefixNode with
   | none => true
-  | some prefixIndex => decide (prefixIndex < choice.parent)
+  | some prefixIndex => decide (prefixIndex < view.nodes.length) &&
+      match view.nodes[choice.parent]? with
+      | some node => match node.kind with
+        | .intermediate _ _ => decide (prefixIndex < choice.parent)
+        | _ => true
+      | none => false
 
 def validatePrefixIndexOrder (view : ForestView) : Bool :=
-  view.choices.all prefixIndexDecreases
+  view.choices.all (prefixIndexDecreases view)
 
 theorem validatePrefixIndexOrder_sound
     {view : ForestView}
     (accepted : validatePrefixIndexOrder view = true) :
     ∀ choice, choice ∈ view.choices →
       ∀ prefixIndex, choice.prefixNode = some prefixIndex →
-        prefixIndex < choice.parent := by
+        prefixIndex < view.nodes.length := by
   intro choice choiceMember prefixIndex prefixExact
   have decreases := (List.all_eq_true.mp accepted) choice choiceMember
-  simp [prefixIndexDecreases, prefixExact] at decreases
-  exact decreases
+  simp only [prefixIndexDecreases, prefixExact, Bool.and_eq_true, decide_eq_true_eq] at decreases
+  exact decreases.1
+
+theorem validatePrefixIndexOrder_intermediate
+    {view : ForestView}
+    (accepted : validatePrefixIndexOrder view = true) :
+    ∀ choice, choice ∈ view.choices →
+      ∀ node, view.nodes[choice.parent]? = some node →
+      ∀ production dot, node.kind = .intermediate production dot →
+      ∀ prefixIndex, choice.prefixNode = some prefixIndex →
+        prefixIndex < choice.parent := by
+  intro choice choiceMember node nodeAt production dot kind prefixIndex prefixExact
+  have decreases := (List.all_eq_true.mp accepted) choice choiceMember
+  simp only [prefixIndexDecreases, prefixExact, nodeAt, kind,
+    Bool.and_eq_true, decide_eq_true_eq] at decreases
+  exact decreases.2
 
 /-- Enumerate every finite prefix witness allowed by the physical choice
 table up to `fuel`.  The semantic decoder remains authoritative: malformed
@@ -959,7 +982,7 @@ def enumerateFamilyWitnessesFor
     List FamilyWitness :=
   enumerateFamilyWitnesses view
 
-private def cyclicPrefixCanary : ForestView := {
+def cyclicPrefixCanary : ForestView := {
   nodes := [{
     kind := .intermediate 0 1
     scalarStart := 0
@@ -988,16 +1011,33 @@ theorem cyclic_prefix_order_rejected :
     validatePrefixIndexOrder cyclicPrefixCanary = false := by
   decide
 
+/-- A symbol can acquire a later prefix when a new alternative completes.
+Only intermediate-prefix recursion needs decreasing physical indices. -/
+theorem later_symbol_prefix_allowed :
+    validatePrefixIndexOrder {
+      cyclicPrefixCanary with
+      nodes := [{cyclicPrefixCanary.nodes[0] with kind := .symbol 0},
+                cyclicPrefixCanary.nodes[0]]
+      choices := [{cyclicPrefixCanary.choices[0] with prefixNode := some 1}]
+    } = true := by decide
+
+theorem absent_symbol_prefix_rejected :
+    validatePrefixIndexOrder {
+      cyclicPrefixCanary with
+      nodes := [{cyclicPrefixCanary.nodes[0] with kind := .symbol 0}]
+      choices := [{cyclicPrefixCanary.choices[0] with prefixNode := some 1}]
+    } = false := by decide
+
 /-! ## Positive and negative controls -/
 
-private def representationCanaryProfile : ParserProfileLayer := {
+def representationCanaryProfile : ParserProfileLayer := {
   name := "NativeFamilyRepresentationCanary"
   startSort := "Value"
   classes := []
   states := []
 }
 
-private def representationCanaryPlan : CompiledParserPackPlan := {
+def representationCanaryPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "NativeFamilyRepresentationCanary"
     startSort := "Value"
@@ -1012,13 +1052,13 @@ private def representationCanaryPlan : CompiledParserPackPlan := {
   structural := []
 }
 
-private def representationCanaryInventory : Inventory := {
+def representationCanaryInventory : Inventory := {
   symbols := [{ identifier := 5, meaning := "Value" }]
   terminals := [{ identifier := 3, meaning := .char 65 }]
   productions := [{ identifier := 6, meaning := .lexical 0 }]
 }
 
-private def representationCanarySymbol : Node := {
+def representationCanarySymbol : Node := {
   kind := .symbol 5
   scalarStart := 0
   scalarStop := 1
@@ -1028,7 +1068,7 @@ private def representationCanarySymbol : Node := {
   choiceCount := 1
 }
 
-private def representationCanaryTerminal : Node := {
+def representationCanaryTerminal : Node := {
   kind := .terminal 3 (.scalar 65)
   scalarStart := 0
   scalarStop := 1
@@ -1038,7 +1078,7 @@ private def representationCanaryTerminal : Node := {
   choiceCount := 0
 }
 
-private def representationCanaryChoice : Choice := {
+def representationCanaryChoice : Choice := {
   parent := 0
   prefixNode := none
   childNode := 1
@@ -1047,7 +1087,7 @@ private def representationCanaryChoice : Choice := {
   bytePivot := 0
 }
 
-private def representationCanaryView : ForestView := {
+def representationCanaryView : ForestView := {
   nodes := [representationCanarySymbol, representationCanaryTerminal]
   choices := [representationCanaryChoice]
   roots := [0]
@@ -1080,7 +1120,7 @@ theorem representationCanary_leaf_decodes :
       representationCanaryInputs.families leafCanaryWitness).isSome = true := by
   decide
 
-private def representationCanaryFamily : Family := {
+def representationCanaryFamily : Family := {
   parent := ⟨"Value", 0, 1⟩
   production := .lexical 0
   children := [.terminal (.char 65) 0 1]
@@ -1093,7 +1133,7 @@ theorem representationCanary_familyData_decodes :
         some (representationCanaryChoice, representationCanaryFamily) := by
   decide
 
-private def representationCanaryDataEvidence :=
+def representationCanaryDataEvidence :=
   decodeFamilyData?_sound representationCanaryInputs.families
     leafCanaryWitness representationCanary_familyData_decodes
 
@@ -1141,12 +1181,12 @@ theorem nodeAt_unique
     left = right :=
   Option.some.inj (leftAt.1.symm.trans rightAt.1)
 
-def representationCanaryParentAt :
+theorem representationCanaryParentAt :
     NodeAt representationCanaryView 0 representationCanarySymbol := by
   simp [NodeAt, NodeSpanCoherent, representationCanaryView,
     representationCanarySymbol]
 
-def representationCanaryTerminalAt :
+theorem representationCanaryTerminalAt :
     NodeAt representationCanaryView 1 representationCanaryTerminal := by
   simp [NodeAt, NodeSpanCoherent, representationCanaryView,
     representationCanaryTerminal]
@@ -1197,7 +1237,7 @@ theorem representationCanaryDecoded_member :
         [leafCanaryWitness] := by
   decide
 
-def representationCanaryCoverage :
+theorem representationCanaryCoverage :
     ExactFamilyCoverage representationCanaryInputs.families
       [leafCanaryWitness] := by
   constructor
@@ -1217,8 +1257,8 @@ def representationCanaryCoverage :
       ⟨representationCanaryDecoded.derivation⟩⟩
 
 /-- A nontrivial symbol/choice/terminal instance reaches the full exact
-`Represents` contract through the generic decoder and coverage interface. -/
-def representationCanaryRepresents :
+`Represents` relation through the generic decoder and coverage interface. -/
+theorem representationCanaryRepresents :
     Represents representationCanaryView
       representationCanaryInventory.toTable representationCanaryProfile [65]
       (decodedForest representationCanaryInputs.families

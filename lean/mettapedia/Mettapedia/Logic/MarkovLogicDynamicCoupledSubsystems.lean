@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicCoupledSubsystems
-import Mettapedia.Logic.MarkovLogicDynamicTranscendence
+module
+
+public import Mettapedia.Logic.MarkovLogicCoupledSubsystems
+public import Mettapedia.Logic.MarkovLogicDynamicTranscendence
 
 /-!
 # Dynamic Coupled Subsystems
@@ -31,6 +33,9 @@ truth values up to a geometric tail.
 the Dobrushin budget fails, this theorem does not apply.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovLogicDynamicCoupledSubsystems
 
 open Mettapedia.Logic.MarkovLogicClauseSemantics
@@ -43,7 +48,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 open Mettapedia.Logic.MarkovLogicOntologyGrowth
 open Mettapedia.Logic.MarkovLogicDynamicTranscendence
 open Mettapedia.Logic.MarkovLogicCoupledSubsystems
-open Mettapedia.PLN.WorldModel.PLNWorldModel
+open Mettapedia.PLN.WorldModel
 open Mettapedia.Logic.MarkovLogicAbstract
 open Mettapedia.Logic.MarkovLogicAbstract.MassState
 open MeasureTheory
@@ -68,7 +73,7 @@ structure DynamicCoupledSubsystemStep
   budget₁ : M₁.PaperUniformSmallTotalInfluence
   budget₂ : M₂.PaperUniformSmallTotalInfluence
 
-private noncomputable def chosenUniformConstant
+noncomputable def chosenUniformConstant
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
     (hM : M.PaperUniformSmallTotalInfluence) : ℝ :=
   Classical.choose (M.finiteRegionPairwiseDobrushinConstant_le_uniform hM)

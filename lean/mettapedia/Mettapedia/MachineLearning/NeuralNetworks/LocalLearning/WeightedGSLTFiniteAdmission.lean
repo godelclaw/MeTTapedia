@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTBehavioralAdequacy
-import Mathlib.Data.Fintype.Pigeonhole
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTBehavioralAdequacy
+public import Mathlib.Data.Fintype.Pigeonhole
 
 /-!
 # Finite recurrent-class admission for local learning
@@ -16,6 +18,8 @@ The fairness condition used by the admission theorem is support fairness:
 every supported successor of an infinitely recurring state also recurs
 infinitely often.  A stronger edge-fairness condition implies it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTFiniteAdmission
@@ -120,7 +124,7 @@ theorem infOftenSet_nonempty {State : Type*} [Finite State]
   change Set.Infinite { n | run n = state }
   have hfiber : run ⁻¹' ({state} : Set State) = { n | run n = state } := by
     ext n
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_ofPred_eq]
   rw [hfiber] at hstate
   exact Set.infinite_coe_iff.mp hstate
 
@@ -193,12 +197,15 @@ theorem bottomAdmissible_iff_fairlyReliable_of_realizable
 
 /-! ## Positive and negative finite examples -/
 
-set_option backward.isDefEq.respectTransparency false in
 inductive BranchState where
   | start
   | good
   | bad
-deriving DecidableEq, Fintype
+deriving DecidableEq
+
+instance : Fintype BranchState where
+  elems := {.start, .good, .bad}
+  complete state := by cases state <;> simp
 
 inductive BranchStep : BranchState → BranchState → Prop where
   | toGood : BranchStep .start .good

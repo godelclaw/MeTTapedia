@@ -92,9 +92,11 @@ private def stepCost {n : ℕ} (s : ℝ) (V : Field n) (U : Field (doubleIndex n
   apply continuous_finsetSum
   intro l _
   have hp (p : Field n × Field (doubleIndex n)) : 0<rho s (mean p.2 l) (p.1 l) := rho_pos _ _ _
-  have h : Continuous (fun p : Field n × Field (doubleIndex n)=>rho s (mean p.2 l) (p.1 l)) :=
-    continuous_rho.comp ((continuous_const.prodMk ((continuous_mean l).comp continuous_snd)).prodMk
-      ((continuous_apply l).comp continuous_fst))
+  have hpair : Continuous (fun p : Field n × Field (doubleIndex n) => ((s,mean p.2 l),p.1 l)) :=
+    (continuous_const.prodMk ((continuous_mean l).comp continuous_snd)).prodMk
+      ((continuous_apply l).comp continuous_fst)
+  have hc := continuous_rho.comp hpair
+  have h : Continuous (fun p : Field n × Field (doubleIndex n)=>rho s (mean p.2 l) (p.1 l)) := hc
   exact (h.log (fun p=>(hp p).ne')).neg.add continuous_const
 
 private lemma softPenalty_le_stepCost {n : ℕ} {s : ℝ} (hs : 0≤s) (V : Field n)
@@ -320,6 +322,8 @@ theorem wilson_pinned_minimum_shift (k : ℕ) (x : Site 4 (doubleIndex k))
 
 /-- Curvature paid by the older history each time the source is used. -/
 def historyKappa : ℝ := min 1 (localHistoryCoercivity 4)
+
+attribute [local irreducible] SU2WilsonAveragedStability.localHistoryCoercivity
 
 lemma historyKappa_pos : 0<historyKappa :=
   lt_min zero_lt_one (localHistoryCoercivity_pos (by norm_num))

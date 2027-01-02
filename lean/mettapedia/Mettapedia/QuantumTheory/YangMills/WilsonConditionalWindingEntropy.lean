@@ -337,6 +337,8 @@ def scoreRemainderBudget : ℝ := fluctuationEntropy*
   (2*33*67*WilsonConditionalThird.factorThirdBudget+2048*Real.exp 3+
     162*WilsonKineticResponse.sourceRate*pairBudget 5)
 
+attribute [local irreducible] WilsonKineticResponse.sourceRate
+
 lemma scoreRemainderBudget_pos : 0<scoreRemainderBudget := by
   have hD : 0≤pairBudget 5 := (pairBudget_pos 5).le
   unfold scoreRemainderBudget

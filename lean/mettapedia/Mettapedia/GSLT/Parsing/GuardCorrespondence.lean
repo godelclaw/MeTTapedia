@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.CompilerCorrespondence
+module
+
+public import Mettapedia.GSLT.Parsing.CompilerCorrespondence
 
 /-!
 # Scannerless syntax-GSLT guard correspondence
@@ -9,6 +11,9 @@ the normalized guard fragment an explicit full-input/start/stop semantics.
 Source and compiled judgments remain distinct, and guard compilation is proved
 in both directions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GuardCorrespondence
 
@@ -27,7 +32,7 @@ structure SourceRule where
   guards : List SourceGuard
   deriving DecidableEq, Repr
 
-structure SourcePresentation where
+structure SourceDefinition where
   start : Category
   rules : List SourceRule
   deriving DecidableEq, Repr
@@ -63,7 +68,7 @@ def compileRule (rule : SourceRule) : CompiledProduction :=
     guards := rule.guards.map compileGuard
     sourceRule := rule.sourceRule }
 
-def compile (presentation : SourcePresentation) : CompiledGrammar :=
+def compile (presentation : SourceDefinition) : CompiledGrammar :=
   { start := presentation.start
     productions := presentation.rules.map compileRule }
 
@@ -102,7 +107,7 @@ def decodeGuard : CompiledGuard → SourceGuard
 
 mutual
   /-- Source evaluation at an exact span of the physical input. -/
-  inductive SourceDerivesAt (presentation : SourcePresentation)
+  inductive SourceDerivesAt (presentation : SourceDefinition)
       (fullInput : List Codepoint) :
       Category → Nat → Nat → ParseTree → Prop where
     | apply (rule : SourceRule)
@@ -114,7 +119,7 @@ mutual
           (.node rule.sourceRule rule.category children)
 
   /-- Left-to-right source evaluation with exact cursor composition. -/
-  inductive SourceBodyDerivesAt (presentation : SourcePresentation)
+  inductive SourceBodyDerivesAt (presentation : SourceDefinition)
       (fullInput : List Codepoint) :
       List SourceSymbol → Nat → Nat → List ParseTree → Prop where
     | nil : SourceBodyDerivesAt presentation fullInput [] cursor cursor []
@@ -140,7 +145,7 @@ mutual
 
   /-- Guards are zero-width constraints checked at the production's final
   cursor.  Lookahead establishes existence but does not consume its witness. -/
-  inductive SourceGuardsHold (presentation : SourcePresentation)
+  inductive SourceGuardsHold (presentation : SourceDefinition)
       (fullInput : List Codepoint) :
       List SourceGuard → Nat → Prop where
     | nil : SourceGuardsHold presentation fullInput [] cursor
@@ -242,8 +247,8 @@ mutual
 end
 
 mutual
-  private def preserveDerivation
-      {presentation : SourcePresentation} {fullInput category start stop tree}
+  private theorem preserveDerivation
+      {presentation : SourceDefinition} {fullInput category start stop tree}
       (derivation : SourceDerivesAt presentation fullInput category start stop tree) :
       CompiledDerivesAt (compile presentation) fullInput category start stop tree :=
     match derivation with
@@ -252,8 +257,8 @@ mutual
           (List.mem_map.mpr ⟨rule, member, rfl⟩)
           (preserveBody body) (preserveGuards guards)
 
-  private def preserveBody
-      {presentation : SourcePresentation} {fullInput symbols start stop children}
+  private theorem preserveBody
+      {presentation : SourceDefinition} {fullInput symbols start stop children}
       (derivation : SourceBodyDerivesAt presentation fullInput symbols
         start stop children) :
       CompiledBodyDerivesAt (compile presentation) fullInput
@@ -265,8 +270,8 @@ mutual
     | .call head rest =>
         .nonterminal (preserveDerivation head) (preserveBody rest)
 
-  private def preserveGuards
-      {presentation : SourcePresentation} {fullInput guards cursor}
+  private theorem preserveGuards
+      {presentation : SourceDefinition} {fullInput guards cursor}
       (derivation : SourceGuardsHold presentation fullInput guards cursor) :
       CompiledGuardsHold (compile presentation) fullInput
         (guards.map compileGuard) cursor :=
@@ -282,13 +287,13 @@ mutual
 end
 
 theorem compile_preserves
-    {presentation : SourcePresentation} {fullInput category start stop tree}
+    {presentation : SourceDefinition} {fullInput category start stop tree}
     (derivation : SourceDerivesAt presentation fullInput category start stop tree) :
     CompiledDerivesAt (compile presentation) fullInput category start stop tree :=
   preserveDerivation derivation
 
 theorem compile_reflects
-    {presentation : SourcePresentation} {fullInput category start stop tree}
+    {presentation : SourceDefinition} {fullInput category start stop tree}
     (derivation : CompiledDerivesAt (compile presentation) fullInput
       category start stop tree) :
     SourceDerivesAt presentation fullInput category start stop tree := by
@@ -362,18 +367,18 @@ theorem compile_reflects
         SourceGuardsHold.lookahead witnessIH restIH)
     derivation
 
-def sourceResults (presentation : SourcePresentation)
+def sourceResults (presentation : SourceDefinition)
     (input : List Codepoint) : Set ParseTree :=
   { tree | SourceDerivesAt presentation input presentation.start
       0 input.length tree }
 
-def compiledResults (presentation : SourcePresentation)
+def compiledResults (presentation : SourceDefinition)
     (input : List Codepoint) : Set ParseTree :=
   { tree | CompiledDerivesAt (compile presentation) input presentation.start
       0 input.length tree }
 
 theorem complete_result_set_agreement
-    (presentation : SourcePresentation) (input : List Codepoint) :
+    (presentation : SourceDefinition) (input : List Codepoint) :
     compiledResults presentation input = sourceResults presentation input := by
   ext tree
   constructor
@@ -384,7 +389,7 @@ def Ambiguous (results : Set ParseTree) : Prop :=
   ∃ first ∈ results, ∃ second ∈ results, first ≠ second
 
 theorem ambiguity_agreement
-    (presentation : SourcePresentation) (input : List Codepoint) :
+    (presentation : SourceDefinition) (input : List Codepoint) :
     Ambiguous (compiledResults presentation input) ↔
       Ambiguous (sourceResults presentation input) := by
   rw [complete_result_set_agreement]
@@ -400,7 +405,7 @@ def SameProductionShape
   left.guards = right.guards ∧
   left.sourceRule = right.sourceRule
 
-private instance sameProductionShapeDecidable
+instance sameProductionShapeDecidable
     (left right : CompiledProduction) :
     Decidable (SameProductionShape left right) := by
   unfold SameProductionShape
@@ -415,7 +420,7 @@ structure PlanCorrespondence (raw emitted : CompiledGrammar) : Prop where
     ∃ rawProduction, rawProduction ∈ raw.productions ∧
       SameProductionShape rawProduction emittedProduction
 
-private def sameProductionShapeBool
+def sameProductionShapeBool
     (left right : CompiledProduction) : Bool :=
   decide (SameProductionShape left right)
 
@@ -456,7 +461,7 @@ theorem validatePlanCorrespondence_iff
   ⟨validatePlanCorrespondence_sound, validatePlanCorrespondence_complete⟩
 
 mutual
-  private def planPreserveDerivation
+  private theorem planPreserveDerivation
       {raw emitted : CompiledGrammar}
       (witness : PlanCorrespondence raw emitted)
       {fullInput category start stop tree}
@@ -474,7 +479,7 @@ mutual
           CompiledDerivesAt.apply emittedProduction emittedMember
             emittedBody emittedGuards
 
-  private def planPreserveBody
+  private theorem planPreserveBody
       {raw emitted : CompiledGrammar}
       (witness : PlanCorrespondence raw emitted)
       {fullInput symbols start stop children}
@@ -493,7 +498,7 @@ mutual
         .nonterminal (planPreserveDerivation witness head)
           (planPreserveBody witness rest)
 
-  private def planPreserveGuards
+  private theorem planPreserveGuards
       {raw emitted : CompiledGrammar}
       (witness : PlanCorrespondence raw emitted)
       {fullInput guards cursor}
@@ -521,7 +526,7 @@ theorem planCorrespondence_preserves
   planPreserveDerivation witness derivation
 
 mutual
-  private def planReflectDerivation
+  private theorem planReflectDerivation
       {raw emitted : CompiledGrammar}
       (witness : PlanCorrespondence raw emitted)
       {fullInput category start stop tree}
@@ -538,7 +543,7 @@ mutual
         simpa [categoryEq, sourceRuleEq] using
           CompiledDerivesAt.apply rawProduction rawMember rawBody rawGuards
 
-  private def planReflectBody
+  private theorem planReflectBody
       {raw emitted : CompiledGrammar}
       (witness : PlanCorrespondence raw emitted)
       {fullInput symbols start stop children}
@@ -557,7 +562,7 @@ mutual
         .nonterminal (planReflectDerivation witness head)
           (planReflectBody witness rest)
 
-  private def planReflectGuards
+  private theorem planReflectGuards
       {raw emitted : CompiledGrammar}
       (witness : PlanCorrespondence raw emitted)
       {fullInput guards cursor}
@@ -623,7 +628,7 @@ structure TerminalCompaction (raw compacted : CompiledGrammar) : Prop where
         rawProduction.sourceRule = compactedProduction.sourceRule ∧
         rawProduction.symbols = rawSymbols
 
-private def forwardTerminalCompactionMatch
+def forwardTerminalCompactionMatch
     (rawProduction compactedProduction : CompiledProduction) : Bool :=
   decide (
     compactedProduction.category = rawProduction.category ∧
@@ -631,7 +636,7 @@ private def forwardTerminalCompactionMatch
     compactedProduction.sourceRule = rawProduction.sourceRule ∧
     rawProduction.symbols ∈ expandSymbols compactedProduction.symbols)
 
-private def backwardTerminalCompactionMatch
+def backwardTerminalCompactionMatch
     (rawProduction compactedProduction : CompiledProduction)
     (rawSymbols : List CompiledSymbol) : Bool :=
   decide (
@@ -711,7 +716,7 @@ theorem validateTerminalCompaction_iff
   ⟨validateTerminalCompaction_sound, validateTerminalCompaction_complete⟩
 
 mutual
-  private def preserveTerminalCompactionDerivation
+  private theorem preserveTerminalCompactionDerivation
       {raw compacted : CompiledGrammar}
       (witness : TerminalCompaction raw compacted)
       {fullInput category start stop tree}
@@ -731,7 +736,7 @@ mutual
           CompiledDerivesAt.apply compactedProduction compactedMember
             compactedBody compactedGuards
 
-  private def preserveTerminalCompactionBody
+  private theorem preserveTerminalCompactionBody
       {raw compacted : CompiledGrammar}
       (witness : TerminalCompaction raw compacted)
       {fullInput rawSymbols compactedSymbols start stop trees}
@@ -755,7 +760,7 @@ mutual
         .nonterminal (preserveTerminalCompactionDerivation witness head)
           (preserveTerminalCompactionBody witness rest restExpansion)
 
-  private def preserveTerminalCompactionGuards
+  private theorem preserveTerminalCompactionGuards
       {raw compacted : CompiledGrammar}
       (witness : TerminalCompaction raw compacted)
       {fullInput guards cursor}
@@ -785,7 +790,7 @@ theorem terminalCompaction_preserves
   preserveTerminalCompactionDerivation witness derivation
 
 mutual
-  private def reflectTerminalCompactionDerivation
+  private theorem reflectTerminalCompactionDerivation
       {raw compacted : CompiledGrammar}
       (witness : TerminalCompaction raw compacted)
       {fullInput category start stop tree}
@@ -805,7 +810,7 @@ mutual
         simpa [categoryEq, sourceRuleEq] using
           CompiledDerivesAt.apply rawProduction rawMember rawBody rawGuards
 
-  private def reflectTerminalCompactionBody
+  private theorem reflectTerminalCompactionBody
       {raw compacted : CompiledGrammar}
       (witness : TerminalCompaction raw compacted)
       {fullInput compactedSymbols start stop trees}
@@ -837,7 +842,7 @@ mutual
           .nonterminal (reflectTerminalCompactionDerivation witness head)
             rawRest⟩
 
-  private def reflectTerminalCompactionGuards
+  private theorem reflectTerminalCompactionGuards
       {raw compacted : CompiledGrammar}
       (witness : TerminalCompaction raw compacted)
       {fullInput guards cursor}
@@ -940,7 +945,7 @@ mutual
 end
 
 mutual
-  private def certificateCompiledSound
+  private theorem certificateCompiledSound
       {grammar : CompiledGrammar} {fullInput certificate category start stop tree}
       (replay : CertificateReplays grammar fullInput certificate
         category start stop tree) :
@@ -949,7 +954,7 @@ mutual
     | .node production member body guards =>
         .apply production member (certificateBodyCompiledSound body) guards
 
-  private def certificateBodyCompiledSound
+  private theorem certificateBodyCompiledSound
       {grammar : CompiledGrammar} {fullInput symbols start stop certificates trees}
       (replay : CertificateBodyReplays grammar fullInput symbols
         start stop certificates trees) :
@@ -984,7 +989,7 @@ theorem certificate_body_replay_compiled_sound
     CompiledBodyDerivesAt grammar fullInput symbols start stop trees :=
   certificateBodyCompiledSound replay
 
-def RootCertificateReplays (presentation : SourcePresentation)
+def RootCertificateReplays (presentation : SourceDefinition)
     (input : List Codepoint) (certificate : Certificate) (tree : ParseTree) : Prop :=
   CertificateReplays (compile presentation) input certificate
       presentation.start 0 input.length tree ∧
@@ -993,7 +998,7 @@ def RootCertificateReplays (presentation : SourcePresentation)
 /-- Exact-span guarded certificate replay reconstructs an ordinary source
 derivation. -/
 theorem certificate_replay_sound
-    {presentation : SourcePresentation} {input certificate tree}
+    {presentation : SourceDefinition} {input certificate tree}
     (replay : RootCertificateReplays presentation input certificate tree) :
     SourceDerivesAt presentation input presentation.start
       0 input.length tree :=
@@ -1001,7 +1006,7 @@ theorem certificate_replay_sound
 
 /-! ## Guard witnesses -/
 
-def eofPresentation : SourcePresentation :=
+def eofPresentation : SourceDefinition :=
   { start := "start"
     rules :=
       [{ sourceRule := "terminal-at-eof", category := "start",
@@ -1071,7 +1076,7 @@ theorem eof_rejects_trailing_codepoint :
   have span := eof_source_span derivation
   simp at span
 
-def lookaheadPresentation : SourcePresentation :=
+def lookaheadPresentation : SourceDefinition :=
   { start := "start"
     rules :=
       [{ sourceRule := "start", category := "start",
@@ -1119,13 +1124,13 @@ theorem lookahead_compiled_accepts :
       lookaheadTree :=
   compile_preserves lookahead_source_accepts
 
-def nextInPresentation : SourcePresentation :=
+def nextInPresentation : SourceDefinition :=
   { start := "peek"
     rules :=
       [{ sourceRule := "peek-a", category := "peek", symbols := [],
          guards := [.nextIn [97] false] }] }
 
-def nextInEofPresentation : SourcePresentation :=
+def nextInEofPresentation : SourceDefinition :=
   { start := "peek"
     rules :=
       [{ sourceRule := "peek-a-or-eof", category := "peek", symbols := [],

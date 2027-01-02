@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ReflectiveSupportRenaming
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectiveSupportRenaming
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
 
 /-!
 # Reflective canonicalization under free-variable renaming
@@ -14,6 +16,8 @@ This is strictly narrower than substitution stability.  Every image remains
 a free variable, so quotation cannot change its de Bruijn depth or expose a
 new binder occurrence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -308,7 +312,7 @@ theorem canonicalize_renameFVars_factor
               collectionType = declaration.parallelCollection
           · subst collectionType
             simp only [Pattern.renameFVars, canonicalize, beq_self_eq_true,
-              if_true]
+              ite_true]
             rw [listFactor]
             let sourceCanonical := canonicalizeList declaration elements
             let sourceNormalized :=
@@ -319,7 +323,7 @@ theorem canonicalize_renameFVars_factor
                       (sourceCanonical.map (Pattern.renameFVars rename))
                       none) := by
                   dsimp [sourceCanonical]
-                  simp only [canonicalize, beq_self_eq_true, if_true]
+                  simp only [canonicalize, beq_self_eq_true, ite_true]
               _ = canonicalize declaration
                     (.collection declaration.parallelCollection
                       (normalizeParallelElements declaration

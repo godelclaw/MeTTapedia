@@ -247,10 +247,11 @@ theorem tendsto_partialPairing {B U Q : ℕ → Profile}
         observation (B (σ n)) (U (σ n)) i p * χ p)
         atTop (𝓝 (∫ p in K, zeroExtension q p * v i p * χ p)) := by
     obtain ⟨L, hb⟩ := bound_on_compact hK hχ
-    exact tendsto_weighted_observation_product_L2 hQ hlim hK hKT M (C i) L hq
+    exact tendsto_weighted_observation_product_L2
+      (a := fun n => observation (B n) (U n) i) (b := v i) (φ := χ) hQ hlim hK hKT M (C i) L hq
       (fun n => (observation_smooth (hB n) (hU n) i).continuous.aestronglyMeasurable)
       (fun n => (ae_restrict_mem hK.measurableSet).mono fun p hp => ho i n p hp)
-      (hv i).1 (hvb i) hχ.aestronglyMeasurable
+      (hv i).aestronglyMeasurable (hvb i) hχ.aestronglyMeasurable
       ((ae_restrict_mem hK.measurableSet).mono fun p hp => hb p hp)
       (fun χ hχ => by simpa only [mul_comm] using hweak i χ hχ)
   have hc (i : Coordinate) : Continuous (coordinateWeight Φ i) :=

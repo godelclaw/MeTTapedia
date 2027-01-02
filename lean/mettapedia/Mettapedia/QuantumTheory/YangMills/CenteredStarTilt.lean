@@ -32,7 +32,11 @@ variable [∀ i, NeZero (n i)]
 
 def tilt (B : ℝ) (q : Letter → SU2) : C(Config n,ℝ) :=
   ⟨fun U => ∫ h, Real.exp (-B * work q⁻¹ U h),
-    continuous_integral_compact volume _ (continuous_const.mul (continuous_work q⁻¹)).rexp⟩
+    by
+      have hb : Continuous (fun _ : Config n × SU2 => -B) := continuous_const
+      have hc := (hb.mul (continuous_work (n := n) q⁻¹)).rexp
+      have h := continuous_integral_compact volume _ hc
+      exact h⟩
 
 theorem tilt_pos (B : ℝ) (q : Letter → SU2) (U : Config n) : 0 < tilt B q U := by
   have hc : Continuous (fun h => Real.exp (-B * work q⁻¹ U h)) :=

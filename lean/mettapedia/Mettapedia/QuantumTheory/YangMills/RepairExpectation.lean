@@ -76,8 +76,10 @@ theorem average_weighted (I : Finset (Box (dilate k n))) (G : Finset (Box n))
       Real.exp (t * D.flux I G b U - logPrice G) *
         ∫ V, (transition n (D.layer b s)).density (V,U) * F V := by
   rw [← D.average_integral]
-  simp only [drawAverage,weighted,ContinuousMap.coe_mk,← mul_sum]
-  exact mul_left_comm _ _ _
+  let c := (Fintype.card (Test.Draw (dilate k n)) : ℝ)⁻¹
+  let a := Real.exp (t * D.flux I G b U - logPrice G)
+  change c * (∑ u, a * D.transfer F b u s 0 U) = a * (c * ∑ u, D.transfer F b u s 0 U)
+  rw [← mul_sum, mul_left_comm c]
 
 
 theorem step_expectation (W : C(Config (dilate k n),ℝ)) :

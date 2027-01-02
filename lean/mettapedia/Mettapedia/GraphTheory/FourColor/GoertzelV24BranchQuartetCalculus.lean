@@ -373,8 +373,17 @@ theorem rePair_empty_of_not_quartetPairs {A U B₁ B₂ : Finset G.edgeSet}
     (hU : bd (G := G) U B₁ ≠ ∅ ∨ bd (G := G) U B₂ ≠ ∅)
     (hnq : ¬ QuartetPairs (G := G) A U B₁ B₂) :
     bd (G := G) (A ∪ U) B₁ = ∅ ∨ bd (G := G) (A ∪ U) B₂ = ∅ := by
-  simp only [QuartetPairs, bd_union_left, Finset.union_eq_empty] at *
-  tauto
+  simp only [bd_union_left, Finset.union_eq_empty]
+  by_cases ha : bd (G := G) A B₁ ≠ ∅
+  · have hu : bd (G := G) U B₂ = ∅ := by
+      by_contra hb
+      exact hnq ⟨hAU, Or.inl ⟨ha, hb⟩⟩
+    refine Or.inr ⟨?_, hu⟩
+    by_contra h
+    exact hnq ⟨hAU, Or.inr ⟨h, hU.resolve_right (not_not_intro hu)⟩⟩
+  · refine Or.inl ⟨not_not.mp ha, ?_⟩
+    by_contra hu
+    exact hnq ⟨hAU, Or.inr ⟨hA.resolve_left ha, hu⟩⟩
 
 end Site
 

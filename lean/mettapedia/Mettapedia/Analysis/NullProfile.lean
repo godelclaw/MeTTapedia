@@ -51,12 +51,13 @@ private lemma transverse (hq : 0 < q) (h : DifferentiableOn ℝ H (Ioi 0))
   have he : deriv (fun y : ℝ => H (q - y^2)) =ᶠ[𝓝 0]
       (fun y => deriv H (q - y^2) * (-2*y)) := by
     have hi : q - (0:ℝ)^2 ∈ Ioi (0:ℝ) := by simpa using hq
-    filter_upwards [(hd 0).continuousAt (isOpen_Ioi.mem_nhds hi)] with y hy
-    exact ((h.differentiableAt (isOpen_Ioi.mem_nhds hy)).hasDerivAt.comp y (hd y)).deriv
+    filter_upwards [(hd 0).continuousAt (isOpen_Ioi.mem_nhds (x := q - (0:ℝ)^2) hi)] with y hy
+    have hcomp := (h.differentiableAt (isOpen_Ioi.mem_nhds (x := q - y^2) hy)).hasDerivAt.comp (h := fun y : ℝ => q-y^2) y (hd y)
+    simpa only [Function.comp_def] using! hcomp.deriv
   have hp : HasDerivAt (deriv H) (deriv (deriv H) q) (q - (0:ℝ)^2) := by
     simpa using h'.hasDerivAt
   rw [he.deriv_eq]
-  simpa [Function.comp_def, mul_comm] using ((hp.comp 0 (hd 0)).fun_mul
+  simpa [Function.comp_def, mul_comm] using ((hp.comp (h := fun y : ℝ => q-y^2) 0 (hd 0)).fun_mul
     ((hasDerivAt_id' (0:ℝ)).const_mul (-2))).deriv
 
 theorem wave_eq (l : ℕ) (hq : 0 < q) (h : DifferentiableOn ℝ H (Ioi 0))
@@ -65,7 +66,7 @@ theorem wave_eq (l : ℕ) (hq : 0 < q) (h : DifferentiableOn ℝ H (Ioi 0))
   have he : (fun u : ℝ => deriv (fun v => profile l H u v 0 0) q) =ᶠ[𝓝 1]
       (fun u => u^(l+1) * deriv H (u*q)) := by
     filter_upwards [Ioi_mem_nhds (zero_lt_one (α := ℝ))] with u hu
-    have hh := h.differentiableAt (isOpen_Ioi.mem_nhds (mul_pos hu hq))
+    have hh := h.differentiableAt (isOpen_Ioi.mem_nhds (x := u * q) (mul_pos hu hq))
     simpa [profile, pow_succ, mul_assoc, mul_comm, mul_left_comm] using
       ((hh.hasDerivAt.comp q ((hasDerivAt_id' q).const_mul u)).const_mul (u^l)).deriv
   have hd : HasDerivAt (fun u => deriv H (u*q)) (deriv (deriv H) q * q) 1 := by

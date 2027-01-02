@@ -664,7 +664,8 @@ theorem totalAction_oddProfile_pos {t : ℝ} (ht : 0<t) (hpi : t≤Real.pi) :
     0<totalAction 3 (cartanConnection (axialField (oddProfile t))) := by
   have hc := Real.cos_lt_cos_of_nonneg_of_le_pi (show (0:ℝ)≤0 from le_rfl) hpi ht
   rw [Real.cos_zero] at hc
-  exact lt_of_lt_of_le (by linarith) (totalAction_oddProfile_lower t)
+  have hp : (0 : ℝ) < 1 - Real.cos t := sub_pos.mpr hc
+  with_reducible_and_instances exact lt_of_lt_of_le hp (totalAction_oddProfile_lower t)
 
 theorem block_oddProfile (t : ℝ) : blockField (n:=0) (cartanConnection (axialField (oddProfile t)))=1 := by
   rw [blockField_cartanConnection,linearBlock_oddProfile]
@@ -685,8 +686,10 @@ theorem oddProfile_connection_zero : cartanConnection (axialField (oddProfile 0)
 theorem not_uniform_oddProfile_coercivity {t : ℝ} (ht : 0<t) (hpi : t≤Real.pi) :
     ¬∃ κ : ℝ,0<κ ∧ ∃ B : ℕ → ℝ,∀ j : ℕ,∀ β : ℝ,B j≤β → 0<β →
       κ*totalAction 3 (cartanConnection (axialField (oddProfile t)))≤
-        generatedFreeEnergy 3 j β (cartanConnection (axialField (oddProfile t)))/β :=
-  not_uniform_generatedFreeEnergy_coercivity 3 (oddProfile t) (totalAction_oddProfile_pos ht hpi)
+        generatedFreeEnergy 3 j β (cartanConnection (axialField (oddProfile t)))/β := by
+  with_reducible_and_instances
+    apply not_uniform_generatedFreeEnergy_coercivity 3 (oddProfile t)
+    exact totalAction_oddProfile_pos ht hpi
 
 theorem coarseSpacing_inverse_pow (J : ℕ) : coarseSpacing (1/(2:ℝ)^J) J=1 := by
   unfold coarseSpacing

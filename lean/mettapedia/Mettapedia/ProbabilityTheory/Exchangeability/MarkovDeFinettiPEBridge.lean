@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCarrierTransport
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiEvidenceBasis
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCarrierTransport
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiEvidenceBasis
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
 
 /-! LLM primer:
 - This file bridges carrier transport → SuccessorMatrixPartialExchangeable.
@@ -12,6 +14,8 @@ import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridge
 
 # Carrier Transport → Successor-Matrix Partial Exchangeability
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -60,7 +64,7 @@ def multiRowSelectionMap
 lemma measurable_multiRowSelectionMap
     {m : ℕ} (anchor : Fin m → Fin k) (idx : Fin m → ℕ) :
     Measurable (multiRowSelectionMap (k := k) anchor idx) := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro j
   simpa only [multiRowSelectionMap, Function.comp_def] using
     (measurable_pi_apply (idx j)).comp
@@ -113,7 +117,7 @@ def anchorFiberSelectionMapList
 lemma measurable_anchorFiberSelectionMap
     {m : ℕ} (anchor : Fin m → Fin k) (idx : Fin m → ℕ) (i : Fin k) :
     Measurable (anchorFiberSelectionMap (k := k) anchor idx i) := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro t
   simpa only [anchorFiberSelectionMap, Function.comp_def] using
     (measurable_pi_apply
@@ -123,7 +127,7 @@ lemma measurable_anchorFiberSelectionMap
 lemma measurable_anchorFiberSelectionMapList
     {m : ℕ} (anchor : Fin m → Fin k) (idx : Fin m → ℕ) (i : Fin k) :
     Measurable (anchorFiberSelectionMapList (k := k) anchor idx i) := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro t
   simpa only [anchorFiberSelectionMapList, Function.comp_def] using
     (measurable_pi_apply
@@ -249,7 +253,7 @@ theorem jointRowSuccEvent_eq_iUnion_upTo
       ⋃ N : ℕ, rowVisitCylinderEventUpTo (k := k) i S v N := by
   ext ω
   simp only [jointRowSuccEvent, Set.mem_iInter, Set.mem_iUnion,
-    rowVisitCylinderEventUpTo, rowSuccessorValueEvent, Set.mem_setOf_eq]
+    rowVisitCylinderEventUpTo, rowSuccessorValueEvent, Set.mem_ofPred_eq]
   constructor
   · -- (→) ω satisfies all constraints → find uniform horizon N
     intro hω
@@ -380,7 +384,7 @@ This avoids the different-S carrier equiv problem that blocked sorry D.
 
 On V (visits i) ∩ AVE (all visits exist a.e.): JRE = ⋃upTo.
 On NV (never visits i): rsp defaults to i, both sides agree.
-Key Mathlib lemma: `measure_eq_measure_of_null_diff`. -/
+Key Mathlib lemma: `measure_eq_measure_of_null_sdiff`. -/
 
 /-- Row-specific recurrence suffices to lift `⋃upTo` equality to the full JRE ∩ V
 piece. This is the exact recurrence input used downstream for a fixed row `i`. -/
@@ -395,13 +399,13 @@ theorem measure_JRE_inter_V_eq_upTo_of_rowRecurrence
     P (S0 ∩ jointRowSuccEvent (k := k) i S v ∩ {ω | ∃ t, ω t = i}) =
     P (S0 ∩ ⋃ N, rowVisitCylinderEventUpTo (k := k) i S v N) := by
   apply Eq.symm
-  apply measure_eq_measure_of_null_diff
+  apply measure_eq_measure_of_null_sdiff
   · -- ⋃upTo ⊆ JRE ∩ V
     intro ω ⟨hS0, hupTo⟩
     rcases Set.mem_iUnion.mp hupTo with ⟨N, hN⟩
     refine ⟨⟨hS0, Set.mem_iInter₂.mpr fun m hm => ?_⟩, ?_⟩
     · -- ω ∈ JRE at index m
-      simp only [rowSuccessorValueEvent, Set.mem_setOf_eq]
+      simp only [rowSuccessorValueEvent, Set.mem_ofPred_eq]
       rcases (hN : ∀ n ∈ S, ∃ t < N, nthVisitTime (k := k) ω i n = some t ∧
         successorAt (k := k) ω t = v n) m hm with ⟨t, _, ht_time, ht_succ⟩
       simp only [rowSuccessorAtNthVisit, ht_time]; exact ht_succ
@@ -415,9 +419,9 @@ theorem measure_JRE_inter_V_eq_upTo_of_rowRecurrence
       ae_iff.mp hRowRec
     apply measure_mono_null _ hSR
     intro ω ⟨⟨⟨hS0, hJRE⟩, hV⟩, hNotUpTo⟩
-    simp only [Set.mem_setOf_eq, Classical.not_imp, not_forall]
+    simp only [Set.mem_ofPred_eq, Classical.not_imp, not_forall]
     exact ⟨hV, by
-      by_contra hAll; push_neg at hAll
+      by_contra hAll; push Not at hAll
       have hNotU : ω ∉ ⋃ N, rowVisitCylinderEventUpTo (k := k) i S v N :=
         fun h => hNotUpTo ⟨hS0, h⟩
       apply hNotU
@@ -429,12 +433,12 @@ theorem measure_JRE_inter_V_eq_upTo_of_rowRecurrence
       refine ⟨S.sup tFn + 1, fun m hm => ⟨tFn m, ?_, htFn m hm, ?_⟩⟩
       · exact Nat.lt_succ_of_le (Finset.le_sup (f := tFn) hm)
       · have hJm := Set.mem_iInter₂.mp hJRE m hm
-        simp only [rowSuccessorValueEvent, Set.mem_setOf_eq,
+        simp only [rowSuccessorValueEvent, Set.mem_ofPred_eq,
           rowSuccessorAtNthVisit, htFn m hm] at hJm
         exact hJm⟩
 
 /-- Under StrongRecurrence, `P(S0 ∩ JRE ∩ V) = P(S0 ∩ ⋃upTo)` where `V = {ω visits i}`.
-Uses `measure_eq_measure_of_null_diff`: ⋃upTo ⊆ JRE ∩ V, and (JRE ∩ V) \ ⋃upTo is null. -/
+Uses `measure_eq_measure_of_null_sdiff`: ⋃upTo ⊆ JRE ∩ V, and (JRE ∩ V) \ ⋃upTo is null. -/
 theorem measure_JRE_inter_V_eq_upTo_of_strongRecurrence
     (P : Measure (ℕ → Fin k)) [IsProbabilityMeasure P]
     (hStrRec : MarkovDeFinettiHard.StrongRecurrence (k := k) P)
@@ -525,7 +529,7 @@ private lemma extractVisitTime_lt_succ {N : ℕ}
   have hN := extractVisitTime_spec xs i n hexN
   have hN1 := extractVisitTime_spec xs i (n + 1) hexN1
   by_contra h
-  push_neg at h
+  push Not at h
   have hmono := Finset.sum_le_sum_of_subset
     (f := fun s => if (prefixExtend (k := k) N xs) s = i then 1 else 0)
     (Finset.range_mono h)
@@ -801,7 +805,7 @@ theorem carrier_equiv_of_value_perm {N : ℕ}
     intro σ hfix x hx; by_contra h
     exact h (show σ x ∈ S by rwa [show σ x = x from σ.injective (hfix _ h)])
   -- Restrict π to the finite subtype
-  haveI : Finite ↥(↑S : Set ℕ) := S.finite_toSet.to_subtype
+  have : Finite ↥(↑S : Set ℕ) := S.finite_toSet.to_subtype
   have hπ_iff : ∀ x, (π x ∈ (↑S : Set ℕ)) ↔ (x ∈ (↑S : Set ℕ)) := by
     intro x; constructor
     · intro h; by_contra hx
@@ -848,7 +852,7 @@ theorem carrier_equiv_of_value_perm {N : ℕ}
           val_of (τ * Equiv.swap x y) := by
         funext m; simp only [val_of, Equiv.Perm.mul_apply]
         by_cases hm : m ∈ S
-        · simp only [dif_pos hm]
+        · simp only [dite_eq_left hm]
           by_cases hxm : m = x.val
           · subst hxm; simp [Equiv.swap_apply_left, show (⟨m, hm⟩ : ↥(↑S : Set ℕ)) = x from Subtype.ext rfl,
               show (⟨y.val, hy_mem⟩ : ↥(↑S : Set ℕ)) = y from Subtype.ext rfl]
@@ -858,7 +862,7 @@ theorem carrier_equiv_of_value_perm {N : ℕ}
             · have hne_x : (⟨m, hm⟩ : ↥(↑S : Set ℕ)) ≠ x := fun h => hxm (congr_arg Subtype.val h)
               have hne_y : (⟨m, hm⟩ : ↥(↑S : Set ℕ)) ≠ y := fun h => hym (congr_arg Subtype.val h)
               simp only [hxm, ite_false, hym, Equiv.swap_apply_of_ne_of_ne hne_x hne_y]
-        · simp only [dif_neg hm]
+        · simp only [dite_eq_right hm]
           have hxm : m ≠ x.val := fun h => hm (h ▸ hx_mem)
           have hym : m ≠ y.val := fun h => hm (h ▸ hy_mem)
           simp only [hxm, ite_false, hym]
@@ -876,7 +880,7 @@ theorem carrier_equiv_of_value_perm {N : ℕ}
           val_of (τ * Equiv.swap x y) := by
         funext m; simp only [val_of, Equiv.Perm.mul_apply]
         by_cases hm : m ∈ S
-        · simp only [dif_pos hm]
+        · simp only [dite_eq_left hm]
           by_cases hym : m = y.val
           · subst hym; simp [Equiv.swap_apply_right, show (⟨m, hm⟩ : ↥(↑S : Set ℕ)) = y from Subtype.ext rfl,
                 show (⟨x.val, hx_mem⟩ : ↥(↑S : Set ℕ)) = x from Subtype.ext rfl]
@@ -886,7 +890,7 @@ theorem carrier_equiv_of_value_perm {N : ℕ}
             · have hne_x : (⟨m, hm⟩ : ↥(↑S : Set ℕ)) ≠ x := fun h => hxm (congr_arg Subtype.val h)
               have hne_y : (⟨m, hm⟩ : ↥(↑S : Set ℕ)) ≠ y := fun h => hym (congr_arg Subtype.val h)
               simp only [hxm, hym, ite_false, Equiv.swap_apply_of_ne_of_ne hne_x hne_y]
-        · simp only [dif_neg hm]
+        · simp only [dite_eq_right hm]
           have hxm : m ≠ x.val := fun h => hm (h ▸ hx_mem)
           have hym : m ≠ y.val := fun h => hm (h ▸ hy_mem)
           simp only [hxm, hym, ite_false]
@@ -929,7 +933,7 @@ private theorem carrier_equiv_of_fin_perm {N n' : ℕ}
           else (val_of τ₀) m) = val_of (τ₀ * Equiv.swap a b) := by
       intro a b _; funext m; simp only [val_of, Equiv.Perm.mul_apply]
       by_cases hm : m < n'
-      · simp only [dif_pos hm]
+      · simp only [dite_eq_left hm]
         by_cases ham : m = a.val
         · subst ham; simp [Equiv.swap_apply_left,
             show (⟨m, hm⟩ : Fin n') = a from Fin.ext rfl]
@@ -939,7 +943,7 @@ private theorem carrier_equiv_of_fin_perm {N n' : ℕ}
           · simp only [ham, ite_false, hbm, Equiv.swap_apply_of_ne_of_ne
               (show (⟨m, hm⟩ : Fin n') ≠ a from fun h => ham (congr_arg Fin.val h))
               (show (⟨m, hm⟩ : Fin n') ≠ b from fun h => hbm (congr_arg Fin.val h))]
-      · simp only [dif_neg hm]; simp [show m ≠ a.val from fun h => hm (h ▸ a.isLt),
+      · simp only [dite_eq_right hm]; simp [show m ≠ a.val from fun h => hm (h ▸ a.isLt),
           show m ≠ b.val from fun h => hm (h ▸ b.isLt)]
     rcases Nat.lt_or_gt_of_ne (Fin.val_ne_of_ne hxy) with hab | hab
     · rcases carrier_equiv_swap (N := N) i (Finset.range (n' + 2)) (val_of τ₀)
@@ -984,11 +988,11 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
       ext₂ a b := by
     intro a b; funext m; simp only [ext₁, ext₂]
     by_cases hm : m < n'
-    · simp only [dif_pos hm, dif_pos (σ' ⟨m, hm⟩).isLt,
+    · simp only [dite_eq_left hm, dite_eq_left (σ' ⟨m, hm⟩).isLt,
         show ¬(↑(σ' ⟨m, hm⟩) = n') from by omega,
         show ¬(↑(σ' ⟨m, hm⟩) = n' + 1) from by omega, ite_false]
       simp [Equiv.symm_apply_apply]
-    · simp [dif_neg hm]
+    · simp [dite_eq_right hm]
   let S0 : Set (ℕ → Fin k) := {ω | ω 0 = j}
   let V : Set (ℕ → Fin k) := {ω | ∃ t, ω t = i}
   let S := Finset.range (n' + 2)
@@ -1040,7 +1044,7 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
         ω ∈ Vᶜ → ω ∈ jointRowSuccEvent (k := k) i S v → ∀ m' ∈ S, v m' = i := by
       intro v hNV hJRE m' hm'
       have hmem := Set.mem_iInter₂.mp hJRE m' hm'
-      simp only [rowSuccessorValueEvent, Set.mem_setOf_eq] at hmem
+      simp only [rowSuccessorValueEvent, Set.mem_ofPred_eq] at hmem
       rw [hall_i hNV m'] at hmem; exact hmem.symm
     -- Helper: if all c values are i, then both ext₁ and ext₂ are i on S
     have hc_all_i_imp : (∀ q : Fin n', c q = i) → ∀ (a' b' : Fin k),
@@ -1049,16 +1053,16 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
       simp only [ext₁, ext₂]
       constructor
       · by_cases hm'1 : m' < n'
-        · simp [dif_pos hm'1, hc]
-        · simp only [dif_neg hm'1]; split_ifs with h1 h2 <;> first | exact ha | exact hb | rfl
+        · simp [dite_eq_left hm'1, hc]
+        · simp only [dite_eq_right hm'1]; split_ifs with h1 h2 <;> first | exact ha | exact hb | rfl
       · by_cases hm'1 : m' < n'
-        · simp [dif_pos hm'1, hc]
-        · simp only [dif_neg hm'1]; split_ifs with h1 h2 <;> first | exact ha | exact hb | rfl
+        · simp [dite_eq_left hm'1, hc]
+        · simp only [dite_eq_right hm'1]; split_ifs with h1 h2 <;> first | exact ha | exact hb | rfl
     constructor
     · -- mp: ext₁ membership → ext₂ membership
       intro ⟨⟨hS0, hJRE⟩, hNV⟩
       refine ⟨⟨hS0, Set.mem_iInter₂.mpr fun m hm => ?_⟩, hNV⟩
-      simp only [rowSuccessorValueEvent, Set.mem_setOf_eq]
+      simp only [rowSuccessorValueEvent, Set.mem_ofPred_eq]
       rw [hall_i hNV m]
       -- ext₁ forced to i on S; derive c is constant i; then ext₂ is i
       have hf1 := hJRE_forces (ext₁ a b) hNV hJRE
@@ -1066,29 +1070,29 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
         intro q
         have hσqS : (σ' q : ℕ) ∈ S := Finset.mem_range.mpr (by omega)
         have h1 := hf1 (σ' q) hσqS
-        simp only [ext₁, dif_pos (σ' q).isLt] at h1
+        simp only [ext₁, dite_eq_left (σ' q).isLt] at h1
         have : (⟨(σ' q).val, (σ' q).isLt⟩ : Fin n') = σ' q := Fin.ext rfl
         rw [this, Equiv.symm_apply_apply] at h1
         exact h1
       exact ((hc_all_i_imp hc_i a b
-        (by have := hf1 n' (Finset.mem_range.mpr (by omega)); simp only [ext₁, dif_neg (lt_irrefl n'), ite_true] at this; exact this)
-        (by have := hf1 (n' + 1) (Finset.mem_range.mpr (by omega)); simp only [ext₁, dif_neg (by omega : ¬(n' + 1 < n')), show ¬(n' + 1 = n') from by omega, ite_false, ite_true] at this; exact this)
+        (by have := hf1 n' (Finset.mem_range.mpr (by omega)); simp only [ext₁, dite_eq_right (lt_irrefl n'), ite_true] at this; exact this)
+        (by have := hf1 (n' + 1) (Finset.mem_range.mpr (by omega)); simp only [ext₁, dite_eq_right (by omega : ¬(n' + 1 < n')), show ¬(n' + 1 = n') from by omega, ite_false, ite_true] at this; exact this)
         m hm).2).symm
     · -- mpr: ext₂ membership → ext₁ membership
       intro ⟨⟨hS0, hJRE⟩, hNV⟩
       refine ⟨⟨hS0, Set.mem_iInter₂.mpr fun m hm => ?_⟩, hNV⟩
-      simp only [rowSuccessorValueEvent, Set.mem_setOf_eq]
+      simp only [rowSuccessorValueEvent, Set.mem_ofPred_eq]
       rw [hall_i hNV m]
       have hf2 := hJRE_forces (ext₂ a b) hNV hJRE
       have hc_i : ∀ q : Fin n', c q = i := by
         intro q
         have hqS : (q : ℕ) ∈ S := Finset.mem_range.mpr (by omega)
         have := hf2 q hqS
-        simp only [ext₂, dif_pos q.isLt] at this
+        simp only [ext₂, dite_eq_left q.isLt] at this
         exact this
       exact ((hc_all_i_imp hc_i a b
-        (by have := hf2 n' (Finset.mem_range.mpr (by omega)); simp only [ext₂, dif_neg (lt_irrefl n'), ite_true] at this; exact this)
-        (by have := hf2 (n' + 1) (Finset.mem_range.mpr (by omega)); simp only [ext₂, dif_neg (by omega : ¬(n' + 1 < n')), show ¬(n' + 1 = n') from by omega, ite_false, ite_true] at this; exact this)
+        (by have := hf2 n' (Finset.mem_range.mpr (by omega)); simp only [ext₂, dite_eq_right (lt_irrefl n'), ite_true] at this; exact this)
+        (by have := hf2 (n' + 1) (Finset.mem_range.mpr (by omega)); simp only [ext₂, dite_eq_right (by omega : ¬(n' + 1 < n')), show ¬(n' + 1 = n') from by omega, ite_false, ite_true] at this; exact this)
         m hm).1).symm
   -- Assembly: combine V-piece + NV-piece via guard marginalization.
   set E₁ := (fun ω (j : Fin n') => rowSuccessorVisitProcess (k := k) i ω ↑(σ' j)) ⁻¹' {c}
@@ -1114,7 +1118,7 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
   have hE₁_guard : E₁ = ⋃ a : Fin k, ⋃ b : Fin k, jointRowSuccEvent (k := k) i S (ext₁ a b) := by
     ext ω
     simp only [E₁, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_iUnion,
-      jointRowSuccEvent, Set.mem_iInter, rowSuccessorValueEvent, Set.mem_setOf_eq,
+      jointRowSuccEvent, Set.mem_iInter, rowSuccessorValueEvent, Set.mem_ofPred_eq,
       rowSuccessorVisitProcess]
     constructor
     · intro hE
@@ -1123,10 +1127,10 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
               fun m hm => ?_⟩
       have hmS := Finset.mem_range.mp hm
       by_cases hm1 : m < n'
-      · simp only [ext₁, dif_pos hm1]
+      · simp only [ext₁, dite_eq_left hm1]
         have := congr_fun hE (σ'.symm ⟨m, hm1⟩)
         simp only [Equiv.apply_symm_apply] at this; exact this
-      · simp only [ext₁, dif_neg hm1]
+      · simp only [ext₁, dite_eq_right hm1]
         by_cases hm2 : m = n'
         · subst hm2; simp
         · by_cases hm3 : m = n' + 1
@@ -1136,13 +1140,13 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
       show (fun j => rowSuccessorAtNthVisit (k := k) i (↑(σ' j)) ω) = c
       funext q
       have := hJRE (↑(σ' q)) (Finset.mem_range.mpr (by omega))
-      simp only [ext₁, dif_pos (σ' q).isLt] at this
+      simp only [ext₁, dite_eq_left (σ' q).isLt] at this
       have hfin : (⟨(σ' q).val, (σ' q).isLt⟩ : Fin n') = σ' q := Fin.ext rfl
       rw [hfin, Equiv.symm_apply_apply] at this; exact this
   have hE₂_guard : E₂ = ⋃ a : Fin k, ⋃ b : Fin k, jointRowSuccEvent (k := k) i S (ext₂ a b) := by
     ext ω
     simp only [E₂, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_iUnion,
-      jointRowSuccEvent, Set.mem_iInter, rowSuccessorValueEvent, Set.mem_setOf_eq,
+      jointRowSuccEvent, Set.mem_iInter, rowSuccessorValueEvent, Set.mem_ofPred_eq,
       rowSuccessorVisitProcess]
     constructor
     · intro hE
@@ -1151,8 +1155,8 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
               fun m hm => ?_⟩
       have hmS := Finset.mem_range.mp hm
       by_cases hm1 : m < n'
-      · simp only [ext₂, dif_pos hm1]; exact congr_fun hE ⟨m, hm1⟩
-      · simp only [ext₂, dif_neg hm1]
+      · simp only [ext₂, dite_eq_left hm1]; exact congr_fun hE ⟨m, hm1⟩
+      · simp only [ext₂, dite_eq_right hm1]
         by_cases hm2 : m = n'
         · subst hm2; simp
         · by_cases hm3 : m = n' + 1
@@ -1161,7 +1165,7 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
     · intro ⟨a', b', hJRE⟩
       ext ⟨q, hq⟩
       exact hJRE q (Finset.mem_range.mpr (by omega)) |>.symm ▸ by
-        simp only [ext₂, dif_pos hq]
+        simp only [ext₂, dite_eq_left hq]
   -- Per-term full equality via V/NV decomposition
   have hV_meas : MeasurableSet V := by
     show MeasurableSet {ω : ℕ → Fin k | ∃ t, ω t = i}
@@ -1172,9 +1176,9 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
       P (S0 ∩ jointRowSuccEvent (k := k) i S (ext₁ a b)) =
       P (S0 ∩ jointRowSuccEvent (k := k) i S (ext₂ a b)) := by
     intro a b
-    have h1 := @measure_inter_add_diff _ _ P V (S0 ∩ jointRowSuccEvent (k := k) i S (ext₁ a b)) hV_meas
-    have h2 := @measure_inter_add_diff _ _ P V (S0 ∩ jointRowSuccEvent (k := k) i S (ext₂ a b)) hV_meas
-    rw [Set.diff_eq] at h1 h2
+    have h1 := @measure_inter_add_sdiff _ _ P V (S0 ∩ jointRowSuccEvent (k := k) i S (ext₁ a b)) hV_meas
+    have h2 := @measure_inter_add_sdiff _ _ P V (S0 ∩ jointRowSuccEvent (k := k) i S (ext₂ a b)) hV_meas
+    rw [Set.sdiff_eq] at h1 h2
     rw [← h1, ← h2, hV_eq a b, hNV_eq a b]
   -- Guard marginalization: the JRE(S, ext a b) for different a are disjoint
   have hJRE_disj : ∀ (ext : Fin k → Fin k → ℕ → Fin k),
@@ -1188,7 +1192,7 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
     rcases h1 with ⟨b₁, hb₁⟩; rcases h2 with ⟨b₂, hb₂⟩
     have hmem₁ := Set.mem_iInter₂.mp hb₁ n' (Finset.mem_range.mpr (by omega))
     have hmem₂ := Set.mem_iInter₂.mp hb₂ n' (Finset.mem_range.mpr (by omega))
-    simp only [rowSuccessorValueEvent, Set.mem_setOf_eq] at hmem₁ hmem₂
+    simp only [rowSuccessorValueEvent, Set.mem_ofPred_eq] at hmem₁ hmem₂
     rw [hext a₁ b₁] at hmem₁; rw [hext a₂ b₂] at hmem₂
     exact ha₁₂ (hmem₁ ▸ hmem₂)
   have hext₁_n' : ∀ a b : Fin k, ext₁ a b n' = a := by
@@ -1220,7 +1224,7 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
     intro ω ⟨_, hb₁⟩ ⟨_, hb₂⟩
     have hmem₁ := Set.mem_iInter₂.mp hb₁ (n' + 1) (Finset.mem_range.mpr (by omega))
     have hmem₂ := Set.mem_iInter₂.mp hb₂ (n' + 1) (Finset.mem_range.mpr (by omega))
-    simp only [rowSuccessorValueEvent, Set.mem_setOf_eq] at hmem₁ hmem₂
+    simp only [rowSuccessorValueEvent, Set.mem_ofPred_eq] at hmem₁ hmem₂
     rw [hext b₁] at hmem₁; rw [hext b₂] at hmem₂
     exact hb₁₂ (hmem₁ ▸ hmem₂)
   have hext₁_n1 : ∀ a b : Fin k, ext₁ a b (n' + 1) = b := by
@@ -1622,7 +1626,7 @@ lemma wordTupleFixedComplementSet_wordAnchorFiberTarget_eq_singleton
         (wordAnchorFiberTarget (k := k) a ys i) =
       {wordSuccessorTuple (k := k) a ys} := by
   ext u
-  simp only [Set.mem_singleton_iff, wordTupleFixedComplementSet, Set.mem_setOf_eq]
+  simp only [Set.mem_singleton_iff, wordTupleFixedComplementSet, Set.mem_ofPred_eq]
   constructor
   · intro ⟨hfiber, hcomp⟩
     funext j
@@ -1721,7 +1725,7 @@ theorem measure_start_inter_preimage_wordTupleFixedComplementSet_perm_eq
       wordSuccessorTupleMap_eq_multiRowSelectionMap (k := k) a ys]
     exact hPE_restrict j ys.length anchor idx σrow
   have hf : Measurable f := by
-    refine measurable_pi_lambda _ ?_
+    refine Measurable.of_eval ?_
     intro u
     exact (measurable_pi_apply ((σrow (anchor u)) (idx u))).comp
       (measurable_rowSuccessorVisitProcess (k := k) (anchor u))
@@ -1764,7 +1768,7 @@ theorem measure_start_inter_preimage_wordTupleFixedComplementSet_perm_eq
       rowSuccessorVisitProcess (k := k)
         (anchor ((wordAnchorFiberList (k := k) a ys i)[t])) ω
         (idx ((wordAnchorFiberList (k := k) a ys i)[t]))
-    rw [hanchor_left, hanchor_right, if_pos rfl, hidx_left, hidx_right]
+    rw [hanchor_left, hanchor_right, ite_eq_left rfl, hidx_left, hidx_right]
     have hσ : σNat (σ' t) = t := by
       simp [σNat]
     simp [hσ]
@@ -1775,7 +1779,7 @@ theorem measure_start_inter_preimage_wordTupleFixedComplementSet_perm_eq
       rowSuccessorVisitProcess (k := k) (anchor u) ω
         ((if anchor u = i then σNat else Equiv.refl ℕ) (idx u)) =
       rowSuccessorVisitProcess (k := k) (anchor u) ω (idx u)
-    rw [if_neg hu]
+    rw [ite_eq_right hu]
     rfl
   have hpre :
       f ⁻¹' wordTupleFixedComplementSet (k := k) a ys i c =
@@ -2040,14 +2044,14 @@ theorem exchangeable_rowProcess_of_rowRecurrence
   have hmeas_rsp := MarkovDeFinettiHard.measurable_rowSuccessorVisitProcess (k := k) i
   have hf : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω (↑(σ' j))) := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro j
     show Measurable (fun ω : ℕ → Fin k =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω (↑(σ' j)))
     exact (measurable_pi_apply (↑(σ' j))).comp hmeas_rsp
   have hg : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω ↑j) := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro j
     show Measurable (fun ω : ℕ → Fin k =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω ↑j)
@@ -2127,7 +2131,7 @@ theorem rowProcessLaw_permInvariant_of_markovExchangeability_rowRecurrence
       MarkovDeFinettiHard.rowProcessLaw (k := k) P i := by
   intro σ _
   have hmeas_rowPermute : Measurable (MarkovDeFinettiHard.rowPermute (k := k) σ) :=
-    measurable_pi_lambda _ (fun n => measurable_pi_apply (σ n))
+    Measurable.of_eval (fun n => measurable_pi_apply (σ n))
   have hExch :=
     exchangeable_rowProcess_of_rowRecurrence (k := k) μ hμ P hExt i hRowRec
   have hFull := (Exchangeability.exchangeable_iff_fullyExchangeable
@@ -2205,11 +2209,11 @@ theorem exchangeable_rowProcess_restrict_of_rowRecurrence
   have hmeas_rsp := MarkovDeFinettiHard.measurable_rowSuccessorVisitProcess (k := k) i
   have hf : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω (↑(σ' j))) := by
-    apply measurable_pi_lambda; intro j
+    apply Measurable.of_eval; intro j
     exact (measurable_pi_apply (↑(σ' j))).comp hmeas_rsp
   have hg : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω ↑j) := by
-    apply measurable_pi_lambda; intro j
+    apply Measurable.of_eval; intro j
     exact (measurable_pi_apply ↑j).comp hmeas_rsp
   have hS_meas : MeasurableSet {ω : ℕ → Fin k | ω 0 = a} := by
     rw [show {ω : ℕ → Fin k | ω 0 = a} = (fun f : ℕ → Fin k => f 0) ⁻¹' {a} from by ext ω; simp]
@@ -2265,11 +2269,11 @@ theorem exchangeable_rowProcess_restrict_class_of_rowRecurrence
   have hmeas_rsp := MarkovDeFinettiHard.measurable_rowSuccessorVisitProcess (k := k) i
   have hf : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω (↑(σ' j))) := by
-    apply measurable_pi_lambda; intro j
+    apply Measurable.of_eval; intro j
     exact (measurable_pi_apply (↑(σ' j))).comp hmeas_rsp
   have hg : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω ↑j) := by
-    apply measurable_pi_lambda; intro j
+    apply Measurable.of_eval; intro j
     exact (measurable_pi_apply ↑j).comp hmeas_rsp
   have hC_meas : MeasurableSet {ω : ℕ → Fin k | ω 0 ∈ C} := by
     show MeasurableSet ((fun f : ℕ → Fin k => f 0) ⁻¹' C)
@@ -2442,7 +2446,7 @@ theorem rowProcessLaw_restrict_permInvariant
   let Pa := P.restrict {ω : ℕ → Fin k | ω 0 = a}
   have hmeas_rsp := MarkovDeFinettiHard.measurable_rowSuccessorVisitProcess (k := k) i
   have hmeas_rowPermute : Measurable (MarkovDeFinettiHard.rowPermute (k := k) σ) :=
-    measurable_pi_lambda _ (fun n => measurable_pi_apply (σ n))
+    Measurable.of_eval (fun n => measurable_pi_apply (σ n))
   -- Show as map_map
   show Measure.map (MarkovDeFinettiHard.rowPermute (k := k) σ)
       (Measure.map (MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i) Pa) =
@@ -2471,27 +2475,31 @@ theorem rowProcessLaw_restrict_permInvariant
     have hw_inv_ne_top : w⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hw_pos.ne'
     set Qa := w⁻¹ • Pa with hQa_def
     have hQa_prob : Qa Set.univ = 1 := by
-      rw [hQa_def, Measure.smul_apply, smul_eq_mul,
+      rw [hQa_def, smul_apply, smul_eq_mul,
           ENNReal.inv_mul_cancel hw_pos.ne' hw_ne_top]
-    haveI : IsProbabilityMeasure Qa := ⟨hQa_prob⟩
+    have : IsProbabilityMeasure Qa := ⟨hQa_prob⟩
     -- Exchangeable Pa X implies Exchangeable Qa X (scaling preserves measure equality)
     have hExch_Qa : Exchangeability.Exchangeable Qa
         (fun n (ω : ℕ → Fin k) =>
           MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω n) := by
       intro n' σ'
-      simp only [hQa_def, Measure.map_smul]
+      rw [hQa_def,
+        Measure.map_smul _ (Measurable.of_eval fun (j : Fin n') => hX_meas (σ' j : ℕ)).aemeasurable,
+        Measure.map_smul _ (Measurable.of_eval fun (j : Fin n') => hX_meas (j : ℕ)).aemeasurable]
       exact congr_arg (w⁻¹ • ·) (hExch n' σ')
     -- FullyExchangeable Qa X via exchangeable_iff_fullyExchangeable
     have hFull_Qa := (Exchangeability.exchangeable_iff_fullyExchangeable hX_meas).mp hExch_Qa
     -- FullyExchangeable Qa X for σ gives map equality for Qa
     have hσ_Qa := hFull_Qa σ
     -- Scale back: map f (w⁻¹ • Pa) = w⁻¹ • map f Pa, so w⁻¹ • LHS = w⁻¹ • RHS
-    simp only [hQa_def, Measure.map_smul] at hσ_Qa
+    rw [hQa_def,
+      Measure.map_smul _ (Measurable.of_eval fun j => hX_meas (σ j)).aemeasurable,
+      Measure.map_smul _ (Measurable.of_eval fun j => hX_meas j).aemeasurable] at hσ_Qa
     -- hσ_Qa : w⁻¹ • map (... σ ...) Pa = w⁻¹ • map (...) Pa
     -- Cancel w⁻¹ using Measure.ext + ENNReal.mul_right_inj
     ext s hs
     have := congr_arg (· s) hσ_Qa
-    simp only [Measure.smul_apply, smul_eq_mul] at this
+    simp only [smul_apply, smul_eq_mul] at this
     exact (ENNReal.mul_right_inj hw_inv_ne_zero hw_inv_ne_top).mp this
 
 /-- The row process under P.restrict{ω₀=a} is ConditionallyIID (with some kernel).
@@ -2513,7 +2521,7 @@ theorem conditionallyIID_rowProcessLaw_restrict
   by_cases hPa_zero : Pa = 0
   · -- Pa = 0: row process law is zero, ConditionallyIID holds vacuously
     simp only [hPa_zero, MarkovDeFinettiHard.rowProcessLaw, Measure.map_zero]
-    haveI : Inhabited (Fin k) := ⟨⟨0, hk⟩⟩
+    have : Inhabited (Fin k) := ⟨⟨0, hk⟩⟩
     refine ⟨fun _ => Measure.dirac default, fun _ => inferInstance,
       fun B _hB => measurable_const, fun m sel _hsel => ?_⟩
     simp [Measure.map_zero, Measure.bind]
@@ -2525,8 +2533,8 @@ theorem conditionallyIID_rowProcessLaw_restrict
       ne_top_of_le_ne_top (by simp)
         (Measure.restrict_apply_univ _ ▸ measure_mono (Set.subset_univ _))
     set Qa := w⁻¹ • Pa with hQa_def
-    haveI : IsProbabilityMeasure Qa := ⟨by
-      rw [hQa_def, Measure.smul_apply, smul_eq_mul,
+    have : IsProbabilityMeasure Qa := ⟨by
+      rw [hQa_def, smul_apply, smul_eq_mul,
           ENNReal.inv_mul_cancel hw_pos.ne' hw_ne_top]⟩
     -- Perm invariance for Qa's row process law
     have hperm_Qa : ∀ σ : Equiv.Perm ℕ,
@@ -2535,7 +2543,11 @@ theorem conditionallyIID_rowProcessLaw_restrict
         MarkovDeFinettiHard.rowProcessLaw (k := k) Qa i := by
       intro σ
       -- rowProcessLaw Qa = rowProcessLaw (w⁻¹ • Pa) = w⁻¹ • rowProcessLaw Pa
-      simp only [MarkovDeFinettiHard.rowProcessLaw, hQa_def, Measure.map_smul]
+      have hmeas_rp : Measurable (MarkovDeFinettiHard.rowPermute (k := k) σ) :=
+        Measurable.of_eval (fun n => measurable_pi_apply (σ n))
+      rw [MarkovDeFinettiHard.rowProcessLaw, hQa_def,
+        Measure.map_smul _ hmeas_rsp.aemeasurable,
+        Measure.map_smul _ hmeas_rp.aemeasurable]
       have hPa_perm := rowProcessLaw_restrict_permInvariant (k := k) μ hμ P hExt hStrRec i a σ
       -- hPa_perm : map(rowPermute σ)(rowProcessLaw Pa i) = rowProcessLaw Pa i
       -- Unfold rowProcessLaw in hPa_perm and use map_map
@@ -2556,24 +2568,25 @@ theorem conditionallyIID_rowProcessLaw_restrict
     -- rowProcessLaw Qa i = w⁻¹ • rowProcessLaw Pa i
     have hρ_scale : MarkovDeFinettiHard.rowProcessLaw (k := k) Qa i =
         w⁻¹ • MarkovDeFinettiHard.rowProcessLaw (k := k) Pa i := by
-      simp [MarkovDeFinettiHard.rowProcessLaw, hQa_def, Measure.map_smul]
+      rw [MarkovDeFinettiHard.rowProcessLaw, hQa_def,
+        Measure.map_smul _ hmeas_rsp.aemeasurable, MarkovDeFinettiHard.rowProcessLaw]
     rw [hρ_scale] at h_Qa
     -- h_Qa : map(proj_sel)(w⁻¹ • ρ) = (w⁻¹ • ρ).bind(pi(ν))
     -- LHS: map(f)(c • μ) = c • map(f)(μ)
-    rw [Measure.map_smul] at h_Qa
+    have hmeas_sel : Measurable (fun (r : ℕ → Fin k) (j : Fin m) => r (sel j)) :=
+      Measurable.of_eval (fun j => measurable_pi_apply (sel j))
+    rw [Measure.map_smul _ hmeas_sel.aemeasurable] at h_Qa
     -- RHS: (c • μ).bind(g) = c • μ.bind(g)
-    rw [show (w⁻¹ • MarkovDeFinettiHard.rowProcessLaw (k := k) Pa i).bind
-        (fun r => Measure.pi fun _ : Fin m => ν r) =
-      w⁻¹ • (MarkovDeFinettiHard.rowProcessLaw (k := k) Pa i).bind
-        (fun r => Measure.pi fun _ : Fin m => ν r) from by
-      simp [Measure.bind, Measure.map_smul, Measure.join_smul]] at h_Qa
+    have hmeas_pi : Measurable (fun r => Measure.pi fun _ : Fin m => ν r) :=
+      measurable_measure_pi ν hν_prob hν_meas
+    rw [Measure.bind_smul _ _ hmeas_pi.aemeasurable] at h_Qa
     -- h_Qa : w⁻¹ • map(proj)(ρ) = w⁻¹ • ρ.bind(pi(ν))
     -- Cancel w⁻¹
     have hw_inv_ne_zero : w⁻¹ ≠ (0 : ENNReal) := ENNReal.inv_ne_zero.mpr hw_ne_top
     have hw_inv_ne_top : w⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hw_pos.ne'
     ext s hs
     have := congr_arg (· s) h_Qa
-    simp only [Measure.smul_apply, smul_eq_mul] at this
+    simp only [smul_apply, smul_eq_mul] at this
     exact (ENNReal.mul_right_inj hw_inv_ne_zero hw_inv_ne_top).mp this
 
 end PerRowJointPE

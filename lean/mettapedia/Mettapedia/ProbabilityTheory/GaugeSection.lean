@@ -92,15 +92,15 @@ variable [MeasurableSpace G] [MeasurableMul₂ G] [MeasurableInv G]
   induction m with
   | zero => exact measurable_const
   | succ m ih =>
-    refine measurable_pi_lambda _ fun i => ?_
+    refine Measurable.of_eval fun i => ?_
     simp only [climb]
     exact ((measurable_site _).comp ih).mul (by split <;> fun_prop)
 
 @[fun_prop] theorem measurable_turn : Measurable (T.turn (G := G)) :=
-  measurable_pi_lambda _ fun i => (measurable_pi_apply i).comp (T.measurable_climb _)
+  Measurable.of_eval fun i => (measurable_pi_apply i).comp (T.measurable_climb _)
 
 @[fun_prop] theorem measurable_coordinates : Measurable (T.coordinates (G := G)) :=
-  measurable_pi_lambda _ fun j => (measurable_pi_apply (T.edge (.inr j))).comp
+  Measurable.of_eval fun j => (measurable_pi_apply (T.edge (.inr j))).comp
     (D.measurable_act.comp (T.measurable_turn.prodMk measurable_id))
 
 end Mettapedia.ProbabilityTheory.GaugeIntegration.Forest

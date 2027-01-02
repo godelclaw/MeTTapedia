@@ -131,15 +131,15 @@ theorem exactBoundary_connectedSides
     (noose : DualNooseSide graphData minimal) :
     componentCrossingEdges noose.crossingEdges noose.component =
         noose.crossingEdges ∧
-      (G.induce noose.side).Connected ∧
-      (G.induce (fun vertex => ¬ noose.side vertex)).Connected := by
+      (G.induce {vertex | noose.side vertex}).Connected ∧
+      (G.induce {vertex | ¬ noose.side vertex}).Connected := by
   let hdual := orbitFaceInteriorDual_connected
     graphData.toRotationSystem minimal.spherical.cubic
       minimal.primalConnected minimal.vertexRotationCyclic
   change componentCrossingEdges noose.crossingEdges noose.component =
         noose.crossingEdges ∧
-      (G.induce (fun vertex => vertex ∈ noose.component.supp)).Connected ∧
-      (G.induce (fun vertex => vertex ∉ noose.component.supp)).Connected
+      (G.induce {vertex | vertex ∈ noose.component.supp}).Connected ∧
+      (G.induce {vertex | vertex ∉ noose.component.supp}).Connected
   exact
     (component_exactBoundary_connectedSides_of_dualCycle
       graphData minimal.facesTwoSided hdual
