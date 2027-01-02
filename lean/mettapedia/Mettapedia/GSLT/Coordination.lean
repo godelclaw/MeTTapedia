@@ -31,6 +31,9 @@ public import Mettapedia.GSLT.Coordination.Liveness.FairLeaseService
 public import Mettapedia.GSLT.Coordination.ConsensusNumbers
 public import Mettapedia.GSLT.Coordination.CrashAmbiguity
 public import Mettapedia.GSLT.Coordination.UnnoticedRestart
+public import Mettapedia.GSLT.Coordination.RevisableIntention
+public import Mettapedia.GSLT.Coordination.RepeatingJoin
+public import Mettapedia.GSLT.Coordination.CopiedProgram
 public import Mettapedia.GSLT.Coordination.Notification
 public import Mettapedia.GSLT.Coordination.InteractionLaws
 public import Mettapedia.GSLT.Coordination.StandingAnswers
@@ -144,6 +147,12 @@ and how a region declares the coordination it needs.
   it can still do, or it was saved and the start does not take it up, or it was not saved, and then no start helps; two
   runs are enough to show that. When nobody can tell that there was a restart, however often and wherever it comes, and
   the least that has to be saved for it.
+* `RevisableIntention`: an intention that waits for two cues of the same item, once, and may be changed or withdrawn:
+  three values for every item have to be saved, and no fewer.
+* `RepeatingJoin`: a condition that fires each time there is one of every part. It fires as often as the scarcest part
+  has come, and every line that still waits has to be saved, so no fixed amount of memory is enough.
+* `CopiedProgram`: what was saved is started twice. Both go on unnoticed, and together they do everything twice. Names
+  make it once, but not right; a home for every matter does both.
 
 The refinements here end in an `Executable` sequence of `OccurrenceCommits.Waves`, or for leases
 in an atomic take; `OccurrenceCommits.CommitProtocol` lists the runtime models that do.
