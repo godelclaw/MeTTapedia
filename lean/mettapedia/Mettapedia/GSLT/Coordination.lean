@@ -34,6 +34,9 @@ public import Mettapedia.GSLT.Coordination.UnnoticedRestart
 public import Mettapedia.GSLT.Coordination.RevisableIntention
 public import Mettapedia.GSLT.Coordination.RepeatingJoin
 public import Mettapedia.GSLT.Coordination.CopiedProgram
+public import Mettapedia.GSLT.Coordination.ChangingIntention
+public import Mettapedia.GSLT.Coordination.RejoiningIntention
+public import Mettapedia.GSLT.Coordination.RejoiningOccurrences
 public import Mettapedia.GSLT.Coordination.Notification
 public import Mettapedia.GSLT.Coordination.InteractionLaws
 public import Mettapedia.GSLT.Coordination.StandingAnswers
@@ -153,6 +156,13 @@ and how a region declares the coordination it needs.
   has come, and every line that still waits has to be saved, so no fixed amount of memory is enough.
 * `CopiedProgram`: what was saved is started twice. Both go on unnoticed, and together they do everything twice. Names
   make it once, but not right; a home for every matter does both.
+* `ChangingIntention`: a change of program can preserve an old one-shot intention even across different
+  representations. Tests from all admitted states need at most three events. From just the present state
+  a bounded test cannot certify all future answers.
+* `RejoiningIntention`: what evidence has to be kept when two copies share a registration, and when their reports
+  can match the output of one serial run. The answer changes when reports identify which pair completed first.
+* `RejoiningOccurrences`: counts suffice for merging one side of a repeating join if its overlap is known.
+  With arbitrary overlaps, any sufficient summary distinguishes all occurrence sets.
 
 The refinements here end in an `Executable` sequence of `OccurrenceCommits.Waves`, or for leases
 in an atomic take; `OccurrenceCommits.CommitProtocol` lists the runtime models that do.
