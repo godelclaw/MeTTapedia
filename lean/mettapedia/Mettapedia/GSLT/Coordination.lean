@@ -30,6 +30,7 @@ public import Mettapedia.GSLT.Coordination.Liveness.EscrowProgress
 public import Mettapedia.GSLT.Coordination.Liveness.FairLeaseService
 public import Mettapedia.GSLT.Coordination.ConsensusNumbers
 public import Mettapedia.GSLT.Coordination.CrashAmbiguity
+public import Mettapedia.GSLT.Coordination.UnnoticedRestart
 public import Mettapedia.GSLT.Coordination.Notification
 public import Mettapedia.GSLT.Coordination.InteractionLaws
 public import Mettapedia.GSLT.Coordination.StandingAnswers
@@ -136,6 +137,13 @@ and how a region declares the coordination it needs.
 
 * `CrashAmbiguity`: what must be on record before something is done outside: a mark before the call,
   an outcome with three values, a token of one's own; and what a world that knows the token changes.
+
+## Before and after a restart
+
+* `UnnoticedRestart`: a program that is started again has only what it left behind for itself. What it could do before
+  it can still do, or it was saved and the start does not take it up, or it was not saved, and then no start helps; two
+  runs are enough to show that. When nobody can tell that there was a restart, however often and wherever it comes, and
+  the least that has to be saved for it.
 
 The refinements here end in an `Executable` sequence of `OccurrenceCommits.Waves`, or for leases
 in an atomic take; `OccurrenceCommits.CommitProtocol` lists the runtime models that do.
