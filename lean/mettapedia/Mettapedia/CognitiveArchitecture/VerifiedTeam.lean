@@ -183,6 +183,32 @@ theorem identical_mistake :
     let ok := accepted (fun _ x => x) sent 1
     (∀ i, sent i () = some ⟨false, 1⟩) ∧ supporters univ ok 1 () = false := by decide
 
+/-- Five workers report a hidden fair bit. Independently of the bit, draw
+the set of correct workers with weights out of 49. A given set of positive
+reports `s` has probability `(w s + w sᶜ) / 98`.
+
+The two laws agree on every visible report pattern. Each worker is correct
+with probability 4/7 and every pair is correct together with probability
+16/49, so correctness is pairwise independent. A 3–2 majority is always
+right under the first law and always wrong under the second. A verifier
+accepting any correct report covers more cases under the second law. -/
+theorem same_reports_different_coverage :
+    let mass (w : Finset (Fin 5) → ℕ) (p : Finset (Fin 5) → Bool) :=
+      ∑ s ∈ (univ : Finset (Fin 5)).powerset, if p s then w s else 0
+    let stats (w : Finset (Fin 5) → ℕ) :=
+      mass w (fun _ => true) = 49 ∧
+      (∀ i, mass w (fun s => decide (i ∈ s)) = 28) ∧
+      (∀ i j, i ≠ j → mass w (fun s => decide (i ∈ s ∧ j ∈ s)) = 16)
+    let score w q := mass w (supporters univ (fun i s => decide (i ∈ s)) q)
+    ∃ a b, stats a ∧ stats b ∧
+      (∀ s, a s + a sᶜ = b s + b sᶜ) ∧
+      (∀ s, s.card = 3 → a s = 3 ∧ a sᶜ = 0 ∧ b s = 0 ∧ b sᶜ = 3) ∧
+      score a 1 = 46 ∧ score b 1 = 49 ∧ score a 3 = 41 ∧ score b 3 = 19 := by
+  -- Each entry is the weight per subset of a given size.
+  refine ⟨fun s => [3, 1, 0, 3, 2, 1].getD s.card 0,
+    fun s => [0, 0, 3, 0, 3, 4].getD s.card 0, ?_⟩
+  decide
+
 /-- Two local fields accept either bit. The whole plan requires that
 the two fields agree. Both workers submit consistent plans, yet a
 component-wise splice fails the joint check. -/
